@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { View, ActivityIndicator, Text, StyleSheet } from 'react-native';
 
 import WelcomeScreen from '../screens/WelcomeScreen';
 import ProfileSetupScreen from '../screens/ProfileSetupScreen';
@@ -11,16 +12,43 @@ import CartScreen from '../screens/CartScreen';
 import DishesScreen from '../screens/DishesScreen';
 import IngredientsScreen from '../screens/IngredientsScreen';
 import { useTheme } from '../theme/ThemeContext';
+import { loadUserProfile } from '../utils/storage';
 
 const Stack = createNativeStackNavigator();
 
 const AppNavigator = () => {
     const { colors } = useTheme();
+    const styles = getStyles(colors);
+    const [isLoading, setIsLoading] = useState(true);
+    const [hasProfile, setHasProfile] = useState(false);
+
+    useEffect(() => {
+        const checkProfile = async () => {
+            try {
+                const profile = await loadUserProfile();
+                setHasProfile(!!profile && !!profile.name);
+            } catch (error) {
+                console.error('Error checking profile:', error);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        checkProfile();
+    }, []);
+
+    if (isLoading) {
+        return (
+            <View style={styles.loadingContainer}>
+                <ActivityIndicator size="large" color={colors.primary} />
+            </View>
+        );
+    }
 
     return (
         <NavigationContainer>
             <Stack.Navigator
-                initialRouteName="Welcome"
+                initialRouteName={hasProfile ? 'Dashboard' : 'Welcome'}
                 screenOptions={{
                     headerShown: false,
                     contentStyle: { backgroundColor: colors.background },
@@ -72,5 +100,14 @@ const AppNavigator = () => {
         </NavigationContainer>
     );
 };
+
+const getStyles = (colors) => StyleSheet.create({
+    loadingContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: colors.background,
+    },
+});
 
 export default AppNavigator;
