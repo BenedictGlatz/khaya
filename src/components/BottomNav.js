@@ -1,0 +1,211 @@
+import React, { useState, useRef } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Animated, PanResponder, Dimensions } from 'react-native';
+import Svg, { Path, Circle, Line, Rect } from 'react-native-svg';
+import { useTheme } from '../theme/ThemeContext';
+// Storage imports will be added when database layer is available
+
+// Planner Icon (Calendar grid)
+const PlannerIcon = ({ active, color }) => (
+    <Svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <Rect x="3" y="3" width="18" height="18" rx="2" stroke={color} strokeWidth="2" fill="none" />
+        <Line x1="3" y1="9" x2="21" y2="9" stroke={color} strokeWidth="2" />
+        <Line x1="3" y1="15" x2="21" y2="15" stroke={color} strokeWidth="2" />
+        <Line x1="9" y1="3" x2="9" y2="21" stroke={color} strokeWidth="2" />
+        <Line x1="15" y1="3" x2="15" y2="21" stroke={color} strokeWidth="2" />
+    </Svg>
+);
+
+// Cart Icon (Shopping cart)
+const CartIcon = ({ active, color }) => (
+    <Svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <Path
+            d="M1 1H5L5.4 3M5.4 3H23L19 13H7M5.4 3L7 13M7 13L5 17H19"
+            stroke={color}
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+        />
+        <Circle cx="8" cy="21" r="2" stroke={color} strokeWidth="2" fill={active ? color : 'none'} />
+        <Circle cx="18" cy="21" r="2" stroke={color} strokeWidth="2" fill={active ? color : 'none'} />
+    </Svg>
+);
+
+// Home Icon
+const HomeIcon = ({ active, color }) => (
+    <Svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <Path
+            d="M3 9L12 2L21 9V20C21 20.5304 20.7893 21.0391 20.4142 21.4142C20.0391 21.7893 19.5304 22 19 22H5C4.46957 22 3.96086 21.7893 3.58579 21.4142C3.21071 21.0391 3 20.5304 3 20V9Z"
+            stroke={color}
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+        />
+        <Path
+            d="M9 22V12H15V22"
+            stroke={color}
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+        />
+    </Svg>
+);
+
+// Dishes Icon (Circle with X)
+const DishesIcon = ({ active, color }) => (
+    <Svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <Circle cx="12" cy="12" r="9" stroke={color} strokeWidth="2" fill="none" />
+        <Path d="M9 9L15 15" stroke={color} strokeWidth="2" strokeLinecap="round" />
+        <Path d="M15 9L9 15" stroke={color} strokeWidth="2" strokeLinecap="round" />
+    </Svg>
+);
+
+// Ingredients Icon (Banana)
+const IngredientsIcon = ({ active, color }) => (
+    <Svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <Path
+            d="M4 14C4 14 5 7 10 5C15 3 20 4 21 6C22 8 20 10 18 11C16 12 10 14 8 18C6 22 4 14 4 14Z"
+            stroke={color}
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+        />
+        <Path
+            d="M10 5C10 5 11 3 13 3"
+            stroke={color}
+            strokeWidth="2"
+            strokeLinecap="round"
+        />
+    </Svg>
+);
+
+// Default tab order
+const DEFAULT_TABS = [
+    { id: 'planner', label: 'Planner', Icon: PlannerIcon },
+    { id: 'cart', label: 'Cart', Icon: CartIcon },
+    { id: 'home', label: 'Home', Icon: HomeIcon },
+    { id: 'dishes', label: 'Dishes', Icon: DishesIcon },
+    { id: 'ingredients', label: 'Ingredients', Icon: IngredientsIcon },
+];
+
+const BottomNav = ({ activeTab = 'home', onTabPress }) => {
+    const { colors } = useTheme();
+    const [tabs, setTabs] = useState(DEFAULT_TABS);
+    const [draggedIndex, setDraggedIndex] = useState(null);
+    const longPressTimer = useRef(null);
+    const pan = useRef(new Animated.Value(0)).current;
+    const screenWidth = Dimensions.get('window').width;
+    const tabWidth = screenWidth / DEFAULT_TABS.length;
+
+
+
+    const handleLongPressStart = (index) => {
+        longPressTimer.current = setTimeout(() => {
+            setDraggedIndex(index);
+        }, 500);
+    };
+
+    const handlePressOut = () => {
+        if (longPressTimer.current) {
+            clearTimeout(longPressTimer.current);
+        }
+    };
+
+    const handleTabPress = (tabId) => {
+        if (draggedIndex === null && onTabPress) {
+            onTabPress(tabId);
+        }
+    };
+
+    const panResponder = useRef(
+        PanResponder.create({
+            onMoveShouldSetPanResponder: () => draggedIndex !== null,
+            onPanResponderMove: (_, gestureState) => {
+                if (draggedIndex === null) return;
+
+                const targetIndex = Math.floor((gestureState.moveX / tabWidth));
+
+                if (targetIndex >= 0 && targetIndex < tabs.length && targetIndex !== draggedIndex) {
+                    const newTabs = [...tabs];
+                    const [draggedTab] = newTabs.splice(draggedIndex, 1);
+                    newTabs.splice(targetIndex, 0, draggedTab);
+                    setTabs(newTabs);
+                    setDraggedIndex(targetIndex);
+                }
+            },
+            onPanResponderRelease: () => {
+                if (draggedIndex !== null) {
+                    setDraggedIndex(null);
+                }
+            },
+        })
+    ).current;
+
+    return (
+        <View
+            style={[styles.container, { backgroundColor: colors.surface }]}
+            {...panResponder.panHandlers}
+        >
+            {tabs.map((tab, index) => {
+                const isActive = activeTab === tab.id;
+                const IconComponent = tab.Icon;
+                const isDragging = draggedIndex === index;
+
+                return (
+                    <TouchableOpacity
+                        key={tab.id}
+                        style={[
+                            styles.tab,
+                            isDragging && styles.draggingTab,
+                        ]}
+                        onPress={() => handleTabPress(tab.id)}
+                        onPressIn={() => handleLongPressStart(index)}
+                        onPressOut={handlePressOut}
+                        activeOpacity={0.7}
+                    >
+                        <IconComponent
+                            active={isActive}
+                            color={isActive ? colors.primary : colors.textSecondary}
+                        />
+                        <Text style={[
+                            styles.label,
+                            { color: isActive ? colors.primary : colors.textSecondary },
+                            isActive && styles.labelActive
+                        ]}>
+                            {tab.label}
+                        </Text>
+                    </TouchableOpacity>
+                );
+            })}
+        </View>
+    );
+};
+
+const styles = StyleSheet.create({
+    container: {
+        flexDirection: 'row',
+        paddingVertical: 8,
+        paddingHorizontal: 4,
+        borderTopWidth: 1,
+        borderTopColor: 'rgba(255,255,255,0.05)',
+    },
+    tab: {
+        flex: 1,
+        alignItems: 'center',
+        paddingVertical: 8,
+    },
+    draggingTab: {
+        opacity: 0.7,
+        transform: [{ scale: 1.1 }],
+    },
+    label: {
+        fontSize: 12,
+        marginTop: 4,
+    },
+    labelActive: {
+        fontWeight: '600',
+    },
+});
+
+export default BottomNav;
