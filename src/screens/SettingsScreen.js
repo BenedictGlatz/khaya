@@ -1,32 +1,736 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import {
+    View,
+    Text,
+    StyleSheet,
+    SafeAreaView,
+    ScrollView,
+    TouchableOpacity,
+    StatusBar,
+    Switch,
+    TextInput,
+} from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import Slider from '@react-native-community/slider';
 import { useTheme } from '../theme/ThemeContext';
+import { loadUserProfile, saveUserProfile } from '../utils/storage';
+import { seedDatabase } from '../utils/seedDatabase';
 import BottomNav from '../components/BottomNav';
+import {
+    DEFAULT_PHASE_PERCENTS,
+    PHASE_PERCENT_MIN_BULK,
+    PHASE_PERCENT_MAX_BULK,
+    PHASE_PERCENT_MIN_CUT,
+    PHASE_PERCENT_MAX_CUT,
+    DEFAULT_RANGE_LIMITERS,
+    normalizePhasePercents,
+    normalizeRangeLimiters,
+    normalizeProfileSettings,
+    calculateBMR,
+    calculateTDEE,
+    calculateAge,
+} from '../utils/calculations';
 
-export default function SettingsScreen({ navigation }) {
-  const { colors } = useTheme();
-  const [activeTab, setActiveTab] = useState('home');
+// Back arrow icon
+const BackIcon = ({ color }) => (
+    <Svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <Path
+            d="M19 12H5M5 12L12 19M5 12L12 5"
+            stroke={color}
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+        />
+    </Svg>
+);
 
-  const handleTabPress = (tabId) => {
-    setActiveTab(tabId);
-    const routes = { planner: 'Diet', cart: 'Cart', dishes: 'Dishes', ingredients: 'Ingredients', home: 'Dashboard' };
-    if (routes[tabId]) navigation.navigate(routes[tabId]);
-  };
+const SettingsScreen = ({ navigation }) => {
+    const { colors, isDarkMode, setDarkMode } = useTheme();
+    const [notifications, setNotifications] = useState(true);
+    const [weekStartDay, setWeekStartDay] = useState(1); // 0=Sun, 1=Mon, ..., 6=Sat (default: Monday)
+    const [phasePercentTexts, setPhasePercentTexts] = useState({
+        bulk: DEFAULT_PHASE_PERCENTS.bulk.toString(),
+        cut: DEFAULT_PHASE_PERCENTS.cut.toString(),
+    });
+    const [phasePercentPersisted, setPhasePercentPersisted] = useState(DEFAULT_PHASE_PERCENTS);
+    const [rangeLimiterTexts, setRangeLimiterTexts] = useState({
+        bulk: DEFAULT_RANGE_LIMITERS.bulk.toString(),
+        cut: DEFAULT_RANGE_LIMITERS.cut.toString(),
+    });
+    const [rangeLimitersPersisted, setRangeLimitersPersisted] = useState(DEFAULT_RANGE_LIMITERS);
+    const [userProfile, setUserProfile] = useState(null);
+    const [latestWeight, setLatestWeight] = useState(null);
+    const [activeTab, setActiveTab] = useState('home'); // Track active tab for navigation
 
-  return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={styles.content}>
-        <Text style={[styles.title, { color: colors.text }]}>Settings</Text>
-        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>Coming soon</Text>
-      </View>
-      <BottomNav activeTab={activeTab} onTabPress={handleTabPress} />
-    </View>
-  );
-}
+    const DAYS_OF_WEEK = [
+        { value: 1, label: 'Mon', fullLabel: 'Monday' },
+        { value: 2, label: 'Tue', fullLabel: 'Tuesday' },
+        { value: 3, label: 'Wed', fullLabel: 'Wednesday' },
+        { value: 4, label: 'Thu', fullLabel: 'Thursday' },
+        { value: 5, label: 'Fri', fullLabel: 'Friday' },
+        { value: 6, label: 'Sat', fullLabel: 'Saturday' },
+        { value: 0, label: 'Sun', fullLabel: 'Sunday' },
+    ];
 
-const styles = StyleSheet.create({
-  container: { flex: 1 },
-  content: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 8 },
-  subtitle: { fontSize: 16 },
-});
+    useEffect(() => {
+        // Load settings from storage
+        loadUserProfile().then(async profile => {
+            setUserProfile(profile);
+            const settings = normalizeProfileSettings(profile?.settings);
+            setNotifications(settings.notifications ?? true);
+            setWeekStartDay(settings.weekStartDay ?? 1);
+            setPhasePercentPersisted(settings.phasePercents);
+            setPhasePercentTexts({
+                bulk: settings.phasePercents.bulk.toString(),
+                cut: settings.phasePercents.cut.toString(),
+            });
+            setRangeLimitersPersisted(settings.rangeLimiters);
+            setRangeLimiterTexts({
+                bulk: settings.rangeLimiters.bulk.toString(),
+                cut: settings.rangeLimiters.cut.toString(),
+            });
+
+            // Load latest weight
+            const { getLatestWeight } = require('../utils/storage');
+            const weight = await getLatestWeight();
+            setLatestWeight(weight);
+        });
+    }, []);
+
+    const clampPercent = (value, phaseKey) => {
+        if (phaseKey === 'bulk') {
+            return Math.max(PHASE_PERCENT_MIN_BULK, Math.min(PHASE_PERCENT_MAX_BULK, value));
+        } else if (phaseKey === 'cut') {
+            return Math.max(PHASE_PERCENT_MIN_CUT, Math.min(PHASE_PERCENT_MAX_CUT, value));
+        }
+        return value;
+    };
+
+    const calculateUserTDEE = () => {
+        if (!userProfile || !latestWeight) return null;
+        // latestWeight is an object like { date, weight }, extract the weight value
+        const weightValue = latestWeight.weight || latestWeight;
+        const age = calculateAge(userProfile.birthday);
+        const bmr = calculateBMR(weightValue, userProfile.height, age, userProfile.gender);
+        const tdee = calculateTDEE(bmr, userProfile.activities);
+        return tdee;
+    };
+
+    const sanitizePercentInput = (value) => value.replace(/[^0-9-]/g, '').replace(/(?!^)-/g, '');
+
+    const parsePercentOrNull = (value) => {
+        const parsed = parseInt(value, 10);
+        return Number.isFinite(parsed) ? parsed : null;
+    };
+
+    const parseRangeLimiterOrNull = (value) => {
+        const parsed = parseInt(value, 10);
+        // Ensure range is at least 0
+        return (Number.isFinite(parsed) && parsed >= 0) ? parsed : null;
+    };
+
+    const setPhasePercentText = (phaseKey, value) => {
+        const sanitized = sanitizePercentInput(value);
+        setPhasePercentTexts((prev) => ({
+            ...prev,
+            [phaseKey]: sanitized,
+        }));
+    };
+
+    const setRangeLimiterText = (phaseKey, value) => {
+        // Only allow positive integers
+        const sanitized = value.replace(/[^0-9]/g, '');
+        setRangeLimiterTexts((prev) => ({
+            ...prev,
+            [phaseKey]: sanitized,
+        }));
+    };
+
+    const updateSettings = async (updates) => {
+        try {
+            const profile = await loadUserProfile() || {};
+            const currentSettings = normalizeProfileSettings(profile.settings);
+            const mergedPhasePercents = normalizePhasePercents({
+                ...currentSettings.phasePercents,
+                ...(updates.phasePercents || {}),
+            });
+            const nextSettings = {
+                ...currentSettings,
+                ...updates,
+                phasePercents: mergedPhasePercents,
+                rangeLimiters: normalizeRangeLimiters({
+                    ...currentSettings.rangeLimiters,
+                    ...(updates.rangeLimiters || {}),
+                }),
+            };
+            await saveUserProfile({ ...profile, settings: nextSettings, updatedAt: new Date().toISOString() });
+            return nextSettings;
+        } catch (error) {
+            console.error('Error saving settings:', error);
+            return null;
+        }
+    };
+
+    const handleDarkModeToggle = (value) => {
+        setDarkMode(value);
+    };
+
+
+
+    const handleNotificationsToggle = (value) => {
+        setNotifications(value);
+        updateSettings({ notifications: value });
+    };
+
+    const handleSeedDatabase = async () => {
+        const result = await seedDatabase();
+        if (result.success) {
+            alert(`✅ Database seeded!\n\n${result.ingredientsAdded} ingredients added\n${result.dishesAdded} dishes created\n\nGo to Ingredients or Dishes to see them!`);
+        } else {
+            alert(`❌ Seeding failed:\n${result.error}`);
+        }
+    };
+
+    const handleWeekStartDayChange = (dayValue) => {
+        setWeekStartDay(dayValue);
+        updateSettings({ weekStartDay: dayValue });
+    };
+
+    const getSliderValue = (phaseKey) => {
+        const parsed = parsePercentOrNull(phasePercentTexts[phaseKey]);
+        if (parsed === null) {
+            return phasePercentPersisted[phaseKey];
+        }
+        return clampPercent(parsed);
+    };
+
+    const commitPhasePercent = async (phaseKey, valueOrText) => {
+        const nextRaw = typeof valueOrText === 'number'
+            ? Math.round(valueOrText)
+            : parsePercentOrNull(valueOrText);
+        const fallbackValue = DEFAULT_PHASE_PERCENTS[phaseKey];
+        const clampedValue = clampPercent(nextRaw ?? fallbackValue, phaseKey);
+        const nextSettings = await updateSettings({ phasePercents: { [phaseKey]: clampedValue } });
+        if (!nextSettings?.phasePercents) {
+            return;
+        }
+
+        setPhasePercentPersisted(nextSettings.phasePercents);
+        setPhasePercentTexts({
+            bulk: nextSettings.phasePercents.bulk.toString(),
+            cut: nextSettings.phasePercents.cut.toString(),
+        });
+    };
+
+    const commitRangeLimiter = async (phaseKey, value) => {
+        const nextRaw = parseRangeLimiterOrNull(value);
+        const fallbackValue = DEFAULT_RANGE_LIMITERS[phaseKey];
+        const finalValue = nextRaw ?? fallbackValue;
+
+        const nextSettings = await updateSettings({ rangeLimiters: { [phaseKey]: finalValue } });
+        if (!nextSettings?.rangeLimiters) return;
+
+        setRangeLimitersPersisted(nextSettings.rangeLimiters);
+        setRangeLimiterTexts({
+            bulk: nextSettings.rangeLimiters.bulk.toString(),
+            cut: nextSettings.rangeLimiters.cut.toString(),
+        });
+    };
+
+    const handleTabPress = (tabId) => {
+        setActiveTab(tabId);
+
+        // Navigate based on tab
+        switch (tabId) {
+            case 'planner':
+                navigation.navigate('Diet');
+                break;
+            case 'cart':
+                navigation.navigate('Cart');
+                break;
+            case 'dishes':
+                navigation.navigate('Dishes');
+                break;
+            case 'ingredients':
+                navigation.navigate('Ingredients');
+                break;
+            case 'home':
+                navigation.navigate('Dashboard');
+                break;
+            default:
+                break;
+        }
+    };
+
+    // Dynamic styles
+    const dynamicStyles = {
+        container: {
+            flex: 1,
+            backgroundColor: colors.background,
+        },
+        header: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingHorizontal: 20,
+            paddingVertical: 16,
+        },
+        headerTitle: {
+            fontSize: 20,
+            fontWeight: '600',
+            color: colors.text,
+        },
+        sectionTitle: {
+            fontSize: 12,
+            fontWeight: '600',
+            color: colors.textSecondary,
+            letterSpacing: 1,
+            marginBottom: 12,
+        },
+        settingItem: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            backgroundColor: colors.surface,
+            borderRadius: 12,
+            padding: 16,
+            marginBottom: 8,
+        },
+        phaseSettingCard: {
+            flexDirection: 'column',
+            alignItems: 'stretch',
+        },
+        phaseHeaderRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: 10,
+        },
+        phaseLabelWrap: {
+            flex: 1,
+            marginRight: 12,
+        },
+        phaseSlider: {
+            width: '100%',
+            height: 36,
+        },
+        settingLabel: {
+            fontSize: 16,
+            fontWeight: '500',
+            color: colors.text,
+            marginBottom: 4,
+        },
+        settingDescription: {
+            fontSize: 13,
+            color: colors.textSecondary,
+        },
+        percentInput: {
+            minWidth: 72,
+            textAlign: 'right',
+            fontSize: 16,
+            color: colors.text,
+            fontWeight: '600',
+            paddingVertical: 6,
+            paddingHorizontal: 10,
+            borderRadius: 8,
+            backgroundColor: colors.surfaceLight,
+        },
+        settingButton: {
+            backgroundColor: colors.surface,
+            borderRadius: 12,
+            padding: 16,
+            alignItems: 'center',
+            marginBottom: 8,
+        },
+        settingButtonText: {
+            fontSize: 16,
+            color: colors.primary,
+            fontWeight: '500',
+        },
+        dangerButton: {
+            backgroundColor: colors.surface,
+            borderWidth: 1,
+            borderColor: colors.error,
+            borderRadius: 12,
+            padding: 16,
+            alignItems: 'center',
+            marginBottom: 8,
+        },
+        dangerButtonText: {
+            fontSize: 16,
+            color: colors.error,
+            fontWeight: '500',
+        },
+        aboutItem: {
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            backgroundColor: colors.surface,
+            borderRadius: 12,
+            padding: 16,
+            marginBottom: 8,
+        },
+        aboutLabel: {
+            fontSize: 16,
+            color: colors.text,
+        },
+        aboutValue: {
+            fontSize: 16,
+            color: colors.textSecondary,
+        },
+    };
+
+    return (
+        <SafeAreaView style={dynamicStyles.container}>
+            <StatusBar
+                barStyle={isDarkMode ? "light-content" : "dark-content"}
+                backgroundColor={colors.background}
+            />
+
+            {/* Header */}
+            <View style={dynamicStyles.header}>
+                <TouchableOpacity
+                    style={{ padding: 8 }}
+                    onPress={() => navigation.goBack()}
+                >
+                    <BackIcon color={colors.text} />
+                </TouchableOpacity>
+                <Text style={dynamicStyles.headerTitle}>Settings</Text>
+                <View style={{ width: 40 }} />
+            </View>
+
+            <ScrollView
+                style={{ flex: 1 }}
+                contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
+                showsVerticalScrollIndicator={false}
+            >
+                {/* Profile Section */}
+                <View style={{ marginBottom: 32 }}>
+                    <Text style={dynamicStyles.sectionTitle}>PROFILE</Text>
+
+                    <TouchableOpacity
+                        style={dynamicStyles.settingButton}
+                        onPress={() => navigation.navigate('ProfileSetup')}
+                    >
+                        <Text style={dynamicStyles.settingButtonText}>Edit Profile</Text>
+                    </TouchableOpacity>
+                </View>
+
+                {/* Planner Section */}
+                <View style={{ marginBottom: 32 }}>
+                    <Text style={dynamicStyles.sectionTitle}>PLANNER</Text>
+
+                    <View style={dynamicStyles.settingItem}>
+                        <View style={{ flex: 1 }}>
+                            <Text style={dynamicStyles.settingLabel}>Week Starts On</Text>
+                            <Text style={dynamicStyles.settingDescription}>
+                                Choose which day your meal planner week begins
+                            </Text>
+                            <View style={{ flexDirection: 'row', marginTop: 12, justifyContent: 'space-between' }}>
+                                {DAYS_OF_WEEK.map((day) => (
+                                    <TouchableOpacity
+                                        key={day.value}
+                                        onPress={() => handleWeekStartDayChange(day.value)}
+                                        style={{
+                                            paddingVertical: 8,
+                                            paddingHorizontal: 10,
+                                            borderRadius: 8,
+                                            backgroundColor: weekStartDay === day.value ? colors.primary : colors.surfaceLight,
+                                        }}
+                                    >
+                                        <Text style={{
+                                            fontSize: 13,
+                                            fontWeight: weekStartDay === day.value ? '600' : '400',
+                                            color: weekStartDay === day.value ? '#000' : colors.textSecondary,
+                                        }}>
+                                            {day.label}
+                                        </Text>
+                                    </TouchableOpacity>
+                                ))}
+                            </View>
+                        </View>
+                    </View>
+                </View>
+
+                {/* Calories Section */}
+                <View style={{ marginBottom: 32 }}>
+                    <Text style={dynamicStyles.sectionTitle}>CALORIE GOAL ADJUSTMENTS</Text>
+
+                    <View style={[dynamicStyles.settingItem, dynamicStyles.phaseSettingCard]}>
+                        <View style={dynamicStyles.phaseHeaderRow}>
+                            <View style={dynamicStyles.phaseLabelWrap}>
+                                <Text style={dynamicStyles.settingLabel}>Bulk (%)</Text>
+                                <Text style={dynamicStyles.settingDescription}>Applied to total energy demand</Text>
+                            </View>
+                            <TextInput
+                                value={phasePercentTexts.bulk}
+                                onChangeText={(text) => setPhasePercentText('bulk', text)}
+                                onBlur={() => commitPhasePercent('bulk', phasePercentTexts.bulk)}
+                                onSubmitEditing={() => commitPhasePercent('bulk', phasePercentTexts.bulk)}
+                                keyboardType="numeric"
+                                style={dynamicStyles.percentInput}
+                                maxLength={4}
+                            />
+                        </View>
+                        <Slider
+                            style={dynamicStyles.phaseSlider}
+                            minimumValue={PHASE_PERCENT_MIN_BULK}
+                            maximumValue={PHASE_PERCENT_MAX_BULK}
+                            step={1}
+                            value={getSliderValue('bulk')}
+                            onValueChange={(value) => setPhasePercentText('bulk', String(Math.round(value)))}
+                            onSlidingComplete={(value) => commitPhasePercent('bulk', value)}
+                            minimumTrackTintColor={colors.primary}
+                            maximumTrackTintColor={colors.surfaceLight}
+                            thumbTintColor={colors.text}
+                        />
+                        {(() => {
+                            const tdee = calculateUserTDEE();
+                            if (!tdee) {
+                                return (
+                                    <Text style={[dynamicStyles.settingDescription, { marginTop: 8, textAlign: 'center', fontStyle: 'italic' }]}>
+                                        Complete your profile to see calorie amounts
+                                    </Text>
+                                );
+                            }
+                            const currentPercent = getSliderValue('bulk');
+                            const calories = Math.round(tdee * (1 + currentPercent / 100));
+                            return (
+                                <Text style={[dynamicStyles.settingDescription, { marginTop: 8, textAlign: 'center' }]}>
+                                    = {calories} kcal total ({tdee} TDEE + {Math.round(tdee * currentPercent / 100)} kcal)
+                                </Text>
+                            );
+                        })()}
+
+
+                        {/* Range Limiter for Bulk */}
+                        <View style={{ marginTop: 12, borderTopWidth: 1, borderTopColor: colors.surfaceLight, paddingTop: 12 }}>
+                            <View style={dynamicStyles.phaseHeaderRow}>
+                                <View style={dynamicStyles.phaseLabelWrap}>
+                                    <Text style={[dynamicStyles.settingLabel, { fontSize: 14 }]}>Range Limiter (kcal)</Text>
+                                    <Text style={dynamicStyles.settingDescription}>Allowed deviation before alerts</Text>
+                                </View>
+                                <TextInput
+                                    value={rangeLimiterTexts.bulk}
+                                    onChangeText={(text) => setRangeLimiterText('bulk', text)}
+                                    onBlur={() => commitRangeLimiter('bulk', rangeLimiterTexts.bulk)}
+                                    onSubmitEditing={() => commitRangeLimiter('bulk', rangeLimiterTexts.bulk)}
+                                    keyboardType="numeric"
+                                    style={dynamicStyles.percentInput}
+                                    maxLength={4}
+                                />
+                            </View>
+                        </View>
+                    </View>
+
+                    <View style={[dynamicStyles.settingItem, dynamicStyles.phaseSettingCard]}>
+                        <View style={dynamicStyles.phaseHeaderRow}>
+                            <View style={dynamicStyles.phaseLabelWrap}>
+                                <Text style={dynamicStyles.settingLabel}>Cut (%)</Text>
+                                <Text style={dynamicStyles.settingDescription}>Applied to total energy demand</Text>
+                            </View>
+                            <TextInput
+                                value={phasePercentTexts.cut}
+                                onChangeText={(text) => setPhasePercentText('cut', text)}
+                                onBlur={() => commitPhasePercent('cut', phasePercentTexts.cut)}
+                                onSubmitEditing={() => commitPhasePercent('cut', phasePercentTexts.cut)}
+                                keyboardType="numeric"
+                                style={dynamicStyles.percentInput}
+                                maxLength={4}
+                            />
+                        </View>
+                        <Slider
+                            style={dynamicStyles.phaseSlider}
+                            minimumValue={0}
+                            maximumValue={-PHASE_PERCENT_MIN_CUT}
+                            step={1}
+                            value={-getSliderValue('cut')}
+                            onValueChange={(value) => setPhasePercentText('cut', String(Math.round(-value)))}
+                            onSlidingComplete={(value) => commitPhasePercent('cut', -value)}
+                            minimumTrackTintColor={colors.primary}
+                            maximumTrackTintColor={colors.surfaceLight}
+                            thumbTintColor={colors.text}
+                        />
+                        {(() => {
+                            const tdee = calculateUserTDEE();
+                            if (!tdee) {
+                                return (
+                                    <Text style={[dynamicStyles.settingDescription, { marginTop: 8, textAlign: 'center', fontStyle: 'italic' }]}>
+                                        Complete your profile to see calorie amounts
+                                    </Text>
+                                );
+                            }
+                            const currentPercent = getSliderValue('cut');
+                            const calories = Math.round(tdee * (1 + currentPercent / 100));
+                            return (
+                                <Text style={[dynamicStyles.settingDescription, { marginTop: 8, textAlign: 'center' }]}>
+                                    = {calories} kcal total ({tdee} TDEE {Math.round(tdee * currentPercent / 100)} kcal)
+                                </Text>
+                            );
+                        })()}
+
+
+                        {/* Range Limiter for Cut */}
+                        <View style={{ marginTop: 12, borderTopWidth: 1, borderTopColor: colors.surfaceLight, paddingTop: 12 }}>
+                            <View style={dynamicStyles.phaseHeaderRow}>
+                                <View style={dynamicStyles.phaseLabelWrap}>
+                                    <Text style={[dynamicStyles.settingLabel, { fontSize: 14 }]}>Range Limiter (kcal)</Text>
+                                    <Text style={dynamicStyles.settingDescription}>Allowed deviation before alerts</Text>
+                                </View>
+                                <TextInput
+                                    value={rangeLimiterTexts.cut}
+                                    onChangeText={(text) => setRangeLimiterText('cut', text)}
+                                    onBlur={() => commitRangeLimiter('cut', rangeLimiterTexts.cut)}
+                                    onSubmitEditing={() => commitRangeLimiter('cut', rangeLimiterTexts.cut)}
+                                    keyboardType="numeric"
+                                    style={dynamicStyles.percentInput}
+                                    maxLength={4}
+                                />
+                            </View>
+                        </View>
+                    </View>
+
+                    <View style={dynamicStyles.settingItem}>
+                        <View style={{ flex: 1 }}>
+                            <Text style={dynamicStyles.settingLabel}>Maintenance</Text>
+                            <Text style={dynamicStyles.settingDescription}>
+                                Fixed at {100 + DEFAULT_PHASE_PERCENTS.maintenance}% of total energy demand
+                            </Text>
+                        </View>
+                    </View>
+
+                    {/* Calorie Preview Section */}
+                    {(() => {
+                        const tdee = calculateUserTDEE();
+                        if (!tdee) return null;
+
+                        const bulkCalories = Math.round(tdee * (1 + phasePercentPersisted.bulk / 100));
+                        const cutCalories = Math.round(tdee * (1 + phasePercentPersisted.cut / 100));
+                        const maintenanceCalories = Math.round(tdee * (1 + DEFAULT_PHASE_PERCENTS.maintenance / 100));
+
+                        return (
+                            <View style={{ marginTop: 16 }}>
+                                <Text style={[dynamicStyles.sectionTitle, { marginBottom: 12 }]}>CALORIE PREVIEW</Text>
+                                <View style={dynamicStyles.settingItem}>
+                                    <View style={{ flex: 1 }}>
+                                        <Text style={dynamicStyles.settingLabel}>Base TDEE</Text>
+                                        <Text style={dynamicStyles.settingDescription}>Your total daily energy expenditure</Text>
+                                    </View>
+                                    <Text style={[dynamicStyles.settingLabel, { fontSize: 18 }]}>{tdee} kcal</Text>
+                                </View>
+                                <View style={dynamicStyles.settingItem}>
+                                    <View style={{ flex: 1 }}>
+                                        <Text style={dynamicStyles.settingLabel}>Bulk Target</Text>
+                                        <Text style={dynamicStyles.settingDescription}>+{phasePercentPersisted.bulk}% surplus</Text>
+                                    </View>
+                                    <Text style={[dynamicStyles.settingLabel, { fontSize: 18, color: colors.success }]}>{bulkCalories} kcal</Text>
+                                </View>
+                                <View style={dynamicStyles.settingItem}>
+                                    <View style={{ flex: 1 }}>
+                                        <Text style={dynamicStyles.settingLabel}>Maintenance Target</Text>
+                                        <Text style={dynamicStyles.settingDescription}>{100 + DEFAULT_PHASE_PERCENTS.maintenance}% of total energy demand</Text>
+                                    </View>
+                                    <Text style={[dynamicStyles.settingLabel, { fontSize: 18, color: colors.primary }]}>{maintenanceCalories} kcal</Text>
+                                </View>
+                                <View style={dynamicStyles.settingItem}>
+                                    <View style={{ flex: 1 }}>
+                                        <Text style={dynamicStyles.settingLabel}>Cut Target</Text>
+                                        <Text style={dynamicStyles.settingDescription}>{phasePercentPersisted.cut}% deficit</Text>
+                                    </View>
+                                    <Text style={[dynamicStyles.settingLabel, { fontSize: 18, color: colors.error }]}>{cutCalories} kcal</Text>
+                                </View>
+                            </View>
+                        );
+                    })()}
+
+                </View>
+
+                {/* Appearance Section */}
+                <View style={{ marginBottom: 32 }}>
+                    <Text style={dynamicStyles.sectionTitle}>APPEARANCE</Text>
+
+                    <View style={dynamicStyles.settingItem}>
+                        <View style={{ flex: 1, marginRight: 16 }}>
+                            <Text style={dynamicStyles.settingLabel}>Dark Mode</Text>
+                            <Text style={dynamicStyles.settingDescription}>
+                                Use dark theme for better visibility at night
+                            </Text>
+                        </View>
+                        <Switch
+                            value={isDarkMode}
+                            onValueChange={handleDarkModeToggle}
+                            trackColor={{ false: colors.surfaceLight, true: colors.primary }}
+                            thumbColor={colors.text}
+                        />
+                    </View>
+                </View>
+
+                {/* Notifications Section */}
+                <View style={{ marginBottom: 32 }}>
+                    <Text style={dynamicStyles.sectionTitle}>NOTIFICATIONS</Text>
+
+                    <View style={dynamicStyles.settingItem}>
+                        <View style={{ flex: 1, marginRight: 16 }}>
+                            <Text style={dynamicStyles.settingLabel}>Push Notifications</Text>
+                            <Text style={dynamicStyles.settingDescription}>
+                                Receive reminders for meals and weigh-ins
+                            </Text>
+                        </View>
+                        <Switch
+                            value={notifications}
+                            onValueChange={handleNotificationsToggle}
+                            trackColor={{ false: colors.surfaceLight, true: colors.primary }}
+                            thumbColor={colors.text}
+                        />
+                    </View>
+                </View>
+
+                {/* Data Section */}
+                <View style={{ marginBottom: 32 }}>
+                    <Text style={dynamicStyles.sectionTitle}>DATA</Text>
+
+                    <TouchableOpacity
+                        style={dynamicStyles.settingButton}
+                        onPress={handleSeedDatabase}
+                    >
+                        <Text style={[dynamicStyles.settingButtonText, { color: colors.primary }]}>
+                            🌱 Seed Sample Data
+                        </Text>
+                    </TouchableOpacity>
+
+                    <Text style={[dynamicStyles.settingDescription, { marginTop: 8, paddingHorizontal: 16 }]}>
+                        Add 20 sample ingredients and 5 dishes
+                    </Text>
+
+                    <TouchableOpacity style={[dynamicStyles.settingButton, { marginTop: 16 }]}>
+                        <Text style={dynamicStyles.settingButtonText}>Export Data</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity style={dynamicStyles.dangerButton}>
+                        <Text style={dynamicStyles.dangerButtonText}>Clear All Data</Text>
+                    </TouchableOpacity>
+                </View>
+
+                {/* About Section */}
+                <View style={{ marginBottom: 32 }}>
+                    <Text style={dynamicStyles.sectionTitle}>ABOUT</Text>
+
+                    <View style={dynamicStyles.aboutItem}>
+                        <Text style={dynamicStyles.aboutLabel}>Version</Text>
+                        <Text style={dynamicStyles.aboutValue}>1.0.0</Text>
+                    </View>
+
+                    <View style={dynamicStyles.aboutItem}>
+                        <Text style={dynamicStyles.aboutLabel}>Build</Text>
+                        <Text style={dynamicStyles.aboutValue}>2024.12.13</Text>
+                    </View>
+                </View>
+            </ScrollView>
+
+            {/* Bottom Navigation */}
+            <BottomNav activeTab={activeTab} onTabPress={handleTabPress} />
+        </SafeAreaView>
+    );
+};
+
+export default SettingsScreen;
