@@ -1,0 +1,140 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] - 2026-03-14
+
+### Added
+
+- Project README with feature overview and tech stack documentation
+
+## [0.9.0] - 2026-03-14
+
+### Added
+
+- Settings screen with dark/light mode toggle
+- Phase configuration (bulk/cut/maintenance) with percentage sliders and calorie preview
+- Range limiter settings for allowed calorie deviation
+- Configurable week start day for meal planner
+- Push notification toggle (placeholder)
+- Database seeding button for sample data
+- Export data and clear all data buttons (placeholder)
+
+## [0.8.0] - 2026-03-14
+
+### Added
+
+- Shopping cart screen with automatic ingredient aggregation from meal plans
+- Grouped shopping list by store section
+- Stock tracking with check-off functionality
+- Price calculation per ingredient and total
+
+## [0.7.0] - 2026-03-14
+
+### Added
+
+- Meal planning screen with weekly calendar view
+- Drag-and-drop date scroller for week navigation
+- Meal slots (breakfast, lunch, dinner, snacks) with dish assignment
+- Daily calorie and macro summary per day
+- Week preset system (save/load/delete weekly meal plans)
+- Preset menu modal for managing saved week templates
+
+## [0.6.0] - 2026-03-14
+
+### Added
+
+- Dish management screen with CRUD operations
+- Dish creation modal with ingredient composition
+- Per-serving nutritional breakdown (calories, protein, carbs, fat)
+- Automatic price calculation based on ingredient costs
+- Search and filter functionality for dishes
+
+## [0.5.0] - 2026-03-14
+
+### Added
+
+- Ingredient management screen with CRUD operations
+- Add ingredient modal with nutritional data input
+- Store section categorization for ingredients
+- Stock tracking (grams per package, grams in stock)
+- Price per package with automatic price-per-kg calculation
+- Search and filter functionality for ingredients
+
+## [0.4.0] - 2026-03-14
+
+### Added
+
+- Dashboard screen with daily calorie ring visualization
+- Compact calorie and macro summary display
+- Macro cards for protein, carbs, and fat tracking
+- Nutrient bar visualization component
+- Phase indicator showing current bulk/cut/maintenance phase
+- Weight history chart with monthly averages
+- Weight input modal for daily weigh-ins
+- Calorie ring component with animated SVG progress
+
+## [0.3.0] - 2026-03-14
+
+### Added
+
+- Welcome screen with app introduction
+- Profile setup screen with multi-step form
+- User profile persistence (name, birthday, gender, height, weight)
+- Activity level configuration with 6 categories (sleep, sit/lie, sit, sit/walk, walk/stand, stressful)
+- Gym cost tracking field
+- Conditional navigation (skip onboarding if profile exists)
+
+## [0.2.0] - 2026-03-14
+
+### Added
+
+- SQLite database layer for native platforms (iOS/Android)
+- AsyncStorage-based database layer for web platform
+- Platform-specific database routing via Metro bundler
+- Database migration from AsyncStorage to SQLite
+- Storage abstraction layer with unified API for all CRUD operations
+- Static food database with ~30 predefined ingredients
+- Meal plan templates (6 preset plans)
+- Nutritional calculation utilities (BMR via Harris-Benedict, TDEE with PAL weighting)
+- Phase management logic (bulk/cut/maintenance) with configurable percentages
+- Macro split calculations (protein, carbs, fat)
+- Database seeding utility for sample data
+
+## [0.1.0] - 2026-03-14
+
+### Added
+
+- App shell with React Navigation stack navigator
+- Bottom navigation bar with 5 tabs (Planner, Cart, Home, Dishes, Ingredients)
+- Tab reordering via drag-and-drop with persistence
+- 8 placeholder screens (Welcome, ProfileSetup, Dashboard, Diet, Cart, Dishes, Ingredients, Settings)
+- Dark/light theme system with Context API
+- Theme persistence via AsyncStorage
+- Color palette definitions for both themes
+- Reusable UI primitives (Button, InputField, ConfirmModal)
+
+## [0.0.1] - 2026-03-14
+
+### Added
+
+- Initial Expo project setup (SDK ~54.0.29)
+- React Native 0.81.5 with React 19.1.0
+- Core dependencies (expo-sqlite, react-navigation, react-native-svg, async-storage)
+- Metro bundler configuration
+- Project structure with src/ directory layout
+
+[1.0.0]: https://github.com/BenedictGlatz/fit-fuel-mobile/compare/v0.9.0...v1.0.0
+[0.9.0]: https://github.com/BenedictGlatz/fit-fuel-mobile/compare/v0.8.0...v0.9.0
+[0.8.0]: https://github.com/BenedictGlatz/fit-fuel-mobile/compare/v0.7.0...v0.8.0
+[0.7.0]: https://github.com/BenedictGlatz/fit-fuel-mobile/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/BenedictGlatz/fit-fuel-mobile/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/BenedictGlatz/fit-fuel-mobile/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/BenedictGlatz/fit-fuel-mobile/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/BenedictGlatz/fit-fuel-mobile/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/BenedictGlatz/fit-fuel-mobile/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/BenedictGlatz/fit-fuel-mobile/compare/v0.0.1...v0.1.0
+[0.0.1]: https://github.com/BenedictGlatz/fit-fuel-mobile/releases/tag/v0.0.1
