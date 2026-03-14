@@ -1,0 +1,97 @@
+import React from 'react';
+import { Modal, View, Text, StyleSheet, TouchableOpacity, TouchableWithoutFeedback } from 'react-native';
+import { useTheme } from '../theme/ThemeContext';
+
+const ConfirmModal = ({ visible, title, message, onCancel, onConfirm, confirmText = 'Confirm', cancelText = 'Cancel' }) => {
+    const { colors } = useTheme();
+
+    return (
+        <Modal
+            visible={visible}
+            transparent={true}
+            animationType="fade"
+            onRequestClose={onCancel}
+        >
+            <TouchableWithoutFeedback onPress={onCancel}>
+                <View style={styles.overlay}>
+                    <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
+                        <View style={[styles.modalContainer, { backgroundColor: colors.surface }]}>
+                            <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
+                            <Text style={[styles.message, { color: colors.textSecondary }]}>{message}</Text>
+
+                            <View style={styles.buttonsRow}>
+                                <TouchableOpacity
+                                    style={[styles.button, { backgroundColor: colors.background }]}
+                                    onPress={onCancel}
+                                >
+                                    <Text style={[styles.buttonText, { color: colors.text }]}>{cancelText}</Text>
+                                </TouchableOpacity>
+
+                                <TouchableOpacity
+                                    style={[styles.button, styles.confirmButton, { backgroundColor: colors.primary }]}
+                                    onPress={onConfirm}
+                                >
+                                    <Text style={[styles.buttonText, styles.confirmButtonText]}>{confirmText}</Text>
+                                </TouchableOpacity>
+                            </View>
+                        </View>
+                    </TouchableWithoutFeedback>
+                </View>
+            </TouchableWithoutFeedback>
+        </Modal>
+    );
+};
+
+const styles = StyleSheet.create({
+    overlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0,0,0,0.5)',
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: 20,
+    },
+    modalContainer: {
+        width: '100%',
+        maxWidth: 400,
+        borderRadius: 16,
+        padding: 24,
+        elevation: 5,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.25,
+        shadowRadius: 4,
+    },
+    title: {
+        fontSize: 18,
+        fontWeight: '700',
+        marginBottom: 12,
+    },
+    message: {
+        fontSize: 15,
+        lineHeight: 22,
+        marginBottom: 24,
+    },
+    buttonsRow: {
+        flexDirection: 'row',
+        justifyContent: 'flex-end',
+        gap: 12,
+    },
+    button: {
+        paddingVertical: 10,
+        paddingHorizontal: 16,
+        borderRadius: 8,
+        minWidth: 80,
+        alignItems: 'center',
+    },
+    confirmButton: {
+    },
+    buttonText: {
+        fontSize: 15,
+        fontWeight: '600',
+    },
+    confirmButtonText: {
+        color: '#0F0F0F',
+    }
+});
+
+export default ConfirmModal;
