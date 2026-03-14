@@ -1,8 +1,8 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Animated, PanResponder, Dimensions } from 'react-native';
 import Svg, { Path, Circle, Line, Rect } from 'react-native-svg';
 import { useTheme } from '../theme/ThemeContext';
-// Storage imports will be added when database layer is available
+import { saveTabOrder, loadTabOrder } from '../utils/storage';
 
 // Planner Icon (Calendar grid)
 const PlannerIcon = ({ active, color }) => (
@@ -98,7 +98,27 @@ const BottomNav = ({ activeTab = 'home', onTabPress }) => {
     const screenWidth = Dimensions.get('window').width;
     const tabWidth = screenWidth / DEFAULT_TABS.length;
 
+    // Load custom tab order on mount
+    useEffect(() => {
+        const loadCustomOrder = async () => {
+            const savedOrder = await loadTabOrder();
+            if (savedOrder && Array.isArray(savedOrder)) {
+                const reorderedTabs = savedOrder
+                    .map(id => DEFAULT_TABS.find(tab => tab.id === id))
+                    .filter(Boolean);
 
+                DEFAULT_TABS.forEach(tab => {
+                    if (!reorderedTabs.find(t => t.id === tab.id)) {
+                        reorderedTabs.push(tab);
+                    }
+                });
+
+                setTabs(reorderedTabs);
+            }
+        };
+
+        loadCustomOrder();
+    }, []);
 
     const handleLongPressStart = (index) => {
         longPressTimer.current = setTimeout(() => {
@@ -136,6 +156,8 @@ const BottomNav = ({ activeTab = 'home', onTabPress }) => {
             },
             onPanResponderRelease: () => {
                 if (draggedIndex !== null) {
+                    const tabOrder = tabs.map(tab => tab.id);
+                    saveTabOrder(tabOrder);
                     setDraggedIndex(null);
                 }
             },
