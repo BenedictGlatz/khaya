@@ -44,16 +44,26 @@ const BackIcon = ({ color }) => (
     </Svg>
 );
 
+const DAYS_OF_WEEK = [
+    { value: 1, label: 'Mon', fullLabel: 'Monday' },
+    { value: 2, label: 'Tue', fullLabel: 'Tuesday' },
+    { value: 3, label: 'Wed', fullLabel: 'Wednesday' },
+    { value: 4, label: 'Thu', fullLabel: 'Thursday' },
+    { value: 5, label: 'Fri', fullLabel: 'Friday' },
+    { value: 6, label: 'Sat', fullLabel: 'Saturday' },
+    { value: 0, label: 'Sun', fullLabel: 'Sunday' },
+];
+
 const SettingsScreen = ({ navigation }) => {
     const { colors, isDarkMode, setDarkMode } = useTheme();
     const [notifications, setNotifications] = useState(true);
     const [weekStartDay, setWeekStartDay] = useState(1); // 0=Sun, 1=Mon, ..., 6=Sat (default: Monday)
-    const [phasePercentTexts, setPhasePercentTexts] = useState({
+    const [phasePercentsTexts, setPhasePercentsTexts] = useState({
         bulk: DEFAULT_PHASE_PERCENTS.bulk.toString(),
         cut: DEFAULT_PHASE_PERCENTS.cut.toString(),
     });
-    const [phasePercentPersisted, setPhasePercentPersisted] = useState(DEFAULT_PHASE_PERCENTS);
-    const [rangeLimiterTexts, setRangeLimiterTexts] = useState({
+    const [phasePercentsPersisted, setPhasePercentsPersisted] = useState(DEFAULT_PHASE_PERCENTS);
+    const [rangeLimitersTexts, setRangeLimitersTexts] = useState({
         bulk: DEFAULT_RANGE_LIMITERS.bulk.toString(),
         cut: DEFAULT_RANGE_LIMITERS.cut.toString(),
     });
@@ -62,16 +72,6 @@ const SettingsScreen = ({ navigation }) => {
     const [latestWeight, setLatestWeight] = useState(null);
     const [activeTab, setActiveTab] = useState('home'); // Track active tab for navigation
 
-    const DAYS_OF_WEEK = [
-        { value: 1, label: 'Mon', fullLabel: 'Monday' },
-        { value: 2, label: 'Tue', fullLabel: 'Tuesday' },
-        { value: 3, label: 'Wed', fullLabel: 'Wednesday' },
-        { value: 4, label: 'Thu', fullLabel: 'Thursday' },
-        { value: 5, label: 'Fri', fullLabel: 'Friday' },
-        { value: 6, label: 'Sat', fullLabel: 'Saturday' },
-        { value: 0, label: 'Sun', fullLabel: 'Sunday' },
-    ];
-
     useEffect(() => {
         // Load settings from storage
         loadUserProfile().then(async profile => {
@@ -79,13 +79,13 @@ const SettingsScreen = ({ navigation }) => {
             const settings = normalizeProfileSettings(profile?.settings);
             setNotifications(settings.notifications ?? true);
             setWeekStartDay(settings.weekStartDay ?? 1);
-            setPhasePercentPersisted(settings.phasePercents);
-            setPhasePercentTexts({
+            setPhasePercentsPersisted(settings.phasePercents);
+            setPhasePercentsTexts({
                 bulk: settings.phasePercents.bulk.toString(),
                 cut: settings.phasePercents.cut.toString(),
             });
             setRangeLimitersPersisted(settings.rangeLimiters);
-            setRangeLimiterTexts({
+            setRangeLimitersTexts({
                 bulk: settings.rangeLimiters.bulk.toString(),
                 cut: settings.rangeLimiters.cut.toString(),
             });
@@ -129,18 +129,18 @@ const SettingsScreen = ({ navigation }) => {
         return (Number.isFinite(parsed) && parsed >= 0) ? parsed : null;
     };
 
-    const setPhasePercentText = (phaseKey, value) => {
+    const setPhasePercentsText = (phaseKey, value) => {
         const sanitized = sanitizePercentInput(value);
-        setPhasePercentTexts((prev) => ({
+        setPhasePercentsTexts((prev) => ({
             ...prev,
             [phaseKey]: sanitized,
         }));
     };
 
-    const setRangeLimiterText = (phaseKey, value) => {
+    const setRangeLimitersText = (phaseKey, value) => {
         // Only allow positive integers
         const sanitized = value.replace(/[^0-9]/g, '');
-        setRangeLimiterTexts((prev) => ({
+        setRangeLimitersTexts((prev) => ({
             ...prev,
             [phaseKey]: sanitized,
         }));
@@ -197,9 +197,9 @@ const SettingsScreen = ({ navigation }) => {
     };
 
     const getSliderValue = (phaseKey) => {
-        const parsed = parsePercentOrNull(phasePercentTexts[phaseKey]);
+        const parsed = parsePercentOrNull(phasePercentsTexts[phaseKey]);
         if (parsed === null) {
-            return phasePercentPersisted[phaseKey];
+            return phasePercentsPersisted[phaseKey];
         }
         return clampPercent(parsed);
     };
@@ -215,8 +215,8 @@ const SettingsScreen = ({ navigation }) => {
             return;
         }
 
-        setPhasePercentPersisted(nextSettings.phasePercents);
-        setPhasePercentTexts({
+        setPhasePercentsPersisted(nextSettings.phasePercents);
+        setPhasePercentsTexts({
             bulk: nextSettings.phasePercents.bulk.toString(),
             cut: nextSettings.phasePercents.cut.toString(),
         });
@@ -231,7 +231,7 @@ const SettingsScreen = ({ navigation }) => {
         if (!nextSettings?.rangeLimiters) return;
 
         setRangeLimitersPersisted(nextSettings.rangeLimiters);
-        setRangeLimiterTexts({
+        setRangeLimitersTexts({
             bulk: nextSettings.rangeLimiters.bulk.toString(),
             cut: nextSettings.rangeLimiters.cut.toString(),
         });
@@ -463,10 +463,10 @@ const SettingsScreen = ({ navigation }) => {
                                 <Text style={dynamicStyles.settingDescription}>Applied to total energy demand</Text>
                             </View>
                             <TextInput
-                                value={phasePercentTexts.bulk}
-                                onChangeText={(text) => setPhasePercentText('bulk', text)}
-                                onBlur={() => commitPhasePercent('bulk', phasePercentTexts.bulk)}
-                                onSubmitEditing={() => commitPhasePercent('bulk', phasePercentTexts.bulk)}
+                                value={phasePercentsTexts.bulk}
+                                onChangeText={(text) => setPhasePercentsText('bulk', text)}
+                                onBlur={() => commitPhasePercent('bulk', phasePercentsTexts.bulk)}
+                                onSubmitEditing={() => commitPhasePercent('bulk', phasePercentsTexts.bulk)}
                                 keyboardType="numeric"
                                 style={dynamicStyles.percentInput}
                                 maxLength={4}
@@ -478,7 +478,7 @@ const SettingsScreen = ({ navigation }) => {
                             maximumValue={PHASE_PERCENT_MAX_BULK}
                             step={1}
                             value={getSliderValue('bulk')}
-                            onValueChange={(value) => setPhasePercentText('bulk', String(Math.round(value)))}
+                            onValueChange={(value) => setPhasePercentsText('bulk', String(Math.round(value)))}
                             onSlidingComplete={(value) => commitPhasePercent('bulk', value)}
                             minimumTrackTintColor={colors.primary}
                             maximumTrackTintColor={colors.surfaceLight}
@@ -511,10 +511,10 @@ const SettingsScreen = ({ navigation }) => {
                                     <Text style={dynamicStyles.settingDescription}>Allowed deviation before alerts</Text>
                                 </View>
                                 <TextInput
-                                    value={rangeLimiterTexts.bulk}
-                                    onChangeText={(text) => setRangeLimiterText('bulk', text)}
-                                    onBlur={() => commitRangeLimiter('bulk', rangeLimiterTexts.bulk)}
-                                    onSubmitEditing={() => commitRangeLimiter('bulk', rangeLimiterTexts.bulk)}
+                                    value={rangeLimitersTexts.bulk}
+                                    onChangeText={(text) => setRangeLimitersText('bulk', text)}
+                                    onBlur={() => commitRangeLimiter('bulk', rangeLimitersTexts.bulk)}
+                                    onSubmitEditing={() => commitRangeLimiter('bulk', rangeLimitersTexts.bulk)}
                                     keyboardType="numeric"
                                     style={dynamicStyles.percentInput}
                                     maxLength={4}
@@ -530,10 +530,10 @@ const SettingsScreen = ({ navigation }) => {
                                 <Text style={dynamicStyles.settingDescription}>Applied to total energy demand</Text>
                             </View>
                             <TextInput
-                                value={phasePercentTexts.cut}
-                                onChangeText={(text) => setPhasePercentText('cut', text)}
-                                onBlur={() => commitPhasePercent('cut', phasePercentTexts.cut)}
-                                onSubmitEditing={() => commitPhasePercent('cut', phasePercentTexts.cut)}
+                                value={phasePercentsTexts.cut}
+                                onChangeText={(text) => setPhasePercentsText('cut', text)}
+                                onBlur={() => commitPhasePercent('cut', phasePercentsTexts.cut)}
+                                onSubmitEditing={() => commitPhasePercent('cut', phasePercentsTexts.cut)}
                                 keyboardType="numeric"
                                 style={dynamicStyles.percentInput}
                                 maxLength={4}
@@ -545,7 +545,7 @@ const SettingsScreen = ({ navigation }) => {
                             maximumValue={-PHASE_PERCENT_MIN_CUT}
                             step={1}
                             value={-getSliderValue('cut')}
-                            onValueChange={(value) => setPhasePercentText('cut', String(Math.round(-value)))}
+                            onValueChange={(value) => setPhasePercentsText('cut', String(Math.round(-value)))}
                             onSlidingComplete={(value) => commitPhasePercent('cut', -value)}
                             minimumTrackTintColor={colors.primary}
                             maximumTrackTintColor={colors.surfaceLight}
@@ -578,10 +578,10 @@ const SettingsScreen = ({ navigation }) => {
                                     <Text style={dynamicStyles.settingDescription}>Allowed deviation before alerts</Text>
                                 </View>
                                 <TextInput
-                                    value={rangeLimiterTexts.cut}
-                                    onChangeText={(text) => setRangeLimiterText('cut', text)}
-                                    onBlur={() => commitRangeLimiter('cut', rangeLimiterTexts.cut)}
-                                    onSubmitEditing={() => commitRangeLimiter('cut', rangeLimiterTexts.cut)}
+                                    value={rangeLimitersTexts.cut}
+                                    onChangeText={(text) => setRangeLimitersText('cut', text)}
+                                    onBlur={() => commitRangeLimiter('cut', rangeLimitersTexts.cut)}
+                                    onSubmitEditing={() => commitRangeLimiter('cut', rangeLimitersTexts.cut)}
                                     keyboardType="numeric"
                                     style={dynamicStyles.percentInput}
                                     maxLength={4}
@@ -604,8 +604,8 @@ const SettingsScreen = ({ navigation }) => {
                         const tdee = calculateUserTDEE();
                         if (!tdee) return null;
 
-                        const bulkCalories = Math.round(tdee * (1 + phasePercentPersisted.bulk / 100));
-                        const cutCalories = Math.round(tdee * (1 + phasePercentPersisted.cut / 100));
+                        const bulkCalories = Math.round(tdee * (1 + phasePercentsPersisted.bulk / 100));
+                        const cutCalories = Math.round(tdee * (1 + phasePercentsPersisted.cut / 100));
                         const maintenanceCalories = Math.round(tdee * (1 + DEFAULT_PHASE_PERCENTS.maintenance / 100));
 
                         return (
@@ -621,7 +621,7 @@ const SettingsScreen = ({ navigation }) => {
                                 <View style={dynamicStyles.settingItem}>
                                     <View style={{ flex: 1 }}>
                                         <Text style={dynamicStyles.settingLabel}>Bulk Target</Text>
-                                        <Text style={dynamicStyles.settingDescription}>+{phasePercentPersisted.bulk}% surplus</Text>
+                                        <Text style={dynamicStyles.settingDescription}>+{phasePercentsPersisted.bulk}% surplus</Text>
                                     </View>
                                     <Text style={[dynamicStyles.settingLabel, { fontSize: 18, color: colors.success }]}>{bulkCalories} kcal</Text>
                                 </View>
@@ -635,7 +635,7 @@ const SettingsScreen = ({ navigation }) => {
                                 <View style={dynamicStyles.settingItem}>
                                     <View style={{ flex: 1 }}>
                                         <Text style={dynamicStyles.settingLabel}>Cut Target</Text>
-                                        <Text style={dynamicStyles.settingDescription}>{phasePercentPersisted.cut}% deficit</Text>
+                                        <Text style={dynamicStyles.settingDescription}>{phasePercentsPersisted.cut}% deficit</Text>
                                     </View>
                                     <Text style={[dynamicStyles.settingLabel, { fontSize: 18, color: colors.error }]}>{cutCalories} kcal</Text>
                                 </View>

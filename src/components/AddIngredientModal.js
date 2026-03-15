@@ -26,7 +26,7 @@ const CloseIcon = ({ color }) => (
 );
 
 
-const PlusSmallIcon = ({ color }) => (
+const PlusIcon = ({ color }) => (
     <Svg width="16" height="16" viewBox="0 0 24 24" fill="none">
         <Path d="M12 5V19M5 12H19" stroke={color} strokeWidth="2.5" strokeLinecap="round" />
     </Svg>
@@ -112,7 +112,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
         setStoreSection(nextNum);
     };
 
-    const executeDeleteSection = async () => {
+    const handleDeleteSection = async () => {
         if (!deleteSectionKey) return;
         const key = deleteSectionKey;
         const newNames = await deleteSection(key);
@@ -432,7 +432,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                                 style={[styles.addSectionBtn, { borderColor: colors.primary }]}
                                 activeOpacity={0.7}
                             >
-                                <PlusSmallIcon color={colors.primary} />
+                                <PlusIcon color={colors.primary} />
                                 <Text style={[styles.addSectionText, { color: colors.primary }]}>
                                     Add Section
                                 </Text>
@@ -455,7 +455,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                 visible={!!deleteSectionKey}
                 title="Delete Section"
                 message={`Are you sure you want to delete "${deleteSectionKey ? (sectionNames[deleteSectionKey] || `Section ${deleteSectionKey}`) : ''}"?\n\nAll ingredients assigned to this section will be unassigned.`}
-                onConfirm={executeDeleteSection}
+                onConfirm={handleDeleteSection}
                 onCancel={() => setDeleteSectionKey(null)}
             />
         </Modal>

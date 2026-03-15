@@ -12,7 +12,7 @@ const PHASES = [
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 // Chevron down icon
-const ChevronDown = ({ color }) => (
+const ChevronDownIcon = ({ color }) => (
     <Svg width="20" height="20" viewBox="0 0 24 24" fill="none">
         <Path
             d="M6 9L12 15L18 9"
@@ -224,7 +224,7 @@ const PhaseIndicator = ({
                 activeOpacity={0.8}
             >
                 <Text style={[styles.phaseLabel, { color: colors.text }]}>{currentPhase.label}</Text>
-                <ChevronDown color={colors.text} />
+                <ChevronDownIcon color={colors.text} />
             </TouchableOpacity>
 
             {/* Progress Bar */}

@@ -63,7 +63,7 @@ const FoodIcon = ({ color }) => (
 );
 
 // Drag handle icon
-const DragHandle = ({ color }) => (
+const DragHandleIcon = ({ color }) => (
     <Svg width="24" height="24" viewBox="0 0 24 24" fill="none">
         <Rect x="9" y="6" width="2" height="2" rx="1" fill={color} />
         <Rect x="13" y="6" width="2" height="2" rx="1" fill={color} />

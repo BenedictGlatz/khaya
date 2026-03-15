@@ -18,7 +18,7 @@ const Stack = createNativeStackNavigator();
 
 const AppNavigator = () => {
     const { colors } = useTheme();
-    const styles = getStyles(colors);
+    const styles = createStyles(colors);
     const [isLoading, setIsLoading] = useState(true);
     const [hasProfile, setHasProfile] = useState(false);
 
@@ -101,7 +101,7 @@ const AppNavigator = () => {
     );
 };
 
-const getStyles = (colors) => StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
     loadingContainer: {
         flex: 1,
         justifyContent: 'center',

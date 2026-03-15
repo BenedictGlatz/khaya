@@ -17,7 +17,7 @@ import BottomNav from '../components/BottomNav';
 
 const ProfileSetupScreen = ({ navigation }) => {
     const { colors, isDarkMode } = useTheme();
-    const styles = getStyles(colors);
+    const styles = createStyles(colors);
     // Personal data state
     const [name, setName] = useState('');
     const [birthday, setBirthday] = useState('');
@@ -391,7 +391,7 @@ const ProfileSetupScreen = ({ navigation }) => {
     );
 };
 
-const getStyles = (colors) => StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: colors.background,
