@@ -1,6 +1,9 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { darkTheme, lightTheme } from './colors';
+import { createLogger } from '../utils/logger';
+
+const logger = createLogger('Theme');
 
 const THEME_STORAGE_KEY = '@app_theme';
 
@@ -26,7 +29,7 @@ export const ThemeProvider = ({ children }) => {
                 setIsDarkMode(savedTheme === 'dark');
             }
         } catch (error) {
-            console.error('Error loading theme preference:', error);
+            logger.error('Error loading theme preference:', error);
         }
     };
 
@@ -34,7 +37,7 @@ export const ThemeProvider = ({ children }) => {
         try {
             await AsyncStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
         } catch (error) {
-            console.error('Error saving theme preference:', error);
+            logger.error('Error saving theme preference:', error);
         }
     };
 

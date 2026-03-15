@@ -6,6 +6,9 @@ import { useTranslation } from 'react-i18next';
 import AppNavigator from './src/navigation/AppNavigator';
 import { ThemeProvider } from './src/theme/ThemeContext';
 import { initDatabase } from './src/utils/database';
+import { createLogger } from './src/utils/logger';
+
+const logger = createLogger('App');
 
 export default function App() {
   const { t } = useTranslation();
@@ -18,7 +21,7 @@ export default function App() {
         await initDatabase();
         setIsDbReady(true);
       } catch (error) {
-        console.error('Database initialization failed:', error);
+        logger.error('Database initialization failed:', error);
         setDbError(error.message);
       }
     };

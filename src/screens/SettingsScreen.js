@@ -33,6 +33,9 @@ import {
     calculateTDEE,
     calculateAge,
 } from '../utils/calculations';
+import { createLogger } from '../utils/logger';
+
+const logger = createLogger('SettingsScreen');
 
 // Back arrow icon
 const BackIcon = ({ color }) => (
@@ -170,7 +173,7 @@ const SettingsScreen = ({ navigation }) => {
             await saveUserProfile({ ...profile, settings: nextSettings, updatedAt: new Date().toISOString() });
             return nextSettings;
         } catch (error) {
-            console.error('Error saving settings:', error);
+            logger.error('Error saving settings:', error);
             return null;
         }
     };

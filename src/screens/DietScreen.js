@@ -28,6 +28,9 @@ import {
 } from '../utils/storage';
 import { useTheme } from '../theme/ThemeContext';
 import { useTranslation } from 'react-i18next';
+import { createLogger } from '../utils/logger';
+
+const logger = createLogger('DietScreen');
 import {
     calculateAge,
     calculateBMR,
@@ -277,7 +280,7 @@ const DietScreen = ({ navigation }) => {
                     storedKeys = JSON.parse(stored);
                 }
             } catch (e) {
-                console.warn("Failed to load dynamic slots", e);
+                logger.warn('Failed to load dynamic slots', e);
             }
 
             // 2. Get slots from actual meal plan data (in case storage was cleared but data exists)
@@ -493,7 +496,7 @@ const DietScreen = ({ navigation }) => {
                                 const newSlots = prev.filter(s => s.key !== slotKey);
                                 // Persist the new state
                                 const keysToSave = newSlots.map(s => s.key);
-                                AsyncStorage.setItem(`@dynamic_slots_${currentDate}`, JSON.stringify(keysToSave)).catch(console.warn);
+                                AsyncStorage.setItem(`@dynamic_slots_${currentDate}`, JSON.stringify(keysToSave)).catch(e => logger.warn('Failed to persist dynamic slots', e));
                                 return newSlots;
                             });
                         }
@@ -518,7 +521,7 @@ const DietScreen = ({ navigation }) => {
             const next = [...prev, newSlot];
             // Persist
             const keysToSave = next.map(s => s.key);
-            AsyncStorage.setItem(`@dynamic_slots_${currentDate}`, JSON.stringify(keysToSave)).catch(console.warn);
+            AsyncStorage.setItem(`@dynamic_slots_${currentDate}`, JSON.stringify(keysToSave)).catch(e => logger.warn('Failed to persist dynamic slots', e));
             return next;
         });
     };
