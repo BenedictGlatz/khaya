@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.13.0] - 2026-03-15
+
+### Added
+
+- Unit testing setup with Jest, jest-expo preset, and @testing-library/react-native
+- 93 unit and component tests across 10 test suites
+- Utility tests: `calculateBMR`, `calculateTDEE`, `calculateTargetCalories`, `calculateAge`, `calculateMacros`, normalizer functions
+- Logger tests: `createLogger`, `setGlobalLevel`, `setEnabled`, level filtering
+- Data tests: `getFoodsByCategory`, `getAllFoods`, `calculateMealTotals`, `calculateDayTotals`, `calculateWeeklyAverage`, `createEmptyMealPlan`
+- Component tests: Button, InputField, MacroCard, CalorieRing
+- Screen tests: WelcomeScreen (navigation), DashboardScreen (profile loading, greeting)
+- Jest setup with mocks for AsyncStorage, expo-sqlite, react-i18next, react-native-svg, storage
+- HTML coverage report generation via `npm run test:coverage`
+- Maestro E2E test flows for Welcome, Profile Setup, Dashboard, and Navigation
+- E2E report generation via `npm run test:e2e:report`
+- Test documentation in README
+
 ## [0.12.0] - 2026-03-15
 
 ### Added
