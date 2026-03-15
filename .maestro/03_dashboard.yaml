@@ -1,0 +1,10 @@
+appId: com.fitfuel.mobile
+---
+- launchApp
+# Navigate straight to Dashboard via login
+- tapOn: "welcome.login"
+# Verify Dashboard elements
+- assertVisible: "User"
+- assertVisible:
+    id: "SettingsIcon"
+    optional: true

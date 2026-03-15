@@ -1,0 +1,14 @@
+appId: com.fitfuel.mobile
+---
+- launchApp
+- tapOn: "welcome.getStarted"
+# Fill in profile form
+- tapOn: "Name"
+- inputText: "Test User"
+- tapOn: "Weight"
+- inputText: "75"
+- tapOn: "Height"
+- inputText: "180"
+# Save profile and verify navigation to Dashboard
+- tapOn: "Save"
+- assertVisible: "Test User"

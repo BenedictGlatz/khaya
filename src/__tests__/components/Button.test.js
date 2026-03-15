@@ -1,0 +1,37 @@
+import React from 'react';
+import { render, fireEvent } from '@testing-library/react-native';
+import Button from '../../components/Button';
+import { ThemeProvider } from '../../theme/ThemeContext';
+
+const renderWithTheme = (ui) => render(<ThemeProvider>{ui}</ThemeProvider>);
+
+describe('Button', () => {
+    it('renders with the given title', () => {
+        const { getByText } = renderWithTheme(<Button title="Click me" onPress={() => {}} />);
+        expect(getByText('Click me')).toBeTruthy();
+    });
+
+    it('calls onPress when pressed', () => {
+        const onPress = jest.fn();
+        const { getByText } = renderWithTheme(<Button title="Press" onPress={onPress} />);
+        fireEvent.press(getByText('Press'));
+        expect(onPress).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not call onPress when disabled', () => {
+        const onPress = jest.fn();
+        const { getByText } = renderWithTheme(<Button title="Disabled" onPress={onPress} disabled />);
+        fireEvent.press(getByText('Disabled'));
+        expect(onPress).not.toHaveBeenCalled();
+    });
+
+    it('renders with variant="secondary"', () => {
+        const { getByText } = renderWithTheme(<Button title="Secondary" onPress={() => {}} variant="secondary" />);
+        expect(getByText('Secondary')).toBeTruthy();
+    });
+
+    it('renders with variant="outline"', () => {
+        const { getByText } = renderWithTheme(<Button title="Outline" onPress={() => {}} variant="outline" />);
+        expect(getByText('Outline')).toBeTruthy();
+    });
+});

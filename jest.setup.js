@@ -1,0 +1,120 @@
+// Jest setup file for fit-fuel-mobile
+
+// Mock AsyncStorage
+jest.mock('@react-native-async-storage/async-storage', () =>
+    require('@react-native-async-storage/async-storage/jest/async-storage-mock')
+);
+
+// Mock expo-sqlite
+jest.mock('expo-sqlite', () => ({
+    openDatabaseSync: jest.fn(() => ({
+        execAsync: jest.fn(),
+        runAsync: jest.fn(),
+        getFirstAsync: jest.fn(),
+        getAllAsync: jest.fn(() => []),
+    })),
+}));
+
+// Mock expo-localization
+jest.mock('expo-localization', () => ({
+    getLocales: jest.fn(() => [{ languageCode: 'en' }]),
+}));
+
+// Mock react-i18next
+jest.mock('react-i18next', () => ({
+    useTranslation: () => ({
+        t: (key, params) => {
+            if (params) {
+                let result = key;
+                Object.entries(params).forEach(([k, v]) => {
+                    result = result.replace(`{{${k}}}`, v);
+                });
+                return result;
+            }
+            return key;
+        },
+        i18n: {
+            language: 'en',
+            changeLanguage: jest.fn(),
+        },
+    }),
+    initReactI18next: {
+        type: '3rdParty',
+        init: jest.fn(),
+    },
+}));
+
+// Mock react-native-svg
+jest.mock('react-native-svg', () => {
+    const React = require('react');
+    const { View } = require('react-native');
+    const createMockComponent = (name) => {
+        const MockComponent = (props) => React.createElement(View, { ...props, testID: name });
+        MockComponent.displayName = name;
+        return MockComponent;
+    };
+    return {
+        __esModule: true,
+        default: createMockComponent('Svg'),
+        Svg: createMockComponent('Svg'),
+        Circle: createMockComponent('Circle'),
+        Path: createMockComponent('Path'),
+        G: createMockComponent('G'),
+        Line: createMockComponent('Line'),
+        Rect: createMockComponent('Rect'),
+        Text: createMockComponent('SvgText'),
+        Defs: createMockComponent('Defs'),
+        LinearGradient: createMockComponent('LinearGradient'),
+        Stop: createMockComponent('Stop'),
+    };
+});
+
+// Mock react-native-gesture-handler
+jest.mock('react-native-gesture-handler', () => {
+    const View = require('react-native').View;
+    return {
+        GestureHandlerRootView: View,
+        PanGestureHandler: View,
+        State: {},
+        Directions: {},
+    };
+});
+
+// Mock @react-navigation/native
+jest.mock('@react-navigation/native', () => ({
+    ...jest.requireActual('@react-navigation/native'),
+    useFocusEffect: (cb) => {
+        const React = require('react');
+        React.useEffect(() => {
+            const cleanup = cb();
+            return typeof cleanup === 'function' ? cleanup : undefined;
+        }, []);
+    },
+    useNavigation: () => ({
+        navigate: jest.fn(),
+        goBack: jest.fn(),
+    }),
+}));
+
+// Mock storage module
+jest.mock('./src/utils/storage', () => ({
+    loadUserProfile: jest.fn(() => Promise.resolve(null)),
+    saveUserProfile: jest.fn(() => Promise.resolve()),
+    getLatestWeight: jest.fn(() => Promise.resolve(null)),
+    loadWeightHistory: jest.fn(() => Promise.resolve({})),
+    saveWeightEntry: jest.fn(() => Promise.resolve()),
+    saveTabOrder: jest.fn(() => Promise.resolve()),
+    loadTabOrder: jest.fn(() => Promise.resolve(null)),
+}));
+
+// Mock seedDatabase
+jest.mock('./src/utils/seedDatabase', () => ({
+    seedDatabase: jest.fn(() => Promise.resolve({ success: true, ingredientsAdded: 0, dishesAdded: 0 })),
+}));
+
+// Suppress noisy console warnings in tests
+const originalWarn = console.warn;
+console.warn = (...args) => {
+    if (typeof args[0] === 'string' && args[0].includes('deprecated')) return;
+    originalWarn(...args);
+};
