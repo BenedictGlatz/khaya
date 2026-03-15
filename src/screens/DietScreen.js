@@ -951,7 +951,7 @@ const DietScreen = ({ navigation }) => {
                                             </Svg>
                                         </TouchableOpacity>
                                         <Text style={[styles.calendarMonthText, { color: colors.text }]}>
-                                            {MONTH_NAMES[calendarMonth]} {calendarYear}
+                                            {t(`diet.monthNames.${calendarMonth}`)} {calendarYear}
                                         </Text>
                                         <TouchableOpacity onPress={nextMonth} style={styles.calendarArrow}>
                                             <Svg width="20" height="20" viewBox="0 0 24 24" fill="none">
@@ -966,7 +966,7 @@ const DietScreen = ({ navigation }) => {
                                             const dayIndex = (weekStartDay + i) % 7;
                                             return (
                                                 <Text key={i} style={[styles.calendarDayLabel, { color: colors.textSecondary }]}>
-                                                    {DAY_LABELS[dayIndex]}
+                                                    {t(`diet.dayLabels.${dayIndex}`)}
                                                 </Text>
                                             );
                                         })}
