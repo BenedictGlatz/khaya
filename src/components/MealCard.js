@@ -1,16 +1,18 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { FOOD_DATABASE } from '../data/foodDatabase';
+import { useTranslation } from 'react-i18next';
 import NutrientBar from './NutrientBar';
 import colors from '../theme/colors';
 
 const MealCard = ({ mealType, foodId, onPress }) => {
+    const { t } = useTranslation();
     const food = foodId ? FOOD_DATABASE[foodId] : null;
 
     if (!food) {
         return (
             <TouchableOpacity style={[styles.container, styles.emptyContainer]} onPress={onPress}>
-                <Text style={styles.emptyText}>+ Add {mealType}</Text>
+                <Text style={styles.emptyText}>{t('components.mealCard.addMeal', { mealType })}</Text>
             </TouchableOpacity>
         );
     }

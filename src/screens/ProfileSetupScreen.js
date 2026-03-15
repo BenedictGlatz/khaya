@@ -9,6 +9,7 @@ import {
     TouchableOpacity,
     Alert,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import InputField from '../components/InputField';
 import Button from '../components/Button';
 import { saveUserProfile, loadUserProfile, saveWeightEntry } from '../utils/storage';
@@ -16,6 +17,7 @@ import { useTheme } from '../theme/ThemeContext';
 import BottomNav from '../components/BottomNav';
 
 const ProfileSetupScreen = ({ navigation }) => {
+    const { t } = useTranslation();
     const { colors, isDarkMode } = useTheme();
     const styles = createStyles(colors);
     // Personal data state
@@ -105,20 +107,20 @@ const ProfileSetupScreen = ({ navigation }) => {
     const handleSave = async () => {
         // Basic validation
         if (!name.trim()) {
-            Alert.alert('Error', 'Please enter your name');
+            Alert.alert(t('common.error'), t('profile.errorName'));
             return;
         }
         if (!height) {
-            Alert.alert('Error', 'Please enter your height');
+            Alert.alert(t('common.error'), t('profile.errorHeight'));
             return;
         }
         // Only require weight on first-time setup
         if (isFirstTimeSetup && !initialWeight) {
-            Alert.alert('Error', 'Please enter your weight');
+            Alert.alert(t('common.error'), t('profile.errorWeight'));
             return;
         }
         if (Math.abs(totalHours - 24) > 0.001) {
-            Alert.alert('Error', 'Daily activities must add up to exactly 24 hours');
+            Alert.alert(t('common.error'), t('profile.errorHours'));
             return;
         }
 
@@ -162,7 +164,7 @@ const ProfileSetupScreen = ({ navigation }) => {
         if (success) {
             navigation.replace('Dashboard');
         } else {
-            Alert.alert('Error', 'Failed to save profile. Please try again.');
+            Alert.alert(t('common.error'), t('profile.errorSave'));
         }
     };
 
@@ -196,40 +198,40 @@ const ProfileSetupScreen = ({ navigation }) => {
             >
                 {/* Header */}
                 <View style={styles.header}>
-                    <Text style={styles.title}>Profile Setup</Text>
+                    <Text style={styles.title}>{t('profile.header')}</Text>
                     <Text style={styles.subtitle}>
-                        Enter your details to get personalized recommendations
+                        {t('profile.subtitle')}
                     </Text>
                 </View>
 
                 {/* Personal Data Section */}
                 <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>Personal Data</Text>
+                    <Text style={styles.sectionTitle}>{t('profile.personalData')}</Text>
 
                     <InputField
-                        label="Name"
+                        label={t('profile.name')}
                         value={name}
                         onChangeText={setName}
-                        placeholder="Enter your name"
+                        placeholder={t('profile.namePlaceholder')}
                     />
 
                     <InputField
-                        label="Birthday"
+                        label={t('profile.birthday')}
                         value={birthday}
                         onChangeText={setBirthday}
                         placeholder="DD.MM.YYYY"
                     />
 
                     <View style={styles.fieldContainer}>
-                        <Text style={styles.label}>Gender</Text>
+                        <Text style={styles.label}>{t('profile.gender')}</Text>
                         <View style={styles.genderContainer}>
-                            <GenderButton value="M" label="Male" />
-                            <GenderButton value="F" label="Female" />
+                            <GenderButton value="M" label={t('profile.male')} />
+                            <GenderButton value="F" label={t('profile.female')} />
                         </View>
                     </View>
 
                     <InputField
-                        label="Height"
+                        label={t('profile.height')}
                         value={height}
                         onChangeText={setHeight}
                         placeholder="180"
@@ -240,7 +242,7 @@ const ProfileSetupScreen = ({ navigation }) => {
                     {/* Only show weight input on first-time setup */}
                     {isFirstTimeSetup && (
                         <InputField
-                            label="Starting Weight"
+                            label={t('profile.startingWeight')}
                             value={initialWeight}
                             onChangeText={setInitialWeight}
                             placeholder="80.0"
@@ -250,7 +252,7 @@ const ProfileSetupScreen = ({ navigation }) => {
                     )}
 
                     <InputField
-                        label="Individual Kcal Adjustment"
+                        label={t('profile.kcalAdjustment')}
                         value={kcalAdjustment}
                         onChangeText={setKcalAdjustment}
                         placeholder="0"
@@ -259,7 +261,7 @@ const ProfileSetupScreen = ({ navigation }) => {
                     />
 
                     <InputField
-                        label="Gym Cost (Monthly)"
+                        label={t('profile.gymCost')}
                         value={gymCost}
                         onChangeText={setGymCost}
                         placeholder="50"
@@ -269,7 +271,7 @@ const ProfileSetupScreen = ({ navigation }) => {
 
                     {/* Shopping Day Selector */}
                     <View style={{ marginBottom: 16 }}>
-                        <Text style={styles.label}>Shopping Day</Text>
+                        <Text style={styles.label}>{t('profile.shoppingDay')}</Text>
                         <View style={styles.shoppingDayContainer}>
                             {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day) => (
                                 <TouchableOpacity
@@ -284,7 +286,7 @@ const ProfileSetupScreen = ({ navigation }) => {
                                         styles.dayButtonText,
                                         shoppingDay === day && styles.dayButtonTextActive
                                     ]}>
-                                        {day.substring(0, 3)}
+                                        {t(`profile.daysShort.${day.substring(0, 3).toLowerCase()}`)}
                                     </Text>
                                 </TouchableOpacity>
                             ))}
@@ -294,13 +296,13 @@ const ProfileSetupScreen = ({ navigation }) => {
 
                 {/* Activities Section */}
                 <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>Daily Activities</Text>
-                    <Text style={styles.sectionSubtitle}>Hours per day</Text>
+                    <Text style={styles.sectionTitle}>{t('profile.dailyActivities')}</Text>
+                    <Text style={styles.sectionSubtitle}>{t('profile.hoursPerDay')}</Text>
 
                     <View style={styles.activitiesGrid}>
                         <View style={styles.activityRow}>
                             <InputField
-                                label="Sleep"
+                                label={t('profile.sleep')}
                                 value={sleep}
                                 onChangeText={setSleep}
                                 placeholder="8"
@@ -309,7 +311,7 @@ const ProfileSetupScreen = ({ navigation }) => {
                                 style={styles.activityInput}
                             />
                             <InputField
-                                label="Sit/Lie"
+                                label={t('profile.sitLie')}
                                 value={sitLie}
                                 onChangeText={setSitLie}
                                 placeholder="0"
@@ -321,7 +323,7 @@ const ProfileSetupScreen = ({ navigation }) => {
 
                         <View style={styles.activityRow}>
                             <InputField
-                                label="Sit"
+                                label={t('profile.sit')}
                                 value={sit}
                                 onChangeText={setSit}
                                 placeholder="9"
@@ -330,7 +332,7 @@ const ProfileSetupScreen = ({ navigation }) => {
                                 style={styles.activityInput}
                             />
                             <InputField
-                                label="Sit/Walk"
+                                label={t('profile.sitWalk')}
                                 value={sitWalk}
                                 onChangeText={setSitWalk}
                                 placeholder="3"
@@ -342,7 +344,7 @@ const ProfileSetupScreen = ({ navigation }) => {
 
                         <View style={styles.activityRow}>
                             <InputField
-                                label="Walk/Stand"
+                                label={t('profile.walkStand')}
                                 value={walkStand}
                                 onChangeText={setWalkStand}
                                 placeholder="2"
@@ -351,7 +353,7 @@ const ProfileSetupScreen = ({ navigation }) => {
                                 style={styles.activityInput}
                             />
                             <InputField
-                                label="Stressful"
+                                label={t('profile.stressful')}
                                 value={stressful}
                                 onChangeText={setStressful}
                                 placeholder="2"
@@ -364,7 +366,7 @@ const ProfileSetupScreen = ({ navigation }) => {
 
                     {/* Total hours indicator */}
                     <View style={styles.totalContainer}>
-                        <Text style={styles.totalLabel}>Total Hours:</Text>
+                        <Text style={styles.totalLabel}>{t('profile.totalHours')}</Text>
                         <Text style={[
                             styles.totalValue,
                             totalHours === 24 ? styles.totalValid : styles.totalInvalid
@@ -377,7 +379,7 @@ const ProfileSetupScreen = ({ navigation }) => {
                 {/* Save Button */}
                 <View style={styles.buttonContainer}>
                     <Button
-                        title="Save & Continue"
+                        title={t('profile.saveAndContinue')}
                         onPress={handleSave}
                         loading={loading}
                     />

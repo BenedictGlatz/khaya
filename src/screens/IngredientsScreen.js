@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, StyleSheet, SafeAreaView, StatusBar, TouchableOpacity, FlatList, Alert, Modal } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import Svg, { Path } from 'react-native-svg';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeContext';
 import { loadAllIngredients, deleteIngredient, saveIngredient, updateIngredient, loadSectionNames } from '../utils/storage';
 import AddIngredientModal from '../components/AddIngredientModal';
@@ -15,6 +16,7 @@ const PlusIcon = ({ color }) => (
 
 const IngredientsScreen = ({ navigation }) => {
     const { colors, isDarkMode } = useTheme();
+    const { t } = useTranslation();
     const [ingredients, setIngredients] = useState([]);
     const [modalVisible, setModalVisible] = useState(false);
     const [editingIngredient, setEditingIngredient] = useState(null);
@@ -63,7 +65,7 @@ const IngredientsScreen = ({ navigation }) => {
             setModalVisible(false);
             loadIngredients();
         } else {
-            Alert.alert('Error', 'Failed to save ingredient');
+            Alert.alert(t('common.error'), t('ingredients.errorSave'));
         }
     };
 
@@ -74,25 +76,25 @@ const IngredientsScreen = ({ navigation }) => {
             setEditingIngredient(null);
             loadIngredients();
         } else {
-            Alert.alert('Error', 'Failed to update ingredient');
+            Alert.alert(t('common.error'), t('ingredients.errorUpdate'));
         }
     };
 
     const handleDeleteIngredient = (id, name) => {
         Alert.alert(
-            'Delete Ingredient',
-            `Are you sure you want to delete "${name}"?`,
+            t('ingredients.deleteIngredient'),
+            t('ingredients.deleteConfirm', { name }),
             [
-                { text: 'Cancel', style: 'cancel' },
+                { text: t('common.cancel'), style: 'cancel' },
                 {
-                    text: 'Delete',
+                    text: t('common.delete'),
                     style: 'destructive',
                     onPress: async () => {
                         const success = await deleteIngredient(id);
                         if (success) {
                             loadIngredients();
                         } else {
-                            Alert.alert('Error', 'Failed to delete ingredient');
+                            Alert.alert(t('common.error'), t('ingredients.errorDelete'));
                         }
                     }
                 }
@@ -112,7 +114,7 @@ const IngredientsScreen = ({ navigation }) => {
 
     const renderIngredient = ({ item }) => {
         const secNum = item.storeSection;
-        const secLabel = secNum ? (sectionNames[secNum] || `Section ${secNum}`) : null;
+        const secLabel = secNum ? (sectionNames[secNum] || t('ingredients.section', { num: secNum })) : null;
         return (
             <TouchableOpacity
                 style={[styles.ingredientItem, { backgroundColor: colors.surface }]}
@@ -136,15 +138,15 @@ const IngredientsScreen = ({ navigation }) => {
                     </View>
                     <View style={styles.ingredientDetails}>
                         <Text style={[styles.detailText, { color: colors.textSecondary }]}>
-                            Stock: {item.gramsInStock}g
+                            {t('ingredients.stock', { grams: item.gramsInStock })}
                         </Text>
                         <Text style={[styles.detailText, { color: colors.textSecondary }]}> | </Text>
                         <Text style={[styles.detailText, { color: colors.textSecondary }]}>
-                            {item.gramsPerPackage}g/pkg
+                            {t('ingredients.perPkg', { grams: item.gramsPerPackage })}
                         </Text>
                         <Text style={[styles.detailText, { color: colors.textSecondary }]}> | </Text>
                         <Text style={[styles.detailText, { color: colors.primary }]}>
-                            €{item.pricePerKg?.toFixed(2)}/kg
+                            {t('ingredients.pricePerKg', { price: item.pricePerKg?.toFixed(2) })}
                         </Text>
                     </View>
                 </View>
@@ -161,7 +163,7 @@ const IngredientsScreen = ({ navigation }) => {
 
             {/* Header */}
             <View style={styles.header}>
-                <Text style={[styles.headerTitle, { color: colors.text }]}>Ingredients</Text>
+                <Text style={[styles.headerTitle, { color: colors.text }]}>{t('ingredients.header')}</Text>
             </View>
 
             {/* Ingredients List */}
@@ -173,7 +175,7 @@ const IngredientsScreen = ({ navigation }) => {
                 ListEmptyComponent={
                     <View style={styles.emptyContainer}>
                         <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
-                            No ingredients yet. Tap + to add one!
+                            {t('ingredients.empty')}
                         </Text>
                     </View>
                 }

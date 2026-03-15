@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Modal, ScrollView } from 'react-native';
 import Svg, { Path, Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeContext';
 
 const PHASES = [
-    { id: 'bulk', label: 'Bulk', color: '#3B82F6' },
-    { id: 'cut', label: 'Cut', color: '#EC4899' },
-    { id: 'maintenance', label: 'Maintenance', color: '#A3E635' },
+    { id: 'bulk', labelKey: 'components.phaseIndicator.bulk', color: '#3B82F6' },
+    { id: 'cut', labelKey: 'components.phaseIndicator.cut', color: '#EC4899' },
+    { id: 'maintenance', labelKey: 'components.phaseIndicator.maintenance', color: '#A3E635' },
 ];
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTH_KEYS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
 // Chevron down icon
 const ChevronDownIcon = ({ color }) => (
@@ -42,6 +43,7 @@ const CalendarIcon = ({ color }) => (
 
 // Simple Date Picker Component
 const SimpleDatePicker = ({ visible, onClose, selectedDate, onDateChange, title, colors }) => {
+    const { t } = useTranslation();
     const [tempDate, setTempDate] = useState(new Date(selectedDate));
 
     const years = Array.from({ length: 10 }, (_, i) => 2024 + i);
@@ -70,7 +72,7 @@ const SimpleDatePicker = ({ visible, onClose, selectedDate, onDateChange, title,
                     <View style={styles.datePickerSelectors}>
                         {/* Day Selector */}
                         <View style={styles.datePickerColumn}>
-                            <Text style={[styles.datePickerLabel, { color: colors.textSecondary }]}>Day</Text>
+                            <Text style={[styles.datePickerLabel, { color: colors.textSecondary }]}>{t('components.phaseIndicator.day')}</Text>
                             <ScrollView style={[styles.datePickerScroll, { backgroundColor: colors.surface }]} showsVerticalScrollIndicator={false}>
                                 {days.map((day) => (
                                     <TouchableOpacity
@@ -99,11 +101,11 @@ const SimpleDatePicker = ({ visible, onClose, selectedDate, onDateChange, title,
 
                         {/* Month Selector */}
                         <View style={styles.datePickerColumn}>
-                            <Text style={[styles.datePickerLabel, { color: colors.textSecondary }]}>Month</Text>
+                            <Text style={[styles.datePickerLabel, { color: colors.textSecondary }]}>{t('components.phaseIndicator.month')}</Text>
                             <ScrollView style={[styles.datePickerScroll, { backgroundColor: colors.surface }]} showsVerticalScrollIndicator={false}>
-                                {MONTHS.map((month, index) => (
+                                {MONTH_KEYS.map((monthKey, index) => (
                                     <TouchableOpacity
-                                        key={month}
+                                        key={monthKey}
                                         style={[
                                             styles.datePickerItem,
                                             tempDate.getMonth() === index && { backgroundColor: colors.primary + '30' },
@@ -119,7 +121,7 @@ const SimpleDatePicker = ({ visible, onClose, selectedDate, onDateChange, title,
                                             { color: colors.text },
                                             tempDate.getMonth() === index && { color: colors.primary, fontWeight: '600' },
                                         ]}>
-                                            {month}
+                                            {t(`components.phaseIndicator.months.${monthKey}`)}
                                         </Text>
                                     </TouchableOpacity>
                                 ))}
@@ -128,7 +130,7 @@ const SimpleDatePicker = ({ visible, onClose, selectedDate, onDateChange, title,
 
                         {/* Year Selector */}
                         <View style={styles.datePickerColumn}>
-                            <Text style={[styles.datePickerLabel, { color: colors.textSecondary }]}>Year</Text>
+                            <Text style={[styles.datePickerLabel, { color: colors.textSecondary }]}>{t('components.phaseIndicator.year')}</Text>
                             <ScrollView style={[styles.datePickerScroll, { backgroundColor: colors.surface }]} showsVerticalScrollIndicator={false}>
                                 {years.map((year) => (
                                     <TouchableOpacity
@@ -158,10 +160,10 @@ const SimpleDatePicker = ({ visible, onClose, selectedDate, onDateChange, title,
 
                     <View style={styles.datePickerButtons}>
                         <TouchableOpacity style={[styles.datePickerCancelBtn, { backgroundColor: colors.surface }]} onPress={onClose}>
-                            <Text style={[styles.datePickerCancelText, { color: colors.textSecondary }]}>Cancel</Text>
+                            <Text style={[styles.datePickerCancelText, { color: colors.textSecondary }]}>{t('common.cancel')}</Text>
                         </TouchableOpacity>
                         <TouchableOpacity style={[styles.datePickerConfirmBtn, { backgroundColor: colors.primary }]} onPress={handleConfirm}>
-                            <Text style={[styles.datePickerConfirmText, { color: colors.background }]}>Confirm</Text>
+                            <Text style={[styles.datePickerConfirmText, { color: colors.background }]}>{t('common.confirm')}</Text>
                         </TouchableOpacity>
                     </View>
                 </View>
@@ -179,6 +181,7 @@ const PhaseIndicator = ({
     onEndDateChange,
 }) => {
     const { colors } = useTheme();
+    const { t } = useTranslation();
     const [showPhasePicker, setShowPhasePicker] = useState(false);
     const [showStartDatePicker, setShowStartDatePicker] = useState(false);
     const [showEndDatePicker, setShowEndDatePicker] = useState(false);
@@ -223,7 +226,7 @@ const PhaseIndicator = ({
                 onPress={() => setShowPhasePicker(true)}
                 activeOpacity={0.8}
             >
-                <Text style={[styles.phaseLabel, { color: colors.text }]}>{currentPhase.label}</Text>
+                <Text style={[styles.phaseLabel, { color: colors.text }]}>{t(currentPhase.labelKey)}</Text>
                 <ChevronDownIcon color={colors.text} />
             </TouchableOpacity>
 
@@ -231,7 +234,7 @@ const PhaseIndicator = ({
             <View style={[styles.progressContainer, { backgroundColor: colors.surface }]}>
                 <View style={styles.progressLabels}>
                     <TouchableOpacity onPress={() => setShowStartDatePicker(true)}>
-                        <Text style={[styles.dateLabel, { color: colors.textSecondary }]}>Start Date <CalendarIcon color={colors.primary} /></Text>
+                        <Text style={[styles.dateLabel, { color: colors.textSecondary }]}>{t('components.phaseIndicator.startDate')} <CalendarIcon color={colors.primary} /></Text>
                         <Text style={[styles.dateValue, { color: colors.primary }]}>{formatDate(startDate)}</Text>
                     </TouchableOpacity>
                     <View style={styles.progressBarWrapper}>
@@ -259,7 +262,7 @@ const PhaseIndicator = ({
                         <View style={[styles.progressIndicator, { left: `${progress * 100}%`, backgroundColor: colors.text, borderColor: colors.surface }]} />
                     </View>
                     <TouchableOpacity onPress={() => setShowEndDatePicker(true)} style={styles.endDateContainer}>
-                        <Text style={[styles.dateLabel, { color: colors.textSecondary }]}>End Date <CalendarIcon color={colors.primary} /></Text>
+                        <Text style={[styles.dateLabel, { color: colors.textSecondary }]}>{t('components.phaseIndicator.endDate')} <CalendarIcon color={colors.primary} /></Text>
                         <Text style={[styles.dateValue, { color: colors.primary }]}>{formatDate(endDate)}</Text>
                     </TouchableOpacity>
                 </View>
@@ -278,7 +281,7 @@ const PhaseIndicator = ({
                     onPress={() => setShowPhasePicker(false)}
                 >
                     <View style={[styles.modalContent, { backgroundColor: colors.background }]}>
-                        <Text style={[styles.modalTitle, { color: colors.text }]}>Select Phase</Text>
+                        <Text style={[styles.modalTitle, { color: colors.text }]}>{t('components.phaseIndicator.selectPhase')}</Text>
                         {PHASES.map((p) => (
                             <TouchableOpacity
                                 key={p.id}
@@ -295,7 +298,7 @@ const PhaseIndicator = ({
                                     { color: colors.text },
                                     phase === p.id && { fontWeight: '600', color: colors.primary },
                                 ]}>
-                                    {p.label}
+                                    {t(p.labelKey)}
                                 </Text>
                             </TouchableOpacity>
                         ))}
@@ -309,7 +312,7 @@ const PhaseIndicator = ({
                 onClose={() => setShowStartDatePicker(false)}
                 selectedDate={startDate}
                 onDateChange={handleStartDateChange}
-                title="Select Start Date"
+                title={t('components.phaseIndicator.selectStartDate')}
                 colors={colors}
             />
 
@@ -319,7 +322,7 @@ const PhaseIndicator = ({
                 onClose={() => setShowEndDatePicker(false)}
                 selectedDate={endDate}
                 onDateChange={handleEndDateChange}
-                title="Select End Date"
+                title={t('components.phaseIndicator.selectEndDate')}
                 colors={colors}
             />
         </View>

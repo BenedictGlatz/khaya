@@ -10,9 +10,11 @@ import {
     Platform,
 } from 'react-native';
 import { useTheme } from '../theme/ThemeContext';
+import { useTranslation } from 'react-i18next';
 
 const WeightInputModal = ({ visible, onClose, onSave }) => {
     const { colors } = useTheme();
+    const { t } = useTranslation();
     const [weight, setWeight] = useState('');
     const [dateMode, setDateMode] = useState('today'); // 'today' or 'custom'
     const [customDate, setCustomDate] = useState('');
@@ -72,12 +74,12 @@ const WeightInputModal = ({ visible, onClose, onSave }) => {
                     <TouchableWithoutFeedback>
                         <View style={[styles.modal, { backgroundColor: colors.surface }]}>
                             <Text style={[styles.title, { color: colors.text }]}>
-                                Gewicht eintragen
+                                {t('components.weightInput.title')}
                             </Text>
 
                             {/* Date Selection */}
                             <Text style={[styles.label, { color: colors.textSecondary }]}>
-                                Datum
+                                {t('components.weightInput.date')}
                             </Text>
                             <View style={styles.dateButtons}>
                                 <TouchableOpacity
@@ -95,7 +97,7 @@ const WeightInputModal = ({ visible, onClose, onSave }) => {
                                             dateMode === 'today' && { color: colors.background },
                                         ]}
                                     >
-                                        Heute ({formatTodayDate()})
+                                        {t('components.weightInput.today', { date: formatTodayDate() })}
                                     </Text>
                                 </TouchableOpacity>
                                 <TouchableOpacity
@@ -113,7 +115,7 @@ const WeightInputModal = ({ visible, onClose, onSave }) => {
                                             dateMode === 'custom' && { color: colors.background },
                                         ]}
                                     >
-                                        Anderes Datum
+                                        {t('components.weightInput.otherDate')}
                                     </Text>
                                 </TouchableOpacity>
                             </View>
@@ -122,7 +124,7 @@ const WeightInputModal = ({ visible, onClose, onSave }) => {
                             {dateMode === 'custom' && (
                                 <View style={styles.inputContainer}>
                                     <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>
-                                        Datum (TT.MM.JJJJ)
+                                        {t('components.weightInput.dateFormat')}
                                     </Text>
                                     <TextInput
                                         style={[
@@ -145,7 +147,7 @@ const WeightInputModal = ({ visible, onClose, onSave }) => {
                             {/* Weight Input */}
                             <View style={styles.inputContainer}>
                                 <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>
-                                    Gewicht (kg)
+                                    {t('components.weightInput.weight')}
                                 </Text>
                                 <TextInput
                                     style={[
@@ -172,7 +174,7 @@ const WeightInputModal = ({ visible, onClose, onSave }) => {
                                     onPress={handleClose}
                                 >
                                     <Text style={[styles.buttonText, { color: colors.textSecondary }]}>
-                                        Abbrechen
+                                        {t('components.weightInput.cancel')}
                                     </Text>
                                 </TouchableOpacity>
                                 <TouchableOpacity
@@ -180,7 +182,7 @@ const WeightInputModal = ({ visible, onClose, onSave }) => {
                                     onPress={handleSave}
                                 >
                                     <Text style={[styles.buttonText, { color: colors.background }]}>
-                                        Speichern
+                                        {t('components.weightInput.save')}
                                     </Text>
                                 </TouchableOpacity>
                             </View>

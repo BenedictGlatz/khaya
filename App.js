@@ -1,11 +1,14 @@
+import './src/i18n/i18n';
 import React, { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StyleSheet, View, ActivityIndicator, Text } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import AppNavigator from './src/navigation/AppNavigator';
 import { ThemeProvider } from './src/theme/ThemeContext';
 import { initDatabase } from './src/utils/database';
 
 export default function App() {
+  const { t } = useTranslation();
   const [isDbReady, setIsDbReady] = useState(false);
   const [dbError, setDbError] = useState(null);
 
@@ -28,11 +31,11 @@ export default function App() {
     return (
       <View style={styles.loadingContainer}>
         {dbError ? (
-          <Text style={styles.errorText}>Database Error: {dbError}</Text>
+          <Text style={styles.errorText}>{t('app.databaseError', { error: dbError })}</Text>
         ) : (
           <>
             <ActivityIndicator size="large" color="#ADFF2F" />
-            <Text style={styles.loadingText}>Initializing...</Text>
+            <Text style={styles.loadingText}>{t('app.initializing')}</Text>
           </>
         )}
       </View>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Svg, { Circle, G } from 'react-native-svg';
+import { useTranslation } from 'react-i18next';
 import colors from '../theme/colors';
 
 const CalorieRing = ({
@@ -9,6 +10,7 @@ const CalorieRing = ({
     size = 200,
     strokeWidth = 12,
 }) => {
+    const { t } = useTranslation();
     const radius = (size - strokeWidth) / 2;
     const circumference = 2 * Math.PI * radius;
     const progress = Math.min(current / target, 1);
@@ -48,7 +50,7 @@ const CalorieRing = ({
             {/* Center text */}
             <View style={styles.centerContent}>
                 <Text style={styles.currentValue}>{current.toLocaleString()}</Text>
-                <Text style={styles.targetText}>of {target.toLocaleString()} kcal</Text>
+                <Text style={styles.targetText}>{t('components.calorieRing.ofTarget', { target: target.toLocaleString() })}</Text>
             </View>
         </View>
     );

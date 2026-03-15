@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeContext';
 
 const CompactCalorieMacros = ({
@@ -11,6 +12,7 @@ const CompactCalorieMacros = ({
     fat = 55,
 }) => {
     const { colors } = useTheme();
+    const { t } = useTranslation();
 
     // Calculate calorie ring
     const size = 60;
@@ -50,7 +52,7 @@ const CompactCalorieMacros = ({
                 </Svg>
                 <View style={styles.calorieTextContainer}>
                     <Text style={[styles.calorieValue, { color: colors.text }]}>{caloriesConsumed.toLocaleString()}</Text>
-                    <Text style={[styles.calorieLabel, { color: colors.textSecondary }]}>of {caloriesTarget} kcal</Text>
+                    <Text style={[styles.calorieLabel, { color: colors.textSecondary }]}>{t('components.compactCalorieMacros.ofTarget', { target: caloriesTarget })}</Text>
                 </View>
             </View>
 
@@ -61,15 +63,15 @@ const CompactCalorieMacros = ({
             <View style={styles.macrosSection}>
                 <View style={styles.macroItem}>
                     <Text style={[styles.macroValue, { color: colors.protein }]}>{protein}g</Text>
-                    <Text style={[styles.macroLabel, { color: colors.textSecondary }]}>Protein</Text>
+                    <Text style={[styles.macroLabel, { color: colors.textSecondary }]}>{t('common.protein')}</Text>
                 </View>
                 <View style={styles.macroItem}>
                     <Text style={[styles.macroValue, { color: colors.carbs }]}>{carbs}g</Text>
-                    <Text style={[styles.macroLabel, { color: colors.textSecondary }]}>Carbs</Text>
+                    <Text style={[styles.macroLabel, { color: colors.textSecondary }]}>{t('common.carbs')}</Text>
                 </View>
                 <View style={styles.macroItem}>
                     <Text style={[styles.macroValue, { color: colors.fat }]}>{fat}g</Text>
-                    <Text style={[styles.macroLabel, { color: colors.textSecondary }]}>Fat</Text>
+                    <Text style={[styles.macroLabel, { color: colors.textSecondary }]}>{t('common.fat')}</Text>
                 </View>
             </View>
         </View>

@@ -27,6 +27,7 @@ import {
     deleteMealPlanItem
 } from '../utils/storage';
 import { useTheme } from '../theme/ThemeContext';
+import { useTranslation } from 'react-i18next';
 import {
     calculateAge,
     calculateBMR,
@@ -39,14 +40,14 @@ import {
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
-// Short day names in German
-const SHORT_DAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+// Short day names (localized via i18n)
+const SHORT_DAYS_KEYS = ['mo', 'tu', 'we', 'th', 'fr', 'sa', 'su'];
 
 // Meal slots for display
 const MEAL_SLOTS = [
-    { key: 'breakfast', label: 'BREAKFAST', color: '#9333EA' },
-    { key: 'lunch', label: 'LUNCH', color: '#F59E0B' },
-    { key: 'dinner', label: 'DINNER', color: '#22C55E' },
+    { key: 'breakfast', labelKey: 'diet.mealSlots.breakfast', color: '#9333EA' },
+    { key: 'lunch', labelKey: 'diet.mealSlots.lunch', color: '#F59E0B' },
+    { key: 'dinner', labelKey: 'diet.mealSlots.dinner', color: '#22C55E' },
 ];
 
 // Food placeholder icon
@@ -102,16 +103,15 @@ const formatDate = (date) => {
     return date.toISOString().split('T')[0];
 };
 
-// Day labels for the week view
-const DAY_LABELS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+// Day labels for the week view (localized via i18n at render time)
+const DAY_LABEL_KEYS = ['0', '1', '2', '3', '4', '5', '6'];
 
-// Month names in German
-const MONTH_NAMES = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',
-    'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+// Month names (localized via i18n at render time)
+const MONTH_NAME_KEYS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'];
 
 // Helper to get week dates starting from the last occurrence of weekStartDay
 // weekOffset: 0 = current week, -1 = previous week, +1 = next week
-const getWeekDates = (weekStartDay = 1, weekOffset = 0, referenceDate = new Date()) => {
+const getWeekDates = (weekStartDay = 1, weekOffset = 0, referenceDate = new Date(), t = (k) => k) => {
     // weekStartDay: 0=Sunday, 1=Monday, ..., 6=Saturday
     const today = new Date(referenceDate);
     const currentDayOfWeek = today.getDay(); // 0=Sun, 1=Mon, ..., 6=Sat
@@ -130,11 +130,11 @@ const getWeekDates = (weekStartDay = 1, weekOffset = 0, referenceDate = new Date
         const dayOfWeek = date.getDay();
         return {
             dayNumber: date.getDate(),
-            dayLabel: DAY_LABELS[dayOfWeek],
+            dayLabel: t(`diet.dayLabels.${dayOfWeek}`),
             fullDate: formatDate(date),
             month: date.getMonth(),
             year: date.getFullYear(),
-            monthName: MONTH_NAMES[date.getMonth()],
+            monthName: t(`diet.monthNames.${date.getMonth()}`),
             isToday: formatDate(date) === formatDate(new Date())
         };
     });
@@ -142,6 +142,7 @@ const getWeekDates = (weekStartDay = 1, weekOffset = 0, referenceDate = new Date
 
 const DietScreen = ({ navigation }) => {
     const { colors, isDarkMode } = useTheme();
+    const { t } = useTranslation();
     const [weekStartDay, setWeekStartDay] = useState(1); // 0=Sun, 1=Mon, ..., 6=Sat
     const [weekOffset, setWeekOffset] = useState(0); // 0 = current week, -1 = last week, +1 = next week
     const [currentDayIndex, setCurrentDayIndex] = useState(0); // Index within the week
@@ -153,8 +154,8 @@ const DietScreen = ({ navigation }) => {
     const [mealPlan, setMealPlan] = useState({});
     const [viewMode, setViewMode] = useState('daily'); // 'daily' or 'weekly'
     const [dynamicSlots, setDynamicSlots] = useState([
-        { key: 'snack1', label: 'SNACK 1', color: '#3B82F6' },
-        { key: 'snack2', label: 'SNACK 2', color: '#EC4899' },
+        { key: 'snack1', snackNum: 1, color: '#3B82F6' },
+        { key: 'snack2', snackNum: 2, color: '#EC4899' },
     ]); // For snacks
     const [rangeLimiters, setRangeLimiters] = useState(DEFAULT_RANGE_LIMITERS);
     const [goalPhase, setGoalPhase] = useState('maintenance');
@@ -173,7 +174,7 @@ const DietScreen = ({ navigation }) => {
         fat: weeklyTotals.fat / daysWithData,
     } : { calories: 0, protein: 0, carbs: 0, fat: 0 };
 
-    const weekDates = getWeekDates(weekStartDay, weekOffset);
+    const weekDates = getWeekDates(weekStartDay, weekOffset, new Date(), t);
     const currentDate = weekDates[currentDayIndex]?.fullDate || formatDate(new Date());
 
     // Get month/year display from the first day of the displayed week
@@ -187,7 +188,7 @@ const DietScreen = ({ navigation }) => {
     const goToToday = () => {
         setWeekOffset(0);
         // Find today's index in the week
-        const todayDates = getWeekDates(weekStartDay, 0);
+        const todayDates = getWeekDates(weekStartDay, 0, new Date(), t);
         const todayIndex = todayDates.findIndex(d => d.isToday);
         if (todayIndex !== -1) setCurrentDayIndex(todayIndex);
     };
@@ -212,7 +213,7 @@ const DietScreen = ({ navigation }) => {
         setWeekOffset(newWeekOffset);
 
         // Find the day index within that week
-        const targetWeekDates = getWeekDates(weekStartDay, newWeekOffset);
+        const targetWeekDates = getWeekDates(weekStartDay, newWeekOffset, new Date(), t);
         const dayIndex = targetWeekDates.findIndex(d => d.fullDate === day.dateString);
         if (dayIndex !== -1) setCurrentDayIndex(dayIndex);
 
@@ -317,7 +318,7 @@ const DietScreen = ({ navigation }) => {
 
                     return {
                         key,
-                        label: `SNACK ${num}`,
+                        snackNum: num,
                         color: colorPalette[colorIndex]
                     };
                 });
@@ -375,11 +376,11 @@ const DietScreen = ({ navigation }) => {
             // If week start day changed, recalculate current day index
             if (oldWeekStartDay !== profile.settings.weekStartDay) {
                 // Get the current date we're viewing
-                const oldWeekDates = getWeekDates(oldWeekStartDay, 0);
+                const oldWeekDates = getWeekDates(oldWeekStartDay, 0, new Date(), t);
                 const currentViewedDate = oldWeekDates[currentDayIndex]?.fullDate;
 
                 // Find that same date in the new week layout
-                const newWeekDates = getWeekDates(profile.settings.weekStartDay, 0);
+                const newWeekDates = getWeekDates(profile.settings.weekStartDay, 0, new Date(), t);
                 const newIndex = newWeekDates.findIndex(d => d.fullDate === currentViewedDate);
                 if (newIndex !== -1) {
                     setCurrentDayIndex(newIndex);
@@ -390,7 +391,7 @@ const DietScreen = ({ navigation }) => {
                 }
             } else if (currentDayIndex === 0) {
                 // Only set to today if we're at index 0 and week start didn't change
-                const currentWeekDates = getWeekDates(profile.settings.weekStartDay, 0);
+                const currentWeekDates = getWeekDates(profile.settings.weekStartDay, 0, new Date(), t);
                 const todayIndex = currentWeekDates.findIndex(d => d.isToday);
                 if (todayIndex !== -1) {
                     setCurrentDayIndex(todayIndex);
@@ -443,7 +444,7 @@ const DietScreen = ({ navigation }) => {
 
     const handleDeleteSlot = (slotKey) => {
         if (Platform.OS === 'web') {
-            if (window.confirm("Delete Category? All meals in it will be removed.")) {
+            if (window.confirm(`${t('diet.deleteCategory')}? ${t('diet.deleteCategoryMessage')}`)) {
                 (async () => {
                     // Delete all meals in this slot
                     const meals = mealPlan[slotKey] || [];
@@ -465,12 +466,12 @@ const DietScreen = ({ navigation }) => {
             }
         } else {
             Alert.alert(
-                "Delete Category",
-                "Are you sure you want to delete this category? All meals in it will be removed.",
+                t('diet.deleteCategory'),
+                t('diet.deleteCategoryMessage'),
                 [
-                    { text: "Cancel", style: "cancel" },
+                    { text: t('common.cancel'), style: "cancel" },
                     {
-                        text: "Delete",
+                        text: t('common.delete'),
                         style: "destructive",
                         onPress: async () => {
                             // Delete all meals in this slot
@@ -510,7 +511,7 @@ const DietScreen = ({ navigation }) => {
         const nextSnackNumber = maxSnackNum + 1;
         const newSlot = {
             key: `snack${nextSnackNumber}`,
-            label: `SNACK ${nextSnackNumber}`,
+            snackNum: nextSnackNumber,
             color: ['#8B5CF6', '#F97316', '#06B6D4', '#84CC16'][dynamicSlots.length % 4]
         };
         setDynamicSlots(prev => {
@@ -584,7 +585,7 @@ const DietScreen = ({ navigation }) => {
 
             {/* Header with Title, Preset Menu, and View Toggle */}
             <View style={dynamicStyles.header}>
-                <Text style={dynamicStyles.planTitle}>Meal Planner</Text>
+                <Text style={dynamicStyles.planTitle}>{t('diet.mealPlanner')}</Text>
                 <TouchableOpacity
                     onPress={() => setShowPresetMenu(true)}
                     activeOpacity={0.7}
@@ -605,7 +606,7 @@ const DietScreen = ({ navigation }) => {
                         <Circle cx="12" cy="12" r="2.5" fill={colors.primary} />
                         <Circle cx="12" cy="19" r="2.5" fill={colors.primary} />
                     </Svg>
-                    <Text style={{ fontSize: 13, color: colors.primary, fontWeight: '600' }}>Presets</Text>
+                    <Text style={{ fontSize: 13, color: colors.primary, fontWeight: '600' }}>{t('diet.presets')}</Text>
                 </TouchableOpacity>
             </View>
 
@@ -622,7 +623,7 @@ const DietScreen = ({ navigation }) => {
                 <TouchableOpacity style={styles.monthYearButton} onPress={goToToday}>
                     <Text style={[styles.monthYearText, { color: colors.text }]}>{displayMonthYear}</Text>
                     {weekOffset !== 0 && (
-                        <Text style={[styles.todayHint, { color: colors.primary }]}>Heute</Text>
+                        <Text style={[styles.todayHint, { color: colors.primary }]}>{t('diet.today')}</Text>
                     )}
                 </TouchableOpacity>
 
@@ -678,7 +679,7 @@ const DietScreen = ({ navigation }) => {
                             <Circle cx="12" cy="12" r="6" stroke={colors.primary} strokeWidth="2" />
                             <Circle cx="12" cy="12" r="2" fill={colors.primary} />
                         </Svg>
-                        <Text style={[styles.dailyTargetLabel, { color: colors.primary, fontSize: 13 }]}>Daily Goal</Text>
+                        <Text style={[styles.dailyTargetLabel, { color: colors.primary, fontSize: 13 }]}>{t('diet.dailyGoal')}</Text>
                     </View>
                     <Text style={[styles.dailyTargetValue, { color: colors.textSecondary, fontSize: 13, marginBottom: 6 }]}>
                         <Text style={{ color: calorieColor, fontWeight: 'bold' }}>{Math.round(dayTotals.calories)}</Text>
@@ -715,7 +716,7 @@ const DietScreen = ({ navigation }) => {
                             <Path d="M16 2V6M8 2V6M3 10H21" stroke={colors.primary} strokeWidth="2" strokeLinecap="round" />
                             <Path d="M7 14H17M7 18H13" stroke={colors.primary} strokeWidth="2" strokeLinecap="round" />
                         </Svg>
-                        <Text style={[styles.dailyTargetLabel, { color: colors.primary, fontSize: 13 }]}>Ø Weekly Avg</Text>
+                        <Text style={[styles.dailyTargetLabel, { color: colors.primary, fontSize: 13 }]}>{t('diet.weeklyAvg')}</Text>
                     </View>
                     <Text style={[styles.dailyTargetValue, { color: colors.textSecondary, fontSize: 13, marginBottom: 6 }]}>
                         <Text style={{ color: weeklyAvgCalorieColor, fontWeight: 'bold' }}>{Math.round(weeklyAvg.calories)}</Text>
@@ -760,7 +761,7 @@ const DietScreen = ({ navigation }) => {
                         <View key={slot.key} style={styles.mealSection}>
                             {/* Section header with label and add button */}
                             <View style={styles.mealSectionHeader}>
-                                <Text style={[styles.mealSectionLabel, { color: colors.textSecondary }]}>{slot.label}</Text>
+                                <Text style={[styles.mealSectionLabel, { color: colors.textSecondary }]}>{slot.labelKey ? t(slot.labelKey) : t('diet.mealSlots.snack', { num: slot.snackNum })}</Text>
                                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                                     {/* DELETE BUTTON FOR SNACKS - Right side, next to Add button */}
                                     {slot.key.startsWith('snack') && (
@@ -798,7 +799,7 @@ const DietScreen = ({ navigation }) => {
                                         <View style={styles.mealCardContent}>
                                             <Text style={[styles.mealCardName, { color: colors.text }]}>{meal.dishName}</Text>
                                             <Text style={[styles.mealCardDetails, { color: colors.textSecondary }]}>
-                                                {Math.round(meal.calories)} kcal • {Math.round(meal.protein)}g Protein
+                                                {Math.round(meal.calories)} kcal • {Math.round(meal.protein)}g {t('common.protein')}
                                             </Text>
                                         </View>
                                         <TouchableOpacity
@@ -812,7 +813,7 @@ const DietScreen = ({ navigation }) => {
                                     </TouchableOpacity>
                                 ))
                             ) : (
-                                <Text style={[styles.emptySlotText, { color: colors.textMuted }]}>No meals added</Text>
+                                <Text style={[styles.emptySlotText, { color: colors.textMuted }]}>{t('diet.noMealsAdded')}</Text>
                             )}
                         </View>
                     );
@@ -842,7 +843,7 @@ const DietScreen = ({ navigation }) => {
                     <View style={[styles.modalContent, { backgroundColor: colors.background }]}>
                         <View style={[styles.modalHeader, { borderBottomColor: colors.surfaceLight }]}>
                             <Text style={[styles.modalTitle, { color: colors.text }]}>
-                                Select Dish for {editingSlot ? MEAL_SLOTS.find(s => s.key === editingSlot)?.label : ''}
+                                {t('diet.selectDishFor', { slot: editingSlot ? (MEAL_SLOTS.find(s => s.key === editingSlot)?.labelKey ? t(MEAL_SLOTS.find(s => s.key === editingSlot).labelKey) : editingSlot) : '' })}
                             </Text>
                             <TouchableOpacity onPress={() => setShowDishPicker(false)}>
                                 <CloseIcon color={colors.text} />
@@ -852,7 +853,7 @@ const DietScreen = ({ navigation }) => {
                         {dishes.length === 0 ? (
                             <View style={styles.emptyPicker}>
                                 <Text style={[styles.emptyPickerText, { color: colors.textSecondary }]}>
-                                    No dishes available.{'\n'}Go to Dishes to create some!
+                                    {t('diet.noDishesAvailable')}
                                 </Text>
                             </View>
                         ) : (

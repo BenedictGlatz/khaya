@@ -26,6 +26,7 @@ import {
     normalizeProfileSettings,
 } from '../utils/calculations';
 import { useTheme } from '../theme/ThemeContext';
+import { useTranslation } from 'react-i18next';
 import { seedDatabase } from '../utils/seedDatabase';
 
 // Settings Icon - now accepts colors as prop
@@ -50,6 +51,7 @@ const SettingsIcon = ({ color }) => (
 
 const DashboardScreen = ({ navigation }) => {
     const { colors, isDarkMode } = useTheme();
+    const { t } = useTranslation();
     const [profile, setProfile] = useState(null);
     const [effectiveWeight, setEffectiveWeight] = useState(null);
     const [refreshing, setRefreshing] = useState(false);
@@ -110,9 +112,9 @@ const DashboardScreen = ({ navigation }) => {
     const handleSeedDatabase = async () => {
         const result = await seedDatabase();
         if (result.success) {
-            alert(`✅ Database seeded!\n${result.ingredientsAdded} ingredients\n${result.dishesAdded} dishes`);
+            alert(t('dashboard.seedSuccess', { ingredientsAdded: result.ingredientsAdded, dishesAdded: result.dishesAdded }));
         } else {
-            alert(`❌ Seeding failed: ${result.error}`);
+            alert(t('dashboard.seedError', { error: result.error }));
         }
     };
 
@@ -165,9 +167,9 @@ const DashboardScreen = ({ navigation }) => {
     // Get greeting based on time of day
     const getGreeting = () => {
         const hour = new Date().getHours();
-        if (hour < 12) return 'Good Morning';
-        if (hour < 18) return 'Good Afternoon';
-        return 'Good Evening';
+        if (hour < 12) return t('dashboard.goodMorning');
+        if (hour < 18) return t('dashboard.goodAfternoon');
+        return t('dashboard.goodEvening');
     };
 
     const userName = profile?.name || 'User';
