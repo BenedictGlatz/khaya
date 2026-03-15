@@ -12,6 +12,9 @@ import {
 } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import Slider from '@react-native-community/slider';
+import { useTranslation } from 'react-i18next';
+import { LANGUAGE_STORAGE_KEY } from '../i18n/i18n';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTheme } from '../theme/ThemeContext';
 import { loadUserProfile, saveUserProfile } from '../utils/storage';
 import { seedDatabase } from '../utils/seedDatabase';
@@ -44,18 +47,19 @@ const BackIcon = ({ color }) => (
     </Svg>
 );
 
-const DAYS_OF_WEEK = [
-    { value: 1, label: 'Mon', fullLabel: 'Monday' },
-    { value: 2, label: 'Tue', fullLabel: 'Tuesday' },
-    { value: 3, label: 'Wed', fullLabel: 'Wednesday' },
-    { value: 4, label: 'Thu', fullLabel: 'Thursday' },
-    { value: 5, label: 'Fri', fullLabel: 'Friday' },
-    { value: 6, label: 'Sat', fullLabel: 'Saturday' },
-    { value: 0, label: 'Sun', fullLabel: 'Sunday' },
+const DAY_KEYS = [
+    { value: 1, key: 'mon' },
+    { value: 2, key: 'tue' },
+    { value: 3, key: 'wed' },
+    { value: 4, key: 'thu' },
+    { value: 5, key: 'fri' },
+    { value: 6, key: 'sat' },
+    { value: 0, key: 'sun' },
 ];
 
 const SettingsScreen = ({ navigation }) => {
     const { colors, isDarkMode, setDarkMode } = useTheme();
+    const { t, i18n } = useTranslation();
     const [notifications, setNotifications] = useState(true);
     const [weekStartDay, setWeekStartDay] = useState(1); // 0=Sun, 1=Mon, ..., 6=Sat (default: Monday)
     const [phasePercentsTexts, setPhasePercentsTexts] = useState({
@@ -185,9 +189,9 @@ const SettingsScreen = ({ navigation }) => {
     const handleSeedDatabase = async () => {
         const result = await seedDatabase();
         if (result.success) {
-            alert(`✅ Database seeded!\n\n${result.ingredientsAdded} ingredients added\n${result.dishesAdded} dishes created\n\nGo to Ingredients or Dishes to see them!`);
+            alert(t('settings.seedSuccess', { ingredientsAdded: result.ingredientsAdded, dishesAdded: result.dishesAdded }));
         } else {
-            alert(`❌ Seeding failed:\n${result.error}`);
+            alert(t('settings.seedError', { error: result.error }));
         }
     };
 
@@ -395,7 +399,7 @@ const SettingsScreen = ({ navigation }) => {
                 >
                     <BackIcon color={colors.text} />
                 </TouchableOpacity>
-                <Text style={dynamicStyles.headerTitle}>Settings</Text>
+                <Text style={dynamicStyles.headerTitle}>{t('settings.header')}</Text>
                 <View style={{ width: 40 }} />
             </View>
 
@@ -406,28 +410,28 @@ const SettingsScreen = ({ navigation }) => {
             >
                 {/* Profile Section */}
                 <View style={{ marginBottom: 32 }}>
-                    <Text style={dynamicStyles.sectionTitle}>PROFILE</Text>
+                    <Text style={dynamicStyles.sectionTitle}>{t('settings.profile')}</Text>
 
                     <TouchableOpacity
                         style={dynamicStyles.settingButton}
                         onPress={() => navigation.navigate('ProfileSetup')}
                     >
-                        <Text style={dynamicStyles.settingButtonText}>Edit Profile</Text>
+                        <Text style={dynamicStyles.settingButtonText}>{t('settings.editProfile')}</Text>
                     </TouchableOpacity>
                 </View>
 
                 {/* Planner Section */}
                 <View style={{ marginBottom: 32 }}>
-                    <Text style={dynamicStyles.sectionTitle}>PLANNER</Text>
+                    <Text style={dynamicStyles.sectionTitle}>{t('settings.planner')}</Text>
 
                     <View style={dynamicStyles.settingItem}>
                         <View style={{ flex: 1 }}>
-                            <Text style={dynamicStyles.settingLabel}>Week Starts On</Text>
+                            <Text style={dynamicStyles.settingLabel}>{t('settings.weekStartsOn')}</Text>
                             <Text style={dynamicStyles.settingDescription}>
-                                Choose which day your meal planner week begins
+                                {t('settings.weekStartsOnDescription')}
                             </Text>
                             <View style={{ flexDirection: 'row', marginTop: 12, justifyContent: 'space-between' }}>
-                                {DAYS_OF_WEEK.map((day) => (
+                                {DAY_KEYS.map((day) => (
                                     <TouchableOpacity
                                         key={day.value}
                                         onPress={() => handleWeekStartDayChange(day.value)}
@@ -443,7 +447,7 @@ const SettingsScreen = ({ navigation }) => {
                                             fontWeight: weekStartDay === day.value ? '600' : '400',
                                             color: weekStartDay === day.value ? '#000' : colors.textSecondary,
                                         }}>
-                                            {day.label}
+                                            {t(`settings.daysOfWeek.${day.key}`)}
                                         </Text>
                                     </TouchableOpacity>
                                 ))}
@@ -454,13 +458,13 @@ const SettingsScreen = ({ navigation }) => {
 
                 {/* Calories Section */}
                 <View style={{ marginBottom: 32 }}>
-                    <Text style={dynamicStyles.sectionTitle}>CALORIE GOAL ADJUSTMENTS</Text>
+                    <Text style={dynamicStyles.sectionTitle}>{t('settings.calorieGoalAdjustments')}</Text>
 
                     <View style={[dynamicStyles.settingItem, dynamicStyles.phaseSettingCard]}>
                         <View style={dynamicStyles.phaseHeaderRow}>
                             <View style={dynamicStyles.phaseLabelWrap}>
-                                <Text style={dynamicStyles.settingLabel}>Bulk (%)</Text>
-                                <Text style={dynamicStyles.settingDescription}>Applied to total energy demand</Text>
+                                <Text style={dynamicStyles.settingLabel}>{t('settings.bulkPercent')}</Text>
+                                <Text style={dynamicStyles.settingDescription}>{t('settings.appliedToTotalEnergy')}</Text>
                             </View>
                             <TextInput
                                 value={phasePercentsTexts.bulk}
@@ -489,7 +493,7 @@ const SettingsScreen = ({ navigation }) => {
                             if (!tdee) {
                                 return (
                                     <Text style={[dynamicStyles.settingDescription, { marginTop: 8, textAlign: 'center', fontStyle: 'italic' }]}>
-                                        Complete your profile to see calorie amounts
+                                        {t('settings.completeProfile')}
                                     </Text>
                                 );
                             }
@@ -497,7 +501,7 @@ const SettingsScreen = ({ navigation }) => {
                             const calories = Math.round(tdee * (1 + currentPercent / 100));
                             return (
                                 <Text style={[dynamicStyles.settingDescription, { marginTop: 8, textAlign: 'center' }]}>
-                                    = {calories} kcal total ({tdee} TDEE + {Math.round(tdee * currentPercent / 100)} kcal)
+                                    {t('settings.calorieCalc', { calories, tdee, surplus: Math.round(tdee * currentPercent / 100) })}
                                 </Text>
                             );
                         })()}
@@ -507,8 +511,8 @@ const SettingsScreen = ({ navigation }) => {
                         <View style={{ marginTop: 12, borderTopWidth: 1, borderTopColor: colors.surfaceLight, paddingTop: 12 }}>
                             <View style={dynamicStyles.phaseHeaderRow}>
                                 <View style={dynamicStyles.phaseLabelWrap}>
-                                    <Text style={[dynamicStyles.settingLabel, { fontSize: 14 }]}>Range Limiter (kcal)</Text>
-                                    <Text style={dynamicStyles.settingDescription}>Allowed deviation before alerts</Text>
+                                    <Text style={[dynamicStyles.settingLabel, { fontSize: 14 }]}>{t('settings.rangeLimiter')}</Text>
+                                    <Text style={dynamicStyles.settingDescription}>{t('settings.rangeLimiterDescription')}</Text>
                                 </View>
                                 <TextInput
                                     value={rangeLimitersTexts.bulk}
@@ -526,8 +530,8 @@ const SettingsScreen = ({ navigation }) => {
                     <View style={[dynamicStyles.settingItem, dynamicStyles.phaseSettingCard]}>
                         <View style={dynamicStyles.phaseHeaderRow}>
                             <View style={dynamicStyles.phaseLabelWrap}>
-                                <Text style={dynamicStyles.settingLabel}>Cut (%)</Text>
-                                <Text style={dynamicStyles.settingDescription}>Applied to total energy demand</Text>
+                                <Text style={dynamicStyles.settingLabel}>{t('settings.cutPercent')}</Text>
+                                <Text style={dynamicStyles.settingDescription}>{t('settings.appliedToTotalEnergy')}</Text>
                             </View>
                             <TextInput
                                 value={phasePercentsTexts.cut}
@@ -556,7 +560,7 @@ const SettingsScreen = ({ navigation }) => {
                             if (!tdee) {
                                 return (
                                     <Text style={[dynamicStyles.settingDescription, { marginTop: 8, textAlign: 'center', fontStyle: 'italic' }]}>
-                                        Complete your profile to see calorie amounts
+                                        {t('settings.completeProfile')}
                                     </Text>
                                 );
                             }
@@ -564,7 +568,7 @@ const SettingsScreen = ({ navigation }) => {
                             const calories = Math.round(tdee * (1 + currentPercent / 100));
                             return (
                                 <Text style={[dynamicStyles.settingDescription, { marginTop: 8, textAlign: 'center' }]}>
-                                    = {calories} kcal total ({tdee} TDEE {Math.round(tdee * currentPercent / 100)} kcal)
+                                    {t('settings.calorieCalcDeficit', { calories, tdee, deficit: Math.round(tdee * currentPercent / 100) })}
                                 </Text>
                             );
                         })()}
@@ -574,8 +578,8 @@ const SettingsScreen = ({ navigation }) => {
                         <View style={{ marginTop: 12, borderTopWidth: 1, borderTopColor: colors.surfaceLight, paddingTop: 12 }}>
                             <View style={dynamicStyles.phaseHeaderRow}>
                                 <View style={dynamicStyles.phaseLabelWrap}>
-                                    <Text style={[dynamicStyles.settingLabel, { fontSize: 14 }]}>Range Limiter (kcal)</Text>
-                                    <Text style={dynamicStyles.settingDescription}>Allowed deviation before alerts</Text>
+                                    <Text style={[dynamicStyles.settingLabel, { fontSize: 14 }]}>{t('settings.rangeLimiter')}</Text>
+                                    <Text style={dynamicStyles.settingDescription}>{t('settings.rangeLimiterDescription')}</Text>
                                 </View>
                                 <TextInput
                                     value={rangeLimitersTexts.cut}
@@ -592,9 +596,9 @@ const SettingsScreen = ({ navigation }) => {
 
                     <View style={dynamicStyles.settingItem}>
                         <View style={{ flex: 1 }}>
-                            <Text style={dynamicStyles.settingLabel}>Maintenance</Text>
+                            <Text style={dynamicStyles.settingLabel}>{t('settings.maintenance')}</Text>
                             <Text style={dynamicStyles.settingDescription}>
-                                Fixed at {100 + DEFAULT_PHASE_PERCENTS.maintenance}% of total energy demand
+                                {t('settings.maintenanceDescription', { percent: 100 + DEFAULT_PHASE_PERCENTS.maintenance })}
                             </Text>
                         </View>
                     </View>
@@ -610,32 +614,32 @@ const SettingsScreen = ({ navigation }) => {
 
                         return (
                             <View style={{ marginTop: 16 }}>
-                                <Text style={[dynamicStyles.sectionTitle, { marginBottom: 12 }]}>CALORIE PREVIEW</Text>
+                                <Text style={[dynamicStyles.sectionTitle, { marginBottom: 12 }]}>{t('settings.caloriePreview')}</Text>
                                 <View style={dynamicStyles.settingItem}>
                                     <View style={{ flex: 1 }}>
-                                        <Text style={dynamicStyles.settingLabel}>Base TDEE</Text>
-                                        <Text style={dynamicStyles.settingDescription}>Your total daily energy expenditure</Text>
+                                        <Text style={dynamicStyles.settingLabel}>{t('settings.baseTdee')}</Text>
+                                        <Text style={dynamicStyles.settingDescription}>{t('settings.baseTdeeDescription')}</Text>
                                     </View>
                                     <Text style={[dynamicStyles.settingLabel, { fontSize: 18 }]}>{tdee} kcal</Text>
                                 </View>
                                 <View style={dynamicStyles.settingItem}>
                                     <View style={{ flex: 1 }}>
-                                        <Text style={dynamicStyles.settingLabel}>Bulk Target</Text>
-                                        <Text style={dynamicStyles.settingDescription}>+{phasePercentsPersisted.bulk}% surplus</Text>
+                                        <Text style={dynamicStyles.settingLabel}>{t('settings.bulkTarget')}</Text>
+                                        <Text style={dynamicStyles.settingDescription}>{t('settings.bulkTargetDescription', { percent: phasePercentsPersisted.bulk })}</Text>
                                     </View>
                                     <Text style={[dynamicStyles.settingLabel, { fontSize: 18, color: colors.success }]}>{bulkCalories} kcal</Text>
                                 </View>
                                 <View style={dynamicStyles.settingItem}>
                                     <View style={{ flex: 1 }}>
-                                        <Text style={dynamicStyles.settingLabel}>Maintenance Target</Text>
-                                        <Text style={dynamicStyles.settingDescription}>{100 + DEFAULT_PHASE_PERCENTS.maintenance}% of total energy demand</Text>
+                                        <Text style={dynamicStyles.settingLabel}>{t('settings.maintenanceTarget')}</Text>
+                                        <Text style={dynamicStyles.settingDescription}>{t('settings.maintenanceTargetDescription', { percent: 100 + DEFAULT_PHASE_PERCENTS.maintenance })}</Text>
                                     </View>
                                     <Text style={[dynamicStyles.settingLabel, { fontSize: 18, color: colors.primary }]}>{maintenanceCalories} kcal</Text>
                                 </View>
                                 <View style={dynamicStyles.settingItem}>
                                     <View style={{ flex: 1 }}>
-                                        <Text style={dynamicStyles.settingLabel}>Cut Target</Text>
-                                        <Text style={dynamicStyles.settingDescription}>{phasePercentsPersisted.cut}% deficit</Text>
+                                        <Text style={dynamicStyles.settingLabel}>{t('settings.cutTarget')}</Text>
+                                        <Text style={dynamicStyles.settingDescription}>{t('settings.cutTargetDescription', { percent: phasePercentsPersisted.cut })}</Text>
                                     </View>
                                     <Text style={[dynamicStyles.settingLabel, { fontSize: 18, color: colors.error }]}>{cutCalories} kcal</Text>
                                 </View>
@@ -647,13 +651,13 @@ const SettingsScreen = ({ navigation }) => {
 
                 {/* Appearance Section */}
                 <View style={{ marginBottom: 32 }}>
-                    <Text style={dynamicStyles.sectionTitle}>APPEARANCE</Text>
+                    <Text style={dynamicStyles.sectionTitle}>{t('settings.appearance')}</Text>
 
                     <View style={dynamicStyles.settingItem}>
                         <View style={{ flex: 1, marginRight: 16 }}>
-                            <Text style={dynamicStyles.settingLabel}>Dark Mode</Text>
+                            <Text style={dynamicStyles.settingLabel}>{t('settings.darkMode')}</Text>
                             <Text style={dynamicStyles.settingDescription}>
-                                Use dark theme for better visibility at night
+                                {t('settings.darkModeDescription')}
                             </Text>
                         </View>
                         <Switch
@@ -665,15 +669,43 @@ const SettingsScreen = ({ navigation }) => {
                     </View>
                 </View>
 
-                {/* Notifications Section */}
+                {/* Language Section */}
                 <View style={{ marginBottom: 32 }}>
-                    <Text style={dynamicStyles.sectionTitle}>NOTIFICATIONS</Text>
+                    <Text style={dynamicStyles.sectionTitle}>{t('settings.language')}</Text>
 
                     <View style={dynamicStyles.settingItem}>
                         <View style={{ flex: 1, marginRight: 16 }}>
-                            <Text style={dynamicStyles.settingLabel}>Push Notifications</Text>
+                            <Text style={dynamicStyles.settingLabel}>{t('settings.languageLabel')}</Text>
                             <Text style={dynamicStyles.settingDescription}>
-                                Receive reminders for meals and weigh-ins
+                                {t('settings.languageDescription')}
+                            </Text>
+                        </View>
+                    </View>
+                    <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+                        <TouchableOpacity
+                            style={[dynamicStyles.settingItem, { flex: 1, justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderColor: i18n.language === 'en' ? colors.primary : 'transparent' }]}
+                            onPress={async () => { await i18n.changeLanguage('en'); await AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, 'en'); }}
+                        >
+                            <Text style={[dynamicStyles.settingLabel, { textAlign: 'center' }]}>{t('settings.english')}</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                            style={[dynamicStyles.settingItem, { flex: 1, justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderColor: i18n.language === 'de' ? colors.primary : 'transparent' }]}
+                            onPress={async () => { await i18n.changeLanguage('de'); await AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, 'de'); }}
+                        >
+                            <Text style={[dynamicStyles.settingLabel, { textAlign: 'center' }]}>{t('settings.german')}</Text>
+                        </TouchableOpacity>
+                    </View>
+                </View>
+
+                {/* Notifications Section */}
+                <View style={{ marginBottom: 32 }}>
+                    <Text style={dynamicStyles.sectionTitle}>{t('settings.notifications')}</Text>
+
+                    <View style={dynamicStyles.settingItem}>
+                        <View style={{ flex: 1, marginRight: 16 }}>
+                            <Text style={dynamicStyles.settingLabel}>{t('settings.pushNotifications')}</Text>
+                            <Text style={dynamicStyles.settingDescription}>
+                                {t('settings.pushNotificationsDescription')}
                             </Text>
                         </View>
                         <Switch
@@ -687,41 +719,41 @@ const SettingsScreen = ({ navigation }) => {
 
                 {/* Data Section */}
                 <View style={{ marginBottom: 32 }}>
-                    <Text style={dynamicStyles.sectionTitle}>DATA</Text>
+                    <Text style={dynamicStyles.sectionTitle}>{t('settings.data')}</Text>
 
                     <TouchableOpacity
                         style={dynamicStyles.settingButton}
                         onPress={handleSeedDatabase}
                     >
                         <Text style={[dynamicStyles.settingButtonText, { color: colors.primary }]}>
-                            🌱 Seed Sample Data
+                            {t('settings.seedSampleData')}
                         </Text>
                     </TouchableOpacity>
 
                     <Text style={[dynamicStyles.settingDescription, { marginTop: 8, paddingHorizontal: 16 }]}>
-                        Add 20 sample ingredients and 5 dishes
+                        {t('settings.seedDescription')}
                     </Text>
 
                     <TouchableOpacity style={[dynamicStyles.settingButton, { marginTop: 16 }]}>
-                        <Text style={dynamicStyles.settingButtonText}>Export Data</Text>
+                        <Text style={dynamicStyles.settingButtonText}>{t('settings.exportData')}</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity style={dynamicStyles.dangerButton}>
-                        <Text style={dynamicStyles.dangerButtonText}>Clear All Data</Text>
+                        <Text style={dynamicStyles.dangerButtonText}>{t('settings.clearAllData')}</Text>
                     </TouchableOpacity>
                 </View>
 
                 {/* About Section */}
                 <View style={{ marginBottom: 32 }}>
-                    <Text style={dynamicStyles.sectionTitle}>ABOUT</Text>
+                    <Text style={dynamicStyles.sectionTitle}>{t('settings.about')}</Text>
 
                     <View style={dynamicStyles.aboutItem}>
-                        <Text style={dynamicStyles.aboutLabel}>Version</Text>
+                        <Text style={dynamicStyles.aboutLabel}>{t('settings.version')}</Text>
                         <Text style={dynamicStyles.aboutValue}>1.0.0</Text>
                     </View>
 
                     <View style={dynamicStyles.aboutItem}>
-                        <Text style={dynamicStyles.aboutLabel}>Build</Text>
+                        <Text style={dynamicStyles.aboutLabel}>{t('settings.build')}</Text>
                         <Text style={dynamicStyles.aboutValue}>2024.12.13</Text>
                     </View>
                 </View>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Animated, PanResponder, Dimensions } from 'react-native';
 import Svg, { Path, Circle, Line, Rect } from 'react-native-svg';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeContext';
 import { saveTabOrder, loadTabOrder } from '../utils/storage';
 
@@ -82,15 +83,16 @@ const IngredientsIcon = ({ active, color }) => (
 
 // Default tab order
 const DEFAULT_TABS = [
-    { id: 'planner', label: 'Planner', Icon: PlannerIcon },
-    { id: 'cart', label: 'Cart', Icon: CartIcon },
-    { id: 'home', label: 'Home', Icon: HomeIcon },
-    { id: 'dishes', label: 'Dishes', Icon: DishesIcon },
-    { id: 'ingredients', label: 'Ingredients', Icon: IngredientsIcon },
+    { id: 'planner', labelKey: 'nav.planner', Icon: PlannerIcon },
+    { id: 'cart', labelKey: 'nav.cart', Icon: CartIcon },
+    { id: 'home', labelKey: 'nav.home', Icon: HomeIcon },
+    { id: 'dishes', labelKey: 'nav.dishes', Icon: DishesIcon },
+    { id: 'ingredients', labelKey: 'nav.ingredients', Icon: IngredientsIcon },
 ];
 
 const BottomNav = ({ activeTab = 'home', onTabPress }) => {
     const { colors } = useTheme();
+    const { t } = useTranslation();
     const [tabs, setTabs] = useState(DEFAULT_TABS);
     const [draggedIndex, setDraggedIndex] = useState(null);
     const longPressTimer = useRef(null);
@@ -195,7 +197,7 @@ const BottomNav = ({ activeTab = 'home', onTabPress }) => {
                             { color: isActive ? colors.primary : colors.textSecondary },
                             isActive && styles.labelActive
                         ]}>
-                            {tab.label}
+                            {t(tab.labelKey)}
                         </Text>
                     </TouchableOpacity>
                 );

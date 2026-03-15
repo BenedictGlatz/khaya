@@ -2,6 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, SafeAreaView, StatusBar, TouchableOpacity, FlatList, Alert } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import Svg, { Path } from 'react-native-svg';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeContext';
 import { loadAllDishes, deleteDish, saveDish, updateDish, getDishById } from '../utils/storage';
 import BottomNav from '../components/BottomNav';
@@ -15,6 +16,7 @@ const PlusIcon = ({ color }) => (
 
 const DishesScreen = ({ navigation }) => {
     const { colors, isDarkMode } = useTheme();
+    const { t } = useTranslation();
     const [dishes, setDishes] = useState([]);
     const [modalVisible, setModalVisible] = useState(false);
     const [editingDish, setEditingDish] = useState(null);
@@ -55,7 +57,7 @@ const DishesScreen = ({ navigation }) => {
             setModalVisible(false);
             loadDishes();
         } else {
-            Alert.alert('Error', 'Failed to save dish');
+            Alert.alert(t('common.error'), t('dishes.errorSave'));
         }
     };
 
@@ -66,25 +68,25 @@ const DishesScreen = ({ navigation }) => {
             setEditingDish(null);
             loadDishes();
         } else {
-            Alert.alert('Error', 'Failed to update dish');
+            Alert.alert(t('common.error'), t('dishes.errorUpdate'));
         }
     };
 
     const handleDeleteDish = (id, name) => {
         Alert.alert(
-            'Delete Dish',
-            `Are you sure you want to delete "${name}"?`,
+            t('dishes.deleteDish'),
+            t('dishes.deleteConfirm', { name }),
             [
-                { text: 'Cancel', style: 'cancel' },
+                { text: t('common.cancel'), style: 'cancel' },
                 {
-                    text: 'Delete',
+                    text: t('common.delete'),
                     style: 'destructive',
                     onPress: async () => {
                         const success = await deleteDish(id);
                         if (success) {
                             loadDishes();
                         } else {
-                            Alert.alert('Error', 'Failed to delete dish');
+                            Alert.alert(t('common.error'), t('dishes.errorDelete'));
                         }
                     }
                 }
@@ -118,19 +120,11 @@ const DishesScreen = ({ navigation }) => {
                     </Text>
                     <Text style={[styles.detailText, { color: colors.textSecondary }]}> • </Text>
                     <Text style={[styles.detailText, { color: colors.textSecondary }]}>
-                        P: {Math.round(item.totalProtein)}g
-                    </Text>
-                    <Text style={[styles.detailText, { color: colors.textSecondary }]}> • </Text>
-                    <Text style={[styles.detailText, { color: colors.textSecondary }]}>
-                        C: {Math.round(item.totalCarbs)}g
-                    </Text>
-                    <Text style={[styles.detailText, { color: colors.textSecondary }]}> • </Text>
-                    <Text style={[styles.detailText, { color: colors.textSecondary }]}>
-                        F: {Math.round(item.totalFat)}g
+                        {t('dishes.macro', { protein: Math.round(item.totalProtein), carbs: Math.round(item.totalCarbs), fat: Math.round(item.totalFat) })}
                     </Text>
                 </View>
                 <Text style={[styles.priceText, { color: colors.textSecondary }]}>
-                    €{item.totalPrice?.toFixed(2)} • {item.servings} serving{item.servings > 1 ? 's' : ''}
+                    €{item.totalPrice?.toFixed(2)} • {t('dishes.serving', { count: item.servings })}
                 </Text>
             </View>
         </TouchableOpacity>
@@ -145,7 +139,7 @@ const DishesScreen = ({ navigation }) => {
 
             {/* Header */}
             <View style={styles.header}>
-                <Text style={[styles.headerTitle, { color: colors.text }]}>Dishes</Text>
+                <Text style={[styles.headerTitle, { color: colors.text }]}>{t('dishes.header')}</Text>
             </View>
 
             {/* Dishes List */}
@@ -157,7 +151,7 @@ const DishesScreen = ({ navigation }) => {
                 ListEmptyComponent={
                     <View style={styles.emptyContainer}>
                         <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
-                            No dishes yet. Tap + to create one!
+                            {t('dishes.empty')}
                         </Text>
                     </View>
                 }

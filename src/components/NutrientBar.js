@@ -1,8 +1,10 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import colors from '../theme/colors';
 
 const NutrientBar = ({ protein, carbs, fat, showLabels = true, height = 8 }) => {
+    const { t } = useTranslation();
     const total = protein + carbs + fat;
     if (total === 0) return null;
 
@@ -21,15 +23,15 @@ const NutrientBar = ({ protein, carbs, fat, showLabels = true, height = 8 }) => 
                 <View style={styles.labelsContainer}>
                     <View style={styles.labelItem}>
                         <View style={[styles.dot, { backgroundColor: colors.protein }]} />
-                        <Text style={styles.labelText}>{protein}g P</Text>
+                        <Text style={styles.labelText}>{t('components.nutrientBar.protein', { value: protein })}</Text>
                     </View>
                     <View style={styles.labelItem}>
                         <View style={[styles.dot, { backgroundColor: colors.carbs }]} />
-                        <Text style={styles.labelText}>{carbs}g C</Text>
+                        <Text style={styles.labelText}>{t('components.nutrientBar.carbs', { value: carbs })}</Text>
                     </View>
                     <View style={styles.labelItem}>
                         <View style={[styles.dot, { backgroundColor: colors.fat }]} />
-                        <Text style={styles.labelText}>{fat}g F</Text>
+                        <Text style={styles.labelText}>{t('components.nutrientBar.fat', { value: fat })}</Text>
                     </View>
                 </View>
             )}

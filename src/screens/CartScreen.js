@@ -12,6 +12,7 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import Svg, { Path, Rect, Circle } from 'react-native-svg';
 import { useTheme } from '../theme/ThemeContext';
+import { useTranslation } from 'react-i18next';
 import BottomNav from '../components/BottomNav';
 import ConfirmModal from '../components/ConfirmModal';
 import {
@@ -73,6 +74,7 @@ const formatDateRange = (dates) => {
 
 const CartScreen = ({ navigation }) => {
     const { colors, isDarkMode } = useTheme();
+    const { t } = useTranslation();
 
     const [shoppingItems, setShoppingItems] = useState([]);   // aggregated items
     const [sectionNames, setSectionNames] = useState({});
@@ -174,12 +176,12 @@ const CartScreen = ({ navigation }) => {
 
         const groups = sortedKeys.map(key => ({
             key,
-            title: sectionNames[key] || `Section ${key}`,
+            title: sectionNames[key] || t('cart.section', { num: key }),
             items: sectionMap[key],
         }));
 
         if (unsectioned.length > 0) {
-            groups.push({ key: 'other', title: 'Other', items: unsectioned });
+            groups.push({ key: 'other', title: t('cart.other'), items: unsectioned });
         }
 
         return groups;
@@ -224,7 +226,7 @@ const CartScreen = ({ navigation }) => {
         if (ok) {
             await loadCart(); // refresh
         } else {
-            Alert.alert('Error', 'Failed to update stock. Please try again.');
+            Alert.alert(t('common.error'), t('cart.stockUpdateError'));
         }
     };
 
@@ -285,11 +287,11 @@ const CartScreen = ({ navigation }) => {
                     </Text>
                     <View style={styles.itemDetails}>
                         <Text style={[styles.itemDetailText, { color: colors.textSecondary }]}>
-                            Need: {Math.round(item.totalGrams)}g
+                            {t('cart.need', { grams: Math.round(item.totalGrams) })}
                         </Text>
                         {item.gramsInStock > 0 && (
                             <Text style={[styles.itemDetailText, { color: colors.success }]}>
-                                {' '}(in stock: {Math.round(item.gramsInStock)}g)
+                                {' '}({t('cart.inStock', { grams: Math.round(item.gramsInStock) })})
                             </Text>
                         )}
                     </View>
@@ -299,7 +301,7 @@ const CartScreen = ({ navigation }) => {
                 <View style={styles.packageInfo}>
                     {noBuyNeeded ? (
                         <Text style={[styles.inStockLabel, { color: colors.success }]}>
-                            In Stock ✓
+                            {t('cart.inStockLabel')}
                         </Text>
                     ) : (
                         <>
@@ -344,10 +346,10 @@ const CartScreen = ({ navigation }) => {
         <View style={styles.emptyContainer}>
             <CartBagIcon color={colors.textMuted} />
             <Text style={[styles.emptyTitle, { color: colors.text }]}>
-                Nothing to buy!
+                {t('cart.nothingToBuy')}
             </Text>
             <Text style={[styles.emptySubtitle, { color: colors.textSecondary }]}>
-                Plan meals for the upcoming week and ingredients will appear here.
+                {t('cart.nothingToBuySubtitle')}
             </Text>
         </View>
     );
@@ -363,7 +365,7 @@ const CartScreen = ({ navigation }) => {
 
             {/* Header */}
             <View style={styles.header}>
-                <Text style={[styles.headerTitle, { color: colors.text }]}>Shopping Cart</Text>
+                <Text style={[styles.headerTitle, { color: colors.text }]}>{t('cart.shoppingCart')}</Text>
                 {dateRange ? (
                     <Text style={[styles.headerSubtitle, { color: colors.textSecondary }]}>
                         {dateRange}
@@ -374,7 +376,7 @@ const CartScreen = ({ navigation }) => {
             {/* Content */}
             {loading ? (
                 <View style={styles.emptyContainer}>
-                    <Text style={[styles.emptySubtitle, { color: colors.textSecondary }]}>Loading…</Text>
+                    <Text style={[styles.emptySubtitle, { color: colors.textSecondary }]}>{t('common.loading')}</Text>
                 </View>
             ) : shoppingItems.length === 0 ? (
                 renderEmpty()
@@ -390,18 +392,18 @@ const CartScreen = ({ navigation }) => {
                             <View style={styles.summaryTop}>
                                 <View>
                                     <Text style={[styles.summaryLabel, { color: colors.textSecondary }]}>
-                                        Items to buy
+                                        {t('cart.itemsToBuy')}
                                     </Text>
                                     <Text style={[styles.summaryValue, { color: colors.text }]}>
-                                        {buyableItems.length} items
+                                        {t('cart.selected', { count: buyableItems.length })}
                                     </Text>
                                 </View>
                                 <View style={{ alignItems: 'flex-end' }}>
                                     <Text style={[styles.summaryLabel, { color: colors.textSecondary }]}>
-                                        Already in stock
+                                        {t('cart.alreadyInStock')}
                                     </Text>
                                     <Text style={[styles.summaryValue, { color: colors.success }]}>
-                                        {shoppingItems.filter(i => i.packagesToBuy === 0).length} items
+                                        {t('cart.selected', { count: shoppingItems.filter(i => i.packagesToBuy === 0).length })}
                                     </Text>
                                 </View>
                             </View>
@@ -429,7 +431,7 @@ const CartScreen = ({ navigation }) => {
                                         {allBuyableChecked && <CheckIcon color="#0F0F0F" />}
                                     </View>
                                     <Text style={[styles.selectAllText, { color: colors.text }]}>
-                                        {allBuyableChecked ? 'Deselect All' : 'Select All'}
+                                        {allBuyableChecked ? t('cart.deselectAll') : t('cart.selectAll')}
                                     </Text>
                                 </TouchableOpacity>
                             )}
@@ -447,10 +449,10 @@ const CartScreen = ({ navigation }) => {
                         <View style={[styles.footer, { backgroundColor: colors.background }]}>
                             <View style={styles.footerInfo}>
                                 <Text style={[styles.footerLabel, { color: colors.textSecondary }]}>
-                                    {checkedItemsToBuy.length} selected
+                                    {t('cart.selected', { count: checkedItemsToBuy.length })}
                                 </Text>
                                 <Text style={[styles.footerTotal, { color: colors.text }]}>
-                                    Total: €{totalEstimatedCost.toFixed(2)}
+                                    {t('cart.total', { amount: totalEstimatedCost.toFixed(2) })}
                                 </Text>
                             </View>
                             <TouchableOpacity
@@ -459,7 +461,7 @@ const CartScreen = ({ navigation }) => {
                                 activeOpacity={0.8}
                             >
                                 <CheckIcon color="#0F0F0F" />
-                                <Text style={styles.confirmButtonText}>Confirm Purchase</Text>
+                                <Text style={styles.confirmButtonText}>{t('cart.confirmPurchase')}</Text>
                             </TouchableOpacity>
                         </View>
                     )}
@@ -469,8 +471,8 @@ const CartScreen = ({ navigation }) => {
             {/* Confirm Modal */}
             <ConfirmModal
                 visible={confirmVisible}
-                title="Confirm Purchase"
-                message={`Mark ${checkedItemsToBuy.length} item(s) as bought?\n\nThis will add the purchased quantities to your ingredient stock.`}
+                title={t('cart.confirmPurchaseTitle')}
+                message={t('cart.confirmPurchaseMessage', { count: checkedItemsToBuy.length })}
                 onConfirm={handleConfirmPurchase}
                 onCancel={() => setConfirmVisible(false)}
             />

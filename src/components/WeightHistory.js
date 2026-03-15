@@ -2,6 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, Dimensions, TouchableOpacity } from 'react-native';
 import Svg, { Path, Defs, LinearGradient, Stop, Line, Text as SvgText } from 'react-native-svg';
 import { useFocusEffect } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeContext';
 import { loadWeightHistory, saveWeightEntry, getLatestWeight } from '../utils/storage';
 import WeightInputModal from './WeightInputModal';
@@ -15,7 +16,7 @@ const PADDING_TOP = 10;
 const PADDING_BOTTOM = 38;
 
 // Process weight history into chart data
-const processWeightData = (weightHistory, viewMode) => {
+const processWeightData = (weightHistory, viewMode, t) => {
     const entries = Object.entries(weightHistory)
         .map(([date, data]) => ({
             date,
@@ -52,40 +53,39 @@ const processWeightData = (weightHistory, viewMode) => {
             }
         });
 
-        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const monthKeys = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
         return Object.entries(monthlyData)
             .sort(([a], [b]) => a.localeCompare(b))
             .slice(-12)
             .map(([month, data], index) => ({
                 day: index + 1,
                 weight: data.weight,
-                label: months[parseInt(month.split('-')[1]) - 1],
+                label: t(`components.weightHistory.months.${monthKeys[parseInt(month.split('-')[1]) - 1]}`),
                 date: data.date,
             }));
     }
 };
 
 const WeightChart = ({ data, isYearView = false, colors }) => {
+    const { t } = useTranslation();
     if (!data || data.length === 0) {
         return (
             <View style={styles.emptyChart}>
                 <Text style={{ color: colors.textSecondary, textAlign: 'center' }}>
-                    No weight data yet.{'\n'}
-                    Tap "Current Weight" to log your weight.
+                    {t('components.weightHistory.noData')}
                 </Text>
             </View>
         );
     }
 
     if (data.length === 1) {
-        // Single point - show as centered dot
         return (
             <View style={styles.singlePointChart}>
                 <Text style={{ color: colors.text, fontSize: 24, fontWeight: 'bold' }}>
-                    {data[0].weight} kg
+                    {t('components.weightHistory.weightKg', { weight: data[0].weight })}
                 </Text>
                 <Text style={{ color: colors.textSecondary, marginTop: 8 }}>
-                    First entry on {new Date(data[0].date).toLocaleDateString('en-GB')}
+                    {t('components.weightHistory.singleEntry', { date: new Date(data[0].date).toLocaleDateString('en-GB') })}
                 </Text>
             </View>
         );
@@ -239,7 +239,7 @@ const WeightChart = ({ data, isYearView = false, colors }) => {
                 textAnchor="middle"
                 fontFamily="-apple-system, 'Helvetica Neue', sans-serif"
             >
-                {isYearView ? 'Month' : 'Day'}
+                {isYearView ? t('components.weightHistory.chartMonth') : t('components.weightHistory.chartDay')}
             </SvgText>
         </Svg>
     );
@@ -247,6 +247,7 @@ const WeightChart = ({ data, isYearView = false, colors }) => {
 
 const WeightHistory = ({ initialWeight = 0 }) => {
     const { colors } = useTheme();
+    const { t } = useTranslation();
     const [viewMode, setViewMode] = useState('month');
     const [showModal, setShowModal] = useState(false);
     const [weightHistory, setWeightHistory] = useState({});
@@ -285,7 +286,7 @@ const WeightHistory = ({ initialWeight = 0 }) => {
         }
     };
 
-    const data = processWeightData(weightHistory, viewMode);
+    const data = processWeightData(weightHistory, viewMode, t);
 
     return (
         <View style={styles.container}>
@@ -296,10 +297,10 @@ const WeightHistory = ({ initialWeight = 0 }) => {
                 activeOpacity={0.7}
             >
                 <View style={styles.weightInfo}>
-                    <Text style={[styles.weightLabel, { color: colors.textSecondary }]}>Current Weight</Text>
+                    <Text style={[styles.weightLabel, { color: colors.textSecondary }]}>{t('components.weightHistory.currentWeight')}</Text>
                     <View style={styles.weightRow}>
                         <Text style={[styles.weightValue, { color: colors.text }]}>
-                            {currentWeight > 0 ? `${currentWeight} kg` : '-- kg'}
+                            {currentWeight > 0 ? t('components.weightHistory.weightKg', { weight: currentWeight }) : t('components.weightHistory.noWeight')}
                         </Text>
                         {weightChange !== 0 && (
                             <View style={styles.trendContainer}>
@@ -335,7 +336,7 @@ const WeightHistory = ({ initialWeight = 0 }) => {
                             { color: colors.textSecondary },
                             viewMode === 'month' && { color: colors.text, fontWeight: '600' }
                         ]}>
-                            Month
+                            {t('components.weightHistory.month')}
                         </Text>
                     </TouchableOpacity>
                     <TouchableOpacity onPress={() => setViewMode('year')}>
@@ -344,7 +345,7 @@ const WeightHistory = ({ initialWeight = 0 }) => {
                             { color: colors.textSecondary },
                             viewMode === 'year' && { color: colors.text, fontWeight: '600' }
                         ]}>
-                            Year
+                            {t('components.weightHistory.year')}
                         </Text>
                     </TouchableOpacity>
                 </View>

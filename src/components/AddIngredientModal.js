@@ -13,6 +13,7 @@ import {
     TextInput,
 } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeContext';
 import { loadSectionNames, saveSectionNames, deleteSection } from '../utils/storage';
 import InputField from './InputField';
@@ -41,6 +42,7 @@ const TrashIcon = ({ color }) => (
 
 const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }) => {
     const { colors, isDarkMode } = useTheme();
+    const { t } = useTranslation();
 
     const [name, setName] = useState('');
     const [gramsPerPackage, setGramsPerPackage] = useState('');
@@ -106,7 +108,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
         const nextNum = sectionKeys.length > 0
             ? String(Math.max(...sectionKeys.map(Number)) + 1)
             : '1';
-        const updated = { ...sectionNames, [nextNum]: `Section ${nextNum}` };
+        const updated = { ...sectionNames, [nextNum]: t('components.addIngredient.sectionPlaceholder', { num: nextNum }) };
         setSectionNames(updated);
         await saveSectionNames(updated);
         setStoreSection(nextNum);
@@ -143,31 +145,31 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
 
     const handleSave = () => {
         if (!name.trim()) {
-            Alert.alert('Error', 'Please enter ingredient name');
+            Alert.alert(t('common.error'), t('components.addIngredient.errorName'));
             return;
         }
         if (!gramsPerPackage || parseFloat(gramsPerPackage) <= 0) {
-            Alert.alert('Error', 'Please enter valid grams per package');
+            Alert.alert(t('common.error'), t('components.addIngredient.errorGrams'));
             return;
         }
         if (!caloriesPer100g || parseFloat(caloriesPer100g) < 0) {
-            Alert.alert('Error', 'Please enter valid calories');
+            Alert.alert(t('common.error'), t('components.addIngredient.errorCalories'));
             return;
         }
         if (!proteinPer100g || parseFloat(proteinPer100g) < 0) {
-            Alert.alert('Error', 'Please enter valid protein');
+            Alert.alert(t('common.error'), t('components.addIngredient.errorProtein'));
             return;
         }
         if (!carbsPer100g || parseFloat(carbsPer100g) < 0) {
-            Alert.alert('Error', 'Please enter valid carbs');
+            Alert.alert(t('common.error'), t('components.addIngredient.errorCarbs'));
             return;
         }
         if (!fatPer100g || parseFloat(fatPer100g) < 0) {
-            Alert.alert('Error', 'Please enter valid fat');
+            Alert.alert(t('common.error'), t('components.addIngredient.errorFat'));
             return;
         }
         if (!pricePerPackage || parseFloat(pricePerPackage) <= 0) {
-            Alert.alert('Error', 'Please enter valid price');
+            Alert.alert(t('common.error'), t('components.addIngredient.errorPrice'));
             return;
         }
 
@@ -200,7 +202,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                     {/* Header */}
                     <View style={[styles.header, { borderBottomColor: isDarkMode ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)' }]}>
                         <Text style={[styles.title, { color: colors.text }]}>
-                            {isEditing ? 'Edit Ingredient' : 'Add Ingredient'}
+                            {isEditing ? t('components.addIngredient.editIngredient') : t('components.addIngredient.addIngredient')}
                         </Text>
                         <TouchableOpacity onPress={onClose} style={styles.closeButton}>
                             <CloseIcon color={colors.text} />
@@ -216,19 +218,19 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                         {/* Basic Info */}
                         <View style={styles.section}>
                             <Text style={[styles.sectionTitle, { color: colors.text }]}>
-                                Basic Information
+                                {t('components.addIngredient.basicInformation')}
                             </Text>
 
                             <InputField
-                                label="Ingredient Name"
+                                label={t('components.addIngredient.ingredientName')}
                                 value={name}
                                 onChangeText={setName}
-                                placeholder="e.g. Chicken Breast"
+                                placeholder={t('components.addIngredient.ingredientNamePlaceholder')}
                             />
 
                             <View style={styles.row}>
                                 <InputField
-                                    label="Grams per Package"
+                                    label={t('components.addIngredient.gramsPerPackage')}
                                     value={gramsPerPackage}
                                     onChangeText={setGramsPerPackage}
                                     placeholder="500"
@@ -237,7 +239,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                                     style={styles.halfInput}
                                 />
                                 <InputField
-                                    label="Current Stock"
+                                    label={t('components.addIngredient.currentStock')}
                                     value={gramsInStock}
                                     onChangeText={setGramsInStock}
                                     placeholder="0"
@@ -251,11 +253,11 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                         {/* Nutritional Info */}
                         <View style={styles.section}>
                             <Text style={[styles.sectionTitle, { color: colors.text }]}>
-                                Nutritional Values (per 100g)
+                                {t('components.addIngredient.nutritionalValues')}
                             </Text>
 
                             <InputField
-                                label="Calories"
+                                label={t('common.calories')}
                                 value={caloriesPer100g}
                                 onChangeText={setCaloriesPer100g}
                                 placeholder="165"
@@ -265,7 +267,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
 
                             <View style={styles.row}>
                                 <InputField
-                                    label="Protein"
+                                    label={t('common.protein')}
                                     value={proteinPer100g}
                                     onChangeText={setProteinPer100g}
                                     placeholder="31"
@@ -274,7 +276,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                                     style={styles.thirdInput}
                                 />
                                 <InputField
-                                    label="Carbs"
+                                    label={t('common.carbs')}
                                     value={carbsPer100g}
                                     onChangeText={setCarbsPer100g}
                                     placeholder="0"
@@ -283,7 +285,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                                     style={styles.thirdInput}
                                 />
                                 <InputField
-                                    label="Fat"
+                                    label={t('common.fat')}
                                     value={fatPer100g}
                                     onChangeText={setFatPer100g}
                                     placeholder="3.6"
@@ -297,11 +299,11 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                         {/* Pricing */}
                         <View style={styles.section}>
                             <Text style={[styles.sectionTitle, { color: colors.text }]}>
-                                Pricing
+                                {t('components.addIngredient.pricing')}
                             </Text>
 
                             <InputField
-                                label="Price per Package"
+                                label={t('components.addIngredient.pricePerPackage')}
                                 value={pricePerPackage}
                                 onChangeText={setPricePerPackage}
                                 placeholder="6.99"
@@ -311,7 +313,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
 
                             <View style={[styles.calculatedPrice, { backgroundColor: colors.surface }]}>
                                 <Text style={[styles.calculatedLabel, { color: colors.textSecondary }]}>
-                                    Price per kg:
+                                    {t('components.addIngredient.pricePerKg')}
                                 </Text>
                                 <Text style={[styles.calculatedValue, { color: colors.primary }]}>
                                     €{calculatePricePerKg()}
@@ -322,10 +324,10 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                         {/* Store Section — BELOW pricing */}
                         <View style={[styles.section, { marginBottom: 32 }]}>
                             <Text style={[styles.sectionTitle, { color: colors.text }]}>
-                                Store Section
+                                {t('components.addIngredient.storeSection')}
                             </Text>
                             <Text style={[styles.sectionHint, { color: colors.textSecondary }]}>
-                                Pick a section and give it a name — names are shared across all ingredients
+                                {t('components.addIngredient.storeSectionHint')}
                             </Text>
 
                             {/* "None" option */}
@@ -360,7 +362,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                                     styles.noneLabel,
                                     { color: storeSection === '' ? colors.background : colors.textSecondary },
                                 ]}>
-                                    None
+                                    {t('components.addIngredient.none')}
                                 </Text>
                             </TouchableOpacity>
 
@@ -406,7 +408,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                                                 ]}
                                                 value={sectionNames[key] || ''}
                                                 onChangeText={(val) => handleSectionNameChange(key, val)}
-                                                placeholder={`Section ${key}`}
+                                                placeholder={t('components.addIngredient.sectionPlaceholder', { num: key })}
                                                 placeholderTextColor={
                                                     isSelected ? 'rgba(0,0,0,0.4)' : colors.textSecondary
                                                 }
@@ -434,7 +436,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                             >
                                 <PlusIcon color={colors.primary} />
                                 <Text style={[styles.addSectionText, { color: colors.primary }]}>
-                                    Add Section
+                                    {t('components.addIngredient.addSection')}
                                 </Text>
                             </TouchableOpacity>
                         </View>
@@ -443,7 +445,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                     {/* Action Buttons */}
                     <View style={styles.footer}>
                         <Button
-                            title={isEditing ? 'Update' : 'Add Ingredient'}
+                            title={isEditing ? t('components.addIngredient.updateIngredient') : t('components.addIngredient.addIngredient')}
                             onPress={handleSave}
                         />
                     </View>
@@ -453,8 +455,8 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
             {/* Custom Modal for reliable Web Confirmations */}
             <ConfirmModal
                 visible={!!deleteSectionKey}
-                title="Delete Section"
-                message={`Are you sure you want to delete "${deleteSectionKey ? (sectionNames[deleteSectionKey] || `Section ${deleteSectionKey}`) : ''}"?\n\nAll ingredients assigned to this section will be unassigned.`}
+                title={t('components.addIngredient.deleteSection')}
+                message={t('components.addIngredient.deleteSectionMessage', { name: deleteSectionKey ? (sectionNames[deleteSectionKey] || t('components.addIngredient.sectionPlaceholder', { num: deleteSectionKey })) : '' })}
                 onConfirm={handleDeleteSection}
                 onCancel={() => setDeleteSectionKey(null)}
             />

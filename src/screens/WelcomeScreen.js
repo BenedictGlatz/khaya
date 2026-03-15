@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, SafeAreaView, StatusBar } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import Svg, { Path, Circle } from 'react-native-svg';
 import Button from '../components/Button';
 import colors from '../theme/colors';
@@ -26,6 +27,7 @@ const Logo = () => (
 );
 
 const WelcomeScreen = ({ navigation }) => {
+    const { t } = useTranslation();
     const handleGetStarted = () => {
         navigation.navigate('ProfileSetup');
     };
@@ -44,29 +46,29 @@ const WelcomeScreen = ({ navigation }) => {
                 {/* Logo and Title */}
                 <View style={styles.header}>
                     <Logo />
-                    <Text style={styles.title}>Nutrition</Text>
-                    <Text style={styles.title}>Planner</Text>
+                    <Text style={styles.title}>{t('welcome.title1')}</Text>
+                    <Text style={styles.title}>{t('welcome.title2')}</Text>
                 </View>
 
                 {/* Tagline */}
                 <View style={styles.tagline}>
-                    <Text style={styles.taglineTitle}>Smart Planning.</Text>
-                    <Text style={styles.taglineTitle}>Better Eating.</Text>
+                    <Text style={styles.taglineTitle}>{t('welcome.tagline1')}</Text>
+                    <Text style={styles.taglineTitle}>{t('welcome.tagline2')}</Text>
                     <Text style={styles.taglineSubtitle}>
-                        The ultimate companion for your fitness goals.
+                        {t('welcome.subtitle')}
                     </Text>
                 </View>
 
                 {/* Buttons */}
                 <View style={styles.buttons}>
                     <Button
-                        title="Get Started"
+                        title={t('welcome.getStarted')}
                         onPress={handleGetStarted}
                         variant="primary"
                     />
                     <View style={styles.buttonSpacer} />
                     <Button
-                        title="Login"
+                        title={t('welcome.login')}
                         onPress={handleLogin}
                         variant="secondary"
                     />

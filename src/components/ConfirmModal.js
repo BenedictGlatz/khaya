@@ -1,9 +1,11 @@
 import React from 'react';
 import { Modal, View, Text, StyleSheet, TouchableOpacity, TouchableWithoutFeedback } from 'react-native';
 import { useTheme } from '../theme/ThemeContext';
+import { useTranslation } from 'react-i18next';
 
-const ConfirmModal = ({ visible, title, message, onCancel, onConfirm, confirmText = 'Confirm', cancelText = 'Cancel' }) => {
+const ConfirmModal = ({ visible, title, message, onCancel, onConfirm, confirmText, cancelText }) => {
     const { colors } = useTheme();
+    const { t } = useTranslation();
 
     return (
         <Modal
@@ -24,14 +26,14 @@ const ConfirmModal = ({ visible, title, message, onCancel, onConfirm, confirmTex
                                     style={[styles.button, { backgroundColor: colors.background }]}
                                     onPress={onCancel}
                                 >
-                                    <Text style={[styles.buttonText, { color: colors.text }]}>{cancelText}</Text>
+                                    <Text style={[styles.buttonText, { color: colors.text }]}>{cancelText || t('common.cancel')}</Text>
                                 </TouchableOpacity>
 
                                 <TouchableOpacity
                                     style={[styles.button, styles.confirmButton, { backgroundColor: colors.primary }]}
                                     onPress={onConfirm}
                                 >
-                                    <Text style={[styles.buttonText, styles.confirmButtonText]}>{confirmText}</Text>
+                                    <Text style={[styles.buttonText, styles.confirmButtonText]}>{confirmText || t('common.confirm')}</Text>
                                 </TouchableOpacity>
                             </View>
                         </View>

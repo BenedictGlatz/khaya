@@ -13,6 +13,7 @@ import {
     Platform,
 } from 'react-native';
 import Svg, { Path, Rect, Circle } from 'react-native-svg';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeContext';
 import {
     saveWeekPreset,
@@ -77,18 +78,18 @@ const FoodIcon = ({ color, size = 28 }) => (
 );
 
 // Short day labels
-const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const SLOT_LABELS = {
-    breakfast: 'Breakfast',
-    lunch: 'Lunch',
-    dinner: 'Dinner',
+const DAY_LABEL_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const SLOT_KEYS = {
+    breakfast: 'breakfast',
+    lunch: 'lunch',
+    dinner: 'dinner',
 };
 
-const getSlotLabel = (slot) => {
-    if (SLOT_LABELS[slot]) return SLOT_LABELS[slot];
+const getSlotLabel = (slot, t) => {
+    if (SLOT_KEYS[slot]) return t(`components.presetMenu.slotLabels.${SLOT_KEYS[slot]}`);
     if (slot.startsWith('snack')) {
         const num = parseInt(slot.replace('snack', '')) || 0;
-        return `Snack ${num}`;
+        return t('components.presetMenu.slotLabels.snack', { num });
     }
     return slot;
 };
@@ -106,6 +107,7 @@ const PresetMenuModal = ({
     onPresetLoaded,     // callback after loading a preset into the week
 }) => {
     const { colors } = useTheme();
+    const { t } = useTranslation();
     const [page, setPage] = useState(PAGE_MENU);
     const [presetName, setPresetName] = useState('');
     const [presets, setPresets] = useState([]);
@@ -160,12 +162,12 @@ const PresetMenuModal = ({
             const dates = weekDates.map(d => d.fullDate);
             const days = await getWeekMealData(dates);
             if (Object.keys(days).length === 0) {
-                showAlert('Empty Week', 'No meals planned for this week. Add some meals first.');
+                showAlert(t('components.presetMenu.emptyWeekTitle'), t('components.presetMenu.emptyWeekMessage'));
                 setLoading(false);
                 return;
             }
             await saveWeekPreset({ name: presetName.trim(), days });
-            showAlert('Saved!', `Preset "${presetName.trim()}" saved successfully.`);
+            showAlert(t('components.presetMenu.savedTitle'), t('components.presetMenu.savedMessage', { name: presetName.trim() }));
             setPage(PAGE_MENU);
             loadPresets();
         } catch (err) {
@@ -215,8 +217,8 @@ const PresetMenuModal = ({
         };
 
         showConfirm(
-            'Load Preset',
-            `Load "${preset.name}"?\n\nThis will replace the meals for the current week.`,
+            t('components.presetMenu.loadPresetTitle'),
+            t('components.presetMenu.loadPresetMessage', { name: preset.name }),
             doLoad,
             false
         );
@@ -231,8 +233,8 @@ const PresetMenuModal = ({
         };
 
         showConfirm(
-            'Delete Preset',
-            `Delete "${preset.name}"?`,
+            t('components.presetMenu.deletePresetTitle'),
+            t('components.presetMenu.deletePresetMessage', { name: preset.name }),
             doDelete,
             true
         );
@@ -269,13 +271,13 @@ const PresetMenuModal = ({
     const handleSaveCreated = async () => {
         if (!createName.trim()) return;
         if (Object.keys(createDays).length === 0) {
-            showAlert('Empty Preset', 'Add at least one dish to the preset.');
+            showAlert(t('components.presetMenu.emptyPresetTitle'), t('components.presetMenu.emptyPresetMessage'));
             return;
         }
         setLoading(true);
         try {
             await saveWeekPreset({ name: createName.trim(), days: createDays });
-            showAlert('Saved!', `Preset "${createName.trim()}" created successfully.`);
+            showAlert(t('components.presetMenu.savedTitle'), t('components.presetMenu.createdMessage', { name: createName.trim() }));
             setPage(PAGE_MENU);
             loadPresets();
         } catch (err) {
@@ -310,7 +312,7 @@ const PresetMenuModal = ({
 
     const renderMenu = () => (
         <View>
-            <Text style={[styles.modalTitle, { color: colors.text }]}>Week Presets</Text>
+            <Text style={[styles.modalTitle, { color: colors.text }]}>{t('components.presetMenu.weekPresets')}</Text>
 
             <TouchableOpacity
                 style={[styles.menuItem, { backgroundColor: colors.surface }]}
@@ -321,8 +323,8 @@ const PresetMenuModal = ({
                     <SaveIcon color={colors.primary} />
                 </View>
                 <View style={styles.menuTextWrap}>
-                    <Text style={[styles.menuItemTitle, { color: colors.text }]}>Save Current Week</Text>
-                    <Text style={[styles.menuItemSub, { color: colors.textSecondary }]}>Save this week's meals as a reusable preset</Text>
+                    <Text style={[styles.menuItemTitle, { color: colors.text }]}>{t('components.presetMenu.saveCurrentWeek')}</Text>
+                    <Text style={[styles.menuItemSub, { color: colors.textSecondary }]}>{t('components.presetMenu.saveCurrentWeekDescription')}</Text>
                 </View>
             </TouchableOpacity>
 
@@ -335,9 +337,9 @@ const PresetMenuModal = ({
                     <LoadIcon color="#3B82F6" />
                 </View>
                 <View style={styles.menuTextWrap}>
-                    <Text style={[styles.menuItemTitle, { color: colors.text }]}>Load Preset</Text>
+                    <Text style={[styles.menuItemTitle, { color: colors.text }]}>{t('components.presetMenu.loadPreset')}</Text>
                     <Text style={[styles.menuItemSub, { color: colors.textSecondary }]}>
-                        {presets.length > 0 ? `${presets.length} preset${presets.length > 1 ? 's' : ''} saved` : 'No presets saved yet'}
+                        {presets.length > 0 ? t('components.presetMenu.presetsSaved', { count: presets.length }) : t('components.presetMenu.noPresetsSavedYet')}
                     </Text>
                 </View>
             </TouchableOpacity>
@@ -351,8 +353,8 @@ const PresetMenuModal = ({
                     <PlusCircleIcon color="#22C55E" />
                 </View>
                 <View style={styles.menuTextWrap}>
-                    <Text style={[styles.menuItemTitle, { color: colors.text }]}>Create New Preset</Text>
-                    <Text style={[styles.menuItemSub, { color: colors.textSecondary }]}>Build a week template from scratch</Text>
+                    <Text style={[styles.menuItemTitle, { color: colors.text }]}>{t('components.presetMenu.createNewPreset')}</Text>
+                    <Text style={[styles.menuItemSub, { color: colors.textSecondary }]}>{t('components.presetMenu.createNewPresetDescription')}</Text>
                 </View>
             </TouchableOpacity>
         </View>
@@ -364,16 +366,16 @@ const PresetMenuModal = ({
                 <TouchableOpacity onPress={() => setPage(PAGE_MENU)} style={styles.backButton}>
                     <BackIcon color={colors.text} />
                 </TouchableOpacity>
-                <Text style={[styles.modalTitle, { color: colors.text, flex: 1 }]}>Save Current Week</Text>
+                <Text style={[styles.modalTitle, { color: colors.text, flex: 1 }]}>{t('components.presetMenu.saveCurrentWeek')}</Text>
             </View>
             <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-                Give this preset a name to save it for later use.
+                {t('components.presetMenu.savePresetSubtitle')}
             </Text>
             <TextInput
                 style={[styles.input, { backgroundColor: colors.surface, color: colors.text, borderColor: colors.primary + '40' }]}
                 value={presetName}
                 onChangeText={setPresetName}
-                placeholder="e.g. High Protein Week"
+                placeholder={t('components.presetMenu.presetNamePlaceholder')}
                 placeholderTextColor={colors.textMuted}
                 autoFocus
             />
@@ -384,7 +386,7 @@ const PresetMenuModal = ({
                 activeOpacity={0.8}
             >
                 <SaveIcon color="#0F0F0F" />
-                <Text style={styles.primaryButtonText}>{loading ? 'Saving...' : 'Save Preset'}</Text>
+                <Text style={styles.primaryButtonText}>{loading ? t('components.presetMenu.saving') : t('components.presetMenu.savePreset')}</Text>
             </TouchableOpacity>
         </View>
     );
@@ -395,12 +397,12 @@ const PresetMenuModal = ({
                 <TouchableOpacity onPress={() => setPage(PAGE_MENU)} style={styles.backButton}>
                     <BackIcon color={colors.text} />
                 </TouchableOpacity>
-                <Text style={[styles.modalTitle, { color: colors.text, flex: 1 }]}>Load Preset</Text>
+                <Text style={[styles.modalTitle, { color: colors.text, flex: 1 }]}>{t('components.presetMenu.loadPreset')}</Text>
             </View>
             {presets.length === 0 ? (
                 <View style={styles.emptyState}>
                     <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
-                        No presets saved yet.{'\n'}Save a week or create one from scratch!
+                        {t('components.presetMenu.noPresetsSavedLong')}
                     </Text>
                 </View>
             ) : (
@@ -421,7 +423,7 @@ const PresetMenuModal = ({
                                 >
                                     <Text style={[styles.presetName, { color: colors.text }]}>{preset.name}</Text>
                                     <Text style={[styles.presetMeta, { color: colors.textSecondary }]}>
-                                        {dayCount} days • {totalDishes} dishes
+                                        {t('components.presetMenu.presetMeta', { days: dayCount, dishes: totalDishes })}
                                     </Text>
                                 </TouchableOpacity>
                                 <TouchableOpacity
@@ -492,19 +494,19 @@ const PresetMenuModal = ({
                     <TouchableOpacity onPress={() => { setPage(PAGE_MENU); setShowSlotPicker(null); }} style={styles.backButton}>
                         <BackIcon color={colors.text} />
                     </TouchableOpacity>
-                    <Text style={[styles.modalTitle, { color: colors.text, flex: 1 }]}>Create Preset</Text>
-                </View>
+                <Text style={[styles.modalTitle, { color: colors.text, flex: 1 }]}>{t('components.presetMenu.createPreset')}</Text>
+            </View>
                 <TextInput
                     style={[styles.input, { backgroundColor: colors.surface, color: colors.text, borderColor: colors.primary + '40', marginBottom: 12 }]}
                     value={createName}
                     onChangeText={setCreateName}
-                    placeholder="Preset name"
+                    placeholder={t('components.presetMenu.presetName')}
                     placeholderTextColor={colors.textMuted}
                 />
 
                 {/* Day tabs */}
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.dayTabsRow}>
-                    {DAY_LABELS.map((label, idx) => {
+                    {DAY_LABEL_KEYS.map((dayKey, idx) => {
                         const isActive = createSelectedDay === idx;
                         const hasMeals = !!createDays[String(idx)];
                         return (
@@ -516,7 +518,7 @@ const PresetMenuModal = ({
                                 ]}
                                 onPress={() => { setCreateSelectedDay(idx); setShowSlotPicker(null); }}
                             >
-                                <Text style={[styles.dayTabText, { color: isActive ? colors.primary : colors.textSecondary }]}>{label}</Text>
+                                <Text style={[styles.dayTabText, { color: isActive ? colors.primary : colors.textSecondary }]}>{t(`components.presetMenu.dayLabels.${dayKey}`)}</Text>
                                 {hasMeals && <View style={[styles.dayDot, { backgroundColor: colors.primary }]} />}
                             </TouchableOpacity>
                         );
@@ -527,7 +529,7 @@ const PresetMenuModal = ({
                 <ScrollView style={{ maxHeight: 280 }} showsVerticalScrollIndicator={false}>
                     {displaySlots.map(slot => {
                         const slotDishes = daySlots[slot] || [];
-                        const label = getSlotLabel(slot);
+                        const label = getSlotLabel(slot, t);
                         const isSnack = slot.startsWith('snack');
                         return (
                             <View key={slot} style={styles.createSlot}>
@@ -546,7 +548,7 @@ const PresetMenuModal = ({
                                             style={[styles.slotAddBtn, { backgroundColor: colors.primary + '20' }]}
                                             onPress={() => setShowSlotPicker(showSlotPicker === slot ? null : slot)}
                                         >
-                                            <Text style={[styles.slotAddText, { color: colors.primary }]}>+ Add</Text>
+                                            <Text style={[styles.slotAddText, { color: colors.primary }]}>{t('components.presetMenu.addButton')}</Text>
                                         </TouchableOpacity>
                                     </View>
                                 </View>
@@ -560,14 +562,14 @@ const PresetMenuModal = ({
                                     </View>
                                 ))}
                                 {slotDishes.length === 0 && (
-                                    <Text style={[styles.emptySlot, { color: colors.textMuted }]}>No dishes</Text>
+                                    <Text style={[styles.emptySlot, { color: colors.textMuted }]}>{t('components.presetMenu.noDishes')}</Text>
                                 )}
 
                                 {/* Inline dish picker */}
                                 {showSlotPicker === slot && (
                                     <View style={[styles.dishPickerInline, { backgroundColor: colors.surface, borderColor: colors.primary + '30' }]}>
                                         {dishes.length === 0 ? (
-                                            <Text style={[styles.emptySlot, { color: colors.textSecondary }]}>No dishes available</Text>
+                                            <Text style={[styles.emptySlot, { color: colors.textSecondary }]}>{t('components.presetMenu.noDishesAvailable')}</Text>
                                         ) : (
                                             dishes.map(dish => (
                                                 <TouchableOpacity
@@ -579,7 +581,7 @@ const PresetMenuModal = ({
                                                     <View style={{ flex: 1, marginLeft: 8 }}>
                                                         <Text style={[styles.dishPickerName, { color: colors.text }]}>{dish.name}</Text>
                                                         <Text style={[styles.dishPickerMeta, { color: colors.textSecondary }]}>
-                                                            {Math.round(dish.totalCalories)} kcal
+                                                            {t('components.presetMenu.kcal', { calories: Math.round(dish.totalCalories) })}
                                                         </Text>
                                                     </View>
                                                 </TouchableOpacity>
@@ -597,7 +599,7 @@ const PresetMenuModal = ({
                         onPress={handleAddSnackToCreate}
                         activeOpacity={0.7}
                     >
-                        <Text style={[styles.addSnackText, { color: colors.primary }]}>+ Add Snack</Text>
+                        <Text style={[styles.addSnackText, { color: colors.primary }]}>{t('components.presetMenu.addSnack')}</Text>
                     </TouchableOpacity>
                 </ScrollView>
 
@@ -608,7 +610,7 @@ const PresetMenuModal = ({
                     activeOpacity={0.8}
                 >
                     <SaveIcon color="#0F0F0F" />
-                    <Text style={styles.primaryButtonText}>{loading ? 'Saving...' : 'Save Preset'}</Text>
+                    <Text style={styles.primaryButtonText}>{loading ? t('components.presetMenu.saving') : t('components.presetMenu.savePreset')}</Text>
                 </TouchableOpacity>
             </View>
         );
@@ -629,7 +631,7 @@ const PresetMenuModal = ({
                                 style={[styles.confirmBtn, { backgroundColor: colors.primary }]}
                                 onPress={() => setConfirmVisible(false)}
                             >
-                                <Text style={styles.confirmBtnText}>OK</Text>
+                                <Text style={styles.confirmBtnText}>{t('common.ok')}</Text>
                             </TouchableOpacity>
                         ) : (
                             <>
@@ -637,14 +639,14 @@ const PresetMenuModal = ({
                                     style={[styles.confirmBtn, { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.textMuted + '40' }]}
                                     onPress={() => setConfirmVisible(false)}
                                 >
-                                    <Text style={[styles.confirmBtnText, { color: colors.text }]}>Cancel</Text>
+                                    <Text style={[styles.confirmBtnText, { color: colors.text }]}>{t('common.cancel')}</Text>
                                 </TouchableOpacity>
                                 <TouchableOpacity
                                     style={[styles.confirmBtn, { backgroundColor: confirmDestructive ? '#EF4444' : colors.primary }]}
                                     onPress={() => confirmCallback?.()}
                                 >
                                     <Text style={styles.confirmBtnText}>
-                                        {confirmDestructive ? 'Delete' : 'Confirm'}
+                                        {confirmDestructive ? t('common.delete') : t('common.confirm')}
                                     </Text>
                                 </TouchableOpacity>
                             </>

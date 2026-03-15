@@ -13,6 +13,7 @@ import {
     FlatList,
 } from 'react-native';
 import Svg, { Path, Circle } from 'react-native-svg';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeContext';
 import { loadAllIngredients } from '../utils/storage';
 import InputField from './InputField';
@@ -39,6 +40,7 @@ const TrashIcon = ({ color }) => (
 
 const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }) => {
     const { colors } = useTheme();
+    const { t } = useTranslation();
 
     const [name, setName] = useState('');
     const [servings, setServings] = useState('1');
@@ -91,7 +93,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }) => {
     const addIngredient = (ingredient) => {
         // Check if already added
         if (dishIngredients.some(i => i.ingredientId === ingredient.id)) {
-            Alert.alert('Already Added', 'This ingredient is already in the dish');
+            Alert.alert(t('components.addDish.alreadyAdded'), t('components.addDish.alreadyAddedMessage'));
             return;
         }
 
@@ -137,11 +139,11 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }) => {
 
     const handleSave = () => {
         if (!name.trim()) {
-            Alert.alert('Error', 'Please enter a dish name');
+            Alert.alert(t('common.error'), t('components.addDish.errorName'));
             return;
         }
         if (dishIngredients.length === 0) {
-            Alert.alert('Error', 'Please add at least one ingredient');
+            Alert.alert(t('common.error'), t('components.addDish.errorIngredients'));
             return;
         }
 
@@ -169,7 +171,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }) => {
                     {item.ingredientName}
                 </Text>
                 <Text style={[styles.ingredientMacros, { color: colors.textSecondary }]}>
-                    {Math.round((item.caloriesPer100g / 100) * item.grams)} kcal • P: {Math.round(((item.proteinPer100g || 0) / 100) * item.grams)}g • C: {Math.round(((item.carbsPer100g || 0) / 100) * item.grams)}g • F: {Math.round(((item.fatPer100g || 0) / 100) * item.grams)}g
+                    {t('components.addDish.ingredientMacro', { calories: Math.round((item.caloriesPer100g / 100) * item.grams), protein: Math.round(((item.proteinPer100g || 0) / 100) * item.grams), carbs: Math.round(((item.carbsPer100g || 0) / 100) * item.grams), fat: Math.round(((item.fatPer100g || 0) / 100) * item.grams) })}
                 </Text>
             </View>
             <View style={styles.gramsInputContainer}>
@@ -181,7 +183,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }) => {
                         style={{ marginBottom: 0 }}
                     />
                 </View>
-                <Text style={[styles.gramLabel, { color: colors.textSecondary }]}>gram</Text>
+                <Text style={[styles.gramLabel, { color: colors.textSecondary }]}>{t('components.addDish.gram')}</Text>
             </View>
             <Pressable
                 style={styles.removeButton}
@@ -211,7 +213,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }) => {
                     {/* Header */}
                     <View style={styles.header}>
                         <Text style={[styles.title, { color: colors.text }]}>
-                            {isEditing ? 'Edit Dish' : 'Create Dish'}
+                            {isEditing ? t('components.addDish.editDish') : t('components.addDish.createDish')}
                         </Text>
                         <TouchableOpacity onPress={onClose} style={styles.closeButton}>
                             <CloseIcon color={colors.text} />
@@ -226,14 +228,14 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }) => {
                         {/* Basic Info */}
                         <View style={styles.section}>
                             <InputField
-                                label="Dish Name"
+                                label={t('components.addDish.dishName')}
                                 value={name}
                                 onChangeText={setName}
-                                placeholder="e.g. Grilled Chicken Salad"
+                                placeholder={t('components.addDish.dishNamePlaceholder')}
                             />
 
                             <InputField
-                                label="Servings"
+                                label={t('components.addDish.servings')}
                                 value={servings}
                                 onChangeText={setServings}
                                 placeholder="1"
@@ -245,20 +247,20 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }) => {
                         <View style={styles.section}>
                             <View style={styles.sectionHeader}>
                                 <Text style={[styles.sectionTitle, { color: colors.text }]}>
-                                    Ingredients
+                                    {t('components.addDish.ingredients')}
                                 </Text>
                                 <TouchableOpacity
                                     style={[styles.addButton, { backgroundColor: colors.primary }]}
                                     onPress={() => setShowIngredientPicker(true)}
                                 >
                                     <PlusIcon color="#0F0F0F" />
-                                    <Text style={styles.addButtonText}>Add</Text>
+                                    <Text style={styles.addButtonText}>{t('common.add')}</Text>
                                 </TouchableOpacity>
                             </View>
 
                             {dishIngredients.length === 0 ? (
                                 <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
-                                    No ingredients added yet
+                                    {t('components.addDish.noIngredients')}
                                 </Text>
                             ) : (
                                 dishIngredients.map((item, index) => (
@@ -273,7 +275,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }) => {
                         {dishIngredients.length > 0 && (
                             <View style={[styles.totalsCard, { backgroundColor: colors.surface }]}>
                                 <Text style={[styles.totalsTitle, { color: colors.text }]}>
-                                    Nutritional Summary
+                                    {t('components.addDish.nutritionalSummary')}
                                 </Text>
                                 <View style={styles.totalsRow}>
                                     <View style={styles.totalItem}>
@@ -289,7 +291,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }) => {
                                             {Math.round(totals.protein)}g
                                         </Text>
                                         <Text style={[styles.totalLabel, { color: colors.textSecondary }]}>
-                                            Protein
+                                            {t('common.protein')}
                                         </Text>
                                     </View>
                                     <View style={styles.totalItem}>
@@ -297,7 +299,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }) => {
                                             {Math.round(totals.carbs)}g
                                         </Text>
                                         <Text style={[styles.totalLabel, { color: colors.textSecondary }]}>
-                                            Carbs
+                                            {t('common.carbs')}
                                         </Text>
                                     </View>
                                     <View style={styles.totalItem}>
@@ -305,12 +307,12 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }) => {
                                             {Math.round(totals.fat)}g
                                         </Text>
                                         <Text style={[styles.totalLabel, { color: colors.textSecondary }]}>
-                                            Fat
+                                            {t('common.fat')}
                                         </Text>
                                     </View>
                                 </View>
                                 <Text style={[styles.priceTotal, { color: colors.primary }]}>
-                                    Total Cost: €{totals.price.toFixed(2)}
+                                    {t('components.addDish.totalCost', { price: totals.price.toFixed(2) })}
                                 </Text>
                             </View>
                         )}
@@ -319,7 +321,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }) => {
                     {/* Action Buttons */}
                     <View style={styles.footer}>
                         <Button
-                            title={isEditing ? 'Update Dish' : 'Create Dish'}
+                            title={isEditing ? t('components.addDish.updateDish') : t('components.addDish.createDish')}
                             onPress={handleSave}
                         />
                     </View>
@@ -334,7 +336,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }) => {
                             <View style={[styles.pickerContainer, { backgroundColor: colors.background }]}>
                                 <View style={styles.pickerHeader}>
                                     <Text style={[styles.pickerTitle, { color: colors.text }]}>
-                                        Select Ingredient
+                                        {t('components.addDish.selectIngredient')}
                                     </Text>
                                     <TouchableOpacity onPress={() => setShowIngredientPicker(false)}>
                                         <CloseIcon color={colors.text} />
@@ -342,7 +344,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }) => {
                                 </View>
                                 {availableIngredients.length === 0 ? (
                                     <Text style={[styles.emptyPickerText, { color: colors.textSecondary }]}>
-                                        No ingredients available. Add ingredients first!
+                                        {t('components.addDish.noIngredientsAvailable')}
                                     </Text>
                                 ) : (
                                     <ScrollView contentContainerStyle={styles.pickerList}>
@@ -354,7 +356,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }) => {
                                             >
                                                 <Text style={[styles.pickerItemText, { color: colors.text }]}>{ingredient.name}</Text>
                                                 <Text style={[styles.pickerItemDetail, { color: colors.textSecondary }]}>
-                                                    {ingredient.caloriesPer100g} kcal/100g
+                                                    {t('components.addDish.kcalPer100g', { kcal: ingredient.caloriesPer100g })}
                                                 </Text>
                                             </Pressable>
                                         ))}
