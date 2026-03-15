@@ -2,7 +2,7 @@
   "expo": {
     "name": "fit-fuel-mobile",
     "slug": "fit-fuel-mobile",
-    "version": "1.0.0",
+    "version": "0.11.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
