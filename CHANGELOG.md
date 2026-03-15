@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.0] - 2026-03-15
+
+### Added
+
+- Custom Logger (`src/utils/logger.js`) with structured, level-based output and module tagging
+- Log levels: `DEBUG` (0), `INFO` (1), `WARN` (2), `ERROR` (3), `SILENT` (4)
+- Factory function `createLogger(moduleName)` for per-module scoped logger instances
+- Environment-aware default level: `DEBUG` in development (`__DEV__`), `WARN` in production
+- Runtime control via `setGlobalLevel(level)` and `setEnabled(boolean)`
+- Migrated all 93 `console.*` calls across 11 files to the custom logger
+
 ## [0.11.0] - 2026-03-15
 
 ### Added
@@ -140,6 +151,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Metro bundler configuration
 - Project structure with src/ directory layout
 
+[0.12.0]: https://github.com/BenedictGlatz/fit-fuel-mobile/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/BenedictGlatz/fit-fuel-mobile/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/BenedictGlatz/fit-fuel-mobile/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/BenedictGlatz/fit-fuel-mobile/compare/v0.8.0...v0.9.0

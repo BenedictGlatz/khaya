@@ -13,6 +13,9 @@ import DishesScreen from '../screens/DishesScreen';
 import IngredientsScreen from '../screens/IngredientsScreen';
 import { useTheme } from '../theme/ThemeContext';
 import { loadUserProfile } from '../utils/storage';
+import { createLogger } from '../utils/logger';
+
+const logger = createLogger('Navigation');
 
 const Stack = createNativeStackNavigator();
 
@@ -28,7 +31,7 @@ const AppNavigator = () => {
                 const profile = await loadUserProfile();
                 setHasProfile(!!profile && !!profile.name);
             } catch (error) {
-                console.error('Error checking profile:', error);
+                logger.error('Error checking profile:', error);
             } finally {
                 setIsLoading(false);
             }

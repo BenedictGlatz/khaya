@@ -5,6 +5,9 @@
 import * as SQLite from 'expo-sqlite';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { normalizeProfileSettings } from './calculations';
+import { createLogger } from './logger';
+
+const logger = createLogger('DatabaseNative');
 
 let db = null;
 
@@ -115,10 +118,10 @@ export const initDatabase = async () => {
         await ensureIngredientSchema(db);
 
         await migrateFromAsyncStorage();
-        console.log('SQLite database initialized successfully');
+        logger.info('SQLite database initialized successfully');
         return db;
     } catch (error) {
-        console.error('Error initializing database:', error);
+        logger.error('Error initializing database:', error);
         throw error;
     }
 };
@@ -144,7 +147,7 @@ const parseSettingsJson = (settingsJson) => {
     try {
         return JSON.parse(settingsJson);
     } catch (error) {
-        console.warn('Invalid settings_json, using defaults:', error);
+        logger.warn('Invalid settings_json, using defaults:', error);
         return {};
     }
 };
@@ -161,7 +164,7 @@ const migrateFromAsyncStorage = async () => {
         const migrationDone = await AsyncStorage.getItem(migrationKey);
         if (migrationDone === 'true') return;
 
-        console.log('Migrating from AsyncStorage...');
+        logger.info('Migrating from AsyncStorage...');
 
         const profileJson = await AsyncStorage.getItem('@fit_fuel_user_profile');
         if (profileJson) {
@@ -177,9 +180,9 @@ const migrateFromAsyncStorage = async () => {
         }
 
         await AsyncStorage.setItem(migrationKey, 'true');
-        console.log('Migration complete');
+        logger.info('Migration complete');
     } catch (error) {
-        console.error('Migration error:', error);
+        logger.error('Migration error:', error);
     }
 };
 
@@ -262,7 +265,7 @@ export const saveUserProfileToDB = async (profileData) => {
         }
         return true;
     } catch (error) {
-        console.error('Error saving profile:', error);
+        logger.error('Error saving profile:', error);
         return false;
     }
 };
@@ -285,7 +288,7 @@ export const loadUserProfileFromDB = async () => {
             } : null
         };
     } catch (error) {
-        console.error('Error loading profile:', error);
+        logger.error('Error loading profile:', error);
         return null;
     }
 };
@@ -301,7 +304,7 @@ export const saveWeightEntryToDB = async (date, weight, timestamp = null) => {
         );
         return true;
     } catch (error) {
-        console.error('Error saving weight:', error);
+        logger.error('Error saving weight:', error);
         return false;
     }
 };
@@ -316,7 +319,7 @@ export const loadWeightHistoryFromDB = async () => {
         }
         return history;
     } catch (error) {
-        console.error('Error loading weight history:', error);
+        logger.error('Error loading weight history:', error);
         return {};
     }
 };
@@ -327,7 +330,7 @@ export const getLatestWeightFromDB = async () => {
         const row = await database.getFirstAsync('SELECT date, weight, timestamp FROM weight_history ORDER BY date DESC LIMIT 1');
         return row ? { date: row.date, weight: row.weight, timestamp: row.timestamp } : null;
     } catch (error) {
-        console.error('Error getting latest weight:', error);
+        logger.error('Error getting latest weight:', error);
         return null;
     }
 };
@@ -340,7 +343,7 @@ export const getWeightHistoryRange = async (startDate, endDate) => {
             [startDate, endDate]
         );
     } catch (error) {
-        console.error('Error getting weight range:', error);
+        logger.error('Error getting weight range:', error);
         return [];
     }
 };
@@ -354,7 +357,7 @@ export const getMonthlyWeightAverages = async () => {
         `);
         return rows.reverse();
     } catch (error) {
-        console.error('Error getting monthly averages:', error);
+        logger.error('Error getting monthly averages:', error);
         return [];
     }
 };
@@ -370,7 +373,7 @@ export const saveDailyDataToDB = async (date, data) => {
         );
         return true;
     } catch (error) {
-        console.error('Error saving daily data:', error);
+        logger.error('Error saving daily data:', error);
         return false;
     }
 };
@@ -385,7 +388,7 @@ export const loadAllDailyDataFromDB = async () => {
         }
         return result;
     } catch (error) {
-        console.error('Error loading daily data:', error);
+        logger.error('Error loading daily data:', error);
         return {};
     }
 };
@@ -402,7 +405,7 @@ export const clearAllDataFromDB = async () => {
         await AsyncStorage.removeItem('@fit_fuel_migration_complete');
         return true;
     } catch (error) {
-        console.error('Error clearing data:', error);
+        logger.error('Error clearing data:', error);
         return false;
     }
 };
@@ -420,7 +423,7 @@ export const getDatabaseStats = async () => {
             platform: 'native (SQLite)'
         };
     } catch (error) {
-        console.error('Error getting stats:', error);
+        logger.error('Error getting stats:', error);
         return null;
     }
 };
@@ -446,7 +449,7 @@ export const saveIngredientToDB = async (ingredient) => {
         );
         return { success: true, id: result.lastInsertRowId };
     } catch (error) {
-        console.error('Error saving ingredient:', error);
+        logger.error('Error saving ingredient:', error);
         return { success: false, error };
     }
 };
@@ -471,7 +474,7 @@ export const loadAllIngredientsFromDB = async () => {
             updatedAt: row.updated_at
         }));
     } catch (error) {
-        console.error('Error loading ingredients:', error);
+        logger.error('Error loading ingredients:', error);
         return [];
     }
 };
@@ -498,7 +501,7 @@ export const getIngredientByIdFromDB = async (id) => {
             updatedAt: row.updated_at
         };
     } catch (error) {
-        console.error('Error getting ingredient:', error);
+        logger.error('Error getting ingredient:', error);
         return null;
     }
 };
@@ -522,7 +525,7 @@ export const updateIngredientInDB = async (id, ingredient) => {
         );
         return true;
     } catch (error) {
-        console.error('Error updating ingredient:', error);
+        logger.error('Error updating ingredient:', error);
         return false;
     }
 };
@@ -533,7 +536,7 @@ export const deleteIngredientFromDB = async (id) => {
         await database.runAsync('DELETE FROM ingredients WHERE id = ?', [id]);
         return true;
     } catch (error) {
-        console.error('Error deleting ingredient:', error);
+        logger.error('Error deleting ingredient:', error);
         return false;
     }
 };
@@ -578,7 +581,7 @@ export const saveDishToDB = async (dish) => {
 
         return { success: true, id: dishId };
     } catch (error) {
-        console.error('Error saving dish:', error);
+        logger.error('Error saving dish:', error);
         return { success: false, error };
     }
 };
@@ -600,7 +603,7 @@ export const loadAllDishesFromDB = async () => {
             updatedAt: row.updated_at
         }));
     } catch (error) {
-        console.error('Error loading dishes:', error);
+        logger.error('Error loading dishes:', error);
         return [];
     }
 };
@@ -637,7 +640,7 @@ export const getDishByIdFromDB = async (id) => {
             updatedAt: dish.updated_at
         };
     } catch (error) {
-        console.error('Error getting dish:', error);
+        logger.error('Error getting dish:', error);
         return null;
     }
 };
@@ -680,7 +683,7 @@ export const updateDishInDB = async (id, dish) => {
 
         return true;
     } catch (error) {
-        console.error('Error updating dish:', error);
+        logger.error('Error updating dish:', error);
         return false;
     }
 };
@@ -692,7 +695,7 @@ export const deleteDishFromDB = async (id) => {
         await database.runAsync('DELETE FROM dishes WHERE id = ?', [id]);
         return true;
     } catch (error) {
-        console.error('Error deleting dish:', error);
+        logger.error('Error deleting dish:', error);
         return false;
     }
 };
@@ -709,7 +712,7 @@ export const saveMealPlanItemToDB = async (date, mealSlot, dishId) => {
         );
         return true;
     } catch (error) {
-        console.error('Error saving meal plan item:', error);
+        logger.error('Error saving meal plan item:', error);
         return false;
     }
 };
@@ -746,7 +749,7 @@ export const getMealPlanForDateFromDB = async (date) => {
         }
         return mealPlan;
     } catch (error) {
-        console.error('Error loading meal plan:', error);
+        logger.error('Error loading meal plan:', error);
         return {};
     }
 };
@@ -784,7 +787,7 @@ export const getMealPlanForWeekFromDB = async (startDate, endDate) => {
         }
         return weekPlan;
     } catch (error) {
-        console.error('Error loading week meal plan:', error);
+        logger.error('Error loading week meal plan:', error);
         return {};
     }
 };
@@ -807,7 +810,7 @@ export const deleteMealPlanItemFromDB = async (date, mealSlot, entryId = null) =
         }
         return true;
     } catch (error) {
-        console.error('Error deleting meal plan item:', error);
+        logger.error('Error deleting meal plan item:', error);
         return false;
     }
 };
@@ -831,7 +834,7 @@ export const saveWeekPresetToDB = async (preset) => {
         await AsyncStorage.setItem(WEEK_PRESETS_KEY, JSON.stringify(presets));
         return { success: true, id: newPreset.id };
     } catch (error) {
-        console.error('Error saving week preset:', error);
+        logger.error('Error saving week preset:', error);
         return { success: false, error };
     }
 };
@@ -841,7 +844,7 @@ export const loadAllWeekPresetsFromDB = async () => {
         const json = await AsyncStorage.getItem(WEEK_PRESETS_KEY);
         return json ? JSON.parse(json) : [];
     } catch (error) {
-        console.error('Error loading week presets:', error);
+        logger.error('Error loading week presets:', error);
         return [];
     }
 };
@@ -855,7 +858,7 @@ export const deleteWeekPresetFromDB = async (id) => {
         await AsyncStorage.setItem(WEEK_PRESETS_KEY, JSON.stringify(filtered));
         return true;
     } catch (error) {
-        console.error('Error deleting week preset:', error);
+        logger.error('Error deleting week preset:', error);
         return false;
     }
 };
@@ -881,7 +884,7 @@ export const getWeekMealDataFromDB = async (dates) => {
         }
         return result;
     } catch (error) {
-        console.error('Error extracting week meal data:', error);
+        logger.error('Error extracting week meal data:', error);
         return {};
     }
 };

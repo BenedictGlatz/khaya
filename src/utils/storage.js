@@ -40,6 +40,9 @@ import {
     deleteWeekPresetFromDB,
     getWeekMealDataFromDB,
 } from './database';
+import { createLogger } from './logger';
+
+const logger = createLogger('Storage');
 
 // Initialize database on module load
 let dbInitialized = false;
@@ -200,7 +203,7 @@ export const deleteSection = async (deletedKey) => {
 
         return newNames;
     } catch (error) {
-        console.error('Error deleting section:', error);
+        logger.error('Error deleting section:', error);
         return null;
     }
 };
@@ -211,7 +214,7 @@ export const saveTabOrder = async (tabOrder) => {
         await AsyncStorage.setItem(TAB_ORDER_KEY, JSON.stringify(tabOrder));
         return true;
     } catch (error) {
-        console.error('Error saving tab order:', error);
+        logger.error('Error saving tab order:', error);
         return false;
     }
 };
@@ -222,7 +225,7 @@ export const loadTabOrder = async () => {
         const jsonValue = await AsyncStorage.getItem(TAB_ORDER_KEY);
         return jsonValue != null ? JSON.parse(jsonValue) : null;
     } catch (error) {
-        console.error('Error loading tab order:', error);
+        logger.error('Error loading tab order:', error);
         return null;
     }
 };

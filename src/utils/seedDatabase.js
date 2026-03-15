@@ -4,6 +4,9 @@
  */
 
 import { saveIngredient, saveDish } from './storage';
+import { createLogger } from './logger';
+
+const logger = createLogger('Seed');
 
 // Sample ingredients with realistic nutritional data
 const sampleIngredients = [
@@ -96,27 +99,27 @@ const createSampleDishes = (ingredientIds) => {
 
 // Main seeding function
 export const seedDatabase = async () => {
-    console.log('🌱 Starting database seeding...');
+    logger.info('Starting database seeding...');
 
     try {
         // Save all ingredients
-        console.log('Adding 20 sample ingredients...');
+        logger.info('Adding 20 sample ingredients...');
         const ingredientIds = [];
 
         for (const ingredient of sampleIngredients) {
             const result = await saveIngredient(ingredient);
             if (result.success) {
                 ingredientIds.push(result.id);
-                console.log(`✅ Added: ${ingredient.name}`);
+                logger.info('Added:', ingredient.name);
             } else {
-                console.error(`❌ Failed to add: ${ingredient.name}`);
+                logger.error('Failed to add:', ingredient.name);
             }
         }
 
-        console.log(`\n📦 Added ${ingredientIds.length} ingredients successfully!\n`);
+        logger.info(`Added ${ingredientIds.length} ingredients successfully!`);
 
         // Save all dishes
-        console.log('Creating 5 sample dishes...');
+        logger.info('Creating 5 sample dishes...');
         const sampleDishes = createSampleDishes(ingredientIds);
         let dishCount = 0;
 
@@ -124,14 +127,14 @@ export const seedDatabase = async () => {
             const result = await saveDish(dish);
             if (result.success) {
                 dishCount++;
-                console.log(`✅ Created: ${dish.name}`);
+                logger.info('Created:', dish.name);
             } else {
-                console.error(`❌ Failed to create: ${dish.name}`);
+                logger.error('Failed to create:', dish.name);
             }
         }
 
-        console.log(`\n🍽️ Created ${dishCount} dishes successfully!\n`);
-        console.log('✨ Database seeding completed!');
+        logger.info(`Created ${dishCount} dishes successfully!`);
+        logger.info('Database seeding completed!');
 
         return {
             success: true,
@@ -139,7 +142,7 @@ export const seedDatabase = async () => {
             dishesAdded: dishCount
         };
     } catch (error) {
-        console.error('❌ Seeding failed:', error);
+        logger.error('Seeding failed:', error);
         return {
             success: false,
             error: error.message

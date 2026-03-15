@@ -25,6 +25,9 @@ import {
     getMealPlanForDate,
     loadAllDishes,
 } from '../utils/storage';
+import { createLogger } from '../utils/logger';
+
+const logger = createLogger('PresetMenu');
 
 // ── Icons ──
 
@@ -171,7 +174,7 @@ const PresetMenuModal = ({
             setPage(PAGE_MENU);
             loadPresets();
         } catch (err) {
-            console.error('Save preset error:', err);
+            logger.error('Save preset error:', err);
         } finally {
             setLoading(false);
         }
@@ -210,7 +213,7 @@ const PresetMenuModal = ({
                 onPresetLoaded?.();
                 onClose();
             } catch (err) {
-                console.error('Load preset error:', err);
+                logger.error('Load preset error:', err);
             } finally {
                 setLoading(false);
             }
@@ -281,7 +284,7 @@ const PresetMenuModal = ({
             setPage(PAGE_MENU);
             loadPresets();
         } catch (err) {
-            console.error('Create preset error:', err);
+            logger.error('Create preset error:', err);
         } finally {
             setLoading(false);
         }

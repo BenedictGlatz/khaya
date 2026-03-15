@@ -22,6 +22,9 @@ import {
     bulkUpdateIngredientStock,
     loadSectionNames,
 } from '../utils/storage';
+import { createLogger } from '../utils/logger';
+
+const logger = createLogger('CartScreen');
 
 // ────────────────────── Icons ──────────────────────
 
@@ -144,7 +147,7 @@ const CartScreen = ({ navigation }) => {
             setShoppingItems(items);
             setCheckedIds(new Set());
         } catch (err) {
-            console.error('Cart load error:', err);
+            logger.error('Cart load error:', err);
         } finally {
             setLoading(false);
         }
