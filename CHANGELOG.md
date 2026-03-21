@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.14.0] - 2026-03-21
+
+### Fixed
+
+- Updated native dependencies to Expo SDK 54 compatible versions
+- Added missing `getRawMealPlansForRangeFromDB` and `bulkUpdateIngredientStockInDB` to `database.native.js`
+- Migrated `SafeAreaView` from React Native core to `react-native-safe-area-context`
+- Resolved WeightHistory toggle indicator overflow
+- Fixed BottomNav drag-to-reorder freeze caused by stale closure in PanResponder
+- Prevented SQLite `NativeStatement` corruption from concurrent `getDatabase()` calls
+- Persisted phase dates to profile and fixed DietScreen calendar layout
+- Adjusted FAB bottom offset to prevent overlap with BottomNav
+- Updated version display in Settings to `0.13.0` and removed outdated build date field
+
 ## [0.13.0] - 2026-03-15
 
 ### Added
@@ -168,6 +182,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Metro bundler configuration
 - Project structure with src/ directory layout
 
+[0.14.0]: https://github.com/BenedictGlatz/fit-fuel-mobile/compare/v0.13.0...v0.14.0
+[0.13.0]: https://github.com/BenedictGlatz/fit-fuel-mobile/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/BenedictGlatz/fit-fuel-mobile/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/BenedictGlatz/fit-fuel-mobile/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/BenedictGlatz/fit-fuel-mobile/compare/v0.9.0...v0.10.0
