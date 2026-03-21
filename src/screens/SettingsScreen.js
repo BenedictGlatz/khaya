@@ -752,12 +752,7 @@ const SettingsScreen = ({ navigation }) => {
 
                     <View style={dynamicStyles.aboutItem}>
                         <Text style={dynamicStyles.aboutLabel}>{t('settings.version')}</Text>
-                        <Text style={dynamicStyles.aboutValue}>1.0.0</Text>
-                    </View>
-
-                    <View style={dynamicStyles.aboutItem}>
-                        <Text style={dynamicStyles.aboutLabel}>{t('settings.build')}</Text>
-                        <Text style={dynamicStyles.aboutValue}>2024.12.13</Text>
+                        <Text style={dynamicStyles.aboutValue}>0.13.0</Text>
                     </View>
                 </View>
             </ScrollView>
