@@ -888,3 +888,43 @@ export const getWeekMealDataFromDB = async (dates) => {
         return {};
     }
 };
+
+// ==================== SHOPPING CART HELPERS ====================
+
+/**
+ * Get raw meal plan dish IDs for a date range (no dish join).
+ * Returns an array of dishId values for all slots across the range.
+ */
+export const getRawMealPlansForRangeFromDB = async (startDate, endDate) => {
+    try {
+        const database = await getDatabase();
+        const rows = await database.getAllAsync(
+            'SELECT dish_id FROM meal_plans WHERE date >= ? AND date <= ?',
+            [startDate, endDate]
+        );
+        return rows.map(row => row.dish_id).filter(id => id != null);
+    } catch (error) {
+        logger.error('Error getting raw meal plans for range:', error);
+        return [];
+    }
+};
+
+/**
+ * Bulk-update gramsInStock for multiple ingredients.
+ * @param {Array<{id: number, gramsInStock: number}>} updates
+ */
+export const bulkUpdateIngredientStockInDB = async (updates) => {
+    try {
+        const database = await getDatabase();
+        for (const { id, gramsInStock } of updates) {
+            await database.runAsync(
+                'UPDATE ingredients SET grams_in_stock = ?, updated_at = ? WHERE id = ?',
+                [gramsInStock, new Date().toISOString(), id]
+            );
+        }
+        return true;
+    } catch (error) {
+        logger.error('Error bulk updating ingredient stock:', error);
+        return false;
+    }
+};
