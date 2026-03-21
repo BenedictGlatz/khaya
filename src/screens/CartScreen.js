@@ -387,7 +387,7 @@ const CartScreen = ({ navigation }) => {
                 <>
                     <ScrollView
                         style={styles.scrollView}
-                        contentContainerStyle={styles.scrollContent}
+                        contentContainerStyle={[styles.scrollContent, { paddingBottom: checkedItemsToBuy.length > 0 ? 16 : 80 }]}
                         showsVerticalScrollIndicator={false}
                     >
                         {/* Summary bar */}
@@ -443,8 +443,6 @@ const CartScreen = ({ navigation }) => {
                         {/* Sections */}
                         {groupedSections.map(renderSection)}
 
-                        {/* Bottom spacer */}
-                        <View style={{ height: checkedItemsToBuy.length > 0 ? 140 : 80 }} />
                     </ScrollView>
 
                     {/* Confirm Purchase footer */}
@@ -604,10 +602,6 @@ const styles = StyleSheet.create({
 
     // Footer
     footer: {
-        position: 'absolute',
-        bottom: 60, // above BottomNav
-        left: 0,
-        right: 0,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',

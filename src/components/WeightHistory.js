@@ -330,7 +330,7 @@ const WeightHistory = ({ initialWeight = 0 }) => {
                             viewMode === 'year' && styles.toggleIndicatorRight,
                         ]}
                     />
-                    <TouchableOpacity onPress={() => setViewMode('month')}>
+                    <TouchableOpacity style={styles.toggleButton} onPress={() => setViewMode('month')}>
                         <Text style={[
                             styles.toggleText,
                             { color: colors.textSecondary },
@@ -339,7 +339,7 @@ const WeightHistory = ({ initialWeight = 0 }) => {
                             {t('components.weightHistory.month')}
                         </Text>
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => setViewMode('year')}>
+                    <TouchableOpacity style={styles.toggleButton} onPress={() => setViewMode('year')}>
                         <Text style={[
                             styles.toggleText,
                             { color: colors.textSecondary },
@@ -426,17 +426,22 @@ const styles = StyleSheet.create({
         top: 4,
         bottom: 4,
         left: 4,
-        width: '48%',
+        right: '50%',
         borderRadius: 16,
     },
     toggleIndicatorRight: {
-        left: '52%',
+        left: '50%',
+        right: 4,
+    },
+    toggleButton: {
+        flex: 1,
+        alignItems: 'center',
+        zIndex: 1,
     },
     toggleText: {
         paddingVertical: 10,
         paddingHorizontal: 28,
         fontSize: 14,
-        zIndex: 1,
     },
 
     // Chart

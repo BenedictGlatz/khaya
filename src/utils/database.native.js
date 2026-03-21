@@ -153,7 +153,18 @@ const parseSettingsJson = (settingsJson) => {
 };
 
 const getDatabase = async () => {
-    if (!db) await initDatabase();
+    if (!db) {
+        await initDatabase();
+        return db;
+    }
+    // Verify the connection is still alive
+    try {
+        await db.getAllAsync('SELECT 1');
+    } catch {
+        logger.warn('Database connection lost, reconnecting...');
+        db = null;
+        await initDatabase();
+    }
     return db;
 };
 
@@ -590,6 +601,23 @@ export const loadAllDishesFromDB = async () => {
     try {
         const database = await getDatabase();
         const dishes = await database.getAllAsync('SELECT * FROM dishes ORDER BY name ASC');
+
+        // Load all dish_ingredients in one query and group by dish_id
+        const allDishIngredients = await database.getAllAsync(
+            `SELECT di.dish_id, di.ingredient_id, di.grams, i.name as ingredient_name
+             FROM dish_ingredients di
+             JOIN ingredients i ON di.ingredient_id = i.id`
+        );
+        const ingredientsByDish = {};
+        for (const row of allDishIngredients) {
+            if (!ingredientsByDish[row.dish_id]) ingredientsByDish[row.dish_id] = [];
+            ingredientsByDish[row.dish_id].push({
+                ingredientId: row.ingredient_id,
+                ingredientName: row.ingredient_name,
+                grams: row.grams,
+            });
+        }
+
         return dishes.map(row => ({
             id: row.id,
             name: row.name,
@@ -599,6 +627,7 @@ export const loadAllDishesFromDB = async () => {
             totalCarbs: row.total_carbs,
             totalFat: row.total_fat,
             totalPrice: row.total_price,
+            ingredients: ingredientsByDish[row.id] || [],
             createdAt: row.created_at,
             updatedAt: row.updated_at
         }));
