@@ -3,7 +3,6 @@ import {
     View,
     Text,
     StyleSheet,
-    SafeAreaView,
     ScrollView,
     TouchableOpacity,
     StatusBar,
@@ -13,6 +12,7 @@ import {
     Alert,
     Platform,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import Svg, { Path, Circle, Rect } from 'react-native-svg';
@@ -1100,27 +1100,29 @@ const styles = StyleSheet.create({
     },
     calendarDayLabels: {
         flexDirection: 'row',
-        justifyContent: 'space-around',
-        marginBottom: 8,
+        flexWrap: 'wrap',
+        marginBottom: 4,
     },
     calendarDayLabel: {
-        width: 40,
+        width: '14.28%',
         textAlign: 'center',
         fontSize: 13,
         fontWeight: '500',
+        paddingVertical: 4,
     },
     calendarGrid: {
         flexDirection: 'row',
         flexWrap: 'wrap',
     },
     calendarDayCell: {
-        width: '14.28%', // 100% / 7 days
-        aspectRatio: 1,
+        width: '14.28%',
+        height: 40,
         alignItems: 'center',
         justifyContent: 'center',
     },
     calendarDayText: {
         fontSize: 16,
+        lineHeight: 20,
     },
 
     // Day Tabs
@@ -1251,7 +1253,7 @@ const styles = StyleSheet.create({
     fab: {
         position: 'absolute',
         right: 20,
-        bottom: 100,
+        bottom: 140,
         width: 56,
         height: 56,
         borderRadius: 28,

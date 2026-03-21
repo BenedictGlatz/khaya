@@ -152,9 +152,31 @@ const parseSettingsJson = (settingsJson) => {
     }
 };
 
+let dbInitPromise = null;
+
 const getDatabase = async () => {
-    if (!db) await initDatabase();
+    if (db) return db;
+    // Prevent multiple concurrent initializations
+    if (!dbInitPromise) {
+        dbInitPromise = initDatabase()
+            .catch((err) => {
+                db = null;
+                throw err;
+            })
+            .finally(() => { dbInitPromise = null; });
+    }
+    await dbInitPromise;
     return db;
+};
+
+/**
+ * Reset the cached connection so the next getDatabase() call
+ * will re-open it.  Called automatically on query errors that
+ * look like a stale / corrupted connection.
+ */
+export const resetDatabaseConnection = () => {
+    db = null;
+    dbInitPromise = null;
 };
 
 // Migration from AsyncStorage
@@ -590,6 +612,23 @@ export const loadAllDishesFromDB = async () => {
     try {
         const database = await getDatabase();
         const dishes = await database.getAllAsync('SELECT * FROM dishes ORDER BY name ASC');
+
+        // Load all dish_ingredients in one query and group by dish_id
+        const allDishIngredients = await database.getAllAsync(
+            `SELECT di.dish_id, di.ingredient_id, di.grams, i.name as ingredient_name
+             FROM dish_ingredients di
+             JOIN ingredients i ON di.ingredient_id = i.id`
+        );
+        const ingredientsByDish = {};
+        for (const row of allDishIngredients) {
+            if (!ingredientsByDish[row.dish_id]) ingredientsByDish[row.dish_id] = [];
+            ingredientsByDish[row.dish_id].push({
+                ingredientId: row.ingredient_id,
+                ingredientName: row.ingredient_name,
+                grams: row.grams,
+            });
+        }
+
         return dishes.map(row => ({
             id: row.id,
             name: row.name,
@@ -599,6 +638,7 @@ export const loadAllDishesFromDB = async () => {
             totalCarbs: row.total_carbs,
             totalFat: row.total_fat,
             totalPrice: row.total_price,
+            ingredients: ingredientsByDish[row.id] || [],
             createdAt: row.created_at,
             updatedAt: row.updated_at
         }));
@@ -886,5 +926,57 @@ export const getWeekMealDataFromDB = async (dates) => {
     } catch (error) {
         logger.error('Error extracting week meal data:', error);
         return {};
+    }
+};
+
+// ==================== SHOPPING CART HELPERS ====================
+
+/**
+ * Get raw meal plan dish IDs for a date range (no dish join).
+ * Returns an array of dishId values for all slots across the range.
+ */
+export const getRawMealPlansForRangeFromDB = async (startDate, endDate) => {
+    try {
+        const database = await getDatabase();
+        const rows = await database.getAllAsync(
+            'SELECT dish_id FROM meal_plans WHERE date >= ? AND date <= ?',
+            [startDate, endDate]
+        );
+        return rows.map(row => row.dish_id).filter(id => id != null);
+    } catch (error) {
+        logger.error('Error getting raw meal plans for range:', error);
+        // Retry once with a fresh connection (handles stale NativeStatement handles)
+        try {
+            resetDatabaseConnection();
+            const database = await getDatabase();
+            const rows = await database.getAllAsync(
+                'SELECT dish_id FROM meal_plans WHERE date >= ? AND date <= ?',
+                [startDate, endDate]
+            );
+            return rows.map(row => row.dish_id).filter(id => id != null);
+        } catch (retryError) {
+            logger.error('Retry also failed for getRawMealPlansForRange:', retryError);
+            return [];
+        }
+    }
+};
+
+/**
+ * Bulk-update gramsInStock for multiple ingredients.
+ * @param {Array<{id: number, gramsInStock: number}>} updates
+ */
+export const bulkUpdateIngredientStockInDB = async (updates) => {
+    try {
+        const database = await getDatabase();
+        for (const { id, gramsInStock } of updates) {
+            await database.runAsync(
+                'UPDATE ingredients SET grams_in_stock = ?, updated_at = ? WHERE id = ?',
+                [gramsInStock, new Date().toISOString(), id]
+            );
+        }
+        return true;
+    } catch (error) {
+        logger.error('Error bulk updating ingredient stock:', error);
+        return false;
     }
 };

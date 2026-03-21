@@ -3,13 +3,13 @@ import {
     View,
     Text,
     StyleSheet,
-    SafeAreaView,
     ScrollView,
     TouchableOpacity,
     StatusBar,
     Switch,
     TextInput,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import Slider from '@react-native-community/slider';
 import { useTranslation } from 'react-i18next';
@@ -752,12 +752,7 @@ const SettingsScreen = ({ navigation }) => {
 
                     <View style={dynamicStyles.aboutItem}>
                         <Text style={dynamicStyles.aboutLabel}>{t('settings.version')}</Text>
-                        <Text style={dynamicStyles.aboutValue}>1.0.0</Text>
-                    </View>
-
-                    <View style={dynamicStyles.aboutItem}>
-                        <Text style={dynamicStyles.aboutLabel}>{t('settings.build')}</Text>
-                        <Text style={dynamicStyles.aboutValue}>2024.12.13</Text>
+                        <Text style={dynamicStyles.aboutValue}>0.13.0</Text>
                     </View>
                 </View>
             </ScrollView>
