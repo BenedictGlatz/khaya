@@ -152,20 +152,31 @@ const parseSettingsJson = (settingsJson) => {
     }
 };
 
+let dbInitPromise = null;
+
 const getDatabase = async () => {
-    if (!db) {
-        await initDatabase();
-        return db;
+    if (db) return db;
+    // Prevent multiple concurrent initializations
+    if (!dbInitPromise) {
+        dbInitPromise = initDatabase()
+            .catch((err) => {
+                db = null;
+                throw err;
+            })
+            .finally(() => { dbInitPromise = null; });
     }
-    // Verify the connection is still alive
-    try {
-        await db.getAllAsync('SELECT 1');
-    } catch {
-        logger.warn('Database connection lost, reconnecting...');
-        db = null;
-        await initDatabase();
-    }
+    await dbInitPromise;
     return db;
+};
+
+/**
+ * Reset the cached connection so the next getDatabase() call
+ * will re-open it.  Called automatically on query errors that
+ * look like a stale / corrupted connection.
+ */
+export const resetDatabaseConnection = () => {
+    db = null;
+    dbInitPromise = null;
 };
 
 // Migration from AsyncStorage
@@ -934,7 +945,19 @@ export const getRawMealPlansForRangeFromDB = async (startDate, endDate) => {
         return rows.map(row => row.dish_id).filter(id => id != null);
     } catch (error) {
         logger.error('Error getting raw meal plans for range:', error);
-        return [];
+        // Retry once with a fresh connection (handles stale NativeStatement handles)
+        try {
+            resetDatabaseConnection();
+            const database = await getDatabase();
+            const rows = await database.getAllAsync(
+                'SELECT dish_id FROM meal_plans WHERE date >= ? AND date <= ?',
+                [startDate, endDate]
+            );
+            return rows.map(row => row.dish_id).filter(id => id != null);
+        } catch (retryError) {
+            logger.error('Retry also failed for getRawMealPlansForRange:', retryError);
+            return [];
+        }
     }
 };
 
