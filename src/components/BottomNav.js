@@ -96,9 +96,22 @@ const BottomNav = ({ activeTab = 'home', onTabPress }) => {
     const [tabs, setTabs] = useState(DEFAULT_TABS);
     const [draggedIndex, setDraggedIndex] = useState(null);
     const longPressTimer = useRef(null);
+    const dragCancelTimer = useRef(null);
     const pan = useRef(new Animated.Value(0)).current;
     const screenWidth = Dimensions.get('window').width;
     const tabWidth = screenWidth / DEFAULT_TABS.length;
+
+    // Refs that mirror state so PanResponder callbacks always see current values
+    const draggedIndexRef = useRef(null);
+    const tabsRef = useRef(DEFAULT_TABS);
+
+    useEffect(() => {
+        draggedIndexRef.current = draggedIndex;
+    }, [draggedIndex]);
+
+    useEffect(() => {
+        tabsRef.current = tabs;
+    }, [tabs]);
 
     // Load custom tab order on mount
     useEffect(() => {
@@ -122,9 +135,21 @@ const BottomNav = ({ activeTab = 'home', onTabPress }) => {
         loadCustomOrder();
     }, []);
 
+    const cancelDrag = () => {
+        draggedIndexRef.current = null;
+        setDraggedIndex(null);
+        if (dragCancelTimer.current) {
+            clearTimeout(dragCancelTimer.current);
+            dragCancelTimer.current = null;
+        }
+    };
+
     const handleLongPressStart = (index) => {
         longPressTimer.current = setTimeout(() => {
+            draggedIndexRef.current = index;
             setDraggedIndex(index);
+            // Auto-cancel drag after 3s of inactivity
+            dragCancelTimer.current = setTimeout(cancelDrag, 3000);
         }, 500);
     };
 
@@ -135,32 +160,50 @@ const BottomNav = ({ activeTab = 'home', onTabPress }) => {
     };
 
     const handleTabPress = (tabId) => {
-        if (draggedIndex === null && onTabPress) {
+        // If in drag mode, cancel it instead of navigating
+        if (draggedIndexRef.current !== null) {
+            cancelDrag();
+            return;
+        }
+        if (onTabPress) {
             onTabPress(tabId);
         }
     };
 
     const panResponder = useRef(
         PanResponder.create({
-            onMoveShouldSetPanResponder: () => draggedIndex !== null,
+            onMoveShouldSetPanResponder: () => draggedIndexRef.current !== null,
             onPanResponderMove: (_, gestureState) => {
-                if (draggedIndex === null) return;
+                const currentDragIndex = draggedIndexRef.current;
+                if (currentDragIndex === null) return;
 
-                const targetIndex = Math.floor((gestureState.moveX / tabWidth));
+                // Reset auto-cancel timer on movement
+                if (dragCancelTimer.current) {
+                    clearTimeout(dragCancelTimer.current);
+                    dragCancelTimer.current = setTimeout(cancelDrag, 3000);
+                }
 
-                if (targetIndex >= 0 && targetIndex < tabs.length && targetIndex !== draggedIndex) {
-                    const newTabs = [...tabs];
-                    const [draggedTab] = newTabs.splice(draggedIndex, 1);
+                const currentTabs = tabsRef.current;
+                const targetIndex = Math.max(0, Math.min(
+                    currentTabs.length - 1,
+                    Math.floor(gestureState.moveX / tabWidth)
+                ));
+
+                if (targetIndex !== currentDragIndex) {
+                    const newTabs = [...currentTabs];
+                    const [draggedTab] = newTabs.splice(currentDragIndex, 1);
                     newTabs.splice(targetIndex, 0, draggedTab);
+                    tabsRef.current = newTabs;
+                    draggedIndexRef.current = targetIndex;
                     setTabs(newTabs);
                     setDraggedIndex(targetIndex);
                 }
             },
             onPanResponderRelease: () => {
-                if (draggedIndex !== null) {
-                    const tabOrder = tabs.map(tab => tab.id);
+                if (draggedIndexRef.current !== null) {
+                    const tabOrder = tabsRef.current.map(tab => tab.id);
                     saveTabOrder(tabOrder);
-                    setDraggedIndex(null);
+                    cancelDrag();
                 }
             },
         })
@@ -220,8 +263,10 @@ const styles = StyleSheet.create({
         paddingVertical: 8,
     },
     draggingTab: {
-        opacity: 0.7,
-        transform: [{ scale: 1.1 }],
+        opacity: 0.8,
+        transform: [{ scale: 1.15 }],
+        backgroundColor: 'rgba(255,255,255,0.1)',
+        borderRadius: 8,
     },
     label: {
         fontSize: 12,
