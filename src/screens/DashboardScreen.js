@@ -62,6 +62,38 @@ const DashboardScreen = ({ navigation }) => {
     const [phaseStartDate, setPhaseStartDate] = useState(new Date('2025-10-20'));
     const [phaseEndDate, setPhaseEndDate] = useState(new Date('2026-01-10'));
 
+    const handleStartDateChange = async (date) => {
+        setPhaseStartDate(date);
+        if (!profile) return;
+        const normalizedSettings = normalizeProfileSettings(profile.settings);
+        const updatedProfile = {
+            ...profile,
+            settings: {
+                ...normalizedSettings,
+                phaseStartDate: date.toISOString(),
+            },
+            updatedAt: new Date().toISOString(),
+        };
+        setProfile(updatedProfile);
+        await saveUserProfile(updatedProfile);
+    };
+
+    const handleEndDateChange = async (date) => {
+        setPhaseEndDate(date);
+        if (!profile) return;
+        const normalizedSettings = normalizeProfileSettings(profile.settings);
+        const updatedProfile = {
+            ...profile,
+            settings: {
+                ...normalizedSettings,
+                phaseEndDate: date.toISOString(),
+            },
+            updatedAt: new Date().toISOString(),
+        };
+        setProfile(updatedProfile);
+        await saveUserProfile(updatedProfile);
+    };
+
     // Demo daily calories consumed
     const [caloriesConsumed] = useState(1850);
 
@@ -70,6 +102,13 @@ const DashboardScreen = ({ navigation }) => {
         const normalizedSettings = normalizeProfileSettings(data?.settings);
         setProfile(data ? { ...data, settings: normalizedSettings } : null);
         setCurrentPhase(normalizedSettings.goalPhase);
+
+        if (normalizedSettings.phaseStartDate) {
+            setPhaseStartDate(new Date(normalizedSettings.phaseStartDate));
+        }
+        if (normalizedSettings.phaseEndDate) {
+            setPhaseEndDate(new Date(normalizedSettings.phaseEndDate));
+        }
 
         let resolvedWeight = data?.weight;
         if (!resolvedWeight) {
@@ -244,8 +283,8 @@ const DashboardScreen = ({ navigation }) => {
                     startDate={phaseStartDate}
                     endDate={phaseEndDate}
                     onPhaseChange={handlePhaseChange}
-                    onStartDateChange={setPhaseStartDate}
-                    onEndDateChange={setPhaseEndDate}
+                    onStartDateChange={handleStartDateChange}
+                    onEndDateChange={handleEndDateChange}
                 />
 
                 {/* Compact Calorie & Macros */}
