@@ -1,8 +1,9 @@
 appId: com.fitfuel.mobile
 ---
-- launchApp
+- launchApp:
+    clearState: true
 # Navigate straight to Dashboard via login
-- tapOn: "welcome.login"
+- tapOn: "Login"
 # Verify Dashboard elements
 - assertVisible: "User"
 - assertVisible:

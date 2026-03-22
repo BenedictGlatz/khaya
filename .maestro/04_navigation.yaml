@@ -1,20 +1,25 @@
 appId: com.fitfuel.mobile
 ---
-- launchApp
-- tapOn: "welcome.login"
+- launchApp:
+    clearState: true
+- tapOn: "Login"
 # Test bottom navigation tabs
 - tapOn: "Planner"
-- assertVisible: "Diet"
-  optional: true
+- assertVisible:
+    text: "Diet"
+    optional: true
 - back
 - tapOn: "Cart"
-- assertVisible: "Cart"
-  optional: true
+- assertVisible:
+    text: "Cart"
+    optional: true
 - back
 - tapOn: "Dishes"
-- assertVisible: "Dishes"
-  optional: true
+- assertVisible:
+    text: "Dishes"
+    optional: true
 - back
 - tapOn: "Ingredients"
-- assertVisible: "Ingredients"
-  optional: true
+- assertVisible:
+    text: "Ingredients"
+    optional: true

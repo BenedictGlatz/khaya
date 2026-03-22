@@ -1,8 +1,9 @@
 appId: com.fitfuel.mobile
 ---
-- launchApp
-- assertVisible: "welcome.title1"
-- assertVisible: "welcome.getStarted"
-- assertVisible: "welcome.login"
-- tapOn: "welcome.getStarted"
-- assertVisible: "ProfileSetup"
+- launchApp:
+    clearState: true
+- assertVisible: "Nutrition"
+- assertVisible: "Get Started"
+- assertVisible: "Login"
+- tapOn: "Get Started"
+- assertVisible: "Profile Setup"

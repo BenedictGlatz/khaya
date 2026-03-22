@@ -1,14 +1,35 @@
 appId: com.fitfuel.mobile
 ---
-- launchApp
-- tapOn: "welcome.getStarted"
-# Fill in profile form
-- tapOn: "Name"
+- launchApp:
+    clearState: true
+- tapOn: "Get Started"
+# Fill in profile form - tap on input fields via placeholder text
+- tapOn: "Enter your name"
 - inputText: "Test User"
-- tapOn: "Weight"
-- inputText: "75"
-- tapOn: "Height"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: "Height"
+    direction: DOWN
+- tapOn:
+    text: "180"
+    index: 0
 - inputText: "180"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: "Starting Weight"
+    direction: DOWN
+- tapOn:
+    text: "80.0"
+    index: 0
+- inputText: "75"
+- hideKeyboard
 # Save profile and verify navigation to Dashboard
-- tapOn: "Save"
+- scrollUntilVisible:
+    element:
+      text: "Save & Continue"
+    direction: DOWN
+- tapOn: "Save & Continue"
+- waitForAnimationToEnd
 - assertVisible: "Test User"
