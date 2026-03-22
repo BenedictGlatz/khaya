@@ -2,6 +2,18 @@ import React from 'react';
 import { TouchableOpacity, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { useTheme } from '../theme/ThemeContext';
 
+/**
+ * Themed button component with primary, secondary, and outline variants.
+ * @param {object} props - Component props
+ * @param {string} props.title - Button label text
+ * @param {Function} props.onPress - Press handler callback
+ * @param {string} [props.variant] - Visual variant ('primary', 'secondary', 'outline')
+ * @param {boolean} [props.disabled] - Whether the button is disabled
+ * @param {boolean} [props.loading] - Whether to show a loading spinner
+ * @param {object} [props.style] - Additional button style overrides
+ * @param {object} [props.textStyle] - Additional text style overrides
+ * @returns {React.ReactElement} Rendered button
+ */
 const Button = ({
     title,
     onPress,

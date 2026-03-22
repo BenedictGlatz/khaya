@@ -1,5 +1,6 @@
 // Color themes for the app
 
+/** @type {object} Dark theme color palette */
 export const darkTheme = {
     // Primary colors
     primary: '#A3E635', // Lime green
@@ -29,6 +30,7 @@ export const darkTheme = {
     overlay: 'rgba(0, 0, 0, 0.7)',
 };
 
+/** @type {object} Light theme color palette */
 export const lightTheme = {
     // Primary colors
     primary: '#65A30D', // Darker lime green for light mode

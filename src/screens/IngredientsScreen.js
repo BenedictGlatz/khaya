@@ -15,6 +15,12 @@ const PlusIcon = ({ color }) => (
     </Svg>
 );
 
+/**
+ * Ingredients management screen with CRUD operations, stock tracking, and section categorization.
+ * @param {object} props - Component props
+ * @param {object} props.navigation - React Navigation navigation object
+ * @returns {React.ReactElement} Rendered ingredients screen
+ */
 const IngredientsScreen = ({ navigation }) => {
     const { colors, isDarkMode } = useTheme();
     const { t } = useTranslation();

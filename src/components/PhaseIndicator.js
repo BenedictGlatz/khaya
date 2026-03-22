@@ -172,6 +172,17 @@ const SimpleDatePicker = ({ visible, onClose, selectedDate, onDateChange, title,
     );
 };
 
+/**
+ * Visual indicator for the current training phase with date range picker.
+ * @param {object} props - Component props
+ * @param {string} [props.phase] - Current phase ('bulk', 'cut', or 'maintenance')
+ * @param {Date} [props.startDate] - Phase start date
+ * @param {Date} [props.endDate] - Phase end date
+ * @param {Function} props.onPhaseChange - Callback when phase is changed
+ * @param {Function} props.onStartDateChange - Callback when start date is changed
+ * @param {Function} props.onEndDateChange - Callback when end date is changed
+ * @returns {React.ReactElement} Rendered phase indicator
+ */
 const PhaseIndicator = ({
     phase = 'bulk',
     startDate = new Date(),

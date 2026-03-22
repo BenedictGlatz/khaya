@@ -3,7 +3,7 @@
 A fitness and nutrition tracking app built with React Native and Expo.
 
 [![GitHub](https://img.shields.io/badge/GitHub-BenedictGlatz%2Ffit--fuel--mobile-181717?logo=github)](https://github.com/BenedictGlatz/fit-fuel-mobile)
-![Version](https://img.shields.io/badge/version-0.15.0-blue)
+![Version](https://img.shields.io/badge/version-0.15.1-blue)
 ![Expo SDK](https://img.shields.io/badge/Expo_SDK-54-000020?logo=expo)
 ![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS%20%7C%20Web-lightgrey)
 
@@ -31,7 +31,7 @@ A fitness and nutrition tracking app built with React Native and Expo.
 | [react-native-calendars](https://github.com/wix/react-native-calendars) | Calendar UI for meal planner |
 | [Jest](https://jestjs.io/) + Testing Library | Unit & component testing |
 | [Maestro](https://maestro.mobile.dev/) | E2E testing |
-| [ESLint](https://eslint.org/) | Code linting |
+| [ESLint](https://eslint.org/) + [JSDoc](https://jsdoc.app/) | Code linting & documentation enforcement |
 
 ## Project Structure
 

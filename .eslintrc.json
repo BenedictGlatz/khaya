@@ -7,7 +7,8 @@
     "extends": [
         "eslint:recommended",
         "plugin:react/recommended",
-        "plugin:react-hooks/recommended"
+        "plugin:react-hooks/recommended",
+        "plugin:jsdoc/recommended"
     ],
     "parserOptions": {
         "ecmaVersion": "latest",
@@ -19,7 +20,8 @@
     "plugins": [
         "react",
         "react-hooks",
-        "react-native"
+        "react-native",
+        "jsdoc"
     ],
     "settings": {
         "react": {
@@ -49,6 +51,28 @@
         "react-hooks/preserve-manual-memoization": "off",
         "react-native/no-unused-styles": "warn",
         "react-native/no-inline-styles": "off",
-        "react-native/no-color-literals": "off"
-    }
+        "react-native/no-color-literals": "off",
+        "jsdoc/require-jsdoc": ["warn", {
+            "publicOnly": true,
+            "require": {
+                "FunctionDeclaration": true,
+                "ArrowFunctionExpression": true,
+                "FunctionExpression": true,
+                "MethodDefinition": true
+            }
+        }],
+        "jsdoc/require-param-description": "warn",
+        "jsdoc/require-returns-description": "warn",
+        "jsdoc/tag-lines": "off",
+        "jsdoc/reject-function-type": "off",
+        "jsdoc/reject-any-type": "off"
+    },
+    "overrides": [
+        {
+            "files": ["src/__tests__/**/*.js"],
+            "rules": {
+                "jsdoc/require-jsdoc": "off"
+            }
+        }
+    ]
 }

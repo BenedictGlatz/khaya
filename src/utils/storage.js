@@ -59,13 +59,20 @@ const ensureDbInitialized = async () => {
 
 // ==================== USER PROFILE ====================
 
-// Save user profile data
+/**
+ * Save user profile data to the database.
+ * @param {object} profileData - User profile data to persist
+ * @returns {Promise<*>} Save result
+ */
 export const saveUserProfile = async (profileData) => {
     await ensureDbInitialized();
     return saveUserProfileToDB(profileData);
 };
 
-// Load user profile data
+/**
+ * Load user profile data from the database.
+ * @returns {Promise<object|null>} User profile data or null
+ */
 export const loadUserProfile = async () => {
     await ensureDbInitialized();
     return loadUserProfileFromDB();
@@ -73,31 +80,50 @@ export const loadUserProfile = async () => {
 
 // ==================== WEIGHT HISTORY ====================
 
-// Save a weight entry for a specific date (format: 'YYYY-MM-DD')
+/**
+ * Save a weight entry for a specific date.
+ * @param {string} date - Date in 'YYYY-MM-DD' format
+ * @param {number} weight - Weight value in kg
+ * @returns {Promise<*>} Save result
+ */
 export const saveWeightEntry = async (date, weight) => {
     await ensureDbInitialized();
     return saveWeightEntryToDB(date, weight);
 };
 
-// Load all weight history entries
+/**
+ * Load all weight history entries from the database.
+ * @returns {Promise<object>} Weight history keyed by date
+ */
 export const loadWeightHistory = async () => {
     await ensureDbInitialized();
     return loadWeightHistoryFromDB();
 };
 
-// Get the latest weight entry
+/**
+ * Get the latest weight entry from the database.
+ * @returns {Promise<number|null>} Latest weight value or null
+ */
 export const getLatestWeight = async () => {
     await ensureDbInitialized();
     return getLatestWeightFromDB();
 };
 
-// Get weight history for a date range (optimized for large datasets)
+/**
+ * Get weight history for a specific date range.
+ * @param {string} startDate - Start date in 'YYYY-MM-DD' format
+ * @param {string} endDate - End date in 'YYYY-MM-DD' format
+ * @returns {Promise<object>} Weight entries within the range
+ */
 export const getWeightRange = async (startDate, endDate) => {
     await ensureDbInitialized();
     return getWeightHistoryRange(startDate, endDate);
 };
 
-// Get monthly weight averages for year view
+/**
+ * Get monthly weight averages for year view.
+ * @returns {Promise<Array>} Monthly averages
+ */
 export const getMonthlyAverages = async () => {
     await ensureDbInitialized();
     return getMonthlyWeightAverages();
@@ -105,13 +131,21 @@ export const getMonthlyAverages = async () => {
 
 // ==================== DAILY DATA ====================
 
-// Save daily tracking data
+/**
+ * Save daily tracking data for a specific date.
+ * @param {string} date - Date in 'YYYY-MM-DD' format
+ * @param {object} data - Daily tracking data
+ * @returns {Promise<*>} Save result
+ */
 export const saveDailyData = async (date, data) => {
     await ensureDbInitialized();
     return saveDailyDataToDB(date, data);
 };
 
-// Load all daily data
+/**
+ * Load all daily tracking data from the database.
+ * @returns {Promise<object>} All daily data keyed by date
+ */
 export const loadAllDailyData = async () => {
     await ensureDbInitialized();
     return loadAllDailyDataFromDB();
@@ -119,13 +153,19 @@ export const loadAllDailyData = async () => {
 
 // ==================== UTILITY ====================
 
-// Clear all data (for testing/reset)
+/**
+ * Clear all data from the database (for testing/reset).
+ * @returns {Promise<*>} Clear result
+ */
 export const clearAllData = async () => {
     await ensureDbInitialized();
     return clearAllDataFromDB();
 };
 
-// Get database statistics
+/**
+ * Get database statistics.
+ * @returns {Promise<object>} Database statistics
+ */
 export const getStats = async () => {
     await ensureDbInitialized();
     return getDatabaseStats();
@@ -145,6 +185,10 @@ const DEFAULT_SECTION_NAMES = {
     '4': 'Section 4', '5': 'Section 5',
 };
 
+/**
+ * Load section names from the database with defaults.
+ * @returns {Promise<object>} Section name map keyed by section number
+ */
 export const loadSectionNames = async () => {
     try {
         await ensureDbInitialized();
@@ -155,6 +199,11 @@ export const loadSectionNames = async () => {
     }
 };
 
+/**
+ * Save section names to the database.
+ * @param {object} names - Section name map keyed by section number
+ * @returns {Promise<boolean>} Success status
+ */
 export const saveSectionNames = async (names) => {
     try {
         await ensureDbInitialized();
@@ -169,6 +218,8 @@ export const saveSectionNames = async (names) => {
  * and update all ingredient storeSection references accordingly.
  * Ingredients in the deleted section → null (no section).
  * Ingredients in higher sections → decremented by 1.
+ * @param {string} deletedKey - The section key to delete
+ * @returns {Promise<boolean>} Whether the operation succeeded
  */
 export const deleteSection = async (deletedKey) => {
     try {
@@ -210,7 +261,11 @@ export const deleteSection = async (deletedKey) => {
     }
 };
 
-// Save custom tab order
+/**
+ * Save custom tab order to the database.
+ * @param {Array} tabOrder - Array of tab identifiers in display order
+ * @returns {Promise<boolean>} Success status
+ */
 export const saveTabOrder = async (tabOrder) => {
     try {
         await ensureDbInitialized();
@@ -221,7 +276,10 @@ export const saveTabOrder = async (tabOrder) => {
     }
 };
 
-// Load custom tab order
+/**
+ * Load custom tab order from the database.
+ * @returns {Promise<Array|null>} Tab order array or null
+ */
 export const loadTabOrder = async () => {
     try {
         await ensureDbInitialized();
@@ -234,26 +292,51 @@ export const loadTabOrder = async () => {
 
 // ==================== INGREDIENTS ====================
 
+/**
+ * Save a new ingredient to the database.
+ * @param {object} ingredient - Ingredient data
+ * @returns {Promise<*>} Save result with generated ID
+ */
 export const saveIngredient = async (ingredient) => {
     await ensureDbInitialized();
     return saveIngredientToDB(ingredient);
 };
 
+/**
+ * Load all ingredients from the database.
+ * @returns {Promise<Array>} Array of all ingredients
+ */
 export const loadAllIngredients = async () => {
     await ensureDbInitialized();
     return loadAllIngredientsFromDB();
 };
 
+/**
+ * Get a single ingredient by ID.
+ * @param {number} id - Ingredient ID
+ * @returns {Promise<object|null>} Ingredient data or null
+ */
 export const getIngredientById = async (id) => {
     await ensureDbInitialized();
     return getIngredientByIdFromDB(id);
 };
 
+/**
+ * Update an existing ingredient.
+ * @param {number} id - Ingredient ID
+ * @param {object} ingredient - Updated ingredient data
+ * @returns {Promise<*>} Update result
+ */
 export const updateIngredient = async (id, ingredient) => {
     await ensureDbInitialized();
     return updateIngredientInDB(id, ingredient);
 };
 
+/**
+ * Delete an ingredient by ID.
+ * @param {number} id - Ingredient ID
+ * @returns {Promise<*>} Delete result
+ */
 export const deleteIngredient = async (id) => {
     await ensureDbInitialized();
     return deleteIngredientFromDB(id);
@@ -261,26 +344,51 @@ export const deleteIngredient = async (id) => {
 
 // ==================== DISHES ====================
 
+/**
+ * Save a new dish to the database.
+ * @param {object} dish - Dish data with ingredients
+ * @returns {Promise<*>} Save result with generated ID
+ */
 export const saveDish = async (dish) => {
     await ensureDbInitialized();
     return saveDishToDB(dish);
 };
 
+/**
+ * Load all dishes from the database.
+ * @returns {Promise<Array>} Array of all dishes
+ */
 export const loadAllDishes = async () => {
     await ensureDbInitialized();
     return loadAllDishesFromDB();
 };
 
+/**
+ * Get a single dish by ID.
+ * @param {number} id - Dish ID
+ * @returns {Promise<object|null>} Dish data or null
+ */
 export const getDishById = async (id) => {
     await ensureDbInitialized();
     return getDishByIdFromDB(id);
 };
 
+/**
+ * Update an existing dish.
+ * @param {number} id - Dish ID
+ * @param {object} dish - Updated dish data
+ * @returns {Promise<*>} Update result
+ */
 export const updateDish = async (id, dish) => {
     await ensureDbInitialized();
     return updateDishInDB(id, dish);
 };
 
+/**
+ * Delete a dish by ID.
+ * @param {number} id - Dish ID
+ * @returns {Promise<*>} Delete result
+ */
 export const deleteDish = async (id) => {
     await ensureDbInitialized();
     return deleteDishFromDB(id);
@@ -288,31 +396,67 @@ export const deleteDish = async (id) => {
 
 // ==================== MEAL PLANS ====================
 
+/**
+ * Save a meal plan item for a specific date and slot.
+ * @param {string} date - Date in 'YYYY-MM-DD' format
+ * @param {string} mealSlot - Meal slot identifier (e.g. 'breakfast', 'lunch')
+ * @param {number} dishId - ID of the dish to assign
+ * @returns {Promise<*>} Save result
+ */
 export const saveMealPlanItem = async (date, mealSlot, dishId) => {
     await ensureDbInitialized();
     return saveMealPlanItemToDB(date, mealSlot, dishId);
 };
 
+/**
+ * Get the meal plan for a specific date.
+ * @param {string} date - Date in 'YYYY-MM-DD' format
+ * @returns {Promise<object>} Meal plan for the date
+ */
 export const getMealPlanForDate = async (date) => {
     await ensureDbInitialized();
     return getMealPlanForDateFromDB(date);
 };
 
+/**
+ * Get the meal plan for a week range.
+ * @param {string} startDate - Week start date in 'YYYY-MM-DD' format
+ * @param {string} endDate - Week end date in 'YYYY-MM-DD' format
+ * @returns {Promise<object>} Meal plans for the week
+ */
 export const getMealPlanForWeek = async (startDate, endDate) => {
     await ensureDbInitialized();
     return getMealPlanForWeekFromDB(startDate, endDate);
 };
 
+/**
+ * Delete a meal plan item.
+ * @param {string} date - Date in 'YYYY-MM-DD' format
+ * @param {string} mealSlot - Meal slot identifier
+ * @param {number|null} [dishId] - Optional dish ID to delete specifically
+ * @returns {Promise<*>} Delete result
+ */
 export const deleteMealPlanItem = async (date, mealSlot, dishId = null) => {
     await ensureDbInitialized();
     return deleteMealPlanItemFromDB(date, mealSlot, dishId);
 };
 
+/**
+ * Get raw meal plan data for a date range.
+ * @param {string} startDate - Range start date in 'YYYY-MM-DD' format
+ * @param {string} endDate - Range end date in 'YYYY-MM-DD' format
+ * @returns {Promise<Array>} Raw meal plan rows
+ */
 export const getRawMealPlansForRange = async (startDate, endDate) => {
     await ensureDbInitialized();
     return getRawMealPlansForRangeFromDB(startDate, endDate);
 };
 
+/**
+ * Bulk update ingredient stock levels.
+ * @param {Array} updates - Array of {id, grams} stock updates
+ * @returns {Promise<*>} Update result
+ */
 export const bulkUpdateIngredientStock = async (updates) => {
     await ensureDbInitialized();
     return bulkUpdateIngredientStockInDB(updates);
@@ -320,21 +464,40 @@ export const bulkUpdateIngredientStock = async (updates) => {
 
 // ==================== WEEK PRESETS ====================
 
+/**
+ * Save a week preset to the database.
+ * @param {object} preset - Week preset data
+ * @returns {Promise<*>} Save result
+ */
 export const saveWeekPreset = async (preset) => {
     await ensureDbInitialized();
     return saveWeekPresetToDB(preset);
 };
 
+/**
+ * Load all week presets from the database.
+ * @returns {Promise<Array>} Array of all week presets
+ */
 export const loadAllWeekPresets = async () => {
     await ensureDbInitialized();
     return loadAllWeekPresetsFromDB();
 };
 
+/**
+ * Delete a week preset by ID.
+ * @param {number} id - Preset ID
+ * @returns {Promise<*>} Delete result
+ */
 export const deleteWeekPreset = async (id) => {
     await ensureDbInitialized();
     return deleteWeekPresetFromDB(id);
 };
 
+/**
+ * Get meal data for a set of dates (used for week preset export).
+ * @param {Array<string>} dates - Array of date strings in 'YYYY-MM-DD' format
+ * @returns {Promise<object>} Meal data keyed by date
+ */
 export const getWeekMealData = async (dates) => {
     await ensureDbInitialized();
     return getWeekMealDataFromDB(dates);
@@ -342,11 +505,22 @@ export const getWeekMealData = async (dates) => {
 
 // ==================== DYNAMIC SLOTS ====================
 
+/**
+ * Save dynamic meal slots for a specific date.
+ * @param {string} date - Date in 'YYYY-MM-DD' format
+ * @param {Array} slots - Array of dynamic slot configurations
+ * @returns {Promise<*>} Save result
+ */
 export const saveDynamicSlots = async (date, slots) => {
     await ensureDbInitialized();
     return saveDynamicSlotsToDB(date, slots);
 };
 
+/**
+ * Load dynamic meal slots for a specific date.
+ * @param {string} date - Date in 'YYYY-MM-DD' format
+ * @returns {Promise<Array>} Dynamic slot configurations
+ */
 export const loadDynamicSlots = async (date) => {
     await ensureDbInitialized();
     return loadDynamicSlotsFromDB(date);

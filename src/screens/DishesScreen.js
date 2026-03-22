@@ -15,6 +15,12 @@ const PlusIcon = ({ color }) => (
     </Svg>
 );
 
+/**
+ * Dishes management screen with CRUD operations and nutritional breakdown.
+ * @param {object} props - Component props
+ * @param {object} props.navigation - React Navigation navigation object
+ * @returns {React.ReactElement} Rendered dishes screen
+ */
 const DishesScreen = ({ navigation }) => {
     const { colors, isDarkMode } = useTheme();
     const { t } = useTranslation();

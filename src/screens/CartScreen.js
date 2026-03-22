@@ -75,6 +75,12 @@ const formatDateRange = (dates) => {
 
 // ────────────────────── Component ──────────────────────
 
+/**
+ * Shopping cart screen with ingredient aggregation grouped by store section.
+ * @param {object} props - Component props
+ * @param {object} props.navigation - React Navigation navigation object
+ * @returns {React.ReactElement} Rendered cart screen
+ */
 const CartScreen = ({ navigation }) => {
     const { colors, isDarkMode } = useTheme();
     const { t } = useTranslation();

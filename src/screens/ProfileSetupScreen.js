@@ -16,6 +16,12 @@ import { saveUserProfile, loadUserProfile, saveWeightEntry } from '../utils/stor
 import { useTheme } from '../theme/ThemeContext';
 import BottomNav from '../components/BottomNav';
 
+/**
+ * Multi-step profile setup screen for personal data and activity levels.
+ * @param {object} props - Component props
+ * @param {object} props.navigation - React Navigation navigation object
+ * @returns {React.ReactElement} Rendered profile setup screen
+ */
 const ProfileSetupScreen = ({ navigation }) => {
     const { t } = useTranslation();
     const { colors, isDarkMode } = useTheme();

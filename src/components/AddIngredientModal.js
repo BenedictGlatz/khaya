@@ -40,6 +40,16 @@ const TrashIcon = ({ color }) => (
     </Svg>
 );
 
+/**
+ * Modal for creating or editing an ingredient with nutritional values and store section.
+ * @param {object} props - Component props
+ * @param {boolean} props.visible - Whether the modal is visible
+ * @param {Function} props.onClose - Callback to close the modal
+ * @param {Function} props.onSave - Callback with ingredient data when saved
+ * @param {object} [props.initialData] - Pre-filled ingredient data for editing
+ * @param {boolean} [props.isEditing] - Whether editing an existing ingredient
+ * @returns {React.ReactElement} Rendered add/edit ingredient modal
+ */
 const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }) => {
     const { colors, isDarkMode } = useTheme();
     const { t } = useTranslation();

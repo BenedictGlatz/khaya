@@ -38,6 +38,16 @@ const TrashIcon = ({ color }) => (
     </Svg>
 );
 
+/**
+ * Modal for creating or editing a dish with ingredient selection.
+ * @param {object} props - Component props
+ * @param {boolean} props.visible - Whether the modal is visible
+ * @param {Function} props.onClose - Callback to close the modal
+ * @param {Function} props.onSave - Callback with dish data when saved
+ * @param {object} [props.initialData] - Pre-filled dish data for editing
+ * @param {boolean} [props.isEditing] - Whether editing an existing dish
+ * @returns {React.ReactElement} Rendered add/edit dish modal
+ */
 const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }) => {
     const { colors } = useTheme();
     const { t } = useTranslation();

@@ -103,6 +103,15 @@ const PAGE_SAVE = 'save';
 const PAGE_LOAD = 'load';
 const PAGE_CREATE = 'create';
 
+/**
+ * Modal for managing week presets: save, load, create, and delete meal plan presets.
+ * @param {object} props - Component props
+ * @param {boolean} props.visible - Whether the modal is visible
+ * @param {Function} props.onClose - Callback to close the modal
+ * @param {Array} [props.weekDates] - Array of date objects for the current week
+ * @param {Function} props.onPresetLoaded - Callback after loading a preset into the week
+ * @returns {React.ReactElement} Rendered preset menu modal
+ */
 const PresetMenuModal = ({
     visible,
     onClose,

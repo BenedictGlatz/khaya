@@ -90,6 +90,13 @@ const DEFAULT_TABS = [
     { id: 'ingredients', labelKey: 'nav.ingredients', Icon: IngredientsIcon },
 ];
 
+/**
+ * Bottom navigation bar with draggable tab reordering.
+ * @param {object} props - Component props
+ * @param {string} [props.activeTab] - Currently active tab identifier
+ * @param {Function} props.onTabPress - Callback when a tab is pressed
+ * @returns {React.ReactElement} Rendered bottom navigation bar
+ */
 const BottomNav = ({ activeTab = 'home', onTabPress }) => {
     const { colors } = useTheme();
     const { t } = useTranslation();

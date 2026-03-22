@@ -60,6 +60,12 @@ const DAY_KEYS = [
     { value: 0, key: 'sun' },
 ];
 
+/**
+ * Settings screen for theme, language, phase configuration, and week start day.
+ * @param {object} props - Component props
+ * @param {object} props.navigation - React Navigation navigation object
+ * @returns {React.ReactElement} Rendered settings screen
+ */
 const SettingsScreen = ({ navigation }) => {
     const { colors, isDarkMode, setDarkMode } = useTheme();
     const { t, i18n } = useTranslation();

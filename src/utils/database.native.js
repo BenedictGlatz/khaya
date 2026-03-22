@@ -11,7 +11,10 @@ const logger = createLogger('DatabaseNative');
 
 let db = null;
 
-// Initialize SQLite database
+/**
+ * Initializes the SQLite database, creates all tables and indexes, and runs migrations.
+ * @returns {Promise<object>} The SQLite database instance
+ */
 export const initDatabase = async () => {
     if (db) return db;
 
@@ -322,6 +325,11 @@ const migratePresetsAndSettingsFromAsyncStorage = async () => {
 
 // ==================== USER PROFILE ====================
 
+/**
+ * Saves or updates the user profile and activities in the database.
+ * @param {object} profileData - The user profile data including name, birthday, gender, height, weight, activities, and settings
+ * @returns {Promise<boolean>} True if saved successfully, false on error
+ */
 export const saveUserProfileToDB = async (profileData) => {
     try {
         const database = await getDatabase();
@@ -404,6 +412,10 @@ export const saveUserProfileToDB = async (profileData) => {
     }
 };
 
+/**
+ * Loads the user profile with activities and settings from the database.
+ * @returns {Promise<object|null>} The user profile object, or null if not found
+ */
 export const loadUserProfileFromDB = async () => {
     try {
         const database = await getDatabase();
@@ -429,6 +441,13 @@ export const loadUserProfileFromDB = async () => {
 
 // ==================== WEIGHT HISTORY ====================
 
+/**
+ * Saves or replaces a weight entry for a given date.
+ * @param {string} date - The date string (YYYY-MM-DD)
+ * @param {number} weight - The weight value
+ * @param {string|null} [timestamp] - ISO timestamp; defaults to now
+ * @returns {Promise<boolean>} True if saved successfully, false on error
+ */
 export const saveWeightEntryToDB = async (date, weight, timestamp = null) => {
     try {
         const database = await getDatabase();
@@ -443,6 +462,10 @@ export const saveWeightEntryToDB = async (date, weight, timestamp = null) => {
     }
 };
 
+/**
+ * Loads the entire weight history as a date-keyed object.
+ * @returns {Promise<object>} Object mapping date strings to weight and timestamp
+ */
 export const loadWeightHistoryFromDB = async () => {
     try {
         const database = await getDatabase();
@@ -458,6 +481,10 @@ export const loadWeightHistoryFromDB = async () => {
     }
 };
 
+/**
+ * Retrieves the most recent weight entry.
+ * @returns {Promise<object|null>} The latest weight entry, or null if none exists
+ */
 export const getLatestWeightFromDB = async () => {
     try {
         const database = await getDatabase();
@@ -469,6 +496,12 @@ export const getLatestWeightFromDB = async () => {
     }
 };
 
+/**
+ * Retrieves weight entries within a date range.
+ * @param {string} startDate - Start date (YYYY-MM-DD), inclusive
+ * @param {string} endDate - End date (YYYY-MM-DD), inclusive
+ * @returns {Promise<Array>} Array of weight entry objects
+ */
 export const getWeightHistoryRange = async (startDate, endDate) => {
     try {
         const database = await getDatabase();
@@ -482,6 +515,10 @@ export const getWeightHistoryRange = async (startDate, endDate) => {
     }
 };
 
+/**
+ * Calculates monthly average weights for the last 12 months.
+ * @returns {Promise<Array>} Array of monthly average objects in chronological order
+ */
 export const getMonthlyWeightAverages = async () => {
     try {
         const database = await getDatabase();
@@ -498,6 +535,12 @@ export const getMonthlyWeightAverages = async () => {
 
 // ==================== DAILY DATA ====================
 
+/**
+ * Saves or replaces daily tracking data for a given date.
+ * @param {string} date - The date string (YYYY-MM-DD)
+ * @param {object} data - The daily data to store
+ * @returns {Promise<boolean>} True if saved successfully, false on error
+ */
 export const saveDailyDataToDB = async (date, data) => {
     try {
         const database = await getDatabase();
@@ -512,6 +555,10 @@ export const saveDailyDataToDB = async (date, data) => {
     }
 };
 
+/**
+ * Loads all daily tracking data as a date-keyed object.
+ * @returns {Promise<object>} Object mapping date strings to their data
+ */
 export const loadAllDailyDataFromDB = async () => {
     try {
         const database = await getDatabase();
@@ -529,6 +576,10 @@ export const loadAllDailyDataFromDB = async () => {
 
 // ==================== UTILITY ====================
 
+/**
+ * Deletes all user data from the database and resets migration flag.
+ * @returns {Promise<boolean>} True if cleared successfully, false on error
+ */
 export const clearAllDataFromDB = async () => {
     try {
         const database = await getDatabase();
@@ -544,6 +595,10 @@ export const clearAllDataFromDB = async () => {
     }
 };
 
+/**
+ * Retrieves database statistics including entry counts and profile status.
+ * @returns {Promise<object|null>} Stats object, or null on error
+ */
 export const getDatabaseStats = async () => {
     try {
         const database = await getDatabase();
@@ -564,6 +619,11 @@ export const getDatabaseStats = async () => {
 
 // ==================== INGREDIENTS ====================
 
+/**
+ * Saves a new ingredient to the database.
+ * @param {object} ingredient - Ingredient data
+ * @returns {Promise<{success: boolean, id?: number, error?: Error}>} Result with success flag and inserted ID
+ */
 export const saveIngredientToDB = async (ingredient) => {
     try {
         const database = await getDatabase();
@@ -588,6 +648,10 @@ export const saveIngredientToDB = async (ingredient) => {
     }
 };
 
+/**
+ * Loads all ingredients from the database, ordered by store section and name.
+ * @returns {Promise<Array>} Array of ingredient objects
+ */
 export const loadAllIngredientsFromDB = async () => {
     try {
         const database = await getDatabase();
@@ -613,6 +677,11 @@ export const loadAllIngredientsFromDB = async () => {
     }
 };
 
+/**
+ * Retrieves a single ingredient by its ID.
+ * @param {number} id - The ingredient ID
+ * @returns {Promise<object|null>} The ingredient object, or null if not found
+ */
 export const getIngredientByIdFromDB = async (id) => {
     try {
         const database = await getDatabase();
@@ -640,6 +709,12 @@ export const getIngredientByIdFromDB = async (id) => {
     }
 };
 
+/**
+ * Updates an existing ingredient in the database.
+ * @param {number} id - The ingredient ID to update
+ * @param {object} ingredient - Updated ingredient data
+ * @returns {Promise<boolean>} True if updated successfully, false on error
+ */
 export const updateIngredientInDB = async (id, ingredient) => {
     try {
         const database = await getDatabase();
@@ -664,6 +739,11 @@ export const updateIngredientInDB = async (id, ingredient) => {
     }
 };
 
+/**
+ * Deletes an ingredient from the database by ID.
+ * @param {number} id - The ingredient ID to delete
+ * @returns {Promise<boolean>} True if deleted successfully, false on error
+ */
 export const deleteIngredientFromDB = async (id) => {
     try {
         const database = await getDatabase();
@@ -677,6 +757,11 @@ export const deleteIngredientFromDB = async (id) => {
 
 // ==================== DISHES ====================
 
+/**
+ * Saves a new dish with its ingredients to the database.
+ * @param {object} dish - Dish data including name, servings, and ingredients array
+ * @returns {Promise<{success: boolean, id?: number, error?: Error}>} Result with success flag and inserted ID
+ */
 export const saveDishToDB = async (dish) => {
     try {
         const database = await getDatabase();
@@ -720,6 +805,10 @@ export const saveDishToDB = async (dish) => {
     }
 };
 
+/**
+ * Loads all dishes with their ingredients from the database.
+ * @returns {Promise<Array>} Array of dish objects with nested ingredients
+ */
 export const loadAllDishesFromDB = async () => {
     try {
         const database = await getDatabase();
@@ -760,6 +849,11 @@ export const loadAllDishesFromDB = async () => {
     }
 };
 
+/**
+ * Retrieves a single dish with its ingredients by ID.
+ * @param {number} id - The dish ID
+ * @returns {Promise<object|null>} The dish object with ingredients, or null if not found
+ */
 export const getDishByIdFromDB = async (id) => {
     try {
         const database = await getDatabase();
@@ -797,6 +891,12 @@ export const getDishByIdFromDB = async (id) => {
     }
 };
 
+/**
+ * Updates an existing dish and its ingredients, recalculating macro totals.
+ * @param {number} id - The dish ID to update
+ * @param {object} dish - Updated dish data including ingredients array
+ * @returns {Promise<boolean>} True if updated successfully, false on error
+ */
 export const updateDishInDB = async (id, dish) => {
     try {
         const database = await getDatabase();
@@ -840,6 +940,11 @@ export const updateDishInDB = async (id, dish) => {
     }
 };
 
+/**
+ * Deletes a dish and its ingredient associations from the database.
+ * @param {number} id - The dish ID to delete
+ * @returns {Promise<boolean>} True if deleted successfully, false on error
+ */
 export const deleteDishFromDB = async (id) => {
     try {
         const database = await getDatabase();
@@ -854,6 +959,13 @@ export const deleteDishFromDB = async (id) => {
 
 // ==================== MEAL PLANS ====================
 
+/**
+ * Adds a dish to a meal slot for a given date.
+ * @param {string} date - The date string (YYYY-MM-DD)
+ * @param {string} mealSlot - The meal slot identifier
+ * @param {number} dishId - The dish ID to assign
+ * @returns {Promise<boolean>} True if saved successfully, false on error
+ */
 export const saveMealPlanItemToDB = async (date, mealSlot, dishId) => {
     try {
         const database = await getDatabase();
@@ -869,6 +981,11 @@ export const saveMealPlanItemToDB = async (date, mealSlot, dishId) => {
     }
 };
 
+/**
+ * Loads the meal plan for a specific date, grouped by meal slot.
+ * @param {string} date - The date string (YYYY-MM-DD)
+ * @returns {Promise<object>} Object mapping meal slots to arrays of dish entries
+ */
 export const getMealPlanForDateFromDB = async (date) => {
     try {
         const database = await getDatabase();
@@ -906,6 +1023,12 @@ export const getMealPlanForDateFromDB = async (date) => {
     }
 };
 
+/**
+ * Loads meal plans for a date range, grouped by date and meal slot.
+ * @param {string} startDate - Start date (YYYY-MM-DD), inclusive
+ * @param {string} endDate - End date (YYYY-MM-DD), inclusive
+ * @returns {Promise<object>} Nested object mapping dates to slots to dish arrays
+ */
 export const getMealPlanForWeekFromDB = async (startDate, endDate) => {
     try {
         const database = await getDatabase();
@@ -944,6 +1067,13 @@ export const getMealPlanForWeekFromDB = async (startDate, endDate) => {
     }
 };
 
+/**
+ * Deletes a meal plan entry by specific entry ID or all entries for a date/slot.
+ * @param {string} date - The date string (YYYY-MM-DD)
+ * @param {string} mealSlot - The meal slot identifier
+ * @param {string|null} [entryId] - Specific entry row ID to delete; if null, deletes entire slot
+ * @returns {Promise<boolean>} True if deleted successfully, false on error
+ */
 export const deleteMealPlanItemFromDB = async (date, mealSlot, entryId = null) => {
     try {
         const database = await getDatabase();
@@ -969,6 +1099,11 @@ export const deleteMealPlanItemFromDB = async (date, mealSlot, entryId = null) =
 
 // ==================== WEEK PRESETS ====================
 
+/**
+ * Saves a new week preset with its day/slot/dish assignments.
+ * @param {object} preset - Preset data with name and days object
+ * @returns {Promise<{success: boolean, id?: string, error?: Error}>} Result with success flag and generated ID
+ */
 export const saveWeekPresetToDB = async (preset) => {
     try {
         const database = await getDatabase();
@@ -1000,6 +1135,10 @@ export const saveWeekPresetToDB = async (preset) => {
     }
 };
 
+/**
+ * Loads all week presets with their day/slot/dish assignments.
+ * @returns {Promise<Array>} Array of preset objects
+ */
 export const loadAllWeekPresetsFromDB = async () => {
     try {
         const database = await getDatabase();
@@ -1030,6 +1169,11 @@ export const loadAllWeekPresetsFromDB = async () => {
     }
 };
 
+/**
+ * Deletes a week preset and its associated day entries.
+ * @param {string} id - The preset ID to delete
+ * @returns {Promise<boolean>} True if deleted successfully, false on error
+ */
 export const deleteWeekPresetFromDB = async (id) => {
     try {
         const database = await getDatabase();
@@ -1042,6 +1186,11 @@ export const deleteWeekPresetFromDB = async (id) => {
     }
 };
 
+/**
+ * Extracts meal plan data for a list of dates, indexed by day position.
+ * @param {Array<string>} dates - Array of date strings representing the week
+ * @returns {Promise<object>} Object mapping day index strings to slot/dish data
+ */
 export const getWeekMealDataFromDB = async (dates) => {
     try {
         const database = await getDatabase();
@@ -1072,7 +1221,9 @@ export const getWeekMealDataFromDB = async (dates) => {
 
 /**
  * Get raw meal plan dish IDs for a date range (no dish join).
- * Returns an array of dishId values for all slots across the range.
+ * @param {string} startDate - Start date (YYYY-MM-DD), inclusive
+ * @param {string} endDate - End date (YYYY-MM-DD), inclusive
+ * @returns {Promise<Array<number>>} Array of dish ID values
  */
 export const getRawMealPlansForRangeFromDB = async (startDate, endDate) => {
     try {
@@ -1101,8 +1252,9 @@ export const getRawMealPlansForRangeFromDB = async (startDate, endDate) => {
 };
 
 /**
- * Bulk-update gramsInStock for multiple ingredients.
- * @param {Array<{id: number, gramsInStock: number}>} updates
+ * Bulk-updates gramsInStock for multiple ingredients.
+ * @param {Array<{id: number, gramsInStock: number}>} updates - Array of ingredient stock updates
+ * @returns {Promise<boolean>} True if all updates succeeded, false on error
  */
 export const bulkUpdateIngredientStockInDB = async (updates) => {
     try {
@@ -1122,6 +1274,12 @@ export const bulkUpdateIngredientStockInDB = async (updates) => {
 
 // ==================== DYNAMIC SLOTS ====================
 
+/**
+ * Saves or replaces the dynamic meal slots configuration for a given date.
+ * @param {string} date - The date string (YYYY-MM-DD)
+ * @param {Array} slots - Array of dynamic slot definitions
+ * @returns {Promise<boolean>} True if saved successfully, false on error
+ */
 export const saveDynamicSlotsToDB = async (date, slots) => {
     try {
         const database = await getDatabase();
@@ -1136,6 +1294,11 @@ export const saveDynamicSlotsToDB = async (date, slots) => {
     }
 };
 
+/**
+ * Loads the dynamic meal slots configuration for a given date.
+ * @param {string} date - The date string (YYYY-MM-DD)
+ * @returns {Promise<Array>} Array of dynamic slot definitions, or empty array if none
+ */
 export const loadDynamicSlotsFromDB = async (date) => {
     try {
         const database = await getDatabase();
@@ -1152,6 +1315,12 @@ export const loadDynamicSlotsFromDB = async (date) => {
 
 // ==================== APP SETTINGS ====================
 
+/**
+ * Saves or replaces an application setting by key.
+ * @param {string} key - The setting key
+ * @param {*} value - The setting value (serialized as JSON)
+ * @returns {Promise<boolean>} True if saved successfully, false on error
+ */
 export const saveAppSettingToDB = async (key, value) => {
     try {
         const database = await getDatabase();
@@ -1166,6 +1335,11 @@ export const saveAppSettingToDB = async (key, value) => {
     }
 };
 
+/**
+ * Loads an application setting by key.
+ * @param {string} key - The setting key to retrieve
+ * @returns {Promise<*>} The parsed setting value, or null if not found
+ */
 export const loadAppSettingFromDB = async (key) => {
     try {
         const database = await getDatabase();

@@ -144,6 +144,12 @@ const getWeekDates = (weekStartDay = 1, weekOffset = 0, referenceDate = new Date
     });
 };
 
+/**
+ * Weekly meal planner screen with calendar navigation and meal slot management.
+ * @param {object} props - Component props
+ * @param {object} props.navigation - React Navigation navigation object
+ * @returns {React.ReactElement} Rendered diet screen
+ */
 const DietScreen = ({ navigation }) => {
     const { colors, isDarkMode } = useTheme();
     const { t } = useTranslation();

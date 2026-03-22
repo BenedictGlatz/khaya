@@ -119,13 +119,21 @@ export const SAMPLE_MEAL_PLANS = [
     },
 ];
 
-// Calculate daily totals for a meal plan day
+/**
+ * Calculate combined daily nutritional totals for one day's meals.
+ * @param {object} dayMeals - Object mapping meal slots to food IDs
+ * @returns {{calories: number, protein: number, carbs: number, fat: number}} Daily totals
+ */
 export const calculateDayTotals = (dayMeals) => {
     const foodIds = Object.values(dayMeals).filter(id => id !== null);
     return calculateMealTotals(foodIds);
 };
 
-// Calculate weekly average for a meal plan
+/**
+ * Calculate weekly average nutritional values for a meal plan.
+ * @param {object} plan - Meal plan with meals keyed by day name
+ * @returns {{calories: number, protein: number, carbs: number, fat: number}} Weekly averages
+ */
 export const calculateWeeklyAverage = (plan) => {
     const dailyTotals = DAYS.map(day => calculateDayTotals(plan.meals[day]));
     const totals = dailyTotals.reduce((acc, day) => ({
@@ -143,7 +151,12 @@ export const calculateWeeklyAverage = (plan) => {
     };
 };
 
-// Create empty meal plan template
+/**
+ * Create an empty meal plan template with null slots for all days.
+ * @param {string} name - Name for the new meal plan
+ * @param {number} targetCalories - Daily calorie target
+ * @returns {object} Empty meal plan object
+ */
 export const createEmptyMealPlan = (name, targetCalories) => ({
     id: `plan_${Date.now()}`,
     name,

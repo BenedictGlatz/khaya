@@ -3,6 +3,16 @@ import { View, Text, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import colors from '../theme/colors';
 
+/**
+ * Horizontal stacked bar showing protein, carbs, and fat proportions.
+ * @param {object} props - Component props
+ * @param {number} props.protein - Protein value in grams
+ * @param {number} props.carbs - Carbs value in grams
+ * @param {number} props.fat - Fat value in grams
+ * @param {boolean} [props.showLabels] - Whether to show nutrient labels
+ * @param {number} [props.height] - Bar height in pixels
+ * @returns {React.ReactElement} Rendered nutrient bar
+ */
 const NutrientBar = ({ protein, carbs, fat, showLabels = true, height = 8 }) => {
     const { t } = useTranslation();
     const total = protein + carbs + fat;

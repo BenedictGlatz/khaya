@@ -12,6 +12,14 @@ import {
 import { useTheme } from '../theme/ThemeContext';
 import { useTranslation } from 'react-i18next';
 
+/**
+ * Modal for entering a weight measurement with today or custom date selection.
+ * @param {object} props - Component props
+ * @param {boolean} props.visible - Whether the modal is visible
+ * @param {Function} props.onClose - Callback to close the modal
+ * @param {Function} props.onSave - Callback with date and weight when saved
+ * @returns {React.ReactElement} Rendered weight input modal
+ */
 const WeightInputModal = ({ visible, onClose, onSave }) => {
     const { colors } = useTheme();
     const { t } = useTranslation();

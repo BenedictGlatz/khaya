@@ -97,7 +97,10 @@ const createSampleDishes = (ingredientIds) => {
     ];
 };
 
-// Main seeding function
+/**
+ * Populate the database with sample ingredients and dishes.
+ * @returns {Promise<{success: boolean, ingredientsAdded?: number, dishesAdded?: number, error?: string}>} Seeding result
+ */
 export const seedDatabase = async () => {
     logger.info('Starting database seeding...');
 

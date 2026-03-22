@@ -5,6 +5,14 @@ import { useTranslation } from 'react-i18next';
 import NutrientBar from './NutrientBar';
 import colors from '../theme/colors';
 
+/**
+ * Card displaying a meal slot with food item details and nutrient breakdown.
+ * @param {object} props - Component props
+ * @param {string} props.mealType - Type of meal (e.g. 'breakfast', 'lunch')
+ * @param {string|null} props.foodId - Food database ID or null for empty slot
+ * @param {Function} props.onPress - Press handler for meal selection
+ * @returns {React.ReactElement} Rendered meal card
+ */
 const MealCard = ({ mealType, foodId, onPress }) => {
     const { t } = useTranslation();
     const food = foodId ? FOOD_DATABASE[foodId] : null;

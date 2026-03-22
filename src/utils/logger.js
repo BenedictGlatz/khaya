@@ -52,7 +52,7 @@ export function setGlobalLevel(level) {
 
 /**
  * Enable or disable all logging globally.
- * @param {boolean} enabled
+ * @param {boolean} enabled - Whether logging is enabled
  */
 export function setEnabled(enabled) {
     globalEnabled = !!enabled;
@@ -60,7 +60,7 @@ export function setEnabled(enabled) {
 
 /**
  * Get the current global log level.
- * @returns {number}
+ * @returns {number} The current global log level
  */
 export function getGlobalLevel() {
     return globalLevel;
@@ -75,7 +75,7 @@ function formatMessage(level, moduleName, message) {
 /**
  * Create a logger instance scoped to a specific module.
  * @param {string} moduleName - Name of the module (e.g. 'DatabaseNative', 'App')
- * @returns {{ debug: Function, info: Function, warn: Function, error: Function }}
+ * @returns {{ debug: Function, info: Function, warn: Function, error: Function }} Logger instance with level methods
  */
 export function createLogger(moduleName) {
     function log(level, message, ...args) {

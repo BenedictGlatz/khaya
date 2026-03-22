@@ -1,6 +1,7 @@
 // Dummy food database with nutritional values
 // To be replaced with actual database later
 
+/** @type {object} Static food database keyed by food ID */
 export const FOOD_DATABASE = {
     // Breakfast items
     muesli: {
@@ -161,15 +162,26 @@ export const FOOD_DATABASE = {
     },
 };
 
-// Get foods by category
+/**
+ * Get all food items belonging to a specific category.
+ * @param {string} category - Food category (e.g. 'breakfast', 'lunch', 'dinner', 'snack')
+ * @returns {Array<object>} Filtered food items
+ */
 export const getFoodsByCategory = (category) => {
     return Object.values(FOOD_DATABASE).filter(food => food.category === category);
 };
 
-// Get all foods
+/**
+ * Get all food items from the database.
+ * @returns {Array<object>} All food items
+ */
 export const getAllFoods = () => Object.values(FOOD_DATABASE);
 
-// Calculate totals for a list of food ids
+/**
+ * Calculate combined nutritional totals for a list of food IDs.
+ * @param {Array<string>} foodIds - Array of food database IDs
+ * @returns {{calories: number, protein: number, carbs: number, fat: number}} Combined totals
+ */
 export const calculateMealTotals = (foodIds) => {
     return foodIds.reduce((totals, foodId) => {
         const food = FOOD_DATABASE[foodId];

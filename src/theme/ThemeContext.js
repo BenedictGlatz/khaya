@@ -14,6 +14,12 @@ const ThemeContext = createContext({
     setDarkMode: () => { },
 });
 
+/**
+ * Theme provider component that manages dark/light mode state and persistence.
+ * @param {object} props - Component props
+ * @param {React.ReactNode} props.children - Child components to receive theme context
+ * @returns {React.ReactElement} Theme context provider
+ */
 export const ThemeProvider = ({ children }) => {
     const [isDarkMode, setIsDarkMode] = useState(true);
 
@@ -61,6 +67,10 @@ export const ThemeProvider = ({ children }) => {
     );
 };
 
+/**
+ * Hook to access the current theme colors and toggle functions.
+ * @returns {{isDarkMode: boolean, colors: object, toggleTheme: Function, setDarkMode: Function}} Theme context value
+ */
 export const useTheme = () => {
     const context = useContext(ThemeContext);
     if (!context) {

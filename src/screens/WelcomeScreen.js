@@ -27,6 +27,12 @@ const Logo = () => (
     </View>
 );
 
+/**
+ * Welcome screen with app branding and get-started navigation.
+ * @param {object} props - Component props
+ * @param {object} props.navigation - React Navigation navigation object
+ * @returns {React.ReactElement} Rendered welcome screen
+ */
 const WelcomeScreen = ({ navigation }) => {
     const { t } = useTranslation();
     const handleGetStarted = () => {

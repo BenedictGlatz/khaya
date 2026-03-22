@@ -19,6 +19,10 @@ const logger = createLogger('Navigation');
 
 const Stack = createNativeStackNavigator();
 
+/**
+ * Root navigation stack with conditional initial route based on profile existence.
+ * @returns {React.ReactElement} Rendered navigation container with screen stack
+ */
 const AppNavigator = () => {
     const { colors } = useTheme();
     const styles = createStyles(colors);

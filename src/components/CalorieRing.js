@@ -4,6 +4,15 @@ import Svg, { Circle, G } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import colors from '../theme/colors';
 
+/**
+ * SVG ring chart visualizing daily calorie consumption vs target.
+ * @param {object} props - Component props
+ * @param {number} [props.current] - Current calories consumed
+ * @param {number} [props.target] - Daily calorie target
+ * @param {number} [props.size] - Ring diameter in pixels
+ * @param {number} [props.strokeWidth] - Ring stroke width in pixels
+ * @returns {React.ReactElement} Rendered calorie ring
+ */
 const CalorieRing = ({
     current = 0,
     target = 2000,

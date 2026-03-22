@@ -1,6 +1,23 @@
 import React from 'react';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
 import { useTheme } from '../theme/ThemeContext';
+/**
+ * Themed text input field with label and optional unit suffix.
+ * @param {object} props - Component props
+ * @param {string} [props.label] - Input label text
+ * @param {string} [props.value] - Current input value
+ * @param {Function} [props.onChangeText] - Text change handler
+ * @param {string} [props.placeholder] - Placeholder text
+ * @param {string} [props.keyboardType] - Keyboard type
+ * @param {boolean} [props.secureTextEntry] - Whether to hide text (password fields)
+ * @param {boolean} [props.multiline] - Whether multiline input is enabled
+ * @param {number} [props.numberOfLines] - Number of visible lines for multiline
+ * @param {string} [props.suffix] - Unit suffix displayed after the input
+ * @param {object} [props.style] - Additional container style overrides
+ * @param {object} [props.inputStyle] - Additional input element style overrides
+ * @param {string} [props.error] - Error message text
+ * @returns {React.ReactElement} Rendered input field
+ */
 const InputField = ({
     label,
     value,

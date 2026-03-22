@@ -3,6 +3,18 @@ import { Modal, View, Text, StyleSheet, TouchableOpacity, TouchableWithoutFeedba
 import { useTheme } from '../theme/ThemeContext';
 import { useTranslation } from 'react-i18next';
 
+/**
+ * Themed confirmation modal with customizable title, message, and action buttons.
+ * @param {object} props - Component props
+ * @param {boolean} props.visible - Whether the modal is visible
+ * @param {string} props.title - Dialog title
+ * @param {string} props.message - Dialog message body
+ * @param {Function} props.onCancel - Cancel button callback
+ * @param {Function} props.onConfirm - Confirm button callback
+ * @param {string} [props.confirmText] - Custom confirm button label
+ * @param {string} [props.cancelText] - Custom cancel button label
+ * @returns {React.ReactElement} Rendered confirm modal
+ */
 const ConfirmModal = ({ visible, title, message, onCancel, onConfirm, confirmText, cancelText }) => {
     const { colors } = useTheme();
     const { t } = useTranslation();

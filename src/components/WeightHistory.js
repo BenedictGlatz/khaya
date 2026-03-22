@@ -245,6 +245,12 @@ const WeightChart = ({ data, isYearView = false, colors }) => {
     );
 };
 
+/**
+ * Weight history chart with month/year view toggle and weight entry modal.
+ * @param {object} props - Component props
+ * @param {number} [props.initialWeight] - Initial weight value for the modal input
+ * @returns {React.ReactElement} Rendered weight history component
+ */
 const WeightHistory = ({ initialWeight = 0 }) => {
     const { colors } = useTheme();
     const { t } = useTranslation();

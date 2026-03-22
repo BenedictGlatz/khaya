@@ -4,6 +4,16 @@ import Svg, { Circle } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeContext';
 
+/**
+ * Compact inline display of calorie ring and macro values for meal plan headers.
+ * @param {object} props - Component props
+ * @param {number} [props.caloriesConsumed] - Calories consumed so far
+ * @param {number} [props.caloriesTarget] - Daily calorie target
+ * @param {number} [props.protein] - Protein consumed in grams
+ * @param {number} [props.carbs] - Carbs consumed in grams
+ * @param {number} [props.fat] - Fat consumed in grams
+ * @returns {React.ReactElement} Rendered compact calorie macros display
+ */
 const CompactCalorieMacros = ({
     caloriesConsumed = 1850,
     caloriesTarget = 2500,

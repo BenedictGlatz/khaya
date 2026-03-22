@@ -49,6 +49,12 @@ const SettingsIcon = ({ color }) => (
     </Svg>
 );
 
+/**
+ * Main dashboard screen with calorie ring, macro cards, phase indicator, and weight history.
+ * @param {object} props - Component props
+ * @param {object} props.navigation - React Navigation navigation object
+ * @returns {React.ReactElement} Rendered dashboard screen
+ */
 const DashboardScreen = ({ navigation }) => {
     const { colors, isDarkMode } = useTheme();
     const { t } = useTranslation();
