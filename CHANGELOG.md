@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-03-22
+
+### Summary
+
+- **Initial stable release** of Fit Fuel Mobile
+- Full-featured meal planning, ingredient & dish management, shopping cart, and dashboard
+- SQLite database on native (iOS/Android), AsyncStorage on web
+- Internationalization (EN/DE), dark/light theme, custom logger
+- 93 unit tests across 10 test suites, Maestro E2E flows
+- JSDoc documentation on all exported functions
+- ESLint with React & JSDoc plugins
+
 ## [0.15.1] - 2026-03-22
 
 ### Added
