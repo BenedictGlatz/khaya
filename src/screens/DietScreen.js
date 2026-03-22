@@ -24,7 +24,7 @@ import {
     loadAllDishes,
     saveMealPlanItem,
     getMealPlanForDate,
-    deleteMealPlanItem
+    deleteMealPlanItem,
 } from '../utils/storage';
 import { useTheme } from '../theme/ThemeContext';
 import { useTranslation } from 'react-i18next';
@@ -138,7 +138,7 @@ const getWeekDates = (weekStartDay = 1, weekOffset = 0, referenceDate = new Date
             month: date.getMonth(),
             year: date.getFullYear(),
             monthName: t(`diet.monthNames.${date.getMonth()}`),
-            isToday: formatDate(date) === formatDate(new Date())
+            isToday: formatDate(date) === formatDate(new Date()),
         };
     });
 };
@@ -228,13 +228,13 @@ const DietScreen = ({ navigation }) => {
     useFocusEffect(
         useCallback(() => {
             loadData();
-        }, [weekStartDay, weekOffset])
+        }, [weekStartDay, weekOffset]),
     );
 
     // Load weekly totals whenever weekDates or mealPlan changes
     useEffect(() => {
         const loadWeeklyTotals = async () => {
-            let totals = { calories: 0, protein: 0, carbs: 0, fat: 0 };
+            const totals = { calories: 0, protein: 0, carbs: 0, fat: 0 };
             let daysCount = 0;
             for (const dateInfo of weekDates) {
                 const plan = await getMealPlanForDate(dateInfo.fullDate);
@@ -249,7 +249,7 @@ const DietScreen = ({ navigation }) => {
                         });
                         return acc;
                     },
-                    { calories: 0, protein: 0, carbs: 0, fat: 0 }
+                    { calories: 0, protein: 0, carbs: 0, fat: 0 },
                 );
                 totals.calories += daySum.calories;
                 totals.protein += daySum.protein;
@@ -291,7 +291,7 @@ const DietScreen = ({ navigation }) => {
                 !basicKeys.includes(k) &&
                 k.startsWith('snack') &&
                 Array.isArray(plan[k]) &&
-                plan[k].length > 0
+                plan[k].length > 0,
             );
 
             // 3. Merge stored keys and plan keys - using Set for uniqueness
@@ -322,7 +322,7 @@ const DietScreen = ({ navigation }) => {
                     return {
                         key,
                         snackNum: num,
-                        color: colorPalette[colorIndex]
+                        color: colorPalette[colorIndex],
                     };
                 });
 
@@ -356,7 +356,7 @@ const DietScreen = ({ navigation }) => {
                         tdee,
                         settings.goalPhase,
                         profile.kcalAdjustment,
-                        settings.phasePercents
+                        settings.phasePercents,
                     )
                     : 0;
                 setTargetCalories(target > 0 ? target : 2500);
@@ -472,10 +472,10 @@ const DietScreen = ({ navigation }) => {
                 t('diet.deleteCategory'),
                 t('diet.deleteCategoryMessage'),
                 [
-                    { text: t('common.cancel'), style: "cancel" },
+                    { text: t('common.cancel'), style: 'cancel' },
                     {
                         text: t('common.delete'),
-                        style: "destructive",
+                        style: 'destructive',
                         onPress: async () => {
                             // Delete all meals in this slot
                             const meals = mealPlan[slotKey] || [];
@@ -499,9 +499,9 @@ const DietScreen = ({ navigation }) => {
                                 AsyncStorage.setItem(`@dynamic_slots_${currentDate}`, JSON.stringify(keysToSave)).catch(e => logger.warn('Failed to persist dynamic slots', e));
                                 return newSlots;
                             });
-                        }
-                    }
-                ]
+                        },
+                    },
+                ],
             );
         }
     };
@@ -515,7 +515,7 @@ const DietScreen = ({ navigation }) => {
         const newSlot = {
             key: `snack${nextSnackNumber}`,
             snackNum: nextSnackNumber,
-            color: ['#8B5CF6', '#F97316', '#06B6D4', '#84CC16'][dynamicSlots.length % 4]
+            color: ['#8B5CF6', '#F97316', '#06B6D4', '#84CC16'][dynamicSlots.length % 4],
         };
         setDynamicSlots(prev => {
             const next = [...prev, newSlot];
@@ -537,7 +537,7 @@ const DietScreen = ({ navigation }) => {
                     carbs: slotAcc.carbs + (meal?.carbs || 0),
                     fat: slotAcc.fat + (meal?.fat || 0),
                 }),
-                { calories: 0, protein: 0, carbs: 0, fat: 0 }
+                { calories: 0, protein: 0, carbs: 0, fat: 0 },
             );
             return {
                 calories: acc.calories + slotTotals.calories,
@@ -546,7 +546,7 @@ const DietScreen = ({ navigation }) => {
                 fat: acc.fat + slotTotals.fat,
             };
         },
-        { calories: 0, protein: 0, carbs: 0, fat: 0 }
+        { calories: 0, protein: 0, carbs: 0, fat: 0 },
     );
 
     const dynamicStyles = {
@@ -584,7 +584,7 @@ const DietScreen = ({ navigation }) => {
 
     return (
         <SafeAreaView style={dynamicStyles.container}>
-            <StatusBar barStyle={isDarkMode ? "light-content" : "dark-content"} backgroundColor={colors.background} />
+            <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
             {/* Header with Title, Preset Menu, and View Toggle */}
             <View style={dynamicStyles.header}>
@@ -657,7 +657,7 @@ const DietScreen = ({ navigation }) => {
                             style={[
                                 styles.dayTab,
                                 isSelected && [styles.dayTabSelected, { borderColor: colors.primary, backgroundColor: colors.surface }],
-                                dateInfo.isToday && !isSelected && { borderBottomWidth: 2, borderBottomColor: colors.primary }
+                                dateInfo.isToday && !isSelected && { borderBottomWidth: 2, borderBottomColor: colors.primary },
                             ]}
                             onPress={() => setCurrentDayIndex(index)}
                         >
@@ -983,7 +983,7 @@ const DietScreen = ({ navigation }) => {
                                                 style={[
                                                     styles.calendarDayCell,
                                                     item.isSelected && { backgroundColor: colors.primary, borderRadius: 20 },
-                                                    item.isToday && !item.isSelected && { borderWidth: 1, borderColor: colors.primary, borderRadius: 20 }
+                                                    item.isToday && !item.isSelected && { borderWidth: 1, borderColor: colors.primary, borderRadius: 20 },
                                                 ]}
                                                 onPress={() => item.day && handleCalendarDayPress({ dateString: item.dateStr })}
                                                 disabled={!item.day}
@@ -993,7 +993,7 @@ const DietScreen = ({ navigation }) => {
                                                         styles.calendarDayText,
                                                         { color: colors.text },
                                                         item.isSelected && { color: '#000', fontWeight: 'bold' },
-                                                        item.isToday && !item.isSelected && { color: colors.primary, fontWeight: '600' }
+                                                        item.isToday && !item.isSelected && { color: colors.primary, fontWeight: '600' },
                                                     ]}>
                                                         {item.day}
                                                     </Text>

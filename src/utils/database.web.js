@@ -184,7 +184,7 @@ export const getDatabaseStats = async () => {
             dailyEntries: dailyJson ? Object.keys(JSON.parse(dailyJson)).length : 0,
             hasProfile: !!profileJson,
             ingredientsCount: ingredientsJson ? JSON.parse(ingredientsJson).length : 0,
-            platform: 'web (AsyncStorage)'
+            platform: 'web (AsyncStorage)',
         };
     } catch (error) {
         logger.error('Error getting stats:', error);
@@ -207,7 +207,7 @@ export const saveIngredientToDB = async (ingredient) => {
             ...ingredient,
             pricePerKg,
             createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString()
+            updatedAt: new Date().toISOString(),
         };
 
         ingredients.push(newIngredient);
@@ -258,7 +258,7 @@ export const updateIngredientInDB = async (id, ingredient) => {
             ...ingredients[index],
             ...ingredient,
             pricePerKg,
-            updatedAt: new Date().toISOString()
+            updatedAt: new Date().toISOString(),
         };
 
         await AsyncStorage.setItem(STORAGE_KEYS.INGREDIENTS, JSON.stringify(ingredients));
@@ -317,7 +317,7 @@ export const saveDishToDB = async (dish) => {
             ingredients: dish.ingredients,
             totalCalories, totalProtein, totalCarbs, totalFat, totalPrice,
             createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString()
+            updatedAt: new Date().toISOString(),
         };
 
         dishes.push(newDish);
@@ -384,7 +384,7 @@ export const updateDishInDB = async (id, dish) => {
             servings: dish.servings || 1,
             ingredients: dish.ingredients,
             totalCalories, totalProtein, totalCarbs, totalFat, totalPrice,
-            updatedAt: new Date().toISOString()
+            updatedAt: new Date().toISOString(),
         };
 
         await AsyncStorage.setItem(STORAGE_KEYS.DISHES, JSON.stringify(dishes));
@@ -434,7 +434,7 @@ export const saveMealPlanItemToDB = async (date, mealSlot, dishId) => {
         // Add new entry with unique entryId
         const newEntry = {
             entryId: Date.now().toString() + '_' + Math.random().toString(36).substr(2, 9),
-            dishId: dishId
+            dishId: dishId,
         };
         plans[date][mealSlot].push(newEntry);
 
@@ -459,7 +459,7 @@ export const getMealPlanForDateFromDB = async (date) => {
 
         for (const [slot, entries] of Object.entries(dayPlan)) {
             // Handle both old format (single id or array of ids) and new format (array of entry objects)
-            let entriesArray = Array.isArray(entries) ? entries : [entries];
+            const entriesArray = Array.isArray(entries) ? entries : [entries];
 
             result[slot] = entriesArray.map((entry, index) => {
                 // Handle old format: just a dishId number/string
@@ -477,7 +477,7 @@ export const getMealPlanForDateFromDB = async (date) => {
                         carbs: dish.totalCarbs,
                         fat: dish.totalFat,
                         price: dish.totalPrice,
-                        servings: dish.servings
+                        servings: dish.servings,
                     };
                 }
                 return null;
@@ -503,7 +503,7 @@ export const getMealPlanForWeekFromDB = async (startDate, endDate) => {
             if (date >= startDate && date <= endDate) {
                 weekPlan[date] = {};
                 for (const [slot, entries] of Object.entries(dayPlan)) {
-                    let entriesArray = Array.isArray(entries) ? entries : [entries];
+                    const entriesArray = Array.isArray(entries) ? entries : [entries];
 
                     weekPlan[date][slot] = entriesArray.map((entry, index) => {
                         const dishId = typeof entry === 'object' ? entry.dishId : entry;
@@ -518,7 +518,7 @@ export const getMealPlanForWeekFromDB = async (startDate, endDate) => {
                                 calories: dish.totalCalories,
                                 protein: dish.totalProtein,
                                 carbs: dish.totalCarbs,
-                                fat: dish.totalFat
+                                fat: dish.totalFat,
                             };
                         }
                         return null;
@@ -542,7 +542,7 @@ export const deleteMealPlanItemFromDB = async (date, mealSlot, entryId = null) =
         if (plans[date] && plans[date][mealSlot]) {
             if (entryId !== null) {
                 // Remove specific entry by entryId
-                let entriesArray = Array.isArray(plans[date][mealSlot])
+                const entriesArray = Array.isArray(plans[date][mealSlot])
                     ? plans[date][mealSlot]
                     : [plans[date][mealSlot]];
 

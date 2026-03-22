@@ -121,7 +121,7 @@ const DashboardScreen = ({ navigation }) => {
     useFocusEffect(
         useCallback(() => {
             loadProfile();
-        }, [])
+        }, []),
     );
 
     const onRefresh = async () => {
@@ -251,7 +251,7 @@ const DashboardScreen = ({ navigation }) => {
     return (
         <SafeAreaView style={dynamicStyles.container}>
             <StatusBar
-                barStyle={isDarkMode ? "light-content" : "dark-content"}
+                barStyle={isDarkMode ? 'light-content' : 'dark-content'}
                 backgroundColor={colors.background}
             />
 

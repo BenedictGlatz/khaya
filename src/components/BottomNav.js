@@ -186,7 +186,7 @@ const BottomNav = ({ activeTab = 'home', onTabPress }) => {
                 const currentTabs = tabsRef.current;
                 const targetIndex = Math.max(0, Math.min(
                     currentTabs.length - 1,
-                    Math.floor(gestureState.moveX / tabWidth)
+                    Math.floor(gestureState.moveX / tabWidth),
                 ));
 
                 if (targetIndex !== currentDragIndex) {
@@ -206,7 +206,7 @@ const BottomNav = ({ activeTab = 'home', onTabPress }) => {
                     cancelDrag();
                 }
             },
-        })
+        }),
     ).current;
 
     return (
@@ -238,7 +238,7 @@ const BottomNav = ({ activeTab = 'home', onTabPress }) => {
                         <Text style={[
                             styles.label,
                             { color: isActive ? colors.primary : colors.textSecondary },
-                            isActive && styles.labelActive
+                            isActive && styles.labelActive,
                         ]}>
                             {t(tab.labelKey)}
                         </Text>

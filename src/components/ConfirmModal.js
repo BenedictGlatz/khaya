@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     },
     confirmButtonText: {
         color: '#0F0F0F',
-    }
+    },
 });
 
 export default ConfirmModal;

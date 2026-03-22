@@ -152,7 +152,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }) => {
             servings: parseInt(servings) || 1,
             ingredients: dishIngredients.map(i => ({
                 ingredientId: i.ingredientId,
-                grams: i.grams
+                grams: i.grams,
             })),
         };
 

@@ -183,7 +183,6 @@ const SettingsScreen = ({ navigation }) => {
     };
 
 
-
     const handleNotificationsToggle = (value) => {
         setNotifications(value);
         updateSettings({ notifications: value });
@@ -390,7 +389,7 @@ const SettingsScreen = ({ navigation }) => {
     return (
         <SafeAreaView style={dynamicStyles.container}>
             <StatusBar
-                barStyle={isDarkMode ? "light-content" : "dark-content"}
+                barStyle={isDarkMode ? 'light-content' : 'dark-content'}
                 backgroundColor={colors.background}
             />
 

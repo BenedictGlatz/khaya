@@ -223,7 +223,7 @@ const PresetMenuModal = ({
             t('components.presetMenu.loadPresetTitle'),
             t('components.presetMenu.loadPresetMessage', { name: preset.name }),
             doLoad,
-            false
+            false,
         );
     };
 
@@ -239,7 +239,7 @@ const PresetMenuModal = ({
             t('components.presetMenu.deletePresetTitle'),
             t('components.presetMenu.deletePresetMessage', { name: preset.name }),
             doDelete,
-            true
+            true,
         );
     };
 
@@ -414,8 +414,8 @@ const PresetMenuModal = ({
                         const dayCount = Object.keys(preset.days).length;
                         const totalDishes = Object.values(preset.days).reduce(
                             (sum, slots) => sum + Object.values(slots).reduce(
-                                (s, ids) => s + ids.length, 0
-                            ), 0
+                                (s, ids) => s + ids.length, 0,
+                            ), 0,
                         );
                         return (
                             <View key={preset.id} style={[styles.presetCard, { backgroundColor: colors.surface }]}>
@@ -497,8 +497,8 @@ const PresetMenuModal = ({
                     <TouchableOpacity onPress={() => { setPage(PAGE_MENU); setShowSlotPicker(null); }} style={styles.backButton}>
                         <BackIcon color={colors.text} />
                     </TouchableOpacity>
-                <Text style={[styles.modalTitle, { color: colors.text, flex: 1 }]}>{t('components.presetMenu.createPreset')}</Text>
-            </View>
+                    <Text style={[styles.modalTitle, { color: colors.text, flex: 1 }]}>{t('components.presetMenu.createPreset')}</Text>
+                </View>
                 <TextInput
                     style={[styles.input, { backgroundColor: colors.surface, color: colors.text, borderColor: colors.primary + '40', marginBottom: 12 }]}
                     value={createName}

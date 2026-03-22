@@ -276,7 +276,7 @@ const WeightHistory = ({ initialWeight = 0 }) => {
     useFocusEffect(
         useCallback(() => {
             loadData();
-        }, [initialWeight])
+        }, [initialWeight]),
     );
 
     const handleSaveWeight = async (date, weight) => {
@@ -334,7 +334,7 @@ const WeightHistory = ({ initialWeight = 0 }) => {
                         <Text style={[
                             styles.toggleText,
                             { color: colors.textSecondary },
-                            viewMode === 'month' && { color: colors.text, fontWeight: '600' }
+                            viewMode === 'month' && { color: colors.text, fontWeight: '600' },
                         ]}>
                             {t('components.weightHistory.month')}
                         </Text>
@@ -343,7 +343,7 @@ const WeightHistory = ({ initialWeight = 0 }) => {
                         <Text style={[
                             styles.toggleText,
                             { color: colors.textSecondary },
-                            viewMode === 'year' && { color: colors.text, fontWeight: '600' }
+                            viewMode === 'year' && { color: colors.text, fontWeight: '600' },
                         ]}>
                             {t('components.weightHistory.year')}
                         </Text>

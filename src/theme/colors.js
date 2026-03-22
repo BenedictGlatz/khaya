@@ -1,61 +1,61 @@
 // Color themes for the app
 
 export const darkTheme = {
-  // Primary colors
-  primary: '#A3E635', // Lime green
-  primaryDark: '#84CC16',
+    // Primary colors
+    primary: '#A3E635', // Lime green
+    primaryDark: '#84CC16',
 
-  // Background colors
-  background: '#0F0F0F',
-  surface: '#1A1A1A',
-  surfaceLight: '#2A2A2A',
+    // Background colors
+    background: '#0F0F0F',
+    surface: '#1A1A1A',
+    surfaceLight: '#2A2A2A',
 
-  // Text colors
-  text: '#FFFFFF',
-  textSecondary: '#9CA3AF',
-  textMuted: '#6B7280',
+    // Text colors
+    text: '#FFFFFF',
+    textSecondary: '#9CA3AF',
+    textMuted: '#6B7280',
 
-  // Status colors
-  success: '#22C55E',
-  warning: '#F59E0B',
-  error: '#EF4444',
+    // Status colors
+    success: '#22C55E',
+    warning: '#F59E0B',
+    error: '#EF4444',
 
-  // Macro colors
-  protein: '#EC4899', // Pink
-  carbs: '#F59E0B', // Orange
-  fat: '#A855F7', // Purple
+    // Macro colors
+    protein: '#EC4899', // Pink
+    carbs: '#F59E0B', // Orange
+    fat: '#A855F7', // Purple
 
-  // Overlay
-  overlay: 'rgba(0, 0, 0, 0.7)',
+    // Overlay
+    overlay: 'rgba(0, 0, 0, 0.7)',
 };
 
 export const lightTheme = {
-  // Primary colors
-  primary: '#65A30D', // Darker lime green for light mode
-  primaryDark: '#4D7C0F',
+    // Primary colors
+    primary: '#65A30D', // Darker lime green for light mode
+    primaryDark: '#4D7C0F',
 
-  // Background colors
-  background: '#F5F5F5',
-  surface: '#FFFFFF',
-  surfaceLight: '#E5E5E5',
+    // Background colors
+    background: '#F5F5F5',
+    surface: '#FFFFFF',
+    surfaceLight: '#E5E5E5',
 
-  // Text colors
-  text: '#1F2937',
-  textSecondary: '#4B5563',
-  textMuted: '#9CA3AF',
+    // Text colors
+    text: '#1F2937',
+    textSecondary: '#4B5563',
+    textMuted: '#9CA3AF',
 
-  // Status colors
-  success: '#16A34A',
-  warning: '#D97706',
-  error: '#DC2626',
+    // Status colors
+    success: '#16A34A',
+    warning: '#D97706',
+    error: '#DC2626',
 
-  // Macro colors
-  protein: '#DB2777', // Pink
-  carbs: '#D97706', // Orange
-  fat: '#9333EA', // Purple
+    // Macro colors
+    protein: '#DB2777', // Pink
+    carbs: '#D97706', // Orange
+    fat: '#9333EA', // Purple
 
-  // Overlay
-  overlay: 'rgba(0, 0, 0, 0.5)',
+    // Overlay
+    overlay: 'rgba(0, 0, 0, 0.5)',
 };
 
 // Default to dark theme for export (backward compatibility)

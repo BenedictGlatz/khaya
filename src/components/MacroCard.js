@@ -11,7 +11,7 @@ const MacroCard = ({ label, value, unit = 'g', color, progress = 0 }) => {
                 <View
                     style={[
                         styles.progressBar,
-                        { width: `${Math.min(progress, 100)}%`, backgroundColor: color }
+                        { width: `${Math.min(progress, 100)}%`, backgroundColor: color },
                     ]}
                 />
             </View>

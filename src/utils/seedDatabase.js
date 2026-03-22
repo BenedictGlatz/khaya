@@ -51,7 +51,7 @@ const createSampleDishes = (ingredientIds) => {
                 { ingredientId: ingredientIds[6], grams: 150 }, // Rice
                 { ingredientId: ingredientIds[12], grams: 200 }, // Broccoli
                 { ingredientId: ingredientIds[17], grams: 10 },  // Olive Oil
-            ]
+            ],
         },
         {
             name: 'Spaghetti Bolognese',
@@ -62,7 +62,7 @@ const createSampleDishes = (ingredientIds) => {
                 { ingredientId: ingredientIds[14], grams: 300 }, // Tomatoes
                 { ingredientId: ingredientIds[16], grams: 100 }, // Onions
                 { ingredientId: ingredientIds[17], grams: 15 },  // Olive Oil
-            ]
+            ],
         },
         {
             name: 'Salmon with Quinoa & Vegetables',
@@ -73,7 +73,7 @@ const createSampleDishes = (ingredientIds) => {
                 { ingredientId: ingredientIds[15], grams: 150 }, // Bell Peppers
                 { ingredientId: ingredientIds[12], grams: 150 }, // Broccoli
                 { ingredientId: ingredientIds[17], grams: 10 },  // Olive Oil
-            ]
+            ],
         },
         {
             name: 'Protein Breakfast Bowl',
@@ -83,7 +83,7 @@ const createSampleDishes = (ingredientIds) => {
                 { ingredientId: ingredientIds[10], grams: 100 }, // Bread
                 { ingredientId: ingredientIds[14], grams: 50 },  // Tomatoes
                 { ingredientId: ingredientIds[13], grams: 30 },  // Spinach
-            ]
+            ],
         },
         {
             name: 'Greek Yogurt Power Bowl',
@@ -92,7 +92,7 @@ const createSampleDishes = (ingredientIds) => {
                 { ingredientId: ingredientIds[4], grams: 250 },  // Greek Yogurt
                 { ingredientId: ingredientIds[9], grams: 50 },   // Oats
                 { ingredientId: ingredientIds[19], grams: 30 },  // Almonds
-            ]
+            ],
         },
     ];
 };
@@ -139,13 +139,13 @@ export const seedDatabase = async () => {
         return {
             success: true,
             ingredientsAdded: ingredientIds.length,
-            dishesAdded: dishCount
+            dishesAdded: dishCount,
         };
     } catch (error) {
         logger.error('Seeding failed:', error);
         return {
             success: false,
-            error: error.message
+            error: error.message,
         };
     }
 };

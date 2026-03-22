@@ -49,7 +49,7 @@ const DishesScreen = ({ navigation }) => {
     useFocusEffect(
         useCallback(() => {
             loadDishes();
-        }, [])
+        }, []),
     );
 
     const handleAddDish = async (dishData) => {
@@ -89,9 +89,9 @@ const DishesScreen = ({ navigation }) => {
                         } else {
                             Alert.alert(t('common.error'), t('dishes.errorDelete'));
                         }
-                    }
-                }
-            ]
+                    },
+                },
+            ],
         );
     };
 
@@ -134,7 +134,7 @@ const DishesScreen = ({ navigation }) => {
     return (
         <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
             <StatusBar
-                barStyle={isDarkMode ? "light-content" : "dark-content"}
+                barStyle={isDarkMode ? 'light-content' : 'dark-content'}
                 backgroundColor={colors.background}
             />
 

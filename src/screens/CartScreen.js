@@ -156,7 +156,7 @@ const CartScreen = ({ navigation }) => {
     useFocusEffect(
         useCallback(() => {
             loadCart();
-        }, [loadCart])
+        }, [loadCart]),
     );
 
     // ── Group by section ──
@@ -212,7 +212,7 @@ const CartScreen = ({ navigation }) => {
     };
 
     const checkedItemsToBuy = shoppingItems.filter(
-        i => checkedIds.has(i.id) && i.packagesToBuy > 0
+        i => checkedIds.has(i.id) && i.packagesToBuy > 0,
     );
 
     const totalEstimatedCost = checkedItemsToBuy.reduce((sum, i) => sum + i.estimatedCost, 0);

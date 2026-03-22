@@ -65,12 +65,12 @@ export const normalizePhasePercents = (phasePercents) => {
         bulk: clamp(
             Number.isFinite(Number(safeInput.bulk)) ? Number(safeInput.bulk) : DEFAULT_PHASE_PERCENTS.bulk,
             PHASE_PERCENT_MIN_BULK,
-            PHASE_PERCENT_MAX_BULK
+            PHASE_PERCENT_MAX_BULK,
         ),
         cut: clamp(
             Number.isFinite(Number(safeInput.cut)) ? Number(safeInput.cut) : DEFAULT_PHASE_PERCENTS.cut,
             PHASE_PERCENT_MIN_CUT,
-            PHASE_PERCENT_MAX_CUT
+            PHASE_PERCENT_MAX_CUT,
         ),
         maintenance: DEFAULT_PHASE_PERCENTS.maintenance,
     };

@@ -1,6 +1,6 @@
 /**
  * Storage module - Wrapper for SQLite database operations
- * 
+ *
  * This module provides a compatibility layer that maintains the same API
  * as the original AsyncStorage-based implementation, but uses SQLite
  * under the hood for better performance with large datasets.

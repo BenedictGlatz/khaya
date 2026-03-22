@@ -1,10 +1,10 @@
 /**
  * Database module - Platform-specific exports
- * 
+ *
  * This module re-exports from the appropriate platform-specific file:
  * - database.native.js for iOS/Android (uses SQLite)
  * - database.web.js for web (uses AsyncStorage)
- * 
+ *
  * Metro bundler automatically selects the correct file based on platform.
  */
 

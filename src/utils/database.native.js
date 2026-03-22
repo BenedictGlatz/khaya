@@ -241,15 +241,15 @@ export const saveUserProfileToDB = async (profileData) => {
                 `UPDATE user_profile SET name = ?, birthday = ?, gender = ?, height = ?, weight = ?,
                     kcal_adjustment = ?, gym_cost = ?, settings_json = ?, updated_at = ? WHERE id = ?`,
                 [mergedProfile.name, mergedProfile.birthday, mergedProfile.gender, mergedProfile.height,
-                mergedProfile.weight, mergedProfile.kcalAdjustment, mergedProfile.gymCost,
-                JSON.stringify(settings),
-                new Date().toISOString(), existing.id]
+                    mergedProfile.weight, mergedProfile.kcalAdjustment, mergedProfile.gymCost,
+                    JSON.stringify(settings),
+                    new Date().toISOString(), existing.id],
             );
             await database.runAsync(
                 `UPDATE user_activities SET sleep = ?, sit_lie = ?, sit = ?, sit_walk = ?, walk_stand = ?, stressful = ? WHERE user_id = ?`,
                 [mergedActivities.sleep, mergedActivities.sitLie,
-                mergedActivities.sit, mergedActivities.sitWalk,
-                mergedActivities.walkStand, mergedActivities.stressful, existing.id]
+                    mergedActivities.sit, mergedActivities.sitWalk,
+                    mergedActivities.walkStand, mergedActivities.stressful, existing.id],
             );
         } else {
             const mergedProfile = {
@@ -274,15 +274,15 @@ export const saveUserProfileToDB = async (profileData) => {
                 `INSERT INTO user_profile (name, birthday, gender, height, weight, kcal_adjustment, gym_cost, settings_json, created_at, updated_at)
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
                 [mergedProfile.name, mergedProfile.birthday, mergedProfile.gender, mergedProfile.height,
-                mergedProfile.weight, mergedProfile.kcalAdjustment, mergedProfile.gymCost,
-                JSON.stringify(settings),
-                profileData.createdAt || new Date().toISOString(), new Date().toISOString()]
+                    mergedProfile.weight, mergedProfile.kcalAdjustment, mergedProfile.gymCost,
+                    JSON.stringify(settings),
+                    profileData.createdAt || new Date().toISOString(), new Date().toISOString()],
             );
             await database.runAsync(
                 `INSERT INTO user_activities (user_id, sleep, sit_lie, sit, sit_walk, walk_stand, stressful) VALUES (?, ?, ?, ?, ?, ?, ?)`,
                 [result.lastInsertRowId, mergedActivities.sleep, mergedActivities.sitLie,
-                mergedActivities.sit, mergedActivities.sitWalk,
-                mergedActivities.walkStand, mergedActivities.stressful]
+                    mergedActivities.sit, mergedActivities.sitWalk,
+                    mergedActivities.walkStand, mergedActivities.stressful],
             );
         }
         return true;
@@ -306,8 +306,8 @@ export const loadUserProfileFromDB = async () => {
             settings: normalizeProfileSettings(parseSettingsJson(profile.settings_json)),
             activities: activities ? {
                 sleep: activities.sleep, sitLie: activities.sit_lie, sit: activities.sit,
-                sitWalk: activities.sit_walk, walkStand: activities.walk_stand, stressful: activities.stressful
-            } : null
+                sitWalk: activities.sit_walk, walkStand: activities.walk_stand, stressful: activities.stressful,
+            } : null,
         };
     } catch (error) {
         logger.error('Error loading profile:', error);
@@ -322,7 +322,7 @@ export const saveWeightEntryToDB = async (date, weight, timestamp = null) => {
         const database = await getDatabase();
         await database.runAsync(
             `INSERT OR REPLACE INTO weight_history (date, weight, timestamp) VALUES (?, ?, ?)`,
-            [date, weight, timestamp || new Date().toISOString()]
+            [date, weight, timestamp || new Date().toISOString()],
         );
         return true;
     } catch (error) {
@@ -362,7 +362,7 @@ export const getWeightHistoryRange = async (startDate, endDate) => {
         const database = await getDatabase();
         return await database.getAllAsync(
             'SELECT date, weight, timestamp FROM weight_history WHERE date >= ? AND date <= ? ORDER BY date ASC',
-            [startDate, endDate]
+            [startDate, endDate],
         );
     } catch (error) {
         logger.error('Error getting weight range:', error);
@@ -391,7 +391,7 @@ export const saveDailyDataToDB = async (date, data) => {
         const database = await getDatabase();
         await database.runAsync(
             `INSERT OR REPLACE INTO daily_data (date, data, updated_at) VALUES (?, ?, ?)`,
-            [date, JSON.stringify(data), new Date().toISOString()]
+            [date, JSON.stringify(data), new Date().toISOString()],
         );
         return true;
     } catch (error) {
@@ -442,7 +442,7 @@ export const getDatabaseStats = async () => {
         return {
             weightEntries: weightCount.count, dailyEntries: dailyCount.count,
             hasProfile: hasProfile.count > 0, ingredientsCount: ingredientsCount.count,
-            platform: 'native (SQLite)'
+            platform: 'native (SQLite)',
         };
     } catch (error) {
         logger.error('Error getting stats:', error);
@@ -464,10 +464,10 @@ export const saveIngredientToDB = async (ingredient) => {
                 store_section, created_at, updated_at)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [ingredient.name, ingredient.gramsPerPackage, ingredient.gramsInStock || 0,
-            ingredient.caloriesPer100g, ingredient.proteinPer100g, ingredient.carbsPer100g,
-            ingredient.fatPer100g, ingredient.pricePerPackage, pricePerKg,
-            ingredient.storeSection || null,
-            new Date().toISOString(), new Date().toISOString()]
+                ingredient.caloriesPer100g, ingredient.proteinPer100g, ingredient.carbsPer100g,
+                ingredient.fatPer100g, ingredient.pricePerPackage, pricePerKg,
+                ingredient.storeSection || null,
+                new Date().toISOString(), new Date().toISOString()],
         );
         return { success: true, id: result.lastInsertRowId };
     } catch (error) {
@@ -493,7 +493,7 @@ export const loadAllIngredientsFromDB = async () => {
             pricePerKg: row.price_per_kg,
             storeSection: row.store_section || null,
             createdAt: row.created_at,
-            updatedAt: row.updated_at
+            updatedAt: row.updated_at,
         }));
     } catch (error) {
         logger.error('Error loading ingredients:', error);
@@ -520,7 +520,7 @@ export const getIngredientByIdFromDB = async (id) => {
             pricePerKg: row.price_per_kg,
             storeSection: row.store_section || null,
             createdAt: row.created_at,
-            updatedAt: row.updated_at
+            updatedAt: row.updated_at,
         };
     } catch (error) {
         logger.error('Error getting ingredient:', error);
@@ -540,10 +540,10 @@ export const updateIngredientInDB = async (id, ingredient) => {
                 price_per_package = ?, price_per_kg = ?, store_section = ?, updated_at = ?
              WHERE id = ?`,
             [ingredient.name, ingredient.gramsPerPackage, ingredient.gramsInStock || 0,
-            ingredient.caloriesPer100g, ingredient.proteinPer100g, ingredient.carbsPer100g,
-            ingredient.fatPer100g, ingredient.pricePerPackage, pricePerKg,
-            ingredient.storeSection || null,
-            new Date().toISOString(), id]
+                ingredient.caloriesPer100g, ingredient.proteinPer100g, ingredient.carbsPer100g,
+                ingredient.fatPer100g, ingredient.pricePerPackage, pricePerKg,
+                ingredient.storeSection || null,
+                new Date().toISOString(), id],
         );
         return true;
     } catch (error) {
@@ -588,7 +588,7 @@ export const saveDishToDB = async (dish) => {
             `INSERT INTO dishes (name, servings, total_calories, total_protein, total_carbs, total_fat, total_price, created_at, updated_at)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [dish.name, dish.servings || 1, totalCalories, totalProtein, totalCarbs, totalFat, totalPrice,
-            new Date().toISOString(), new Date().toISOString()]
+                new Date().toISOString(), new Date().toISOString()],
         );
 
         const dishId = result.lastInsertRowId;
@@ -597,7 +597,7 @@ export const saveDishToDB = async (dish) => {
         for (const item of dish.ingredients) {
             await database.runAsync(
                 `INSERT INTO dish_ingredients (dish_id, ingredient_id, grams) VALUES (?, ?, ?)`,
-                [dishId, item.ingredientId, item.grams]
+                [dishId, item.ingredientId, item.grams],
             );
         }
 
@@ -617,7 +617,7 @@ export const loadAllDishesFromDB = async () => {
         const allDishIngredients = await database.getAllAsync(
             `SELECT di.dish_id, di.ingredient_id, di.grams, i.name as ingredient_name
              FROM dish_ingredients di
-             JOIN ingredients i ON di.ingredient_id = i.id`
+             JOIN ingredients i ON di.ingredient_id = i.id`,
         );
         const ingredientsByDish = {};
         for (const row of allDishIngredients) {
@@ -640,7 +640,7 @@ export const loadAllDishesFromDB = async () => {
             totalPrice: row.total_price,
             ingredients: ingredientsByDish[row.id] || [],
             createdAt: row.created_at,
-            updatedAt: row.updated_at
+            updatedAt: row.updated_at,
         }));
     } catch (error) {
         logger.error('Error loading dishes:', error);
@@ -659,7 +659,7 @@ export const getDishByIdFromDB = async (id) => {
             `SELECT di.*, i.name as ingredient_name FROM dish_ingredients di
              JOIN ingredients i ON di.ingredient_id = i.id
              WHERE di.dish_id = ?`,
-            [id]
+            [id],
         );
 
         return {
@@ -674,10 +674,10 @@ export const getDishByIdFromDB = async (id) => {
             ingredients: ingredientRows.map(r => ({
                 ingredientId: r.ingredient_id,
                 ingredientName: r.ingredient_name,
-                grams: r.grams
+                grams: r.grams,
             })),
             createdAt: dish.created_at,
-            updatedAt: dish.updated_at
+            updatedAt: dish.updated_at,
         };
     } catch (error) {
         logger.error('Error getting dish:', error);
@@ -708,7 +708,7 @@ export const updateDishInDB = async (id, dish) => {
             `UPDATE dishes SET name = ?, servings = ?, total_calories = ?, total_protein = ?,
              total_carbs = ?, total_fat = ?, total_price = ?, updated_at = ? WHERE id = ?`,
             [dish.name, dish.servings || 1, totalCalories, totalProtein, totalCarbs, totalFat, totalPrice,
-            new Date().toISOString(), id]
+                new Date().toISOString(), id],
         );
 
         // Delete old ingredients and insert new ones
@@ -717,7 +717,7 @@ export const updateDishInDB = async (id, dish) => {
         for (const item of dish.ingredients) {
             await database.runAsync(
                 `INSERT INTO dish_ingredients (dish_id, ingredient_id, grams) VALUES (?, ?, ?)`,
-                [id, item.ingredientId, item.grams]
+                [id, item.ingredientId, item.grams],
             );
         }
 
@@ -748,7 +748,7 @@ export const saveMealPlanItemToDB = async (date, mealSlot, dishId) => {
         // Use INSERT without REPLACE to allow multiple dishes per slot
         await database.runAsync(
             `INSERT INTO meal_plans (date, meal_slot, dish_id) VALUES (?, ?, ?)`,
-            [date, mealSlot, dishId]
+            [date, mealSlot, dishId],
         );
         return true;
     } catch (error) {
@@ -784,7 +784,7 @@ export const getMealPlanForDateFromDB = async (date) => {
                 carbs: row.total_carbs,
                 fat: row.total_fat,
                 price: row.total_price,
-                servings: row.servings
+                servings: row.servings,
             });
         }
         return mealPlan;
@@ -822,7 +822,7 @@ export const getMealPlanForWeekFromDB = async (startDate, endDate) => {
                 calories: row.total_calories,
                 protein: row.total_protein,
                 carbs: row.total_carbs,
-                fat: row.total_fat
+                fat: row.total_fat,
             });
         }
         return weekPlan;
@@ -839,13 +839,13 @@ export const deleteMealPlanItemFromDB = async (date, mealSlot, entryId = null) =
             // Delete specific entry by its unique row id
             await database.runAsync(
                 'DELETE FROM meal_plans WHERE id = ?',
-                [parseInt(entryId)]
+                [parseInt(entryId)],
             );
         } else {
             // Delete entire slot (backward compatibility)
             await database.runAsync(
                 'DELETE FROM meal_plans WHERE date = ? AND meal_slot = ?',
-                [date, mealSlot]
+                [date, mealSlot],
             );
         }
         return true;
@@ -911,7 +911,7 @@ export const getWeekMealDataFromDB = async (dates) => {
             const dateStr = dates[dayIndex];
             const rows = await database.getAllAsync(
                 'SELECT meal_slot, dish_id FROM meal_plans WHERE date = ?',
-                [dateStr]
+                [dateStr],
             );
             if (rows.length > 0) {
                 const slots = {};
@@ -940,7 +940,7 @@ export const getRawMealPlansForRangeFromDB = async (startDate, endDate) => {
         const database = await getDatabase();
         const rows = await database.getAllAsync(
             'SELECT dish_id FROM meal_plans WHERE date >= ? AND date <= ?',
-            [startDate, endDate]
+            [startDate, endDate],
         );
         return rows.map(row => row.dish_id).filter(id => id != null);
     } catch (error) {
@@ -951,7 +951,7 @@ export const getRawMealPlansForRangeFromDB = async (startDate, endDate) => {
             const database = await getDatabase();
             const rows = await database.getAllAsync(
                 'SELECT dish_id FROM meal_plans WHERE date >= ? AND date <= ?',
-                [startDate, endDate]
+                [startDate, endDate],
             );
             return rows.map(row => row.dish_id).filter(id => id != null);
         } catch (retryError) {
@@ -971,7 +971,7 @@ export const bulkUpdateIngredientStockInDB = async (updates) => {
         for (const { id, gramsInStock } of updates) {
             await database.runAsync(
                 'UPDATE ingredients SET grams_in_stock = ?, updated_at = ? WHERE id = ?',
-                [gramsInStock, new Date().toISOString(), id]
+                [gramsInStock, new Date().toISOString(), id],
             );
         }
         return true;

@@ -278,13 +278,13 @@ const ProfileSetupScreen = ({ navigation }) => {
                                     key={day}
                                     style={[
                                         styles.dayButton,
-                                        shoppingDay === day && styles.dayButtonActive
+                                        shoppingDay === day && styles.dayButtonActive,
                                     ]}
                                     onPress={() => setShoppingDay(day)}
                                 >
                                     <Text style={[
                                         styles.dayButtonText,
-                                        shoppingDay === day && styles.dayButtonTextActive
+                                        shoppingDay === day && styles.dayButtonTextActive,
                                     ]}>
                                         {t(`profile.daysShort.${day.substring(0, 3).toLowerCase()}`)}
                                     </Text>
@@ -369,7 +369,7 @@ const ProfileSetupScreen = ({ navigation }) => {
                         <Text style={styles.totalLabel}>{t('profile.totalHours')}</Text>
                         <Text style={[
                             styles.totalValue,
-                            totalHours === 24 ? styles.totalValid : styles.totalInvalid
+                            totalHours === 24 ? styles.totalValid : styles.totalInvalid,
                         ]}>
                             {totalHours}/24
                         </Text>

@@ -11,31 +11,31 @@
  */
 
 export const LogLevel = Object.freeze({
-  DEBUG: 0,
-  INFO: 1,
-  WARN: 2,
-  ERROR: 3,
-  SILENT: 4,
+    DEBUG: 0,
+    INFO: 1,
+    WARN: 2,
+    ERROR: 3,
+    SILENT: 4,
 });
 
 const LEVEL_LABELS = {
-  [LogLevel.DEBUG]: 'DEBUG',
-  [LogLevel.INFO]: 'INFO',
-  [LogLevel.WARN]: 'WARN',
-  [LogLevel.ERROR]: 'ERROR',
+    [LogLevel.DEBUG]: 'DEBUG',
+    [LogLevel.INFO]: 'INFO',
+    [LogLevel.WARN]: 'WARN',
+    [LogLevel.ERROR]: 'ERROR',
 };
 
 const LEVEL_METHODS = {
-  [LogLevel.DEBUG]: 'debug',
-  [LogLevel.INFO]: 'info',
-  [LogLevel.WARN]: 'warn',
-  [LogLevel.ERROR]: 'error',
+    [LogLevel.DEBUG]: 'debug',
+    [LogLevel.INFO]: 'info',
+    [LogLevel.WARN]: 'warn',
+    [LogLevel.ERROR]: 'error',
 };
 
 // Global configuration
 let globalLevel = typeof __DEV__ !== 'undefined' && __DEV__
-  ? LogLevel.DEBUG
-  : LogLevel.WARN;
+    ? LogLevel.DEBUG
+    : LogLevel.WARN;
 let globalEnabled = true;
 
 /**
@@ -44,10 +44,10 @@ let globalEnabled = true;
  * @param {number} level - One of LogLevel.DEBUG, INFO, WARN, ERROR, SILENT
  */
 export function setGlobalLevel(level) {
-  if (level < LogLevel.DEBUG || level > LogLevel.SILENT) {
-    return;
-  }
-  globalLevel = level;
+    if (level < LogLevel.DEBUG || level > LogLevel.SILENT) {
+        return;
+    }
+    globalLevel = level;
 }
 
 /**
@@ -55,7 +55,7 @@ export function setGlobalLevel(level) {
  * @param {boolean} enabled
  */
 export function setEnabled(enabled) {
-  globalEnabled = !!enabled;
+    globalEnabled = !!enabled;
 }
 
 /**
@@ -63,13 +63,13 @@ export function setEnabled(enabled) {
  * @returns {number}
  */
 export function getGlobalLevel() {
-  return globalLevel;
+    return globalLevel;
 }
 
 function formatMessage(level, moduleName, message) {
-  const timestamp = new Date().toISOString();
-  const label = LEVEL_LABELS[level];
-  return `[${timestamp}] [${label}] [${moduleName}] ${message}`;
+    const timestamp = new Date().toISOString();
+    const label = LEVEL_LABELS[level];
+    return `[${timestamp}] [${label}] [${moduleName}] ${message}`;
 }
 
 /**
@@ -78,25 +78,25 @@ function formatMessage(level, moduleName, message) {
  * @returns {{ debug: Function, info: Function, warn: Function, error: Function }}
  */
 export function createLogger(moduleName) {
-  function log(level, message, ...args) {
-    if (!globalEnabled || level < globalLevel) {
-      return;
+    function log(level, message, ...args) {
+        if (!globalEnabled || level < globalLevel) {
+            return;
+        }
+
+        const formatted = formatMessage(level, moduleName, message);
+        const method = LEVEL_METHODS[level] || 'log';
+
+        if (args.length > 0) {
+            console[method](formatted, ...args);
+        } else {
+            console[method](formatted);
+        }
     }
 
-    const formatted = formatMessage(level, moduleName, message);
-    const method = LEVEL_METHODS[level] || 'log';
-
-    if (args.length > 0) {
-      console[method](formatted, ...args);
-    } else {
-      console[method](formatted);
-    }
-  }
-
-  return {
-    debug: (message, ...args) => log(LogLevel.DEBUG, message, ...args),
-    info: (message, ...args) => log(LogLevel.INFO, message, ...args),
-    warn: (message, ...args) => log(LogLevel.WARN, message, ...args),
-    error: (message, ...args) => log(LogLevel.ERROR, message, ...args),
-  };
+    return {
+        debug: (message, ...args) => log(LogLevel.DEBUG, message, ...args),
+        info: (message, ...args) => log(LogLevel.INFO, message, ...args),
+        warn: (message, ...args) => log(LogLevel.WARN, message, ...args),
+        error: (message, ...args) => log(LogLevel.ERROR, message, ...args),
+    };
 }

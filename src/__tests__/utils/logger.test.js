@@ -49,7 +49,7 @@ describe('createLogger', () => {
         logger.info('data', { key: 'value' });
         expect(console.info).toHaveBeenCalledWith(
             expect.stringContaining('data'),
-            { key: 'value' }
+            { key: 'value' },
         );
     });
 });

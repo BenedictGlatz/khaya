@@ -57,7 +57,7 @@ const IngredientsScreen = ({ navigation }) => {
         useCallback(() => {
             loadIngredients();
             loadNames();
-        }, [])
+        }, []),
     );
 
     const handleAddIngredient = async (ingredientData) => {
@@ -97,9 +97,9 @@ const IngredientsScreen = ({ navigation }) => {
                         } else {
                             Alert.alert(t('common.error'), t('ingredients.errorDelete'));
                         }
-                    }
-                }
-            ]
+                    },
+                },
+            ],
         );
     };
 
@@ -158,7 +158,7 @@ const IngredientsScreen = ({ navigation }) => {
     return (
         <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
             <StatusBar
-                barStyle={isDarkMode ? "light-content" : "dark-content"}
+                barStyle={isDarkMode ? 'light-content' : 'dark-content'}
                 backgroundColor={colors.background}
             />
 
