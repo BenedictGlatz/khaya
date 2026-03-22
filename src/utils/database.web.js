@@ -722,3 +722,51 @@ export const getWeekMealDataFromDB = async (dates) => {
         return {};
     }
 };
+
+// ==================== DYNAMIC SLOTS ====================
+
+export const saveDynamicSlotsToDB = async (date, slots) => {
+    try {
+        const key = `@fit_fuel_dynamic_slots_${date}`;
+        await AsyncStorage.setItem(key, JSON.stringify(slots));
+        return true;
+    } catch (error) {
+        logger.error('Error saving dynamic slots:', error);
+        return false;
+    }
+};
+
+export const loadDynamicSlotsFromDB = async (date) => {
+    try {
+        const key = `@fit_fuel_dynamic_slots_${date}`;
+        const json = await AsyncStorage.getItem(key);
+        return json ? JSON.parse(json) : [];
+    } catch (error) {
+        logger.error('Error loading dynamic slots:', error);
+        return [];
+    }
+};
+
+// ==================== APP SETTINGS ====================
+
+export const saveAppSettingToDB = async (key, value) => {
+    try {
+        const storageKey = `@fit_fuel_setting_${key}`;
+        await AsyncStorage.setItem(storageKey, JSON.stringify(value));
+        return true;
+    } catch (error) {
+        logger.error('Error saving app setting:', error);
+        return false;
+    }
+};
+
+export const loadAppSettingFromDB = async (key) => {
+    try {
+        const storageKey = `@fit_fuel_setting_${key}`;
+        const json = await AsyncStorage.getItem(storageKey);
+        return json ? JSON.parse(json) : null;
+    } catch (error) {
+        logger.error('Error loading app setting:', error);
+        return null;
+    }
+};

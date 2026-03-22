@@ -105,6 +105,16 @@ jest.mock('./src/utils/storage', () => ({
     saveWeightEntry: jest.fn(() => Promise.resolve()),
     saveTabOrder: jest.fn(() => Promise.resolve()),
     loadTabOrder: jest.fn(() => Promise.resolve(null)),
+    saveDynamicSlots: jest.fn(() => Promise.resolve(true)),
+    loadDynamicSlots: jest.fn(() => Promise.resolve([])),
+    loadAllDishes: jest.fn(() => Promise.resolve([])),
+    saveMealPlanItem: jest.fn(() => Promise.resolve(true)),
+    getMealPlanForDate: jest.fn(() => Promise.resolve({})),
+    deleteMealPlanItem: jest.fn(() => Promise.resolve(true)),
+    saveWeekPreset: jest.fn(() => Promise.resolve({ success: true, id: 'test' })),
+    loadAllWeekPresets: jest.fn(() => Promise.resolve([])),
+    deleteWeekPreset: jest.fn(() => Promise.resolve(true)),
+    getWeekMealData: jest.fn(() => Promise.resolve({})),
 }));
 
 // Mock seedDatabase

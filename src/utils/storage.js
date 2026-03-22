@@ -39,6 +39,10 @@ import {
     loadAllWeekPresetsFromDB,
     deleteWeekPresetFromDB,
     getWeekMealDataFromDB,
+    saveDynamicSlotsToDB,
+    loadDynamicSlotsFromDB,
+    saveAppSettingToDB,
+    loadAppSettingFromDB,
 } from './database';
 import { createLogger } from './logger';
 
@@ -129,13 +133,11 @@ export const getStats = async () => {
 
 // ==================== TAB ORDER ====================
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
-const TAB_ORDER_KEY = '@fit_fuel_tab_order';
+const TAB_ORDER_SETTING_KEY = 'tab_order';
 
 // ==================== SECTION NAMES ====================
 
-const SECTION_NAMES_KEY = '@fit_fuel_section_names';
+const SECTION_NAMES_SETTING_KEY = 'section_names';
 
 // Default labels — only 5 to start with; users can add more
 const DEFAULT_SECTION_NAMES = {
@@ -145,9 +147,9 @@ const DEFAULT_SECTION_NAMES = {
 
 export const loadSectionNames = async () => {
     try {
-        const json = await AsyncStorage.getItem(SECTION_NAMES_KEY);
-        // If something was saved, use it as-is (user controls the count)
-        return json ? JSON.parse(json) : { ...DEFAULT_SECTION_NAMES };
+        await ensureDbInitialized();
+        const stored = await loadAppSettingFromDB(SECTION_NAMES_SETTING_KEY);
+        return stored || { ...DEFAULT_SECTION_NAMES };
     } catch {
         return { ...DEFAULT_SECTION_NAMES };
     }
@@ -155,8 +157,8 @@ export const loadSectionNames = async () => {
 
 export const saveSectionNames = async (names) => {
     try {
-        await AsyncStorage.setItem(SECTION_NAMES_KEY, JSON.stringify(names));
-        return true;
+        await ensureDbInitialized();
+        return await saveAppSettingToDB(SECTION_NAMES_SETTING_KEY, names);
     } catch {
         return false;
     }
@@ -211,8 +213,8 @@ export const deleteSection = async (deletedKey) => {
 // Save custom tab order
 export const saveTabOrder = async (tabOrder) => {
     try {
-        await AsyncStorage.setItem(TAB_ORDER_KEY, JSON.stringify(tabOrder));
-        return true;
+        await ensureDbInitialized();
+        return await saveAppSettingToDB(TAB_ORDER_SETTING_KEY, tabOrder);
     } catch (error) {
         logger.error('Error saving tab order:', error);
         return false;
@@ -222,8 +224,8 @@ export const saveTabOrder = async (tabOrder) => {
 // Load custom tab order
 export const loadTabOrder = async () => {
     try {
-        const jsonValue = await AsyncStorage.getItem(TAB_ORDER_KEY);
-        return jsonValue != null ? JSON.parse(jsonValue) : null;
+        await ensureDbInitialized();
+        return await loadAppSettingFromDB(TAB_ORDER_SETTING_KEY);
     } catch (error) {
         logger.error('Error loading tab order:', error);
         return null;
@@ -338,6 +340,18 @@ export const getWeekMealData = async (dates) => {
     return getWeekMealDataFromDB(dates);
 };
 
+// ==================== DYNAMIC SLOTS ====================
+
+export const saveDynamicSlots = async (date, slots) => {
+    await ensureDbInitialized();
+    return saveDynamicSlotsToDB(date, slots);
+};
+
+export const loadDynamicSlots = async (date) => {
+    await ensureDbInitialized();
+    return loadDynamicSlotsFromDB(date);
+};
+
 export default {
     saveUserProfile,
     loadUserProfile,
@@ -372,4 +386,6 @@ export default {
     loadAllWeekPresets,
     deleteWeekPreset,
     getWeekMealData,
+    saveDynamicSlots,
+    loadDynamicSlots,
 };

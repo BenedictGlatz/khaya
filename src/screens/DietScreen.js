@@ -13,7 +13,6 @@ import {
     Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import Svg, { Path, Circle, Rect } from 'react-native-svg';
 import BottomNav from '../components/BottomNav';
@@ -25,6 +24,8 @@ import {
     saveMealPlanItem,
     getMealPlanForDate,
     deleteMealPlanItem,
+    saveDynamicSlots,
+    loadDynamicSlots,
 } from '../utils/storage';
 import { useTheme } from '../theme/ThemeContext';
 import { useTranslation } from 'react-i18next';
@@ -275,10 +276,7 @@ const DietScreen = ({ navigation }) => {
             // 1. Get slots from stored preference
             let storedKeys = [];
             try {
-                const stored = await AsyncStorage.getItem(`@dynamic_slots_${currentDate}`);
-                if (stored) {
-                    storedKeys = JSON.parse(stored);
-                }
+                storedKeys = await loadDynamicSlots(currentDate);
             } catch (e) {
                 logger.warn('Failed to load dynamic slots', e);
             }
@@ -496,7 +494,7 @@ const DietScreen = ({ navigation }) => {
                                 const newSlots = prev.filter(s => s.key !== slotKey);
                                 // Persist the new state
                                 const keysToSave = newSlots.map(s => s.key);
-                                AsyncStorage.setItem(`@dynamic_slots_${currentDate}`, JSON.stringify(keysToSave)).catch(e => logger.warn('Failed to persist dynamic slots', e));
+                                saveDynamicSlots(currentDate, keysToSave).catch(e => logger.warn('Failed to persist dynamic slots', e));
                                 return newSlots;
                             });
                         },
@@ -521,7 +519,7 @@ const DietScreen = ({ navigation }) => {
             const next = [...prev, newSlot];
             // Persist
             const keysToSave = next.map(s => s.key);
-            AsyncStorage.setItem(`@dynamic_slots_${currentDate}`, JSON.stringify(keysToSave)).catch(e => logger.warn('Failed to persist dynamic slots', e));
+            saveDynamicSlots(currentDate, keysToSave).catch(e => logger.warn('Failed to persist dynamic slots', e));
             return next;
         });
     };

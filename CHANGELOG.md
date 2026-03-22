@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.15.0] - 2026-03-22
+
+### Added
+
+- SQLite-backed storage for week presets on native platforms (new `week_presets` + `week_preset_days` tables)
+- SQLite-backed storage for dynamic meal slots per day (new `dynamic_slots` table)
+- SQLite-backed storage for app settings: tab order and section names (new `app_settings` table)
+- Automatic one-time migration of existing AsyncStorage data (presets, dynamic slots, tab order, section names) to SQLite on native
+- New storage API functions: `saveDynamicSlots()`, `loadDynamicSlots()`
+
+### Changed
+
+- Week presets CRUD in `database.native.js` now uses relational SQLite tables instead of AsyncStorage JSON blob
+- `storage.js` tab order and section names now route through the database layer instead of direct AsyncStorage
+- `DietScreen.js` dynamic slot persistence now uses `storage.js` API instead of direct AsyncStorage calls
+- Web platform continues to use AsyncStorage for all data (no behavioral change)
+
 ## [0.14.1] - 2026-03-22
 
 ### Added
