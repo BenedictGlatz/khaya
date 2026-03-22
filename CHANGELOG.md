@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.14.1] - 2026-03-22
+
+### Added
+
+- ESLint 8.x mit Plugins (react, react-hooks, react-native) als Linter eingerichtet
+- `.eslintrc.json` Konfiguration passend zum bestehenden Code-Stil (4 Spaces, Semikolons, Single Quotes)
+- `.eslintignore` für Build-Artefakte und generierte Dateien
+- npm-Scripts `lint` und `lint:fix` in package.json
+
+### Fixed
+
+- Inkonsistente Einrückung in 5 Dateien (colors.js, logger.js, i18n.js, database.native.js, PresetMenuModal.js) auf 4 Spaces vereinheitlicht
+- Fehlende Trailing Commas in Multi-Line-Strukturen ergänzt
+- Vereinzelte Double Quotes zu Single Quotes korrigiert
+
 ## [0.14.0] - 2026-03-21
 
 ### Fixed
