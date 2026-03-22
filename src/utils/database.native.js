@@ -107,12 +107,38 @@ export const initDatabase = async () => {
                 FOREIGN KEY (dish_id) REFERENCES dishes(id)
             );
 
+            CREATE TABLE IF NOT EXISTS week_presets (
+                id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS week_preset_days (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                preset_id TEXT NOT NULL,
+                day_index INTEGER NOT NULL,
+                meal_slot TEXT NOT NULL,
+                dish_id INTEGER NOT NULL,
+                FOREIGN KEY (preset_id) REFERENCES week_presets(id) ON DELETE CASCADE
+            );
+
+            CREATE TABLE IF NOT EXISTS dynamic_slots (
+                date TEXT PRIMARY KEY,
+                slots_json TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS app_settings (
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL
+            );
+
             CREATE INDEX IF NOT EXISTS idx_weight_date ON weight_history(date);
             CREATE INDEX IF NOT EXISTS idx_daily_date ON daily_data(date);
             CREATE INDEX IF NOT EXISTS idx_ingredient_name ON ingredients(name);
             CREATE INDEX IF NOT EXISTS idx_dish_name ON dishes(name);
             CREATE INDEX IF NOT EXISTS idx_dish_ingredients ON dish_ingredients(dish_id);
             CREATE INDEX IF NOT EXISTS idx_meal_plan_date ON meal_plans(date);
+            CREATE INDEX IF NOT EXISTS idx_preset_days ON week_preset_days(preset_id, day_index);
         `);
         await ensureUserProfileSchema(db);
         await ensureIngredientSchema(db);
@@ -184,7 +210,11 @@ const migrateFromAsyncStorage = async () => {
     try {
         const migrationKey = '@fit_fuel_migration_complete';
         const migrationDone = await AsyncStorage.getItem(migrationKey);
-        if (migrationDone === 'true') return;
+        if (migrationDone === 'true') {
+            // Run v2 migration for presets/settings even if base migration was done
+            await migratePresetsAndSettingsFromAsyncStorage();
+            return;
+        }
 
         logger.info('Migrating from AsyncStorage...');
 
@@ -202,9 +232,91 @@ const migrateFromAsyncStorage = async () => {
         }
 
         await AsyncStorage.setItem(migrationKey, 'true');
+        await migratePresetsAndSettingsFromAsyncStorage();
         logger.info('Migration complete');
     } catch (error) {
         logger.error('Migration error:', error);
+    }
+};
+
+/**
+ * Migrate week presets, dynamic slots, tab order, and section names
+ * from AsyncStorage to SQLite. Runs once, controlled by its own flag.
+ */
+const migratePresetsAndSettingsFromAsyncStorage = async () => {
+    try {
+        const migrationKey = '@fit_fuel_presets_migration_complete';
+        const migrationDone = await AsyncStorage.getItem(migrationKey);
+        if (migrationDone === 'true') return;
+
+        logger.info('Migrating presets and settings from AsyncStorage to SQLite...');
+        const database = await getDatabase();
+
+        // Migrate week presets
+        const presetsJson = await AsyncStorage.getItem('@fit_fuel_week_presets');
+        if (presetsJson) {
+            const presets = JSON.parse(presetsJson);
+            for (const preset of presets) {
+                // Check if already migrated
+                const existing = await database.getFirstAsync(
+                    'SELECT id FROM week_presets WHERE id = ?', [preset.id],
+                );
+                if (existing) continue;
+
+                await database.runAsync(
+                    'INSERT INTO week_presets (id, name, created_at) VALUES (?, ?, ?)',
+                    [preset.id, preset.name, preset.createdAt || new Date().toISOString()],
+                );
+                for (const [dayIndex, slots] of Object.entries(preset.days || {})) {
+                    for (const [mealSlot, dishIds] of Object.entries(slots)) {
+                        const ids = Array.isArray(dishIds) ? dishIds : [dishIds];
+                        for (const dishId of ids) {
+                            await database.runAsync(
+                                'INSERT INTO week_preset_days (preset_id, day_index, meal_slot, dish_id) VALUES (?, ?, ?, ?)',
+                                [preset.id, parseInt(dayIndex), mealSlot, dishId],
+                            );
+                        }
+                    }
+                }
+            }
+        }
+
+        // Migrate tab order
+        const tabOrderJson = await AsyncStorage.getItem('@fit_fuel_tab_order');
+        if (tabOrderJson) {
+            await database.runAsync(
+                'INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)',
+                ['tab_order', tabOrderJson],
+            );
+        }
+
+        // Migrate section names
+        const sectionNamesJson = await AsyncStorage.getItem('@fit_fuel_section_names');
+        if (sectionNamesJson) {
+            await database.runAsync(
+                'INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)',
+                ['section_names', sectionNamesJson],
+            );
+        }
+
+        // Migrate dynamic slots (keys are @dynamic_slots_YYYY-MM-DD)
+        const allKeys = await AsyncStorage.getAllKeys();
+        const dynamicSlotKeys = allKeys.filter(k => k.startsWith('@dynamic_slots_'));
+        for (const key of dynamicSlotKeys) {
+            const date = key.replace('@dynamic_slots_', '');
+            const slotsJson = await AsyncStorage.getItem(key);
+            if (slotsJson) {
+                await database.runAsync(
+                    'INSERT OR REPLACE INTO dynamic_slots (date, slots_json) VALUES (?, ?)',
+                    [date, slotsJson],
+                );
+            }
+        }
+
+        await AsyncStorage.setItem(migrationKey, 'true');
+        logger.info('Presets and settings migration complete');
+    } catch (error) {
+        logger.error('Presets/settings migration error:', error);
     }
 };
 
@@ -856,23 +968,32 @@ export const deleteMealPlanItemFromDB = async (date, mealSlot, entryId = null) =
 };
 
 // ==================== WEEK PRESETS ====================
-// Presets use AsyncStorage (simple JSON) on all platforms, including native.
-
-const WEEK_PRESETS_KEY = '@fit_fuel_week_presets';
 
 export const saveWeekPresetToDB = async (preset) => {
     try {
-        const json = await AsyncStorage.getItem(WEEK_PRESETS_KEY);
-        const presets = json ? JSON.parse(json) : [];
-        const newPreset = {
-            id: Date.now().toString() + '_' + Math.random().toString(36).substr(2, 9),
-            name: preset.name,
-            days: preset.days,
-            createdAt: new Date().toISOString(),
-        };
-        presets.push(newPreset);
-        await AsyncStorage.setItem(WEEK_PRESETS_KEY, JSON.stringify(presets));
-        return { success: true, id: newPreset.id };
+        const database = await getDatabase();
+        const id = Date.now().toString() + '_' + Math.random().toString(36).substr(2, 9);
+        const createdAt = new Date().toISOString();
+
+        await database.runAsync(
+            'INSERT INTO week_presets (id, name, created_at) VALUES (?, ?, ?)',
+            [id, preset.name, createdAt],
+        );
+
+        // Insert all day/slot/dish entries
+        for (const [dayIndex, slots] of Object.entries(preset.days || {})) {
+            for (const [mealSlot, dishIds] of Object.entries(slots)) {
+                const ids = Array.isArray(dishIds) ? dishIds : [dishIds];
+                for (const dishId of ids) {
+                    await database.runAsync(
+                        'INSERT INTO week_preset_days (preset_id, day_index, meal_slot, dish_id) VALUES (?, ?, ?, ?)',
+                        [id, parseInt(dayIndex), mealSlot, dishId],
+                    );
+                }
+            }
+        }
+
+        return { success: true, id };
     } catch (error) {
         logger.error('Error saving week preset:', error);
         return { success: false, error };
@@ -881,8 +1002,28 @@ export const saveWeekPresetToDB = async (preset) => {
 
 export const loadAllWeekPresetsFromDB = async () => {
     try {
-        const json = await AsyncStorage.getItem(WEEK_PRESETS_KEY);
-        return json ? JSON.parse(json) : [];
+        const database = await getDatabase();
+        const presets = await database.getAllAsync('SELECT * FROM week_presets ORDER BY created_at DESC');
+        const allDays = await database.getAllAsync('SELECT * FROM week_preset_days ORDER BY preset_id, day_index, meal_slot');
+
+        // Group days by preset_id
+        const daysByPreset = {};
+        for (const row of allDays) {
+            if (!daysByPreset[row.preset_id]) daysByPreset[row.preset_id] = {};
+            const dayKey = String(row.day_index);
+            if (!daysByPreset[row.preset_id][dayKey]) daysByPreset[row.preset_id][dayKey] = {};
+            if (!daysByPreset[row.preset_id][dayKey][row.meal_slot]) {
+                daysByPreset[row.preset_id][dayKey][row.meal_slot] = [];
+            }
+            daysByPreset[row.preset_id][dayKey][row.meal_slot].push(row.dish_id);
+        }
+
+        return presets.map(p => ({
+            id: p.id,
+            name: p.name,
+            createdAt: p.created_at,
+            days: daysByPreset[p.id] || {},
+        }));
     } catch (error) {
         logger.error('Error loading week presets:', error);
         return [];
@@ -891,11 +1032,9 @@ export const loadAllWeekPresetsFromDB = async () => {
 
 export const deleteWeekPresetFromDB = async (id) => {
     try {
-        const json = await AsyncStorage.getItem(WEEK_PRESETS_KEY);
-        if (!json) return true;
-        const presets = JSON.parse(json);
-        const filtered = presets.filter(p => p.id !== id);
-        await AsyncStorage.setItem(WEEK_PRESETS_KEY, JSON.stringify(filtered));
+        const database = await getDatabase();
+        await database.runAsync('DELETE FROM week_preset_days WHERE preset_id = ?', [id]);
+        await database.runAsync('DELETE FROM week_presets WHERE id = ?', [id]);
         return true;
     } catch (error) {
         logger.error('Error deleting week preset:', error);
@@ -978,5 +1117,65 @@ export const bulkUpdateIngredientStockInDB = async (updates) => {
     } catch (error) {
         logger.error('Error bulk updating ingredient stock:', error);
         return false;
+    }
+};
+
+// ==================== DYNAMIC SLOTS ====================
+
+export const saveDynamicSlotsToDB = async (date, slots) => {
+    try {
+        const database = await getDatabase();
+        await database.runAsync(
+            'INSERT OR REPLACE INTO dynamic_slots (date, slots_json) VALUES (?, ?)',
+            [date, JSON.stringify(slots)],
+        );
+        return true;
+    } catch (error) {
+        logger.error('Error saving dynamic slots:', error);
+        return false;
+    }
+};
+
+export const loadDynamicSlotsFromDB = async (date) => {
+    try {
+        const database = await getDatabase();
+        const row = await database.getFirstAsync(
+            'SELECT slots_json FROM dynamic_slots WHERE date = ?',
+            [date],
+        );
+        return row ? JSON.parse(row.slots_json) : [];
+    } catch (error) {
+        logger.error('Error loading dynamic slots:', error);
+        return [];
+    }
+};
+
+// ==================== APP SETTINGS ====================
+
+export const saveAppSettingToDB = async (key, value) => {
+    try {
+        const database = await getDatabase();
+        await database.runAsync(
+            'INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)',
+            [key, JSON.stringify(value)],
+        );
+        return true;
+    } catch (error) {
+        logger.error('Error saving app setting:', error);
+        return false;
+    }
+};
+
+export const loadAppSettingFromDB = async (key) => {
+    try {
+        const database = await getDatabase();
+        const row = await database.getFirstAsync(
+            'SELECT value FROM app_settings WHERE key = ?',
+            [key],
+        );
+        return row ? JSON.parse(row.value) : null;
+    } catch (error) {
+        logger.error('Error loading app setting:', error);
+        return null;
     }
 };
