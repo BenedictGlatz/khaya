@@ -29,17 +29,50 @@
         }
     },
     "rules": {
-        "indent": ["error", 4, { "SwitchCase": 1 }],
-        "semi": ["error", "always"],
-        "quotes": ["error", "single", { "avoidEscape": true, "allowTemplateLiterals": true }],
-        "comma-dangle": ["warn", "always-multiline"],
+        "indent": [
+            "error",
+            4,
+            {
+                "SwitchCase": 1
+            }
+        ],
+        "semi": [
+            "error",
+            "always"
+        ],
+        "quotes": [
+            "error",
+            "single",
+            {
+                "avoidEscape": true,
+                "allowTemplateLiterals": true
+            }
+        ],
+        "comma-dangle": [
+            "warn",
+            "always-multiline"
+        ],
         "no-var": "error",
         "prefer-const": "error",
         "no-console": "warn",
-        "no-unused-vars": ["warn", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }],
+        "no-unused-vars": [
+            "warn",
+            {
+                "argsIgnorePattern": "^_",
+                "varsIgnorePattern": "^_"
+            }
+        ],
         "no-trailing-spaces": "warn",
-        "eol-last": ["warn", "always"],
-        "no-multiple-empty-lines": ["warn", { "max": 2 }],
+        "eol-last": [
+            "warn",
+            "always"
+        ],
+        "no-multiple-empty-lines": [
+            "warn",
+            {
+                "max": 2
+            }
+        ],
         "react/react-in-jsx-scope": "off",
         "react/prop-types": "off",
         "react/display-name": "off",
@@ -52,15 +85,18 @@
         "react-native/no-unused-styles": "warn",
         "react-native/no-inline-styles": "off",
         "react-native/no-color-literals": "off",
-        "jsdoc/require-jsdoc": ["warn", {
-            "publicOnly": true,
-            "require": {
-                "FunctionDeclaration": true,
-                "ArrowFunctionExpression": true,
-                "FunctionExpression": true,
-                "MethodDefinition": true
+        "jsdoc/require-jsdoc": [
+            "warn",
+            {
+                "publicOnly": true,
+                "require": {
+                    "FunctionDeclaration": true,
+                    "ArrowFunctionExpression": true,
+                    "FunctionExpression": true,
+                    "MethodDefinition": true
+                }
             }
-        }],
+        ],
         "jsdoc/require-param-description": "warn",
         "jsdoc/require-returns-description": "warn",
         "jsdoc/tag-lines": "off",
@@ -69,7 +105,9 @@
     },
     "overrides": [
         {
-            "files": ["src/__tests__/**/*.js"],
+            "files": [
+                "src/**/*.test.js"
+            ],
             "rules": {
                 "jsdoc/require-jsdoc": "off"
             }

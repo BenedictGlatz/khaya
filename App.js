@@ -1,11 +1,11 @@
-import './src/i18n/i18n';
+import '@i18n/i18n';
 import React, { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StyleSheet, View, ActivityIndicator, Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import AppNavigator from './src/navigation/AppNavigator';
-import { ThemeProvider } from './src/theme/ThemeContext';
+import AppNavigator from '@navigation/AppNavigator';
+import { ThemeProvider } from '@theme/ThemeContext';
 import { initDatabase } from '@core/storage/database';
 import { createLogger } from '@core/logger';
 

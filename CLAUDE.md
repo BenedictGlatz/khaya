@@ -42,7 +42,11 @@ reason. `eslint-plugin-jsdoc` runs with `publicOnly: true`, so it demands JSDoc 
 `@param`/`@returns` on exported functions, classes and methods, and ignores module-private helpers.
 Test files are exempted by an `overrides` block.
 
-**The lint is not clean, and the goal is to get it there — do not add to it.** Current baseline:
+`npm run lint` only covers `src/`. `App.js`, `index.js` and the config files are **not linted**,
+and `App.js` alone has 59 indent errors against the 4-space rule because of it.
+
+**The lint is not clean, and the goal is to get it there — do not add to it.** Current baseline for
+`src/`:
 
 | Rule | Count |
 |---|---|
@@ -89,10 +93,11 @@ component each screen renders itself and drives via `navigation.navigate`.
 ### Persistence — the three-file trick
 
 ```
-storage.js          the only API the app calls
-   ↓ imports './database'
-database.native.js  iOS + Android — expo-sqlite, 13 relational tables
-database.web.js     web — AsyncStorage, key-value
+src/core/storage/
+  storage.js          the only API the app calls  ->  import from '@core/storage'
+     ↓ imports './database'
+  database.native.js  iOS + Android — expo-sqlite, 13 relational tables
+  database.web.js     web — AsyncStorage, key-value
 ```
 
 Metro's **platform extensions** pick the implementation: a `./database` import resolves to
@@ -120,7 +125,46 @@ is missing. Those run on every open, so an old database upgrades itself.
 **three** files (`fitfuel.db`, `fitfuel.db-wal`, `fitfuel.db-shm`), so anything that copies the
 database must checkpoint first or copy all three.
 
-### Domain calculations — `src/utils/calculations.js`
+### Folder layout
+
+Grouped by **app area**, not by kind. Every component and screen is a folder holding its module,
+its test and an `index.js` barrel.
+
+```
+src/
+  core/         storage/ calculations/ logger/ constants/ utils/     -> @core
+  shared/       Button/ InputField/ ConfirmModal/ BottomNav/         -> @shared
+  features/                                                          -> @features
+    dashboard/  DashboardScreen/ CompactCalorieMacros/ PhaseIndicator/
+                WeightHistory/ WeightInputModal/ CalorieRing/ MacroCard/
+    diet/       DietScreen/ PresetMenuModal/ MonthCalendar/ MealCard/ NutrientBar/
+    cart/       CartScreen/
+    dishes/     DishesScreen/ AddDishModal/
+    ingredients/ IngredientsScreen/ AddIngredientModal/
+    profile/    WelcomeScreen/ ProfileSetupScreen/
+    settings/   SettingsScreen/
+  navigation/  theme/  i18n/  data/
+```
+
+A folder whose name ends in `Screen` is a navigator route; anything else is a component. A
+component used by two or more features belongs in `shared/`; one used by a single feature lives
+inside it.
+
+**Imports use the aliases, not relative chains.** They are declared in `babel.config.js` and
+mirrored in the `moduleNameMapper` block of `package.json` — **add a new alias to both or Jest and
+Metro will disagree.** Two rules that are easy to break:
+
+- A folder's `index.js` re-exports with a **relative** path (`export { default } from './Button';`).
+  Writing the alias there makes the barrel import itself and the module recurses until the stack
+  blows.
+- A test imports its own subject relatively (`import Button from './Button';`), everything else by
+  alias.
+
+**Known dead code**, kept only so its removal is a deliberate decision rather than a side effect of
+a move: `MealCard` and the `NutrientBar` it alone uses, plus `CalorieRing` and `MacroCard`, which
+are imported by nothing but their own tests. `CompactCalorieMacros` superseded the latter two.
+
+### Domain calculations — `src/core/calculations/`
 
 The one place with real domain logic, and fully unit-tested. The chain:
 
@@ -160,23 +204,23 @@ launch and remembering an explicit choice. Both locale files must stay at the sa
 
 - **No source file over 400 lines.** Split into focused modules before growing past it.
 
-  This rule is currently **violated by 12 files**, listed here so the debt is visible rather than
+  This rule is currently **violated by 12 files** (paths relative to `src/`), listed here so the debt is visible rather than
   pretended away. Do not add lines to these; splitting them is tracked work:
 
   | File | Lines |
   |---|---|
-  | `src/utils/database.native.js` | 1355 |
-  | `src/screens/DietScreen.js` | 1323 |
-  | `src/utils/database.web.js` | 930 |
-  | `src/components/PresetMenuModal.js` | 929 |
-  | `src/screens/SettingsScreen.js` | 771 |
-  | `src/screens/CartScreen.js` | 633 |
-  | `src/components/AddDishModal.js` | 569 |
-  | `src/utils/storage.js` | 565 |
-  | `src/screens/ProfileSetupScreen.js` | 543 |
-  | `src/components/AddIngredientModal.js` | 542 |
-  | `src/components/PhaseIndicator.js` | 515 |
-  | `src/components/WeightHistory.js` | 472 |
+  | `core/storage/database.native.js` | 1355 |
+  | `features/diet/DietScreen/DietScreen.js` | 1190 |
+  | `core/storage/database.web.js` | 930 |
+  | `features/diet/PresetMenuModal/PresetMenuModal.js` | 929 |
+  | `features/settings/SettingsScreen/SettingsScreen.js` | 771 |
+  | `features/cart/CartScreen/CartScreen.js` | 633 |
+  | `features/dishes/AddDishModal/AddDishModal.js` | 569 |
+  | `core/storage/storage.js` | 565 |
+  | `features/profile/ProfileSetupScreen/ProfileSetupScreen.js` | 543 |
+  | `features/ingredients/AddIngredientModal/AddIngredientModal.js` | 542 |
+  | `features/dashboard/PhaseIndicator/PhaseIndicator.js` | 515 |
+  | `features/dashboard/WeightHistory/WeightHistory.js` | 472 |
 
 - **No hard-coded user-facing strings.** Everything goes through `react-i18next` with namespaced
   keys (`dashboard.goodMorning`, `cart.selected`). **Add the key to `en` and `de` in the same
