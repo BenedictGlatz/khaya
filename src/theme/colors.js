@@ -60,7 +60,6 @@ export const lightTheme = {
     overlay: 'rgba(0, 0, 0, 0.5)',
 };
 
-// Default to dark theme for export (backward compatibility)
-const colors = darkTheme;
-
-export default colors;
+// Deliberately no default export. A frozen `colors = darkTheme` used to be
+// exported here for convenience, and every component that imported it silently
+// ignored light mode. Take colours from useTheme() instead.

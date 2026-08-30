@@ -4,10 +4,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import Svg, { Path, Circle } from 'react-native-svg';
 import Button from '@shared/Button';
-import colors from '@theme/colors';
+import { useTheme } from '@theme/ThemeContext';
 
-// Leaf/Sprout Logo matching the mockup
-const Logo = () => (
+/**
+ * Leaf/sprout mark shown above the app name.
+ * @param {object} props - Component props
+ * @param {object} props.colors - Active theme palette
+ * @returns {React.ReactElement} Rendered logo
+ */
+const Logo = ({ colors }) => (
     <View style={styles.logoContainer}>
         <Svg width="60" height="60" viewBox="0 0 60 60" fill="none">
             {/* Leaf shape */}
@@ -15,7 +20,7 @@ const Logo = () => (
                 d="M30 10C30 10 15 20 15 35C15 45 22 52 30 52C38 52 45 45 45 35C45 20 30 10 30 10Z"
                 fill={colors.primary}
             />
-            {/* Stem */}
+            {/* Stem, cut out of the leaf in the page colour */}
             <Path
                 d="M30 35C30 35 25 30 22 25"
                 stroke={colors.background}
@@ -35,27 +40,33 @@ const Logo = () => (
  */
 const WelcomeScreen = ({ navigation }) => {
     const { t } = useTranslation();
+    const { colors, isDarkMode } = useTheme();
+    const themedStyles = createStyles(colors);
+
     const handleGetStarted = () => {
         navigation.navigate('ProfileSetup');
     };
 
     return (
-        <SafeAreaView style={styles.container}>
-            <StatusBar barStyle="light-content" backgroundColor={colors.background} />
+        <SafeAreaView style={themedStyles.container}>
+            <StatusBar
+                barStyle={isDarkMode ? 'light-content' : 'dark-content'}
+                backgroundColor={colors.background}
+            />
 
             <View style={styles.content}>
                 {/* Logo and Title */}
                 <View style={styles.header}>
-                    <Logo />
-                    <Text style={styles.title}>{t('welcome.title1')}</Text>
-                    <Text style={styles.title}>{t('welcome.title2')}</Text>
+                    <Logo colors={colors} />
+                    <Text style={themedStyles.title}>{t('welcome.title1')}</Text>
+                    <Text style={themedStyles.title}>{t('welcome.title2')}</Text>
                 </View>
 
                 {/* Tagline */}
                 <View style={styles.tagline}>
-                    <Text style={styles.taglineTitle}>{t('welcome.tagline1')}</Text>
-                    <Text style={styles.taglineTitle}>{t('welcome.tagline2')}</Text>
-                    <Text style={styles.taglineSubtitle}>
+                    <Text style={themedStyles.taglineTitle}>{t('welcome.tagline1')}</Text>
+                    <Text style={themedStyles.taglineTitle}>{t('welcome.tagline2')}</Text>
+                    <Text style={themedStyles.taglineSubtitle}>
                         {t('welcome.subtitle')}
                     </Text>
                 </View>
@@ -73,11 +84,8 @@ const WelcomeScreen = ({ navigation }) => {
     );
 };
 
+// Layout only — nothing here depends on the theme, so it is built once.
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: colors.background,
-    },
     content: {
         flex: 1,
         paddingHorizontal: 32,
@@ -89,14 +97,24 @@ const styles = StyleSheet.create({
     logoContainer: {
         marginBottom: 24,
     },
+    tagline: {
+        marginBottom: 60,
+    },
+    buttons: {
+        width: '100%',
+    },
+});
+
+const createStyles = (colors) => StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: colors.background,
+    },
     title: {
         fontSize: 40,
         fontWeight: 'bold',
         color: colors.text,
         lineHeight: 48,
-    },
-    tagline: {
-        marginBottom: 60,
     },
     taglineTitle: {
         fontSize: 24,
@@ -109,9 +127,6 @@ const styles = StyleSheet.create({
         color: colors.textSecondary,
         marginTop: 12,
         lineHeight: 20,
-    },
-    buttons: {
-        width: '100%',
     },
 });
 
