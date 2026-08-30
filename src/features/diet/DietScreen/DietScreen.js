@@ -27,6 +27,8 @@ import {
     deleteMealPlanItem,
     saveDynamicSlots,
     loadDynamicSlots,
+    toggleMealConsumed,
+    updateMealServings,
 } from '@core/storage';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslation } from 'react-i18next';
@@ -56,6 +58,18 @@ const MEAL_SLOTS = [
 ];
 
 // Food placeholder icon
+/**
+ * Tick mark shown inside a checked meal checkbox.
+ * @param {object} props - Component props
+ * @param {string} props.color - Stroke colour for the tick
+ * @returns {React.ReactElement} Rendered tick icon
+ */
+const CheckIcon = ({ color }) => (
+    <Svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+        <Path d="M20 6L9 17L4 12" stroke={color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+);
+
 const FoodIcon = ({ color }) => (
     <View style={[styles.foodIconContainer, { backgroundColor: color + '30' }]}>
         <Svg width="32" height="32" viewBox="0 0 24 24" fill="none">
@@ -450,6 +464,23 @@ const DietScreen = ({ navigation }) => {
         setMealPlan(plan);
     };
 
+    const handleToggleConsumed = async (entryId) => {
+        await toggleMealConsumed(entryId);
+        const plan = await getMealPlanForDate(currentDate);
+        setMealPlan(plan);
+    };
+
+    const handleCycleServings = async (entryId, currentServings) => {
+        // Tapping the portion badge steps through the common amounts rather
+        // than opening a keypad for what is nearly always one of these.
+        const steps = [0.5, 1, 1.5, 2, 3];
+        const currentIndex = steps.indexOf(currentServings);
+        const next = steps[(currentIndex + 1) % steps.length];
+        await updateMealServings(entryId, next);
+        const plan = await getMealPlanForDate(currentDate);
+        setMealPlan(plan);
+    };
+
     const handleDeleteSlot = (slotKey) => {
         if (Platform.OS === 'web') {
             if (window.confirm(`${t('diet.deleteCategory')}? ${t('diet.deleteCategoryMessage')}`)) {
@@ -803,13 +834,41 @@ const DietScreen = ({ navigation }) => {
                                         style={[styles.mealCard, { backgroundColor: colors.surface, marginBottom: 8 }]}
                                         activeOpacity={0.7}
                                     >
-                                        <FoodIcon color={slot.color} />
+                                        <TouchableOpacity
+                                            onPress={() => handleToggleConsumed(meal.entryId)}
+                                            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                                            accessibilityRole="checkbox"
+                                            accessibilityState={{ checked: !!meal.consumedAt }}
+                                            accessibilityLabel={meal.consumedAt ? t('diet.eaten') : t('diet.notEaten')}
+                                        >
+                                            <View style={[
+                                                styles.mealCheckbox,
+                                                { borderColor: slot.color },
+                                                meal.consumedAt && { backgroundColor: slot.color },
+                                            ]}>
+                                                {meal.consumedAt && <CheckIcon color={colors.background} />}
+                                            </View>
+                                        </TouchableOpacity>
                                         <View style={styles.mealCardContent}>
-                                            <Text style={[styles.mealCardName, { color: colors.text }]}>{meal.dishName}</Text>
+                                            <Text style={[
+                                                styles.mealCardName,
+                                                { color: meal.consumedAt ? colors.textMuted : colors.text },
+                                            ]}>{meal.dishName}</Text>
                                             <Text style={[styles.mealCardDetails, { color: colors.textSecondary }]}>
                                                 {Math.round(meal.calories)} kcal • {Math.round(meal.protein)}g {t('common.protein')}
                                             </Text>
                                         </View>
+                                        <TouchableOpacity
+                                            onPress={() => handleCycleServings(meal.entryId, meal.servingsEaten)}
+                                            hitSlop={{ top: 10, bottom: 10, left: 6, right: 6 }}
+                                            accessibilityLabel={t('diet.portionsLabel')}
+                                        >
+                                            <View style={[styles.portionBadge, { backgroundColor: colors.surfaceLight }]}>
+                                                <Text style={[styles.portionText, { color: colors.textSecondary }]}>
+                                                    {meal.servingsEaten}x
+                                                </Text>
+                                            </View>
+                                        </TouchableOpacity>
                                         <TouchableOpacity
                                             style={[styles.deleteButton, { padding: 16 }]}
                                             onPress={() => handleRemoveMeal(slot.key, meal.entryId)}
@@ -1083,6 +1142,25 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         borderRadius: 16,
         padding: 12,
+    },
+    mealCheckbox: {
+        width: 24,
+        height: 24,
+        borderRadius: 7,
+        borderWidth: 2,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    portionBadge: {
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 8,
+        minWidth: 34,
+        alignItems: 'center',
+    },
+    portionText: {
+        fontSize: 12,
+        fontWeight: '600',
     },
     mealCardContent: {
         flex: 1,

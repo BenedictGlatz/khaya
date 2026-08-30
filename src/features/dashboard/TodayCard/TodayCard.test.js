@@ -1,0 +1,123 @@
+import React from 'react';
+import { render, fireEvent } from '@testing-library/react-native';
+import TodayCard from './TodayCard';
+import { sortByMealOrder, findNextMeal } from './useTodayNutrition';
+import { ThemeProvider } from '@theme/ThemeContext';
+
+const TARGETS = { calories: 2000, protein: 150, carbs: 225, fat: 55 };
+const NONE = { calories: 0, protein: 0, carbs: 0, fat: 0, price: 0 };
+
+const renderCard = (props = {}) => render(
+    <ThemeProvider>
+        <TodayCard
+            nextMeal={null}
+            consumed={NONE}
+            targets={TARGETS}
+            onToggleMeal={() => {}}
+            {...props}
+        />
+    </ThemeProvider>,
+);
+
+describe('sortByMealOrder', () => {
+    it('orders slots by when they are eaten, not by insertion', () => {
+        const sorted = sortByMealOrder([
+            { mealSlot: 'dinner' }, { mealSlot: 'breakfast' }, { mealSlot: 'lunch' },
+        ]);
+        expect(sorted.map((e) => e.mealSlot)).toEqual(['breakfast', 'lunch', 'dinner']);
+    });
+
+    it('puts unknown slots such as snacks after the named meals', () => {
+        const sorted = sortByMealOrder([
+            { mealSlot: 'snack1' }, { mealSlot: 'breakfast' },
+        ]);
+        expect(sorted.map((e) => e.mealSlot)).toEqual(['breakfast', 'snack1']);
+    });
+
+    it('does not mutate the input array', () => {
+        const input = [{ mealSlot: 'dinner' }, { mealSlot: 'breakfast' }];
+        sortByMealOrder(input);
+        expect(input[0].mealSlot).toBe('dinner');
+    });
+
+    it('tolerates an empty or missing list', () => {
+        expect(sortByMealOrder([])).toEqual([]);
+        expect(sortByMealOrder(undefined)).toEqual([]);
+    });
+});
+
+describe('findNextMeal', () => {
+    it('returns the earliest meal that has not been checked off', () => {
+        const next = findNextMeal([
+            { mealSlot: 'dinner', consumedAt: null, dishName: 'Curry' },
+            { mealSlot: 'breakfast', consumedAt: '2026-01-01T08:00:00Z', dishName: 'Oats' },
+            { mealSlot: 'lunch', consumedAt: null, dishName: 'Salad' },
+        ]);
+        expect(next.dishName).toBe('Salad');
+    });
+
+    it('returns null once everything is checked off', () => {
+        expect(findNextMeal([{ mealSlot: 'lunch', consumedAt: '2026-01-01T12:00:00Z' }])).toBeNull();
+    });
+
+    it('returns null for an empty day', () => {
+        expect(findNextMeal([])).toBeNull();
+    });
+});
+
+describe('TodayCard', () => {
+    it('offers the next meal with its calories', () => {
+        const { getByText } = renderCard({
+            nextMeal: { entryId: '7', dishName: 'Lasagne', calories: 800.4 },
+        });
+        expect(getByText('Lasagne')).toBeTruthy();
+        expect(getByText('800 common.kcal')).toBeTruthy();
+    });
+
+    it('reports the entry id when the meal is checked off', () => {
+        const onToggleMeal = jest.fn();
+        const { getByText } = renderCard({
+            nextMeal: { entryId: '7', dishName: 'Lasagne', calories: 800 },
+            onToggleMeal,
+        });
+        fireEvent.press(getByText('Lasagne'));
+        expect(onToggleMeal).toHaveBeenCalledWith('7');
+    });
+
+    it('says so when nothing is planned', () => {
+        const { getByText } = renderCard({ hasPlan: false });
+        expect(getByText('dashboard.today.nothingPlanned')).toBeTruthy();
+    });
+
+    it('says so when every meal is done', () => {
+        const { getByText } = renderCard({ hasPlan: true, nextMeal: null });
+        expect(getByText('dashboard.today.allDone')).toBeTruthy();
+    });
+
+    it('shows consumed macros against their targets', () => {
+        const { getByText } = renderCard({
+            consumed: { calories: 1200, protein: 90, carbs: 130, fat: 30, price: 0 },
+        });
+        expect(getByText('1200')).toBeTruthy();
+        expect(getByText('/ 2000')).toBeTruthy();
+        expect(getByText('90g')).toBeTruthy();
+        expect(getByText('/ 150g')).toBeTruthy();
+    });
+
+    it('rounds fractional macro values for display', () => {
+        const { getByText } = renderCard({
+            consumed: { calories: 1200.7, protein: 89.6, carbs: 0, fat: 0, price: 0 },
+        });
+        expect(getByText('1201')).toBeTruthy();
+        expect(getByText('90g')).toBeTruthy();
+    });
+
+    it('renders with zero targets without crashing', () => {
+        // A profile with no activity data yields a zero target; the progress
+        // ratio must not become NaN.
+        const { getByText } = renderCard({
+            targets: { calories: 0, protein: 0, carbs: 0, fat: 0 },
+        });
+        expect(getByText('/ 0')).toBeTruthy();
+    });
+});

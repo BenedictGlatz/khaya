@@ -30,6 +30,9 @@ import {
     updateDishInDB,
     deleteDishFromDB,
     saveMealPlanItemToDB,
+    toggleMealConsumedInDB,
+    updateMealServingsInDB,
+    getDayNutritionFromDB,
     getMealPlanForDateFromDB,
     getMealPlanForWeekFromDB,
     deleteMealPlanItemFromDB,
@@ -401,11 +404,43 @@ export const deleteDish = async (id) => {
  * @param {string} date - Date in 'YYYY-MM-DD' format
  * @param {string} mealSlot - Meal slot identifier (e.g. 'breakfast', 'lunch')
  * @param {number} dishId - ID of the dish to assign
+ * @param {number} [servingsEaten] - Portions of that dish this entry represents
  * @returns {Promise<*>} Save result
  */
-export const saveMealPlanItem = async (date, mealSlot, dishId) => {
+export const saveMealPlanItem = async (date, mealSlot, dishId, servingsEaten = 1) => {
     await ensureDbInitialized();
-    return saveMealPlanItemToDB(date, mealSlot, dishId);
+    return saveMealPlanItemToDB(date, mealSlot, dishId, servingsEaten);
+};
+
+/**
+ * Mark a planned meal as eaten, or undo that mark.
+ * @param {string} entryId - Meal plan entry identifier
+ * @returns {Promise<string|null|false>} New consumedAt timestamp, null if cleared, false on error
+ */
+export const toggleMealConsumed = async (entryId) => {
+    await ensureDbInitialized();
+    return toggleMealConsumedInDB(entryId);
+};
+
+/**
+ * Set how many portions of its dish a planned meal entry represents.
+ * @param {string} entryId - Meal plan entry identifier
+ * @param {number} servingsEaten - Portions eaten; may be fractional
+ * @returns {Promise<boolean>} True if updated successfully
+ */
+export const updateMealServings = async (entryId, servingsEaten) => {
+    await ensureDbInitialized();
+    return updateMealServingsInDB(entryId, servingsEaten);
+};
+
+/**
+ * Get a day's planned and actually-eaten nutrition totals.
+ * @param {string} date - Date in 'YYYY-MM-DD' format
+ * @returns {Promise<object>} Object with date, entries, planned and consumed totals
+ */
+export const getDayNutrition = async (date) => {
+    await ensureDbInitialized();
+    return getDayNutritionFromDB(date);
 };
 
 /**
@@ -551,6 +586,9 @@ export default {
     updateDish,
     deleteDish,
     saveMealPlanItem,
+    toggleMealConsumed,
+    updateMealServings,
+    getDayNutrition,
     getMealPlanForDate,
     getMealPlanForWeek,
     deleteMealPlanItem,

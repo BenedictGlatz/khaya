@@ -1,0 +1,81 @@
+import { useState, useCallback } from 'react';
+import { getDayNutrition, toggleMealConsumed } from '@core/storage';
+import { MEAL_SLOT_ORDER } from '@core/constants';
+import { createLogger } from '@core/logger';
+
+const logger = createLogger('TodayNutrition');
+
+const EMPTY_TOTALS = { calories: 0, protein: 0, carbs: 0, fat: 0, price: 0 };
+
+/**
+ * Sort key for a meal slot: named slots follow the order of the day, and any
+ * other slot (the numbered snacks) sorts after them.
+ * @param {string} mealSlot - Slot identifier
+ * @returns {number} Position used for ordering
+ */
+const slotPosition = (mealSlot) => {
+    const index = MEAL_SLOT_ORDER.indexOf(mealSlot);
+    return index === -1 ? MEAL_SLOT_ORDER.length : index;
+};
+
+/**
+ * Order a day's entries the way they are eaten.
+ * @param {Array<object>} entries - Meal entries carrying a mealSlot
+ * @returns {Array<object>} A new array in meal order
+ */
+export const sortByMealOrder = (entries) =>
+    [...(entries || [])].sort((a, b) => slotPosition(a.mealSlot) - slotPosition(b.mealSlot));
+
+/**
+ * The next meal still to be eaten, or null when the day is done or empty.
+ * @param {Array<object>} entries - Meal entries for the day
+ * @returns {object|null} The earliest entry with no consumedAt
+ */
+export const findNextMeal = (entries) =>
+    sortByMealOrder(entries).find((entry) => !entry.consumedAt) || null;
+
+/**
+ * Loads one day's meals and exposes the check-off action.
+ * @param {string} date - Date in 'YYYY-MM-DD' format
+ * @returns {object} Entries, planned and consumed totals, next meal, and actions
+ */
+export const useTodayNutrition = (date) => {
+    const [entries, setEntries] = useState([]);
+    const [planned, setPlanned] = useState(EMPTY_TOTALS);
+    const [consumed, setConsumed] = useState(EMPTY_TOTALS);
+    const [isLoading, setIsLoading] = useState(true);
+
+    const reload = useCallback(async () => {
+        try {
+            const day = await getDayNutrition(date);
+            setEntries(day.entries || []);
+            setPlanned(day.planned || EMPTY_TOTALS);
+            setConsumed(day.consumed || EMPTY_TOTALS);
+        } catch (error) {
+            logger.error('Failed to load today nutrition:', error);
+        } finally {
+            setIsLoading(false);
+        }
+    }, [date]);
+
+    const toggleEntry = useCallback(async (entryId) => {
+        const result = await toggleMealConsumed(entryId);
+        if (result === false) {
+            logger.warn('Could not toggle meal entry', entryId);
+            return;
+        }
+        // Re-read rather than patching state, so the totals stay derived from
+        // one source instead of being recomputed in two places.
+        await reload();
+    }, [reload]);
+
+    return {
+        entries: sortByMealOrder(entries),
+        planned,
+        consumed,
+        nextMeal: findNextMeal(entries),
+        isLoading,
+        reload,
+        toggleEntry,
+    };
+};

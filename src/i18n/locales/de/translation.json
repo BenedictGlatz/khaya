@@ -85,7 +85,16 @@
     "goodAfternoon": "Guten Nachmittag",
     "goodEvening": "Guten Abend",
     "seedSuccess": "✅ Datenbank befüllt!\n{{ingredientsAdded}} Zutaten\n{{dishesAdded}} Gerichte",
-    "seedError": "❌ Befüllung fehlgeschlagen: {{error}}"
+    "seedError": "❌ Befüllung fehlgeschlagen: {{error}}",
+    "today": {
+      "title": "Heute",
+      "nextMeal": "Nächste Mahlzeit",
+      "allDone": "Alle Mahlzeiten abgehakt. Gut gemacht.",
+      "nothingPlanned": "Für heute ist noch nichts geplant.",
+      "markEaten": "{{meal}} als gegessen markieren",
+      "portions": "{{count}} Portion",
+      "portions_plural": "{{count}} Portionen"
+    }
   },
   "diet": {
     "mealPlanner": "Essensplaner",
@@ -136,7 +145,10 @@
       "9": "Oktober",
       "10": "November",
       "11": "Dezember"
-    }
+    },
+    "portionsLabel": "Portionen",
+    "eaten": "Gegessen",
+    "notEaten": "Nicht gegessen"
   },
   "cart": {
     "shoppingCart": "Einkaufsliste",
@@ -276,7 +288,7 @@
       "errorIngredients": "Bitte füge mindestens eine Zutat hinzu",
       "updateDish": "Gericht aktualisieren",
       "gram": "Gramm",
-      "ingredientMacro": "{{calories}} kcal \u2022 E: {{protein}}g \u2022 K: {{carbs}}g \u2022 F: {{fat}}g",
+      "ingredientMacro": "{{calories}} kcal • E: {{protein}}g • K: {{carbs}}g • F: {{fat}}g",
       "kcalPer100g": "{{kcal}} kcal/100g"
     },
     "addIngredient": {
