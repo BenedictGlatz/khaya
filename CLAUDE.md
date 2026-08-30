@@ -44,20 +44,21 @@ Test files are exempted by an `overrides` block.
 
 **The lint is not clean, and the goal is to get it there — do not add to it.** Current baseline:
 
-| | Count | |
-|---|---|---|
-| `react-hooks/rules-of-hooks` | **2 errors** | `DietScreen.js:910-911` |
-| `react-native/no-unused-styles` | 36 warnings | dead style objects |
-| `no-unused-vars` | 29 warnings | |
-| `no-console` | 11 warnings | mostly `logger.js`, where it is legitimate |
-| `react-hooks/exhaustive-deps` | 4 warnings | |
+| Rule | Count |
+|---|---|
+| `react-native/no-unused-styles` | 48 warnings |
+| `no-unused-vars` | 29 warnings |
+| `no-console` | 11 warnings (mostly `logger.js`, where it is legitimate) |
+| `react-hooks/exhaustive-deps` | 4 warnings |
+| **errors** | **0** |
 
-The two errors are a **real latent bug, not a style nit**: `DietScreen.js` calls `useState` twice
-inside an IIFE embedded in JSX that only renders when the calendar modal is open. React's hook
-order therefore changes between renders depending on modal visibility, which is exactly the
-condition that corrupts hook state. Fix these before touching anything else in that file.
+**Read `react-native/no-unused-styles` with suspicion: 43 of those 48 are false positives.** The
+rule cannot resolve the `createStyles(colors)` theme factory this codebase uses everywhere, so it
+reports styles that are demonstrably referenced. Those show up as `undefined.<name>`; the five
+genuine ones show up as `styles.<name>`. Filter on that distinction before acting on any of them,
+and do not restructure working code to satisfy the rule.
 
-Test baseline: **93 tests across 10 suites, all passing.** A drop in that count means a test file
+Test baseline: **100 tests across 11 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -234,8 +235,7 @@ The app is feature-complete for planning meals but **cannot yet track what was a
 
 1. Real meal check-off (`consumed_at` on `meal_plans`) and a Today card showing true consumed vs
    target macros.
-2. Clearing the lint baseline — starting with the two `rules-of-hooks` errors — and splitting the
-   over-length files listed above.
+2. Clearing the remaining lint warnings and splitting the over-length files listed above.
 3. Backup and restore, so the database can leave the device.
 4. Sideloaded delivery to the developer's own iPhone via an unsigned IPA built in CI.
 
