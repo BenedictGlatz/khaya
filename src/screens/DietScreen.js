@@ -17,6 +17,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import Svg, { Path, Circle, Rect } from 'react-native-svg';
 import BottomNav from '../components/BottomNav';
 import PresetMenuModal from '../components/PresetMenuModal';
+import MonthCalendar from '../components/MonthCalendar';
 import {
     loadUserProfile,
     getLatestWeight,
@@ -905,109 +906,14 @@ const DietScreen = ({ navigation }) => {
                         onStartShouldSetResponder={() => true}
                     >
                         {/* Custom Calendar */}
-                        {(() => {
-                            // Calendar state (local to modal render)
-                            const [calendarMonth, setCalendarMonth] = useState(weekDates[currentDayIndex]?.month ?? new Date().getMonth());
-                            const [calendarYear, setCalendarYear] = useState(weekDates[currentDayIndex]?.year ?? new Date().getFullYear());
-
-                            const prevMonth = () => {
-                                if (calendarMonth === 0) {
-                                    setCalendarMonth(11);
-                                    setCalendarYear(calendarYear - 1);
-                                } else {
-                                    setCalendarMonth(calendarMonth - 1);
-                                }
-                            };
-
-                            const nextMonth = () => {
-                                if (calendarMonth === 11) {
-                                    setCalendarMonth(0);
-                                    setCalendarYear(calendarYear + 1);
-                                } else {
-                                    setCalendarMonth(calendarMonth + 1);
-                                }
-                            };
-
-                            // Get days in month
-                            const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
-                            const firstDayOfMonth = new Date(calendarYear, calendarMonth, 1).getDay();
-                            // Adjust for weekStartDay
-                            let startOffset = firstDayOfMonth - weekStartDay;
-                            if (startOffset < 0) startOffset += 7;
-
-                            const calendarDays = [];
-                            // Empty cells for offset
-                            for (let i = 0; i < startOffset; i++) {
-                                calendarDays.push({ day: null, key: `empty-${i}` });
-                            }
-                            // Actual days
-                            for (let d = 1; d <= daysInMonth; d++) {
-                                const dateStr = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                                const isToday = dateStr === formatDate(new Date());
-                                const isSelected = dateStr === currentDate;
-                                calendarDays.push({ day: d, dateStr, isToday, isSelected, key: `day-${d}` });
-                            }
-
-                            return (
-                                <View>
-                                    {/* Calendar Header */}
-                                    <View style={styles.calendarHeader}>
-                                        <TouchableOpacity onPress={prevMonth} style={styles.calendarArrow}>
-                                            <Svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                                                <Path d="M15 18L9 12L15 6" stroke={colors.text} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                                            </Svg>
-                                        </TouchableOpacity>
-                                        <Text style={[styles.calendarMonthText, { color: colors.text }]}>
-                                            {t(`diet.monthNames.${calendarMonth}`)} {calendarYear}
-                                        </Text>
-                                        <TouchableOpacity onPress={nextMonth} style={styles.calendarArrow}>
-                                            <Svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                                                <Path d="M9 18L15 12L9 6" stroke={colors.text} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                                            </Svg>
-                                        </TouchableOpacity>
-                                    </View>
-
-                                    {/* Day Labels */}
-                                    <View style={styles.calendarDayLabels}>
-                                        {[...Array(7)].map((_, i) => {
-                                            const dayIndex = (weekStartDay + i) % 7;
-                                            return (
-                                                <Text key={i} style={[styles.calendarDayLabel, { color: colors.textSecondary }]}>
-                                                    {t(`diet.dayLabels.${dayIndex}`)}
-                                                </Text>
-                                            );
-                                        })}
-                                    </View>
-
-                                    {/* Calendar Grid */}
-                                    <View style={styles.calendarGrid}>
-                                        {calendarDays.map((item) => (
-                                            <TouchableOpacity
-                                                key={item.key}
-                                                style={[
-                                                    styles.calendarDayCell,
-                                                    item.isSelected && { backgroundColor: colors.primary, borderRadius: 20 },
-                                                    item.isToday && !item.isSelected && { borderWidth: 1, borderColor: colors.primary, borderRadius: 20 },
-                                                ]}
-                                                onPress={() => item.day && handleCalendarDayPress({ dateString: item.dateStr })}
-                                                disabled={!item.day}
-                                            >
-                                                {item.day && (
-                                                    <Text style={[
-                                                        styles.calendarDayText,
-                                                        { color: colors.text },
-                                                        item.isSelected && { color: '#000', fontWeight: 'bold' },
-                                                        item.isToday && !item.isSelected && { color: colors.primary, fontWeight: '600' },
-                                                    ]}>
-                                                        {item.day}
-                                                    </Text>
-                                                )}
-                                            </TouchableOpacity>
-                                        ))}
-                                    </View>
-                                </View>
-                            );
-                        })()}
+                        <MonthCalendar
+                            initialMonth={weekDates[currentDayIndex]?.month ?? new Date().getMonth()}
+                            initialYear={weekDates[currentDayIndex]?.year ?? new Date().getFullYear()}
+                            weekStartDay={weekStartDay}
+                            selectedDate={currentDate}
+                            todayDate={formatDate(new Date())}
+                            onSelectDate={(dateString) => handleCalendarDayPress({ dateString })}
+                        />
 
                         <TouchableOpacity
                             style={[styles.calendarCloseButton, { backgroundColor: colors.primary }]}
@@ -1088,45 +994,6 @@ const styles = StyleSheet.create({
         color: '#000',
         fontWeight: '600',
         fontSize: 16,
-    },
-    calendarHeader: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 16,
-    },
-    calendarArrow: {
-        padding: 8,
-    },
-    calendarMonthText: {
-        fontSize: 18,
-        fontWeight: '600',
-    },
-    calendarDayLabels: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        marginBottom: 4,
-    },
-    calendarDayLabel: {
-        width: '14.28%',
-        textAlign: 'center',
-        fontSize: 13,
-        fontWeight: '500',
-        paddingVertical: 4,
-    },
-    calendarGrid: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-    },
-    calendarDayCell: {
-        width: '14.28%',
-        height: 40,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    calendarDayText: {
-        fontSize: 16,
-        lineHeight: 20,
     },
 
     // Day Tabs

@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `CLAUDE.md` with project-specific guidance for Claude Code: commands, architecture, conventions, and the branching workflow
+- `MonthCalendar` component extracted from `DietScreen`, with 7 unit tests
+
+### Fixed
+
+- Calendar month/year state in the meal planner no longer breaks React's rules of hooks — `useState` was called inside an IIFE in JSX that only rendered while the calendar modal was open, so hook order changed with modal visibility
 
 ## [1.0.0] - 2026-03-22
 
