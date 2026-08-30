@@ -29,10 +29,9 @@ describe('WelcomeScreen', () => {
         expect(mockNavigation.navigate).toHaveBeenCalledWith('ProfileSetup');
     });
 
-    it('navigates to Dashboard on "Login" press', () => {
-        const { getByText } = render(<WelcomeScreen navigation={mockNavigation} />);
-        fireEvent.press(getByText('welcome.login'));
-        expect(mockNavigation.navigate).toHaveBeenCalledWith('Dashboard');
+    it('offers no Login button, since there are no accounts', () => {
+        const { queryByText } = render(<WelcomeScreen navigation={mockNavigation} />);
+        expect(queryByText('welcome.login')).toBeNull();
     });
 
     it('renders the subtitle', () => {

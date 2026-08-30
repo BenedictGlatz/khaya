@@ -39,12 +39,6 @@ const WelcomeScreen = ({ navigation }) => {
         navigation.navigate('ProfileSetup');
     };
 
-    const handleLogin = () => {
-        // TODO: Implement login functionality
-        // For now, navigate to Dashboard with demo data
-        navigation.navigate('Dashboard');
-    };
-
     return (
         <SafeAreaView style={styles.container}>
             <StatusBar barStyle="light-content" backgroundColor={colors.background} />
@@ -72,12 +66,6 @@ const WelcomeScreen = ({ navigation }) => {
                         title={t('welcome.getStarted')}
                         onPress={handleGetStarted}
                         variant="primary"
-                    />
-                    <View style={styles.buttonSpacer} />
-                    <Button
-                        title={t('welcome.login')}
-                        onPress={handleLogin}
-                        variant="secondary"
                     />
                 </View>
             </View>
@@ -124,9 +112,6 @@ const styles = StyleSheet.create({
     },
     buttons: {
         width: '100%',
-    },
-    buttonSpacer: {
-        height: 12,
     },
 });
 

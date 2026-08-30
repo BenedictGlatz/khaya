@@ -27,6 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- Fake **Login** button on the welcome screen. It was a `TODO` that navigated straight to the Dashboard; the app has no accounts
+- Dead components with no remaining callers: `MealCard`, `NutrientBar` (used only by `MealCard`), `CalorieRing` and `MacroCard` (both superseded by `CompactCalorieMacros`)
+- Unreachable database-seeding handler on the Dashboard; the working one on the Settings screen is untouched
 - `src/utils/database.js`, an unreachable Metro fallback that re-exported the native SQLite implementation and would have served it to web
 
 ### Fixed
