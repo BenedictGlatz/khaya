@@ -20,3 +20,6 @@ export const DEFAULT_MACRO_SPLIT = Object.freeze({
     carbs: 0.45,
     fat: 0.25,
 });
+
+/** Portions eaten by a planned meal entry when the user has not said otherwise. */
+export const DEFAULT_SERVINGS_EATEN = 1;
