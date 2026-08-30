@@ -24,8 +24,8 @@ import {
     deleteMealPlanItem,
     getMealPlanForDate,
     loadAllDishes,
-} from '../utils/storage';
-import { createLogger } from '../utils/logger';
+} from '@core/storage';
+import { createLogger } from '@core/logger';
 
 const logger = createLogger('PresetMenu');
 

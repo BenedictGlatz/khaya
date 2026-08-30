@@ -12,8 +12,8 @@ import CartScreen from '../screens/CartScreen';
 import DishesScreen from '../screens/DishesScreen';
 import IngredientsScreen from '../screens/IngredientsScreen';
 import { useTheme } from '../theme/ThemeContext';
-import { loadUserProfile } from '../utils/storage';
-import { createLogger } from '../utils/logger';
+import { loadUserProfile } from '@core/storage';
+import { createLogger } from '@core/logger';
 
 const logger = createLogger('Navigation');
 

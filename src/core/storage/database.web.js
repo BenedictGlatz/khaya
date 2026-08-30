@@ -3,8 +3,8 @@
  * Uses AsyncStorage as fallback since SQLite is not available on web
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { normalizeProfileSettings } from './calculations';
-import { createLogger } from './logger';
+import { normalizeProfileSettings } from '@core/calculations';
+import { createLogger } from '@core/logger';
 
 const logger = createLogger('DatabaseWeb');
 

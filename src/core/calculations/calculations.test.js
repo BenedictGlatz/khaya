@@ -11,7 +11,7 @@ import {
     DEFAULT_GOAL_PHASE,
     DEFAULT_PHASE_PERCENTS,
     DEFAULT_RANGE_LIMITERS,
-} from '../../utils/calculations';
+} from './calculations';
 
 // --- calculateBMR ---
 describe('calculateBMR', () => {

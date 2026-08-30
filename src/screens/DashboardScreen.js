@@ -15,7 +15,7 @@ import BottomNav from '../components/BottomNav';
 import PhaseIndicator from '../components/PhaseIndicator';
 import CompactCalorieMacros from '../components/CompactCalorieMacros';
 import WeightHistory from '../components/WeightHistory';
-import { loadUserProfile, getLatestWeight, saveUserProfile } from '../utils/storage';
+import { loadUserProfile, getLatestWeight, saveUserProfile } from '@core/storage';
 import {
     calculateBMR,
     calculateTDEE,
@@ -24,10 +24,10 @@ import {
     calculateAge,
     calculateMacros,
     normalizeProfileSettings,
-} from '../utils/calculations';
+} from '@core/calculations';
 import { useTheme } from '../theme/ThemeContext';
 import { useTranslation } from 'react-i18next';
-import { seedDatabase } from '../utils/seedDatabase';
+import { seedDatabase } from '@core/utils/seedDatabase';
 
 // Settings Icon - now accepts colors as prop
 const SettingsIcon = ({ color }) => (

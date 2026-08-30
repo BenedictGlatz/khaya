@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { darkTheme, lightTheme } from './colors';
-import { createLogger } from '../utils/logger';
+import { createLogger } from '@core/logger';
 
 const logger = createLogger('Theme');
 

@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Animated, PanResponder, Dimen
 import Svg, { Path, Circle, Line, Rect } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeContext';
-import { saveTabOrder, loadTabOrder } from '../utils/storage';
+import { saveTabOrder, loadTabOrder } from '@core/storage';
 
 // Planner Icon (Calendar grid)
 const PlannerIcon = ({ active, color }) => (

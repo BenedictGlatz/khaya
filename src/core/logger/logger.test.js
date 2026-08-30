@@ -1,7 +1,7 @@
 // We need to define __DEV__ before importing logger
 global.__DEV__ = true;
 
-import { createLogger, setGlobalLevel, setEnabled, getGlobalLevel, LogLevel } from '../../utils/logger';
+import { createLogger, setGlobalLevel, setEnabled, getGlobalLevel, LogLevel } from './logger';
 
 describe('LogLevel constants', () => {
     it('defines correct numeric levels', () => {

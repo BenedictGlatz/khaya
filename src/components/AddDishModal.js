@@ -15,7 +15,7 @@ import {
 import Svg, { Path, Circle } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeContext';
-import { loadAllIngredients } from '../utils/storage';
+import { loadAllIngredients } from '@core/storage';
 import InputField from './InputField';
 import Button from './Button';
 

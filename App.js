@@ -6,8 +6,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import AppNavigator from './src/navigation/AppNavigator';
 import { ThemeProvider } from './src/theme/ThemeContext';
-import { initDatabase } from './src/utils/database';
-import { createLogger } from './src/utils/logger';
+import { initDatabase } from '@core/storage/database';
+import { createLogger } from '@core/logger';
 
 const logger = createLogger('App');
 

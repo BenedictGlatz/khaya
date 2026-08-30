@@ -5,7 +5,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import Svg, { Path } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeContext';
-import { loadAllIngredients, deleteIngredient, saveIngredient, updateIngredient, loadSectionNames } from '../utils/storage';
+import { loadAllIngredients, deleteIngredient, saveIngredient, updateIngredient, loadSectionNames } from '@core/storage';
 import AddIngredientModal from '../components/AddIngredientModal';
 import BottomNav from '../components/BottomNav';
 

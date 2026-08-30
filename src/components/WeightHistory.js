@@ -4,7 +4,7 @@ import Svg, { Path, Defs, LinearGradient, Stop, Line, Text as SvgText } from 're
 import { useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeContext';
-import { loadWeightHistory, saveWeightEntry, getLatestWeight } from '../utils/storage';
+import { loadWeightHistory, saveWeightEntry, getLatestWeight } from '@core/storage';
 import WeightInputModal from './WeightInputModal';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');

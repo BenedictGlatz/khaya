@@ -12,7 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import InputField from '../components/InputField';
 import Button from '../components/Button';
-import { saveUserProfile, loadUserProfile, saveWeightEntry } from '../utils/storage';
+import { saveUserProfile, loadUserProfile, saveWeightEntry } from '@core/storage';
 import { useTheme } from '../theme/ThemeContext';
 import BottomNav from '../components/BottomNav';
 

@@ -15,7 +15,7 @@ import {
 import Svg, { Path } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeContext';
-import { loadSectionNames, saveSectionNames, deleteSection } from '../utils/storage';
+import { loadSectionNames, saveSectionNames, deleteSection } from '@core/storage';
 import InputField from './InputField';
 import Button from './Button';
 import ConfirmModal from './ConfirmModal';

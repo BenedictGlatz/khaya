@@ -44,7 +44,7 @@ import {
     saveAppSettingToDB,
     loadAppSettingFromDB,
 } from './database';
-import { createLogger } from './logger';
+import { createLogger } from '@core/logger';
 
 const logger = createLogger('Storage');
 

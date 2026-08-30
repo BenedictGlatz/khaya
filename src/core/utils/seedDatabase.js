@@ -3,8 +3,8 @@
  * Run this to populate the database with sample ingredients and dishes
  */
 
-import { saveIngredient, saveDish } from './storage';
-import { createLogger } from './logger';
+import { saveIngredient, saveDish } from '@core/storage';
+import { createLogger } from '@core/logger';
 
 const logger = createLogger('Seed');
 

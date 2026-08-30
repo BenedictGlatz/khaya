@@ -1,6 +1,12 @@
 // Basal metabolic rate (Grundumsatz) and PAL-based energy demand calculations.
 // Formulas follow the project specification.
 
+import {
+    CALORIES_PER_GRAM,
+    DEFAULT_MACRO_SPLIT,
+    MINIMUM_TARGET_CALORIES,
+} from '@core/constants';
+
 /**
  * Calculate basal metabolic rate using the Harris-Benedict formula.
  * @param {number} weight - Body weight in kg
@@ -153,7 +159,7 @@ export const calculateTDEE = (bmr, activities) => {
  * @param {string} [goal] - Goal phase ('bulk', 'cut', or 'maintenance')
  * @param {number} [adjustment] - Manual calorie adjustment in kcal
  * @param {object} [phasePercents] - Phase percentage overrides
- * @returns {number} Target calories (minimum 1200 kcal)
+ * @returns {number} Target calories, floored at MINIMUM_TARGET_CALORIES
  */
 export const calculateTargetCalories = (tdee, goal = DEFAULT_GOAL_PHASE, adjustment = 0, phasePercents) => {
     const normalizedGoal = normalizeGoalPhase(goal);
@@ -162,7 +168,7 @@ export const calculateTargetCalories = (tdee, goal = DEFAULT_GOAL_PHASE, adjustm
     const baseTarget = tdee * (1 + (phasePercent / 100));
     const target = baseTarget + (Number(adjustment) || 0);
 
-    return Math.max(1200, Math.round(target));
+    return Math.max(MINIMUM_TARGET_CALORIES, Math.round(target));
 };
 
 /**
@@ -191,11 +197,12 @@ export const calculateAge = (birthday) => {
  * @returns {{protein: number, carbs: number, fat: number}} Macro targets in grams
  */
 export const calculateMacros = (targetCalories) => {
-    // Default macro split: 30% protein, 45% carbs, 25% fat
+    // Split the calorie target by DEFAULT_MACRO_SPLIT, then convert each share
+    // of kcal into grams using that macro's energy density.
     return {
-        protein: Math.round((targetCalories * 0.30) / 4), // 4 cal per gram
-        carbs: Math.round((targetCalories * 0.45) / 4),   // 4 cal per gram
-        fat: Math.round((targetCalories * 0.25) / 9),     // 9 cal per gram
+        protein: Math.round((targetCalories * DEFAULT_MACRO_SPLIT.protein) / CALORIES_PER_GRAM.protein),
+        carbs: Math.round((targetCalories * DEFAULT_MACRO_SPLIT.carbs) / CALORIES_PER_GRAM.carbs),
+        fat: Math.round((targetCalories * DEFAULT_MACRO_SPLIT.fat) / CALORIES_PER_GRAM.fat),
     };
 };
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, waitFor } from '@testing-library/react-native';
 import DashboardScreen from '../../screens/DashboardScreen';
-import { loadUserProfile, getLatestWeight } from '../../utils/storage';
+import { loadUserProfile, getLatestWeight } from '@core/storage';
 import { ThemeProvider } from '../../theme/ThemeContext';
 
 const renderWithTheme = (ui) => render(<ThemeProvider>{ui}</ThemeProvider>);

@@ -3,7 +3,7 @@
  *
  * Provides structured, leveled logging with module tagging and timestamps.
  * Usage:
- *   import { createLogger } from '../utils/logger';
+ *   import { createLogger } from '@core/logger';
  *   const logger = createLogger('MyModule');
  *   logger.info('Server started', { port: 3000 });
  *

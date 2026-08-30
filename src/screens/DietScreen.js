@@ -27,10 +27,10 @@ import {
     deleteMealPlanItem,
     saveDynamicSlots,
     loadDynamicSlots,
-} from '../utils/storage';
+} from '@core/storage';
 import { useTheme } from '../theme/ThemeContext';
 import { useTranslation } from 'react-i18next';
-import { createLogger } from '../utils/logger';
+import { createLogger } from '@core/logger';
 
 const logger = createLogger('DietScreen');
 import {
@@ -41,7 +41,7 @@ import {
     normalizeProfileSettings,
     calculateMacros,
     DEFAULT_RANGE_LIMITERS,
-} from '../utils/calculations';
+} from '@core/calculations';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 

@@ -5,7 +5,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import Svg, { Path } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeContext';
-import { loadAllDishes, deleteDish, saveDish, updateDish, getDishById } from '../utils/storage';
+import { loadAllDishes, deleteDish, saveDish, updateDish, getDishById } from '@core/storage';
 import BottomNav from '../components/BottomNav';
 import AddDishModal from '../components/AddDishModal';
 

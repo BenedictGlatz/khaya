@@ -16,8 +16,8 @@ import { useTranslation } from 'react-i18next';
 import { LANGUAGE_STORAGE_KEY } from '../i18n/i18n';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTheme } from '../theme/ThemeContext';
-import { loadUserProfile, saveUserProfile } from '../utils/storage';
-import { seedDatabase } from '../utils/seedDatabase';
+import { loadUserProfile, saveUserProfile } from '@core/storage';
+import { seedDatabase } from '@core/utils/seedDatabase';
 import BottomNav from '../components/BottomNav';
 import {
     DEFAULT_PHASE_PERCENTS,
@@ -32,8 +32,8 @@ import {
     calculateBMR,
     calculateTDEE,
     calculateAge,
-} from '../utils/calculations';
-import { createLogger } from '../utils/logger';
+} from '@core/calculations';
+import { createLogger } from '@core/logger';
 
 const logger = createLogger('SettingsScreen');
 
@@ -104,7 +104,7 @@ const SettingsScreen = ({ navigation }) => {
             });
 
             // Load latest weight
-            const { getLatestWeight } = require('../utils/storage');
+            const { getLatestWeight } = require('@core/storage');
             const weight = await getLatestWeight();
             setLatestWeight(weight);
         });
