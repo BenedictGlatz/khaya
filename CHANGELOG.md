@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The welcome screen ignored light mode. It read a frozen dark-theme palette instead of the active theme, so its background and text stayed dark whatever the setting
 - `servings` on a dish was stored and displayed but never used in any calculation, so a 3200 kcal dish marked as 4 servings added all 3200 kcal to the single meal it was planned for
 - Calendar month/year state in the meal planner no longer breaks React's rules of hooks — `useState` was called inside an IIFE in JSX that only rendered while the calendar modal was open, so hook order changed with modal visibility
 
