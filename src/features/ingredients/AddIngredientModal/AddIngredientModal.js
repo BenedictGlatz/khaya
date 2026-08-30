@@ -19,13 +19,13 @@ import { loadSectionNames, saveSectionNames, deleteSection } from '@core/storage
 import InputField from '@shared/InputField';
 import Button from '@shared/Button';
 import ConfirmModal from '@shared/ConfirmModal';
+import { styles } from './AddIngredientModal.styles';
 
 const CloseIcon = ({ color }) => (
     <Svg width="24" height="24" viewBox="0 0 24 24" fill="none">
         <Path d="M18 6L6 18M6 6L18 18" stroke={color} strokeWidth="2" strokeLinecap="round" />
     </Svg>
 );
-
 
 const PlusIcon = ({ color }) => (
     <Svg width="16" height="16" viewBox="0 0 24 24" fill="none">
@@ -152,7 +152,6 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
         return '0.00';
     };
 
-
     const handleSave = () => {
         if (!name.trim()) {
             Alert.alert(t('common.error'), t('components.addIngredient.errorName'));
@@ -218,7 +217,6 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                             <CloseIcon color={colors.text} />
                         </TouchableOpacity>
                     </View>
-
 
                     <ScrollView
                         style={styles.content}
@@ -473,70 +471,5 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
         </Modal>
     );
 };
-
-const styles = StyleSheet.create({
-    container: { flex: 1 },
-    header: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        paddingHorizontal: 20,
-        paddingVertical: 16,
-        borderBottomWidth: 1,
-    },
-    title: { fontSize: 20, fontWeight: '600' },
-    closeButton: { padding: 8 },
-    content: { flex: 1, paddingHorizontal: 20 },
-    section: { marginTop: 24 },
-    sectionTitle: { fontSize: 16, fontWeight: '600', marginBottom: 4 },
-    sectionHint: { fontSize: 12, marginBottom: 12 },
-    sectionRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        borderRadius: 10,
-        marginBottom: 6,
-        paddingVertical: 10,
-        paddingHorizontal: 12,
-        gap: 12,
-    },
-    numberBadge: {
-        width: 28,
-        height: 28,
-        borderRadius: 14,
-        justifyContent: 'center',
-        alignItems: 'center',
-        flexShrink: 0,
-    },
-    numberText: { fontSize: 13, fontWeight: '700' },
-    noneLabel: { flex: 1, fontSize: 14, fontWeight: '500', fontStyle: 'italic' },
-    sectionNameInput: { flex: 1, fontSize: 14, fontWeight: '500', paddingVertical: 0 },
-    deleteBtn: { padding: 6 },
-    addSectionBtn: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 8,
-        marginTop: 6,
-        paddingVertical: 10,
-        borderRadius: 10,
-        borderWidth: 1.5,
-        borderStyle: 'dashed',
-    },
-    addSectionText: { fontSize: 14, fontWeight: '600' },
-    row: { flexDirection: 'row', gap: 12 },
-    halfInput: { flex: 1 },
-    thirdInput: { flex: 1 },
-    calculatedPrice: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        padding: 16,
-        borderRadius: 12,
-        marginTop: 8,
-    },
-    calculatedLabel: { fontSize: 14 },
-    calculatedValue: { fontSize: 18, fontWeight: '600' },
-    footer: { padding: 20, paddingBottom: 32 },
-});
 
 export default AddIngredientModal;

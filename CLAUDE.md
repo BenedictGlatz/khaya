@@ -204,23 +204,22 @@ launch and remembering an explicit choice. Both locale files must stay at the sa
 
 - **No source file over 400 lines.** Split into focused modules before growing past it.
 
-  This rule is currently **violated by 12 files** (paths relative to `src/`), listed here so the debt is visible rather than
-  pretended away. Do not add lines to these; splitting them is tracked work:
+  This rule is currently **violated by 6 files**, down from 12. Listed so the debt stays visible;
+  do not add lines to these:
 
   | File | Lines |
   |---|---|
-  | `core/storage/database.native.js` | 1355 |
-  | `features/diet/DietScreen/DietScreen.js` | 1190 |
-  | `core/storage/database.web.js` | 930 |
-  | `features/diet/PresetMenuModal/PresetMenuModal.js` | 929 |
+  | `features/diet/DietScreen/DietScreen.js` | 1003 |
   | `features/settings/SettingsScreen/SettingsScreen.js` | 771 |
-  | `features/cart/CartScreen/CartScreen.js` | 633 |
-  | `features/dishes/AddDishModal/AddDishModal.js` | 569 |
-  | `core/storage/storage.js` | 565 |
+  | `features/diet/PresetMenuModal/PresetMenuModal.js` | 701 |
   | `features/profile/ProfileSetupScreen/ProfileSetupScreen.js` | 543 |
-  | `features/ingredients/AddIngredientModal/AddIngredientModal.js` | 542 |
-  | `features/dashboard/PhaseIndicator/PhaseIndicator.js` | 515 |
-  | `features/dashboard/WeightHistory/WeightHistory.js` | 472 |
+  | `features/cart/CartScreen/CartScreen.js` | 496 |
+  | `features/ingredients/AddIngredientModal/AddIngredientModal.js` | 475 |
+
+  These six need real extraction — hooks and sub-components — not a mechanical split. The two
+  moves that already worked: a large `StyleSheet.create` block belongs in a sibling
+  `<Name>.styles.js`, and a file organised by `// ===== SECTION =====` comments splits cleanly
+  along exactly those boundaries.
 
 - **No hard-coded user-facing strings.** Everything goes through `react-i18next` with namespaced
   keys (`dashboard.goodMorning`, `cart.selected`). **Add the key to `en` and `de` in the same
