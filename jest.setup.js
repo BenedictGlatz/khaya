@@ -115,6 +115,14 @@ jest.mock('./src/core/storage/storage', () => ({
     loadAllWeekPresets: jest.fn(() => Promise.resolve([])),
     deleteWeekPreset: jest.fn(() => Promise.resolve(true)),
     getWeekMealData: jest.fn(() => Promise.resolve({})),
+    getDayNutrition: jest.fn(() => Promise.resolve({
+        date: '2026-01-01',
+        entries: [],
+        planned: { calories: 0, protein: 0, carbs: 0, fat: 0, price: 0 },
+        consumed: { calories: 0, protein: 0, carbs: 0, fat: 0, price: 0 },
+    })),
+    toggleMealConsumed: jest.fn(() => Promise.resolve(null)),
+    updateMealServings: jest.fn(() => Promise.resolve(true)),
 }));
 
 // Mock seedDatabase

@@ -13,11 +13,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `MonthCalendar` component extracted from `DietScreen`, with 7 unit tests
 - `src/core/constants/` module as the home for shared numeric constants
 - Babel path aliases (`@core`, `@shared`, `@features`, `@theme`, `@i18n`, `@data`, `@navigation`)
+- Meal check-off: planned meals can be marked as eaten, and the Dashboard's new **Today** card shows the next meal to check off plus calories, protein, carbs and fat eaten against the day's targets
+- Per-entry portion count on planned meals, so one entry can be half a portion or two portions (meal prep) instead of always the whole recipe
 
 ### Changed
 
 - Restructured `src/` by feature: `core/` for storage, calculations, logger and constants; `shared/` for generic UI primitives; `features/<area>/` for each app area. Every component and screen now lives in its own folder with its test and an `index.js` barrel
 - Tests moved next to the code they cover; `src/__tests__/` removed
+- Planned meals now count **one portion** of a dish by default instead of the entire recipe. Day and week totals in the planner will drop for any dish with a servings count above 1 — those totals were previously too high
+- The Dashboard now shows what was actually eaten. It previously displayed a hardcoded 1850 kcal and labelled the macro *targets* as if they were consumption
 - `calculateMacros` and `calculateTargetCalories` now read their split, per-gram energy values and floor from `@core/constants` instead of inline numbers
 
 ### Removed
@@ -26,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `servings` on a dish was stored and displayed but never used in any calculation, so a 3200 kcal dish marked as 4 servings added all 3200 kcal to the single meal it was planned for
 - Calendar month/year state in the meal planner no longer breaks React's rules of hooks — `useState` was called inside an IIFE in JSX that only rendered while the calendar modal was open, so hook order changed with modal visibility
 
 ## [1.0.0] - 2026-03-22

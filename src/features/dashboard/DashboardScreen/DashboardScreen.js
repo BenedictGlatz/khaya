@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import {
     View,
     Text,
@@ -15,6 +15,7 @@ import BottomNav from '@shared/BottomNav';
 import PhaseIndicator from '@features/dashboard/PhaseIndicator';
 import CompactCalorieMacros from '@features/dashboard/CompactCalorieMacros';
 import WeightHistory from '@features/dashboard/WeightHistory';
+import TodayCard, { useTodayNutrition } from '@features/dashboard/TodayCard';
 import { loadUserProfile, getLatestWeight, saveUserProfile } from '@core/storage';
 import {
     calculateBMR,
@@ -100,8 +101,22 @@ const DashboardScreen = ({ navigation }) => {
         await saveUserProfile(updatedProfile);
     };
 
-    // Demo daily calories consumed
-    const [caloriesConsumed] = useState(1850);
+
+    // Local calendar date, not toISOString() — that shifts to UTC and can
+    // land on yesterday or tomorrow depending on the timezone.
+    const todayDate = useMemo(() => {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }, []);
+
+    const {
+        consumed,
+        nextMeal,
+        entries: todayEntries,
+        isLoading: isTodayLoading,
+        reload: reloadToday,
+        toggleEntry,
+    } = useTodayNutrition(todayDate);
 
     const loadProfile = async () => {
         const data = await loadUserProfile();
@@ -127,12 +142,13 @@ const DashboardScreen = ({ navigation }) => {
     useFocusEffect(
         useCallback(() => {
             loadProfile();
-        }, []),
+            reloadToday();
+        }, [reloadToday]),
     );
 
     const onRefresh = async () => {
         setRefreshing(true);
-        await loadProfile();
+        await Promise.all([loadProfile(), reloadToday()]);
         setRefreshing(false);
     };
 
@@ -190,7 +206,7 @@ const DashboardScreen = ({ navigation }) => {
 
     // Calculate calorie targets
     const getCalorieData = () => {
-        const defaultData = { target: 2500, consumed: caloriesConsumed, macros: { protein: 140, carbs: 220, fat: 55 } };
+        const defaultData = { target: 2500, macros: { protein: 140, carbs: 220, fat: 55 } };
         if (!profile) {
             return defaultData;
         }
@@ -204,10 +220,10 @@ const DashboardScreen = ({ navigation }) => {
         const target = calculateTargetCalories(tdee, currentPhase, profile.kcalAdjustment, settings.phasePercents);
         const macros = calculateMacros(target);
 
-        return { target, consumed: caloriesConsumed, macros };
+        return { target, macros };
     };
 
-    const { target, consumed, macros } = getCalorieData();
+    const { target, macros } = getCalorieData();
 
     // Get greeting based on time of day
     const getGreeting = () => {
@@ -293,13 +309,23 @@ const DashboardScreen = ({ navigation }) => {
                     onEndDateChange={handleEndDateChange}
                 />
 
+                {/* Today: next meal to check off, and what has been eaten */}
+                <TodayCard
+                    nextMeal={nextMeal}
+                    consumed={consumed}
+                    targets={{ calories: target, ...macros }}
+                    hasPlan={todayEntries.length > 0}
+                    isLoading={isTodayLoading}
+                    onToggleMeal={toggleEntry}
+                />
+
                 {/* Compact Calorie & Macros */}
                 <CompactCalorieMacros
-                    caloriesConsumed={consumed}
+                    caloriesConsumed={Math.round(consumed.calories)}
                     caloriesTarget={target}
-                    protein={macros.protein}
-                    carbs={macros.carbs}
-                    fat={macros.fat}
+                    protein={Math.round(consumed.protein)}
+                    carbs={Math.round(consumed.carbs)}
+                    fat={Math.round(consumed.fat)}
                 />
 
                 {/* Weight History */}

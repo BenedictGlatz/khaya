@@ -15,11 +15,11 @@ import { useTheme } from '@theme/ThemeContext';
  * @returns {React.ReactElement} Rendered compact calorie macros display
  */
 const CompactCalorieMacros = ({
-    caloriesConsumed = 1850,
-    caloriesTarget = 2500,
-    protein = 140,
-    carbs = 220,
-    fat = 55,
+    caloriesConsumed = 0,
+    caloriesTarget = 0,
+    protein = 0,
+    carbs = 0,
+    fat = 0,
 }) => {
     const { colors } = useTheme();
     const { t } = useTranslation();
@@ -29,7 +29,8 @@ const CompactCalorieMacros = ({
     const strokeWidth = 6;
     const radius = (size - strokeWidth) / 2;
     const circumference = 2 * Math.PI * radius;
-    const progress = Math.min(caloriesConsumed / caloriesTarget, 1);
+    // A zero target would make the ratio NaN and blank the ring.
+    const progress = caloriesTarget > 0 ? Math.min(caloriesConsumed / caloriesTarget, 1) : 0;
     const strokeDashoffset = circumference * (1 - progress);
 
     return (

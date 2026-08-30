@@ -85,7 +85,16 @@
     "goodAfternoon": "Good Afternoon",
     "goodEvening": "Good Evening",
     "seedSuccess": "✅ Database seeded!\n{{ingredientsAdded}} ingredients\n{{dishesAdded}} dishes",
-    "seedError": "❌ Seeding failed: {{error}}"
+    "seedError": "❌ Seeding failed: {{error}}",
+    "today": {
+      "title": "Today",
+      "nextMeal": "Next meal",
+      "allDone": "All meals checked off. Nice work.",
+      "nothingPlanned": "Nothing planned for today yet.",
+      "markEaten": "Mark {{meal}} as eaten",
+      "portions": "{{count}} portion",
+      "portions_plural": "{{count}} portions"
+    }
   },
   "diet": {
     "mealPlanner": "Meal Planner",
@@ -136,7 +145,10 @@
       "9": "October",
       "10": "November",
       "11": "December"
-    }
+    },
+    "portionsLabel": "Portions",
+    "eaten": "Eaten",
+    "notEaten": "Not eaten"
   },
   "cart": {
     "shoppingCart": "Shopping Cart",
@@ -276,7 +288,7 @@
       "errorIngredients": "Please add at least one ingredient",
       "updateDish": "Update Dish",
       "gram": "gram",
-      "ingredientMacro": "{{calories}} kcal \u2022 P: {{protein}}g \u2022 C: {{carbs}}g \u2022 F: {{fat}}g",
+      "ingredientMacro": "{{calories}} kcal • P: {{protein}}g • C: {{carbs}}g • F: {{fat}}g",
       "kcalPer100g": "{{kcal}} kcal/100g"
     },
     "addIngredient": {
