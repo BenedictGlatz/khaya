@@ -1,0 +1,225 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Commands
+
+All commands run from the repository root. There is exactly one Node package root — no workspaces,
+no subprojects.
+
+```bash
+# Install
+npm install
+
+# Expo dev server (then scan the QR with Expo Go, or press a / i / w)
+npm start
+
+# Run on a device or emulator
+npm run android
+npm run ios
+npm run web          # also the fastest way to check imports still resolve
+
+# Unit + component tests (Jest, jest-expo preset)
+npm test
+npx jest src/features/dashboard              # a single folder
+npx jest CalorieRing                         # a single suite by name pattern
+npx jest -t "renders with the given title"   # a single test by name
+
+# Coverage — text + lcov + HTML in coverage/lcov-report/index.html
+npm run test:coverage
+
+# End-to-end (Maestro, flows in .maestro/, needs an emulator + `npm start` running)
+npm run test:e2e
+npm run test:e2e:report                      # writes reports/e2e-report.html
+
+# Lint
+npm run lint
+npm run lint:fix
+```
+
+`npm run lint` must stay at **zero errors and zero warnings**. `.eslintrc.json` is a classic
+eslintrc file, not a flat config — ESLint is pinned at 8.x for that reason. `eslint-plugin-jsdoc`
+runs with `publicOnly: true`, so it demands JSDoc with described `@param`/`@returns` on exported
+functions, classes and methods, and ignores module-private helpers. Test files are exempted by an
+`overrides` block.
+
+Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
+load-bearing and easy to break: React Native ships untranspiled ESM, so **every** RN/Expo package
+the app imports must appear in that allowlist or the suite dies with a syntax error on `import`.
+Adding a new native dependency usually means adding it there too.
+
+## Architecture
+
+A single React Native app — Expo SDK 54, RN 0.81, React 19. Android, iOS and web from one codebase.
+**No backend, no accounts, no network calls.** Everything lives on the device.
+
+### The layer cake
+
+`index.js` → `App.js` → `AppNavigator` → feature screens.
+
+`App.js` does three things in order and nothing else: imports `src/i18n/i18n` for its side effect
+(this must stay the *first* import, since translations must be registered before any component
+renders), awaits `initDatabase()` behind a loading gate, then mounts the provider stack
+`GestureHandlerRootView → SafeAreaProvider → ThemeProvider → AppNavigator`. Screens can therefore
+assume the database is open and the theme is available; they never re-check.
+
+`src/navigation/AppNavigator.js` is a native-stack navigator with `headerShown: false` and
+`animation: 'none'` globally. Its `initialRouteName` is chosen at runtime: `Dashboard` if a profile
+with a name exists, otherwise `Welcome`. There is no tab navigator — `BottomNav` is a plain
+component each screen renders itself and drives via `navigation.navigate`.
+
+### Persistence — the three-file trick
+
+```
+storage.js          the only API the app calls
+   ↓ imports './database'
+database.native.js  iOS + Android — expo-sqlite, 13 relational tables
+database.web.js     web — AsyncStorage, key-value
+```
+
+Metro's **platform extensions** pick the implementation: a `./database` import resolves to
+`database.native.js` on iOS/Android and `database.web.js` on web, automatically. Nothing imports
+either file directly.
+
+`storage.js` exists as a separate layer because the app once used AsyncStorage everywhere; it keeps
+that original API shape so screens did not have to change when SQLite arrived in v0.15.0. It also
+owns the `ensureDbInitialized()` guard, so any entry point is safe.
+
+**The two implementations are not equivalent, and this is the main hazard in the codebase.** The
+native side has foreign keys, indexes and real joins — the shopping cart aggregates a week of
+ingredients by joining `meal_plans → dishes → dish_ingredients → ingredients`. The web side fakes
+the same API over key-value blobs. A query that is one line of SQL on native can be a full
+load-and-filter on web.
+
+The 13 tables: `user_profile`, `user_activities`, `weight_history`, `daily_data`, `ingredients`,
+`dishes`, `dish_ingredients`, `meal_plans`, `week_presets`, `week_preset_days`, `dynamic_slots`,
+`app_settings`, plus indexes. Schema changes go in the `CREATE TABLE IF NOT EXISTS` block, and
+column additions to existing tables go through an `ensure*Schema()` migration helper (see
+`ensureUserProfileSchema` / `ensureIngredientSchema`) which reads `PRAGMA table_info` and adds what
+is missing. Those run on every open, so an old database upgrades itself.
+
+`PRAGMA journal_mode = WAL` is set at open. Consequence worth remembering: the database on disk is
+**three** files (`fitfuel.db`, `fitfuel.db-wal`, `fitfuel.db-shm`), so anything that copies the
+database must checkpoint first or copy all three.
+
+### Domain calculations — `src/utils/calculations.js`
+
+The one place with real domain logic, and fully unit-tested. The chain:
+
+1. `calculateBMR(weight, height, age, gender)` — Harris-Benedict.
+2. `calculateTDEE(bmr, activities)` — PAL weighting over six activity categories. **Returns 0
+   unless the six hours sum to 24**; that guard is deliberate, not a bug.
+3. `calculateTargetCalories(tdee, goal, adjustment, phasePercents)` — applies the phase
+   (bulk / cut / maintenance), then a manual offset, with a 1200 kcal floor.
+4. `calculateMacros(target)` — fixed 30 % protein / 45 % carbs / 25 % fat split.
+
+`normalizeProfileSettings()` is the defensive front door for anything read out of storage — every
+screen calls it rather than trusting stored settings, because profiles written by older versions
+are missing fields.
+
+### Theme and i18n
+
+`ThemeContext` provides `{ isDarkMode, colors, toggleTheme, setDarkMode }`, persisted to
+AsyncStorage, defaulting to dark. Components take colors from `useTheme()` and build styles inside
+the component (`const styles = createStyles(colors)`), because a module-level `StyleSheet.create`
+cannot see the theme.
+
+`src/i18n/i18n.js` initialises i18next with `en` and `de`, picking the device language on first
+launch and remembering an explicit choice. Both locale files must stay at the same key count.
+
+## Project conventions
+
+### Human readability is the top priority
+
+- Write for a reader who is not holding the whole codebase in their head. Prefer straightforward
+  code over clever one-liners; avoid dense chained transforms where a loop reads better.
+- Every non-trivial block gets a plain-language comment explaining *what* and *why*, not *how*.
+- Explicit names over abbreviations (`caloriesConsumed`, not `kcalC`).
+- No micro-optimisation unless something is measurably slow, and then with a comment saying so.
+- When a simpler approach exists, take it even if marginally less efficient.
+
+### Hard rules
+
+- **No source file over 400 lines.** Split into focused modules before growing past it.
+
+  This rule is currently **violated by 12 files**, listed here so the debt is visible rather than
+  pretended away. Do not add lines to these; splitting them is tracked work:
+
+  | File | Lines |
+  |---|---|
+  | `src/utils/database.native.js` | 1355 |
+  | `src/screens/DietScreen.js` | 1323 |
+  | `src/utils/database.web.js` | 930 |
+  | `src/components/PresetMenuModal.js` | 929 |
+  | `src/screens/SettingsScreen.js` | 771 |
+  | `src/screens/CartScreen.js` | 633 |
+  | `src/components/AddDishModal.js` | 569 |
+  | `src/utils/storage.js` | 565 |
+  | `src/screens/ProfileSetupScreen.js` | 543 |
+  | `src/components/AddIngredientModal.js` | 542 |
+  | `src/components/PhaseIndicator.js` | 515 |
+  | `src/components/WeightHistory.js` | 472 |
+
+- **No hard-coded user-facing strings.** Everything goes through `react-i18next` with namespaced
+  keys (`dashboard.goodMorning`, `cart.selected`). **Add the key to `en` and `de` in the same
+  commit** — the two files are currently at 370 keys each and must stay equal. Known exception
+  still to fix: `src/utils/confirmAlert.js` hard-codes `Cancel` and `Delete`.
+- **No magic numbers.** Named constants live in `src/core/constants/`; colors in
+  `src/theme/colors.js`.
+- **JSDoc on every exported function**, with described `@param` and `@returns`. Enforced by ESLint.
+- **Unit tests are required for all calculation and data-transformation functions.**
+- **Platform parity.** Any change to `database.native.js` needs the matching change in
+  `database.web.js`, or web silently diverges. Same for anything added to `storage.js`.
+- **Naming.** `PascalCase.js` for components and screens, `camelCase.js` for everything else,
+  `kebab-case.md` for Markdown. `snake_case` for SQL columns, `camelCase` for the JS objects they
+  map to — the database layer does the translation so the rest of the app never sees `snake_case`.
+
+### Mandatory per-change steps
+
+1. **Branch.** Work happens on a `feature/<kebab-name>` or `fix/<kebab-name>` branch cut from `dev`
+   — never directly on `dev` or `main`. Merge back into `dev` with `--no-ff` and a
+   `merge: integrate <thing>` commit. `main` only ever receives a release merge from `dev`.
+2. **Changelog.** Record user-visible changes in `CHANGELOG.md` under `[Unreleased]`
+   (Keep a Changelog categories), in the same commit as the change.
+3. **Commit.** Every completed change is committed immediately and atomically, using
+   [Conventional Commits](https://www.conventionalcommits.org/): `<type>(<scope>): <description>`
+   with `feat`, `fix`, `refactor`, `test`, `chore`, `docs` or `perf`.
+   **Never `git push` unless explicitly asked.**
+4. **Tests.** Assess whether the change warrants automated tests. Either write them in the same
+   step, or explicitly say which coverage is still outstanding.
+
+### Testing layout
+
+Unit and component tests sit **next to the code they cover** as `<Module>.test.js`. Component and
+screen folders hold their own test:
+
+```
+Button/
+  Button.js
+  Button.test.js
+  index.js
+```
+
+Jest collects `src/**/*.test.js`. A test placed anywhere else silently never runs, so never invent
+a new location. Component tests render through `ThemeProvider`, since `useTheme()` throws outside
+it. Shared mocks — AsyncStorage, expo-sqlite, react-i18next, react-native-svg, gesture-handler,
+navigation, and the storage layer — live in `jest.setup.js`; **if a module path moves, its mock
+path in `jest.setup.js` must move with it**, or the mock stops applying and tests start hitting the
+real database without failing loudly.
+
+Maestro covers what Jest structurally cannot — real navigation and native rendering. Flows are
+`.maestro/*.yaml` and need an emulator plus a running dev server.
+
+## Current phase
+
+The app is feature-complete for planning meals but **cannot yet track what was actually eaten** —
+`DashboardScreen` currently shows a hardcoded demo figure. Active work, in order:
+
+1. Real meal check-off (`consumed_at` on `meal_plans`) and a Today card showing true consumed vs
+   target macros.
+2. Splitting the over-length files listed above.
+3. Backup and restore, so the database can leave the device.
+4. Sideloaded delivery to the developer's own iPhone via an unsigned IPA built in CI.
+
+App Store release and any watchOS companion are **out of scope** — both require a paid Apple
+Developer Program membership.
