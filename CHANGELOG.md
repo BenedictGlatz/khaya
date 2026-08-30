@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Babel path aliases (`@core`, `@shared`, `@features`, `@theme`, `@i18n`, `@data`, `@navigation`)
 - Meal check-off: planned meals can be marked as eaten, and the Dashboard's new **Today** card shows the next meal to check off plus calories, protein, carbs and fat eaten against the day's targets
 - Per-entry portion count on planned meals, so one entry can be half a portion or two portions (meal prep) instead of always the whole recipe
+- Meal planner rows now carry a check-off box and a portion badge; tapping the badge steps through 0.5x, 1x, 1.5x, 2x and 3x
 
 ### Changed
 
