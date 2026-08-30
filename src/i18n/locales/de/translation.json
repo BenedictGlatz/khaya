@@ -28,8 +28,7 @@
     "tagline1": "Smart planen.",
     "tagline2": "Besser essen.",
     "subtitle": "Der ultimative Begleiter für deine Fitnessziele.",
-    "getStarted": "Loslegen",
-    "login": "Anmelden"
+    "getStarted": "Loslegen"
   },
   "profile": {
     "header": "Profil einrichten",
@@ -84,8 +83,6 @@
     "goodMorning": "Guten Morgen",
     "goodAfternoon": "Guten Nachmittag",
     "goodEvening": "Guten Abend",
-    "seedSuccess": "✅ Datenbank befüllt!\n{{ingredientsAdded}} Zutaten\n{{dishesAdded}} Gerichte",
-    "seedError": "❌ Befüllung fehlgeschlagen: {{error}}",
     "today": {
       "title": "Heute",
       "nextMeal": "Nächste Mahlzeit",

@@ -28,7 +28,6 @@ import {
 } from '@core/calculations';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslation } from 'react-i18next';
-import { seedDatabase } from '@core/utils/seedDatabase';
 
 // Settings Icon - now accepts colors as prop
 const SettingsIcon = ({ color }) => (
@@ -168,15 +167,6 @@ const DashboardScreen = ({ navigation }) => {
 
         setProfile(updatedProfile);
         await saveUserProfile(updatedProfile);
-    };
-
-    const handleSeedDatabase = async () => {
-        const result = await seedDatabase();
-        if (result.success) {
-            alert(t('dashboard.seedSuccess', { ingredientsAdded: result.ingredientsAdded, dishesAdded: result.dishesAdded }));
-        } else {
-            alert(t('dashboard.seedError', { error: result.error }));
-        }
     };
 
     const handleTabPress = (tabId) => {
