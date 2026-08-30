@@ -97,7 +97,7 @@ jest.mock('@react-navigation/native', () => ({
 }));
 
 // Mock storage module
-jest.mock('./src/utils/storage', () => ({
+jest.mock('./src/core/storage/storage', () => ({
     loadUserProfile: jest.fn(() => Promise.resolve(null)),
     saveUserProfile: jest.fn(() => Promise.resolve()),
     getLatestWeight: jest.fn(() => Promise.resolve(null)),
@@ -118,7 +118,7 @@ jest.mock('./src/utils/storage', () => ({
 }));
 
 // Mock seedDatabase
-jest.mock('./src/utils/seedDatabase', () => ({
+jest.mock('./src/core/utils/seedDatabase', () => ({
     seedDatabase: jest.fn(() => Promise.resolve({ success: true, ingredientsAdded: 0, dishesAdded: 0 })),
 }));
 

@@ -3,17 +3,17 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { View, ActivityIndicator, Text, StyleSheet } from 'react-native';
 
-import WelcomeScreen from '../screens/WelcomeScreen';
-import ProfileSetupScreen from '../screens/ProfileSetupScreen';
-import DashboardScreen from '../screens/DashboardScreen';
-import DietScreen from '../screens/DietScreen';
-import SettingsScreen from '../screens/SettingsScreen';
-import CartScreen from '../screens/CartScreen';
-import DishesScreen from '../screens/DishesScreen';
-import IngredientsScreen from '../screens/IngredientsScreen';
-import { useTheme } from '../theme/ThemeContext';
-import { loadUserProfile } from '../utils/storage';
-import { createLogger } from '../utils/logger';
+import WelcomeScreen from '@features/profile/WelcomeScreen';
+import ProfileSetupScreen from '@features/profile/ProfileSetupScreen';
+import DashboardScreen from '@features/dashboard/DashboardScreen';
+import DietScreen from '@features/diet/DietScreen';
+import SettingsScreen from '@features/settings/SettingsScreen';
+import CartScreen from '@features/cart/CartScreen';
+import DishesScreen from '@features/dishes/DishesScreen';
+import IngredientsScreen from '@features/ingredients/IngredientsScreen';
+import { useTheme } from '@theme/ThemeContext';
+import { loadUserProfile } from '@core/storage';
+import { createLogger } from '@core/logger';
 
 const logger = createLogger('Navigation');
 

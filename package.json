@@ -25,6 +25,8 @@
     "collectCoverageFrom": [
       "src/**/*.{js,jsx}",
       "!src/**/*.test.{js,jsx}",
+      "!src/**/index.js",
+      "!src/**/*.styles.js",
       "!src/i18n/**"
     ],
     "coverageReporters": [
@@ -32,7 +34,19 @@
       "lcov",
       "html"
     ],
-    "coverageDirectory": "coverage"
+    "coverageDirectory": "coverage",
+    "testMatch": [
+      "<rootDir>/src/**/*.test.js"
+    ],
+    "moduleNameMapper": {
+      "^@core/(.*)$": "<rootDir>/src/core/$1",
+      "^@shared/(.*)$": "<rootDir>/src/shared/$1",
+      "^@features/(.*)$": "<rootDir>/src/features/$1",
+      "^@theme/(.*)$": "<rootDir>/src/theme/$1",
+      "^@i18n/(.*)$": "<rootDir>/src/i18n/$1",
+      "^@data/(.*)$": "<rootDir>/src/data/$1",
+      "^@navigation/(.*)$": "<rootDir>/src/navigation/$1"
+    }
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^2.2.0",
@@ -61,6 +75,7 @@
   "devDependencies": {
     "@testing-library/jest-native": "^5.4.3",
     "@testing-library/react-native": "^13.3.3",
+    "babel-plugin-module-resolver": "^5.0.3",
     "eslint": "^8.57.1",
     "eslint-plugin-jsdoc": "^62.8.0",
     "eslint-plugin-react": "^7.37.5",

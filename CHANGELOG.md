@@ -11,6 +11,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `CLAUDE.md` with project-specific guidance for Claude Code: commands, architecture, conventions, and the branching workflow
 - `MonthCalendar` component extracted from `DietScreen`, with 7 unit tests
+- `src/core/constants/` module as the home for shared numeric constants
+- Babel path aliases (`@core`, `@shared`, `@features`, `@theme`, `@i18n`, `@data`, `@navigation`)
+
+### Changed
+
+- Restructured `src/` by feature: `core/` for storage, calculations, logger and constants; `shared/` for generic UI primitives; `features/<area>/` for each app area. Every component and screen now lives in its own folder with its test and an `index.js` barrel
+- Tests moved next to the code they cover; `src/__tests__/` removed
+- `calculateMacros` and `calculateTargetCalories` now read their split, per-gram energy values and floor from `@core/constants` instead of inline numbers
+
+### Removed
+
+- `src/utils/database.js`, an unreachable Metro fallback that re-exported the native SQLite implementation and would have served it to web
 
 ### Fixed
 
