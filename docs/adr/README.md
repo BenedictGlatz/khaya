@@ -1,0 +1,20 @@
+# Architecture Decision Records
+
+One file per significant decision: what was decided, why, and what it costs. They exist so nobody
+(human or AI) re-opens a settled question without new information, and so the reasoning survives
+after the conversation that produced it is gone.
+
+| # | Decision | Status |
+|---|---|---|
+| [0001](0001-record-architecture-decisions.md) | Record architecture decisions as ADRs | Accepted |
+| [0002](0002-claude-through-subscription-via-mcp.md) | Claude edits meal plans through the subscription, via our own MCP server | Accepted |
+| [0003](0003-cloud-sync-on-cloudflare.md) | Planning data syncs to Cloudflare Workers + D1 | Accepted |
+| [0004](0004-ios-distribution-free-first.md) | iOS: sideload free first, paid account later, unlisted App Store at the end | Accepted |
+| [0005](0005-cloud-access-owner-only.md) | The cloud is invite-only, enforced on the server | Accepted |
+| [0006](0006-feature-based-folder-layout.md) | Source is grouped by feature, tests sit next to their module | Accepted |
+
+## Writing one
+
+Copy [template.md](template.md) to `NNNN-kebab-case-title.md` with the next free number. Keep it
+under a page. An accepted ADR is never edited in substance: to change a decision, write a new ADR
+that supersedes it and set the old one's status to `Superseded by NNNN`.

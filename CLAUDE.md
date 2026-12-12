@@ -2,6 +2,19 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Start here
+
+This project is developed AI-first: you start every session without memory, so the plan lives in
+[`docs/`](docs/README.md), not in chat history.
+
+- **What to work on:** [`docs/next-steps.md`](docs/next-steps.md) is the task queue. "Continue with
+  the roadmap" means: take its first open coding task. Milestones are in
+  [`docs/roadmap.md`](docs/roadmap.md).
+- **The big picture:** Mermaid diagrams in [`docs/architecture/`](docs/architecture/README.md).
+- **Why things are the way they are:** decision records in [`docs/adr/`](docs/adr/README.md). Read
+  the index before proposing a structural change. Do not reverse an accepted ADR silently; propose a
+  superseding one.
+
 ## Commands
 
 All commands run from the repository root. There is exactly one Node package root — no workspaces,
@@ -74,6 +87,13 @@ Adding a new native dependency usually means adding it there too.
 
 A single React Native app — Expo SDK 54, RN 0.81, React 19. Android, iOS and web from one codebase.
 **No backend, no accounts, no network calls.** Everything lives on the device.
+
+This is changing by design: milestones M4–M5 add an optional Cloudflare backend (`server/`) that
+syncs planning data and lets Claude edit meal plans over MCP
+([ADR 0002](docs/adr/0002-claude-through-subscription-via-mcp.md),
+[ADR 0003](docs/adr/0003-cloud-sync-on-cloudflare.md)). Until then the statement above holds, and
+afterwards the only network calls allowed are those of the sync module. The app must always keep
+working fully offline and without signing in.
 
 ### The layer cake
 
@@ -224,7 +244,7 @@ launch and remembering an explicit choice. Both locale files must stay at the sa
 - **No hard-coded user-facing strings.** Everything goes through `react-i18next` with namespaced
   keys (`dashboard.goodMorning`, `cart.selected`). **Add the key to `en` and `de` in the same
   commit** — the two files are currently at 370 keys each and must stay equal. Known exception
-  still to fix: `src/utils/confirmAlert.js` hard-codes `Cancel` and `Delete`.
+  still to fix: `src/core/utils/confirmAlert.js` hard-codes `Cancel` and `Delete`.
 - **No magic numbers.** Named constants live in `src/core/constants/`; colors in
   `src/theme/colors.js`.
 - **JSDoc on every exported function**, with described `@param` and `@returns`. Enforced by ESLint.
@@ -248,6 +268,10 @@ launch and remembering an explicit choice. Both locale files must stay at the sa
    **Never `git push` unless explicitly asked.**
 4. **Tests.** Assess whether the change warrants automated tests. Either write them in the same
    step, or explicitly say which coverage is still outstanding.
+5. **Docs.** In the same commit: remove a finished task from `docs/next-steps.md` (and pull the
+   next one up from the roadmap), tick a finished milestone in `docs/roadmap.md`, update any
+   diagram in `docs/architecture/` the change makes wrong, and write an ADR for a new significant
+   decision.
 
 ### Testing layout
 
@@ -273,14 +297,12 @@ Maestro covers what Jest structurally cannot — real navigation and native rend
 
 ## Current phase
 
-The app is feature-complete for planning meals but **cannot yet track what was actually eaten** —
-`DashboardScreen` currently shows a hardcoded demo figure. Active work, in order:
+Meal planning and meal check-off (M0) are done. Active milestone: **M1, codebase health** —
+clearing the lint warnings and splitting the over-length files listed above. After that: the app
+on the owner's iPhone via free sideloading (M2), backup and restore (M3), cloud sync (M4), Claude
+planning meals over MCP (M5), and finally a paid developer account and an unlisted App Store
+release (M6–M7).
 
-1. Real meal check-off (`consumed_at` on `meal_plans`) and a Today card showing true consumed vs
-   target macros.
-2. Clearing the remaining lint warnings and splitting the over-length files listed above.
-3. Backup and restore, so the database can leave the device.
-4. Sideloaded delivery to the developer's own iPhone via an unsigned IPA built in CI.
-
-App Store release and any watchOS companion are **out of scope** — both require a paid Apple
-Developer Program membership.
+The full plan is [`docs/roadmap.md`](docs/roadmap.md); the concrete next tasks are
+[`docs/next-steps.md`](docs/next-steps.md). A public, listed App Store app with open sign-up and a
+watchOS companion are **out of scope**.
