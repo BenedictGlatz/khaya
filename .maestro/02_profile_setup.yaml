@@ -1,35 +1,5 @@
+# Filling in the profile saves it and opens the dashboard, which greets the user by name.
 appId: com.fitfuel.mobile
 ---
-- launchApp:
-    clearState: true
-- tapOn: "Get Started"
-# Fill in profile form - tap on input fields via placeholder text
-- tapOn: "Enter your name"
-- inputText: "Test User"
-- hideKeyboard
-- scrollUntilVisible:
-    element:
-      text: "Height"
-    direction: DOWN
-- tapOn:
-    text: "180"
-    index: 0
-- inputText: "180"
-- hideKeyboard
-- scrollUntilVisible:
-    element:
-      text: "Starting Weight"
-    direction: DOWN
-- tapOn:
-    text: "80.0"
-    index: 0
-- inputText: "75"
-- hideKeyboard
-# Save profile and verify navigation to Dashboard
-- scrollUntilVisible:
-    element:
-      text: "Save & Continue"
-    direction: DOWN
-- tapOn: "Save & Continue"
-- waitForAnimationToEnd
+- runFlow: subflows/create_profile.yaml
 - assertVisible: "Test User"

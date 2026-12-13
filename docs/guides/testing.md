@@ -65,8 +65,11 @@ mock path in `jest.setup.js` too**, or the mock silently stops applying.
 
 Maestro taps through the installed app like a user. Flows are the `.maestro/*.yaml` files.
 
-> **Current state:** the flows are out of date. Three of the four tap a "Login" button the app no
-> longer has. Updating them is tracked as an issue; until then expect failures.
+The flows find elements by `testID` (`screen-diet`, `tab-cart`, `profile-save`, …), not by visible
+text, so they pass in either language. Each screen's root carries `screen-<name>`, each bottom-bar
+tab `tab-<id>`. A flow that needs a profile starts with `runFlow: subflows/create_profile.yaml`;
+files in `subflows/` are not run on their own. A new element a flow taps gets a `testID`; `Button`
+and `InputField` pass one through.
 
 Setup, once (Windows):
 

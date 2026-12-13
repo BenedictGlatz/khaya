@@ -21,6 +21,8 @@ export interface ButtonProps {
     style?: StyleProp<ViewStyle>;
     /** Extra styles for the title. */
     textStyle?: StyleProp<TextStyle>;
+    /** Handle for end-to-end tests, which must not depend on the translated title. */
+    testID?: string;
 }
 
 /**
@@ -36,6 +38,7 @@ const Button = ({
     loading = false,
     style,
     textStyle,
+    testID,
 }: ButtonProps): ReactElement => {
     const { colors } = useTheme();
 
@@ -73,6 +76,7 @@ const Button = ({
             onPress={onPress}
             disabled={disabled || loading}
             activeOpacity={0.8}
+            testID={testID}
         >
             {loading ? (
                 <ActivityIndicator color={variant === 'primary' ? colors.background : colors.primary} />

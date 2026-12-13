@@ -1,11 +1,14 @@
+# The dashboard shows the profile, survives a restart, and opens the settings.
 appId: com.fitfuel.mobile
 ---
+- runFlow: subflows/create_profile.yaml
+# A restart without clearing data must land on the dashboard again, not the welcome screen.
 - launchApp:
-    clearState: true
-# Navigate straight to Dashboard via login
-- tapOn: "Login"
-# Verify Dashboard elements
-- assertVisible: "User"
+    clearState: false
 - assertVisible:
-    id: "SettingsIcon"
-    optional: true
+    id: "screen-dashboard"
+- assertVisible: "Test User"
+- tapOn:
+    id: "dashboard-settings"
+- assertVisible:
+    id: "screen-settings"

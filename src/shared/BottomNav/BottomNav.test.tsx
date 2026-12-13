@@ -22,6 +22,14 @@ describe('BottomNav', () => {
         await waitFor(() => expect(loadTabOrder).toHaveBeenCalled());
     });
 
+    it('gives each tab the testID the Maestro flows tap', async () => {
+        const { getByTestId } = renderWithTheme(<BottomNav />);
+        for (const tabId of Object.keys(TAB_ROUTES)) {
+            expect(getByTestId(`tab-${tabId}`)).toBeTruthy();
+        }
+        await waitFor(() => expect(loadTabOrder).toHaveBeenCalled());
+    });
+
     it('reports the pressed tab', async () => {
         const onTabPress = jest.fn();
         const { getByText } = renderWithTheme(<BottomNav onTabPress={onTabPress} />);

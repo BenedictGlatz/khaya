@@ -120,7 +120,7 @@ const DishesScreen = ({ navigation }: RootScreenProps<'Dishes'>): ReactElement =
     );
 
     return (
-        <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+        <SafeAreaView testID="screen-dishes" style={[styles.container, { backgroundColor: colors.background }]}>
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
             <View style={styles.header}>

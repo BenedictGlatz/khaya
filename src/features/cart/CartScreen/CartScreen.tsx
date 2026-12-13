@@ -131,7 +131,7 @@ const CartScreen = ({ navigation }: RootScreenProps<'Cart'>): ReactElement => {
     };
 
     return (
-        <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+        <SafeAreaView testID="screen-cart" style={[styles.container, { backgroundColor: colors.background }]}>
             <StatusBar
                 barStyle={isDarkMode ? 'light-content' : 'dark-content'}
                 backgroundColor={colors.background}

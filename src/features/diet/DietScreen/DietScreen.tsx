@@ -84,7 +84,7 @@ const DietScreen = ({ navigation }: RootScreenProps<'Diet'>): ReactElement => {
     const slots = [...MEAL_SLOT_ORDER, ...day.snackKeys].map(toPlannerSlot);
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView testID="screen-diet" style={styles.container}>
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
             <View style={styles.header}>
