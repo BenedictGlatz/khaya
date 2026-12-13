@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A manually started GitHub Actions workflow that builds an unsigned iOS `.ipa` for sideloading with SideStore, no Mac needed
 - iOS build settings in `app.json`: bundle identifier `com.fitfuel.mobile` (as on Android) and build number 1
 - `CLAUDE.md` with project-specific guidance for Claude Code: commands, architecture, conventions, and the branching workflow
 - `MonthCalendar` component extracted from `DietScreen`, with 7 unit tests

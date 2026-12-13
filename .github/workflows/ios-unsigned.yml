@@ -1,0 +1,76 @@
+# Builds an unsigned iOS app (.ipa) in the cloud, so no Mac is needed.
+# SideStore on the iPhone signs it with a free Apple ID when installing
+# (docs/architecture/ios-delivery.md, stage 1).
+#
+# Runs only by hand (Actions → "iOS unsigned build" → Run workflow) or for a
+# release tag. It is not part of the `ci` check. On a private repository each
+# macOS minute counts ten times against the free Actions allowance, so this
+# does not run for every push; EAS Build's free tier is the fallback.
+name: iOS unsigned build
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-unsigned-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install
+        run: npm ci
+
+      # Generates the native ios/ project from app.json and installs the CocoaPods.
+      - name: Generate the iOS project
+        run: npx expo prebuild --platform ios --clean
+
+      # Archives a Release build with code signing switched off: the result is
+      # an .app that SideStore can sign later.
+      - name: Build the unsigned archive
+        shell: bash   # with pipefail, so a failed build is not hidden by the tail below
+        run: |
+          workspace=$(ls -d ios/*.xcworkspace | head -n 1)
+          scheme=$(basename "$workspace" .xcworkspace)
+          echo "Building scheme $scheme from $workspace"
+          xcodebuild archive \
+            -workspace "$workspace" \
+            -scheme "$scheme" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/FitFuel.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            | tail -n 200
+
+      # An .ipa is a zip with the .app inside a Payload folder.
+      - name: Package the .ipa
+        run: |
+          mkdir -p build/Payload
+          cp -R build/FitFuel.xcarchive/Products/Applications/*.app build/Payload/
+          cd build
+          zip -qry FitFuel-unsigned.ipa Payload
+          ls -lh FitFuel-unsigned.ipa
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: FitFuel-unsigned-ipa
+          path: build/FitFuel-unsigned.ipa
+          retention-days: 30
+          if-no-files-found: error
