@@ -10,7 +10,7 @@ import type { GoalPhase } from '@core/calculations';
 import { formatDayMonthYear } from '@core/utils/dates';
 import { useTranslations } from '@i18n/useTranslations';
 import { CalendarIcon, ChevronDownIcon } from '@features/dashboard/DashboardIcons';
-import DatePickerModal from '@features/dashboard/DatePickerModal';
+import DatePickerModal from '@shared/DatePickerModal';
 import PhasePickerModal from '@features/dashboard/PhasePickerModal';
 import { phaseProgress } from '@features/dashboard/phaseDates';
 import type { PhaseRange } from '@features/dashboard/phaseDates';

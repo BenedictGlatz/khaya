@@ -50,6 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Profile: the birthday is picked with the day / month / year picker instead of typed. A birthday typed as DD.MM.YYYY was ignored by the calorie calculation (it fell back to a default age); such birthdays from older versions are now read correctly
 - Every screen now starts below the fade under the status bar, so its first line no longer looks dimmed when scrolled all the way up
 - Android (and the web app on the iPhone home screen): the *Add Ingredient* and *Create Dish* sheets can be closed again. Their header no longer slides under the status bar, where the close button could not be tapped, and the white strip below them is gone
 - Scrolled content no longer ends at a hard edge under the status bar: a short fade into the background colour sits over the top of every screen

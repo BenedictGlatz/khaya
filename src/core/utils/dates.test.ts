@@ -1,4 +1,4 @@
-import { addDays, daysBetween, daysInMonth, formatDayMonthYear, fromLocalISODate, toLocalISODate, toWeekStartDay } from './dates';
+import { parseBirthday, addDays, daysBetween, daysInMonth, formatDayMonthYear, fromLocalISODate, toLocalISODate, toWeekStartDay } from './dates';
 
 describe('toLocalISODate', () => {
     it('names the local calendar day, also just before midnight', () => {
@@ -50,5 +50,23 @@ describe('toWeekStartDay', () => {
         expect(toWeekStartDay(undefined)).toBe(1);
         expect(toWeekStartDay(null)).toBe(1);
         expect(toWeekStartDay(2.5)).toBe(1);
+    });
+});
+
+describe('parseBirthday', () => {
+    it('reads the stored YYYY-MM-DD as local midnight', () => {
+        expect(parseBirthday('1995-12-24')).toEqual(new Date(1995, 11, 24));
+    });
+
+    it('reads DD.MM.YYYY, as older versions stored what was typed', () => {
+        expect(parseBirthday('24.12.1995')).toEqual(new Date(1995, 11, 24));
+        expect(parseBirthday(' 4.3.1990 ')).toEqual(new Date(1990, 2, 4));
+    });
+
+    it('gives null for nothing, other text or a day that does not exist', () => {
+        expect(parseBirthday(null)).toBeNull();
+        expect(parseBirthday('')).toBeNull();
+        expect(parseBirthday('Christmas')).toBeNull();
+        expect(parseBirthday('31.02.1995')).toBeNull();
     });
 });

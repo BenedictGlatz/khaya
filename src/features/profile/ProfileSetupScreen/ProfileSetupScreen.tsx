@@ -18,6 +18,7 @@ import { useProfileForm } from './useProfileForm';
 import strings from './ProfileSetupScreen.i18n';
 import { messageAlert } from '@core/utils/confirmAlert';
 import { TOP_FADE_HEIGHT } from '@core/constants';
+import BirthdayField from '@features/profile/BirthdayField';
 
 const GENDERS: FormGender[] = ['M', 'F'];
 
@@ -68,11 +69,10 @@ const ProfileSetupScreen = ({ navigation }: RootScreenProps<'ProfileSetup'>): Re
                         placeholder={t('namePlaceholder')}
                         testID="profile-name"
                     />
-                    <InputField
+                    <BirthdayField
                         label={t('birthday')}
                         value={values.birthday}
-                        onChangeText={text => setField('birthday', text)}
-                        placeholder="DD.MM.YYYY"
+                        onChange={isoDate => setField('birthday', isoDate)}
                     />
 
                     <View style={styles.fieldContainer}>
