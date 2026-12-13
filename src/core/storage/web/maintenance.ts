@@ -7,17 +7,23 @@ const logger = createLogger('WebDB:maintenance');
 
 // ==================== UTILITY ====================
 
+// Every key of the app's data starts with this; per-day snack slots and app
+// settings add the date or setting name to it.
+const DATA_KEY_PREFIX = '@fit_fuel_';
+// Flags of one-time imports; removing them would only make those run again.
+const MIGRATION_FLAG_SUFFIX = '_migration_complete';
+
 /**
- * Deletes all user data from AsyncStorage.
+ * Deletes every piece of user data from AsyncStorage: profile, weights,
+ * ingredients, dishes, meal plans, presets, snack slots and app settings.
+ * Theme and language are device preferences under other keys, and stay.
  * @returns True if cleared successfully, false on error
  */
 export const clearAllDataFromDB = async (): Promise<boolean> => {
     try {
-        await AsyncStorage.multiRemove([
-            STORAGE_KEYS.USER_PROFILE,
-            STORAGE_KEYS.WEIGHT_HISTORY,
-            STORAGE_KEYS.DAILY_DATA,
-        ]);
+        const allKeys = await AsyncStorage.getAllKeys();
+        const dataKeys = allKeys.filter(key => key.startsWith(DATA_KEY_PREFIX) && !key.endsWith(MIGRATION_FLAG_SUFFIX));
+        await AsyncStorage.multiRemove(dataKeys);
         return true;
     } catch (error) {
         logger.error('Error clearing data:', error);

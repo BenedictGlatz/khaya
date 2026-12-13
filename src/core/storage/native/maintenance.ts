@@ -1,24 +1,45 @@
 import { getDatabase } from './connection';
 import { createLogger } from '@core/logger';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { DatabaseStats } from '../types';
 
 const logger = createLogger('DB:maintenance');
 
 // ==================== UTILITY ====================
 
+// Every table holding user data, children before the tables they point to,
+// so no foreign key is ever left dangling while the rows go.
+const USER_DATA_TABLES = [
+    'meal_plans',
+    'dish_ingredients',
+    'dishes',
+    'ingredients',
+    'week_preset_days',
+    'week_presets',
+    'dynamic_slots',
+    'app_settings',
+    'daily_data',
+    'weight_history',
+    'user_activities',
+    'user_profile',
+] as const;
+
 /**
- * Deletes all user data from the database and resets migration flag.
+ * Deletes every row of user data: profile, weights, ingredients, dishes, meal
+ * plans, presets, snack slots and stored app settings. The tables stay. The
+ * flags that the AsyncStorage-era data was imported stay set, so that old data
+ * is not imported again on the next start. Theme and language are device
+ * preferences kept outside the database, and stay too.
  * @returns True if cleared successfully, false on error
  */
 export const clearAllDataFromDB = async (): Promise<boolean> => {
     try {
         const database = await getDatabase();
-        await database.execAsync(`
-            DELETE FROM user_activities; DELETE FROM user_profile;
-            DELETE FROM weight_history; DELETE FROM daily_data;
-        `);
-        await AsyncStorage.removeItem('@fit_fuel_migration_complete');
+        // One transaction: either everything goes, or nothing does.
+        await database.withTransactionAsync(async () => {
+            for (const table of USER_DATA_TABLES) {
+                await database.execAsync(`DELETE FROM ${table};`);
+            }
+        });
         return true;
     } catch (error) {
         logger.error('Error clearing data:', error);

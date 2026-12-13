@@ -9,7 +9,8 @@ import { useTranslations } from '@i18n/useTranslations';
 import { DEFAULT_PHASE_PERCENTS } from '@core/calculations';
 import { APP_VERSION } from '@core/constants/appVersion';
 import { seedDatabase } from '@core/utils/seedDatabase';
-import { messageAlert } from '@core/utils/confirmAlert';
+import { confirmAlert, messageAlert } from '@core/utils/confirmAlert';
+import { clearAllData } from '@core/storage';
 import BottomNav, { TAB_ROUTES } from '@shared/BottomNav';
 import type { TabId } from '@shared/BottomNav';
 import type { RootScreenProps } from '@navigation/types';
@@ -52,6 +53,19 @@ const SettingsScreen = ({ navigation }: RootScreenProps<'Settings'>): ReactEleme
             ? t('seedSuccess', { ingredientsAdded: result.ingredientsAdded, dishesAdded: result.dishesAdded })
             : t('seedError', { error: result.error });
         messageAlert(t('seedSampleData'), message);
+    };
+
+    // After everything is gone the app starts over on the welcome screen, with
+    // no way back to screens that would show data that no longer exists.
+    const handleClearAllData = (): void => {
+        confirmAlert(t('clearAllData'), t('clearAllDataMessage'), async () => {
+            const cleared = await clearAllData();
+            if (!cleared) {
+                messageAlert(t('clearAllData'), t('clearAllDataFailed'));
+                return;
+            }
+            navigation.reset({ index: 0, routes: [{ name: 'Welcome' }] });
+        });
     };
 
     return (
@@ -145,11 +159,15 @@ const SettingsScreen = ({ navigation }: RootScreenProps<'Settings'>): ReactEleme
                     </TouchableOpacity>
                     <Text style={[shared.settingDescription, styles.seedDescription]}>{t('seedDescription')}</Text>
 
-                    {/* Export and Clear have no function yet; they stay as placeholders until backup and restore (M3). */}
+                    {/* Export has no function yet; it comes with backup and restore (#57). */}
                     <TouchableOpacity style={[shared.settingButton, styles.exportButton]}>
                         <Text style={shared.settingButtonText}>{t('exportData')}</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity style={[shared.settingButton, styles.dangerButton]}>
+                    <TouchableOpacity
+                        testID="settings-clear-all-data"
+                        style={[shared.settingButton, styles.dangerButton]}
+                        onPress={handleClearAllData}
+                    >
                         <Text style={[shared.settingButtonText, styles.dangerButtonText]}>{t('clearAllData')}</Text>
                     </TouchableOpacity>
                 </View>
