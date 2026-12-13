@@ -1,7 +1,8 @@
 // We need to define __DEV__ before importing logger
-global.__DEV__ = true;
+(globalThis as { __DEV__?: boolean }).__DEV__ = true;
 
 import { createLogger, setGlobalLevel, setEnabled, getGlobalLevel, LogLevel } from './logger';
+import type { Logger } from './logger';
 
 describe('LogLevel constants', () => {
     it('defines correct numeric levels', () => {
@@ -14,7 +15,7 @@ describe('LogLevel constants', () => {
 });
 
 describe('createLogger', () => {
-    let logger;
+    let logger: Logger;
 
     beforeEach(() => {
         setGlobalLevel(LogLevel.DEBUG);
@@ -40,9 +41,10 @@ describe('createLogger', () => {
     it('logs info messages to console.info', () => {
         logger.info('hello');
         expect(console.info).toHaveBeenCalledTimes(1);
-        expect(console.info.mock.calls[0][0]).toContain('[INFO]');
-        expect(console.info.mock.calls[0][0]).toContain('[TestModule]');
-        expect(console.info.mock.calls[0][0]).toContain('hello');
+        const firstLine = jest.mocked(console.info).mock.calls[0]?.[0];
+        expect(firstLine).toContain('[INFO]');
+        expect(firstLine).toContain('[TestModule]');
+        expect(firstLine).toContain('hello');
     });
 
     it('logs additional arguments', () => {

@@ -7,19 +7,59 @@ import {
     MINIMUM_TARGET_CALORIES,
 } from '@core/constants';
 
+/** Biological sex as stored on the profile: 'M' or 'F'. */
+export type Gender = 'M' | 'F';
+
+/** The diet phase a user is in. */
+export type GoalPhase = 'bulk' | 'cut' | 'maintenance';
+
+/** One value per goal phase, e.g. the calorie adjustment in percent. */
+export type PerPhase<T> = Record<GoalPhase, T>;
+
+/** Hours spent per activity category in a day; all six add up to 24. */
+export type ActivityHours = Record<keyof typeof ACTIVITY_LEVELS, number>;
+
+/** Daily macro targets in grams. */
+export interface MacroTargets {
+    protein: number;
+    carbs: number;
+    fat: number;
+}
+
+/**
+ * Profile settings as they come out of storage or user input. Every field may
+ * be missing or malformed; the normalizers below turn them into safe values.
+ */
+export interface RawProfileSettings {
+    goalPhase?: string | null;
+    phasePercents?: Partial<Record<GoalPhase, unknown>> | null;
+    rangeLimiters?: Partial<Record<GoalPhase, unknown>> | null;
+    [key: string]: unknown;
+}
+
+/** Profile settings after normalization: every phase field is valid. */
+export type ProfileSettings<T extends RawProfileSettings = RawProfileSettings> = Omit<
+    T,
+    'goalPhase' | 'phasePercents' | 'rangeLimiters'
+> & {
+    goalPhase: GoalPhase;
+    phasePercents: PerPhase<number>;
+    rangeLimiters: PerPhase<number>;
+};
+
 /**
  * Calculate basal metabolic rate using the Harris-Benedict formula.
- * @param {number} weight - Body weight in kg
- * @param {number} height - Height in cm
- * @param {number} age - Age in years
- * @param {string} gender - 'M' for male or 'F' for female
- * @returns {number} Rounded BMR value in kcal
+ * @param weight - Body weight in kg
+ * @param height - Height in cm
+ * @param age - Age in years
+ * @param gender - 'M' for male or 'F' for female; anything else counts as 'M'
+ * @returns Rounded BMR value in kcal
  */
-export const calculateBMR = (weight, height, age, gender) => {
+export const calculateBMR = (weight: number, height: number, age: number, gender: Gender | string): number => {
     if (!weight || !height || !age) return 0;
 
     // Harris-Benedict variant provided in requirements.
-    const normalizedGender = gender === 'F' ? 'F' : 'M';
+    const normalizedGender: Gender = gender === 'F' ? 'F' : 'M';
     const bmr = normalizedGender === 'M'
         ? 66.473 + (13.752 * weight) + (5.003 * height) - (6.755 * age)
         : 655.096 + (9.563 * weight) + (1.850 * height) - (4.676 * age);
@@ -35,15 +75,15 @@ export const ACTIVITY_LEVELS = {
     sitWalk: 1.65,
     walkStand: 1.85,
     stressful: 2.2,
-};
+} as const;
 
-export const DEFAULT_GOAL_PHASE = 'maintenance';
-export const DEFAULT_PHASE_PERCENTS = {
+export const DEFAULT_GOAL_PHASE: GoalPhase = 'maintenance';
+export const DEFAULT_PHASE_PERCENTS: PerPhase<number> = {
     bulk: 10,
     cut: -15,
     maintenance: 3.5,
 };
-export const DEFAULT_RANGE_LIMITERS = {
+export const DEFAULT_RANGE_LIMITERS: PerPhase<number> = {
     bulk: 100,
     cut: 100,
     maintenance: 100,
@@ -56,14 +96,18 @@ export const PHASE_PERCENT_MAX_CUT = 0;
 export const PHASE_PERCENT_MIN = -50;
 export const PHASE_PERCENT_MAX = 50;
 
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
+
+// Read a stored value as a number, or fall back when it is not a finite one.
+const finiteOr = (value: unknown, fallback: number): number =>
+    (Number.isFinite(Number(value)) ? Number(value) : fallback);
 
 /**
  * Normalize a goal phase string to a valid phase identifier.
- * @param {string} goal - Raw goal phase value
- * @returns {string} One of 'bulk', 'cut', or 'maintenance'
+ * @param goal - Raw goal phase value; the legacy 'maintain' maps to 'maintenance'
+ * @returns One of 'bulk', 'cut', or 'maintenance'
  */
-export const normalizeGoalPhase = (goal) => {
+export const normalizeGoalPhase = (goal: string | null | undefined): GoalPhase => {
     if (goal === 'maintain') return 'maintenance';
     if (goal === 'bulk' || goal === 'cut' || goal === 'maintenance') return goal;
     return DEFAULT_GOAL_PHASE;
@@ -71,33 +115,37 @@ export const normalizeGoalPhase = (goal) => {
 
 /**
  * Normalize range limiter values with safe defaults.
- * @param {object} rangeLimiters - Raw range limiter settings
- * @returns {object} Normalized range limiters for bulk, cut, and maintenance
+ * @param rangeLimiters - Raw range limiter settings
+ * @returns Normalized range limiters for bulk, cut, and maintenance
  */
-export const normalizeRangeLimiters = (rangeLimiters) => {
+export const normalizeRangeLimiters = (
+    rangeLimiters?: Partial<Record<GoalPhase, unknown>> | null,
+): PerPhase<number> => {
     const safeInput = rangeLimiters || {};
     return {
-        bulk: Math.max(0, Number.isFinite(Number(safeInput.bulk)) ? Number(safeInput.bulk) : DEFAULT_RANGE_LIMITERS.bulk),
-        cut: Math.max(0, Number.isFinite(Number(safeInput.cut)) ? Number(safeInput.cut) : DEFAULT_RANGE_LIMITERS.cut),
-        maintenance: Math.max(0, Number.isFinite(Number(safeInput.maintenance)) ? Number(safeInput.maintenance) : DEFAULT_RANGE_LIMITERS.maintenance),
+        bulk: Math.max(0, finiteOr(safeInput.bulk, DEFAULT_RANGE_LIMITERS.bulk)),
+        cut: Math.max(0, finiteOr(safeInput.cut, DEFAULT_RANGE_LIMITERS.cut)),
+        maintenance: Math.max(0, finiteOr(safeInput.maintenance, DEFAULT_RANGE_LIMITERS.maintenance)),
     };
 };
 
 /**
  * Normalize phase percentage adjustments with clamped bounds.
- * @param {object} phasePercents - Raw phase percentage settings
- * @returns {object} Normalized phase percentages for bulk, cut, and maintenance
+ * @param phasePercents - Raw phase percentage settings
+ * @returns Normalized phase percentages for bulk, cut, and maintenance
  */
-export const normalizePhasePercents = (phasePercents) => {
+export const normalizePhasePercents = (
+    phasePercents?: Partial<Record<GoalPhase, unknown>> | null,
+): PerPhase<number> => {
     const safeInput = phasePercents || {};
     return {
         bulk: clamp(
-            Number.isFinite(Number(safeInput.bulk)) ? Number(safeInput.bulk) : DEFAULT_PHASE_PERCENTS.bulk,
+            finiteOr(safeInput.bulk, DEFAULT_PHASE_PERCENTS.bulk),
             PHASE_PERCENT_MIN_BULK,
             PHASE_PERCENT_MAX_BULK,
         ),
         cut: clamp(
-            Number.isFinite(Number(safeInput.cut)) ? Number(safeInput.cut) : DEFAULT_PHASE_PERCENTS.cut,
+            finiteOr(safeInput.cut, DEFAULT_PHASE_PERCENTS.cut),
             PHASE_PERCENT_MIN_CUT,
             PHASE_PERCENT_MAX_CUT,
         ),
@@ -107,11 +155,13 @@ export const normalizePhasePercents = (phasePercents) => {
 
 /**
  * Normalize all profile settings including goal phase, phase percents, and range limiters.
- * @param {object} settings - Raw profile settings object
- * @returns {object} Profile settings with all values normalized
+ * @param settings - Raw profile settings object
+ * @returns Profile settings with all values normalized; other fields pass through unchanged
  */
-export const normalizeProfileSettings = (settings) => {
-    const safeSettings = settings || {};
+export const normalizeProfileSettings = <T extends RawProfileSettings>(
+    settings: T | null | undefined,
+): ProfileSettings<T> => {
+    const safeSettings = (settings || {}) as T;
     return {
         ...safeSettings,
         goalPhase: normalizeGoalPhase(safeSettings.goalPhase),
@@ -122,11 +172,11 @@ export const normalizeProfileSettings = (settings) => {
 
 /**
  * Calculate total daily energy expenditure based on PAL weighting.
- * @param {number} bmr - Basal metabolic rate in kcal
- * @param {object} activities - Hours spent per activity category (must total 24)
- * @returns {number} Rounded TDEE value in kcal
+ * @param bmr - Basal metabolic rate in kcal
+ * @param activities - Hours spent per activity category (must total 24); missing ones use defaults
+ * @returns Rounded TDEE value in kcal, or 0 when the hours do not add up to 24
  */
-export const calculateTDEE = (bmr, activities) => {
+export const calculateTDEE = (bmr: number, activities?: Partial<ActivityHours> | null): number => {
     if (!bmr || bmr <= 0) return 0;
 
     const {
@@ -155,13 +205,18 @@ export const calculateTDEE = (bmr, activities) => {
 
 /**
  * Calculate target calories based on TDEE, goal phase, and optional adjustment.
- * @param {number} tdee - Total daily energy expenditure in kcal
- * @param {string} [goal] - Goal phase ('bulk', 'cut', or 'maintenance')
- * @param {number} [adjustment] - Manual calorie adjustment in kcal
- * @param {object} [phasePercents] - Phase percentage overrides
- * @returns {number} Target calories, floored at MINIMUM_TARGET_CALORIES
+ * @param tdee - Total daily energy expenditure in kcal
+ * @param goal - Goal phase ('bulk', 'cut', or 'maintenance')
+ * @param adjustment - Manual calorie adjustment in kcal
+ * @param phasePercents - Phase percentage overrides
+ * @returns Target calories, floored at MINIMUM_TARGET_CALORIES
  */
-export const calculateTargetCalories = (tdee, goal = DEFAULT_GOAL_PHASE, adjustment = 0, phasePercents) => {
+export const calculateTargetCalories = (
+    tdee: number,
+    goal: string = DEFAULT_GOAL_PHASE,
+    adjustment: number | string = 0,
+    phasePercents?: Partial<Record<GoalPhase, unknown>> | null,
+): number => {
     const normalizedGoal = normalizeGoalPhase(goal);
     const normalizedPercents = normalizePhasePercents(phasePercents);
     const phasePercent = normalizedPercents[normalizedGoal];
@@ -173,10 +228,10 @@ export const calculateTargetCalories = (tdee, goal = DEFAULT_GOAL_PHASE, adjustm
 
 /**
  * Calculate age in years from a birthday string.
- * @param {string} birthday - Birthday in ISO date format (YYYY-MM-DD)
- * @returns {number} Current age in years
+ * @param birthday - Birthday in ISO date format (YYYY-MM-DD)
+ * @returns Current age in years, or 0 without a birthday
  */
-export const calculateAge = (birthday) => {
+export const calculateAge = (birthday: string | null | undefined): number => {
     if (!birthday) return 0;
 
     const birthDate = new Date(birthday);
@@ -193,10 +248,10 @@ export const calculateAge = (birthday) => {
 
 /**
  * Calculate macro targets from total calories using a 30/45/25 split.
- * @param {number} targetCalories - Daily calorie target in kcal
- * @returns {{protein: number, carbs: number, fat: number}} Macro targets in grams
+ * @param targetCalories - Daily calorie target in kcal
+ * @returns Macro targets in grams
  */
-export const calculateMacros = (targetCalories) => {
+export const calculateMacros = (targetCalories: number): MacroTargets => {
     // Split the calorie target by DEFAULT_MACRO_SPLIT, then convert each share
     // of kcal into grams using that macro's energy density.
     return {

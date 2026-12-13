@@ -6,7 +6,7 @@ export const CALORIES_PER_GRAM = Object.freeze({
     protein: 4,
     carbs: 4,
     fat: 9,
-});
+} as const);
 
 /** Days in a week — the width of every calendar and planner grid. */
 export const DAYS_PER_WEEK = 7;
@@ -19,7 +19,7 @@ export const DEFAULT_MACRO_SPLIT = Object.freeze({
     protein: 0.30,
     carbs: 0.45,
     fat: 0.25,
-});
+} as const);
 
 /** Portions eaten by a planned meal entry when the user has not said otherwise. */
 export const DEFAULT_SERVINGS_EATEN = 1;
@@ -28,4 +28,10 @@ export const DEFAULT_SERVINGS_EATEN = 1;
  * Order meals are eaten in. Slots outside this list (the numbered snacks) sort
  * after it, so "the next meal" follows the day rather than insertion order.
  */
-export const MEAL_SLOT_ORDER = Object.freeze(['breakfast', 'lunch', 'dinner']);
+export const MEAL_SLOT_ORDER = Object.freeze(['breakfast', 'lunch', 'dinner'] as const);
+
+/** The three main meals of a day; numbered snack slots come on top of these. */
+export type MainMealSlot = (typeof MEAL_SLOT_ORDER)[number];
+
+/** A nutrient that carries energy: the keys of {@link CALORIES_PER_GRAM}. */
+export type Macronutrient = keyof typeof CALORIES_PER_GRAM;

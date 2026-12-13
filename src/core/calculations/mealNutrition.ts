@@ -9,15 +9,45 @@
 
 import { DEFAULT_SERVINGS_EATEN } from '@core/constants';
 
-const EMPTY_NUTRITION = Object.freeze({ calories: 0, protein: 0, carbs: 0, fat: 0, price: 0 });
+/** Energy, macros and cost of some amount of food. */
+export interface Nutrition {
+    calories: number;
+    protein: number;
+    carbs: number;
+    fat: number;
+    price: number;
+}
+
+/**
+ * Whole-recipe totals of a dish. Rows straight from SQLite use snake_case,
+ * mapped objects use camelCase, so both spellings are accepted.
+ */
+export interface DishTotals {
+    servings?: number | string | null;
+    total_servings?: number | string | null;
+    totalCalories?: number | string | null;
+    total_calories?: number | string | null;
+    totalProtein?: number | string | null;
+    total_protein?: number | string | null;
+    totalCarbs?: number | string | null;
+    total_carbs?: number | string | null;
+    totalFat?: number | string | null;
+    total_fat?: number | string | null;
+    totalPrice?: number | string | null;
+    total_price?: number | string | null;
+}
+
+type DishTotalKey = Exclude<keyof DishTotals, 'servings' | 'total_servings'>;
+
+const EMPTY_NUTRITION: Readonly<Nutrition> = Object.freeze({ calories: 0, protein: 0, carbs: 0, fat: 0, price: 0 });
 
 /**
  * Coerce a stored portion count into a usable positive number.
- * @param {*} value - Raw value from the database or user input
- * @param {number} [fallback] - Value to use when the input is unusable
- * @returns {number} A finite number greater than zero
+ * @param value - Raw value from the database or user input
+ * @param fallback - Value to use when the input is unusable
+ * @returns A finite number greater than zero
  */
-export const normalizeServings = (value, fallback = 1) => {
+export const normalizeServings = (value: unknown, fallback = 1): number => {
     const parsed = Number(value);
     if (!Number.isFinite(parsed) || parsed <= 0) return fallback;
     return parsed;
@@ -25,11 +55,14 @@ export const normalizeServings = (value, fallback = 1) => {
 
 /**
  * Scale a dish's whole-recipe totals down to the portions actually eaten.
- * @param {object} dish - Dish totals, using either camelCase or snake_case keys
- * @param {number} [servingsEaten] - Portions eaten from that dish
- * @returns {{calories: number, protein: number, carbs: number, fat: number, price: number}} Scaled nutrition
+ * @param dish - Dish totals, using either camelCase or snake_case keys
+ * @param servingsEaten - Portions eaten from that dish
+ * @returns Scaled nutrition
  */
-export const mealEntryNutrition = (dish, servingsEaten = DEFAULT_SERVINGS_EATEN) => {
+export const mealEntryNutrition = (
+    dish: DishTotals | null | undefined,
+    servingsEaten: number | string | null = DEFAULT_SERVINGS_EATEN,
+): Nutrition => {
     if (!dish) return { ...EMPTY_NUTRITION };
 
     // A recipe always yields at least one portion, so a missing or zero
@@ -38,7 +71,8 @@ export const mealEntryNutrition = (dish, servingsEaten = DEFAULT_SERVINGS_EATEN)
     const portionsEaten = normalizeServings(servingsEaten, DEFAULT_SERVINGS_EATEN);
     const factor = portionsEaten / portionsPerRecipe;
 
-    const read = (camel, snake) => Number(dish[camel] ?? dish[snake] ?? 0) || 0;
+    const read = (camel: DishTotalKey, snake: DishTotalKey): number =>
+        Number(dish[camel] ?? dish[snake] ?? 0) || 0;
 
     return {
         calories: read('totalCalories', 'total_calories') * factor,
@@ -51,10 +85,12 @@ export const mealEntryNutrition = (dish, servingsEaten = DEFAULT_SERVINGS_EATEN)
 
 /**
  * Add up the nutrition of many already-scaled meal entries.
- * @param {Array<object>} entries - Entries carrying calories/protein/carbs/fat/price
- * @returns {{calories: number, protein: number, carbs: number, fat: number, price: number}} Summed nutrition
+ * @param entries - Entries carrying calories/protein/carbs/fat/price
+ * @returns Summed nutrition
  */
-export const sumNutrition = (entries) => {
+export const sumNutrition = (
+    entries: ReadonlyArray<Partial<Record<keyof Nutrition, unknown>> | null | undefined> | null | undefined,
+): Nutrition => {
     const total = { ...EMPTY_NUTRITION };
     for (const entry of entries || []) {
         if (!entry) continue;

@@ -16,16 +16,35 @@ export const LogLevel = Object.freeze({
     WARN: 2,
     ERROR: 3,
     SILENT: 4,
-});
+} as const);
 
-const LEVEL_LABELS = {
+/** A numeric log level; see {@link LogLevel}. */
+export type LogLevelValue = (typeof LogLevel)[keyof typeof LogLevel];
+
+/** The levels that actually print something. */
+type PrintingLevel = Exclude<LogLevelValue, typeof LogLevel.SILENT>;
+
+type ConsoleMethod = 'debug' | 'info' | 'warn' | 'error';
+
+/** Writes one message at one level, with any extra values appended as-is. */
+export type LogMethod = (message: string, ...args: unknown[]) => void;
+
+/** A logger scoped to one module, as returned by {@link createLogger}. */
+export interface Logger {
+    debug: LogMethod;
+    info: LogMethod;
+    warn: LogMethod;
+    error: LogMethod;
+}
+
+const LEVEL_LABELS: Record<PrintingLevel, string> = {
     [LogLevel.DEBUG]: 'DEBUG',
     [LogLevel.INFO]: 'INFO',
     [LogLevel.WARN]: 'WARN',
     [LogLevel.ERROR]: 'ERROR',
 };
 
-const LEVEL_METHODS = {
+const LEVEL_METHODS: Record<PrintingLevel, ConsoleMethod> = {
     [LogLevel.DEBUG]: 'debug',
     [LogLevel.INFO]: 'info',
     [LogLevel.WARN]: 'warn',
@@ -33,7 +52,7 @@ const LEVEL_METHODS = {
 };
 
 // Global configuration
-let globalLevel = typeof __DEV__ !== 'undefined' && __DEV__
+let globalLevel: LogLevelValue = typeof __DEV__ !== 'undefined' && __DEV__
     ? LogLevel.DEBUG
     : LogLevel.WARN;
 let globalEnabled = true;
@@ -41,32 +60,32 @@ let globalEnabled = true;
 /**
  * Set the minimum log level globally.
  * Messages below this level will be suppressed.
- * @param {number} level - One of LogLevel.DEBUG, INFO, WARN, ERROR, SILENT
+ * @param level - One of LogLevel.DEBUG, INFO, WARN, ERROR, SILENT; anything else is ignored
  */
-export function setGlobalLevel(level) {
+export function setGlobalLevel(level: number): void {
     if (level < LogLevel.DEBUG || level > LogLevel.SILENT) {
         return;
     }
-    globalLevel = level;
+    globalLevel = level as LogLevelValue;
 }
 
 /**
  * Enable or disable all logging globally.
- * @param {boolean} enabled - Whether logging is enabled
+ * @param enabled - Whether logging is enabled
  */
-export function setEnabled(enabled) {
+export function setEnabled(enabled: boolean): void {
     globalEnabled = !!enabled;
 }
 
 /**
  * Get the current global log level.
- * @returns {number} The current global log level
+ * @returns The current global log level
  */
-export function getGlobalLevel() {
+export function getGlobalLevel(): LogLevelValue {
     return globalLevel;
 }
 
-function formatMessage(level, moduleName, message) {
+function formatMessage(level: PrintingLevel, moduleName: string, message: string): string {
     const timestamp = new Date().toISOString();
     const label = LEVEL_LABELS[level];
     return `[${timestamp}] [${label}] [${moduleName}] ${message}`;
@@ -74,17 +93,17 @@ function formatMessage(level, moduleName, message) {
 
 /**
  * Create a logger instance scoped to a specific module.
- * @param {string} moduleName - Name of the module (e.g. 'DatabaseNative', 'App')
- * @returns {{ debug: Function, info: Function, warn: Function, error: Function }} Logger instance with level methods
+ * @param moduleName - Name of the module (e.g. 'DatabaseNative', 'App')
+ * @returns Logger instance with level methods
  */
-export function createLogger(moduleName) {
-    function log(level, message, ...args) {
+export function createLogger(moduleName: string): Logger {
+    function log(level: PrintingLevel, message: string, ...args: unknown[]): void {
         if (!globalEnabled || level < globalLevel) {
             return;
         }
 
         const formatted = formatMessage(level, moduleName, message);
-        const method = LEVEL_METHODS[level] || 'log';
+        const method = LEVEL_METHODS[level];
 
         if (args.length > 0) {
             console[method](formatted, ...args);
