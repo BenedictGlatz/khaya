@@ -12,9 +12,9 @@
     "test:e2e": "node scripts/e2e.js",
     "test:e2e:report": "node scripts/e2e.js --report",
     "test:e2e:flows": "node scripts/e2e.js --no-build",
-    "lint": "eslint src/ App.tsx index.ts --ext .ts,.tsx --max-warnings 0",
-    "lint:fix": "eslint src/ App.tsx index.ts --ext .ts,.tsx --fix",
-    "typecheck": "tsc --noEmit",
+    "lint": "eslint src/ server/ functions/ App.tsx index.ts --ext .ts,.tsx --max-warnings 0",
+    "lint:fix": "eslint src/ server/ functions/ App.tsx index.ts --ext .ts,.tsx --fix",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p server",
     "check": "npm run lint && npm run typecheck && npm test",
     "prepare": "git config core.hooksPath .githooks || exit 0"
   },
@@ -40,7 +40,8 @@
     ],
     "coverageDirectory": "coverage",
     "testMatch": [
-      "<rootDir>/src/**/*.test.{ts,tsx}"
+      "<rootDir>/src/**/*.test.{ts,tsx}",
+      "<rootDir>/server/**/*.test.ts"
     ],
     "moduleNameMapper": {
       "^@core/(.*)$": "<rootDir>/src/core/$1",
@@ -78,6 +79,7 @@
   },
   "private": true,
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261210.1",
     "@testing-library/jest-native": "^5.4.3",
     "@testing-library/react-native": "^13.3.3",
     "@types/jest": "^29.5.14",

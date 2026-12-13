@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  */
-import { shareText } from './share.web';
+import { copyText, shareText } from './share.web';
 
 // jsdom has neither navigator.share nor navigator.clipboard; each test sets what it needs.
 const setNavigator = (key: 'share' | 'clipboard', value: unknown): void => {
@@ -37,5 +37,13 @@ describe('shareText (web)', () => {
 
     it('fails when neither is there', async () => {
         expect(await shareText('Rice')).toBe('failed');
+    });
+
+    it('copies with copyText, and says when it cannot', async () => {
+        expect(await copyText('key')).toBe(false);
+        const writeText = jest.fn().mockResolvedValue(undefined);
+        setNavigator('clipboard', { writeText });
+        expect(await copyText('key')).toBe(true);
+        expect(writeText).toHaveBeenCalledWith('key');
     });
 });

@@ -3,6 +3,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { loadWeightHistory, saveWeightEntry } from '@core/storage';
 import type { ISODate, WeightHistory } from '@core/storage/types';
 import { createLogger } from '@core/logger';
+import { importHealthWeights } from '@core/healthImport';
 import { latestChange, latestWeight, toChartPoints } from '@features/dashboard/weightChartData';
 import type { ChartPoint, WeightView } from '@features/dashboard/weightChartData';
 
@@ -24,7 +25,7 @@ export interface WeightHistoryState {
 
 /**
  * The weight history behind the dashboard's weight card, reloaded each time
- * the screen comes into focus.
+ * the screen comes into focus, after adding the weigh-ins sent from Apple Health.
  * @param fallbackWeight - Shown as the current weight until the first weigh-in, e.g. the profile's
  * @returns The chart data, the current weight and its trend, and the save action
  */
@@ -34,6 +35,8 @@ export const useWeightHistory = (fallbackWeight: number): WeightHistoryState => 
 
     const reload = useCallback(async (): Promise<void> => {
         try {
+            // Weigh-ins sent from Apple Health first (web only; does nothing offline).
+            await importHealthWeights();
             setHistory(await loadWeightHistory());
         } catch (error) {
             logger.error('Failed to load the weight history:', error);

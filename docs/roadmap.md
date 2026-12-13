@@ -66,6 +66,9 @@ they sign in on shows it, also after working offline. See
   the web backend tracks rows instead of whole blobs.
 - Server: Pages Functions (`functions/api/`) with a D1 database; every call checks the Cloudflare
   Access token and is scoped to that user's e-mail. Owner: create the D1 database and bindings.
+- The weight from Apple Health through an iOS Shortcut (#112,
+  [ADR 0014](adr/0014-weight-from-apple-health-through-a-shortcut.md)): built, including the Access
+  token check in `server/accessAuth.ts` the sync server reuses. Works once the database is there.
 - `src/core/sync/` in the app: pull, then push, on open, when the network returns and after edits;
   a note while changes are not saved yet.
 - First sign-in on a device: an empty account takes the device's data; otherwise the account's data

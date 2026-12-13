@@ -19,6 +19,7 @@ after the conversation that produced it is gone.
 | [0011](0011-web-app-on-cloudflare-pages-behind-access.md) | The iPhone uses the web app on Cloudflare Pages, behind Cloudflare Access, while sideloading is blocked | Accepted |
 | [0012](0012-web-app-is-the-iphone-path.md) | The web app is how Fit Fuel reaches the iPhone; the native iOS release is deferred | Accepted |
 | [0013](0013-every-users-data-in-the-cloud-local-first.md) | Every user's data lives in the cloud under their login; each device keeps a synced local copy | Accepted |
+| [0014](0014-weight-from-apple-health-through-a-shortcut.md) | The weight comes from Apple Health through an iOS Shortcut and a key of its own | Accepted |
 
 ## Writing one
 

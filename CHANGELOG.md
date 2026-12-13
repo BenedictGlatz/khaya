@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The weight from Apple Health: an iOS Shortcut sends each weigh-in the scale app writes to Health to Fit Fuel, and it appears in the weight history when the dashboard opens. Settings → Apple Health (web app) creates the Shortcut's key; the setup is in `docs/guides/web-hosting.md`, section 6. Works once the cloud database is set up
 - Share the shopping list: a share button on the cart sends what is left to buy as text, grouped by store section, through the share sheet (messages, mail, notes, …). In a browser without a share sheet the list is copied to the clipboard
 - A search field on the Dishes and Ingredients lists: type part of a name to narrow the list. Upper and lower case and accents do not matter, and several words must all appear ("chick bowl" finds "Chicken bowl")
 - Swipe left or right on Planner, Cart, Home, Dishes or Ingredients to open the neighbouring tab, in the order the bottom bar shows, including an order rearranged by dragging. The first and last tab do not wrap around; scrolling up and down works as before

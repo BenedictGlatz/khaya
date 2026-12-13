@@ -1,7 +1,7 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, StatusBar } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, StatusBar, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
@@ -18,6 +18,7 @@ import PhaseCard from '@features/settings/PhaseCard';
 import CaloriePreview from '@features/settings/CaloriePreview';
 import LanguagePicker from '@features/settings/LanguagePicker';
 import SettingToggleRow from '@features/settings/SettingToggleRow';
+import HealthImportSection from '@features/settings/HealthImportSection';
 import type { AdjustablePhase } from '@features/settings/phaseSettings';
 import { useSettings } from './useSettings';
 import { useDataActions } from './useDataActions';
@@ -30,7 +31,8 @@ const ADJUSTABLE_PHASES: AdjustablePhase[] = ['bulk', 'cut'];
 
 /**
  * Settings: the profile link, the planner week, the bulk and cut adjustments
- * with a calorie preview, theme, language, notifications, the data actions
+ * with a calorie preview, theme, language, notifications, the Apple Health
+ * import (web only), the data actions
  * (sample data, export, restore, clear all) and the app version.
  * @param props - Screen props from the navigator
  * @returns Rendered settings screen
@@ -130,6 +132,9 @@ const SettingsScreen = ({ navigation }: RootScreenProps<'Settings'>): ReactEleme
                         onValueChange={settings.setNotifications}
                     />
                 </View>
+
+                {/* The weight import runs through the web app's server, so only the web app offers it. */}
+                {Platform.OS === 'web' ? <HealthImportSection origin={window.location.origin} /> : null}
 
                 <View style={shared.section}>
                     <Text style={shared.sectionTitle}>{t('data')}</Text>
