@@ -1,1 +1,2 @@
-export { default } from './BottomNav';
+export { default, TAB_ROUTES } from './BottomNav';
+export type { BottomNavProps, TabId } from './BottomNav';

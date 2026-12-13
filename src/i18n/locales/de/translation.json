@@ -128,26 +128,6 @@
     "eaten": "Gegessen",
     "notEaten": "Nicht gegessen"
   },
-  "cart": {
-    "shoppingCart": "Einkaufsliste",
-    "need": "Benötigt: {{grams}}g",
-    "inStock": "vorrätig: {{grams}}g",
-    "inStockLabel": "Auf Lager ✓",
-    "other": "Sonstige",
-    "section": "Abteilung {{num}}",
-    "nothingToBuy": "Nichts zu kaufen!",
-    "nothingToBuySubtitle": "Plane Mahlzeiten für die kommende Woche und die Zutaten erscheinen hier.",
-    "itemsToBuy": "Zu kaufende Artikel",
-    "alreadyInStock": "Bereits auf Lager",
-    "selectAll": "Alle auswählen",
-    "deselectAll": "Alle abwählen",
-    "selected": "{{count}} ausgewählt",
-    "total": "Gesamt: €{{amount}}",
-    "confirmPurchase": "Einkauf bestätigen",
-    "confirmPurchaseTitle": "Einkauf bestätigen",
-    "confirmPurchaseMessage": "{{count}} Artikel als gekauft markieren?\n\nDie gekauften Mengen werden deinem Zutatenbestand hinzugefügt.",
-    "stockUpdateError": "Bestand konnte nicht aktualisiert werden. Bitte versuche es erneut."
-  },
   "dishes": {
     "header": "Gerichte",
     "empty": "Noch keine Gerichte. Tippe auf + um eins zu erstellen!",

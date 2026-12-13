@@ -128,26 +128,6 @@
     "eaten": "Eaten",
     "notEaten": "Not eaten"
   },
-  "cart": {
-    "shoppingCart": "Shopping Cart",
-    "need": "Need: {{grams}}g",
-    "inStock": "in stock: {{grams}}g",
-    "inStockLabel": "In Stock ✓",
-    "other": "Other",
-    "section": "Section {{num}}",
-    "nothingToBuy": "Nothing to buy!",
-    "nothingToBuySubtitle": "Plan meals for the upcoming week and ingredients will appear here.",
-    "itemsToBuy": "Items to buy",
-    "alreadyInStock": "Already in stock",
-    "selectAll": "Select All",
-    "deselectAll": "Deselect All",
-    "selected": "{{count}} selected",
-    "total": "Total: €{{amount}}",
-    "confirmPurchase": "Confirm Purchase",
-    "confirmPurchaseTitle": "Confirm Purchase",
-    "confirmPurchaseMessage": "Mark {{count}} item(s) as bought?\n\nThis will add the purchased quantities to your ingredient stock.",
-    "stockUpdateError": "Failed to update stock. Please try again."
-  },
   "dishes": {
     "header": "Dishes",
     "empty": "No dishes yet. Tap + to create one!",
