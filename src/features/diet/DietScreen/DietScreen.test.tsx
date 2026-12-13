@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, fireEvent, waitFor, act } from '@testing-library/react-native';
+import { render, fireEvent, waitFor, act, within } from '@testing-library/react-native';
 import { getMealPlanForDate, loadAllDishes, loadAllWeekPresets, loadDynamicSlots, saveDynamicSlots, saveMealPlanItem } from '@core/storage';
 import type { Dish } from '@core/storage/types';
 import type { RootScreenProps } from '@navigation/types';
@@ -36,6 +36,19 @@ describe('DietScreen', () => {
         });
         expect(loadDynamicSlots).toHaveBeenCalled();
         expect(queryAllByLabelText('MealSlotSection:deleteSnack')).toHaveLength(0);
+    });
+
+    it('pins the week and the targets on top of the scrolling meals', async () => {
+        const { getByTestId, getByText } = renderScreen();
+        const scroll = getByTestId('planner-scroll');
+        // The pinned top is the scroll view's first child, so a swipe on it scrolls the meals.
+        expect(scroll.props.stickyHeaderIndices).toEqual([0]);
+        expect(within(scroll).getByText('DietScreen:dailyGoal')).toBeTruthy();
+        expect(within(scroll).getByText('DietScreen:breakfast')).toBeTruthy();
+        expect(getByText('DietScreen:mealPlanner')).toBeTruthy();
+        await act(async () => {
+            await new Promise(resolve => setTimeout(resolve, 0));
+        });
     });
 
     it('shows the snacks stored for the day', async () => {
