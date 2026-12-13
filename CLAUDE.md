@@ -93,7 +93,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **488 tests across 71 suites, all passing.** A drop in that count means a test file
+Test baseline: **479 tests across 71 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -125,12 +125,21 @@ renders), awaits `initDatabase()` behind a loading gate, then mounts the provide
 assume the database is open and the theme is available; they never re-check.
 
 `src/navigation/AppNavigator.tsx` is a native-stack navigator with `headerShown: false` and
-`animation: 'none'` globally. Its `initialRouteName` is chosen at runtime: `Dashboard` if a profile
-with a name exists, otherwise `Welcome`. There is no tab navigator — `BottomNav` is a plain
-component each screen renders itself and drives via `navigation.navigate`; `TAB_ROUTES` in
-`BottomNav.tsx` says which route each tab opens.
+`animation: 'none'` globally: `Welcome`, `ProfileSetup`, `Tabs` and `Settings`. Its
+`initialRouteName` is chosen at runtime: `Tabs` if a profile with a name exists, otherwise `Welcome`.
 
-The routes and their params are declared once, in `RootStackParamList` (`src/navigation/types.ts`),
+`Tabs` is `TabsNavigator.tsx`, a material-top-tabs navigator (a pager; `react-native-pager-view` on
+native, a pan responder on web) holding the five bottom-bar screens side by side, in the order the
+user gave the bar ([ADR 0015](docs/adr/0015-tab-screens-in-a-pager.md)). A swipe drags the screen
+with the finger and shows the neighbour moving in; neighbours are rendered ahead
+(`lazyPreloadDistance: 1`). Its tab bar is `PagerTabBar`, which wraps `BottomNav` and slides an
+indicator with the pager. Tab screens do **not** render `BottomNav` themselves and pad only the top
+of the safe area (`TAB_SCREEN_EDGES`); `useFocusEffect` fires when their page becomes the shown one.
+Inside a tab screen, `navigation.navigate('Cart')` reaches a sibling tab; from a stack screen it is
+`navigate('Tabs', { screen: 'Cart' })`. `TAB_ROUTES` in `BottomNav.tsx` says which route each tab opens.
+`Settings` and `ProfileSetup` still draw a plain `BottomNav` of their own.
+
+The routes and their params are declared once, in `RootStackParamList` and `TabParamList` (`src/navigation/types.ts`),
 which is also registered globally for React Navigation, so `navigation.navigate('Diet')` and
 `useNavigation()` are type-checked everywhere. A new screen is added there first. Screens type their
 props with `RootScreenProps<'Diet'>`.
@@ -187,7 +196,7 @@ its test and an `index.ts` barrel.
 ```
 src/
   core/         storage/ calculations/ backup/ haptics/ share/ logger/ constants/ utils/ -> @core
-  shared/       Button/ InputField/ ConfirmModal/ DatePickerModal/ BottomNav/ TabSwipeArea/ TopFade/
+  shared/       Button/ InputField/ ConfirmModal/ DatePickerModal/ BottomNav/ TopFade/
                 HapticSwitch/ SearchField/ useSheetInsets/
                 icons/                                               -> @shared
   features/                                                          -> @features

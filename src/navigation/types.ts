@@ -1,26 +1,47 @@
+import type { CompositeScreenProps, NavigatorScreenParams } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { MaterialTopTabScreenProps } from '@react-navigation/material-top-tabs';
 
 /**
- * Every route of the root stack and the params it takes. None takes any yet;
- * a route that needs params changes its `undefined` to an object type here,
- * and every `navigate()` call is then checked against it.
+ * The five screens of the bottom bar. They live side by side in one pager
+ * (`TabsNavigator`), so a swipe shows the neighbouring screen moving in.
  */
-export type RootStackParamList = {
-    Welcome: undefined;
-    ProfileSetup: undefined;
+export type TabParamList = {
     Dashboard: undefined;
     Diet: undefined;
     Cart: undefined;
     Dishes: undefined;
     Ingredients: undefined;
+};
+
+/**
+ * Every route of the root stack and the params it takes. `Tabs` holds the
+ * pager with the five tab screens; navigating to one of those from a stack
+ * screen goes through it: `navigate('Tabs', { screen: 'Diet' })`.
+ */
+export type RootStackParamList = {
+    Welcome: undefined;
+    ProfileSetup: undefined;
+    Tabs: NavigatorScreenParams<TabParamList> | undefined;
     Settings: undefined;
 };
 
-/** The name of a route in the root stack. */
-export type RouteName = keyof RootStackParamList;
+/** The name of one of the tab screens. */
+export type TabRouteName = keyof TabParamList;
+
+/** The name of any screen: a route of the root stack or a tab screen. */
+export type RouteName = Exclude<keyof RootStackParamList, 'Tabs'> | TabRouteName;
+
+/** The props React Navigation passes to a tab screen: its own, and the stack's around it. */
+export type TabScreenProps<Route extends TabRouteName> = CompositeScreenProps<
+    MaterialTopTabScreenProps<TabParamList, Route>,
+    NativeStackScreenProps<RootStackParamList>
+>;
 
 /** The props React Navigation passes to the screen registered for `Route`. */
-export type RootScreenProps<Route extends RouteName> = NativeStackScreenProps<RootStackParamList, Route>;
+export type RootScreenProps<Route extends RouteName> = Route extends TabRouteName
+    ? TabScreenProps<Route>
+    : NativeStackScreenProps<RootStackParamList, Exclude<Route, TabRouteName>>;
 
 // Makes useNavigation() and the navigation prop typed across the app without
 // passing the param list to each call. This is React Navigation's documented

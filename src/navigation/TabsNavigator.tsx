@@ -1,0 +1,77 @@
+import React, { useEffect, useState } from 'react';
+import type { ReactElement } from 'react';
+import { View } from 'react-native';
+import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
+import DashboardScreen from '@features/dashboard/DashboardScreen';
+import DietScreen from '@features/diet/DietScreen';
+import CartScreen from '@features/cart/CartScreen';
+import DishesScreen from '@features/dishes/DishesScreen';
+import IngredientsScreen from '@features/ingredients/IngredientsScreen';
+import type { TabId } from '@shared/BottomNav';
+import { orderTabIds } from '@shared/BottomNav/tabOrder';
+import { loadTabOrder } from '@core/storage';
+import { useTheme } from '@theme/ThemeContext';
+import PagerTabBar from './PagerTabBar';
+import type { TabParamList } from './types';
+
+const Tab = createMaterialTopTabNavigator<TabParamList>();
+
+// One screen of the pager. A switch rather than a lookup table, so each
+// screen's name and component stay checked against each other.
+const renderTabScreen = (tabId: TabId): ReactElement => {
+    switch (tabId) {
+        case 'planner':
+            return <Tab.Screen key={tabId} name="Diet" component={DietScreen} />;
+        case 'cart':
+            return <Tab.Screen key={tabId} name="Cart" component={CartScreen} />;
+        case 'home':
+            return <Tab.Screen key={tabId} name="Dashboard" component={DashboardScreen} />;
+        case 'dishes':
+            return <Tab.Screen key={tabId} name="Dishes" component={DishesScreen} />;
+        case 'ingredients':
+            return <Tab.Screen key={tabId} name="Ingredients" component={IngredientsScreen} />;
+    }
+};
+
+/**
+ * The five tab screens side by side in a pager, in the bottom bar's order.
+ * Swiping drags the screen with the finger and shows its neighbour moving in,
+ * like turning a page; the neighbours are rendered ahead so they are there
+ * mid-swipe. The first and last tab do not wrap around. Pressing a tab jumps
+ * straight to it.
+ * @returns The tab navigator
+ */
+const TabsNavigator = (): ReactElement => {
+    const { colors } = useTheme();
+    const [order, setOrder] = useState<TabId[] | null>(null);
+
+    // The pages must follow the bar's saved order, so wait for it.
+    useEffect(() => {
+        let mounted = true;
+        loadTabOrder()
+            .then(saved => { if (mounted) setOrder(orderTabIds(saved)); })
+            .catch(() => { if (mounted) setOrder(orderTabIds(null)); });
+        return () => { mounted = false; };
+    }, []);
+
+    if (!order) {
+        return <View style={{ flex: 1, backgroundColor: colors.background }} />;
+    }
+
+    return (
+        <Tab.Navigator
+            initialRouteName="Dashboard"
+            tabBarPosition="bottom"
+            tabBar={props => <PagerTabBar {...props} onOrderChange={setOrder} />}
+            screenOptions={{
+                lazy: true,
+                lazyPreloadDistance: 1,
+                sceneStyle: { backgroundColor: colors.background },
+            }}
+        >
+            {order.map(renderTabScreen)}
+        </Tab.Navigator>
+    );
+};
+
+export default TabsNavigator;

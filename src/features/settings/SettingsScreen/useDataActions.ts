@@ -43,7 +43,7 @@ export const useDataActions = (navigation: RootScreenProps<'Settings'>['navigati
     // Start over where a fresh start would land: the dashboard with a profile, else the welcome screen.
     const startOver = async (): Promise<void> => {
         const profile = await loadUserProfile();
-        navigation.reset({ index: 0, routes: [{ name: profile?.name ? 'Dashboard' : 'Welcome' }] });
+        navigation.reset({ index: 0, routes: [{ name: profile?.name ? 'Tabs' : 'Welcome' }] });
     };
 
     const seedSampleData = async (): Promise<void> => {
