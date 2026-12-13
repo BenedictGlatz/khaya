@@ -15,7 +15,7 @@ card showing consumed vs target. Merged in `de6a204`.
 
 Goal: a clean base before the app grows a backend.
 
-- Lint at zero warnings (baseline in `CLAUDE.md`; most `no-unused-styles` hits are false positives).
+- ~~Lint at zero warnings.~~ Done in #18; `npm run lint` now fails on any warning.
 - ~~The files over 400 lines split into hooks and sub-components.~~ Done; the meal planner last, in #16.
 - ~~`confirmAlert` strings moved into i18n.~~ Done in #7.
 - ~~TypeScript migration ([ADR 0007](adr/0007-typescript-incremental-migration.md)).~~ Done in

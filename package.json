@@ -11,7 +11,7 @@
     "test:coverage": "jest --coverage",
     "test:e2e": "maestro test --format junit --output ./reports/e2e-results.xml .maestro/",
     "test:e2e:report": "npm run test:e2e && npx junit2html ./reports/e2e-results.xml ./reports/e2e-report.html",
-    "lint": "eslint src/ App.tsx index.ts --ext .ts,.tsx",
+    "lint": "eslint src/ App.tsx index.ts --ext .ts,.tsx --max-warnings 0",
     "lint:fix": "eslint src/ App.tsx index.ts --ext .ts,.tsx --fix",
     "typecheck": "tsc --noEmit",
     "check": "npm run lint && npm run typecheck && npm test",

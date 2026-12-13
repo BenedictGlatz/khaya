@@ -1,3 +1,4 @@
+/* eslint-disable no-console -- These tests spy on the console methods the logger writes to. */
 // We need to define __DEV__ before importing logger
 (globalThis as { __DEV__?: boolean }).__DEV__ = true;
 

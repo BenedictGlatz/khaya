@@ -74,14 +74,15 @@ component documents its props once, on its exported `<Name>Props` interface, and
 (`babel.config.js`, `metro.config.js`, `jest.setup*.js`) are the only JavaScript left, and are not
 linted.
 
-**The lint is not clean, and the goal is to get it there — do not add to it.** Current baseline for
-`src/`:
+**The lint is clean, and `npm run lint` keeps it so:** it runs with `--max-warnings 0`, so a single
+warning fails it, the pre-push hook and CI. A warning that is genuinely wrong for one spot is
+disabled there with a comment saying why (as in `logger.ts`), never globally. Per rule:
 
 | Rule | Count |
 |---|---|
 | `react-native/no-unused-styles` | 0 |
 | `no-unused-vars` | 0 |
-| `no-console` | 9 warnings (mostly `logger.ts` and its test, where it is legitimate) |
+| `no-console` | 0 (disabled, with reasons, in `logger.ts` and its test) |
 | `react-hooks/exhaustive-deps` | 0 |
 | **errors** | **0** |
 
