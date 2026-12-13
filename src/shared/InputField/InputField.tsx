@@ -1,22 +1,36 @@
 import React from 'react';
+import type { ReactElement } from 'react';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
+import type { KeyboardTypeOptions, StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
+
+/** Props of {@link InputField}. All texts arrive already translated. */
+export interface InputFieldProps {
+    /** Label shown above the input. */
+    label?: string;
+    value?: string;
+    onChangeText?: (text: string) => void;
+    placeholder?: string;
+    keyboardType?: KeyboardTypeOptions;
+    /** Hides the text, for passwords. */
+    secureTextEntry?: boolean;
+    multiline?: boolean;
+    /** Visible lines when `multiline` is set. */
+    numberOfLines?: number;
+    /** Unit shown after the input, e.g. "kg". */
+    suffix?: string;
+    /** Extra styles for the outer container. */
+    style?: StyleProp<ViewStyle>;
+    /** Extra styles for the text input itself. */
+    inputStyle?: StyleProp<TextStyle>;
+    /** Error message; also turns the border red. */
+    error?: string;
+}
+
 /**
  * Themed text input field with label and optional unit suffix.
- * @param {object} props - Component props
- * @param {string} [props.label] - Input label text
- * @param {string} [props.value] - Current input value
- * @param {Function} [props.onChangeText] - Text change handler
- * @param {string} [props.placeholder] - Placeholder text
- * @param {string} [props.keyboardType] - Keyboard type
- * @param {boolean} [props.secureTextEntry] - Whether to hide text (password fields)
- * @param {boolean} [props.multiline] - Whether multiline input is enabled
- * @param {number} [props.numberOfLines] - Number of visible lines for multiline
- * @param {string} [props.suffix] - Unit suffix displayed after the input
- * @param {object} [props.style] - Additional container style overrides
- * @param {object} [props.inputStyle] - Additional input element style overrides
- * @param {string} [props.error] - Error message text
- * @returns {React.ReactElement} Rendered input field
+ * @param props - Component props, see {@link InputFieldProps}
+ * @returns Rendered input field
  */
 const InputField = ({
     label,
@@ -31,7 +45,7 @@ const InputField = ({
     style,
     inputStyle,
     error,
-}) => {
+}: InputFieldProps): ReactElement => {
     const { colors } = useTheme();
 
     const dynamicStyles = {
@@ -45,8 +59,8 @@ const InputField = ({
 
     return (
         <View style={[styles.container, style]}>
-            {label && <Text style={[styles.label, dynamicStyles.label]}>{label}</Text>}
-            <View style={[styles.inputContainer, dynamicStyles.inputContainer, error && dynamicStyles.inputError]}>
+            {label ? <Text style={[styles.label, dynamicStyles.label]}>{label}</Text> : null}
+            <View style={[styles.inputContainer, dynamicStyles.inputContainer, error ? dynamicStyles.inputError : null]}>
                 <TextInput
                     style={[styles.input, dynamicStyles.input, inputStyle, multiline && styles.multilineInput]}
                     value={value}
@@ -58,9 +72,9 @@ const InputField = ({
                     multiline={multiline}
                     numberOfLines={numberOfLines}
                 />
-                {suffix && <Text numberOfLines={1} style={[styles.suffix, dynamicStyles.suffix]}>{suffix}</Text>}
+                {suffix ? <Text numberOfLines={1} style={[styles.suffix, dynamicStyles.suffix]}>{suffix}</Text> : null}
             </View>
-            {error && <Text style={[styles.errorText, dynamicStyles.errorText]}>{error}</Text>}
+            {error ? <Text style={[styles.errorText, dynamicStyles.errorText]}>{error}</Text> : null}
         </View>
     );
 };

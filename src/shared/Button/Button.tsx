@@ -1,18 +1,32 @@
 import React from 'react';
+import type { ReactElement } from 'react';
 import { TouchableOpacity, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
+
+/** The look of a button: filled, on a surface, or outlined. */
+export type ButtonVariant = 'primary' | 'secondary' | 'outline';
+
+/** Props of {@link Button}. */
+export interface ButtonProps {
+    /** Label text, already translated. */
+    title: string;
+    onPress: () => void;
+    /** Visual variant; defaults to `'primary'`. */
+    variant?: ButtonVariant;
+    disabled?: boolean;
+    /** Shows a spinner instead of the title and ignores presses. */
+    loading?: boolean;
+    /** Extra styles for the button itself. */
+    style?: StyleProp<ViewStyle>;
+    /** Extra styles for the title. */
+    textStyle?: StyleProp<TextStyle>;
+}
 
 /**
  * Themed button component with primary, secondary, and outline variants.
- * @param {object} props - Component props
- * @param {string} props.title - Button label text
- * @param {Function} props.onPress - Press handler callback
- * @param {string} [props.variant] - Visual variant ('primary', 'secondary', 'outline')
- * @param {boolean} [props.disabled] - Whether the button is disabled
- * @param {boolean} [props.loading] - Whether to show a loading spinner
- * @param {object} [props.style] - Additional button style overrides
- * @param {object} [props.textStyle] - Additional text style overrides
- * @returns {React.ReactElement} Rendered button
+ * @param props - Component props, see {@link ButtonProps}
+ * @returns Rendered button
  */
 const Button = ({
     title,
@@ -22,7 +36,7 @@ const Button = ({
     loading = false,
     style,
     textStyle,
-}) => {
+}: ButtonProps): ReactElement => {
     const { colors } = useTheme();
 
     const dynamicStyles = {

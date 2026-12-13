@@ -79,7 +79,7 @@ and `App.js` alone has 59 indent errors against the 4-space rule because of it.
 | Rule | Count |
 |---|---|
 | `react-native/no-unused-styles` | 0 |
-| `no-unused-vars` | 34 warnings |
+| `no-unused-vars` | 29 warnings |
 | `no-console` | 9 warnings (mostly `logger.ts` and its test, where it is legitimate) |
 | `react-hooks/exhaustive-deps` | 4 warnings |
 | **errors** | **0** |
@@ -89,7 +89,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **146 tests across 15 suites, all passing.** A drop in that count means a test file
+Test baseline: **150 tests across 16 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -122,7 +122,8 @@ assume the database is open and the theme is available; they never re-check.
 `src/navigation/AppNavigator.tsx` is a native-stack navigator with `headerShown: false` and
 `animation: 'none'` globally. Its `initialRouteName` is chosen at runtime: `Dashboard` if a profile
 with a name exists, otherwise `Welcome`. There is no tab navigator — `BottomNav` is a plain
-component each screen renders itself and drives via `navigation.navigate`.
+component each screen renders itself and drives via `navigation.navigate`; `TAB_ROUTES` in
+`BottomNav.tsx` says which route each tab opens.
 
 The routes and their params are declared once, in `RootStackParamList` (`src/navigation/types.ts`),
 which is also registered globally for React Navigation, so `navigation.navigate('Diet')` and
