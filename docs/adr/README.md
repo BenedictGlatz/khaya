@@ -20,6 +20,7 @@ after the conversation that produced it is gone.
 | [0012](0012-web-app-is-the-iphone-path.md) | The web app is how Fit Fuel reaches the iPhone; the native iOS release is deferred | Accepted |
 | [0013](0013-every-users-data-in-the-cloud-local-first.md) | Every user's data lives in the cloud under their login; each device keeps a synced local copy | Accepted |
 | [0014](0014-weight-from-apple-health-through-a-shortcut.md) | The weight comes from Apple Health through an iOS Shortcut and a key of its own | Accepted |
+| [0015](0015-tab-screens-in-a-pager.md) | The five bottom-bar screens live side by side in a pager | Accepted |
 
 ## Writing one
 

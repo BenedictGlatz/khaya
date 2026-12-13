@@ -3,7 +3,6 @@ import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import { loadAllDishes, deleteDish } from '@core/storage';
 import type { Dish } from '@core/storage/types';
 import { confirmAlert } from '@core/utils/confirmAlert';
-import type { RootScreenProps } from '@navigation/types';
 import DishesScreen from './DishesScreen';
 import { ThemeProvider } from '@theme/ThemeContext';
 
@@ -12,12 +11,7 @@ jest.mock('@core/utils/confirmAlert', () => ({
     confirmAlert: jest.fn((_title: string, _message: string, onConfirm: () => void) => onConfirm()),
 }));
 
-const navigation = { navigate: jest.fn() };
-
-const renderScreen = () => {
-    const props = { navigation, route: { key: 'Dishes', name: 'Dishes' } } as unknown as RootScreenProps<'Dishes'>;
-    return render(<ThemeProvider><DishesScreen {...props} /></ThemeProvider>);
-};
+const renderScreen = () => render(<ThemeProvider><DishesScreen /></ThemeProvider>);
 
 const bowl: Dish = {
     id: 4, name: 'Chicken bowl', servings: 2, totalCalories: 812.4, totalProtein: 60.2, totalCarbs: 70, totalFat: 20,
@@ -27,7 +21,6 @@ const bowl: Dish = {
 describe('DishesScreen', () => {
     afterEach(() => {
         jest.mocked(loadAllDishes).mockResolvedValue([]);
-        navigation.navigate.mockClear();
     });
 
     it('filters the list by the search, and says when nothing matches', async () => {
@@ -64,10 +57,4 @@ describe('DishesScreen', () => {
         await waitFor(() => expect(deleteDish).toHaveBeenCalledWith(4));
     });
 
-    it('navigates to the screen of a pressed tab', async () => {
-        const { findByText, getByText } = renderScreen();
-        await findByText('DishesScreen:empty');
-        fireEvent.press(getByText('BottomNav:cart'));
-        expect(navigation.navigate).toHaveBeenCalledWith('Cart');
-    });
 });

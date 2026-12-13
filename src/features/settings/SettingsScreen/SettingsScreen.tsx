@@ -46,7 +46,7 @@ const SettingsScreen = ({ navigation }: RootScreenProps<'Settings'>): ReactEleme
     const dataActions = useDataActions(navigation);
 
     const handleTabPress = (tabId: TabId): void => {
-        navigation.navigate(TAB_ROUTES[tabId]);
+        navigation.navigate('Tabs', { screen: TAB_ROUTES[tabId] });
     };
 
     return (

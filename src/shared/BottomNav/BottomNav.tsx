@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, PanResponder, Dimensions } from 'react-native';
 import { useTranslations } from '@i18n/useTranslations';
-import type { RouteName } from '@navigation/types';
+import type { TabRouteName } from '@navigation/types';
 import { useTheme } from '@theme/ThemeContext';
 import { saveTabOrder, loadTabOrder } from '@core/storage';
 import strings from './BottomNav.i18n';
@@ -15,7 +15,7 @@ import type { TabId } from './tabOrder';
 export type { TabId };
 
 /** The screen each tab opens. */
-export const TAB_ROUTES: Readonly<Record<TabId, RouteName>> = {
+export const TAB_ROUTES: Readonly<Record<TabId, TabRouteName>> = {
     planner: 'Diet',
     cart: 'Cart',
     home: 'Dashboard',
@@ -48,6 +48,8 @@ export interface BottomNavProps {
     activeTab?: TabId;
     /** Called with the pressed tab; the screen navigates, usually to `TAB_ROUTES[tabId]`. */
     onTabPress?: (tabId: TabId) => void;
+    /** Called with the new order after a tab was dragged to another place. */
+    onOrderChange?: (order: TabId[]) => void;
 }
 
 /**
@@ -56,7 +58,7 @@ export interface BottomNavProps {
  * @param props - Component props, see {@link BottomNavProps}
  * @returns Rendered bottom navigation bar
  */
-const BottomNav = ({ activeTab = 'home', onTabPress }: BottomNavProps): ReactElement => {
+const BottomNav = ({ activeTab = 'home', onTabPress, onOrderChange }: BottomNavProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     const [tabs, setTabs] = useState<Tab[]>(DEFAULT_TABS);
@@ -69,6 +71,9 @@ const BottomNav = ({ activeTab = 'home', onTabPress }: BottomNavProps): ReactEle
     // Refs that mirror state so PanResponder callbacks always see current values
     const draggedIndexRef = useRef<number | null>(null);
     const tabsRef = useRef<Tab[]>(DEFAULT_TABS);
+    // The PanResponder below is made once, so it reads the latest callback through a ref.
+    const onOrderChangeRef = useRef(onOrderChange);
+    onOrderChangeRef.current = onOrderChange;
 
     useEffect(() => {
         draggedIndexRef.current = draggedIndex;
@@ -164,6 +169,7 @@ const BottomNav = ({ activeTab = 'home', onTabPress }: BottomNavProps): ReactEle
                 if (draggedIndexRef.current !== null) {
                     const tabOrder = tabsRef.current.map(tab => tab.id);
                     saveTabOrder(tabOrder);
+                    onOrderChangeRef.current?.(tabOrder);
                     cancelDrag();
                 }
             },

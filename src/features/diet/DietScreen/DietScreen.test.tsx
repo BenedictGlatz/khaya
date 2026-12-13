@@ -2,21 +2,15 @@ import React from 'react';
 import { render, fireEvent, waitFor, act, within } from '@testing-library/react-native';
 import { getMealPlanForDate, loadAllDishes, loadAllWeekPresets, loadDynamicSlots, saveDynamicSlots, saveMealPlanItem } from '@core/storage';
 import type { Dish } from '@core/storage/types';
-import type { RootScreenProps } from '@navigation/types';
 import { ThemeProvider } from '@theme/ThemeContext';
 import DietScreen from './DietScreen';
-
-const navigation = { navigate: jest.fn() };
 
 const oats: Dish = {
     id: 7, name: 'Oats', servings: 1, totalCalories: 400, totalProtein: 20, totalCarbs: 60, totalFat: 8, totalPrice: 1,
     ingredients: [], createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z',
 };
 
-const renderScreen = () => {
-    const props = { navigation, route: { key: 'Diet', name: 'Diet' } } as unknown as RootScreenProps<'Diet'>;
-    return render(<ThemeProvider><DietScreen {...props} /></ThemeProvider>);
-};
+const renderScreen = () => render(<ThemeProvider><DietScreen /></ThemeProvider>);
 
 describe('DietScreen', () => {
     beforeEach(() => {

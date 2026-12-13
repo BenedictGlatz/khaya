@@ -109,7 +109,7 @@ describe('SettingsScreen', () => {
         ));
         await pressDialogButton(alertSpy, 'destructive');
         expect(importAllData).toHaveBeenCalledWith({ platform: 'native', tables: { dishes: [{ id: 7 }] } });
-        expect(navigation.reset).toHaveBeenCalledWith({ index: 0, routes: [{ name: 'Dashboard' }] });
+        expect(navigation.reset).toHaveBeenCalledWith({ index: 0, routes: [{ name: 'Tabs' }] });
     });
 
     it('does nothing when no file is picked', async () => {

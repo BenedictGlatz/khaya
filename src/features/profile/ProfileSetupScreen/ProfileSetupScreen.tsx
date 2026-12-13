@@ -37,13 +37,13 @@ const ProfileSetupScreen = ({ navigation }: RootScreenProps<'ProfileSetup'>): Re
     const { values, setField } = form;
 
     const handleTabPress = (tabId: TabId): void => {
-        navigation.navigate(TAB_ROUTES[tabId]);
+        navigation.navigate('Tabs', { screen: TAB_ROUTES[tabId] });
     };
 
     const handleSave = async (): Promise<void> => {
         const outcome = await form.save();
         if (outcome === 'saved') {
-            navigation.replace('Dashboard');
+            navigation.replace('Tabs', { screen: 'Dashboard' });
         } else {
             messageAlert(t('common:error'), t(outcome === 'saveFailed' ? 'errorSave' : outcome));
         }

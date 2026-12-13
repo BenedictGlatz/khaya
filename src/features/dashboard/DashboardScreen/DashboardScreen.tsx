@@ -8,9 +8,8 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
 import { toLocalISODate } from '@core/utils/dates';
-import BottomNav, { TAB_ROUTES } from '@shared/BottomNav';
-import type { TabId } from '@shared/BottomNav';
 import type { RootScreenProps } from '@navigation/types';
+import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import PhaseIndicator from '@features/dashboard/PhaseIndicator';
 import CompactCalorieMacros from '@features/dashboard/CompactCalorieMacros';
 import WeightHistory from '@features/dashboard/WeightHistory';
@@ -20,7 +19,6 @@ import { greetingKey } from '@features/dashboard/greeting';
 import { useDashboardProfile } from './useDashboardProfile';
 import strings from './DashboardScreen.i18n';
 import { TOP_FADE_HEIGHT } from '@core/constants';
-import TabSwipeArea from '@shared/TabSwipeArea';
 
 /**
  * The home screen: a greeting, the goal phase, today's meals and what has been
@@ -55,69 +53,61 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
         setRefreshing(false);
     };
 
-    const handleTabPress = (tabId: TabId): void => {
-        if (tabId !== 'home') {
-            navigation.navigate(TAB_ROUTES[tabId]);
-        }
-    };
 
     return (
-        <SafeAreaView testID="screen-dashboard" style={styles.container}>
+        <SafeAreaView testID="screen-dashboard" edges={TAB_SCREEN_EDGES} style={styles.container}>
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
-            <TabSwipeArea activeTab="home" onTabPress={handleTabPress}>
-                <ScrollView
-                    style={styles.scroll}
-                    contentContainerStyle={styles.scrollContent}
-                    showsVerticalScrollIndicator={false}
-                    refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.primary} />}
-                >
-                    <View style={styles.header}>
-                        <View>
-                            <Text style={styles.greeting}>{t(greetingKey(new Date().getHours()))},</Text>
-                            <Text style={styles.userName}>{dashboard.profile?.name || t('fallbackName')}</Text>
-                        </View>
-                        <TouchableOpacity
-                            style={styles.settingsButton}
-                            onPress={() => navigation.navigate('Settings')}
-                            accessibilityRole="button"
-                            accessibilityLabel={t('openSettings')}
-                            testID="dashboard-settings"
-                        >
-                            <SettingsIcon color={colors.textSecondary} />
-                        </TouchableOpacity>
+            <ScrollView
+                style={styles.scroll}
+                contentContainerStyle={styles.scrollContent}
+                showsVerticalScrollIndicator={false}
+                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.primary} />}
+            >
+                <View style={styles.header}>
+                    <View>
+                        <Text style={styles.greeting}>{t(greetingKey(new Date().getHours()))},</Text>
+                        <Text style={styles.userName}>{dashboard.profile?.name || t('fallbackName')}</Text>
                     </View>
+                    <TouchableOpacity
+                        style={styles.settingsButton}
+                        onPress={() => navigation.navigate('Settings')}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('openSettings')}
+                        testID="dashboard-settings"
+                    >
+                        <SettingsIcon color={colors.textSecondary} />
+                    </TouchableOpacity>
+                </View>
 
-                    <PhaseIndicator
-                        phase={dashboard.phase}
-                        range={dashboard.range}
-                        onPhaseChange={dashboard.setPhase}
-                        onStartDateChange={dashboard.setPhaseStart}
-                        onEndDateChange={dashboard.setPhaseEnd}
-                    />
+                <PhaseIndicator
+                    phase={dashboard.phase}
+                    range={dashboard.range}
+                    onPhaseChange={dashboard.setPhase}
+                    onStartDateChange={dashboard.setPhaseStart}
+                    onEndDateChange={dashboard.setPhaseEnd}
+                />
 
-                    <TodayCard
-                        nextMeal={todayNutrition.nextMeal}
-                        consumed={consumed}
-                        targets={dashboard.targets}
-                        hasPlan={todayNutrition.entries.length > 0}
-                        isLoading={todayNutrition.isLoading}
-                        onToggleMeal={entryId => { void todayNutrition.toggleEntry(entryId); }}
-                    />
+                <TodayCard
+                    nextMeal={todayNutrition.nextMeal}
+                    consumed={consumed}
+                    targets={dashboard.targets}
+                    hasPlan={todayNutrition.entries.length > 0}
+                    isLoading={todayNutrition.isLoading}
+                    onToggleMeal={entryId => { void todayNutrition.toggleEntry(entryId); }}
+                />
 
-                    <CompactCalorieMacros
-                        caloriesConsumed={Math.round(consumed.calories)}
-                        caloriesTarget={dashboard.targets.calories}
-                        protein={Math.round(consumed.protein)}
-                        carbs={Math.round(consumed.carbs)}
-                        fat={Math.round(consumed.fat)}
-                    />
+                <CompactCalorieMacros
+                    caloriesConsumed={Math.round(consumed.calories)}
+                    caloriesTarget={dashboard.targets.calories}
+                    protein={Math.round(consumed.protein)}
+                    carbs={Math.round(consumed.carbs)}
+                    fat={Math.round(consumed.fat)}
+                />
 
-                    <WeightHistory initialWeight={dashboard.weight ?? 0} />
-                </ScrollView>
-            </TabSwipeArea>
+                <WeightHistory initialWeight={dashboard.weight ?? 0} />
+            </ScrollView>
 
-            <BottomNav activeTab="home" onTabPress={handleTabPress} />
         </SafeAreaView>
     );
 };

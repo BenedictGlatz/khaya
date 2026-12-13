@@ -3,7 +3,6 @@ import { render, fireEvent, waitFor, act } from '@testing-library/react-native';
 import { loadAllIngredients, deleteIngredient } from '@core/storage';
 import type { Ingredient } from '@core/storage/types';
 import { confirmAlert } from '@core/utils/confirmAlert';
-import type { RootScreenProps } from '@navigation/types';
 import IngredientsScreen from './IngredientsScreen';
 import { ThemeProvider } from '@theme/ThemeContext';
 
@@ -12,12 +11,7 @@ jest.mock('@core/utils/confirmAlert', () => ({
     confirmAlert: jest.fn((_title: string, _message: string, onConfirm: () => void) => onConfirm()),
 }));
 
-const navigation = { navigate: jest.fn() };
-
-const renderScreen = () => {
-    const props = { navigation, route: { key: 'Ingredients', name: 'Ingredients' } } as unknown as RootScreenProps<'Ingredients'>;
-    return render(<ThemeProvider><IngredientsScreen {...props} /></ThemeProvider>);
-};
+const renderScreen = () => render(<ThemeProvider><IngredientsScreen /></ThemeProvider>);
 
 const ingredient = (id: number, name: string): Ingredient => ({
     id, name, gramsPerPackage: 500, gramsInStock: 0, caloriesPer100g: 100, proteinPer100g: 10, carbsPer100g: 10,
@@ -27,7 +21,6 @@ const ingredient = (id: number, name: string): Ingredient => ({
 describe('IngredientsScreen', () => {
     afterEach(() => {
         jest.mocked(loadAllIngredients).mockResolvedValue([]);
-        navigation.navigate.mockClear();
     });
 
     it('shows the empty state without ingredients', async () => {
@@ -55,10 +48,4 @@ describe('IngredientsScreen', () => {
         });
     });
 
-    it('navigates to the screen of a pressed tab', async () => {
-        const { findByText, getByText } = renderScreen();
-        await findByText('IngredientsScreen:empty');
-        fireEvent.press(getByText('BottomNav:home'));
-        expect(navigation.navigate).toHaveBeenCalledWith('Dashboard');
-    });
 });

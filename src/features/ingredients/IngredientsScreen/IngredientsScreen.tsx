@@ -9,13 +9,10 @@ import { loadAllIngredients, deleteIngredient, saveIngredient, updateIngredient,
 import type { Ingredient, IngredientInput, SectionNames } from '@core/storage/types';
 import { confirmAlert, messageAlert } from '@core/utils/confirmAlert';
 import AddIngredientModal from '@features/ingredients/AddIngredientModal';
-import BottomNav, { TAB_ROUTES } from '@shared/BottomNav';
-import type { TabId } from '@shared/BottomNav';
-import type { RootScreenProps } from '@navigation/types';
+import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import { PlusIcon } from '@shared/icons';
 import strings from './IngredientsScreen.i18n';
 import { TOP_FADE_HEIGHT } from '@core/constants';
-import TabSwipeArea from '@shared/TabSwipeArea';
 import SearchField from '@shared/SearchField';
 import { matchesSearch } from '@core/utils/search';
 
@@ -25,10 +22,9 @@ const byName = (a: Ingredient, b: Ingredient): number => a.name.localeCompare(b.
 /**
  * The ingredient list, alphabetical, with stock, package size, price per kilo
  * and store section. Tap to edit, long-press to delete, + to add.
- * @param props - Screen props from the navigator
  * @returns Rendered ingredients screen
  */
-const IngredientsScreen = ({ navigation }: RootScreenProps<'Ingredients'>): ReactElement => {
+const IngredientsScreen = (): ReactElement => {
     const { colors, isDarkMode } = useTheme();
     const { t } = useTranslations(strings);
     const [ingredients, setIngredients] = useState<Ingredient[]>([]);
@@ -37,11 +33,6 @@ const IngredientsScreen = ({ navigation }: RootScreenProps<'Ingredients'>): Reac
     const [editingIngredient, setEditingIngredient] = useState<Ingredient | null>(null);
     const [sectionNames, setSectionNames] = useState<SectionNames>({});
 
-    const handleTabPress = (tabId: TabId): void => {
-        if (tabId !== 'ingredients') {
-            navigation.navigate(TAB_ROUTES[tabId]);
-        }
-    };
 
     // Ingredients and section names; the form may have renamed sections.
     const reload = useCallback(async (): Promise<void> => {
@@ -138,30 +129,28 @@ const IngredientsScreen = ({ navigation }: RootScreenProps<'Ingredients'>): Reac
     const shown = ingredients.filter(item => matchesSearch(item.name, search));
 
     return (
-        <SafeAreaView testID="screen-ingredients" style={[styles.container, { backgroundColor: colors.background }]}>
+        <SafeAreaView testID="screen-ingredients" edges={TAB_SCREEN_EDGES} style={[styles.container, { backgroundColor: colors.background }]}>
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
-            <TabSwipeArea activeTab="ingredients" onTabPress={handleTabPress}>
-                <View style={styles.header}>
-                    <Text style={[styles.headerTitle, { color: colors.text }]}>{t('title')}</Text>
-                </View>
+            <View style={styles.header}>
+                <Text style={[styles.headerTitle, { color: colors.text }]}>{t('title')}</Text>
+            </View>
 
-                {ingredients.length > 0 ? <SearchField value={search} onChangeText={setSearch} testID="ingredients-search" /> : null}
+            {ingredients.length > 0 ? <SearchField value={search} onChangeText={setSearch} testID="ingredients-search" /> : null}
 
-                <FlatList
-                    data={shown}
-                    renderItem={renderIngredient}
-                    keyExtractor={item => String(item.id)}
-                    contentContainerStyle={styles.listContent}
-                    ListEmptyComponent={
-                        <View style={styles.emptyContainer}>
-                            <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
-                                {search ? t('noMatches', { search }) : t('empty')}
-                            </Text>
-                        </View>
-                    }
-                />
-            </TabSwipeArea>
+            <FlatList
+                data={shown}
+                renderItem={renderIngredient}
+                keyExtractor={item => String(item.id)}
+                contentContainerStyle={styles.listContent}
+                ListEmptyComponent={
+                    <View style={styles.emptyContainer}>
+                        <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
+                            {search ? t('noMatches', { search }) : t('empty')}
+                        </Text>
+                    </View>
+                }
+            />
 
             <TouchableOpacity
                 testID="ingredients-add"
@@ -180,7 +169,6 @@ const IngredientsScreen = ({ navigation }: RootScreenProps<'Ingredients'>): Reac
                 isEditing={editingIngredient !== null}
             />
 
-            <BottomNav activeTab="ingredients" onTabPress={handleTabPress} />
         </SafeAreaView>
     );
 };

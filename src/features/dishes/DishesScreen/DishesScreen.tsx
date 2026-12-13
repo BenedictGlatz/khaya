@@ -8,24 +8,20 @@ import { useTranslations } from '@i18n/useTranslations';
 import { loadAllDishes, deleteDish, saveDish, updateDish, getDishById } from '@core/storage';
 import type { Dish, DishInput } from '@core/storage/types';
 import { confirmAlert, messageAlert } from '@core/utils/confirmAlert';
-import BottomNav, { TAB_ROUTES } from '@shared/BottomNav';
-import type { TabId } from '@shared/BottomNav';
 import AddDishModal from '@features/dishes/AddDishModal';
-import type { RootScreenProps } from '@navigation/types';
+import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import { PlusIcon } from '@shared/icons';
 import strings from './DishesScreen.i18n';
 import { TOP_FADE_HEIGHT } from '@core/constants';
-import TabSwipeArea from '@shared/TabSwipeArea';
 import SearchField from '@shared/SearchField';
 import { matchesSearch } from '@core/utils/search';
 
 /**
  * The list of dishes with their calories, macros, price and servings. Tap a
  * dish to edit it, long-press to delete it, + to create one.
- * @param props - Screen props from the navigator
  * @returns Rendered dishes screen
  */
-const DishesScreen = ({ navigation }: RootScreenProps<'Dishes'>): ReactElement => {
+const DishesScreen = (): ReactElement => {
     const { colors, isDarkMode } = useTheme();
     const { t } = useTranslations(strings);
     const [dishes, setDishes] = useState<Dish[]>([]);
@@ -34,11 +30,6 @@ const DishesScreen = ({ navigation }: RootScreenProps<'Dishes'>): ReactElement =
     // The dish open in the modal, with its ingredient lines; null while creating.
     const [editingDish, setEditingDish] = useState<Dish | null>(null);
 
-    const handleTabPress = (tabId: TabId): void => {
-        if (tabId !== 'dishes') {
-            navigation.navigate(TAB_ROUTES[tabId]);
-        }
-    };
 
     const reloadDishes = useCallback(async (): Promise<void> => {
         setDishes(await loadAllDishes());
@@ -128,30 +119,28 @@ const DishesScreen = ({ navigation }: RootScreenProps<'Dishes'>): ReactElement =
     const shown = dishes.filter(item => matchesSearch(item.name, search));
 
     return (
-        <SafeAreaView testID="screen-dishes" style={[styles.container, { backgroundColor: colors.background }]}>
+        <SafeAreaView testID="screen-dishes" edges={TAB_SCREEN_EDGES} style={[styles.container, { backgroundColor: colors.background }]}>
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
-            <TabSwipeArea activeTab="dishes" onTabPress={handleTabPress}>
-                <View style={styles.header}>
-                    <Text style={[styles.headerTitle, { color: colors.text }]}>{t('title')}</Text>
-                </View>
+            <View style={styles.header}>
+                <Text style={[styles.headerTitle, { color: colors.text }]}>{t('title')}</Text>
+            </View>
 
-                {dishes.length > 0 ? <SearchField value={search} onChangeText={setSearch} testID="dishes-search" /> : null}
+            {dishes.length > 0 ? <SearchField value={search} onChangeText={setSearch} testID="dishes-search" /> : null}
 
-                <FlatList
-                    data={shown}
-                    renderItem={renderDish}
-                    keyExtractor={item => String(item.id)}
-                    contentContainerStyle={styles.listContent}
-                    ListEmptyComponent={
-                        <View style={styles.emptyContainer}>
-                            <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
-                                {search ? t('noMatches', { search }) : t('empty')}
-                            </Text>
-                        </View>
-                    }
-                />
-            </TabSwipeArea>
+            <FlatList
+                data={shown}
+                renderItem={renderDish}
+                keyExtractor={item => String(item.id)}
+                contentContainerStyle={styles.listContent}
+                ListEmptyComponent={
+                    <View style={styles.emptyContainer}>
+                        <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
+                            {search ? t('noMatches', { search }) : t('empty')}
+                        </Text>
+                    </View>
+                }
+            />
 
             <TouchableOpacity
                 testID="dishes-add"
@@ -170,7 +159,6 @@ const DishesScreen = ({ navigation }: RootScreenProps<'Dishes'>): ReactElement =
                 isEditing={editingDish !== null}
             />
 
-            <BottomNav activeTab="dishes" onTabPress={handleTabPress} />
         </SafeAreaView>
     );
 };

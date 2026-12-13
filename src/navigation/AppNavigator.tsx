@@ -7,12 +7,8 @@ import { View, ActivityIndicator, StyleSheet } from 'react-native';
 
 import WelcomeScreen from '@features/profile/WelcomeScreen';
 import ProfileSetupScreen from '@features/profile/ProfileSetupScreen';
-import DashboardScreen from '@features/dashboard/DashboardScreen';
-import DietScreen from '@features/diet/DietScreen';
 import SettingsScreen from '@features/settings/SettingsScreen';
-import CartScreen from '@features/cart/CartScreen';
-import DishesScreen from '@features/dishes/DishesScreen';
-import IngredientsScreen from '@features/ingredients/IngredientsScreen';
+import TabsNavigator from './TabsNavigator';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { loadUserProfile } from '@core/storage';
@@ -24,7 +20,8 @@ const logger = createLogger('Navigation');
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 /**
- * Root navigation stack with conditional initial route based on profile existence.
+ * Root navigation stack: the welcome and profile screens, the tab pager
+ * (`TabsNavigator`) and the settings. Starts on the tabs when a profile exists.
  * @returns Rendered navigation container with screen stack
  */
 const AppNavigator = (): ReactElement => {
@@ -59,7 +56,7 @@ const AppNavigator = (): ReactElement => {
     return (
         <NavigationContainer>
             <Stack.Navigator
-                initialRouteName={hasProfile ? 'Dashboard' : 'Welcome'}
+                initialRouteName={hasProfile ? 'Tabs' : 'Welcome'}
                 screenOptions={{
                     headerShown: false,
                     contentStyle: { backgroundColor: colors.background },
@@ -84,24 +81,8 @@ const AppNavigator = (): ReactElement => {
                     }}
                 />
                 <Stack.Screen
-                    name="Dashboard"
-                    component={DashboardScreen}
-                />
-                <Stack.Screen
-                    name="Diet"
-                    component={DietScreen}
-                />
-                <Stack.Screen
-                    name="Cart"
-                    component={CartScreen}
-                />
-                <Stack.Screen
-                    name="Dishes"
-                    component={DishesScreen}
-                />
-                <Stack.Screen
-                    name="Ingredients"
-                    component={IngredientsScreen}
+                    name="Tabs"
+                    component={TabsNavigator}
                 />
                 <Stack.Screen
                     name="Settings"

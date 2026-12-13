@@ -5,12 +5,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
-import BottomNav, { TAB_ROUTES } from '@shared/BottomNav';
-import type { TabId } from '@shared/BottomNav';
 import ConfirmModal from '@shared/ConfirmModal';
 import CartSummary from '@features/cart/CartSummary';
 import CartSectionGroup, { useSectionTitle } from '@features/cart/CartSectionGroup';
-import type { RootScreenProps } from '@navigation/types';
+import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import { CartBagIcon, ShareIcon } from '../CartIcons';
 import { shoppingListText } from '../shoppingListText';
 import { shareText } from '@core/share';
@@ -19,7 +17,6 @@ import { useShoppingCart } from './useShoppingCart';
 import { styles } from './CartScreen.styles';
 import strings from './CartScreen.i18n';
 import { messageAlert } from '@core/utils/confirmAlert';
-import TabSwipeArea from '@shared/TabSwipeArea';
 
 // Bottom padding of the list: room for the bottom nav, or less when the
 // purchase footer already sits above it.
@@ -30,10 +27,9 @@ const LIST_PADDING_WITHOUT_FOOTER = 80;
  * Shopping cart: what the meals planned for the next seven days need, minus
  * the stock, grouped by store section. Ticked items can be bought, which adds
  * their packages to the stock.
- * @param props - Screen props from the navigator
  * @returns Rendered cart screen
  */
-const CartScreen = ({ navigation }: RootScreenProps<'Cart'>): ReactElement => {
+const CartScreen = (): ReactElement => {
     const { colors, isDarkMode } = useTheme();
     const { t } = useTranslations(strings);
     const cart = useShoppingCart();
@@ -67,11 +63,6 @@ const CartScreen = ({ navigation }: RootScreenProps<'Cart'>): ReactElement => {
         }
     };
 
-    const handleTabPress = (tabId: TabId): void => {
-        if (tabId !== 'cart') {
-            navigation.navigate(TAB_ROUTES[tabId]);
-        }
-    };
 
     const hasCheckedItems = cart.checkedItems.length > 0;
 
@@ -149,34 +140,32 @@ const CartScreen = ({ navigation }: RootScreenProps<'Cart'>): ReactElement => {
     };
 
     return (
-        <SafeAreaView testID="screen-cart" style={[styles.container, { backgroundColor: colors.background }]}>
+        <SafeAreaView testID="screen-cart" edges={TAB_SCREEN_EDGES} style={[styles.container, { backgroundColor: colors.background }]}>
             <StatusBar
                 barStyle={isDarkMode ? 'light-content' : 'dark-content'}
                 backgroundColor={colors.background}
             />
 
-            <TabSwipeArea activeTab="cart" onTabPress={handleTabPress}>
-                <View style={styles.header}>
-                    <Text style={[styles.headerTitle, { color: colors.text }]}>{t('title')}</Text>
-                    {cart.dateRange ? (
-                        <Text style={[styles.headerSubtitle, { color: colors.textSecondary }]}>{cart.dateRange}</Text>
-                    ) : null}
-                    {cart.buyableItems.length > 0 ? (
-                        <TouchableOpacity
-                            testID="cart-share"
-                            style={styles.shareButton}
-                            onPress={handleShare}
-                            accessibilityRole="button"
-                            accessibilityLabel={t('share')}
-                            hitSlop={8}
-                        >
-                            <ShareIcon color={colors.text} />
-                        </TouchableOpacity>
-                    ) : null}
-                </View>
+            <View style={styles.header}>
+                <Text style={[styles.headerTitle, { color: colors.text }]}>{t('title')}</Text>
+                {cart.dateRange ? (
+                    <Text style={[styles.headerSubtitle, { color: colors.textSecondary }]}>{cart.dateRange}</Text>
+                ) : null}
+                {cart.buyableItems.length > 0 ? (
+                    <TouchableOpacity
+                        testID="cart-share"
+                        style={styles.shareButton}
+                        onPress={handleShare}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('share')}
+                        hitSlop={8}
+                    >
+                        <ShareIcon color={colors.text} />
+                    </TouchableOpacity>
+                ) : null}
+            </View>
 
-                {renderContent()}
-            </TabSwipeArea>
+            {renderContent()}
 
             <ConfirmModal
                 visible={confirmVisible}
@@ -186,7 +175,6 @@ const CartScreen = ({ navigation }: RootScreenProps<'Cart'>): ReactElement => {
                 onCancel={() => setConfirmVisible(false)}
             />
 
-            <BottomNav activeTab="cart" onTabPress={handleTabPress} />
         </SafeAreaView>
     );
 };

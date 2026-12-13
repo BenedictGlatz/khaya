@@ -42,6 +42,6 @@ describe('ProfileSetupScreen', () => {
         fireEvent.changeText(getByPlaceholderText('180'), '170');
         fireEvent.changeText(getByPlaceholderText('80.0'), '65');
         fireEvent.press(getByText('ProfileSetupScreen:saveAndContinue'));
-        await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith('Dashboard'));
+        await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith('Tabs', { screen: 'Dashboard' }));
     });
 });

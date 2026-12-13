@@ -43,12 +43,4 @@ describe('DashboardScreen', () => {
         expect(navigation.navigate).toHaveBeenCalledWith('Settings');
     });
 
-    it('navigates through the bottom bar but stays put on Home', async () => {
-        const { getByText } = renderScreen();
-        await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
-        fireEvent.press(getByText('BottomNav:home'));
-        expect(navigation.navigate).not.toHaveBeenCalled();
-        fireEvent.press(getByText('BottomNav:cart'));
-        expect(navigation.navigate).toHaveBeenCalledWith('Cart');
-    });
 });
