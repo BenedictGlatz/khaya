@@ -1,17 +1,18 @@
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
-import { Modal, View, Text, TouchableOpacity, ScrollView, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { Modal, View, Text, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
 import type { Ingredient, IngredientInput } from '@core/storage/types';
 import InputField from '@shared/InputField';
 import Button from '@shared/Button';
 import StoreSectionPicker from '@features/ingredients/StoreSectionPicker';
-import { CloseIcon } from '../IngredientIcons';
+import { CloseIcon } from '@shared/icons';
 import { EMPTY_INGREDIENT_FORM, pricePerKgText, toFormValues, validateIngredientForm } from '../ingredientForm';
 import type { IngredientFormValues } from '../ingredientForm';
 import { styles } from './AddIngredientModal.styles';
 import strings from './AddIngredientModal.i18n';
+import { messageAlert } from '@core/utils/confirmAlert';
 
 /** Props of {@link AddIngredientModal}. */
 export interface AddIngredientModalProps {
@@ -54,7 +55,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
     const handleSave = (): void => {
         const result = validateIngredientForm(form);
         if ('problem' in result) {
-            Alert.alert(t('common:error'), t(result.problem));
+            messageAlert(t('common:error'), t(result.problem));
             return;
         }
         onSave(result.ingredient);

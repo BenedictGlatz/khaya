@@ -7,7 +7,7 @@ import type { ThemeColors } from '@theme/colors';
 import type { Nutrition } from '@core/calculations';
 import type { DayNutritionEntry } from '@core/storage/types';
 import { useTranslations } from '@i18n/useTranslations';
-import { CheckIcon } from '@features/dashboard/DashboardIcons';
+import { CheckIcon } from '@shared/icons';
 import type { DailyTargets } from '@core/calculations';
 import strings from './TodayCard.i18n';
 
@@ -98,7 +98,7 @@ const TodayCard = ({
                         {Math.round(nextMeal.calories)} {t('common:kcal')}
                     </Text>
                 </View>
-                <CheckIcon color={colors.textMuted} />
+                <CheckIcon color={colors.textMuted} size={16} strokeWidth={3} />
             </TouchableOpacity>
         );
     };

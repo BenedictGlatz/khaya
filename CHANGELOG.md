@@ -47,6 +47,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Shopping cart: the week it shops for is counted in local days, like the planner's; after midnight east of Greenwich it started a day early
 - Profile setup: the starting weight is logged under the local date; near midnight it went to yesterday's or tomorrow's date
 - Age from a birthday is no longer a day early west of Greenwich. Data stored by earlier versions near midnight may sit one day off and is left as it is
+- On web, error and validation messages (saving a dish or ingredient, the profile form, a dish already added, the cart's stock update) now appear; before, nothing was shown
+- Dishes and ingredients: the plus on the round add button is dark on the green button in light mode too, like everywhere else; it used to take the page's background color
 - Meal planner: after midnight in time zones east of Greenwich the planner showed and stored the previous day, because dates were taken from UTC; the calendar's jump to a date was off by one the same way
 - Meal planner: the calorie and macro targets follow the latest logged weight, like the dashboard's
 - Meal planner: deleting a snack slot is remembered on web too

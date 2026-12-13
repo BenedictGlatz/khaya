@@ -6,7 +6,7 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import type { MealPlanEntry } from '@core/storage/types';
 import { useTranslations } from '@i18n/useTranslations';
-import { CheckIcon, CloseIcon } from '@features/diet/DietIcons';
+import { CheckIcon, CloseIcon } from '@shared/icons';
 import strings from './PlannedMealRow.i18n';
 
 const HIT_SLOP = { top: 10, bottom: 10, left: 10, right: 10 };
@@ -44,7 +44,7 @@ const PlannedMealRow = ({ meal, color, onToggleEaten, onCycleServings, onRemove 
                 accessibilityLabel={isEaten ? t('eaten') : t('notEaten')}
             >
                 <View style={[styles.checkbox, { borderColor: color }, isEaten ? { backgroundColor: color } : null]}>
-                    {isEaten ? <CheckIcon color={colors.background} /> : null}
+                    {isEaten ? <CheckIcon color={colors.background} size={14} strokeWidth={3} /> : null}
                 </View>
             </TouchableOpacity>
             <View style={styles.text}>

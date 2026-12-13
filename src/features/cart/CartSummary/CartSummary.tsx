@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
-import { CheckIcon } from '../CartIcons';
+import { CheckIcon } from '@shared/icons';
 import strings from './CartSummary.i18n';
 
 /** Props of {@link CartSummary}. */
@@ -56,7 +56,7 @@ const CartSummary = ({ buyableCount, inStockCount, allChecked, onToggleAll }: Ca
                             backgroundColor: allChecked ? colors.primary : 'transparent',
                         },
                     ]}>
-                        {allChecked ? <CheckIcon color={colors.onPrimary} /> : null}
+                        {allChecked ? <CheckIcon color={colors.onPrimary} size={18} strokeWidth={2.5} /> : null}
                     </View>
                     <Text style={[styles.selectAllText, { color: colors.text }]}>
                         {allChecked ? t('deselectAll') : t('selectAll')}

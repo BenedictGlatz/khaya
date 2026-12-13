@@ -91,7 +91,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **404 tests across 55 suites, all passing.** A drop in that count means a test file
+Test baseline: **405 tests across 55 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -184,7 +184,7 @@ its test and an `index.ts` barrel.
 ```
 src/
   core/         storage/ calculations/ logger/ constants/ utils/     -> @core
-  shared/       Button/ InputField/ ConfirmModal/ BottomNav/         -> @shared
+  shared/       Button/ InputField/ ConfirmModal/ BottomNav/ icons/  -> @shared
   features/                                                          -> @features
     dashboard/  DashboardScreen/ TodayCard/ CompactCalorieMacros/ PhaseIndicator/
                 PhasePickerModal/ DatePickerModal/ WeightHistory/ WeightChart/
@@ -302,7 +302,9 @@ tests the
   `features/diet/`): pure arithmetic in a React-free module with unit tests (`shoppingList.ts`,
   `plannerTotals.ts`), state and storage calls in a hook next to the screen (`useShoppingCart.ts`,
   `useDayPlan.ts`, tested with `renderHook`), each visual part its own component folder with its
-  own `<Name>.i18n.ts`, and SVG icons in one `<Feature>Icons.tsx`. Each part takes its own styles
+  own `<Name>.i18n.ts`, and SVG icons only that feature draws in one `<Feature>Icons.tsx`;
+  icons two features draw (tick, plus, cross, bin, back arrow) come from `@shared/icons`, sized
+  per call with `size` and `strokeWidth`. Each part takes its own styles
   with it.
 
 - **No hard-coded user-facing strings.** New texts go into the component's `<Name>.i18n.ts`, both

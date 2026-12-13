@@ -1,18 +1,18 @@
 import React, { useState, useCallback } from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StyleSheet, StatusBar, TouchableOpacity, FlatList, Alert } from 'react-native';
+import { View, Text, StyleSheet, StatusBar, TouchableOpacity, FlatList } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
 import { loadAllDishes, deleteDish, saveDish, updateDish, getDishById } from '@core/storage';
 import type { Dish, DishInput } from '@core/storage/types';
-import { confirmAlert } from '@core/utils/confirmAlert';
+import { confirmAlert, messageAlert } from '@core/utils/confirmAlert';
 import BottomNav, { TAB_ROUTES } from '@shared/BottomNav';
 import type { TabId } from '@shared/BottomNav';
 import AddDishModal from '@features/dishes/AddDishModal';
 import type { RootScreenProps } from '@navigation/types';
-import { PlusIcon } from '../DishIcons';
+import { PlusIcon } from '@shared/icons';
 import strings from './DishesScreen.i18n';
 
 /**
@@ -54,13 +54,13 @@ const DishesScreen = ({ navigation }: RootScreenProps<'Dishes'>): ReactElement =
         if (editingDish) {
             const updated = await updateDish(editingDish.id, dish);
             if (!updated) {
-                Alert.alert(t('common:error'), t('errorUpdate'));
+                messageAlert(t('common:error'), t('errorUpdate'));
                 return;
             }
         } else {
             const result = await saveDish(dish);
             if (!result.success) {
-                Alert.alert(t('common:error'), t('errorSave'));
+                messageAlert(t('common:error'), t('errorSave'));
                 return;
             }
         }
@@ -75,7 +75,7 @@ const DishesScreen = ({ navigation }: RootScreenProps<'Dishes'>): ReactElement =
             if (deleted) {
                 reloadDishes();
             } else {
-                Alert.alert(t('common:error'), t('errorDelete'));
+                messageAlert(t('common:error'), t('errorDelete'));
             }
         });
     };
@@ -144,7 +144,7 @@ const DishesScreen = ({ navigation }: RootScreenProps<'Dishes'>): ReactElement =
                 onPress={openAddModal}
                 activeOpacity={0.8}
             >
-                <PlusIcon color={colors.background} size={28} strokeWidth={2.5} />
+                <PlusIcon color={colors.onPrimary} size={28} strokeWidth={2.5} />
             </TouchableOpacity>
 
             <AddDishModal

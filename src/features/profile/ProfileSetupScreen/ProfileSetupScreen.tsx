@@ -1,7 +1,7 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StyleSheet, ScrollView, StatusBar, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, StatusBar, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from '@i18n/useTranslations';
 import InputField from '@shared/InputField';
@@ -16,6 +16,7 @@ import ShoppingDayPicker from '@features/profile/ShoppingDayPicker';
 import type { FormGender } from '../profileForm';
 import { useProfileForm } from './useProfileForm';
 import strings from './ProfileSetupScreen.i18n';
+import { messageAlert } from '@core/utils/confirmAlert';
 
 const GENDERS: FormGender[] = ['M', 'F'];
 
@@ -42,7 +43,7 @@ const ProfileSetupScreen = ({ navigation }: RootScreenProps<'ProfileSetup'>): Re
         if (outcome === 'saved') {
             navigation.replace('Dashboard');
         } else {
-            Alert.alert(t('common:error'), t(outcome === 'saveFailed' ? 'errorSave' : outcome));
+            messageAlert(t('common:error'), t(outcome === 'saveFailed' ? 'errorSave' : outcome));
         }
     };
 

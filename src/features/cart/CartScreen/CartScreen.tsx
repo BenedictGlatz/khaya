@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StatusBar, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, StatusBar, ScrollView, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { useTheme } from '@theme/ThemeContext';
@@ -11,10 +11,12 @@ import ConfirmModal from '@shared/ConfirmModal';
 import CartSummary from '@features/cart/CartSummary';
 import CartSectionGroup from '@features/cart/CartSectionGroup';
 import type { RootScreenProps } from '@navigation/types';
-import { CartBagIcon, CheckIcon } from '../CartIcons';
+import { CartBagIcon } from '../CartIcons';
+import { CheckIcon } from '@shared/icons';
 import { useShoppingCart } from './useShoppingCart';
 import { styles } from './CartScreen.styles';
 import strings from './CartScreen.i18n';
+import { messageAlert } from '@core/utils/confirmAlert';
 
 // Bottom padding of the list: room for the bottom nav, or less when the
 // purchase footer already sits above it.
@@ -45,7 +47,7 @@ const CartScreen = ({ navigation }: RootScreenProps<'Cart'>): ReactElement => {
         setConfirmVisible(false);
         const saved = await cart.purchaseChecked();
         if (!saved) {
-            Alert.alert(t('common:error'), t('stockUpdateError'));
+            messageAlert(t('common:error'), t('stockUpdateError'));
         }
     };
 
@@ -119,7 +121,7 @@ const CartScreen = ({ navigation }: RootScreenProps<'Cart'>): ReactElement => {
                             onPress={() => setConfirmVisible(true)}
                             activeOpacity={0.8}
                         >
-                            <CheckIcon color={colors.onPrimary} />
+                            <CheckIcon color={colors.onPrimary} size={18} strokeWidth={2.5} />
                             <Text style={[styles.confirmButtonText, { color: colors.onPrimary }]}>
                                 {t('confirmPurchase')}
                             </Text>

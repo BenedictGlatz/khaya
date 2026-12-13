@@ -4,7 +4,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Pressable, ScrollView } from 
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
 import type { Ingredient } from '@core/storage/types';
-import { CloseIcon } from '../DishIcons';
+import { CloseIcon } from '@shared/icons';
 import strings from './IngredientPicker.i18n';
 
 /** Props of {@link IngredientPicker}. */
