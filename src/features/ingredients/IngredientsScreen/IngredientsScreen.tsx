@@ -1,13 +1,13 @@
 import React, { useState, useCallback } from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StyleSheet, StatusBar, TouchableOpacity, FlatList, Alert } from 'react-native';
+import { View, Text, StyleSheet, StatusBar, TouchableOpacity, FlatList } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
 import { loadAllIngredients, deleteIngredient, saveIngredient, updateIngredient, loadSectionNames } from '@core/storage';
 import type { Ingredient, IngredientInput, SectionNames } from '@core/storage/types';
-import { confirmAlert } from '@core/utils/confirmAlert';
+import { confirmAlert, messageAlert } from '@core/utils/confirmAlert';
 import AddIngredientModal from '@features/ingredients/AddIngredientModal';
 import BottomNav, { TAB_ROUTES } from '@shared/BottomNav';
 import type { TabId } from '@shared/BottomNav';
@@ -61,13 +61,13 @@ const IngredientsScreen = ({ navigation }: RootScreenProps<'Ingredients'>): Reac
         if (editingIngredient) {
             const updated = await updateIngredient(editingIngredient.id, ingredient);
             if (!updated) {
-                Alert.alert(t('common:error'), t('errorUpdate'));
+                messageAlert(t('common:error'), t('errorUpdate'));
                 return;
             }
         } else {
             const result = await saveIngredient(ingredient);
             if (!result.success) {
-                Alert.alert(t('common:error'), t('errorSave'));
+                messageAlert(t('common:error'), t('errorSave'));
                 return;
             }
         }
@@ -81,7 +81,7 @@ const IngredientsScreen = ({ navigation }: RootScreenProps<'Ingredients'>): Reac
             if (deleted) {
                 reload();
             } else {
-                Alert.alert(t('common:error'), t('errorDelete'));
+                messageAlert(t('common:error'), t('errorDelete'));
             }
         });
     };

@@ -7,7 +7,6 @@ import {
     TouchableOpacity,
     Pressable,
     ScrollView,
-    Alert,
     KeyboardAvoidingView,
     Platform,
 } from 'react-native';
@@ -24,6 +23,7 @@ import { draftTotals, lineNutrition, parseGrams, toDishInput, toDraftIngredient,
 import type { DraftIngredient } from '../dishDraft';
 import { styles } from './AddDishModal.styles';
 import strings from './AddDishModal.i18n';
+import { messageAlert } from '@core/utils/confirmAlert';
 
 /** Props of {@link AddDishModal}. */
 export interface AddDishModalProps {
@@ -70,7 +70,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }: AddD
 
     const addIngredient = (ingredient: Ingredient): void => {
         if (lines.some(line => line.ingredientId === ingredient.id)) {
-            Alert.alert(t('alreadyAdded'), t('alreadyAddedMessage'));
+            messageAlert(t('alreadyAdded'), t('alreadyAddedMessage'));
             return;
         }
         setLines([...lines, toDraftIngredient(ingredient)]);
@@ -88,7 +88,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }: AddD
     const handleSave = (): void => {
         const result = toDishInput(name, servings, lines);
         if ('problem' in result) {
-            Alert.alert(t('common:error'), t(result.problem === 'missingName' ? 'errorName' : 'errorIngredients'));
+            messageAlert(t('common:error'), t(result.problem === 'missingName' ? 'errorName' : 'errorIngredients'));
             return;
         }
         onSave(result.dish);

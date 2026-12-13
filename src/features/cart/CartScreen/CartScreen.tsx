@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StatusBar, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, StatusBar, ScrollView, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { useTheme } from '@theme/ThemeContext';
@@ -16,6 +16,7 @@ import { CheckIcon } from '@shared/icons';
 import { useShoppingCart } from './useShoppingCart';
 import { styles } from './CartScreen.styles';
 import strings from './CartScreen.i18n';
+import { messageAlert } from '@core/utils/confirmAlert';
 
 // Bottom padding of the list: room for the bottom nav, or less when the
 // purchase footer already sits above it.
@@ -46,7 +47,7 @@ const CartScreen = ({ navigation }: RootScreenProps<'Cart'>): ReactElement => {
         setConfirmVisible(false);
         const saved = await cart.purchaseChecked();
         if (!saved) {
-            Alert.alert(t('common:error'), t('stockUpdateError'));
+            messageAlert(t('common:error'), t('stockUpdateError'));
         }
     };
 
