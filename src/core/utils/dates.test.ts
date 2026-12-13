@@ -1,0 +1,43 @@
+import { addDays, daysBetween, daysInMonth, formatDayMonthYear, fromLocalISODate, toLocalISODate } from './dates';
+
+describe('toLocalISODate', () => {
+    it('names the local calendar day, also just before midnight', () => {
+        expect(toLocalISODate(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05');
+        expect(toLocalISODate(new Date(2026, 11, 31, 0, 1))).toBe('2026-12-31');
+    });
+});
+
+describe('fromLocalISODate', () => {
+    it('gives local midnight of the day', () => {
+        const date = fromLocalISODate('2026-03-09');
+        expect([date.getFullYear(), date.getMonth(), date.getDate(), date.getHours()]).toEqual([2026, 2, 9, 0]);
+    });
+
+    it('round-trips with toLocalISODate', () => {
+        expect(toLocalISODate(fromLocalISODate('2024-02-29'))).toBe('2024-02-29');
+    });
+});
+
+describe('formatDayMonthYear', () => {
+    it('pads day and month and takes a separator', () => {
+        expect(formatDayMonthYear(new Date(2026, 2, 5))).toBe('05.03.2026');
+        expect(formatDayMonthYear(new Date(2026, 10, 15), '/')).toBe('15/11/2026');
+    });
+});
+
+describe('daysInMonth', () => {
+    it('knows short months and leap years', () => {
+        expect(daysInMonth(2026, 1)).toBe(28);
+        expect(daysInMonth(2024, 1)).toBe(29);
+        expect(daysInMonth(2026, 3)).toBe(30);
+        expect(daysInMonth(2026, 11)).toBe(31);
+    });
+});
+
+describe('addDays and daysBetween', () => {
+    it('cross month and year ends', () => {
+        expect(toLocalISODate(addDays(new Date(2026, 11, 30), 3))).toBe('2027-01-02');
+        expect(daysBetween(new Date(2026, 11, 30, 22), new Date(2027, 0, 2, 1))).toBe(3);
+        expect(daysBetween(new Date(2026, 0, 10), new Date(2026, 0, 3))).toBe(-7);
+    });
+});

@@ -3,20 +3,6 @@
     "initializing": "Initializing...",
     "databaseError": "Database Error: {{error}}"
   },
-  "dashboard": {
-    "goodMorning": "Good Morning",
-    "goodAfternoon": "Good Afternoon",
-    "goodEvening": "Good Evening",
-    "today": {
-      "title": "Today",
-      "nextMeal": "Next meal",
-      "allDone": "All meals checked off. Nice work.",
-      "nothingPlanned": "Nothing planned for today yet.",
-      "markEaten": "Mark {{meal}} as eaten",
-      "portions": "{{count}} portion",
-      "portions_plural": "{{count}} portions"
-    }
-  },
   "diet": {
     "mealPlanner": "Meal Planner",
     "presets": "Presets",
@@ -72,48 +58,6 @@
     "notEaten": "Not eaten"
   },
   "components": {
-    "calorieRing": {
-      "ofTarget": "of {{target}} kcal"
-    },
-    "compactCalorieMacros": {
-      "ofTarget": "of {{target}} kcal"
-    },
-    "mealCard": {
-      "addMeal": "+ Add {{mealType}}",
-      "kcal": "{{calories}} kcal"
-    },
-    "nutrientBar": {
-      "protein": "{{value}}g P",
-      "carbs": "{{value}}g C",
-      "fat": "{{value}}g F"
-    },
-    "phaseIndicator": {
-      "bulk": "Bulk",
-      "cut": "Cut",
-      "maintenance": "Maintenance",
-      "selectPhase": "Select Phase",
-      "startDate": "Start Date",
-      "endDate": "End Date",
-      "selectStartDate": "Select Start Date",
-      "selectEndDate": "Select End Date",
-      "day": "Day",
-      "month": "Month",
-      "year": "Year",
-      "months": {
-        "jan": "Jan",
-        "feb": "Feb",
-        "mar": "Mar",
-        "apr": "Apr",
-        "may": "May",
-        "jun": "Jun",
-        "jul": "Jul",
-        "aug": "Aug",
-        "sep": "Sep",
-        "oct": "Oct",
-        "nov": "Nov",
-        "dec": "Dec"
-      }
-    },
     "presetMenu": {
       "weekPresets": "Week Presets",
       "saveCurrentWeek": "Save Current Week",
@@ -163,45 +107,6 @@
         "snack": "Snack {{num}}"
       },
       "kcal": "{{calories}} kcal"
-    },
-    "weightHistory": {
-      "noData": "No weight data yet.\nTap \"Current Weight\" to log your weight.",
-      "singleEntry": "First entry on {{date}}",
-      "currentWeight": "Current Weight",
-      "noWeight": "-- kg",
-      "weightKg": "{{weight}} kg",
-      "month": "Month",
-      "year": "Year",
-      "chartDay": "Day",
-      "chartMonth": "Month",
-      "months": {
-        "jan": "Jan",
-        "feb": "Feb",
-        "mar": "Mar",
-        "apr": "Apr",
-        "may": "May",
-        "jun": "Jun",
-        "jul": "Jul",
-        "aug": "Aug",
-        "sep": "Sep",
-        "oct": "Oct",
-        "nov": "Nov",
-        "dec": "Dec"
-      }
-    },
-    "weightInput": {
-      "title": "Log Weight",
-      "date": "Date",
-      "today": "Today ({{date}})",
-      "otherDate": "Other Date",
-      "dateFormat": "Date (DD.MM.YYYY)",
-      "weight": "Weight (kg)",
-      "cancel": "Cancel",
-      "save": "Save"
-    },
-    "confirmModal": {
-      "confirm": "Confirm",
-      "cancel": "Cancel"
     }
   }
 }

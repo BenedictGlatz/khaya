@@ -3,11 +3,19 @@ import { render, fireEvent } from '@testing-library/react-native';
 import TodayCard from './TodayCard';
 import { sortByMealOrder, findNextMeal } from './useTodayNutrition';
 import { ThemeProvider } from '@theme/ThemeContext';
+import type { DayNutritionEntry } from '@core/storage/types';
+import type { TodayCardProps } from './TodayCard';
 
 const TARGETS = { calories: 2000, protein: 150, carbs: 225, fat: 55 };
 const NONE = { calories: 0, protein: 0, carbs: 0, fat: 0, price: 0 };
 
-const renderCard = (props = {}) => render(
+// A full day-summary entry; only the id, name and calories matter to the card.
+const meal = (entryId: string, dishName: string, calories: number): DayNutritionEntry => ({
+    entryId, dishName, calories, protein: 0, carbs: 0, fat: 0, price: 0,
+    servingsEaten: 1, consumedAt: null, mealSlot: 'lunch',
+});
+
+const renderCard = (props: Partial<TodayCardProps> = {}) => render(
     <ThemeProvider>
         <TodayCard
             nextMeal={null}
@@ -37,7 +45,7 @@ describe('sortByMealOrder', () => {
     it('does not mutate the input array', () => {
         const input = [{ mealSlot: 'dinner' }, { mealSlot: 'breakfast' }];
         sortByMealOrder(input);
-        expect(input[0].mealSlot).toBe('dinner');
+        expect(input[0]?.mealSlot).toBe('dinner');
     });
 
     it('tolerates an empty or missing list', () => {
@@ -53,7 +61,7 @@ describe('findNextMeal', () => {
             { mealSlot: 'breakfast', consumedAt: '2026-01-01T08:00:00Z', dishName: 'Oats' },
             { mealSlot: 'lunch', consumedAt: null, dishName: 'Salad' },
         ]);
-        expect(next.dishName).toBe('Salad');
+        expect(next?.dishName).toBe('Salad');
     });
 
     it('returns null once everything is checked off', () => {
@@ -68,7 +76,7 @@ describe('findNextMeal', () => {
 describe('TodayCard', () => {
     it('offers the next meal with its calories', () => {
         const { getByText } = renderCard({
-            nextMeal: { entryId: '7', dishName: 'Lasagne', calories: 800.4 },
+            nextMeal: meal('7', 'Lasagne', 800.4),
         });
         expect(getByText('Lasagne')).toBeTruthy();
         expect(getByText('800 common:kcal')).toBeTruthy();
@@ -77,7 +85,7 @@ describe('TodayCard', () => {
     it('reports the entry id when the meal is checked off', () => {
         const onToggleMeal = jest.fn();
         const { getByText } = renderCard({
-            nextMeal: { entryId: '7', dishName: 'Lasagne', calories: 800 },
+            nextMeal: meal('7', 'Lasagne', 800),
             onToggleMeal,
         });
         fireEvent.press(getByText('Lasagne'));
@@ -86,12 +94,12 @@ describe('TodayCard', () => {
 
     it('says so when nothing is planned', () => {
         const { getByText } = renderCard({ hasPlan: false });
-        expect(getByText('dashboard.today.nothingPlanned')).toBeTruthy();
+        expect(getByText('TodayCard:nothingPlanned')).toBeTruthy();
     });
 
     it('says so when every meal is done', () => {
         const { getByText } = renderCard({ hasPlan: true, nextMeal: null });
-        expect(getByText('dashboard.today.allDone')).toBeTruthy();
+        expect(getByText('TodayCard:allDone')).toBeTruthy();
     });
 
     it('shows consumed macros against their targets', () => {

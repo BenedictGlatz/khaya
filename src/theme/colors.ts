@@ -86,3 +86,21 @@ export const lightTheme: ThemeColors = {
 // Deliberately no default export. A frozen `colors = darkTheme` used to be
 // exported here for convenience, and every component that imported it silently
 // ignored light mode. Take colours from useTheme() instead.
+
+/**
+ * The dot that marks each goal phase in the phase picker. The same in both
+ * themes, since the phases are recognised by these colors.
+ */
+export const PHASE_COLORS = Object.freeze({
+    bulk: '#3B82F6', // Blue
+    cut: '#EC4899', // Pink
+    maintenance: '#A3E635', // Lime green
+} as const);
+
+/** The cyan → purple → pink gradient of the phase progress bar and the weight chart. */
+export const ACCENT_GRADIENT = Object.freeze({
+    cyan: '#22D3EE',
+    blue: '#3B82F6',
+    purple: '#A855F7',
+    pink: '#EC4899',
+} as const);
