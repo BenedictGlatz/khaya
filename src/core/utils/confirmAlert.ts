@@ -8,8 +8,9 @@ import i18n from '@i18n/i18n';
  * @param title - Dialog title
  * @param message - Dialog message body
  * @param onConfirm - Callback invoked when the user confirms
+ * @param confirmLabel - Text of the confirming button on iOS and Android; "Delete" when left out
  */
-export const confirmAlert = (title: string, message: string, onConfirm: () => void): void => {
+export const confirmAlert = (title: string, message: string, onConfirm: () => void, confirmLabel?: string): void => {
     if (Platform.OS === 'web') {
         if (window.confirm(`${title}\n\n${message}`)) {
             onConfirm();
@@ -17,7 +18,7 @@ export const confirmAlert = (title: string, message: string, onConfirm: () => vo
     } else {
         Alert.alert(title, message, [
             { text: i18n.t('common:cancel'), style: 'cancel' },
-            { text: i18n.t('common:delete'), style: 'destructive', onPress: onConfirm },
+            { text: confirmLabel ?? i18n.t('common:delete'), style: 'destructive', onPress: onConfirm },
         ]);
     }
 };

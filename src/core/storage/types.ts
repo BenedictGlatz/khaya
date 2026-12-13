@@ -255,6 +255,7 @@ export interface StorageBackend {
 
     clearAllDataFromDB: () => Promise<boolean>;
     exportAllDataFromDB: () => Promise<BackupContents | null>;
+    importAllDataToDB: (contents: BackupContents) => Promise<boolean>;
     getDatabaseStats: () => Promise<DatabaseStats | null>;
 
     saveIngredientToDB: (ingredient: IngredientInput) => Promise<SaveResult<number>>;

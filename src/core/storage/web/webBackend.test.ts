@@ -12,7 +12,7 @@ import {
 import { getDayNutritionFromDB, getRawMealPlansForRangeFromDB, toggleMealConsumedInDB } from './cart';
 import { getMonthlyWeightAverages, getLatestWeightFromDB, saveWeightEntryToDB } from './weight';
 import { getWeekMealDataFromDB, loadAllWeekPresetsFromDB, saveWeekPresetToDB } from './presets';
-import { clearAllDataFromDB, exportAllDataFromDB } from './maintenance';
+import { clearAllDataFromDB, exportAllDataFromDB, importAllDataToDB } from './maintenance';
 import type { Dish } from '../types';
 
 const DATE = '2026-03-02';
@@ -164,5 +164,31 @@ describe('web export', () => {
                 [`@fit_fuel_dynamic_slots_${DATE}`]: '["snack1"]',
             },
         });
+    });
+});
+
+describe('web restore', () => {
+    it('replaces the data with the backup, skipping keys that are not data keys', async () => {
+        await AsyncStorage.multiSet([[`@fit_fuel_dynamic_slots_${DATE}`, '["snack1"]'], ['@app_theme', 'dark']]);
+        const restored = await importAllDataToDB({
+            platform: 'web',
+            entries: { [STORAGE_KEYS.WEEK_PRESETS]: '[]', '@app_theme': 'light', '@fit_fuel_migration_complete': 'false' },
+        });
+        expect(restored).toBe(true);
+        expect([...(await AsyncStorage.getAllKeys())].sort()).toEqual(['@app_theme', STORAGE_KEYS.WEEK_PRESETS]);
+        expect(await AsyncStorage.getItem('@app_theme')).toBe('dark');
+    });
+
+    it('round-trips an export', async () => {
+        const exported = await exportAllDataFromDB();
+        if (!exported) throw new Error('export failed');
+        await clearAllDataFromDB();
+        await importAllDataToDB(exported);
+        expect(await AsyncStorage.getItem(STORAGE_KEYS.DISHES)).toBe(JSON.stringify([dish]));
+    });
+
+    it('refuses a backup from iOS or Android and changes nothing', async () => {
+        expect(await importAllDataToDB({ platform: 'native', tables: {} })).toBe(false);
+        expect(await AsyncStorage.getItem(STORAGE_KEYS.DISHES)).toBe(JSON.stringify([dish]));
     });
 });

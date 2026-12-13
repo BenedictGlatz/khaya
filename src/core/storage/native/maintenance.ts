@@ -67,6 +67,56 @@ export const exportAllDataFromDB = async (): Promise<BackupContents | null> => {
     }
 };
 
+// Parents before the tables that point at them: the delete order, reversed.
+const INSERT_ORDER = [...USER_DATA_TABLES].reverse();
+
+// SQLite takes text, numbers and null; anything else in a hand-edited file becomes null.
+const toSqlValue = (value: unknown): string | number | null => {
+    if (typeof value === 'string' || typeof value === 'number') return value;
+    if (typeof value === 'boolean') return value ? 1 : 0;
+    return null;
+};
+
+/**
+ * Replaces all user data with a backup's: every table is emptied and refilled
+ * with the backup's rows, ids included, in one transaction, so a failure
+ * leaves the old data in place.
+ * Only columns the table has today are written. That keeps names from a
+ * hand-edited file out of the SQL, and lets a backup from an older schema
+ * restore, its missing columns taking their defaults.
+ * @param contents - The backup's data; it must come from iOS or Android
+ * @returns True if restored, false for a web backup or on error
+ */
+export const importAllDataToDB = async (contents: BackupContents): Promise<boolean> => {
+    if (contents.platform !== 'native') return false;
+    try {
+        const database = await getDatabase();
+        await database.withTransactionAsync(async () => {
+            for (const table of USER_DATA_TABLES) {
+                await database.execAsync(`DELETE FROM ${table};`);
+            }
+            for (const table of INSERT_ORDER) {
+                const rows = contents.tables[table] ?? [];
+                if (rows.length === 0) continue;
+                const tableColumns = await database.getAllAsync<{ name: string }>(`PRAGMA table_info(${table})`);
+                for (const row of rows) {
+                    const columns = tableColumns.map(column => column.name).filter(name => name in row);
+                    if (columns.length === 0) continue;
+                    const placeholders = columns.map(() => '?').join(', ');
+                    await database.runAsync(
+                        `INSERT INTO ${table} (${columns.join(', ')}) VALUES (${placeholders})`,
+                        columns.map(name => toSqlValue(row[name])),
+                    );
+                }
+            }
+        });
+        return true;
+    } catch (error) {
+        logger.error('Error importing data:', error);
+        return false;
+    }
+};
+
 /**
  * Retrieves database statistics including entry counts and profile status.
  * @returns Stats object, or null on error

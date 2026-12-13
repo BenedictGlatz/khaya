@@ -1,8 +1,11 @@
 import React from 'react';
 import { Alert } from 'react-native';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
-import { clearAllData, exportAllData, loadUserProfile, saveUserProfile } from '@core/storage';
+import { clearAllData, exportAllData, importAllData, loadUserProfile, saveUserProfile } from '@core/storage';
+import type { UserProfile } from '@core/storage/types';
 import { shareBackupFile } from '@core/backup/shareBackupFile';
+import { pickBackupFile } from '@core/backup/pickBackupFile';
+import { prepareBackup } from '@core/backup/backupFile';
 import { APP_VERSION } from '@core/constants/appVersion';
 import type { RootScreenProps } from '@navigation/types';
 import { ThemeProvider } from '@theme/ThemeContext';
@@ -10,6 +13,7 @@ import SettingsScreen from './SettingsScreen';
 
 // Writing and sharing a real file needs a device; here only the hand-over is checked.
 jest.mock('@core/backup/shareBackupFile', () => ({ shareBackupFile: jest.fn(() => Promise.resolve()) }));
+jest.mock('@core/backup/pickBackupFile', () => ({ pickBackupFile: jest.fn(() => Promise.resolve(null)) }));
 
 jest.mock('@core/utils/seedDatabase', () => ({
     seedDatabase: jest.fn(() => Promise.resolve({ success: true, ingredientsAdded: 3, dishesAdded: 2 })),
@@ -29,6 +33,8 @@ describe('SettingsScreen', () => {
         navigation.goBack.mockClear();
         navigation.reset.mockClear();
         jest.mocked(clearAllData).mockClear();
+        jest.mocked(importAllData).mockClear();
+        jest.mocked(pickBackupFile).mockClear();
     });
 
     // Presses the button of the confirmation dialog that has the given style.
@@ -87,6 +93,43 @@ describe('SettingsScreen', () => {
         await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
         fireEvent.press(getByTestId('settings-export-data'));
         await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('SettingsScreen:exportData', 'SettingsScreen:exportDataFailed'));
+    });
+
+    it('restores a picked backup after confirmation and starts over on the dashboard', async () => {
+        const backup = prepareBackup({ platform: 'native', tables: { dishes: [{ id: 7 }] } }, new Date(), '1.0.0');
+        jest.mocked(pickBackupFile).mockResolvedValueOnce(backup.json);
+        const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+        const { getByTestId } = renderScreen();
+        await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
+        // After the restore, the profile from the backup is there.
+        jest.mocked(loadUserProfile).mockResolvedValueOnce({ name: 'Alex' } as UserProfile);
+        fireEvent.press(getByTestId('settings-restore-data'));
+        await waitFor(() => expect(alertSpy).toHaveBeenCalledWith(
+            'SettingsScreen:restoreData', 'SettingsScreen:restoreConfirmMessage', expect.any(Array),
+        ));
+        await pressDialogButton(alertSpy, 'destructive');
+        expect(importAllData).toHaveBeenCalledWith({ platform: 'native', tables: { dishes: [{ id: 7 }] } });
+        expect(navigation.reset).toHaveBeenCalledWith({ index: 0, routes: [{ name: 'Dashboard' }] });
+    });
+
+    it('does nothing when no file is picked', async () => {
+        const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+        const { getByTestId } = renderScreen();
+        await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
+        fireEvent.press(getByTestId('settings-restore-data'));
+        await waitFor(() => expect(pickBackupFile).toHaveBeenCalled());
+        expect(alertSpy).not.toHaveBeenCalled();
+        expect(importAllData).not.toHaveBeenCalled();
+    });
+
+    it('says so when the picked file is not a backup', async () => {
+        jest.mocked(pickBackupFile).mockResolvedValueOnce('{"some":"thing"}');
+        const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+        const { getByTestId } = renderScreen();
+        await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
+        fireEvent.press(getByTestId('settings-restore-data'));
+        await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('SettingsScreen:restoreData', 'SettingsScreen:restoreNotABackup'));
+        expect(importAllData).not.toHaveBeenCalled();
     });
 
     it('clears all data after confirmation and starts over on the welcome screen', async () => {
