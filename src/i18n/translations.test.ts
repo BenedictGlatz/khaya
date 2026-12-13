@@ -2,7 +2,6 @@
  * Guards for every translation in the app:
  * - each `<Name>.i18n.ts` has the same keys in `en` and `de`, no empty text,
  *   the same `{{placeholders}}` in both languages, and a namespace of its own;
- * - the remaining `translation.json` files have the same keys;
  * - `defineTranslations()` really registers its namespace with i18next.
  *
  * The type of `defineTranslations()` already rejects a missing German key;
@@ -15,8 +14,6 @@ import i18n from './i18n';
 import { defineTranslations } from './defineTranslations';
 import type { Translations } from './defineTranslations';
 import type { TranslateFunction } from './useTranslations';
-import enJson from './locales/en/translation.json';
-import deJson from './locales/de/translation.json';
 
 const SRC_ROOT = path.resolve(__dirname, '..');
 
@@ -32,19 +29,6 @@ const findTranslationFiles = (directory: string): string[] => {
         }
     }
     return found;
-};
-
-// All leaf keys of a nested JSON table, dotted ("cart.title").
-const flattenKeys = (table: object, prefix = ''): string[] => {
-    const keys: string[] = [];
-    for (const [key, value] of Object.entries(table)) {
-        if (value !== null && typeof value === 'object') {
-            keys.push(...flattenKeys(value, `${prefix}${key}.`));
-        } else {
-            keys.push(`${prefix}${key}`);
-        }
-    }
-    return keys.sort();
 };
 
 // The {{placeholders}} a text interpolates, sorted.
@@ -77,12 +61,6 @@ describe('component translations (*.i18n.ts)', () => {
             expect(german.trim()).not.toBe('');
             expect(placeholdersOf(german)).toEqual(placeholdersOf(english));
         }
-    });
-});
-
-describe('translation.json', () => {
-    it('has the same keys in en and de', () => {
-        expect(flattenKeys(deJson)).toEqual(flattenKeys(enJson));
     });
 });
 

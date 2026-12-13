@@ -4,14 +4,14 @@ How the app is put together inside. Read this before changing anything structura
 
 ## Start-up and rendering
 
-`App.js` imports i18n first (translations must exist before anything renders), waits for the
+`App.tsx` imports i18n first (translations must exist before anything renders), waits for the
 database and for the saved language to be applied (`i18nReady`), then mounts the providers.
 Component translation files (`<Name>.i18n.ts`) register their namespaces when first imported. Screens can assume the database is open and the theme is
 available.
 
 ```mermaid
 flowchart TB
-    index["index.js"] --> app["App.js"]
+    index["index.ts"] --> app["App.tsx"]
     app --> i18n["src/i18n/i18n<br/>imported first, for its side effect"]
     app --> init["initDatabase() + i18nReady<br/>loading gate"]
     init --> providers["GestureHandlerRootView<br/>→ SafeAreaProvider<br/>→ ThemeProvider"]

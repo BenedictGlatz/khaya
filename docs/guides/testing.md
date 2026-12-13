@@ -38,14 +38,13 @@ npm run test:coverage                      # report in coverage/lcov-report/inde
 
 ### Where tests live
 
-Next to the code they test, as `<Name>.test.ts(x)` (or `.test.js` for files not yet converted to
-TypeScript). Jest only collects `src/**/*.test.{js,jsx,ts,tsx}`; a test anywhere else never runs.
+Next to the code they test, as `<Name>.test.ts(x)`. Jest only collects `src/**/*.test.{ts,tsx}`; a test anywhere else never runs.
 
 ```
 src/shared/Button/
-  Button.js
-  Button.test.js
-  index.js
+  Button.tsx
+  Button.test.tsx
+  index.ts
 ```
 
 ### What must be tested

@@ -107,7 +107,9 @@
         {
             "files": [
                 "src/**/*.ts",
-                "src/**/*.tsx"
+                "src/**/*.tsx",
+                "App.tsx",
+                "index.ts"
             ],
             "parser": "@typescript-eslint/parser",
             "plugins": [
@@ -149,7 +151,6 @@
         },
         {
             "files": [
-                "src/**/*.test.js",
                 "src/**/*.test.ts",
                 "src/**/*.test.tsx"
             ],

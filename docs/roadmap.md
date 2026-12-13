@@ -18,9 +18,8 @@ Goal: a clean base before the app grows a backend.
 - Lint at zero warnings (baseline in `CLAUDE.md`; most `no-unused-styles` hits are false positives).
 - ~~The files over 400 lines split into hooks and sub-components.~~ Done; the meal planner last, in #16.
 - ~~`confirmAlert` strings moved into i18n.~~ Done in #7.
-- TypeScript migration ([ADR 0007](adr/0007-typescript-incremental-migration.md)): tooling, all of
-  `core` (storage included), theme, `data`, `navigation`, the i18n setup, `shared` and every
-  feature are done; the entry files (`App.js`, `index.js`) remain.
+- ~~TypeScript migration ([ADR 0007](adr/0007-typescript-incremental-migration.md)).~~ Done in
+  #17: no JavaScript left outside the tool config files, `allowJs` off.
 
 Done when: `npm run lint` shows 0 problems (genuine ones fixed, false positives suppressed with a
 reason), no source file is over 400 lines, no `.js` file is left in `src/` (`allowJs` off), and
