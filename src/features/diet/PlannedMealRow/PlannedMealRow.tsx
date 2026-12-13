@@ -1,0 +1,121 @@
+/* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
+import React from 'react';
+import type { ReactElement } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { useTheme } from '@theme/ThemeContext';
+import type { ThemeColors } from '@theme/colors';
+import type { MealPlanEntry } from '@core/storage/types';
+import { useTranslations } from '@i18n/useTranslations';
+import { CheckIcon, CloseIcon } from '@features/diet/DietIcons';
+import strings from './PlannedMealRow.i18n';
+
+const HIT_SLOP = { top: 10, bottom: 10, left: 10, right: 10 };
+
+/** Props of {@link PlannedMealRow}. */
+export interface PlannedMealRowProps {
+    meal: MealPlanEntry;
+    /** The slot's color, for the checkbox. */
+    color: string;
+    onToggleEaten: () => void;
+    /** Steps the portion count on. */
+    onCycleServings: () => void;
+    onRemove: () => void;
+}
+
+/**
+ * One planned meal: a checkbox to mark it eaten, its name, calories and
+ * protein, a badge stepping through portion counts, and a remove button.
+ * @param props - Component props, see {@link PlannedMealRowProps}
+ * @returns The rendered row
+ */
+const PlannedMealRow = ({ meal, color, onToggleEaten, onCycleServings, onRemove }: PlannedMealRowProps): ReactElement => {
+    const { colors } = useTheme();
+    const { t } = useTranslations(strings);
+    const styles = createStyles(colors);
+    const isEaten = meal.consumedAt !== null;
+
+    return (
+        <View style={styles.row}>
+            <TouchableOpacity
+                onPress={onToggleEaten}
+                hitSlop={HIT_SLOP}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: isEaten }}
+                accessibilityLabel={isEaten ? t('eaten') : t('notEaten')}
+            >
+                <View style={[styles.checkbox, { borderColor: color }, isEaten ? { backgroundColor: color } : null]}>
+                    {isEaten ? <CheckIcon color={colors.background} /> : null}
+                </View>
+            </TouchableOpacity>
+            <View style={styles.text}>
+                <Text style={[styles.name, isEaten ? styles.nameEaten : null]}>{meal.dishName}</Text>
+                <Text style={styles.details}>
+                    {t('kcalProtein', { calories: Math.round(meal.calories), protein: Math.round(meal.protein) })}
+                </Text>
+            </View>
+            <TouchableOpacity onPress={onCycleServings} hitSlop={{ ...HIT_SLOP, left: 6, right: 6 }} accessibilityLabel={t('portions')}>
+                <View style={styles.portionBadge}>
+                    <Text style={styles.portionText}>{meal.servingsEaten}x</Text>
+                </View>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.removeButton} onPress={onRemove} hitSlop={HIT_SLOP} accessibilityLabel={t('remove')}>
+                <CloseIcon color={colors.textMuted} />
+            </TouchableOpacity>
+        </View>
+    );
+};
+
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
+    row: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderRadius: 16,
+        padding: 12,
+        marginBottom: 8,
+        backgroundColor: colors.surface,
+    },
+    checkbox: {
+        width: 24,
+        height: 24,
+        borderRadius: 7,
+        borderWidth: 2,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    text: {
+        flex: 1,
+        marginLeft: 12,
+    },
+    name: {
+        fontSize: 16,
+        fontWeight: '600',
+        marginBottom: 4,
+        color: colors.text,
+    },
+    nameEaten: {
+        color: colors.textMuted,
+    },
+    details: {
+        fontSize: 13,
+        color: colors.textSecondary,
+    },
+    portionBadge: {
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 8,
+        minWidth: 34,
+        alignItems: 'center',
+        backgroundColor: colors.surfaceLight,
+    },
+    portionText: {
+        fontSize: 12,
+        fontWeight: '600',
+        color: colors.textSecondary,
+    },
+    removeButton: {
+        padding: 16,
+        marginLeft: 8,
+    },
+});
+
+export default PlannedMealRow;

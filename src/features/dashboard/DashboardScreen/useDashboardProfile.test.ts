@@ -2,7 +2,7 @@ import { renderHook, act, waitFor } from '@testing-library/react-native';
 import { loadUserProfile, getLatestWeight, saveUserProfile } from '@core/storage';
 import type { UserProfile } from '@core/storage/types';
 import { normalizeProfileSettings } from '@core/calculations';
-import { FALLBACK_TARGETS } from '@features/dashboard/dashboardTargets';
+import { FALLBACK_TARGETS } from '@core/calculations';
 import { useDashboardProfile } from './useDashboardProfile';
 
 const storedProfile: UserProfile = {

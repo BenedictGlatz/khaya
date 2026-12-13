@@ -19,6 +19,7 @@ import {
 } from '@core/calculations';
 import type { GoalPhase, PerPhase, ProfileSettings, RawProfileSettings } from '@core/calculations';
 import type { UserProfile, WeightEntry } from '@core/storage/types';
+import { toWeekStartDay } from '@core/utils/dates';
 
 /** The phases whose percent the user can change; maintenance is fixed. */
 export type AdjustablePhase = Exclude<GoalPhase, 'maintenance'>;
@@ -28,9 +29,6 @@ export const PHASE_PERCENT_LIMITS: Readonly<Record<AdjustablePhase, { min: numbe
     bulk: { min: PHASE_PERCENT_MIN_BULK, max: PHASE_PERCENT_MAX_BULK },
     cut: { min: PHASE_PERCENT_MIN_CUT, max: PHASE_PERCENT_MAX_CUT },
 };
-
-/** Monday, as `Date.getDay()` numbers it; the default first day of the planner week. */
-export const DEFAULT_WEEK_START_DAY = 1;
 
 /** The settings this screen edits, read from the stored settings with safe defaults. */
 export interface EditableSettings {
@@ -56,10 +54,9 @@ export interface SettingsChange {
  */
 export const toEditableSettings = (settings: RawProfileSettings | null | undefined): EditableSettings => {
     const normalized = normalizeProfileSettings(settings);
-    const weekStartDay = Number(normalized.weekStartDay);
     return {
         notifications: typeof normalized.notifications === 'boolean' ? normalized.notifications : true,
-        weekStartDay: Number.isInteger(weekStartDay) && weekStartDay >= 0 && weekStartDay <= 6 ? weekStartDay : DEFAULT_WEEK_START_DAY,
+        weekStartDay: toWeekStartDay(normalized.weekStartDay),
         phasePercents: normalized.phasePercents,
         rangeLimiters: normalized.rangeLimiters,
     };

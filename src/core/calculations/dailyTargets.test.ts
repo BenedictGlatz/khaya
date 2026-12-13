@@ -1,22 +1,12 @@
 import { normalizeProfileSettings } from '@core/calculations';
 import type { UserProfile } from '@core/storage/types';
-import { FALLBACK_TARGETS, dailyTargets, greetingKey } from './dashboardTargets';
+import { FALLBACK_TARGETS, dailyTargets } from './dailyTargets';
 
 const profile: UserProfile = {
     name: 'Sam', birthday: '1990-01-01', gender: 'M', height: 180, weight: 80, kcalAdjustment: 0, gymCost: 0,
     settings: normalizeProfileSettings(null),
     activities: { sleep: 8, sitLie: 0, sit: 9, sitWalk: 3, walkStand: 2, stressful: 2 },
 };
-
-describe('greetingKey', () => {
-    it('changes at noon and at six', () => {
-        expect(greetingKey(0)).toBe('goodMorning');
-        expect(greetingKey(11)).toBe('goodMorning');
-        expect(greetingKey(12)).toBe('goodAfternoon');
-        expect(greetingKey(17)).toBe('goodAfternoon');
-        expect(greetingKey(18)).toBe('goodEvening');
-    });
-});
 
 describe('dailyTargets', () => {
     it('falls back while the profile or the weight is missing', () => {

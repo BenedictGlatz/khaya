@@ -1,0 +1,229 @@
+/* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
+import React, { useState } from 'react';
+import type { ReactElement } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, StatusBar } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTheme } from '@theme/ThemeContext';
+import type { ThemeColors } from '@theme/colors';
+import { useTranslations } from '@i18n/useTranslations';
+import { MEAL_SLOT_ORDER } from '@core/constants';
+import type { Dish, MealSlot } from '@core/storage/types';
+import { MONTH_KEYS, toLocalISODate } from '@core/utils/dates';
+import { confirmAlert } from '@core/utils/confirmAlert';
+import BottomNav, { TAB_ROUTES } from '@shared/BottomNav';
+import type { TabId } from '@shared/BottomNav';
+import type { RootScreenProps } from '@navigation/types';
+import WeekNavigator from '@features/diet/WeekNavigator';
+import DayTabs from '@features/diet/DayTabs';
+import TargetSummaryCard from '@features/diet/TargetSummaryCard';
+import MealSlotSection from '@features/diet/MealSlotSection';
+import DishPickerModal from '@features/diet/DishPickerModal';
+import CalendarModal from '@features/diet/CalendarModal';
+import PresetMenuModal from '@features/diet/PresetMenuModal';
+import { MoreIcon, PlusIcon } from '@features/diet/DietIcons';
+import { isMainMealSlot, toPlannerSlot } from '@features/diet/mealSlots';
+import { sumDay } from '@features/diet/plannerTotals';
+import { usePlannerProfile } from './usePlannerProfile';
+import { usePlannerWeek } from './usePlannerWeek';
+import { useDayPlan } from './useDayPlan';
+import { useWeekAverage } from './useWeekAverage';
+import strings from './DietScreen.i18n';
+
+// Alpha suffixes for the tinted presets button.
+const PRESETS_BUTTON_FILL_ALPHA = '12';
+const PRESETS_BUTTON_BORDER_ALPHA = '30';
+// Room under the last slot so the floating button never covers it.
+const FLOATING_BUTTON_CLEARANCE = 140;
+
+/** Which dialog is open, if any. */
+type OpenDialog = 'calendar' | 'presets' | null;
+
+/**
+ * The meal planner: a week of days, the selected day's meals by slot, and the
+ * day's and week's totals against their targets. Dishes are added per slot;
+ * snack slots are added with the floating button and deleted per day.
+ * @param props - Screen props from the navigator
+ * @returns Rendered planner screen
+ */
+const DietScreen = ({ navigation }: RootScreenProps<'Diet'>): ReactElement => {
+    const { colors, isDarkMode } = useTheme();
+    const { t } = useTranslations(strings);
+    const styles = createStyles(colors);
+    const [openDialog, setOpenDialog] = useState<OpenDialog>(null);
+    const [pickingFor, setPickingFor] = useState<MealSlot | null>(null);
+
+    const { weekStartDay, targets, calorieTolerance, dishes } = usePlannerProfile();
+    const plannerWeek = usePlannerWeek(weekStartDay);
+    const { week, selectedDate } = plannerWeek;
+    const day = useDayPlan(selectedDate);
+    const weekAverage = useWeekAverage(week.map(weekDay => weekDay.date), day.plan);
+
+    const slotLabel = (slot: MealSlot): string => {
+        if (isMainMealSlot(slot)) return t(slot);
+        return t('snack', { num: toPlannerSlot(slot).snackNumber });
+    };
+
+    const firstDay = week[0];
+    const weekTitle = firstDay ? `${t(`common:monthLong_${MONTH_KEYS[firstDay.monthIndex] ?? 'jan'}`)} ${firstDay.year}` : '';
+
+    const handleTabPress = (tabId: TabId): void => {
+        if (tabId !== 'planner') navigation.navigate(TAB_ROUTES[tabId]);
+    };
+
+    const handleSelectDish = async (dish: Dish): Promise<void> => {
+        if (pickingFor) await day.addDish(pickingFor, dish.id);
+        setPickingFor(null);
+    };
+
+    const handleDeleteSnack = (slot: MealSlot): void => {
+        confirmAlert(t('deleteCategory'), t('deleteCategoryMessage'), () => {
+            void day.deleteSnack(slot);
+        });
+    };
+
+    const slots = [...MEAL_SLOT_ORDER, ...day.snackKeys].map(toPlannerSlot);
+
+    return (
+        <SafeAreaView style={styles.container}>
+            <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
+
+            <View style={styles.header}>
+                <Text style={styles.title}>{t('mealPlanner')}</Text>
+                <TouchableOpacity style={styles.presetsButton} onPress={() => setOpenDialog('presets')} activeOpacity={0.7} accessibilityRole="button">
+                    <MoreIcon color={colors.primary} />
+                    <Text style={styles.presetsText}>{t('presets')}</Text>
+                </TouchableOpacity>
+            </View>
+
+            <WeekNavigator
+                title={weekTitle}
+                isAwayFromToday={plannerWeek.weekOffset !== 0}
+                onPrevious={plannerWeek.previousWeek}
+                onNext={plannerWeek.nextWeek}
+                onToday={plannerWeek.goToToday}
+                onOpenCalendar={() => setOpenDialog('calendar')}
+            />
+
+            <DayTabs week={week} selectedIndex={plannerWeek.dayIndex} onSelect={plannerWeek.selectDay} />
+
+            <View style={styles.targetRow}>
+                <TargetSummaryCard title={t('dailyGoal')} icon="day" totals={sumDay(day.plan)} targets={targets} calorieTolerance={calorieTolerance} />
+                <TargetSummaryCard title={t('weeklyAvg')} icon="week" totals={weekAverage} targets={targets} calorieTolerance={calorieTolerance} />
+            </View>
+
+            <ScrollView style={styles.meals} contentContainerStyle={styles.mealsContent} showsVerticalScrollIndicator={false}>
+                {slots.map(slot => (
+                    <MealSlotSection
+                        key={slot.key}
+                        label={slotLabel(slot.key)}
+                        color={slot.color}
+                        meals={day.plan[slot.key] ?? []}
+                        onAddDish={() => setPickingFor(slot.key)}
+                        onDelete={slot.snackNumber !== null ? () => handleDeleteSnack(slot.key) : undefined}
+                        onToggleEaten={meal => { void day.toggleEaten(meal.entryId); }}
+                        onCycleServings={meal => { void day.cycleServings(meal); }}
+                        onRemoveMeal={meal => { void day.removeMeal(slot.key, meal.entryId); }}
+                    />
+                ))}
+                <View style={styles.floatingButtonClearance} />
+            </ScrollView>
+
+            <TouchableOpacity style={styles.floatingButton} onPress={day.addSnack} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={t('addSnack')}>
+                <PlusIcon color={colors.onPrimary} size={28} strokeWidth={2.5} />
+            </TouchableOpacity>
+
+            <BottomNav activeTab="planner" onTabPress={handleTabPress} />
+
+            <DishPickerModal
+                visible={pickingFor !== null}
+                slotLabel={pickingFor ? slotLabel(pickingFor) : ''}
+                dishes={dishes}
+                onSelect={dish => { void handleSelectDish(dish); }}
+                onClose={() => setPickingFor(null)}
+            />
+            <CalendarModal
+                visible={openDialog === 'calendar'}
+                weekStartDay={weekStartDay}
+                selectedDate={selectedDate}
+                todayDate={toLocalISODate(new Date())}
+                onSelectDate={plannerWeek.goToDate}
+                onClose={() => setOpenDialog(null)}
+            />
+            <PresetMenuModal
+                visible={openDialog === 'presets'}
+                week={week}
+                onClose={() => setOpenDialog(null)}
+                onPresetLoaded={() => { void day.reload(); }}
+            />
+        </SafeAreaView>
+    );
+};
+
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: colors.background,
+    },
+    header: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        paddingHorizontal: 20,
+        paddingTop: 16,
+        paddingBottom: 12,
+    },
+    title: {
+        fontSize: 24,
+        fontWeight: 'bold',
+        color: colors.text,
+    },
+    presetsButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+        paddingVertical: 6,
+        paddingHorizontal: 10,
+        borderRadius: 20,
+        borderWidth: 1,
+        backgroundColor: colors.primary + PRESETS_BUTTON_FILL_ALPHA,
+        borderColor: colors.primary + PRESETS_BUTTON_BORDER_ALPHA,
+    },
+    presetsText: {
+        fontSize: 13,
+        fontWeight: '600',
+        color: colors.primary,
+    },
+    targetRow: {
+        flexDirection: 'row',
+        gap: 8,
+        paddingHorizontal: 16,
+        marginTop: 4,
+    },
+    meals: {
+        flex: 1,
+    },
+    mealsContent: {
+        paddingHorizontal: 20,
+        paddingTop: 16,
+    },
+    floatingButtonClearance: {
+        height: FLOATING_BUTTON_CLEARANCE,
+    },
+    floatingButton: {
+        position: 'absolute',
+        right: 20,
+        bottom: 140,
+        width: 56,
+        height: 56,
+        borderRadius: 28,
+        alignItems: 'center',
+        justifyContent: 'center',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.3,
+        shadowRadius: 8,
+        elevation: 8,
+        backgroundColor: colors.primary,
+    },
+});
+
+export default DietScreen;

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
+import { DEFAULT_WEEK_START_DAY } from '@core/utils/dates';
 import { loadUserProfile, saveUserProfile, getLatestWeight } from '@core/storage';
 import type { UserProfile, WeightEntry } from '@core/storage/types';
 import { DEFAULT_PHASE_PERCENTS, DEFAULT_RANGE_LIMITERS } from '@core/calculations';
 import type { PerPhase, ProfileSettings } from '@core/calculations';
 import { createLogger } from '@core/logger';
 import {
-    DEFAULT_WEEK_START_DAY,
     mergeSettings,
     resolvePhasePercent,
     resolveRangeLimiter,

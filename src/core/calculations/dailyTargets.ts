@@ -1,6 +1,7 @@
 /**
- * What the dashboard shows above the fold, worked out without React: the
- * greeting for the time of day and the day's calorie and macro targets.
+ * The day's calorie and macro targets for a profile, a body weight and a goal
+ * phase: the whole calculation chain in one call, shared by the dashboard and
+ * the meal planner.
  */
 import {
     calculateAge,
@@ -9,8 +10,8 @@ import {
     calculateTDEE,
     calculateTargetCalories,
     normalizeProfileSettings,
-} from '@core/calculations';
-import type { GoalPhase } from '@core/calculations';
+} from './calculations';
+import type { GoalPhase } from './calculations';
 import type { UserProfile } from '@core/storage/types';
 
 /** The day's calorie target in kcal and macro targets in grams. */
@@ -26,24 +27,6 @@ export const FALLBACK_TARGETS: Readonly<DailyTargets> = Object.freeze({ calories
 
 /** Age assumed when the profile has no birthday, so a missing date does not zero the targets. */
 export const FALLBACK_AGE = 25;
-
-// Hours of the day at which the greeting changes.
-const AFTERNOON_STARTS_AT_HOUR = 12;
-const EVENING_STARTS_AT_HOUR = 18;
-
-/** Translation key of each greeting. */
-export type GreetingKey = 'goodMorning' | 'goodAfternoon' | 'goodEvening';
-
-/**
- * The greeting for an hour of the day.
- * @param hour - 0 to 23
- * @returns Morning before noon, afternoon until six, evening after
- */
-export const greetingKey = (hour: number): GreetingKey => {
-    if (hour < AFTERNOON_STARTS_AT_HOUR) return 'goodMorning';
-    if (hour < EVENING_STARTS_AT_HOUR) return 'goodAfternoon';
-    return 'goodEvening';
-};
 
 /**
  * The day's targets for a phase.

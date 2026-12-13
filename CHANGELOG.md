@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Meal planner: a day with no snack slots of its own shows Snack 1 and Snack 2; it used to carry over the snack slots of the day viewed before
+- Meal planner: the week arrows, calendar, check-off, portion, remove, add-dish, delete-snack and add-snack buttons are labelled for screen readers
 - Dashboard: the settings button is labelled, and the phase, date and view buttons are announced as buttons, for screen readers
 - Phase date picker: the year column runs from two years before to seven years after today, instead of the fixed 2024 – 2033
 - Settings: the week-start and language buttons are announced as buttons, with the selected one marked, by screen readers
@@ -38,6 +40,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Meal planner: after midnight in time zones east of Greenwich the planner showed and stored the previous day, because dates were taken from UTC; the calendar's jump to a date was off by one the same way
+- Meal planner: the calorie and macro targets follow the latest logged weight, like the dashboard's
+- Meal planner: deleting a snack slot is remembered on web too
+- Meal planner: the English "Today" button read "Heute", and the calendar's close button read "Schließen" in both languages
+- Week presets: the day tabs of a new preset follow the planner's first weekday; with a Sunday start, the dishes entered under "Mon" landed on Sunday
 - Dashboard: the calorie and macro targets follow the latest logged weight; they used to stay on the weight entered at profile setup
 - Dashboard: a phase with no dates of its own starts today and runs twelve weeks, instead of the fixed, long-past range 20.10.2025 – 10.01.2026
 - Phase date picker: moving from the 31st to a shorter month picks that month's last day instead of jumping into the next month, and only the month's real days are offered

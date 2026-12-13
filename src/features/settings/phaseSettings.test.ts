@@ -1,7 +1,7 @@
 import { normalizeProfileSettings } from '@core/calculations';
+import { DEFAULT_WEEK_START_DAY } from '@core/utils/dates';
 import type { UserProfile, WeightEntry } from '@core/storage/types';
 import {
-    DEFAULT_WEEK_START_DAY,
     clampPhasePercent,
     mergeSettings,
     phaseCalories,
