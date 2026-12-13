@@ -15,6 +15,7 @@ import type { RootScreenProps } from '@navigation/types';
 import { PlusIcon } from '@shared/icons';
 import strings from './IngredientsScreen.i18n';
 import { TOP_FADE_HEIGHT } from '@core/constants';
+import TabSwipeArea from '@shared/TabSwipeArea';
 
 // Alphabetical, ignoring case and accents ("apple" next to "Äpfel").
 const byName = (a: Ingredient, b: Ingredient): number => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
@@ -134,21 +135,23 @@ const IngredientsScreen = ({ navigation }: RootScreenProps<'Ingredients'>): Reac
         <SafeAreaView testID="screen-ingredients" style={[styles.container, { backgroundColor: colors.background }]}>
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
-            <View style={styles.header}>
-                <Text style={[styles.headerTitle, { color: colors.text }]}>{t('title')}</Text>
-            </View>
+            <TabSwipeArea activeTab="ingredients" onTabPress={handleTabPress}>
+                <View style={styles.header}>
+                    <Text style={[styles.headerTitle, { color: colors.text }]}>{t('title')}</Text>
+                </View>
 
-            <FlatList
-                data={ingredients}
-                renderItem={renderIngredient}
-                keyExtractor={item => String(item.id)}
-                contentContainerStyle={styles.listContent}
-                ListEmptyComponent={
-                    <View style={styles.emptyContainer}>
-                        <Text style={[styles.emptyText, { color: colors.textSecondary }]}>{t('empty')}</Text>
-                    </View>
-                }
-            />
+                <FlatList
+                    data={ingredients}
+                    renderItem={renderIngredient}
+                    keyExtractor={item => String(item.id)}
+                    contentContainerStyle={styles.listContent}
+                    ListEmptyComponent={
+                        <View style={styles.emptyContainer}>
+                            <Text style={[styles.emptyText, { color: colors.textSecondary }]}>{t('empty')}</Text>
+                        </View>
+                    }
+                />
+            </TabSwipeArea>
 
             <TouchableOpacity
                 testID="ingredients-add"

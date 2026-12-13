@@ -9,8 +9,10 @@ import strings from './BottomNav.i18n';
 import { PlannerIcon, CartIcon, HomeIcon, DishesIcon, IngredientsIcon } from './BottomNavIcons';
 import type { TabIconProps } from './BottomNavIcons';
 
-/** The tabs of the bottom navigation. */
-export type TabId = 'planner' | 'cart' | 'home' | 'dishes' | 'ingredients';
+import { orderTabIds } from './tabOrder';
+import type { TabId } from './tabOrder';
+
+export type { TabId };
 
 /** The screen each tab opens. */
 export const TAB_ROUTES: Readonly<Record<TabId, RouteName>> = {
@@ -81,26 +83,15 @@ const BottomNav = ({ activeTab = 'home', onTabPress }: BottomNavProps): ReactEle
         const loadCustomOrder = async () => {
             const savedOrder = await loadTabOrder();
             if (savedOrder && Array.isArray(savedOrder)) {
-                // Saved tabs first, in their saved order; unknown ids are dropped.
+                // The same order rule the tab swipe uses (tabOrder.ts).
                 const reorderedTabs: Tab[] = [];
-                for (const id of savedOrder) {
+                for (const id of orderTabIds(savedOrder)) {
                     const tab = DEFAULT_TABS.find(candidate => candidate.id === id);
-                    if (tab) {
-                        reorderedTabs.push(tab);
-                    }
+                    if (tab) reorderedTabs.push(tab);
                 }
-
-                // Then any tab the saved order does not know yet, e.g. one added in an update.
-                for (const tab of DEFAULT_TABS) {
-                    if (!reorderedTabs.includes(tab)) {
-                        reorderedTabs.push(tab);
-                    }
-                }
-
                 setTabs(reorderedTabs);
             }
         };
-
         loadCustomOrder();
     }, []);
 

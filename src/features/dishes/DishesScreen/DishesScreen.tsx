@@ -15,6 +15,7 @@ import type { RootScreenProps } from '@navigation/types';
 import { PlusIcon } from '@shared/icons';
 import strings from './DishesScreen.i18n';
 import { TOP_FADE_HEIGHT } from '@core/constants';
+import TabSwipeArea from '@shared/TabSwipeArea';
 
 /**
  * The list of dishes with their calories, macros, price and servings. Tap a
@@ -124,21 +125,23 @@ const DishesScreen = ({ navigation }: RootScreenProps<'Dishes'>): ReactElement =
         <SafeAreaView testID="screen-dishes" style={[styles.container, { backgroundColor: colors.background }]}>
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
-            <View style={styles.header}>
-                <Text style={[styles.headerTitle, { color: colors.text }]}>{t('title')}</Text>
-            </View>
+            <TabSwipeArea activeTab="dishes" onTabPress={handleTabPress}>
+                <View style={styles.header}>
+                    <Text style={[styles.headerTitle, { color: colors.text }]}>{t('title')}</Text>
+                </View>
 
-            <FlatList
-                data={dishes}
-                renderItem={renderDish}
-                keyExtractor={item => String(item.id)}
-                contentContainerStyle={styles.listContent}
-                ListEmptyComponent={
-                    <View style={styles.emptyContainer}>
-                        <Text style={[styles.emptyText, { color: colors.textSecondary }]}>{t('empty')}</Text>
-                    </View>
-                }
-            />
+                <FlatList
+                    data={dishes}
+                    renderItem={renderDish}
+                    keyExtractor={item => String(item.id)}
+                    contentContainerStyle={styles.listContent}
+                    ListEmptyComponent={
+                        <View style={styles.emptyContainer}>
+                            <Text style={[styles.emptyText, { color: colors.textSecondary }]}>{t('empty')}</Text>
+                        </View>
+                    }
+                />
+            </TabSwipeArea>
 
             <TouchableOpacity
                 testID="dishes-add"
