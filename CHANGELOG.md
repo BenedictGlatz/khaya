@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - System parts of the interface (keyboard, alerts, date pickers) follow the device's light or dark setting instead of always being light; the app's own theme is unchanged
 - The whole app is TypeScript now, the entry files included; the start-up screen takes its colors from the dark theme instead of its own near-identical copies
-- Meal planner: a day with no snack slots of its own shows Snack 1 and Snack 2; it used to carry over the snack slots of the day viewed before
+- Meal planner: a day with no snack slots of its own shows none, and snacks are added one by one with the + button; it used to carry over the snack slots of the day viewed before
 - Meal planner: the week arrows, calendar, check-off, portion, remove, add-dish, delete-snack and add-snack buttons are labelled for screen readers
 - Dashboard: the settings button is labelled, and the phase, date and view buttons are announced as buttons, for screen readers
 - Phase date picker: the year column runs from two years before to seven years after today, instead of the fixed 2024 – 2033

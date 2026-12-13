@@ -24,7 +24,14 @@ describe('useDayPlan', () => {
         jest.mocked(loadDynamicSlots).mockResolvedValue([]);
     });
 
-    it('shows the two default snacks on a day with none stored', async () => {
+    it('shows no snacks on a day with none stored', async () => {
+        const { result } = renderHook(() => useDayPlan(DATE));
+        await waitFor(() => expect(loadDynamicSlots).toHaveBeenCalled());
+        expect(result.current.snackKeys).toEqual([]);
+    });
+
+    it('shows the snacks stored for the day', async () => {
+        jest.mocked(loadDynamicSlots).mockResolvedValue(['snack2', 'snack1']);
         const { result } = renderHook(() => useDayPlan(DATE));
         await waitFor(() => expect(result.current.snackKeys).toEqual(['snack1', 'snack2']));
     });
@@ -50,6 +57,7 @@ describe('useDayPlan', () => {
     });
 
     it('adds the next snack number and stores the slots', async () => {
+        jest.mocked(loadDynamicSlots).mockResolvedValue(['snack1', 'snack2']);
         const { result } = renderHook(() => useDayPlan(DATE));
         await waitFor(() => expect(result.current.snackKeys).toHaveLength(2));
         act(() => result.current.addSnack());
