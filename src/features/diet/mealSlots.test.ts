@@ -36,7 +36,7 @@ describe('snackKeysForDay', () => {
         expect(snackKeysForDay(['snack1'], plan)).toEqual(['snack1', 'snack3']);
     });
 
-    it('shows two default snacks on a day with none', () => {
-        expect(snackKeysForDay([], { lunch: [entry] })).toEqual(['snack1', 'snack2']);
+    it('shows no snacks on a day with none', () => {
+        expect(snackKeysForDay([], { lunch: [entry] })).toEqual([]);
     });
 });

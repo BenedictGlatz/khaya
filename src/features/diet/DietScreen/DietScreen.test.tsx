@@ -1,6 +1,6 @@
 import React from 'react';
-import { render, fireEvent, waitFor } from '@testing-library/react-native';
-import { getMealPlanForDate, loadAllDishes, loadAllWeekPresets, saveDynamicSlots, saveMealPlanItem } from '@core/storage';
+import { render, fireEvent, waitFor, act } from '@testing-library/react-native';
+import { getMealPlanForDate, loadAllDishes, loadAllWeekPresets, loadDynamicSlots, saveDynamicSlots, saveMealPlanItem } from '@core/storage';
 import type { Dish } from '@core/storage/types';
 import type { RootScreenProps } from '@navigation/types';
 import { ThemeProvider } from '@theme/ThemeContext';
@@ -23,12 +23,24 @@ describe('DietScreen', () => {
         jest.clearAllMocks();
         jest.mocked(getMealPlanForDate).mockResolvedValue({});
         jest.mocked(loadAllDishes).mockResolvedValue([oats]);
+        jest.mocked(loadDynamicSlots).mockResolvedValue([]);
     });
 
-    it('shows the main meals and the two default snacks', async () => {
-        const { getByText, getAllByLabelText } = renderScreen();
+    it('shows the main meals and no snacks on a day without any', async () => {
+        const { getByText, queryAllByLabelText } = renderScreen();
         expect(getByText('DietScreen:mealPlanner')).toBeTruthy();
         expect(getByText('DietScreen:breakfast')).toBeTruthy();
+        // Let every load of the first render settle, so the empty result is the final one.
+        await act(async () => {
+            await new Promise(resolve => setTimeout(resolve, 0));
+        });
+        expect(loadDynamicSlots).toHaveBeenCalled();
+        expect(queryAllByLabelText('MealSlotSection:deleteSnack')).toHaveLength(0);
+    });
+
+    it('shows the snacks stored for the day', async () => {
+        jest.mocked(loadDynamicSlots).mockResolvedValue(['snack1', 'snack2']);
+        const { getAllByLabelText } = renderScreen();
         await waitFor(() => expect(getAllByLabelText('MealSlotSection:deleteSnack')).toHaveLength(2));
     });
 
@@ -43,11 +55,11 @@ describe('DietScreen', () => {
         await waitFor(() => expect(saveMealPlanItem).toHaveBeenCalledWith(expect.any(String), 'breakfast', 7));
     });
 
-    it('adds a third snack slot from the floating button', async () => {
+    it('adds the first snack slot from the floating button', async () => {
         const { getByLabelText } = renderScreen();
-        await waitFor(() => expect(getMealPlanForDate).toHaveBeenCalled());
+        await waitFor(() => expect(loadDynamicSlots).toHaveBeenCalled());
         fireEvent.press(getByLabelText('DietScreen:addSnack'));
-        await waitFor(() => expect(saveDynamicSlots).toHaveBeenCalledWith(expect.any(String), ['snack1', 'snack2', 'snack3']));
+        await waitFor(() => expect(saveDynamicSlots).toHaveBeenCalledWith(expect.any(String), ['snack1']));
     });
 
     it('opens the preset dialog', async () => {
