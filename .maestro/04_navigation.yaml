@@ -1,25 +1,24 @@
+# Every tab of the bottom bar opens its screen.
 appId: com.fitfuel.mobile
 ---
-- launchApp:
-    clearState: true
-- tapOn: "Login"
-# Test bottom navigation tabs
-- tapOn: "Planner"
+- runFlow: subflows/create_profile.yaml
+- tapOn:
+    id: "tab-planner"
 - assertVisible:
-    text: "Diet"
-    optional: true
-- back
-- tapOn: "Cart"
+    id: "screen-diet"
+- tapOn:
+    id: "tab-cart"
 - assertVisible:
-    text: "Cart"
-    optional: true
-- back
-- tapOn: "Dishes"
+    id: "screen-cart"
+- tapOn:
+    id: "tab-dishes"
 - assertVisible:
-    text: "Dishes"
-    optional: true
-- back
-- tapOn: "Ingredients"
+    id: "screen-dishes"
+- tapOn:
+    id: "tab-ingredients"
 - assertVisible:
-    text: "Ingredients"
-    optional: true
+    id: "screen-ingredients"
+- tapOn:
+    id: "tab-home"
+- assertVisible:
+    id: "screen-dashboard"

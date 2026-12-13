@@ -1,9 +1,11 @@
+# A fresh install opens on the welcome screen, which leads to the profile form.
 appId: com.fitfuel.mobile
 ---
 - launchApp:
     clearState: true
-- assertVisible: "Nutrition"
-- assertVisible: "Get Started"
-- assertVisible: "Login"
-- tapOn: "Get Started"
-- assertVisible: "Profile Setup"
+- assertVisible:
+    id: "screen-welcome"
+- tapOn:
+    id: "welcome-get-started"
+- assertVisible:
+    id: "screen-profile-setup"

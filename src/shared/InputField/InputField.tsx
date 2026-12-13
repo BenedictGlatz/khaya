@@ -25,6 +25,8 @@ export interface InputFieldProps {
     inputStyle?: StyleProp<TextStyle>;
     /** Error message; also turns the border red. */
     error?: string;
+    /** Handle on the text input for end-to-end tests. */
+    testID?: string;
 }
 
 /**
@@ -45,6 +47,7 @@ const InputField = ({
     style,
     inputStyle,
     error,
+    testID,
 }: InputFieldProps): ReactElement => {
     const { colors } = useTheme();
 
@@ -71,6 +74,7 @@ const InputField = ({
                     secureTextEntry={secureTextEntry}
                     multiline={multiline}
                     numberOfLines={numberOfLines}
+                    testID={testID}
                 />
                 {suffix ? <Text numberOfLines={1} style={[styles.suffix, dynamicStyles.suffix]}>{suffix}</Text> : null}
             </View>

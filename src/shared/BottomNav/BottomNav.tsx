@@ -192,6 +192,7 @@ const BottomNav = ({ activeTab = 'home', onTabPress }: BottomNavProps): ReactEle
                 return (
                     <TouchableOpacity
                         key={tab.id}
+                        testID={`tab-${tab.id}`}
                         style={[
                             styles.tab,
                             isDragging && styles.draggingTab,

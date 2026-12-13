@@ -60,7 +60,7 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
     };
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView testID="screen-dashboard" style={styles.container}>
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
             <ScrollView
@@ -79,6 +79,7 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                         onPress={() => navigation.navigate('Settings')}
                         accessibilityRole="button"
                         accessibilityLabel={t('openSettings')}
+                        testID="dashboard-settings"
                     >
                         <SettingsIcon color={colors.textSecondary} />
                     </TouchableOpacity>

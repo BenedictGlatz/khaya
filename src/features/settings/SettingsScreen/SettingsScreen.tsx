@@ -55,7 +55,7 @@ const SettingsScreen = ({ navigation }: RootScreenProps<'Settings'>): ReactEleme
     };
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView testID="screen-settings" style={styles.container}>
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
             <View style={styles.header}>

@@ -47,7 +47,7 @@ const ProfileSetupScreen = ({ navigation }: RootScreenProps<'ProfileSetup'>): Re
     };
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView testID="screen-profile-setup" style={styles.container}>
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
             <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -64,6 +64,7 @@ const ProfileSetupScreen = ({ navigation }: RootScreenProps<'ProfileSetup'>): Re
                         value={values.name}
                         onChangeText={text => setField('name', text)}
                         placeholder={t('namePlaceholder')}
+                        testID="profile-name"
                     />
                     <InputField
                         label={t('birthday')}
@@ -99,6 +100,7 @@ const ProfileSetupScreen = ({ navigation }: RootScreenProps<'ProfileSetup'>): Re
                         value={values.height}
                         onChangeText={text => setField('height', text)}
                         placeholder="180"
+                        testID="profile-height"
                         keyboardType="numeric"
                         suffix="cm"
                     />
@@ -109,6 +111,7 @@ const ProfileSetupScreen = ({ navigation }: RootScreenProps<'ProfileSetup'>): Re
                             value={values.initialWeight}
                             onChangeText={text => setField('initialWeight', text)}
                             placeholder="80.0"
+                            testID="profile-weight"
                             keyboardType="numeric"
                             suffix={t('common:kg')}
                         />
@@ -137,7 +140,7 @@ const ProfileSetupScreen = ({ navigation }: RootScreenProps<'ProfileSetup'>): Re
                 <ActivityHoursFields values={values.activities} onChange={form.setActivity} />
 
                 <View style={styles.buttonContainer}>
-                    <Button title={t('saveAndContinue')} onPress={handleSave} loading={form.saving} />
+                    <Button title={t('saveAndContinue')} onPress={handleSave} loading={form.saving} testID="profile-save" />
                 </View>
             </ScrollView>
 

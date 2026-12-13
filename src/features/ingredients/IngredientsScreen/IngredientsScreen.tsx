@@ -130,7 +130,7 @@ const IngredientsScreen = ({ navigation }: RootScreenProps<'Ingredients'>): Reac
     };
 
     return (
-        <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+        <SafeAreaView testID="screen-ingredients" style={[styles.container, { backgroundColor: colors.background }]}>
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
             <View style={styles.header}>

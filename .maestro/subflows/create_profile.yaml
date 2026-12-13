@@ -1,0 +1,40 @@
+# Starts from a fresh install and fills in the profile, ending on the dashboard.
+# Not a test of its own: the numbered flows run it first. Elements are found by
+# testID, so the flows pass whatever language the emulator is set to.
+appId: com.fitfuel.mobile
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "welcome-get-started"
+- assertVisible:
+    id: "screen-profile-setup"
+- tapOn:
+    id: "profile-name"
+- inputText: "Test User"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "profile-height"
+    direction: DOWN
+- tapOn:
+    id: "profile-height"
+- inputText: "180"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "profile-weight"
+    direction: DOWN
+- tapOn:
+    id: "profile-weight"
+- inputText: "75"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "profile-save"
+    direction: DOWN
+- tapOn:
+    id: "profile-save"
+- waitForAnimationToEnd
+- assertVisible:
+    id: "screen-dashboard"

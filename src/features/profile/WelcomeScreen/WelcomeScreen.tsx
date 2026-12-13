@@ -47,7 +47,7 @@ const WelcomeScreen = ({ navigation }: RootScreenProps<'Welcome'>): ReactElement
     };
 
     return (
-        <SafeAreaView style={themedStyles.container}>
+        <SafeAreaView testID="screen-welcome" style={themedStyles.container}>
             <StatusBar
                 barStyle={isDarkMode ? 'light-content' : 'dark-content'}
                 backgroundColor={colors.background}
@@ -76,6 +76,7 @@ const WelcomeScreen = ({ navigation }: RootScreenProps<'Welcome'>): ReactElement
                         title={t('getStarted')}
                         onPress={handleGetStarted}
                         variant="primary"
+                        testID="welcome-get-started"
                     />
                 </View>
             </View>
