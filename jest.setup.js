@@ -104,10 +104,10 @@ jest.mock('@react-navigation/native', () => ({
 // Mock storage module
 jest.mock('./src/core/storage/storage', () => ({
     loadUserProfile: jest.fn(() => Promise.resolve(null)),
-    saveUserProfile: jest.fn(() => Promise.resolve()),
+    saveUserProfile: jest.fn(() => Promise.resolve(true)),
     getLatestWeight: jest.fn(() => Promise.resolve(null)),
     loadWeightHistory: jest.fn(() => Promise.resolve({})),
-    saveWeightEntry: jest.fn(() => Promise.resolve()),
+    saveWeightEntry: jest.fn(() => Promise.resolve(true)),
     saveTabOrder: jest.fn(() => Promise.resolve()),
     loadTabOrder: jest.fn(() => Promise.resolve(null)),
     saveDynamicSlots: jest.fn(() => Promise.resolve(true)),

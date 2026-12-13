@@ -1,0 +1,155 @@
+/**
+ * The profile form, free of React: the fields as typed, the defaults of a
+ * first setup, the activity-hours total, and validation into what storage saves.
+ */
+import type { ActivityHours } from '@core/calculations';
+import type { UserProfile, UserProfileInput } from '@core/storage/types';
+
+/** Hours the six activity categories must add up to. */
+export const HOURS_PER_DAY = 24;
+// Floating-point slack when comparing the total with 24 (e.g. 7.5 + 16.5).
+const HOURS_TOLERANCE = 0.001;
+
+/** The days of the week, as stored for the shopping day. */
+export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
+
+/** A day of the week. */
+export type Weekday = typeof WEEKDAYS[number];
+
+/** Genders the form offers; the calculations treat a stored 'D' like 'M'. */
+export type FormGender = 'M' | 'F';
+
+/** The six activity categories, in the order the form shows them. */
+export const ACTIVITY_KEYS = ['sleep', 'sitLie', 'sit', 'sitWalk', 'walkStand', 'stressful'] as const;
+
+/** One activity category. */
+export type ActivityKey = typeof ACTIVITY_KEYS[number];
+
+/** The form fields, exactly as typed. */
+export interface ProfileFormValues {
+    name: string;
+    /** As typed, e.g. '24.12.1995'; stored as it is. */
+    birthday: string;
+    gender: FormGender;
+    height: string;
+    /** Only asked on the first setup; later weights go to the weight history. */
+    initialWeight: string;
+    kcalAdjustment: string;
+    gymCost: string;
+    shoppingDay: Weekday;
+    activities: Record<ActivityKey, string>;
+}
+
+/** The form on a first setup: a typical office day that adds up to 24 hours. */
+export const DEFAULT_PROFILE_FORM: ProfileFormValues = {
+    name: '',
+    birthday: '',
+    gender: 'M',
+    height: '',
+    initialWeight: '',
+    kcalAdjustment: '0',
+    gymCost: '',
+    shoppingDay: 'Saturday',
+    activities: { sleep: '8', sitLie: '0', sit: '9', sitWalk: '3', walkStand: '2', stressful: '2' },
+};
+
+const isWeekday = (value: unknown): value is Weekday => WEEKDAYS.some(day => day === value);
+
+// A stored number as a form field, or the fallback when it is missing.
+const numberField = (value: number | null | undefined, fallback: string): string =>
+    value === null || value === undefined ? fallback : String(value);
+
+/**
+ * The form filled from a stored profile; missing values take the defaults.
+ * @param profile - The stored profile
+ * @returns The field values
+ */
+export const toProfileFormValues = (profile: UserProfile): ProfileFormValues => {
+    const defaults = DEFAULT_PROFILE_FORM;
+    const activities = { ...defaults.activities };
+    for (const key of ACTIVITY_KEYS) {
+        activities[key] = numberField(profile.activities?.[key], defaults.activities[key]);
+    }
+    return {
+        name: profile.name ?? '',
+        birthday: profile.birthday ?? '',
+        gender: profile.gender === 'F' ? 'F' : 'M',
+        height: numberField(profile.height, ''),
+        initialWeight: '',
+        kcalAdjustment: numberField(profile.kcalAdjustment, defaults.kcalAdjustment),
+        gymCost: numberField(profile.gymCost, ''),
+        shoppingDay: isWeekday(profile.shoppingDay) ? profile.shoppingDay : defaults.shoppingDay,
+        activities,
+    };
+};
+
+/**
+ * The sum of the six activity fields; empty or invalid fields count as 0.
+ * @param activities - The activity fields as typed
+ * @returns Total hours
+ */
+export const totalActivityHours = (activities: Record<ActivityKey, string>): number => {
+    let total = 0;
+    for (const key of ACTIVITY_KEYS) {
+        total += parseFloat(activities[key]) || 0;
+    }
+    return total;
+};
+
+/**
+ * Whether the activity hours make up exactly one day.
+ * @param totalHours - The sum of the activity fields
+ * @returns True for 24 hours
+ */
+export const isFullDay = (totalHours: number): boolean => Math.abs(totalHours - HOURS_PER_DAY) <= HOURS_TOLERANCE;
+
+/** The first field that blocks saving, in the order the form shows them. */
+export type ProfileFormProblem = 'missingName' | 'missingHeight' | 'missingWeight' | 'hoursNotFullDay';
+
+/** What saving the form writes: the profile, and on a first setup the starting weight. */
+export interface ProfileToSave {
+    profile: UserProfileInput;
+    /** Starting weight in kg for the weight history; null when not asked. */
+    initialWeightKg: number | null;
+}
+
+/**
+ * Validates the form and builds the profile to save.
+ * @param values - The fields as typed
+ * @param isFirstSetup - Whether no profile exists yet, so the starting weight is required
+ * @param now - The time to stamp the profile with
+ * @returns The profile (and starting weight), or the first problem found
+ */
+export const validateProfileForm = (
+    values: ProfileFormValues,
+    isFirstSetup: boolean,
+    now: Date,
+): ProfileToSave | { problem: ProfileFormProblem } => {
+    const name = values.name.trim();
+    if (!name) return { problem: 'missingName' };
+    if (!values.height) return { problem: 'missingHeight' };
+    if (isFirstSetup && !values.initialWeight) return { problem: 'missingWeight' };
+    if (!isFullDay(totalActivityHours(values.activities))) return { problem: 'hoursNotFullDay' };
+
+    const activities: ActivityHours = { sleep: 0, sitLie: 0, sit: 0, sitWalk: 0, walkStand: 0, stressful: 0 };
+    for (const key of ACTIVITY_KEYS) {
+        activities[key] = parseFloat(values.activities[key]) || 0;
+    }
+
+    const timestamp = now.toISOString();
+    return {
+        profile: {
+            name,
+            birthday: values.birthday,
+            gender: values.gender,
+            height: parseFloat(values.height),
+            kcalAdjustment: parseFloat(values.kcalAdjustment) || 0,
+            gymCost: parseFloat(values.gymCost) || 0,
+            shoppingDay: values.shoppingDay,
+            activities,
+            createdAt: timestamp,
+            updatedAt: timestamp,
+        },
+        initialWeightKg: isFirstSetup ? parseFloat(values.initialWeight) : null,
+    };
+};
