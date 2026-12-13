@@ -1,0 +1,69 @@
+/**
+ * @jest-environment node
+ */
+import { parseWeightBody, receiveHealthWeight } from './healthWeight';
+import { hashImportKey } from './importKeys';
+import { fakeD1 } from './fakeD1.test-helper';
+
+const NOW = Date.parse('2026-12-13T12:00:00Z');
+
+describe('parseWeightBody', () => {
+    it('reads a number and an ISO date with offset', () => {
+        expect(parseWeightBody({ kg: 82.43, date: '2026-12-13T07:12:00+01:00' }, NOW))
+            .toEqual({ kg: 82.4, measuredAt: '2026-12-13T06:12:00.000Z' });
+    });
+
+    it('reads text with a decimal comma and a unit', () => {
+        expect(parseWeightBody({ kg: '82,4 kg', date: '2026-12-13T07:12:00Z' }, NOW)).toMatchObject({ kg: 82.4 });
+    });
+
+    it.each([
+        [{ kg: 5, date: '2026-12-13T07:12:00Z' }, 'kg-invalid'],
+        [{ kg: 'heavy', date: '2026-12-13T07:12:00Z' }, 'kg-invalid'],
+        [{ kg: 80, date: 'yesterday' }, 'date-invalid'],
+        [{ kg: 80, date: '2027-02-01T00:00:00Z' }, 'date-invalid'],
+        [null, 'body-not-an-object'],
+    ])('refuses %j', (body, error) => {
+        expect(parseWeightBody(body, NOW)).toEqual({ error });
+    });
+});
+
+describe('receiveHealthWeight', () => {
+    const post = (body: unknown, key = 'the-key'): Request => new Request('https://x/api/shortcut/weight', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+    });
+
+    const database = async (changes: number) => {
+        const knownHash = await hashImportKey('the-key');
+        return fakeD1((sql, args) => {
+            if (sql.startsWith('SELECT user FROM import_keys')) return args[0] === knownHash ? { user: 'me@example.org' } : null;
+            if (sql.startsWith('INSERT OR IGNORE')) return { meta: { changes } };
+            return null;
+        });
+    };
+
+    it('answers 503 before the database exists', async () => {
+        expect((await receiveHealthWeight(post({}), {})).status).toBe(503);
+    });
+
+    it('refuses an unknown key', async () => {
+        const { db } = await database(1);
+        expect((await receiveHealthWeight(post({ kg: 80, date: '2026-12-13T07:00:00Z' }, 'wrong'), { DB: db })).status).toBe(401);
+    });
+
+    it('stores a new weigh-in for the key owner', async () => {
+        const { db, calls } = await database(1);
+        const response = await receiveHealthWeight(post({ kg: 80.2, date: '2026-12-13T07:00:00Z' }), { DB: db });
+        expect(response.status).toBe(201);
+        const insert = calls.find(call => call.sql.startsWith('INSERT OR IGNORE'));
+        expect(insert?.args.slice(0, 3)).toEqual(['me@example.org', '2026-12-13T07:00:00.000Z', 80.2]);
+    });
+
+    it('answers 200 for a measurement it already has, and 400 for a bad body', async () => {
+        const { db } = await database(0);
+        expect((await receiveHealthWeight(post({ kg: 80.2, date: '2026-12-13T07:00:00Z' }), { DB: db })).status).toBe(200);
+        expect((await receiveHealthWeight(post({ kg: 1 }), { DB: db })).status).toBe(400);
+    });
+});

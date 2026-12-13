@@ -23,3 +23,11 @@ export const shareText = async (text: string): Promise<ShareOutcome> => {
         return 'failed';
     }
 };
+
+/**
+ * Copies a text. iOS and Android have no clipboard API without an extra native
+ * module, so this opens the share sheet, whose "Copy" does the same.
+ * @param text - The text to copy
+ * @returns Whether the share sheet took it
+ */
+export const copyText = async (text: string): Promise<boolean> => (await shareText(text)) === 'shared';

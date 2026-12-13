@@ -55,7 +55,7 @@ npm run test:e2e:report                      # also writes reports/e2e-report.ht
 npm run lint
 npm run lint:fix
 
-# Type check (tsc --noEmit; Metro/Babel only strip types, this is the only thing that checks them)
+# Type check (tsc --noEmit for the app, tsc -p server for the server; Metro/Babel only strip types)
 npm run typecheck
 ```
 
@@ -72,7 +72,7 @@ types live in the signature. There, destructured parameters need no `@param prop
 component documents its props once, on its exported `<Name>Props` interface, and its JSDoc says
 `@param props - Component props, see {@link NameProps}`.
 
-`npm run lint` covers `src/` and the entry files `App.tsx` and `index.ts`. The config files
+`npm run lint` covers `src/`, `server/`, `functions/` and the entry files `App.tsx` and `index.ts`. The config files
 (`babel.config.js`, `metro.config.js`, `jest.setup*.js`) and the plain-Node tool script
 `scripts/e2e.js` are the only JavaScript left, and are not linted.
 
@@ -93,7 +93,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **479 tests across 71 suites, all passing.** A drop in that count means a test file
+Test baseline: **511 tests across 78 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -111,7 +111,10 @@ under their Cloudflare Access login, synced with a local copy on each device, th
 Functions in `functions/api/`
 ([ADR 0013](docs/adr/0013-every-users-data-in-the-cloud-local-first.md)); M5 lets Claude edit meal
 plans over MCP ([ADR 0002](docs/adr/0002-claude-through-subscription-via-mcp.md)). Until then the
-statement above holds, and afterwards the only network calls allowed are those of the sync module. The app must always keep
+statement above holds, and afterwards the only network calls allowed are those of the sync module.
+The one exception already in place is `@core/healthImport` (web only): it pulls weigh-ins an iOS
+Shortcut sent from Apple Health ([ADR 0014](docs/adr/0014-weight-from-apple-health-through-a-shortcut.md)),
+fails quietly offline, and moves into the sync module once that exists. The app must always keep
 working fully offline and without signing in.
 
 ### The layer cake
@@ -195,7 +198,7 @@ its test and an `index.ts` barrel.
 
 ```
 src/
-  core/         storage/ calculations/ backup/ haptics/ share/ logger/ constants/ utils/ -> @core
+  core/         storage/ calculations/ backup/ haptics/ healthImport/ share/ logger/ constants/ utils/ -> @core
   shared/       Button/ InputField/ ConfirmModal/ DatePickerModal/ BottomNav/ TopFade/
                 HapticSwitch/ SearchField/ useSheetInsets/
                 icons/                                               -> @shared
@@ -214,6 +217,12 @@ src/
     settings/   SettingsScreen/
   navigation/  theme/  i18n/  data/
 ```
+
+Server code (Cloudflare Pages Functions, deployed with the web app) lives outside `src/`:
+`functions/` holds only the route files (`functions/api/import-key.ts` is `POST /api/import-key`),
+each a one-line hand-off to `server/`, which has the logic, its tests and its own `tsconfig.json`
+(Workers types, no DOM, no React Native). `wrangler.toml` binds the D1 database and the Access
+settings. A test or helper inside `functions/` would become a route, so none goes there.
 
 A folder whose name ends in `Screen` is a navigator route; anything else is a component. A
 component used by two or more features belongs in `shared/`; one used by a single feature lives
@@ -383,7 +392,7 @@ Button/
   index.ts
 ```
 
-Jest collects `src/**/*.test.{ts,tsx}`. A test placed anywhere else silently never runs, so never invent
+Jest collects `src/**/*.test.{ts,tsx}` and `server/**/*.test.ts`. A test placed anywhere else silently never runs, so never invent
 a new location. Component tests render through `ThemeProvider`, since `useTheme()` throws outside
 it. Shared mocks — AsyncStorage, expo-sqlite, react-i18next, react-native-svg, gesture-handler,
 navigation, and the storage layer — live in `jest.setup.js`; **if a module path moves, its mock

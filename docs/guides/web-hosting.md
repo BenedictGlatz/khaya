@@ -105,6 +105,41 @@ day; above that, queries fail until 00:00 UTC, stored data stays.
 Hand the Database ID and the AUD tag to whoever wires up the server (#98). The database tables are
 created by the sync function itself on its first call.
 
+## 6. Weight from Apple Health
+
+The scale app writes the weight to Apple Health; an iOS Shortcut sends it on to Fit Fuel
+([ADR 0014](../adr/0014-weight-from-apple-health-through-a-shortcut.md)). Needs section 5 done.
+
+1. **Let the Shortcut past the login** (once, owner). Zero Trust → **Access → Applications → Add an
+   application → Self-hosted**:
+   - Application name: `Fit Fuel Shortcut`
+   - Domain: `fit-fuel-mobile.pages.dev`, path `api/shortcut`
+   - Policy: name `Public`, action **Bypass**, include **Everyone**
+   - Save. The endpoint itself refuses every request without a valid import key.
+   Check: `curl -i -X POST https://fit-fuel-mobile.pages.dev/api/shortcut/weight` answers `401`
+   (not `302`).
+2. **Create the key** (each user). In the web app: **Settings → Apple Health → Create key for the
+   Shortcut**. Keep the page open; the key is shown only now.
+3. **Build the Shortcut** (each user, on the iPhone). Shortcuts app (English names, German in brackets):
+   1. **+** → name it `Gewicht an Fit Fuel`.
+   2. **Wait** (Warten) 5 seconds: some scale apps write to Health a few seconds late.
+   3. **Find Health Samples** (Health-Samples suchen): type **Weight** (Gewicht), sort by **Start
+      Date** (Startdatum), **Latest First** (Neueste zuerst), limit **1**.
+   4. **Get Contents of URL** (Inhalte von URL abrufen): URL = the *Address* from Settings; method
+      **POST**; header `Authorization` = `Bearer ` followed by the key (one space after Bearer);
+      request body **JSON** with
+      - `kg`, type **Number**: the variable *Health Samples*, property **Value** (Wert)
+      - `date`, type **Text**: the variable *Health Samples*, property **Start Date** (Startdatum),
+        date format **ISO 8601**
+   5. Run it once by hand: it should end with `"stored":true` (or `false`, when that weigh-in is
+      already there). Then open the dashboard: the weight is in the history.
+4. **Run it automatically.** Shortcuts → **Automation → + → App** → pick the scale app → only
+   **Is Closed** (Wird geschlossen), not Is Opened → **Run Immediately** (Sofort ausführen) →
+   the Shortcut from step 3. "Closed" includes leaving the app for the home screen or another app.
+
+A lost or leaked key: create a new one (step 2) and paste it into the Shortcut; the old one stops
+working at once.
+
 ## Good to know
 
 - **The app starts offline.** A service worker (`public/sw.js`) keeps the app on the device after

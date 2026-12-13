@@ -40,11 +40,14 @@ flowchart TB
         access["Cloudflare Access<br/>login: GitHub or e-mail code"]
         pages["Pages: the web app"]
         sync["Pages Function /api/sync<br/>pull / push, scoped to your e-mail"]
+        weightIn["/api/shortcut/weight<br/>past the login, own import key"]
         mcp["/mcp<br/>meal-planning tools for Claude<br/>own OAuth login"]
         d1[("D1 database<br/>every row belongs to one user")]
     end
 
     subgraph device["iPhone or PC"]
+        health["Apple Health<br/>filled by the scale app"]
+        shortcut["iOS Shortcut<br/>runs when the scale app is left"]
         app["Fit Fuel web app<br/>(home screen)"]
         local[("Local copy<br/>works offline")]
     end
@@ -56,6 +59,9 @@ flowchart TB
     app -- "HTTPS sync on open,<br/>when online again, after edits" --> access
     access --> sync
     sync <--> d1
+    health --> shortcut
+    shortcut -- "newest weight, HTTPS" --> weightIn
+    weightIn --> d1
     user -- "Put pasta on Tuesday dinner" --> claudeApp
     claudeApp --> claude
     claude -- "MCP over HTTPS" --> mcp
@@ -63,4 +69,5 @@ flowchart TB
 ```
 
 All of a person's data syncs: profile, weight history, daily data, ingredients, dishes, meal plans,
-presets and settings. See [claude-integration.md](claude-integration.md) for the details.
+presets and settings. Weigh-ins from Apple Health arrive through an iOS Shortcut
+([ADR 0014](../adr/0014-weight-from-apple-health-through-a-shortcut.md)). See [claude-integration.md](claude-integration.md) for the details.

@@ -1,0 +1,18 @@
+# Settings of the Cloudflare Pages project `fit-fuel-mobile`: the web build and the functions in
+# functions/ (the server code they call lives in server/). Deployed by .github/workflows/web-deploy.yml.
+# Nothing here is secret. See docs/guides/web-hosting.md, section 5.
+name = "fit-fuel-mobile"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-06-01"
+
+[vars]
+# The Access team whose login protects the app; its public keys check every request's token.
+ACCESS_TEAM_DOMAIN = "gentle-poetry-d066.cloudflareaccess.com"
+# Still to add, once the owner hands them over (#97):
+#   ACCESS_AUD = "<Application Audience (AUD) Tag of the Access application Fit Fuel>"
+# and below:
+#   [[d1_databases]]
+#   binding = "DB"
+#   database_name = "fit-fuel"
+#   database_id = "<Database ID>"
+# Until then the functions answer 503 and the app keeps working without them.
