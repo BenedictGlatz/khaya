@@ -1,0 +1,53 @@
+import { Alert, Platform } from 'react-native';
+import { confirmAlert } from './confirmAlert';
+
+// Translation keys come back unchanged, so the test sees which keys are used.
+jest.mock('@i18n/i18n', () => ({
+    __esModule: true,
+    default: { t: (key: string) => key },
+}));
+
+describe('confirmAlert', () => {
+    const originalOS = Platform.OS;
+
+    afterEach(() => {
+        Platform.OS = originalOS;
+        jest.restoreAllMocks();
+    });
+
+    it('shows a native alert with translated buttons', () => {
+        Platform.OS = 'ios';
+        const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+        const onConfirm = jest.fn();
+
+        confirmAlert('Title', 'Message', onConfirm);
+
+        expect(alertSpy).toHaveBeenCalledWith('Title', 'Message', [
+            { text: 'common.cancel', style: 'cancel' },
+            { text: 'common.delete', style: 'destructive', onPress: onConfirm },
+        ]);
+        expect(onConfirm).not.toHaveBeenCalled();
+    });
+
+    it('uses window.confirm on web and confirms when the user accepts', () => {
+        Platform.OS = 'web';
+        const confirmSpy = jest.fn(() => true);
+        Object.defineProperty(window, 'confirm', { value: confirmSpy, configurable: true });
+        const onConfirm = jest.fn();
+
+        confirmAlert('Title', 'Message', onConfirm);
+
+        expect(confirmSpy).toHaveBeenCalledWith('Title\n\nMessage');
+        expect(onConfirm).toHaveBeenCalledTimes(1);
+    });
+
+    it('does nothing on web when the user cancels', () => {
+        Platform.OS = 'web';
+        Object.defineProperty(window, 'confirm', { value: jest.fn(() => false), configurable: true });
+        const onConfirm = jest.fn();
+
+        confirmAlert('Title', 'Message', onConfirm);
+
+        expect(onConfirm).not.toHaveBeenCalled();
+    });
+});

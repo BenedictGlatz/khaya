@@ -1,0 +1,23 @@
+import { Platform, Alert } from 'react-native';
+import i18n from '@i18n/i18n';
+
+/**
+ * Cross-platform confirm dialog.
+ * Uses window.confirm() on web (where Alert.alert with buttons is unsupported)
+ * and Alert.alert() on native platforms, with translated button labels.
+ * @param title - Dialog title
+ * @param message - Dialog message body
+ * @param onConfirm - Callback invoked when the user confirms
+ */
+export const confirmAlert = (title: string, message: string, onConfirm: () => void): void => {
+    if (Platform.OS === 'web') {
+        if (window.confirm(`${title}\n\n${message}`)) {
+            onConfirm();
+        }
+    } else {
+        Alert.alert(title, message, [
+            { text: i18n.t('common.cancel'), style: 'cancel' },
+            { text: i18n.t('common.delete'), style: 'destructive', onPress: onConfirm },
+        ]);
+    }
+};
