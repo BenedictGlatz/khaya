@@ -6,7 +6,7 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import type { WeekPreset, WeekPresetDays } from '@core/storage/types';
 import { useTranslations } from '@i18n/useTranslations';
-import { CloseIcon } from '@features/diet/DietIcons';
+import { CloseIcon } from '@shared/icons';
 import type { PlannerDay } from '@features/diet/plannerWeek';
 import PresetMenuHome from '@features/diet/PresetMenuHome';
 import SavePresetPage from '@features/diet/SavePresetPage';

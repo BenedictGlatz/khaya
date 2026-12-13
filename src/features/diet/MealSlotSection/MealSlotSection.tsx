@@ -6,7 +6,7 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import type { MealPlanEntry } from '@core/storage/types';
 import { useTranslations } from '@i18n/useTranslations';
-import { PlusIcon, TrashIcon } from '@features/diet/DietIcons';
+import { PlusIcon, TrashIcon } from '@shared/icons';
 import PlannedMealRow from '@features/diet/PlannedMealRow';
 import strings from './MealSlotSection.i18n';
 
@@ -61,7 +61,7 @@ const MealSlotSection = ({
                             accessibilityRole="button"
                             accessibilityLabel={t('deleteSnack')}
                         >
-                            <TrashIcon color={colors.textSecondary} />
+                            <TrashIcon color={colors.textSecondary} size={22} />
                         </TouchableOpacity>
                     ) : null}
                     <TouchableOpacity
@@ -72,7 +72,7 @@ const MealSlotSection = ({
                         accessibilityRole="button"
                         accessibilityLabel={t('addDish')}
                     >
-                        <PlusIcon color={colors.primary} />
+                        <PlusIcon color={colors.primary} strokeWidth={3} />
                     </TouchableOpacity>
                 </View>
             </View>

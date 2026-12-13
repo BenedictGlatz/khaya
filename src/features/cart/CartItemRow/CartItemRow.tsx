@@ -4,7 +4,8 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
 import type { ShoppingItem } from '../shoppingList';
-import { CheckIcon, PackageIcon } from '../CartIcons';
+import { PackageIcon } from '../CartIcons';
+import { CheckIcon } from '@shared/icons';
 import strings from './CartItemRow.i18n';
 
 // Faded look of a ticked row, and the stronger fade of a row the stock already covers.
@@ -58,7 +59,7 @@ const CartItemRow = ({ item, checked, onToggle }: CartItemRowProps): ReactElemen
         >
             <View style={[styles.checkbox, { borderColor: checkboxBorder, backgroundColor: checkboxFill }]}>
                 {checked || coveredByStock ? (
-                    <CheckIcon color={coveredByStock ? colors.success : colors.onPrimary} />
+                    <CheckIcon color={coveredByStock ? colors.success : colors.onPrimary} size={18} strokeWidth={2.5} />
                 ) : null}
             </View>
 

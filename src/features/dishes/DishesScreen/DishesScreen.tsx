@@ -12,7 +12,7 @@ import BottomNav, { TAB_ROUTES } from '@shared/BottomNav';
 import type { TabId } from '@shared/BottomNav';
 import AddDishModal from '@features/dishes/AddDishModal';
 import type { RootScreenProps } from '@navigation/types';
-import { PlusIcon } from '../DishIcons';
+import { PlusIcon } from '@shared/icons';
 import strings from './DishesScreen.i18n';
 
 /**
@@ -144,7 +144,7 @@ const DishesScreen = ({ navigation }: RootScreenProps<'Dishes'>): ReactElement =
                 onPress={openAddModal}
                 activeOpacity={0.8}
             >
-                <PlusIcon color={colors.background} size={28} strokeWidth={2.5} />
+                <PlusIcon color={colors.onPrimary} size={28} strokeWidth={2.5} />
             </TouchableOpacity>
 
             <AddDishModal

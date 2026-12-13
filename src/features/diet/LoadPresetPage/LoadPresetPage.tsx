@@ -6,7 +6,7 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import type { WeekPreset } from '@core/storage/types';
 import { useTranslations } from '@i18n/useTranslations';
-import { TrashIcon } from '@features/diet/DietIcons';
+import { TrashIcon } from '@shared/icons';
 import PresetPageHeader from '@features/diet/PresetPageHeader';
 import { createPresetStyles } from '@features/diet/presetStyles';
 import { presetSize } from '@features/diet/presetDraft';

@@ -14,7 +14,7 @@ import BottomNav, { TAB_ROUTES } from '@shared/BottomNav';
 import type { TabId } from '@shared/BottomNav';
 import type { RootScreenProps } from '@navigation/types';
 import { createSettingsStyles } from '@features/settings/settingsStyles';
-import { BackIcon } from '@features/settings/SettingsIcons';
+import { BackIcon } from '@shared/icons';
 import WeekStartPicker from '@features/settings/WeekStartPicker';
 import PhaseCard from '@features/settings/PhaseCard';
 import CaloriePreview from '@features/settings/CaloriePreview';

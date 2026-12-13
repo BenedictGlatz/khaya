@@ -12,7 +12,7 @@ import AddIngredientModal from '@features/ingredients/AddIngredientModal';
 import BottomNav, { TAB_ROUTES } from '@shared/BottomNav';
 import type { TabId } from '@shared/BottomNav';
 import type { RootScreenProps } from '@navigation/types';
-import { PlusIcon } from '../IngredientIcons';
+import { PlusIcon } from '@shared/icons';
 import strings from './IngredientsScreen.i18n';
 
 // Alphabetical, ignoring case and accents ("apple" next to "Äpfel").
@@ -154,7 +154,7 @@ const IngredientsScreen = ({ navigation }: RootScreenProps<'Ingredients'>): Reac
                 onPress={() => openModal(null)}
                 activeOpacity={0.8}
             >
-                <PlusIcon color={colors.background} size={28} />
+                <PlusIcon color={colors.onPrimary} size={28} strokeWidth={2.5} />
             </TouchableOpacity>
 
             <AddIngredientModal
