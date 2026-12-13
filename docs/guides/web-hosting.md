@@ -83,6 +83,10 @@ Every merge reaches them on their next launch, bugs included.
 
 ## Good to know
 
+- **The app starts offline.** A service worker (`public/sw.js`) keeps the app on the device after
+  the first online launch; online, every launch loads the newest deploy first. Only signing in
+  again (once a month) needs a network.
+
 - **The data lives in this browser, on this device**, not on Cloudflare (until sync, M4). Clearing
   Safari's website data deletes it. Use **Settings → Export Data** now and then; *Restore Data*
   brings it back. A backup from the web restores only on the web.
