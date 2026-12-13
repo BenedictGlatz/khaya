@@ -1,8 +1,10 @@
 // Styles for CartScreen. The list's parts (summary, sections, rows) carry their own.
 import { StyleSheet } from 'react-native';
+import { TOP_FADE_HEIGHT } from '@core/constants';
 
 export const styles = StyleSheet.create({
-    container: { flex: 1 },
+    // Starts the screen below the fade under the status bar (TopFade).
+    container: { flex: 1, paddingTop: TOP_FADE_HEIGHT },
     header: {
         alignItems: 'center',
         justifyContent: 'center',

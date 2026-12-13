@@ -1,0 +1,29 @@
+# The add-ingredient and add-dish sheets close with their X, and their header
+# stays clear of the status bar (on Android it once slid under it, out of reach).
+appId: com.fitfuel.mobile
+---
+- runFlow: subflows/create_profile.yaml
+- tapOn:
+    id: "tab-ingredients"
+- tapOn:
+    id: "ingredients-add"
+- assertVisible:
+    id: "ingredient-sheet"
+- tapOn:
+    id: "ingredient-sheet-close"
+- assertNotVisible:
+    id: "ingredient-sheet"
+- assertVisible:
+    id: "screen-ingredients"
+- tapOn:
+    id: "tab-dishes"
+- tapOn:
+    id: "dishes-add"
+- assertVisible:
+    id: "dish-sheet"
+- tapOn:
+    id: "dish-sheet-close"
+- assertNotVisible:
+    id: "dish-sheet"
+- assertVisible:
+    id: "screen-dishes"

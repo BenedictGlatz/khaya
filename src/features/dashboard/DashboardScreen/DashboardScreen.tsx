@@ -19,6 +19,7 @@ import { SettingsIcon } from '@features/dashboard/DashboardIcons';
 import { greetingKey } from '@features/dashboard/greeting';
 import { useDashboardProfile } from './useDashboardProfile';
 import strings from './DashboardScreen.i18n';
+import { TOP_FADE_HEIGHT } from '@core/constants';
 
 /**
  * The home screen: a greeting, the goal phase, today's meals and what has been
@@ -119,8 +120,10 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
+    // Starts the screen below the fade under the status bar (TopFade).
     container: {
         flex: 1,
+        paddingTop: TOP_FADE_HEIGHT,
         backgroundColor: colors.background,
     },
     scroll: {

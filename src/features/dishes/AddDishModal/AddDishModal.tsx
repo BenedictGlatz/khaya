@@ -19,6 +19,7 @@ import Button from '@shared/Button';
 import IngredientPicker from '@features/dishes/IngredientPicker';
 import DishTotalsCard from '@features/dishes/DishTotalsCard';
 import { CloseIcon, PlusIcon, TrashIcon } from '@shared/icons';
+import useSheetInsets from '@shared/useSheetInsets';
 import { draftTotals, lineNutrition, parseGrams, toDishInput, toDraftIngredient, toDraftIngredients } from '../dishDraft';
 import type { DraftIngredient } from '../dishDraft';
 import { styles } from './AddDishModal.styles';
@@ -44,6 +45,8 @@ export interface AddDishModalProps {
  */
 const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }: AddDishModalProps): ReactElement => {
     const { colors } = useTheme();
+    // Keeps the header (and its close button) out from under the status bar.
+    const sheetInsets = useSheetInsets();
     const { t } = useTranslations(strings);
 
     const [name, setName] = useState('');
@@ -134,13 +137,16 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }: AddD
 
     return (
         <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-            <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboardAvoider}>
-                <View style={[styles.container, { backgroundColor: colors.background }]}>
+            <KeyboardAvoidingView
+                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                style={[styles.keyboardAvoider, sheetInsets, { backgroundColor: colors.background }]}
+            >
+                <View testID="dish-sheet" style={[styles.container, { backgroundColor: colors.background }]}>
                     <View style={styles.header}>
                         <Text style={[styles.title, { color: colors.text }]}>
                             {isEditing ? t('editDish') : t('createDish')}
                         </Text>
-                        <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+                        <TouchableOpacity testID="dish-sheet-close" onPress={onClose} style={styles.closeButton}>
                             <CloseIcon color={colors.text} />
                         </TouchableOpacity>
                     </View>

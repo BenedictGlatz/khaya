@@ -17,6 +17,7 @@ import type { FormGender } from '../profileForm';
 import { useProfileForm } from './useProfileForm';
 import strings from './ProfileSetupScreen.i18n';
 import { messageAlert } from '@core/utils/confirmAlert';
+import { TOP_FADE_HEIGHT } from '@core/constants';
 
 const GENDERS: FormGender[] = ['M', 'F'];
 
@@ -151,8 +152,10 @@ const ProfileSetupScreen = ({ navigation }: RootScreenProps<'ProfileSetup'>): Re
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
+    // Starts the screen below the fade under the status bar (TopFade).
     container: {
         flex: 1,
+        paddingTop: TOP_FADE_HEIGHT,
         backgroundColor: colors.background,
     },
     scrollView: {

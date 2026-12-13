@@ -14,6 +14,7 @@ import type { TabId } from '@shared/BottomNav';
 import type { RootScreenProps } from '@navigation/types';
 import { PlusIcon } from '@shared/icons';
 import strings from './IngredientsScreen.i18n';
+import { TOP_FADE_HEIGHT } from '@core/constants';
 
 // Alphabetical, ignoring case and accents ("apple" next to "Äpfel").
 const byName = (a: Ingredient, b: Ingredient): number => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
@@ -150,6 +151,7 @@ const IngredientsScreen = ({ navigation }: RootScreenProps<'Ingredients'>): Reac
             />
 
             <TouchableOpacity
+                testID="ingredients-add"
                 style={[styles.fab, { backgroundColor: colors.primary }]}
                 onPress={() => openModal(null)}
                 activeOpacity={0.8}
@@ -171,8 +173,10 @@ const IngredientsScreen = ({ navigation }: RootScreenProps<'Ingredients'>): Reac
 };
 
 const styles = StyleSheet.create({
+    // Starts the screen below the fade under the status bar (TopFade).
     container: {
         flex: 1,
+        paddingTop: TOP_FADE_HEIGHT,
     },
     header: {
         alignItems: 'center',
