@@ -35,3 +35,6 @@ export type MainMealSlot = (typeof MEAL_SLOT_ORDER)[number];
 
 /** A nutrient that carries energy: the keys of {@link CALORIES_PER_GRAM}. */
 export type Macronutrient = keyof typeof CALORIES_PER_GRAM;
+
+/** Height, in points, of the fade under the status bar where scrolled content disappears. */
+export const TOP_FADE_HEIGHT = 24;
