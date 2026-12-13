@@ -1,19 +1,18 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React from 'react';
+import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, StatusBar } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useTranslation } from 'react-i18next';
 import Svg, { Path, Circle } from 'react-native-svg';
 import Button from '@shared/Button';
 import { useTheme } from '@theme/ThemeContext';
+import type { ThemeColors } from '@theme/colors';
+import { useTranslations } from '@i18n/useTranslations';
+import type { RootScreenProps } from '@navigation/types';
+import strings from './WelcomeScreen.i18n';
 
-/**
- * Leaf/sprout mark shown above the app name.
- * @param {object} props - Component props
- * @param {object} props.colors - Active theme palette
- * @returns {React.ReactElement} Rendered logo
- */
-const Logo = ({ colors }) => (
+// Leaf/sprout mark shown above the app name, in the theme's colors.
+const Logo = ({ colors }: { colors: ThemeColors }): ReactElement => (
     <View style={styles.logoContainer}>
         <Svg width="60" height="60" viewBox="0 0 60 60" fill="none">
             {/* Leaf shape */}
@@ -35,12 +34,11 @@ const Logo = ({ colors }) => (
 
 /**
  * Welcome screen with app branding and get-started navigation.
- * @param {object} props - Component props
- * @param {object} props.navigation - React Navigation navigation object
- * @returns {React.ReactElement} Rendered welcome screen
+ * @param props - Screen props from the navigator
+ * @returns Rendered welcome screen
  */
-const WelcomeScreen = ({ navigation }) => {
-    const { t } = useTranslation();
+const WelcomeScreen = ({ navigation }: RootScreenProps<'Welcome'>): ReactElement => {
+    const { t } = useTranslations(strings);
     const { colors, isDarkMode } = useTheme();
     const themedStyles = createStyles(colors);
 
@@ -59,23 +57,23 @@ const WelcomeScreen = ({ navigation }) => {
                 {/* Logo and Title */}
                 <View style={styles.header}>
                     <Logo colors={colors} />
-                    <Text style={themedStyles.title}>{t('welcome.title1')}</Text>
-                    <Text style={themedStyles.title}>{t('welcome.title2')}</Text>
+                    <Text style={themedStyles.title}>{t('title1')}</Text>
+                    <Text style={themedStyles.title}>{t('title2')}</Text>
                 </View>
 
                 {/* Tagline */}
                 <View style={styles.tagline}>
-                    <Text style={themedStyles.taglineTitle}>{t('welcome.tagline1')}</Text>
-                    <Text style={themedStyles.taglineTitle}>{t('welcome.tagline2')}</Text>
+                    <Text style={themedStyles.taglineTitle}>{t('tagline1')}</Text>
+                    <Text style={themedStyles.taglineTitle}>{t('tagline2')}</Text>
                     <Text style={themedStyles.taglineSubtitle}>
-                        {t('welcome.subtitle')}
+                        {t('subtitle')}
                     </Text>
                 </View>
 
                 {/* Buttons */}
                 <View style={styles.buttons}>
                     <Button
-                        title={t('welcome.getStarted')}
+                        title={t('getStarted')}
                         onPress={handleGetStarted}
                         variant="primary"
                     />
@@ -106,7 +104,7 @@ const styles = StyleSheet.create({
     },
 });
 
-const createStyles = (colors) => StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: colors.background,

@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The profile's activity total now turns green at 24 hours also when the hours have decimals
 - Deleting an ingredient (long press) now works on web, where the confirmation dialog's buttons did nothing
 - An ingredient's nutrition fields no longer accept text that is not a number, which used to be saved as `NaN`
 - Deleting a dish (long press) now works on web, where the confirmation dialog's buttons did nothing
