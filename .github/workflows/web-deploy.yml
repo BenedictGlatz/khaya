@@ -52,6 +52,9 @@ jobs:
 
       - name: Build the web app
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        # Settings → About shows this commit, to tell whether a device runs the newest deploy.
+        env:
+          EXPO_PUBLIC_BUILD_ID: ${{ github.sha }}
         run: npx expo export --platform web --output-dir dist
 
       # Creating the project fails harmlessly when it already exists; the deploy below is what counts.
