@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { saveUserProfile, loadUserProfile, saveWeightEntry } from '@core/storage';
 import { DEFAULT_PROFILE_FORM, toProfileFormValues, validateProfileForm } from '../profileForm';
 import type { ActivityKey, ProfileFormProblem, ProfileFormValues } from '../profileForm';
+import { toLocalISODate } from '@core/utils/dates';
 
 /** How a save attempt ended. */
 export type ProfileSaveOutcome = 'saved' | 'saveFailed' | ProfileFormProblem;
@@ -58,7 +59,7 @@ export const useProfileForm = (): ProfileForm => {
         const saved = await saveUserProfile(result.profile);
         if (result.initialWeightKg !== null) {
             // The UTC calendar date, as the weight modal writes it too (see #31).
-            await saveWeightEntry(now.toISOString().slice(0, 10), result.initialWeightKg);
+            await saveWeightEntry(toLocalISODate(now), result.initialWeightKg);
         }
         setSaving(false);
         return saved ? 'saved' : 'saveFailed';

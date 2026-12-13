@@ -12,6 +12,7 @@ import {
     DEFAULT_PHASE_PERCENTS,
     DEFAULT_RANGE_LIMITERS,
 } from './calculations';
+import { toLocalISODate } from '@core/utils/dates';
 
 // --- calculateBMR ---
 describe('calculateBMR', () => {
@@ -143,6 +144,12 @@ describe('calculateAge', () => {
         const today = new Date();
         const birthday = new Date(today.getFullYear() - 25, today.getMonth() + 1, 15);
         expect(calculateAge(birthday.toISOString())).toBe(24);
+    });
+
+    it('reads a bare calendar date as a local day', () => {
+        const today = new Date();
+        const birthday = toLocalISODate(new Date(today.getFullYear() - 40, today.getMonth(), today.getDate()));
+        expect(calculateAge(birthday)).toBe(40);
     });
 
     it('returns 0 for null birthday', () => {

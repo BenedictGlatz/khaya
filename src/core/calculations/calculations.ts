@@ -6,6 +6,10 @@ import {
     DEFAULT_MACRO_SPLIT,
     MINIMUM_TARGET_CALORIES,
 } from '@core/constants';
+import { fromLocalISODate } from '@core/utils/dates';
+
+// A calendar date without a time, as the profile stores birthdays.
+const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Biological sex as stored on the profile: 'M' or 'F'. */
 export type Gender = 'M' | 'F';
@@ -234,7 +238,9 @@ export const calculateTargetCalories = (
 export const calculateAge = (birthday: string | null | undefined): number => {
     if (!birthday) return 0;
 
-    const birthDate = new Date(birthday);
+    // A bare 'YYYY-MM-DD' is read as local midnight; `new Date()` would read it as UTC,
+    // which is the evening before west of Greenwich and shifts the birthday by a day.
+    const birthDate = DATE_ONLY_PATTERN.test(birthday) ? fromLocalISODate(birthday) : new Date(birthday);
     const today = new Date();
     let age = today.getFullYear() - birthDate.getFullYear();
     const monthDiff = today.getMonth() - birthDate.getMonth();

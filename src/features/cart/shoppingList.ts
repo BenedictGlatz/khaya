@@ -4,6 +4,7 @@
  * costs, and how the list is grouped by store section.
  */
 import type { Dish, Ingredient, ISODate, SectionNames, StockUpdate } from '@core/storage/types';
+import { toLocalISODate } from '@core/utils/dates';
 
 /** How many days ahead, today included, the cart plans for. */
 export const CART_DAYS_AHEAD = 7;
@@ -37,14 +38,6 @@ export interface ShoppingSection {
 export const UNSECTIONED_KEY = 'other';
 
 /**
- * Formats a date as `YYYY-MM-DD` in UTC, the way the planner stores meal plans
- * (see issue #31 about moving everything to local time).
- * @param date - Any moment of the day
- * @returns The calendar date
- */
-export const toPlanDate = (date: Date): ISODate => date.toISOString().slice(0, 10);
-
-/**
  * The calendar dates of `count` days starting with `start`.
  * @param start - The first day
  * @param count - Number of days
@@ -55,7 +48,7 @@ export const getUpcomingDates = (start: Date, count: number): ISODate[] => {
     for (let offset = 0; offset < count; offset++) {
         const day = new Date(start);
         day.setDate(start.getDate() + offset);
-        dates.push(toPlanDate(day));
+        dates.push(toLocalISODate(day));
     }
     return dates;
 };
