@@ -13,6 +13,11 @@ appId: com.fitfuel.mobile
     id: "profile-name"
 - inputText: "Test User"
 - hideKeyboard
+# The birthday comes from the date picker, which opens on a year some way back.
+- tapOn:
+    id: "profile-birthday"
+- tapOn:
+    id: "date-picker-confirm"
 - scrollUntilVisible:
     element:
       id: "profile-height"
