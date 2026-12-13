@@ -14,6 +14,7 @@ after the conversation that produced it is gone.
 | [0006](0006-feature-based-folder-layout.md) | Source is grouped by feature, tests sit next to their module | Accepted |
 | [0007](0007-typescript-incremental-migration.md) | Move to TypeScript, one slice at a time | Accepted |
 | [0008](0008-solo-trunk-workflow-with-issues.md) | One protected main, issues as the task queue, push early | Accepted |
+| [0009](0009-unused-styles-rule-per-file.md) | Keep `no-unused-styles`, switch it off only in theme-factory files | Accepted |
 
 ## Writing one
 
