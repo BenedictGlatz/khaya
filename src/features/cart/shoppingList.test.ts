@@ -4,7 +4,6 @@ import {
     getUpcomingDates,
     groupBySection,
     stockAfterPurchase,
-    toPlanDate,
     UNSECTIONED_KEY,
 } from './shoppingList';
 import type { ShoppingItem } from './shoppingList';
@@ -45,8 +44,8 @@ describe('dates', () => {
         expect(dates).toEqual(['2026-03-30', '2026-03-31', '2026-04-01', '2026-04-02']);
     });
 
-    it('formats a plan date as YYYY-MM-DD', () => {
-        expect(toPlanDate(new Date('2026-01-05T12:00:00Z'))).toBe('2026-01-05');
+    it('names the local day, also just after local midnight', () => {
+        expect(getUpcomingDates(new Date(2026, 0, 5, 0, 30), 1)).toEqual(['2026-01-05']);
     });
 
     it('formats a range as day.month. – day.month.', () => {
