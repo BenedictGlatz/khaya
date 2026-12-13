@@ -49,6 +49,11 @@ jest.mock('react-i18next', () => ({
     },
 }));
 
+// Mock expo-haptics: no vibration motor in tests; the calls are checked instead.
+jest.mock('expo-haptics', () => ({
+    selectionAsync: jest.fn(() => Promise.resolve()),
+}));
+
 // Mock react-native-svg
 jest.mock('react-native-svg', () => {
     const React = require('react');

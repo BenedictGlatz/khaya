@@ -4,6 +4,7 @@ import type { DayNutritionEntry, ISODate } from '@core/storage/types';
 import type { Nutrition } from '@core/calculations';
 import { MEAL_SLOT_ORDER } from '@core/constants';
 import { createLogger } from '@core/logger';
+import { tapFeedback } from '@core/haptics';
 
 const logger = createLogger('TodayNutrition');
 
@@ -72,6 +73,8 @@ export const useTodayNutrition = (date: ISODate): TodayNutrition => {
     }, [date]);
 
     const toggleEntry = useCallback(async (entryId: string): Promise<void> => {
+        // Felt right away, before the storage round trip.
+        tapFeedback();
         const result = await toggleMealConsumed(entryId);
         if (result === false) {
             logger.warn('Could not toggle meal entry', entryId);

@@ -13,6 +13,7 @@ import type { DayMealPlan, ISODate, MealPlanEntry, MealSlot } from '@core/storag
 import { createLogger } from '@core/logger';
 import { nextSnackKey, snackKeysForDay } from '@features/diet/mealSlots';
 import { nextServingStep } from '@features/diet/plannerTotals';
+import { tapFeedback } from '@core/haptics';
 
 const logger = createLogger('useDayPlan');
 
@@ -88,6 +89,8 @@ export const useDayPlan = (date: ISODate): DayPlan => {
     };
 
     const toggleEaten = async (entryId: string): Promise<void> => {
+        // Felt right away, before the storage round trip.
+        tapFeedback();
         await toggleMealConsumed(entryId);
         await reload();
     };
