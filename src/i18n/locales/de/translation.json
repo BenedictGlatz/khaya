@@ -1,6 +1,0 @@
-{
-  "app": {
-    "initializing": "Initialisierung...",
-    "databaseError": "Datenbankfehler: {{error}}"
-  }
-}

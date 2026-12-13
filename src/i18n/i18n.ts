@@ -1,11 +1,9 @@
 /**
  * The i18next instance and its setup.
  *
- * Translations come from two places while the app migrates:
- * - `locales/<language>/translation.json`, the original one-file-per-language
- *   store (namespace `translation`, the default), shrinking area by area;
- * - `<Name>.i18n.ts` files next to the components, each its own namespace,
- *   registered through `defineTranslations()` when the file is first imported.
+ * Translations live in `<Name>.i18n.ts` files next to the components, each its
+ * own namespace, registered through `defineTranslations()` when the file is
+ * first imported. Shared words are the `common` namespace (`common.i18n.ts`).
  *
  * Initialisation is synchronous so namespaces can be registered at import
  * time. The language starts as the device language; an explicit choice saved
@@ -15,9 +13,6 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { getLocales } from 'expo-localization';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
-import en from './locales/en/translation.json';
-import de from './locales/de/translation.json';
 
 /** AsyncStorage key under which an explicit language choice is remembered. */
 export const LANGUAGE_STORAGE_KEY = '@app_language';
@@ -41,10 +36,8 @@ const getDeviceLanguage = (): SupportedLanguage => {
 };
 
 i18n.use(initReactI18next).init({
-    resources: {
-        en: { translation: en },
-        de: { translation: de },
-    },
+    // Each `<Name>.i18n.ts` adds its namespace when imported; nothing is loaded up front.
+    resources: {},
     lng: getDeviceLanguage(),
     fallbackLng: FALLBACK_LANGUAGE,
     supportedLngs: [...SUPPORTED_LANGUAGES],
@@ -72,7 +65,7 @@ const applySavedLanguage = async (): Promise<void> => {
     }
 };
 
-/** Resolves once a saved language choice has been applied. App.js waits for it before rendering. */
+/** Resolves once a saved language choice has been applied. App.tsx waits for it before rendering. */
 export const i18nReady: Promise<void> = applySavedLanguage();
 
 /** One translation table: key to text, flat, for a single language. */

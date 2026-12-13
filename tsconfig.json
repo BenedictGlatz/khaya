@@ -5,8 +5,6 @@
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
     "noFallthroughCasesInSwitch": true,
-    "allowJs": true,
-    "checkJs": false,
     "resolveJsonModule": true,
     "baseUrl": ".",
     "paths": {
@@ -19,6 +17,6 @@
       "@navigation/*": ["src/navigation/*"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.js", "src/**/*.jsx", "*.d.ts"],
+  "include": ["src/**/*.ts", "src/**/*.tsx", "App.tsx", "index.ts", "*.d.ts"],
   "exclude": ["node_modules", "coverage", "reports"]
 }

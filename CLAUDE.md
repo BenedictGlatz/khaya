@@ -70,8 +70,9 @@ types live in the signature. There, destructured parameters need no `@param prop
 component documents its props once, on its exported `<Name>Props` interface, and its JSDoc says
 `@param props - Component props, see {@link NameProps}`.
 
-`npm run lint` only covers `src/`. `App.js`, `index.js` and the config files are **not linted**,
-and `App.js` alone has 59 indent errors against the 4-space rule because of it.
+`npm run lint` covers `src/` and the entry files `App.tsx` and `index.ts`. The config files
+(`babel.config.js`, `metro.config.js`, `jest.setup*.js`) are the only JavaScript left, and are not
+linted.
 
 **The lint is not clean, and the goal is to get it there — do not add to it.** Current baseline for
 `src/`:
@@ -89,7 +90,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **402 tests across 54 suites, all passing.** A drop in that count means a test file
+Test baseline: **404 tests across 55 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -111,9 +112,9 @@ working fully offline and without signing in.
 
 ### The layer cake
 
-`index.js` → `App.js` → `AppNavigator` → feature screens.
+`index.ts` → `App.tsx` → `AppNavigator` → feature screens.
 
-`App.js` does three things in order and nothing else: imports `src/i18n/i18n` for its side effect
+`App.tsx` does three things in order and nothing else: imports `src/i18n/i18n` for its side effect
 (this must stay the *first* import, since translations must be registered before any component
 renders), awaits `initDatabase()` behind a loading gate, then mounts the provider stack
 `GestureHandlerRootView → SafeAreaProvider → ThemeProvider → AppNavigator`. Screens can therefore
@@ -177,7 +178,7 @@ database must checkpoint first or copy all three.
 ### Folder layout
 
 Grouped by **app area**, not by kind. Every component and screen is a folder holding its module,
-its test and an `index.js` barrel.
+its test and an `index.ts` barrel.
 
 ```
 src/
@@ -208,7 +209,7 @@ mirrored in the `moduleNameMapper` block of `package.json` and the `paths` block
 `tsconfig.json`. **Add a new alias to all three**, or Jest, Metro and the type checker will
 disagree. Two rules that are easy to break:
 
-- A folder's `index.js` re-exports with a **relative** path (`export { default } from './Button';`).
+- A folder's `index.ts` re-exports with a **relative** path (`export { default } from './Button';`).
   Writing the alias there makes the barrel import itself and the module recurses until the stack
   blows.
 - A test imports its own subject relatively (`import Button from './Button';`), everything else by
@@ -254,7 +255,7 @@ cannot see the theme.
 Text and icons drawn on a `primary` fill use `colors.onPrimary`, not a hard-coded `#0F0F0F`.
 
 `src/i18n/i18n.ts` initialises i18next with `en` and `de` synchronously, starting in the device
-language; an explicit choice saved in the settings is applied right after, and `App.js` waits for
+language; an explicit choice saved in the settings is applied right after, and `App.tsx` waits for
 that (`i18nReady`) together with the database.
 
 Texts live **next to the component** ([ADR 0010](docs/adr/0010-translations-next-to-components.md)):
@@ -275,9 +276,8 @@ Shared words (Cancel, Save, nutrients, units) live once in `src/i18n/common.i18n
 components reaches them as `i18n.t('common:cancel')`. `src/i18n/translations.test.ts` checks every
 `*.i18n.ts` for equal keys, non-empty texts and matching `{{placeholders}}`.
 
-Mid-migration, `locales/<lang>/translation.json` still holds the `app` group (2 keys each, kept
-equal by the same test), used by `App.js` with the plain `useTranslation()`. They move out with
-the entry files, and the file is deleted when empty. In tests the
+Every text lives in a `*.i18n.ts`; the old `locales/<lang>/translation.json` files are gone. In
+tests the
 `react-i18next` mock returns keys, prefixed with the namespace for component files
 (`'BottomNav:home'`, `'common:cancel'`).
 
@@ -305,13 +305,12 @@ the entry files, and the file is deleted when empty. In tests the
   with it.
 
 - **No hard-coded user-facing strings.** New texts go into the component's `<Name>.i18n.ts`, both
-  languages at once (see *Theme and i18n*); never add keys to `translation.json`. Code outside
+  languages at once (see *Theme and i18n*); Code outside
   React components translates through the i18n instance: `import i18n from '@i18n/i18n'`, then
   `i18n.t('common:cancel')`.
-- **TypeScript for everything new.** The codebase is mid-migration from JavaScript
-  ([ADR 0007](docs/adr/0007-typescript-incremental-migration.md)): `allowJs` lets both coexist, but
-  every **new** file is `.ts`/`.tsx`, and a file you substantially rewrite is converted too, with
-  `git mv` so history follows it. `strict` and `noUncheckedIndexedAccess` are on. No `any` (use
+- **TypeScript only.** The migration from JavaScript is finished
+  ([ADR 0007](docs/adr/0007-typescript-incremental-migration.md)) and `allowJs` is off: every file
+  in `src/` and the entry files are `.ts`/`.tsx`; only the tool config files stay JavaScript. `strict` and `noUncheckedIndexedAccess` are on. No `any` (use
   `unknown` and narrow); no `@ts-ignore` (a `@ts-expect-error` with a reason, if truly needed).
   Types are declared and exported next to the code that owns them (e.g. `GoalPhase` in
   `calculations.ts`, `ThemeColors` in `colors.ts`), not in a central `types/` dump. Use
@@ -358,8 +357,7 @@ how-to is [`docs/guides/development-workflow.md`](docs/guides/development-workfl
 
 ### Testing layout
 
-Unit and component tests sit **next to the code they cover** as `<Module>.test.ts(x)` (or `.test.js`
-for modules not yet converted). Component and screen folders hold their own test:
+Unit and component tests sit **next to the code they cover** as `<Module>.test.ts(x)`. Component and screen folders hold their own test:
 
 ```
 Button/
@@ -368,7 +366,7 @@ Button/
   index.ts
 ```
 
-Jest collects `src/**/*.test.{js,jsx,ts,tsx}`. A test placed anywhere else silently never runs, so never invent
+Jest collects `src/**/*.test.{ts,tsx}`. A test placed anywhere else silently never runs, so never invent
 a new location. Component tests render through `ThemeProvider`, since `useTheme()` throws outside
 it. Shared mocks — AsyncStorage, expo-sqlite, react-i18next, react-native-svg, gesture-handler,
 navigation, and the storage layer — live in `jest.setup.js`; **if a module path moves, its mock
