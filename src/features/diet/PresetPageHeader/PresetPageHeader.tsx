@@ -4,7 +4,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
 import common from '@i18n/common.i18n';
-import { BackIcon } from '@features/diet/DietIcons';
+import { BackIcon } from '@shared/icons';
 import { createPresetStyles } from '@features/diet/presetStyles';
 
 /** Props of {@link PresetPageHeader}. */
@@ -26,7 +26,7 @@ const PresetPageHeader = ({ title, onBack }: PresetPageHeaderProps): ReactElemen
     return (
         <View style={styles.row}>
             <TouchableOpacity onPress={onBack} style={styles.back} accessibilityRole="button" accessibilityLabel={t('common:back')}>
-                <BackIcon color={colors.text} />
+                <BackIcon color={colors.text} size={22} />
             </TouchableOpacity>
             <Text style={[shared.title, styles.title]}>{title}</Text>
         </View>

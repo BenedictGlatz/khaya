@@ -7,7 +7,7 @@ import type { Ingredient, IngredientInput } from '@core/storage/types';
 import InputField from '@shared/InputField';
 import Button from '@shared/Button';
 import StoreSectionPicker from '@features/ingredients/StoreSectionPicker';
-import { CloseIcon } from '../IngredientIcons';
+import { CloseIcon } from '@shared/icons';
 import { EMPTY_INGREDIENT_FORM, pricePerKgText, toFormValues, validateIngredientForm } from '../ingredientForm';
 import type { IngredientFormValues } from '../ingredientForm';
 import { styles } from './AddIngredientModal.styles';

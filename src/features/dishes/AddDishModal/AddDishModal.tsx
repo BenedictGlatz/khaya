@@ -19,7 +19,7 @@ import InputField from '@shared/InputField';
 import Button from '@shared/Button';
 import IngredientPicker from '@features/dishes/IngredientPicker';
 import DishTotalsCard from '@features/dishes/DishTotalsCard';
-import { CloseIcon, PlusIcon, TrashIcon } from '../DishIcons';
+import { CloseIcon, PlusIcon, TrashIcon } from '@shared/icons';
 import { draftTotals, lineNutrition, parseGrams, toDishInput, toDraftIngredient, toDraftIngredients } from '../dishDraft';
 import type { DraftIngredient } from '../dishDraft';
 import { styles } from './AddDishModal.styles';
@@ -126,7 +126,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }: AddD
                     <Text style={[styles.gramLabel, { color: colors.textSecondary }]}>{t('gram')}</Text>
                 </View>
                 <Pressable style={styles.removeButton} onPress={() => removeLine(index)}>
-                    <TrashIcon color={colors.error} />
+                    <TrashIcon color={colors.error} size={18} />
                 </Pressable>
             </View>
         );
@@ -169,7 +169,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }: AddD
                                     style={[styles.addButton, { backgroundColor: colors.primary }]}
                                     onPress={() => setPickerVisible(true)}
                                 >
-                                    <PlusIcon color={colors.onPrimary} />
+                                    <PlusIcon color={colors.onPrimary} size={20} />
                                     <Text style={[styles.addButtonText, { color: colors.onPrimary }]}>{t('common:add')}</Text>
                                 </TouchableOpacity>
                             </View>

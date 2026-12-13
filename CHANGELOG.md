@@ -44,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Dishes and ingredients: the plus on the round add button is dark on the green button in light mode too, like everywhere else; it used to take the page's background color
 - Meal planner: after midnight in time zones east of Greenwich the planner showed and stored the previous day, because dates were taken from UTC; the calendar's jump to a date was off by one the same way
 - Meal planner: the calorie and macro targets follow the latest logged weight, like the dashboard's
 - Meal planner: deleting a snack slot is remembered on web too

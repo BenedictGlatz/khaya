@@ -9,57 +9,6 @@ export interface DietIconProps {
     size?: number;
 }
 
-/** Props of {@link PlusIcon}. */
-export interface PlusIconProps extends DietIconProps {
-    strokeWidth?: number;
-}
-
-/**
- * A tick, inside a checked meal's checkbox.
- * @param props - Component props, see {@link DietIconProps}
- * @returns The icon
- */
-export const CheckIcon = ({ color, size = 14 }: DietIconProps): ReactElement => (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-        <Path d="M20 6L9 17L4 12" stroke={color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-    </Svg>
-);
-
-/**
- * A plus, for adding a dish or a snack.
- * @param props - Component props, see {@link PlusIconProps}
- * @returns The icon
- */
-export const PlusIcon = ({ color, size = 24, strokeWidth = 3 }: PlusIconProps): ReactElement => (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-        <Path d="M12 5V19M5 12H19" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
-    </Svg>
-);
-
-/**
- * A cross, for closing a dialog or removing a meal.
- * @param props - Component props, see {@link DietIconProps}
- * @returns The icon
- */
-export const CloseIcon = ({ color, size = 24 }: DietIconProps): ReactElement => (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-        <Path d="M18 6L6 18M6 6L18 18" stroke={color} strokeWidth="2" strokeLinecap="round" />
-    </Svg>
-);
-
-/**
- * A bin, for deleting a snack slot or a preset.
- * @param props - Component props, see {@link DietIconProps}
- * @returns The icon
- */
-export const TrashIcon = ({ color, size = 22 }: DietIconProps): ReactElement => (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-        <Path d="M3 6H5H21" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <Path d="M19 6V20C19 21.1 18.1 22 17 22H7C5.9 22 5 21.1 5 20V6" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <Path d="M8 6V4C8 2.9 8.9 2 10 2H14C15.1 2 16 2.9 16 4V6" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </Svg>
-);
-
 /**
  * A plate seen from above, standing in for a dish's picture.
  * @param props - Component props, see {@link DietIconProps}
@@ -183,13 +132,3 @@ export const PlusCircleIcon = ({ color, size = 22 }: DietIconProps): ReactElemen
     </Svg>
 );
 
-/**
- * A left arrow, back to the preset menu.
- * @param props - Component props, see {@link DietIconProps}
- * @returns The icon
- */
-export const BackIcon = ({ color, size = 22 }: DietIconProps): ReactElement => (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-        <Path d="M19 12H5M12 19L5 12L12 5" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </Svg>
-);

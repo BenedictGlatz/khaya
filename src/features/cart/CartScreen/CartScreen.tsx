@@ -11,7 +11,8 @@ import ConfirmModal from '@shared/ConfirmModal';
 import CartSummary from '@features/cart/CartSummary';
 import CartSectionGroup from '@features/cart/CartSectionGroup';
 import type { RootScreenProps } from '@navigation/types';
-import { CartBagIcon, CheckIcon } from '../CartIcons';
+import { CartBagIcon } from '../CartIcons';
+import { CheckIcon } from '@shared/icons';
 import { useShoppingCart } from './useShoppingCart';
 import { styles } from './CartScreen.styles';
 import strings from './CartScreen.i18n';
@@ -119,7 +120,7 @@ const CartScreen = ({ navigation }: RootScreenProps<'Cart'>): ReactElement => {
                             onPress={() => setConfirmVisible(true)}
                             activeOpacity={0.8}
                         >
-                            <CheckIcon color={colors.onPrimary} />
+                            <CheckIcon color={colors.onPrimary} size={18} strokeWidth={2.5} />
                             <Text style={[styles.confirmButtonText, { color: colors.onPrimary }]}>
                                 {t('confirmPurchase')}
                             </Text>

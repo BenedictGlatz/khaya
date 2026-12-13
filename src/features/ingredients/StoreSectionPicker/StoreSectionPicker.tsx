@@ -6,7 +6,7 @@ import { useTranslations } from '@i18n/useTranslations';
 import { loadSectionNames, saveSectionNames, deleteSection } from '@core/storage';
 import type { SectionNames } from '@core/storage/types';
 import ConfirmModal from '@shared/ConfirmModal';
-import { PlusIcon, TrashIcon } from '../IngredientIcons';
+import { PlusIcon, TrashIcon } from '@shared/icons';
 import { nextSectionKey, selectionAfterSectionDelete, sortSectionKeys } from '../ingredientForm';
 import strings from './StoreSectionPicker.i18n';
 
@@ -119,14 +119,14 @@ const StoreSectionPicker = ({ selected, onSelect }: StoreSectionPickerProps): Re
                             accessibilityRole="button"
                             accessibilityLabel={t('deleteSection')}
                         >
-                            <TrashIcon color={isSelected ? SELECTED_ICON_TINT : colors.textSecondary} />
+                            <TrashIcon color={isSelected ? SELECTED_ICON_TINT : colors.textSecondary} size={16} />
                         </TouchableOpacity>
                     </View>
                 );
             })}
 
             <TouchableOpacity onPress={addSection} style={[styles.addSectionBtn, { borderColor: colors.primary }]} activeOpacity={0.7}>
-                <PlusIcon color={colors.primary} />
+                <PlusIcon color={colors.primary} size={16} strokeWidth={2.5} />
                 <Text style={[styles.addSectionText, { color: colors.primary }]}>{t('addSection')}</Text>
             </TouchableOpacity>
 

@@ -6,7 +6,8 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import type { Dish } from '@core/storage/types';
 import { useTranslations } from '@i18n/useTranslations';
-import { CloseIcon, FoodIcon } from '@features/diet/DietIcons';
+import { FoodIcon } from '@features/diet/DietIcons';
+import { CloseIcon } from '@shared/icons';
 import strings from './DishPickerModal.i18n';
 
 // Alpha suffix for the tinted square behind a dish's icon.

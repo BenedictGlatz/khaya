@@ -6,7 +6,8 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import type { Dish } from '@core/storage/types';
 import { useTranslations } from '@i18n/useTranslations';
-import { CloseIcon, FoodIcon, TrashIcon } from '@features/diet/DietIcons';
+import { FoodIcon } from '@features/diet/DietIcons';
+import { CloseIcon, TrashIcon } from '@shared/icons';
 import strings from '@features/diet/CreatePresetPage/CreatePresetPage.i18n';
 
 // Alpha suffixes for the tinted buttons and the picker's border.
@@ -66,7 +67,7 @@ const DraftSlotSection = ({
                             accessibilityRole="button"
                             accessibilityLabel={t('deleteSnack')}
                         >
-                            <TrashIcon color={colors.error} />
+                            <TrashIcon color={colors.error} size={22} />
                         </TouchableOpacity>
                     )}
                     <TouchableOpacity style={[styles.headerButton, styles.addButton]} onPress={onTogglePicker} accessibilityRole="button">
