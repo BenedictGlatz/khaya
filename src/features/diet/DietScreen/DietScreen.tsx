@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
-import { MEAL_SLOT_ORDER } from '@core/constants';
+import { TOP_FADE_HEIGHT, MEAL_SLOT_ORDER } from '@core/constants';
 import type { Dish, MealSlot } from '@core/storage/types';
 import { MONTH_KEYS, toLocalISODate } from '@core/utils/dates';
 import { confirmAlert } from '@core/utils/confirmAlert';
@@ -170,8 +170,10 @@ const DietScreen = ({ navigation }: RootScreenProps<'Diet'>): ReactElement => {
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
+    // Starts the screen below the fade under the status bar (TopFade).
     container: {
         flex: 1,
+        paddingTop: TOP_FADE_HEIGHT,
         backgroundColor: colors.background,
     },
     header: {
