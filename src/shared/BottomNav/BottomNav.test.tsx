@@ -1,0 +1,51 @@
+import React from 'react';
+import type { ReactElement } from 'react';
+import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import { loadTabOrder } from '@core/storage';
+import BottomNav, { TAB_ROUTES } from './BottomNav';
+import { ThemeProvider } from '@theme/ThemeContext';
+
+const renderWithTheme = (ui: ReactElement) => render(<ThemeProvider>{ui}</ThemeProvider>);
+
+// The jest mock of react-i18next returns `<namespace>:<key>` instead of the text.
+const label = (tabId: string): string => `BottomNav:${tabId}`;
+
+describe('BottomNav', () => {
+    afterEach(() => {
+        jest.mocked(loadTabOrder).mockResolvedValue(null);
+    });
+
+    it('shows all five tabs in the default order', async () => {
+        const { getAllByText } = renderWithTheme(<BottomNav />);
+        const labels = getAllByText(/^BottomNav:/).map(node => node.props.children);
+        expect(labels).toEqual(['planner', 'cart', 'home', 'dishes', 'ingredients'].map(label));
+        await waitFor(() => expect(loadTabOrder).toHaveBeenCalled());
+    });
+
+    it('reports the pressed tab', async () => {
+        const onTabPress = jest.fn();
+        const { getByText } = renderWithTheme(<BottomNav onTabPress={onTabPress} />);
+        fireEvent.press(getByText(label('cart')));
+        expect(onTabPress).toHaveBeenCalledWith('cart');
+        await waitFor(() => expect(loadTabOrder).toHaveBeenCalled());
+    });
+
+    it('restores a saved order and appends tabs the saved order lacks', async () => {
+        jest.mocked(loadTabOrder).mockResolvedValue(['home', 'cart', 'unknown-tab']);
+        const { getAllByText } = renderWithTheme(<BottomNav />);
+        await waitFor(() => {
+            const labels = getAllByText(/^BottomNav:/).map(node => node.props.children);
+            expect(labels).toEqual(['home', 'cart', 'planner', 'dishes', 'ingredients'].map(label));
+        });
+    });
+
+    it('maps every tab to a screen', () => {
+        expect(TAB_ROUTES).toEqual({
+            planner: 'Diet',
+            cart: 'Cart',
+            home: 'Dashboard',
+            dishes: 'Dishes',
+            ingredients: 'Ingredients',
+        });
+    });
+});

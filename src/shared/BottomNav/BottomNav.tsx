@@ -1,117 +1,72 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Animated, PanResponder, Dimensions } from 'react-native';
-import Svg, { Path, Circle, Line, Rect } from 'react-native-svg';
+import type { ReactElement } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, PanResponder, Dimensions } from 'react-native';
 import { useTranslations } from '@i18n/useTranslations';
+import type { RouteName } from '@navigation/types';
 import { useTheme } from '@theme/ThemeContext';
 import { saveTabOrder, loadTabOrder } from '@core/storage';
 import strings from './BottomNav.i18n';
+import { PlannerIcon, CartIcon, HomeIcon, DishesIcon, IngredientsIcon } from './BottomNavIcons';
+import type { TabIconProps } from './BottomNavIcons';
 
-// Planner Icon (Calendar grid)
-const PlannerIcon = ({ active, color }) => (
-    <Svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-        <Rect x="3" y="3" width="18" height="18" rx="2" stroke={color} strokeWidth="2" fill="none" />
-        <Line x1="3" y1="9" x2="21" y2="9" stroke={color} strokeWidth="2" />
-        <Line x1="3" y1="15" x2="21" y2="15" stroke={color} strokeWidth="2" />
-        <Line x1="9" y1="3" x2="9" y2="21" stroke={color} strokeWidth="2" />
-        <Line x1="15" y1="3" x2="15" y2="21" stroke={color} strokeWidth="2" />
-    </Svg>
-);
+/** The tabs of the bottom navigation. */
+export type TabId = 'planner' | 'cart' | 'home' | 'dishes' | 'ingredients';
 
-// Cart Icon (Shopping cart)
-const CartIcon = ({ active, color }) => (
-    <Svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-        <Path
-            d="M1 1H5L5.4 3M5.4 3H23L19 13H7M5.4 3L7 13M7 13L5 17H19"
-            stroke={color}
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-        />
-        <Circle cx="8" cy="21" r="2" stroke={color} strokeWidth="2" fill={active ? color : 'none'} />
-        <Circle cx="18" cy="21" r="2" stroke={color} strokeWidth="2" fill={active ? color : 'none'} />
-    </Svg>
-);
+/** The screen each tab opens. */
+export const TAB_ROUTES: Readonly<Record<TabId, RouteName>> = {
+    planner: 'Diet',
+    cart: 'Cart',
+    home: 'Dashboard',
+    dishes: 'Dishes',
+    ingredients: 'Ingredients',
+};
 
-// Home Icon
-const HomeIcon = ({ active, color }) => (
-    <Svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-        <Path
-            d="M3 9L12 2L21 9V20C21 20.5304 20.7893 21.0391 20.4142 21.4142C20.0391 21.7893 19.5304 22 19 22H5C4.46957 22 3.96086 21.7893 3.58579 21.4142C3.21071 21.0391 3 20.5304 3 20V9Z"
-            stroke={color}
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-        />
-        <Path
-            d="M9 22V12H15V22"
-            stroke={color}
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-        />
-    </Svg>
-);
+interface Tab {
+    id: TabId;
+    Icon: (props: TabIconProps) => ReactElement;
+}
 
-// Dishes Icon (Circle with X)
-const DishesIcon = ({ active, color }) => (
-    <Svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-        <Circle cx="12" cy="12" r="9" stroke={color} strokeWidth="2" fill="none" />
-        <Path d="M9 9L15 15" stroke={color} strokeWidth="2" strokeLinecap="round" />
-        <Path d="M15 9L9 15" stroke={color} strokeWidth="2" strokeLinecap="round" />
-    </Svg>
-);
+// How long a press must last before the tab can be dragged, and how long an
+// untouched drag stays active before it cancels itself.
+const LONG_PRESS_MS = 500;
+const DRAG_IDLE_CANCEL_MS = 3000;
 
-// Ingredients Icon (Banana)
-const IngredientsIcon = ({ active, color }) => (
-    <Svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-        <Path
-            d="M4 14C4 14 5 7 10 5C15 3 20 4 21 6C22 8 20 10 18 11C16 12 10 14 8 18C6 22 4 14 4 14Z"
-            stroke={color}
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-        />
-        <Path
-            d="M10 5C10 5 11 3 13 3"
-            stroke={color}
-            strokeWidth="2"
-            strokeLinecap="round"
-        />
-    </Svg>
-);
-
-// Default tab order
-const DEFAULT_TABS = [
-    { id: 'planner', labelKey: 'planner', Icon: PlannerIcon },
-    { id: 'cart', labelKey: 'cart', Icon: CartIcon },
-    { id: 'home', labelKey: 'home', Icon: HomeIcon },
-    { id: 'dishes', labelKey: 'dishes', Icon: DishesIcon },
-    { id: 'ingredients', labelKey: 'ingredients', Icon: IngredientsIcon },
+// Default tab order; the tab id is also its label key in BottomNav.i18n.ts.
+const DEFAULT_TABS: Tab[] = [
+    { id: 'planner', Icon: PlannerIcon },
+    { id: 'cart', Icon: CartIcon },
+    { id: 'home', Icon: HomeIcon },
+    { id: 'dishes', Icon: DishesIcon },
+    { id: 'ingredients', Icon: IngredientsIcon },
 ];
 
+/** Props of {@link BottomNav}. */
+export interface BottomNavProps {
+    /** The highlighted tab; defaults to `'home'`. */
+    activeTab?: TabId;
+    /** Called with the pressed tab; the screen navigates, usually to `TAB_ROUTES[tabId]`. */
+    onTabPress?: (tabId: TabId) => void;
+}
+
 /**
- * Bottom navigation bar with draggable tab reordering.
- * @param {object} props - Component props
- * @param {string} [props.activeTab] - Currently active tab identifier
- * @param {Function} props.onTabPress - Callback when a tab is pressed
- * @returns {React.ReactElement} Rendered bottom navigation bar
+ * Bottom navigation bar with draggable tab reordering: long-press a tab, then
+ * drag it sideways. The order is saved and restored on the next start.
+ * @param props - Component props, see {@link BottomNavProps}
+ * @returns Rendered bottom navigation bar
  */
-const BottomNav = ({ activeTab = 'home', onTabPress }) => {
+const BottomNav = ({ activeTab = 'home', onTabPress }: BottomNavProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
-    const [tabs, setTabs] = useState(DEFAULT_TABS);
-    const [draggedIndex, setDraggedIndex] = useState(null);
-    const longPressTimer = useRef(null);
-    const dragCancelTimer = useRef(null);
-    const pan = useRef(new Animated.Value(0)).current;
+    const [tabs, setTabs] = useState<Tab[]>(DEFAULT_TABS);
+    const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+    const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const dragCancelTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const screenWidth = Dimensions.get('window').width;
     const tabWidth = screenWidth / DEFAULT_TABS.length;
 
     // Refs that mirror state so PanResponder callbacks always see current values
-    const draggedIndexRef = useRef(null);
-    const tabsRef = useRef(DEFAULT_TABS);
+    const draggedIndexRef = useRef<number | null>(null);
+    const tabsRef = useRef<Tab[]>(DEFAULT_TABS);
 
     useEffect(() => {
         draggedIndexRef.current = draggedIndex;
@@ -126,15 +81,21 @@ const BottomNav = ({ activeTab = 'home', onTabPress }) => {
         const loadCustomOrder = async () => {
             const savedOrder = await loadTabOrder();
             if (savedOrder && Array.isArray(savedOrder)) {
-                const reorderedTabs = savedOrder
-                    .map(id => DEFAULT_TABS.find(tab => tab.id === id))
-                    .filter(Boolean);
-
-                DEFAULT_TABS.forEach(tab => {
-                    if (!reorderedTabs.find(t => t.id === tab.id)) {
+                // Saved tabs first, in their saved order; unknown ids are dropped.
+                const reorderedTabs: Tab[] = [];
+                for (const id of savedOrder) {
+                    const tab = DEFAULT_TABS.find(candidate => candidate.id === id);
+                    if (tab) {
                         reorderedTabs.push(tab);
                     }
-                });
+                }
+
+                // Then any tab the saved order does not know yet, e.g. one added in an update.
+                for (const tab of DEFAULT_TABS) {
+                    if (!reorderedTabs.includes(tab)) {
+                        reorderedTabs.push(tab);
+                    }
+                }
 
                 setTabs(reorderedTabs);
             }
@@ -152,13 +113,13 @@ const BottomNav = ({ activeTab = 'home', onTabPress }) => {
         }
     };
 
-    const handleLongPressStart = (index) => {
+    const handleLongPressStart = (index: number) => {
         longPressTimer.current = setTimeout(() => {
             draggedIndexRef.current = index;
             setDraggedIndex(index);
             // Auto-cancel drag after 3s of inactivity
-            dragCancelTimer.current = setTimeout(cancelDrag, 3000);
-        }, 500);
+            dragCancelTimer.current = setTimeout(cancelDrag, DRAG_IDLE_CANCEL_MS);
+        }, LONG_PRESS_MS);
     };
 
     const handlePressOut = () => {
@@ -167,7 +128,7 @@ const BottomNav = ({ activeTab = 'home', onTabPress }) => {
         }
     };
 
-    const handleTabPress = (tabId) => {
+    const handleTabPress = (tabId: TabId) => {
         // If in drag mode, cancel it instead of navigating
         if (draggedIndexRef.current !== null) {
             cancelDrag();
@@ -188,7 +149,7 @@ const BottomNav = ({ activeTab = 'home', onTabPress }) => {
                 // Reset auto-cancel timer on movement
                 if (dragCancelTimer.current) {
                     clearTimeout(dragCancelTimer.current);
-                    dragCancelTimer.current = setTimeout(cancelDrag, 3000);
+                    dragCancelTimer.current = setTimeout(cancelDrag, DRAG_IDLE_CANCEL_MS);
                 }
 
                 const currentTabs = tabsRef.current;
@@ -200,6 +161,7 @@ const BottomNav = ({ activeTab = 'home', onTabPress }) => {
                 if (targetIndex !== currentDragIndex) {
                     const newTabs = [...currentTabs];
                     const [draggedTab] = newTabs.splice(currentDragIndex, 1);
+                    if (!draggedTab) return;
                     newTabs.splice(targetIndex, 0, draggedTab);
                     tabsRef.current = newTabs;
                     draggedIndexRef.current = targetIndex;
@@ -248,7 +210,7 @@ const BottomNav = ({ activeTab = 'home', onTabPress }) => {
                             { color: isActive ? colors.primary : colors.textSecondary },
                             isActive && styles.labelActive,
                         ]}>
-                            {t(tab.labelKey)}
+                            {t(tab.id)}
                         </Text>
                     </TouchableOpacity>
                 );

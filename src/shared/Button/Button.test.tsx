@@ -1,9 +1,10 @@
 import React from 'react';
+import type { ReactElement } from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import Button from './Button';
 import { ThemeProvider } from '@theme/ThemeContext';
 
-const renderWithTheme = (ui) => render(<ThemeProvider>{ui}</ThemeProvider>);
+const renderWithTheme = (ui: ReactElement) => render(<ThemeProvider>{ui}</ThemeProvider>);
 
 describe('Button', () => {
     it('renders with the given title', () => {
