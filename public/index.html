@@ -54,5 +54,16 @@
     </noscript>
     <!-- The root element for your Expo app. -->
     <div id="root"></div>
+    <script>
+      // Keeps the app on the device so it starts offline (public/sw.js). Browsers
+      // without service workers simply load it from the network as before.
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/sw.js').catch(function (error) {
+            console.warn('Offline support unavailable:', error);
+          });
+        });
+      }
+    </script>
   </body>
 </html>

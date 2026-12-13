@@ -60,7 +60,8 @@ Goal: everything a person enters is kept in a cloud database under their login, 
 they sign in on shows it, also after working offline. See
 [ADR 0013](adr/0013-every-users-data-in-the-cloud-local-first.md).
 
-- The web app starts offline: a service worker keeps the app on the device.
+- ~~The web app starts offline: a service worker keeps the app on the device.~~ Done in #95
+  (`public/sw.js`).
 - Schema migration on both backends: UUIDs, `updated_at`, `deleted_at` on every user-data table;
   the web backend tracks rows instead of whole blobs.
 - Server: Pages Functions (`functions/api/`) with a D1 database; every call checks the Cloudflare

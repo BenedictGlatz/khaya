@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The web app starts without a network: after one online launch, the home-screen app opens and works in airplane mode too (a service worker keeps the app on the device). Online, it still loads the newest version first
 - A short haptic tap when a meal is ticked off or unticked, in the planner and on the dashboard. In the iPhone web app it relies on a Safari behaviour of iOS 18 and later, since Safari has no vibration API
 - A real app icon, a lime lightning bolt on the app's dark background, for iOS, Android (adaptive icon), the splash screen, the browser tab and the iPhone home screen. On the iPhone home screen it needs the icon file let past the login (`docs/guides/web-hosting.md`, step 6)
 - The web version is published to Cloudflare Pages after every merge (`.github/workflows/web-deploy.yml`), behind a Cloudflare Access login through GitHub; the setup is in `docs/guides/web-hosting.md`. Meant for the iPhone while sideloading with SideStore is blocked
