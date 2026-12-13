@@ -21,3 +21,18 @@ export const confirmAlert = (title: string, message: string, onConfirm: () => vo
         ]);
     }
 };
+
+/**
+ * Cross-platform message with a single OK button.
+ * Uses window.alert() on web, where react-native-web's Alert.alert does nothing,
+ * and Alert.alert() on native platforms.
+ * @param title - Dialog title
+ * @param message - Dialog message body
+ */
+export const messageAlert = (title: string, message: string): void => {
+    if (Platform.OS === 'web') {
+        window.alert(`${title}\n\n${message}`);
+    } else {
+        Alert.alert(title, message);
+    }
+};

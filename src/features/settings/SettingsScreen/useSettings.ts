@@ -1,0 +1,147 @@
+import { useEffect, useState } from 'react';
+import { loadUserProfile, saveUserProfile, getLatestWeight } from '@core/storage';
+import type { UserProfile, WeightEntry } from '@core/storage/types';
+import { DEFAULT_PHASE_PERCENTS, DEFAULT_RANGE_LIMITERS } from '@core/calculations';
+import type { PerPhase, ProfileSettings } from '@core/calculations';
+import { createLogger } from '@core/logger';
+import {
+    DEFAULT_WEEK_START_DAY,
+    mergeSettings,
+    resolvePhasePercent,
+    resolveRangeLimiter,
+    sanitizePercentText,
+    sanitizeRangeText,
+    toEditableSettings,
+    userTdee,
+} from '@features/settings/phaseSettings';
+import type { AdjustablePhase, SettingsChange } from '@features/settings/phaseSettings';
+
+const logger = createLogger('useSettings');
+
+/** The text of each adjustable phase's field, possibly mid-edit. */
+export type PhaseTexts = Record<AdjustablePhase, string>;
+
+/** What {@link useSettings} hands the settings screen. */
+export interface SettingsState {
+    notifications: boolean;
+    weekStartDay: number;
+    /** The percents last stored; the preview and resting sliders use these. */
+    phasePercents: PerPhase<number>;
+    percentTexts: PhaseTexts;
+    rangeTexts: PhaseTexts;
+    /** The user's TDEE, or null while the profile or a weigh-in is missing. */
+    tdee: number | null;
+    setNotifications: (enabled: boolean) => void;
+    setWeekStartDay: (day: number) => void;
+    setPercentText: (phase: AdjustablePhase, text: string) => void;
+    commitPercent: (phase: AdjustablePhase, input: number | string) => Promise<void>;
+    setRangeText: (phase: AdjustablePhase, text: string) => void;
+    commitRange: (phase: AdjustablePhase, text: string) => Promise<void>;
+}
+
+// The field texts of both adjustable phases for a set of values.
+const toPhaseTexts = (values: PerPhase<number>): PhaseTexts => ({
+    bulk: String(values.bulk),
+    cut: String(values.cut),
+});
+
+// Writes a change into the stored profile; the new settings, or null if saving failed.
+const saveSettingsChange = async (change: SettingsChange): Promise<ProfileSettings | null> => {
+    try {
+        const profile: Partial<UserProfile> = (await loadUserProfile()) ?? {};
+        const settings = mergeSettings(profile.settings, change);
+        await saveUserProfile({ ...profile, settings, updatedAt: new Date().toISOString() });
+        return settings;
+    } catch (error) {
+        logger.error('Error saving settings:', error);
+        return null;
+    }
+};
+
+/**
+ * The settings screen's state: loads the stored settings, the profile and the
+ * latest weigh-in once, keeps the number fields as text while they are being
+ * edited, and stores each change as it is committed.
+ * @returns The current values and the handlers that change them
+ */
+export const useSettings = (): SettingsState => {
+    const [notifications, setNotificationsState] = useState(true);
+    const [weekStartDay, setWeekStartDayState] = useState(DEFAULT_WEEK_START_DAY);
+    const [phasePercents, setPhasePercents] = useState<PerPhase<number>>(DEFAULT_PHASE_PERCENTS);
+    const [percentTexts, setPercentTexts] = useState<PhaseTexts>(toPhaseTexts(DEFAULT_PHASE_PERCENTS));
+    const [rangeTexts, setRangeTexts] = useState<PhaseTexts>(toPhaseTexts(DEFAULT_RANGE_LIMITERS));
+    const [profile, setProfile] = useState<UserProfile | null>(null);
+    const [latestWeight, setLatestWeight] = useState<WeightEntry | null>(null);
+
+    // Load once on mount. The flag stops a late answer from updating an unmounted screen.
+    useEffect(() => {
+        let isActive = true;
+        const load = async (): Promise<void> => {
+            const storedProfile = await loadUserProfile();
+            const weight = await getLatestWeight();
+            if (!isActive) return;
+
+            const settings = toEditableSettings(storedProfile?.settings);
+            setProfile(storedProfile);
+            setLatestWeight(weight);
+            setNotificationsState(settings.notifications);
+            setWeekStartDayState(settings.weekStartDay);
+            setPhasePercents(settings.phasePercents);
+            setPercentTexts(toPhaseTexts(settings.phasePercents));
+            setRangeTexts(toPhaseTexts(settings.rangeLimiters));
+        };
+        load().catch(error => logger.error('Error loading settings:', error));
+        return () => {
+            isActive = false;
+        };
+    }, []);
+
+    const setNotifications = (enabled: boolean): void => {
+        setNotificationsState(enabled);
+        void saveSettingsChange({ notifications: enabled });
+    };
+
+    const setWeekStartDay = (day: number): void => {
+        setWeekStartDayState(day);
+        void saveSettingsChange({ weekStartDay: day });
+    };
+
+    const setPercentText = (phase: AdjustablePhase, text: string): void => {
+        setPercentTexts(previous => ({ ...previous, [phase]: sanitizePercentText(text) }));
+    };
+
+    const setRangeText = (phase: AdjustablePhase, text: string): void => {
+        setRangeTexts(previous => ({ ...previous, [phase]: sanitizeRangeText(text) }));
+    };
+
+    // After a commit the fields show what was stored, so a clamped or
+    // defaulted value replaces whatever was typed.
+    const commitPercent = async (phase: AdjustablePhase, input: number | string): Promise<void> => {
+        const saved = await saveSettingsChange({ phasePercents: { [phase]: resolvePhasePercent(phase, input) } });
+        if (!saved) return;
+        const stored = toEditableSettings(saved).phasePercents;
+        setPhasePercents(stored);
+        setPercentTexts(toPhaseTexts(stored));
+    };
+
+    const commitRange = async (phase: AdjustablePhase, text: string): Promise<void> => {
+        const saved = await saveSettingsChange({ rangeLimiters: { [phase]: resolveRangeLimiter(phase, text) } });
+        if (!saved) return;
+        setRangeTexts(toPhaseTexts(toEditableSettings(saved).rangeLimiters));
+    };
+
+    return {
+        notifications,
+        weekStartDay,
+        phasePercents,
+        percentTexts,
+        rangeTexts,
+        tdee: userTdee(profile, latestWeight),
+        setNotifications,
+        setWeekStartDay,
+        setPercentText,
+        commitPercent,
+        setRangeText,
+        commitRange,
+    };
+};

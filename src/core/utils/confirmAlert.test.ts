@@ -1,5 +1,5 @@
 import { Alert, Platform } from 'react-native';
-import { confirmAlert } from './confirmAlert';
+import { confirmAlert, messageAlert } from './confirmAlert';
 
 // Translation keys come back unchanged, so the test sees which keys are used.
 jest.mock('@i18n/i18n', () => ({
@@ -49,5 +49,33 @@ describe('confirmAlert', () => {
         confirmAlert('Title', 'Message', onConfirm);
 
         expect(onConfirm).not.toHaveBeenCalled();
+    });
+});
+
+describe('messageAlert', () => {
+    const originalOS = Platform.OS;
+
+    afterEach(() => {
+        Platform.OS = originalOS;
+        jest.restoreAllMocks();
+    });
+
+    it('shows a native alert on iOS and Android', () => {
+        Platform.OS = 'android';
+        const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+
+        messageAlert('Title', 'Message');
+
+        expect(alertSpy).toHaveBeenCalledWith('Title', 'Message');
+    });
+
+    it('uses window.alert on web, where Alert.alert does nothing', () => {
+        Platform.OS = 'web';
+        const browserAlert = jest.fn();
+        Object.defineProperty(window, 'alert', { value: browserAlert, configurable: true });
+
+        messageAlert('Title', 'Message');
+
+        expect(browserAlert).toHaveBeenCalledWith('Title\n\nMessage');
     });
 });
