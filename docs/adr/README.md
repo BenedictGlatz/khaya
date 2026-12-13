@@ -12,6 +12,7 @@ after the conversation that produced it is gone.
 | [0004](0004-ios-distribution-free-first.md) | iOS: sideload free first, paid account later, unlisted App Store at the end | Accepted |
 | [0005](0005-cloud-access-owner-only.md) | The cloud is invite-only, enforced on the server | Accepted |
 | [0006](0006-feature-based-folder-layout.md) | Source is grouped by feature, tests sit next to their module | Accepted |
+| [0007](0007-typescript-incremental-migration.md) | Move to TypeScript, one slice at a time | Accepted |
 
 ## Writing one
 
