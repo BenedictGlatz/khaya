@@ -16,19 +16,8 @@ describe('tapFeedback (web)', () => {
         expect(vibrate).toHaveBeenCalledWith(10);
     });
 
-    it('toggles a hidden switch where it cannot (Safari), and leaves nothing behind', () => {
-        const clicks: string[] = [];
-        document.addEventListener('click', event => {
-            const target = event.target as HTMLElement;
-            clicks.push(target.tagName);
-            const toggle = target.querySelector('input');
-            if (toggle) clicks.push(`switch=${toggle.hasAttribute('switch')}`);
-        });
-
-        tapFeedback();
-
-        expect(clicks).toContain('LABEL');
-        expect(clicks).toContain('switch=true');
+    it('does nothing where the browser cannot vibrate (Safari)', () => {
+        expect(() => tapFeedback()).not.toThrow();
         expect(document.body.children).toHaveLength(0);
     });
 });

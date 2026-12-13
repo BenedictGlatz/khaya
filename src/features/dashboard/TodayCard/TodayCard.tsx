@@ -10,6 +10,7 @@ import { useTranslations } from '@i18n/useTranslations';
 import { CheckIcon } from '@shared/icons';
 import type { DailyTargets } from '@core/calculations';
 import strings from './TodayCard.i18n';
+import HapticSwitch from '@shared/HapticSwitch';
 
 type Styles = ReturnType<typeof createStyles>;
 
@@ -84,22 +85,30 @@ const TodayCard = ({
             return <Text style={styles.emptyText}>{t('allDone')}</Text>;
         }
         return (
-            <TouchableOpacity
-                style={styles.mealRow}
-                onPress={() => onToggleMeal(nextMeal.entryId)}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: false }}
-                accessibilityLabel={t('markEaten', { meal: nextMeal.dishName })}
-            >
-                <View style={styles.checkbox} />
-                <View style={styles.mealText}>
-                    <Text style={styles.mealName} numberOfLines={1}>{nextMeal.dishName}</Text>
-                    <Text style={styles.mealMeta}>
-                        {Math.round(nextMeal.calories)} {t('common:kcal')}
-                    </Text>
-                </View>
-                <CheckIcon color={colors.textMuted} size={16} strokeWidth={3} />
-            </TouchableOpacity>
+            <View>
+                <TouchableOpacity
+                    style={styles.mealRow}
+                    onPress={() => onToggleMeal(nextMeal.entryId)}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: false }}
+                    accessibilityLabel={t('markEaten', { meal: nextMeal.dishName })}
+                >
+                    <View style={styles.checkbox} />
+                    <View style={styles.mealText}>
+                        <Text style={styles.mealName} numberOfLines={1}>{nextMeal.dishName}</Text>
+                        <Text style={styles.mealMeta}>
+                            {Math.round(nextMeal.calories)} {t('common:kcal')}
+                        </Text>
+                    </View>
+                    <CheckIcon color={colors.textMuted} size={16} strokeWidth={3} />
+                </TouchableOpacity>
+                {/* Web only: a real switch under the finger, for the iPhone's haptic tick */}
+                <HapticSwitch
+                    checked={false}
+                    onToggle={() => onToggleMeal(nextMeal.entryId)}
+                    label={t('markEaten', { meal: nextMeal.dishName })}
+                />
+            </View>
         );
     };
 

@@ -8,6 +8,7 @@ import type { MealPlanEntry } from '@core/storage/types';
 import { useTranslations } from '@i18n/useTranslations';
 import { CheckIcon, CloseIcon } from '@shared/icons';
 import strings from './PlannedMealRow.i18n';
+import HapticSwitch from '@shared/HapticSwitch';
 
 const HIT_SLOP = { top: 10, bottom: 10, left: 10, right: 10 };
 
@@ -36,17 +37,21 @@ const PlannedMealRow = ({ meal, color, onToggleEaten, onCycleServings, onRemove 
 
     return (
         <View style={styles.row}>
-            <TouchableOpacity
-                onPress={onToggleEaten}
-                hitSlop={HIT_SLOP}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: isEaten }}
-                accessibilityLabel={isEaten ? t('eaten') : t('notEaten')}
-            >
-                <View style={[styles.checkbox, { borderColor: color }, isEaten ? { backgroundColor: color } : null]}>
-                    {isEaten ? <CheckIcon color={colors.background} size={14} strokeWidth={3} /> : null}
-                </View>
-            </TouchableOpacity>
+            <View>
+                <TouchableOpacity
+                    onPress={onToggleEaten}
+                    hitSlop={HIT_SLOP}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: isEaten }}
+                    accessibilityLabel={isEaten ? t('eaten') : t('notEaten')}
+                >
+                    <View style={[styles.checkbox, { borderColor: color }, isEaten ? { backgroundColor: color } : null]}>
+                        {isEaten ? <CheckIcon color={colors.background} size={14} strokeWidth={3} /> : null}
+                    </View>
+                </TouchableOpacity>
+                {/* Web only: a real switch under the finger, for the iPhone's haptic tick */}
+                <HapticSwitch checked={isEaten} onToggle={onToggleEaten} label={isEaten ? t('eaten') : t('notEaten')} />
+            </View>
             <View style={styles.text}>
                 <Text style={[styles.name, isEaten ? styles.nameEaten : null]}>{meal.dishName}</Text>
                 <Text style={styles.details}>
