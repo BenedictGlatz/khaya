@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Settings: the week-start and language buttons are announced as buttons, with the selected one marked, by screen readers
 - Shopping list rows are announced as checkboxes, ticked or not, by screen readers
 - Restructured `src/` by feature: `core/` for storage, calculations, logger and constants; `shared/` for generic UI primitives; `features/<area>/` for each app area. Every component and screen now lives in its own folder with its test and an `index.js` barrel
 - Tests moved next to the code they cover; `src/__tests__/` removed
@@ -35,6 +36,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Settings: the About section shows the app's real version from `app.json` instead of a hard-coded 0.13.0
+- Settings: while a bulk or cut percent beyond its limit is being typed, the calorie line already shows the limited value that will be saved, not the typed one
 - The profile's activity total now turns green at 24 hours also when the hours have decimals
 - Deleting an ingredient (long press) now works on web, where the confirmation dialog's buttons did nothing
 - An ingredient's nutrition fields no longer accept text that is not a number, which used to be saved as `NaN`
