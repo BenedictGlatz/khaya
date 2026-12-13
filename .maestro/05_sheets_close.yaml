@@ -2,7 +2,7 @@
 # stays clear of the status bar (on Android it once slid under it, out of reach).
 appId: com.fitfuel.mobile
 ---
-- runFlow: subflows/create_profile.yaml
+- runFlow: subflows/open_with_profile.yaml
 - tapOn:
     id: "tab-ingredients"
 - tapOn:
