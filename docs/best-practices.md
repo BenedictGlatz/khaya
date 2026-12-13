@@ -66,7 +66,7 @@ flowchart LR
 | **Component = folder** | `Button/Button.tsx`, `Button.test.tsx`, `index.ts` barrel. | Code, test and public entry point always sit together. |
 | **Path aliases** | `@core/…`, `@shared/…`, `@features/…` instead of `../../../`. Defined in `babel.config.js`, `tsconfig.json` and Jest's `moduleNameMapper`. | Imports stay readable and survive moving a file. |
 | **Layered storage** | Screens import only `@core/storage`. Its `api/` modules call `database`, which resolves to the SQLite queries in `native/` or the AsyncStorage ones in `web/`. | The UI never knows which database it talks to; the backend can change underneath. |
-| **Platform split by file name** | `database.native.js` / `database.web.js`; Metro picks the right one. A change to one needs the same change in the other. | One import, two implementations, no `if (Platform.OS)` in business logic. |
+| **Platform split by file name** | `database.native.ts` / `database.web.ts`; Metro picks the right one. Both implement one `StorageBackend` interface, and the type checker proves it. | One import, two implementations, no `if (Platform.OS)` in business logic. |
 | **No magic numbers** | Named values in `src/core/constants/`, colors in `src/theme/colors.ts`. | A number with a name explains itself and changes in one place. |
 | **Theme through context** | Colors come from `useTheme()`, never from a static import. | Light and dark mode work everywhere, not only where someone remembered. |
 | **i18n for every user-facing string** | Keys like `dashboard.goodMorning` in `en` and `de`, both files always with the same keys. | Adding or fixing a language never means hunting through components. |

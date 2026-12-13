@@ -1,0 +1,278 @@
+/**
+ * The storage contract: the shapes the app reads and writes, and the set of
+ * functions every platform backend must provide.
+ *
+ * `database.native.ts` (SQLite) and `database.web.ts` (AsyncStorage) both
+ * implement {@link StorageBackend}; `database.contract.ts` makes the type
+ * checker prove it. Everything above the storage layer sees only these types,
+ * never SQLite rows; the M4 sync layer and the M5 MCP server reuse them.
+ */
+import type { ActivityHours, Nutrition, ProfileSettings, RawProfileSettings } from '@core/calculations';
+
+/** A calendar date as 'YYYY-MM-DD'. */
+export type ISODate = string;
+
+/** A point in time as an ISO 8601 string, e.g. from `new Date().toISOString()`. */
+export type ISODateTime = string;
+
+/** A meal slot key: 'breakfast', 'lunch', 'dinner', or a dynamic snack key. */
+export type MealSlot = string;
+
+/** Outcome of an insert: the new id on success, the caught error otherwise. */
+export type SaveResult<Id> = { success: true; id: Id } | { success: false; error: unknown };
+
+// ==================== PROFILE ====================
+
+/** Gender as stored on the profile ('D' = diverse; calculations treat it like 'M'). */
+export type ProfileGender = 'M' | 'F' | 'D';
+
+/** The user's profile as the app uses it. */
+export interface UserProfile {
+    name: string | null;
+    birthday: ISODate | null;
+    gender: ProfileGender | string | null;
+    /** Height in cm. */
+    height: number | null;
+    /** Weight in kg at profile setup; the weight history holds later values. */
+    weight: number | null;
+    /** Manual adjustment of the calorie target, in kcal. */
+    kcalAdjustment: number | null;
+    /** Monthly gym cost, in the user's currency. */
+    gymCost: number | null;
+    createdAt?: ISODateTime | null;
+    updatedAt?: ISODateTime | null;
+    settings: ProfileSettings;
+    activities: ActivityHours | null;
+}
+
+/** What may be passed when saving a profile: any subset, merged over what is stored. */
+export type UserProfileInput = Partial<Omit<UserProfile, 'settings' | 'activities'>> & {
+    settings?: RawProfileSettings | null;
+    activities?: Partial<ActivityHours> | null;
+};
+
+// ==================== WEIGHT ====================
+
+/** One weigh-in. */
+export interface WeightRecord {
+    /** Weight in kg. */
+    weight: number;
+    timestamp: ISODateTime;
+}
+
+/** Every weigh-in, keyed by date. */
+export type WeightHistory = Record<ISODate, WeightRecord>;
+
+/** A weigh-in together with its date. */
+export interface WeightEntry extends WeightRecord {
+    date: ISODate;
+}
+
+/** Average weight of one month. */
+export interface MonthlyWeightAverage {
+    /** 'YYYY-MM'. */
+    month: string;
+    /** Average weight in kg. Snake case because the screens already read it that way. */
+    avg_weight: number;
+    /** Number of weigh-ins in that month. */
+    entries: number;
+}
+
+// ==================== DAILY DATA ====================
+
+/** Free-form tracking data stored per day. */
+export type DailyData = Record<string, unknown>;
+
+// ==================== INGREDIENTS ====================
+
+/** A food item that dishes are made of. Nutrition is per 100 g. */
+export interface Ingredient {
+    id: number;
+    name: string;
+    gramsPerPackage: number;
+    gramsInStock: number;
+    caloriesPer100g: number;
+    proteinPer100g: number;
+    carbsPer100g: number;
+    fatPer100g: number;
+    pricePerPackage: number;
+    /** Derived from package price and size on every save. */
+    pricePerKg: number;
+    /** Key of the store section (see section names), or null if unsorted. */
+    storeSection: string | null;
+    createdAt: ISODateTime;
+    updatedAt: ISODateTime;
+}
+
+/** What is needed to create or update an ingredient; derived fields are computed. */
+export type IngredientInput = Omit<Ingredient, 'id' | 'pricePerKg' | 'createdAt' | 'updatedAt' | 'gramsInStock' | 'storeSection'> & {
+    gramsInStock?: number;
+    storeSection?: string | null;
+};
+
+/** A new stock level for one ingredient. */
+export interface StockUpdate {
+    id: number;
+    gramsInStock: number;
+}
+
+// ==================== DISHES ====================
+
+/** One ingredient line of a dish. */
+export interface DishIngredient {
+    ingredientId: number;
+    grams: number;
+    /** Filled in when loading on native; absent on web. */
+    ingredientName?: string;
+}
+
+/** A recipe. The totals cover the WHOLE recipe, which yields `servings` portions. */
+export interface Dish {
+    id: number;
+    name: string;
+    servings: number;
+    totalCalories: number;
+    totalProtein: number;
+    totalCarbs: number;
+    totalFat: number;
+    totalPrice: number;
+    ingredients: DishIngredient[];
+    createdAt: ISODateTime;
+    updatedAt: ISODateTime;
+}
+
+/** What is needed to create or update a dish; totals are computed from the ingredients. */
+export interface DishInput {
+    name: string;
+    servings?: number;
+    ingredients: DishIngredient[];
+}
+
+// ==================== MEAL PLANS ====================
+
+/** A dish planned into a slot on a day, with the nutrition of the portions eaten. */
+export interface MealPlanEntry extends Nutrition {
+    entryId: string;
+    dishId: number;
+    dishName: string;
+    /** Portions the whole recipe yields. */
+    servings: number;
+    /** Portions this entry represents; may be fractional. */
+    servingsEaten: number;
+    /** When the meal was checked off, or null while it is only planned. */
+    consumedAt: ISODateTime | null;
+}
+
+/** One day's plan: slot → entries. */
+export type DayMealPlan = Record<MealSlot, MealPlanEntry[]>;
+
+/** An entry in the week view, which does not report the recipe's portion count. */
+export type WeekMealPlanEntry = Omit<MealPlanEntry, 'servings'>;
+
+/** Several days' plans: date → slot → entries. */
+export type WeekMealPlan = Record<ISODate, Record<MealSlot, WeekMealPlanEntry[]>>;
+
+/** An entry in a day's nutrition summary. */
+export type DayNutritionEntry = Pick<MealPlanEntry, 'entryId' | 'dishName' | 'servingsEaten' | 'consumedAt'>
+    & Nutrition
+    & { mealSlot: MealSlot };
+
+/** A day's planned and actually-eaten totals. */
+export interface DayNutrition {
+    date: ISODate;
+    entries: DayNutritionEntry[];
+    planned: Nutrition;
+    consumed: Nutrition;
+}
+
+/** Result of toggling a check-off: the new timestamp, null when cleared, false on error. */
+export type ToggleConsumedResult = ISODateTime | null | false;
+
+// ==================== WEEK PRESETS ====================
+
+/** Dish ids per slot per weekday; the day key is the weekday index '0'–'6'. */
+export type WeekPresetDays = Record<string, Record<MealSlot, number[]>>;
+
+/** A saved week of meals that can be applied to any week. */
+export interface WeekPreset {
+    id: string;
+    name: string;
+    createdAt: ISODateTime;
+    days: WeekPresetDays;
+}
+
+/** What is needed to save a preset. A slot may hold a single dish id (older format). */
+export interface WeekPresetInput {
+    name: string;
+    days?: Record<string, Record<MealSlot, number | number[]>>;
+}
+
+// ==================== SETTINGS AND MAINTENANCE ====================
+
+/** Store-section labels keyed by section number ('1', '2', …). */
+export type SectionNames = Record<string, string>;
+
+/** Counts shown on the settings screen. */
+export interface DatabaseStats {
+    weightEntries: number;
+    dailyEntries: number;
+    hasProfile: boolean;
+    ingredientsCount: number;
+    platform: string;
+}
+
+// ==================== THE CONTRACT ====================
+
+/** Everything a platform backend must provide. The api/ layer calls only these. */
+export interface StorageBackend {
+    initDatabase: () => Promise<unknown>;
+
+    saveUserProfileToDB: (profileData: UserProfileInput) => Promise<boolean>;
+    loadUserProfileFromDB: () => Promise<UserProfile | null>;
+
+    saveWeightEntryToDB: (date: ISODate, weight: number, timestamp?: ISODateTime | null) => Promise<boolean>;
+    loadWeightHistoryFromDB: () => Promise<WeightHistory>;
+    getLatestWeightFromDB: () => Promise<WeightEntry | null>;
+    getWeightHistoryRange: (startDate: ISODate, endDate: ISODate) => Promise<WeightEntry[]>;
+    getMonthlyWeightAverages: () => Promise<MonthlyWeightAverage[]>;
+
+    saveDailyDataToDB: (date: ISODate, data: DailyData) => Promise<boolean>;
+    loadAllDailyDataFromDB: () => Promise<Record<ISODate, DailyData>>;
+
+    clearAllDataFromDB: () => Promise<boolean>;
+    getDatabaseStats: () => Promise<DatabaseStats | null>;
+
+    saveIngredientToDB: (ingredient: IngredientInput) => Promise<SaveResult<number>>;
+    loadAllIngredientsFromDB: () => Promise<Ingredient[]>;
+    getIngredientByIdFromDB: (id: number) => Promise<Ingredient | null>;
+    updateIngredientInDB: (id: number, ingredient: IngredientInput) => Promise<boolean>;
+    deleteIngredientFromDB: (id: number) => Promise<boolean>;
+
+    saveDishToDB: (dish: DishInput) => Promise<SaveResult<number>>;
+    loadAllDishesFromDB: () => Promise<Dish[]>;
+    getDishByIdFromDB: (id: number) => Promise<Dish | null>;
+    updateDishInDB: (id: number, dish: DishInput) => Promise<boolean>;
+    deleteDishFromDB: (id: number) => Promise<boolean>;
+
+    saveMealPlanItemToDB: (date: ISODate, mealSlot: MealSlot, dishId: number, servingsEaten?: number) => Promise<boolean>;
+    getMealPlanForDateFromDB: (date: ISODate) => Promise<DayMealPlan>;
+    getMealPlanForWeekFromDB: (startDate: ISODate, endDate: ISODate) => Promise<WeekMealPlan>;
+    deleteMealPlanItemFromDB: (date: ISODate, mealSlot: MealSlot, entryId?: string | null) => Promise<boolean>;
+    toggleMealConsumedInDB: (entryId: string) => Promise<ToggleConsumedResult>;
+    updateMealServingsInDB: (entryId: string, servingsEaten: number) => Promise<boolean>;
+    getDayNutritionFromDB: (date: ISODate) => Promise<DayNutrition>;
+
+    getRawMealPlansForRangeFromDB: (startDate: ISODate, endDate: ISODate) => Promise<number[]>;
+    bulkUpdateIngredientStockInDB: (updates: StockUpdate[]) => Promise<boolean>;
+
+    saveWeekPresetToDB: (preset: WeekPresetInput) => Promise<SaveResult<string>>;
+    loadAllWeekPresetsFromDB: () => Promise<WeekPreset[]>;
+    deleteWeekPresetFromDB: (id: string) => Promise<boolean>;
+    getWeekMealDataFromDB: (dates: ISODate[]) => Promise<WeekPresetDays>;
+
+    saveDynamicSlotsToDB: (date: ISODate, slots: string[]) => Promise<boolean>;
+    loadDynamicSlotsFromDB: (date: ISODate) => Promise<string[]>;
+
+    saveAppSettingToDB: (key: string, value: unknown) => Promise<boolean>;
+    loadAppSettingFromDB: <T = unknown>(key: string) => Promise<T | null>;
+}

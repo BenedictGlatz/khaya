@@ -87,7 +87,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **120 tests across 11 suites, all passing.** A drop in that count means a test file
+Test baseline: **131 tests across 12 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -126,17 +126,26 @@ component each screen renders itself and drives via `navigation.navigate`.
 
 ```
 src/core/storage/
-  storage.js          the only API the app calls  ->  import from '@core/storage'
+  storage.ts             the only API the app calls  ->  import from '@core/storage'
      ↓ imports './database'
-  database.native.js  iOS + Android — expo-sqlite, 13 relational tables
-  database.web.js     web — AsyncStorage, key-value
+  database.native.ts     iOS + Android — expo-sqlite, 13 relational tables
+  database.web.ts        web — AsyncStorage, key-value
+  types.ts               the contract: domain types + the StorageBackend interface
+  database.d.ts          what './database' means to TypeScript: exactly StorageBackend
+  database.contract.ts   type-level proof that both backends implement StorageBackend
 ```
 
 Metro's **platform extensions** pick the implementation: a `./database` import resolves to
-`database.native.js` on iOS/Android and `database.web.js` on web, automatically. Nothing imports
-either file directly.
+`database.native.ts` on iOS/Android and `database.web.ts` on web, automatically. Nothing imports
+either file directly. TypeScript does not know that rule, so `database.d.ts` declares the import
+as the `StorageBackend` contract, and `database.contract.ts` fails `npm run typecheck` if either
+backend drifts from it.
 
-`storage.js` exists as a separate layer because the app once used AsyncStorage everywhere; it keeps
+The types in `types.ts` (`UserProfile`, `Ingredient`, `Dish`, `MealPlanEntry`, `WeekPreset`, …)
+are the app's domain model. Rows (`snake_case`) never leave `native/`; each module there maps them
+with a small `to<Thing>()` function.
+
+`storage.ts` exists as a separate layer because the app once used AsyncStorage everywhere; it keeps
 that original API shape so screens did not have to change when SQLite arrived in v0.15.0. It also
 owns the `ensureDbInitialized()` guard, so any entry point is safe.
 
@@ -271,8 +280,10 @@ launch and remembering an explicit choice. Both locale files must stay at the sa
 - **JSDoc on every exported function**, with described `@param` and `@returns`. Enforced by ESLint.
   In `.ts` files the description only: `@param weight - Body weight in kg`, no `{number}`.
 - **Unit tests are required for all calculation and data-transformation functions.**
-- **Platform parity.** Any change to `database.native.js` needs the matching change in
-  `database.web.js`, or web silently diverges. Same for anything added to `storage.js`.
+- **Platform parity.** A storage function is added or changed in three places: the
+  `StorageBackend` interface in `types.ts`, `native/`, and `web/`. The type checker enforces the
+  match (`database.contract.ts`), but not equal *behaviour*: the web backend has tests
+  (`web/webBackend.test.ts`); keep them in step.
 - **Naming.** `PascalCase.tsx` for components and screens, `camelCase.ts` for everything else,
   `kebab-case.md` for Markdown. `snake_case` for SQL columns, `camelCase` for the JS objects they
   map to — the database layer does the translation so the rest of the app never sees `snake_case`.
