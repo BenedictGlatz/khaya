@@ -1,7 +1,7 @@
 # Every tab of the bottom bar opens its screen.
 appId: com.fitfuel.mobile
 ---
-- runFlow: subflows/create_profile.yaml
+- runFlow: subflows/open_with_profile.yaml
 - tapOn:
     id: "tab-planner"
 - assertVisible:

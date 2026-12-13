@@ -2,7 +2,7 @@
 # stops at the ends of the bar.
 appId: com.fitfuel.mobile
 ---
-- runFlow: subflows/create_profile.yaml
+- runFlow: subflows/open_with_profile.yaml
 - assertVisible:
     id: "screen-dashboard"
 # Finger to the left: the tab on the right of Home, Dishes.

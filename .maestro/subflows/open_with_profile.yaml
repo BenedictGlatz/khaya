@@ -1,0 +1,16 @@
+# Opens the app on the dashboard with a profile, the quick way: it keeps the data
+# an earlier flow left behind (02_profile_setup creates the profile) and fills in
+# a new profile only when the app shows the welcome screen, as on a fresh install
+# or when a flow runs on its own. Flows that test the welcome screen or the
+# profile form itself start from create_profile.yaml instead.
+appId: com.fitfuel.mobile
+---
+- launchApp:
+    clearState: false
+- runFlow:
+    when:
+      visible:
+        id: "welcome-get-started"
+    file: create_profile.yaml
+- assertVisible:
+    id: "screen-dashboard"
