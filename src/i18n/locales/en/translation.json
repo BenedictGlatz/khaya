@@ -128,19 +128,6 @@
     "eaten": "Eaten",
     "notEaten": "Not eaten"
   },
-  "ingredients": {
-    "header": "Ingredients",
-    "empty": "No ingredients yet. Tap + to add one!",
-    "stock": "Stock: {{grams}}g",
-    "perPkg": "{{grams}}g/pkg",
-    "pricePerKg": "€{{price}}/kg",
-    "section": "Section {{num}}",
-    "deleteIngredient": "Delete Ingredient",
-    "deleteConfirm": "Are you sure you want to delete \"{{name}}\"?",
-    "errorSave": "Failed to save ingredient",
-    "errorUpdate": "Failed to update ingredient",
-    "errorDelete": "Failed to delete ingredient"
-  },
   "settings": {
     "header": "Settings",
     "profile": "PROFILE",
@@ -209,34 +196,6 @@
     }
   },
   "components": {
-    "addIngredient": {
-      "addIngredient": "Add Ingredient",
-      "editIngredient": "Edit Ingredient",
-      "basicInformation": "Basic Information",
-      "ingredientName": "Ingredient Name",
-      "ingredientNamePlaceholder": "e.g. Chicken Breast",
-      "gramsPerPackage": "Grams per Package",
-      "currentStock": "Current Stock",
-      "nutritionalValues": "Nutritional Values (per 100g)",
-      "pricing": "Pricing",
-      "pricePerPackage": "Price per Package",
-      "pricePerKg": "Price per kg:",
-      "storeSection": "Store Section",
-      "storeSectionHint": "Pick a section and give it a name — names are shared across all ingredients",
-      "none": "None",
-      "addSection": "Add Section",
-      "deleteSection": "Delete Section",
-      "deleteSectionMessage": "Are you sure you want to delete \"{{name}}\"?\n\nAll ingredients assigned to this section will be unassigned.",
-      "sectionPlaceholder": "Section {{num}}",
-      "updateIngredient": "Update",
-      "errorName": "Please enter ingredient name",
-      "errorGrams": "Please enter valid grams per package",
-      "errorCalories": "Please enter valid calories",
-      "errorProtein": "Please enter valid protein",
-      "errorCarbs": "Please enter valid carbs",
-      "errorFat": "Please enter valid fat",
-      "errorPrice": "Please enter valid price"
-    },
     "calorieRing": {
       "ofTarget": "of {{target}} kcal"
     },

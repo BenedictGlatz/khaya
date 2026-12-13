@@ -35,6 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Deleting an ingredient (long press) now works on web, where the confirmation dialog's buttons did nothing
+- An ingredient's nutrition fields no longer accept text that is not a number, which used to be saved as `NaN`
 - Deleting a dish (long press) now works on web, where the confirmation dialog's buttons did nothing
 - The dish editor no longer shows `NaN` for an ingredient line whose ingredient was deleted
 - A negative servings count on a dish is saved as 1 serving

@@ -128,19 +128,6 @@
     "eaten": "Gegessen",
     "notEaten": "Nicht gegessen"
   },
-  "ingredients": {
-    "header": "Zutaten",
-    "empty": "Noch keine Zutaten. Tippe auf + um welche hinzuzufügen!",
-    "stock": "Bestand: {{grams}}g",
-    "perPkg": "{{grams}}g/Pkg",
-    "pricePerKg": "€{{price}}/kg",
-    "section": "Abteilung {{num}}",
-    "deleteIngredient": "Zutat löschen",
-    "deleteConfirm": "Bist du sicher, dass du \"{{name}}\" löschen möchtest?",
-    "errorSave": "Zutat konnte nicht gespeichert werden",
-    "errorUpdate": "Zutat konnte nicht aktualisiert werden",
-    "errorDelete": "Zutat konnte nicht gelöscht werden"
-  },
   "settings": {
     "header": "Einstellungen",
     "profile": "PROFIL",
@@ -209,34 +196,6 @@
     }
   },
   "components": {
-    "addIngredient": {
-      "addIngredient": "Zutat hinzufügen",
-      "editIngredient": "Zutat bearbeiten",
-      "basicInformation": "Basisinformationen",
-      "ingredientName": "Zutatenname",
-      "ingredientNamePlaceholder": "z.B. Hähnchenbrust",
-      "gramsPerPackage": "Gramm pro Packung",
-      "currentStock": "Aktueller Bestand",
-      "nutritionalValues": "Nährwerte (pro 100g)",
-      "pricing": "Preise",
-      "pricePerPackage": "Preis pro Packung",
-      "pricePerKg": "Preis pro kg:",
-      "storeSection": "Abteilung im Laden",
-      "storeSectionHint": "Wähle eine Abteilung und gib ihr einen Namen — Namen werden für alle Zutaten geteilt",
-      "none": "Keine",
-      "addSection": "Abteilung hinzufügen",
-      "deleteSection": "Abteilung löschen",
-      "deleteSectionMessage": "Bist du sicher, dass du \"{{name}}\" löschen möchtest?\n\nAlle Zutaten in dieser Abteilung werden nicht mehr zugeordnet.",
-      "sectionPlaceholder": "Abteilung {{num}}",
-      "updateIngredient": "Aktualisieren",
-      "errorName": "Bitte gib einen Zutatennamen ein",
-      "errorGrams": "Bitte gib gültige Gramm pro Packung ein",
-      "errorCalories": "Bitte gib gültige Kalorien ein",
-      "errorProtein": "Bitte gib gültiges Protein ein",
-      "errorCarbs": "Bitte gib gültige Kohlenhydrate ein",
-      "errorFat": "Bitte gib gültiges Fett ein",
-      "errorPrice": "Bitte gib einen gültigen Preis ein"
-    },
     "calorieRing": {
       "ofTarget": "von {{target}} kcal"
     },
