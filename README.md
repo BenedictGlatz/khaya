@@ -3,48 +3,56 @@
 A fitness and nutrition tracking app built with React Native and Expo.
 
 [![GitHub](https://img.shields.io/badge/GitHub-BenedictGlatz%2Ffit--fuel--mobile-181717?logo=github)](https://github.com/BenedictGlatz/fit-fuel-mobile)
-![Version](https://img.shields.io/badge/version-0.15.1-blue)
+![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript)
 ![Expo SDK](https://img.shields.io/badge/Expo_SDK-54-000020?logo=expo)
 ![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS%20%7C%20Web-lightgrey)
 
 ## Features
 
-- **Profile & Onboarding** — Multi-step profile setup with personal data, activity levels (PAL weighting), and gym cost tracking
-- **Dashboard** — Daily calorie ring visualization, macro cards (protein, carbs, fat), phase indicator (bulk/cut/maintenance), and weight history chart
-- **Meal Planner** — Weekly calendar view with drag-and-drop date scroller, meal slots (breakfast, lunch, dinner, snacks), and reusable week presets
-- **Dishes** — Full CRUD for dishes composed of ingredients, with per-serving nutritional breakdown and automatic price calculation
-- **Ingredients** — Full CRUD for ingredients with nutritional values, stock tracking, store section categorization, and price-per-kg calculation
-- **Shopping Cart** — Automatic ingredient aggregation from meal plans, grouped by store section, with stock check-off and price totals
-- **Settings** — Dark/light theme, EN/DE language switching, phase configuration with calorie preview, range limiter, and week start day
+- **Profile & Onboarding** — Profile setup with personal data, activity hours (PAL weighting) and gym cost
+- **Dashboard** — Today's meals to check off with calories and macros eaten against the day's targets, the current phase (bulk / cut / maintenance) with its dates, and a weight history chart
+- **Meal Planner** — Week view with a month calendar, meal slots (breakfast, lunch, dinner and any number of snacks), portion counts per meal, meal check-off, day and week totals against the targets, and reusable week presets
+- **Dishes** — Dishes composed of ingredients, with per-serving nutrition and price
+- **Ingredients** — Ingredients with nutrition, stock, store section and price per kg
+- **Shopping Cart** — The week's ingredients aggregated from the meal plan, grouped by store section, with stock check-off and price totals
+- **Settings** — Dark/light theme, English/German, phase percentages with a calorie preview, range limiter and the first day of the week
+
+Everything is stored on the device; the app has no accounts and makes no network calls.
 
 ## Tech Stack
 
 | Technology | Purpose |
 |---|---|
-| [React Native](https://reactnative.dev/) 0.81 | Cross-platform mobile UI |
+| [TypeScript](https://www.typescriptlang.org/) (strict) | The whole app; only tool config files are JavaScript |
+| [React Native](https://reactnative.dev/) 0.81, React 19 | Cross-platform mobile UI |
 | [Expo](https://expo.dev/) SDK 54 | Build toolchain & native modules |
-| [React Navigation](https://reactnavigation.org/) 7 | Stack-based screen navigation |
-| [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/) | Local SQLite database (Android/iOS) |
-| [AsyncStorage](https://react-native-async-storage.github.io/async-storage/) | Key-value storage (web fallback) |
-| [i18next](https://www.i18next.com/) + react-i18next | Internationalization (EN/DE) |
-| [react-native-svg](https://github.com/software-mansion/react-native-svg) | SVG-based charts and calorie ring |
-| [react-native-calendars](https://github.com/wix/react-native-calendars) | Calendar UI for meal planner |
-| [Jest](https://jestjs.io/) + Testing Library | Unit & component testing |
-| [Maestro](https://maestro.mobile.dev/) | E2E testing |
-| [ESLint](https://eslint.org/) + [JSDoc](https://jsdoc.app/) | Code linting & documentation enforcement |
+| [React Navigation](https://reactnavigation.org/) 7 | Native-stack navigation |
+| [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/) | Relational database on Android and iOS |
+| [AsyncStorage](https://react-native-async-storage.github.io/async-storage/) | Key-value storage on web, and the theme and language choice |
+| [i18next](https://www.i18next.com/) + react-i18next | English and German, with the texts next to each component |
+| [react-native-svg](https://github.com/software-mansion/react-native-svg) | Icons and the weight chart |
+| [Jest](https://jestjs.io/) + Testing Library | Unit & component tests |
+| [Maestro](https://maestro.mobile.dev/) | End-to-end tests |
+| [ESLint](https://eslint.org/) + typescript-eslint + JSDoc | Linting and documentation enforcement, at zero warnings |
 
 ## Project Structure
 
+Grouped by app area. Every component and screen is a folder with its module, its test, its
+translations (`<Name>.i18n.ts`) and an `index.ts`.
+
 ```
+App.tsx              # opens the database, applies the language, mounts the providers
 src/
-├── components/        # Reusable UI components (15)
-├── data/              # Static food database & meal plan templates
-├── i18n/              # Internationalization (EN/DE translations)
-│   └── locales/
-├── navigation/        # React Navigation stack navigator
-├── screens/           # App screens (8)
-├── theme/             # Color palettes & ThemeContext
-└── utils/             # Calculations, DB layer, logger, storage
+├── core/            # storage (SQLite / web), calculations, logger, constants, utils  -> @core
+├── shared/          # UI used by several features: Button, InputField, BottomNav, ...  -> @shared
+├── features/        # one folder per app area                                       -> @features
+│   ├── dashboard/  diet/  cart/  dishes/  ingredients/  profile/  settings/
+├── navigation/      # the native-stack navigator and its route types
+├── theme/           # color palettes and ThemeContext
+├── i18n/            # i18next setup and the shared words (common.i18n.ts)
+└── data/            # static data that predates the database (unused)
+docs/                # roadmap, architecture diagrams, decision records, guides
 ```
 
 ## Getting Started
@@ -91,26 +99,42 @@ npm run web
 | `npm run test:coverage` | Run tests with HTML coverage report |
 | `npm run test:e2e` | Run Maestro E2E tests |
 | `npm run test:e2e:report` | Run E2E tests with HTML report |
-| `npm run lint` | Lint source code |
+| `npm run lint` | Lint; fails on any warning |
 | `npm run lint:fix` | Lint and auto-fix issues |
+| `npm run typecheck` | Type-check with `tsc` |
+| `npm run check` | Lint, type check and tests, as CI and the pre-push hook run them |
 
 ## Architecture
 
+Diagrams are in [docs/architecture/](docs/architecture/README.md), the reasons behind the
+structure in the decision records in [docs/adr/](docs/adr/README.md).
+
 ### Database Strategy
 
-The app uses a platform-specific database layer: **expo-sqlite** on Android/iOS for full relational queries, and **AsyncStorage** on web as a key-value fallback. A unified storage abstraction (`src/utils/storage.js`) provides a consistent API across platforms, with Metro bundler resolving the correct implementation at build time (`database.native.js` vs `database.web.js`).
+The app has one storage API (`@core/storage`) over two backends that Metro picks per platform:
+**expo-sqlite** on Android and iOS (`database.native.ts`, relational tables with real joins) and
+**AsyncStorage** on web (`database.web.ts`, key-value). Both implement the same `StorageBackend`
+interface, which the type checker enforces.
 
 ### Calorie & Macro Calculations
 
-Basal Metabolic Rate (BMR) is calculated using the **Harris-Benedict formula**. Total Daily Energy Expenditure (TDEE) is derived via **PAL weighting** across 6 activity categories. Phase-based targets (bulk +10%, cut −15%, maintenance) are applied on top, with configurable macro splits for protein, carbs, and fat.
+Basal Metabolic Rate (BMR) uses the **Harris-Benedict formula**. Total Daily Energy Expenditure
+(TDEE) comes from **PAL weighting** over six activity categories. The phase's percentage (bulk,
+cut or maintenance, set in the settings) and a manual offset are applied on top, with a 1200 kcal
+floor; the macros follow a fixed 30 % protein / 45 % carbs / 25 % fat split.
 
 ### Internationalization
 
-The app supports **English** and **German** via i18next with runtime language switching. Translations are organized per locale in `src/i18n/locales/`. The device language is detected automatically on first launch.
+English and German via i18next, switchable at runtime. Each component keeps its texts in a
+`<Name>.i18n.ts` file beside it, both languages side by side; shared words live in
+`src/i18n/common.i18n.ts`. The device language is used until one is chosen in the settings.
 
-## Testing
+## Testing and Workflow
 
-Unit and component tests run with Jest, end-to-end flows with Maestro. See [docs/guides/testing.md](docs/guides/testing.md) for how to run them and how to test the app by hand.
+Unit and component tests run with Jest, end-to-end flows with Maestro. See
+[docs/guides/testing.md](docs/guides/testing.md) for how to run them and how to test the app by
+hand, and [docs/guides/development-workflow.md](docs/guides/development-workflow.md) for how a
+change goes from an issue to `main`. What comes next is in [docs/roadmap.md](docs/roadmap.md).
 
 ## Changelog
 
