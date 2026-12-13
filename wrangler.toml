@@ -8,11 +8,12 @@ compatibility_date = "2026-06-01"
 [vars]
 # The Access team whose login protects the app; its public keys check every request's token.
 ACCESS_TEAM_DOMAIN = "gentle-poetry-d066.cloudflareaccess.com"
-# Still to add, once the owner hands them over (#97):
-#   ACCESS_AUD = "<Application Audience (AUD) Tag of the Access application Fit Fuel>"
-# and below:
-#   [[d1_databases]]
-#   binding = "DB"
-#   database_name = "fit-fuel"
-#   database_id = "<Database ID>"
-# Until then the functions answer 503 and the app keeps working without them.
+# The Application Audience (AUD) Tag of the Access application "Fit Fuel": a token counts only if
+# it was issued for exactly this application.
+ACCESS_AUD = "7dbcbac3e5d21d240404ffe7f15d6edd3fe4fb1a571af9ce45058a96ae697d60"
+
+# The D1 database (jurisdiction EU). The functions create their tables on the first call.
+[[d1_databases]]
+binding = "DB"
+database_name = "fit-fuel"
+database_id = "27a64191-4f49-410c-bec1-9efcf1b53889"
