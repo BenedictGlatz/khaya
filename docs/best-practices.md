@@ -26,7 +26,9 @@ mindmap
       Maestro end-to-end
       Tests next to the code
     Process
-      Feature branches from dev
+      Issues and milestones
+      Short branches, PR into protected main
+      Pre-push hook and CI
       Conventional Commits
       Keep a Changelog and SemVer
     Knowledge
@@ -43,14 +45,16 @@ change that fails one does not move on.
 
 ```mermaid
 flowchart LR
-    A["Task from<br/>next-steps.md"] --> B["Branch<br/>feature/… or fix/…<br/>from dev"]
+    A["Issue #n<br/>in a milestone"] --> B["Branch<br/>feat/n-name<br/>from main"]
     B --> C["Write code<br/>TS strict · feature folder<br/>i18n · constants · theme"]
     C --> D["Write tests<br/>Name.test.ts<br/>next to the code"]
     D --> E{"Local checks<br/>lint · typecheck · test"}
     E -- fails --> C
-    E -- passes --> F["Commit<br/>Conventional Commits<br/>+ CHANGELOG + docs"]
-    F --> G["Merge into dev<br/>--no-ff"]
-    G --> H["Release<br/>dev → main<br/>version bump"]
+    E -- passes --> F["Commit + push<br/>Conventional Commits<br/>+ CHANGELOG + docs"]
+    F --> G{"Pull request<br/>CI: same checks"}
+    G -- fails --> C
+    G -- passes --> H["Squash merge<br/>into main<br/>issue closes"]
+    H -.-> V["Release<br/>tag vX.Y.Z"]
 ```
 
 ## Code
@@ -82,13 +86,17 @@ flowchart LR
 | **Coverage** | `npm run test:coverage` | Code no test touches. |
 
 Tests sit **next to the module** they test (`calculations.ts` → `calculations.test.ts`). Details in
-[`../TESTING.md`](../TESTING.md).
+[`guides/testing.md`](guides/testing.md).
 
 ## Process
 
 | Practice | What it means here | Why |
 |---|---|---|
-| **Feature branches** | `feature/<name>` or `fix/<name>` cut from `dev`, merged back with `--no-ff`. `main` only receives releases. | `dev` always works; every change is one visible merge you can revert. |
+| **Issues as the task queue** | Every piece of work is a GitHub issue in a milestone that mirrors the roadmap. | Work is visible, links to its PR and closes itself on merge. |
+| **Protected trunk** | One long-lived branch, `main`. Changes arrive only as pull requests from short branches (`feat/12-name`), squash-merged when CI is green. No force-push, no deletion. ([ADR 0008](adr/0008-solo-trunk-workflow-with-issues.md)) | `main` always works, and its history is one line per finished issue. |
+| **Push early** | A branch is pushed after every commit. | Nothing is lost when a machine or folder is. |
+| **Checks before and after push** | A pre-push hook runs lint, type check and tests locally; GitHub Actions CI runs the same on every PR. | Problems are found in seconds on your machine, and nothing red reaches `main`. |
+| **Releases are tags** | A release PR bumps the version and closes the changelog section; then `vX.Y.Z` is tagged. | Every installed build maps to an exact commit. |
 | **Conventional Commits** | `feat(diet): …`, `fix(theme): …`, `refactor: …`, `docs: …`. | The history reads like a changelog and tools can derive versions from it. |
 | **Keep a Changelog + SemVer** | User-visible changes go under `[Unreleased]` in `CHANGELOG.md`, in the same commit. Versions follow `MAJOR.MINOR.PATCH`. | What changed and whether an update is breaking is answered in one place. |
 | **Atomic commits** | One finished, working change per commit. | Each commit can be understood, reverted or cherry-picked alone. |
@@ -99,5 +107,6 @@ Tests sit **next to the module** they test (`calculations.ts` → `calculations.
 |---|---|---|
 | **CLAUDE.md** | Commands, conventions and hard rules for anyone working in the code, human or AI. | An AI session starts with no memory; what is not written down is lost. |
 | **ADRs** | One short file per significant decision in [`adr/`](adr/). Never edited in substance, only superseded. | Settled questions stay settled, and the reasoning survives the conversation. |
-| **Roadmap and next steps** | Milestones in [`roadmap.md`](roadmap.md), the concrete task queue in [`next-steps.md`](next-steps.md). | Any session can pick up where the last one stopped. |
+| **Roadmap and issues** | Milestones and their "done when" in [`roadmap.md`](roadmap.md); the concrete tasks as GitHub issues. | Any session can pick up where the last one stopped. |
+| **Guides** | How-tos in [`guides/`](guides/): the [development workflow](guides/development-workflow.md) and [testing](guides/testing.md). | The steps are written once, not rediscovered. |
 | **Diagrams as code** | Mermaid in [`architecture/`](architecture/), updated in the same commit as the change. | Diagrams live in Git, render on GitHub and never drift from a lost image file. |

@@ -7,9 +7,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 This project is developed AI-first: you start every session without memory, so the plan lives in
 [`docs/`](docs/README.md), not in chat history.
 
-- **What to work on:** [`docs/next-steps.md`](docs/next-steps.md) is the task queue. "Continue with
-  the roadmap" means: take its first open coding task. Milestones are in
-  [`docs/roadmap.md`](docs/roadmap.md).
+- **What to work on:** GitHub Issues are the task queue, grouped into milestones that mirror
+  [`docs/roadmap.md`](docs/roadmap.md). "Continue with the roadmap" means: take the
+  lowest-numbered open issue of the earliest open milestone that does **not** carry the `owner`
+  label (`gh issue list --milestone "<name>"`). "Work on #12" means that issue.
+- **How work flows:** [`docs/guides/development-workflow.md`](docs/guides/development-workflow.md)
+  (branch → push → PR → CI → squash merge → release tag). Testing by hand and automatically:
+  [`docs/guides/testing.md`](docs/guides/testing.md).
 - **The big picture:** Mermaid diagrams in [`docs/architecture/`](docs/architecture/README.md).
 - **Why things are the way they are:** decision records in [`docs/adr/`](docs/adr/README.md). Read
   the index before proposing a structural change. Do not reverse an accepted ADR silently; propose a
@@ -276,21 +280,30 @@ launch and remembering an explicit choice. Both locale files must stay at the sa
 
 ### Mandatory per-change steps
 
-1. **Branch.** Work happens on a `feature/<kebab-name>` or `fix/<kebab-name>` branch cut from `dev`
-   — never directly on `dev` or `main`. Merge back into `dev` with `--no-ff` and a
-   `merge: integrate <thing>` commit. `main` only ever receives a release merge from `dev`.
+Workflow decided in [ADR 0008](docs/adr/0008-solo-trunk-workflow-with-issues.md); the full
+how-to is [`docs/guides/development-workflow.md`](docs/guides/development-workflow.md).
+
+1. **Branch.** Cut `<type>/<issue>-<kebab-name>` from an up-to-date `main` (e.g.
+   `feat/12-ios-bundle-id`; types as in Conventional Commits). `main` is protected: there is no
+   `dev`, and nothing lands on `main` except through a pull request with a green `ci` check.
 2. **Changelog.** Record user-visible changes in `CHANGELOG.md` under `[Unreleased]`
    (Keep a Changelog categories), in the same commit as the change.
 3. **Commit.** Every completed change is committed immediately and atomically, using
    [Conventional Commits](https://www.conventionalcommits.org/): `<type>(<scope>): <description>`
    with `feat`, `fix`, `refactor`, `test`, `chore`, `docs` or `perf`.
-   **Never `git push` unless explicitly asked.**
+   **Push the branch after every commit** (`git push -u origin HEAD`): nothing may exist only on
+   one machine. The pre-push hook runs lint, type check and tests; if it fails, fix the cause.
+   **Never `--no-verify`, never force-push `main`, never edit the ruleset or CI to turn a red
+   check green.**
 4. **Tests.** Assess whether the change warrants automated tests. Either write them in the same
    step, or explicitly say which coverage is still outstanding.
-5. **Docs.** In the same commit: remove a finished task from `docs/next-steps.md` (and pull the
-   next one up from the roadmap), tick a finished milestone in `docs/roadmap.md`, update any
+5. **Docs.** In the same branch: tick a finished milestone in `docs/roadmap.md`, update any
    diagram in `docs/architecture/` the change makes wrong, and write an ADR for a new significant
-   decision.
+   decision. Follow-up work you notice becomes a new issue in the right milestone, not a TODO.
+6. **Pull request.** `gh pr create` with a Conventional-Commit title (it becomes the squash commit
+   on `main`) and `Closes #<issue>` in the body, then `gh pr merge --squash --auto
+   --delete-branch`. No approval is needed and none is asked for: pushing, opening the PR and
+   enabling auto-merge are pre-authorized. If CI fails, fix it on the same branch.
 
 ### Testing layout
 
@@ -322,6 +335,6 @@ on the owner's iPhone via free sideloading (M2), backup and restore (M3), cloud 
 planning meals over MCP (M5), and finally a paid developer account and an unlisted App Store
 release (M6–M7).
 
-The full plan is [`docs/roadmap.md`](docs/roadmap.md); the concrete next tasks are
-[`docs/next-steps.md`](docs/next-steps.md). A public, listed App Store app with open sign-up and a
+The full plan is [`docs/roadmap.md`](docs/roadmap.md); the concrete next tasks are the open GitHub
+issues of each milestone. A public, listed App Store app with open sign-up and a
 watchOS companion are **out of scope**.

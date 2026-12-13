@@ -1,73 +1,157 @@
-# Testing
+# Testing the app
 
-This document covers the full testing setup for **fit-fuel-mobile**, including unit tests, component tests, and end-to-end tests.
+Three layers, from fast and automatic to slow and by hand. Use the cheap ones all the time and the
+expensive ones before a release.
 
-## Unit & Component Tests
-
-The project uses [Jest](https://jestjs.io/) with the `jest-expo` preset and [@testing-library/react-native](https://callstack.github.io/react-native-testing-library/) for unit and component testing.
-
-### Running Tests
-
-```bash
-npm test
+```mermaid
+flowchart TB
+    subgraph auto["Automatic: on every push and in CI"]
+        U["Unit tests<br/>calculations, data helpers<br/>milliseconds"]
+        C["Component tests<br/>render one component or screen<br/>seconds"]
+        S["Static checks<br/>lint · type check"]
+    end
+    subgraph manual["You start these"]
+        E["End-to-end (Maestro)<br/>taps through the real app<br/>minutes"]
+        H["Hands-on smoke test<br/>web, Android or iPhone<br/>10 minutes"]
+    end
+    auto --> manual
 ```
 
-### Running Tests with Coverage Report
+| Layer | Command | Runs where | Catches |
+|---|---|---|---|
+| Static checks | `npm run lint`, `npm run typecheck` | hook + CI | typos, wrong types, broken hook rules |
+| Unit + component | `npm test` | hook + CI | wrong numbers, components that break |
+| All three at once | `npm run check` | you | everything above |
+| End-to-end | `npm run test:e2e` | you, on an emulator | navigation and native rendering |
+| Smoke test | the checklist below | you, on a device | anything a user would notice |
+
+## 1. Automatic tests (Jest)
 
 ```bash
-npm run test:coverage
+npm test                                   # everything
+npx jest src/features/dashboard            # one folder
+npx jest TodayCard                         # one suite by name
+npx jest -t "renders with the given title" # one test by name
+npx jest --watch                           # re-runs on save while you work
+npm run test:coverage                      # report in coverage/lcov-report/index.html
 ```
 
-The HTML coverage report is generated at `coverage/lcov-report/index.html` and can be opened directly in a browser.
+### Where tests live
 
-### Test Structure
+Next to the code they test, as `<Name>.test.ts(x)` (or `.test.js` for files not yet converted to
+TypeScript). Jest only collects `src/**/*.test.{js,jsx,ts,tsx}`; a test anywhere else never runs.
 
-| Directory | Contents |
-|---|---|
-| `src/__tests__/utils/` | Calculation logic (BMR, TDEE, macros) and logger tests |
-| `src/__tests__/data/` | Food database and meal plan helper function tests |
-| `src/__tests__/components/` | Component tests (Button, InputField, MacroCard, CalorieRing) |
-| `src/__tests__/screens/` | Screen tests (WelcomeScreen, DashboardScreen) |
+```
+src/shared/Button/
+  Button.js
+  Button.test.js
+  index.js
+```
 
-### Mocks
+### What must be tested
 
-Jest setup files (`jest.setup.js`, `jest.setup.afterFramework.js`) provide mocks for:
+- **Every calculation and data transformation** (required): BMR, TDEE, macros, nutrition scaling,
+  anything that turns stored data into numbers on screen.
+- **Components** when they have logic worth protecting: conditional rendering, user input, what
+  happens on press.
 
-- `@react-native-async-storage/async-storage`
-- `expo-sqlite`
-- `react-i18next`
-- `react-native-svg`
-- Storage abstraction layer
+### Writing a component test
 
-## E2E Tests (Maestro)
+Render through `ThemeProvider`, since `useTheme()` needs it. Mocks for AsyncStorage, expo-sqlite,
+react-i18next, react-native-svg, gesture-handler, navigation and the storage layer are set up
+globally in `jest.setup.js`, so tests never touch a real database. **If a module moves, move its
+mock path in `jest.setup.js` too**, or the mock silently stops applying.
 
-End-to-end tests use [Maestro](https://maestro.mobile.dev/). Test flows are located in the `.maestro/` directory.
+## 2. End-to-end tests (Maestro)
 
-### Flows
+Maestro taps through the installed app like a user. Flows are the `.maestro/*.yaml` files.
 
-| Flow | Description |
-|---|---|
-| `01_welcome.yaml` | Welcome screen navigation |
-| `02_profile_setup.yaml` | Profile setup form completion |
-| `03_dashboard.yaml` | Dashboard feature verification |
-| `04_navigation.yaml` | Bottom navigation and tab switching |
+> **Current state:** the flows are out of date. Three of the four tap a "Login" button the app no
+> longer has. Updating them is tracked as an issue; until then expect failures.
 
-### Prerequisites
+Setup, once (Windows):
 
-- Maestro CLI installed (`scoop install maestro` on Windows or [manual installation](https://maestro.mobile.dev/getting-started/installing-maestro))
-- Android Emulator or iOS Simulator running
-- Expo dev server started (`npm start`)
+1. Install Android Studio and create an emulator (Device Manager → any recent Pixel).
+2. Install Maestro: see the [Maestro install guide](https://maestro.mobile.dev/getting-started/installing-maestro).
 
-### Running E2E Tests
+Each run:
 
 ```bash
-npm run test:e2e
+npm run android            # builds and installs the native app (id com.fitfuel.mobile) on the emulator
+npm run test:e2e           # runs all flows
+npm run test:e2e:report    # same, plus reports/e2e-report.html
 ```
 
-### Running E2E Tests with HTML Report
+Expo Go cannot be used here: Maestro launches the app by its id, and inside Expo Go the app has
+Expo Go's id, not its own.
+
+## 3. Trying the app by hand
+
+### Fastest: in the browser
 
 ```bash
-npm run test:e2e:report
+npm run web
 ```
 
-The HTML report is generated at `reports/e2e-report.html`.
+Opens the app in the browser. Good for layout, navigation and logic. On web the data lives in
+browser storage instead of SQLite, so database bugs may not show up here.
+
+### On the iPhone with Expo Go
+
+```bash
+npm start                  # shows a QR code
+npm start -- --tunnel      # if phone and PC are not on the same Wi-Fi
+```
+
+Scan the QR code with the iPhone camera; it opens in **Expo Go** (free in the App Store).
+Changes appear on the phone as you save.
+
+Limitation: the App Store version of Expo Go supports only the newest Expo SDK. The project is on
+SDK 54; once Expo Go has moved past that, it refuses to open the project. Then use web or Android
+until the app runs on the iPhone as its own installed app (roadmap M2).
+
+### On an Android emulator
+
+```bash
+npm run android
+```
+
+Closest to a real native build you can get on Windows. Uses SQLite like the phone does.
+
+### Smoke-test checklist
+
+Run through this before a release, after a big refactor, or when something feels off. Start from a
+fresh install (web: clear site data; emulator: uninstall the app) so onboarding runs.
+
+**Onboarding**
+- [ ] Welcome screen shows; *Get Started* opens the profile setup.
+- [ ] Profile setup accepts name, birthday, height, weight, gender, activity hours; the hours
+      total shows valid only at 24; saving lands on the dashboard.
+
+**Dashboard**
+- [ ] Calorie and macro targets are shown and plausible for the profile.
+- [ ] Today card lists today's planned meals; checking one off updates the consumed numbers.
+- [ ] Adding a weight entry updates the weight history.
+
+**Planner**
+- [ ] Add a dish to a meal slot; change its portions; check it off.
+- [ ] Switch days and weeks; the month calendar opens and jumps to a date.
+- [ ] Save the week as a preset and apply it to another week.
+
+**Dishes and ingredients**
+- [ ] Create, edit and delete an ingredient; nutrition and price per kg are correct.
+- [ ] Create a dish from ingredients; totals per portion add up.
+
+**Cart**
+- [ ] Ingredients of the planned meals appear, grouped by store section, with a price total.
+- [ ] Checking items off works.
+
+**Settings**
+- [ ] Dark/light switch changes every screen.
+- [ ] Switching EN/DE changes every visible text (no raw keys like `diet.title`).
+- [ ] Changing the goal phase changes the calorie target on the dashboard.
+
+**Persistence**
+- [ ] Close the app completely and reopen: profile, plans, dishes and settings are still there.
+
+Found a problem? File it with the *Bug* issue template (steps, platform, screenshot).
