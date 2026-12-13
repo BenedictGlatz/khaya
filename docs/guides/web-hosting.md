@@ -66,6 +66,21 @@ is not where described, search the dashboard for it.
    then on. iOS takes the icon only while adding: after an icon change, remove the home-screen app
    and add it again (its data goes with it, so export first).
 
+## 4. Letting friends in
+
+Each person gets their own data: today on their own device, from M4 in the cloud under their
+e-mail address ([ADR 0013](../adr/0013-every-users-data-in-the-cloud-local-first.md)).
+
+1. Zero Trust → **Access controls → Policies**: add a policy `Friends`, action **Allow**, include
+   **Emails** = their addresses; attach it to the `Fit Fuel` application next to your own. (Adding
+   them to your own policy works too, but a separate one shows at a glance who is in.)
+2. Friends without GitHub: **Settings → Authentication → Login methods → Add new → One-time PIN**,
+   then switch it on in the `Fit Fuel` application. The login page then offers GitHub or an e-mail
+   code; with two methods, Instant Auth no longer skips the choice.
+3. They open `https://fit-fuel-mobile.pages.dev`, sign in, and add it to their home screen.
+
+Every merge reaches them on their next launch, bugs included.
+
 ## Good to know
 
 - **The data lives in this browser, on this device**, not on Cloudflare (until sync, M4). Clearing

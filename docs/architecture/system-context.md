@@ -17,17 +17,19 @@ flowchart LR
     app <--> db
 ```
 
-## Target — Claude can plan meals
+## Target — your data in the cloud, Claude can plan meals
 
-You talk to Claude in Anthropic's own Claude app (voice or text), on your normal Claude
-subscription. Claude reaches your meal data through a small MCP server of our own on Cloudflare's
-free tier. The app keeps its local database and syncs with the same cloud database. Why it is built
-this way: [ADR 0002](../adr/0002-claude-through-subscription-via-mcp.md) and
-[ADR 0003](../adr/0003-cloud-sync-on-cloudflare.md).
+You open the web app from the iPhone home screen (or any browser), behind the Cloudflare Access
+login ([ADR 0012](../adr/0012-web-app-is-the-iphone-path.md)). Everything you enter is kept in a
+cloud database under your login, and each device keeps a local copy so the app works offline
+([ADR 0013](../adr/0013-every-users-data-in-the-cloud-local-first.md)). Friends you let in get their
+own, separate data. Later you talk to Claude in Anthropic's Claude app, on your normal
+subscription, and it reaches your meal data through a small MCP endpoint of our own
+([ADR 0002](../adr/0002-claude-through-subscription-via-mcp.md)).
 
 ```mermaid
 flowchart TB
-    user([You])
+    user([You, or a friend you let in])
 
     subgraph anthropic["Anthropic — covered by the Claude subscription"]
         claudeApp["Claude iOS app<br/>voice or chat"]
@@ -35,26 +37,30 @@ flowchart TB
     end
 
     subgraph cloudflare["Cloudflare — free tier"]
-        mcp["Worker: /mcp<br/>meal-planning tools for Claude<br/>OAuth login"]
-        sync["Worker: /sync<br/>pull / push for the app<br/>token auth"]
-        d1[("D1 database<br/>shared copy of dishes,<br/>ingredients, meal plans")]
+        access["Cloudflare Access<br/>login: GitHub or e-mail code"]
+        pages["Pages: the web app"]
+        sync["Pages Function /api/sync<br/>pull / push, scoped to your e-mail"]
+        mcp["/mcp<br/>meal-planning tools for Claude<br/>own OAuth login"]
+        d1[("D1 database<br/>every row belongs to one user")]
     end
 
-    subgraph phone["iPhone"]
-        app["Fit Fuel app"]
-        local[("Local SQLite<br/>works offline")]
+    subgraph device["iPhone or PC"]
+        app["Fit Fuel web app<br/>(home screen)"]
+        local[("Local copy<br/>works offline")]
     end
 
+    user -- taps --> app
+    app <--> local
+    app -- "loads, signs in" --> access
+    access --> pages
+    app -- "HTTPS sync on open,<br/>when online again, after edits" --> access
+    access --> sync
+    sync <--> d1
     user -- "Put pasta on Tuesday dinner" --> claudeApp
     claudeApp --> claude
     claude -- "MCP over HTTPS" --> mcp
     mcp <--> d1
-    sync <--> d1
-    app -- "HTTPS sync on open,<br/>pull-to-refresh, after edits" --> sync
-    app <--> local
-    user -- taps --> app
 ```
 
-What stays on the phone only: the profile, weight history and daily data. Only the planning data
-(dishes, ingredients, meal plans, week presets) is synced. See
-[claude-integration.md](claude-integration.md) for the details.
+All of a person's data syncs: profile, weight history, daily data, ingredients, dishes, meal plans,
+presets and settings. See [claude-integration.md](claude-integration.md) for the details.

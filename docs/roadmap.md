@@ -4,7 +4,7 @@ Where Fit Fuel is going, in order. Each milestone has a goal and a "done when" s
 to move on. The concrete next tasks are GitHub issues in the milestone of the same name; the reasons behind the
 big choices live in [adr/](adr/).
 
-**Status legend:** ✅ done · 🔄 in progress · ⏳ planned
+**Status legend:** ✅ done · 🔄 in progress · ⏳ planned · ⏸ deferred
 
 ## M0 — Track what was eaten ✅
 
@@ -25,21 +25,21 @@ Done when: `npm run lint` shows 0 problems (genuine ones fixed, false positives 
 reason), no source file is over 400 lines, no `.js` file is left in `src/` (`allowJs` off), and
 `npm run typecheck` and all tests pass.
 
-## M2 — Fit Fuel on the iPhone, free ⏳
+## M2 — Fit Fuel on the iPhone, free ✅
 
-Goal: the app runs on the owner's iPhone without a Mac and without paying. Stage 1 in
-[ADR 0004](adr/0004-ios-distribution-free-first.md).
+Goal: the app runs on the owner's iPhone without a Mac and without paying.
 
-- `app.json`: iOS bundle identifier, follow the system light/dark setting, real icon and splash.
-- A cloud build (EAS Build, or GitHub Actions on a macOS runner) that produces an unsigned `.ipa`.
-- SideStore set up on the iPhone; the app installed and auto-refreshing. **Blocked** since
-  2026-12-10: Apple removed LocalDevVPN, which SideStore needs (#23).
-- Meanwhile ([ADR 0011](adr/0011-web-app-on-cloudflare-pages-behind-access.md)): the web build on
-  Cloudflare Pages after every merge, behind Cloudflare Access with GitHub login (#67, owner setup
-  #68, how-to [guides/web-hosting.md](guides/web-hosting.md)).
+- ~~`app.json`: iOS bundle identifier, follow the system light/dark setting, real icon and splash.~~
+  Done; the real icon in #85.
+- ~~A cloud build that produces an unsigned `.ipa`.~~ Done (`ios-unsigned.yml`), unused for now.
+- ~~SideStore on the iPhone.~~ Dropped: blocked since Apple removed LocalDevVPN (#23), and no longer
+  needed.
+- ~~The web build on Cloudflare Pages after every merge, behind Cloudflare Access with GitHub
+  login~~ ([ADR 0011](adr/0011-web-app-on-cloudflare-pages-behind-access.md), #67, #68; how-to
+  [guides/web-hosting.md](guides/web-hosting.md)). This became the way onto the iPhone, for the owner
+  and invited friends: [ADR 0012](adr/0012-web-app-is-the-iphone-path.md).
 
-Done when: the app has run on the iPhone for 14 days, surviving two 7-day refreshes. Interim goal:
-the web app opens on the iPhone behind the login.
+Done: the web app runs from the iPhone home screen behind the login, with its own icon.
 
 ## M3 — Backup and restore ⏳
 
@@ -54,20 +54,25 @@ Goal: the database can leave the device safely. M4 changes the schema, so this c
 
 Done when: a backup made on one install restores completely on a fresh install.
 
-## M4 — Cloud sync foundation ⏳
+## M4 — Your data in the cloud, per person ⏳
 
-Goal: the planning data has a cloud copy that the app keeps in sync. See
-[ADR 0003](adr/0003-cloud-sync-on-cloudflare.md) and
-[architecture/claude-integration.md](architecture/claude-integration.md).
+Goal: everything a person enters is kept in a cloud database under their login, and every device
+they sign in on shows it, also after working offline. See
+[ADR 0013](adr/0013-every-users-data-in-the-cloud-local-first.md).
 
-- Schema migration: UUIDs, `updated_at`, `deleted_at` on the synced tables.
-- `server/` package: Cloudflare Worker + D1, `/sync` route, personal sync token,
-  `ALLOWED_USERS` check, every query scoped by `user_id` ([ADR 0005](adr/0005-cloud-access-owner-only.md)).
-- `src/core/sync/` in the app: pull, then push, on open, refresh and after edits. Off by default;
-  switched on in Settings.
+- The web app starts offline: a service worker keeps the app on the device.
+- Schema migration on both backends: UUIDs, `updated_at`, `deleted_at` on every user-data table;
+  the web backend tracks rows instead of whole blobs.
+- Server: Pages Functions (`functions/api/`) with a D1 database; every call checks the Cloudflare
+  Access token and is scoped to that user's e-mail. Owner: create the D1 database and bindings.
+- `src/core/sync/` in the app: pull, then push, on open, when the network returns and after edits;
+  a note while changes are not saved yet.
+- First sign-in on a device: an empty account takes the device's data; otherwise the account's data
+  replaces the device's, after offering an export.
 
-Done when: an edit on the phone shows up in D1 and an edit in D1 shows up on the phone, including
-after a period offline.
+Done when: an edit on the phone appears on the PC after signing in, also after a period offline;
+removing and re-adding the home-screen app brings all data back; a friend signed in with another
+address sees none of it.
 
 ## M5 — Claude plans meals ⏳
 
@@ -76,13 +81,17 @@ Goal: the owner talks to Claude in the Claude app and the meal plan changes. See
 
 - `/mcp` route with the first tool set (`get_week_plan`, `list_dishes`, `get_targets`, `set_meal`,
   `clear_meal`, `add_dish`).
-- OAuth for the connector, logging in through GitHub, allowlisted.
+- OAuth for the connector, logging in through GitHub, allowlisted; mapped to the same e-mail key
+  as the app's data, and let past the Access login by a bypass for `/mcp` (ADR 0013).
 - Connector added in the Claude app; voice tested.
 
 Done when: "plan next week's dinners from my dishes, around 700 kcal each" in the Claude app results
 in a correct plan in Fit Fuel after a refresh.
 
-## M6 — Signed builds, $99/year ⏳
+## M6 — Signed builds, $99/year ⏸
+
+Deferred by [ADR 0012](adr/0012-web-app-is-the-iphone-path.md): the web app covers the iPhone.
+Reopen if something only a native app can do is wanted (widgets, a watch app, reminders).
 
 Goal: prove the signed release pipeline. Stage 2 in ADR 0004.
 
@@ -91,7 +100,9 @@ Goal: prove the signed release pipeline. Stage 2 in ADR 0004.
 
 Done when: a TestFlight build installs on the iPhone and replaces the sideloaded copy.
 
-## M7 — Unlisted App Store release ⏳
+## M7 — Unlisted App Store release ⏸
+
+Deferred with M6 ([ADR 0012](adr/0012-web-app-is-the-iphone-path.md)).
 
 Goal: a permanent install. Stage 3 in ADR 0004; access rules in ADR 0005.
 

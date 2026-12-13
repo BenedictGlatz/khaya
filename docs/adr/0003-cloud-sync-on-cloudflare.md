@@ -1,6 +1,6 @@
 # 0003. Planning data syncs to Cloudflare Workers + D1
 
-- **Status:** Accepted
+- **Status:** Superseded by [0013](0013-every-users-data-in-the-cloud-local-first.md)
 - **Date:** 2026-12-13
 
 ## Context
