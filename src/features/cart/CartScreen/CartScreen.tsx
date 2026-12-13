@@ -17,6 +17,7 @@ import { useShoppingCart } from './useShoppingCart';
 import { styles } from './CartScreen.styles';
 import strings from './CartScreen.i18n';
 import { messageAlert } from '@core/utils/confirmAlert';
+import TabSwipeArea from '@shared/TabSwipeArea';
 
 // Bottom padding of the list: room for the bottom nav, or less when the
 // purchase footer already sits above it.
@@ -139,14 +140,16 @@ const CartScreen = ({ navigation }: RootScreenProps<'Cart'>): ReactElement => {
                 backgroundColor={colors.background}
             />
 
-            <View style={styles.header}>
-                <Text style={[styles.headerTitle, { color: colors.text }]}>{t('title')}</Text>
-                {cart.dateRange ? (
-                    <Text style={[styles.headerSubtitle, { color: colors.textSecondary }]}>{cart.dateRange}</Text>
-                ) : null}
-            </View>
+            <TabSwipeArea activeTab="cart" onTabPress={handleTabPress}>
+                <View style={styles.header}>
+                    <Text style={[styles.headerTitle, { color: colors.text }]}>{t('title')}</Text>
+                    {cart.dateRange ? (
+                        <Text style={[styles.headerSubtitle, { color: colors.textSecondary }]}>{cart.dateRange}</Text>
+                    ) : null}
+                </View>
 
-            {renderContent()}
+                {renderContent()}
+            </TabSwipeArea>
 
             <ConfirmModal
                 visible={confirmVisible}

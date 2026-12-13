@@ -44,3 +44,15 @@ export const BIRTHDAY_YEARS_SPAN = 100;
 
 /** Age the birthday picker opens on while no birthday is set, so it starts near likely years. */
 export const BIRTHDAY_PICKER_START_AGE = 30;
+
+/** Sideways finger travel, in points, before a swipe between tabs takes over from a tap or a scroll. */
+export const TAB_SWIPE_ACTIVATION_DISTANCE = 25;
+
+/** Vertical finger travel, in points, after which the gesture is a scroll and never a tab swipe. */
+export const TAB_SWIPE_VERTICAL_TOLERANCE = 20;
+
+/** Sideways travel, in points, that switches the tab when the finger is lifted. */
+export const TAB_SWIPE_MIN_DISTANCE = 70;
+
+/** Sideways speed, in points per second, that switches the tab even after a short flick. */
+export const TAB_SWIPE_MIN_VELOCITY = 600;

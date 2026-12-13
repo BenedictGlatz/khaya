@@ -82,9 +82,31 @@ jest.mock('react-native-svg', () => {
 // Mock react-native-gesture-handler
 jest.mock('react-native-gesture-handler', () => {
     const View = require('react-native').View;
+    // Gesture.Pan() returns a builder whose every setter returns the builder;
+    // the last onEnd callback is kept so tests can play a finished swipe.
+    const createPan = () => {
+        const pan = { handlers: {} };
+        for (const setter of ['runOnJS', 'activeOffsetX', 'failOffsetY', 'onStart', 'onUpdate']) {
+            pan[setter] = () => pan;
+        }
+        pan.onEnd = (handler) => {
+            pan.handlers.onEnd = handler;
+            return pan;
+        };
+        return pan;
+    };
+    // The gesture of the most recently rendered detector, for tests to play.
+    let lastGesture = null;
+    const GestureDetector = ({ gesture, children }) => {
+        lastGesture = gesture;
+        return children;
+    };
     return {
         GestureHandlerRootView: View,
         PanGestureHandler: View,
+        GestureDetector,
+        Gesture: { Pan: createPan },
+        __lastGesture: () => lastGesture,
         State: {},
         Directions: {},
     };

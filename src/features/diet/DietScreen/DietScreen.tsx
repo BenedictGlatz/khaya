@@ -29,6 +29,7 @@ import { usePlannerWeek } from './usePlannerWeek';
 import { useDayPlan } from './useDayPlan';
 import { useWeekAverage } from './useWeekAverage';
 import strings from './DietScreen.i18n';
+import TabSwipeArea from '@shared/TabSwipeArea';
 
 // Alpha suffixes for the tinted presets button.
 const PRESETS_BUTTON_FILL_ALPHA = '12';
@@ -88,55 +89,57 @@ const DietScreen = ({ navigation }: RootScreenProps<'Diet'>): ReactElement => {
         <SafeAreaView testID="screen-diet" style={styles.container}>
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
-            {/*
-              One scroll view for the whole planner. Its first child, the week and the
-              targets, is a sticky header: it stays pinned at the top while the meals
-              scroll below it, and a swipe that starts on it scrolls the meals too.
-            */}
-            <ScrollView testID="planner-scroll" style={styles.scroll} stickyHeaderIndices={[0]} showsVerticalScrollIndicator={false}>
-                <View style={styles.pinnedTop}>
-                    <View style={styles.header}>
-                        <Text style={styles.title}>{t('mealPlanner')}</Text>
-                        <TouchableOpacity style={styles.presetsButton} onPress={() => setOpenDialog('presets')} activeOpacity={0.7} accessibilityRole="button">
-                            <MoreIcon color={colors.primary} />
-                            <Text style={styles.presetsText}>{t('presets')}</Text>
-                        </TouchableOpacity>
-                    </View>
+            <TabSwipeArea activeTab="planner" onTabPress={handleTabPress}>
+                {/*
+                  One scroll view for the whole planner. Its first child, the week and the
+                  targets, is a sticky header: it stays pinned at the top while the meals
+                  scroll below it, and a swipe that starts on it scrolls the meals too.
+                */}
+                <ScrollView testID="planner-scroll" style={styles.scroll} stickyHeaderIndices={[0]} showsVerticalScrollIndicator={false}>
+                    <View style={styles.pinnedTop}>
+                        <View style={styles.header}>
+                            <Text style={styles.title}>{t('mealPlanner')}</Text>
+                            <TouchableOpacity style={styles.presetsButton} onPress={() => setOpenDialog('presets')} activeOpacity={0.7} accessibilityRole="button">
+                                <MoreIcon color={colors.primary} />
+                                <Text style={styles.presetsText}>{t('presets')}</Text>
+                            </TouchableOpacity>
+                        </View>
 
-                    <WeekNavigator
-                        title={weekTitle}
-                        isAwayFromToday={plannerWeek.weekOffset !== 0}
-                        onPrevious={plannerWeek.previousWeek}
-                        onNext={plannerWeek.nextWeek}
-                        onToday={plannerWeek.goToToday}
-                        onOpenCalendar={() => setOpenDialog('calendar')}
-                    />
-
-                    <DayTabs week={week} selectedIndex={plannerWeek.dayIndex} onSelect={plannerWeek.selectDay} />
-
-                    <View style={styles.targetRow}>
-                        <TargetSummaryCard title={t('dailyGoal')} icon="day" totals={sumDay(day.plan)} targets={targets} calorieTolerance={calorieTolerance} />
-                        <TargetSummaryCard title={t('weeklyAvg')} icon="week" totals={weekAverage} targets={targets} calorieTolerance={calorieTolerance} />
-                    </View>
-                </View>
-
-                <View style={styles.mealsContent}>
-                    {slots.map(slot => (
-                        <MealSlotSection
-                            key={slot.key}
-                            label={slotLabel(slot.key)}
-                            color={slot.color}
-                            meals={day.plan[slot.key] ?? []}
-                            onAddDish={() => setPickingFor(slot.key)}
-                            onDelete={slot.snackNumber !== null ? () => handleDeleteSnack(slot.key) : undefined}
-                            onToggleEaten={meal => { void day.toggleEaten(meal.entryId); }}
-                            onCycleServings={meal => { void day.cycleServings(meal); }}
-                            onRemoveMeal={meal => { void day.removeMeal(slot.key, meal.entryId); }}
+                        <WeekNavigator
+                            title={weekTitle}
+                            isAwayFromToday={plannerWeek.weekOffset !== 0}
+                            onPrevious={plannerWeek.previousWeek}
+                            onNext={plannerWeek.nextWeek}
+                            onToday={plannerWeek.goToToday}
+                            onOpenCalendar={() => setOpenDialog('calendar')}
                         />
-                    ))}
-                    <View style={styles.floatingButtonClearance} />
-                </View>
-            </ScrollView>
+
+                        <DayTabs week={week} selectedIndex={plannerWeek.dayIndex} onSelect={plannerWeek.selectDay} />
+
+                        <View style={styles.targetRow}>
+                            <TargetSummaryCard title={t('dailyGoal')} icon="day" totals={sumDay(day.plan)} targets={targets} calorieTolerance={calorieTolerance} />
+                            <TargetSummaryCard title={t('weeklyAvg')} icon="week" totals={weekAverage} targets={targets} calorieTolerance={calorieTolerance} />
+                        </View>
+                    </View>
+
+                    <View style={styles.mealsContent}>
+                        {slots.map(slot => (
+                            <MealSlotSection
+                                key={slot.key}
+                                label={slotLabel(slot.key)}
+                                color={slot.color}
+                                meals={day.plan[slot.key] ?? []}
+                                onAddDish={() => setPickingFor(slot.key)}
+                                onDelete={slot.snackNumber !== null ? () => handleDeleteSnack(slot.key) : undefined}
+                                onToggleEaten={meal => { void day.toggleEaten(meal.entryId); }}
+                                onCycleServings={meal => { void day.cycleServings(meal); }}
+                                onRemoveMeal={meal => { void day.removeMeal(slot.key, meal.entryId); }}
+                            />
+                        ))}
+                        <View style={styles.floatingButtonClearance} />
+                    </View>
+                </ScrollView>
+            </TabSwipeArea>
 
             <TouchableOpacity style={styles.floatingButton} onPress={day.addSnack} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={t('addSnack')}>
                 <PlusIcon color={colors.onPrimary} size={28} strokeWidth={2.5} />
