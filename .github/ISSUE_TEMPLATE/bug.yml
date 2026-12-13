@@ -1,0 +1,34 @@
+name: Bug
+description: Something in the app does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you did, what you expected, what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the planner
+        2. Tap …
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where
+      multiple: true
+      options:
+        - iPhone
+        - Android
+        - Web
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshot or error message
+      description: Optional. Paste or drag a screenshot here.

@@ -1,0 +1,25 @@
+#!/bin/sh
+# Runs lint, type check and tests before anything leaves this machine: the same
+# checks CI runs on GitHub, so a push that passes here passes there.
+# Activated by `npm install` (the `prepare` script sets core.hooksPath).
+# Never bypass it with --no-verify; fix the failure instead.
+
+set -e
+
+# A push that only deletes a remote branch sends no code; skip the checks.
+only_deletes=true
+while read -r _local_ref local_sha _remote_ref _remote_sha; do
+    case "$local_sha" in
+        0000000000000000000000000000000000000000) ;;
+        *) only_deletes=false ;;
+    esac
+done
+[ "$only_deletes" = true ] && exit 0
+
+echo "pre-push: lint" >&2
+npm run -s lint -- --quiet >&2  # errors only; warnings are tracked in CLAUDE.md
+echo "pre-push: type check" >&2
+npm run -s typecheck >&2
+echo "pre-push: tests" >&2
+npx jest --silent >&2
+echo "pre-push: all checks passed" >&2
