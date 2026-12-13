@@ -11,6 +11,7 @@ import { ThemeProvider } from '@theme/ThemeContext';
 import { initDatabase } from '@core/storage/database';
 import { createLogger } from '@core/logger';
 import StartupScreen from '@shared/StartupScreen';
+import TopFade from '@shared/TopFade';
 
 const logger = createLogger('App');
 
@@ -42,6 +43,8 @@ export default function App(): ReactElement {
             <SafeAreaProvider>
                 <ThemeProvider>
                     <AppNavigator />
+                    {/* Drawn over every screen, so scrolled content fades out under the status bar */}
+                    <TopFade />
                 </ThemeProvider>
             </SafeAreaProvider>
         </GestureHandlerRootView>
