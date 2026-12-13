@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createLogger } from '@core/logger';
-import { STORAGE_KEYS } from './keys';
+import { STORAGE_KEYS, nextId } from './keys';
 import type { Dish, DishIngredient, DishInput, Ingredient, SaveResult } from '../types';
 
 const logger = createLogger('WebDB:dishes');
@@ -48,7 +48,7 @@ export const saveDishToDB = async (dish: DishInput): Promise<SaveResult<number>>
         const { totalCalories, totalProtein, totalCarbs, totalFat, totalPrice } = computeDishTotals(dish.ingredients, allIngredients);
 
         const newDish: Dish = {
-            id: Date.now(),
+            id: nextId(dishes, Date.now()),
             name: dish.name,
             servings: dish.servings || 1,
             ingredients: dish.ingredients,

@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createLogger } from '@core/logger';
-import { STORAGE_KEYS } from './keys';
+import { STORAGE_KEYS, nextId } from './keys';
 import type { Ingredient, IngredientInput, SaveResult } from '../types';
 
 const logger = createLogger('WebDB:ingredients');
@@ -21,7 +21,7 @@ export const saveIngredientToDB = async (ingredient: IngredientInput): Promise<S
         const pricePerKg = ingredient.pricePerPackage / (ingredient.gramsPerPackage / 1000);
 
         const newIngredient: Ingredient = {
-            id: Date.now(), // Simple ID generation for web
+            id: nextId(ingredients, Date.now()),
             gramsInStock: 0,
             storeSection: null,
             ...ingredient,

@@ -13,7 +13,9 @@ import { getDayNutritionFromDB, getRawMealPlansForRangeFromDB, toggleMealConsume
 import { getMonthlyWeightAverages, getLatestWeightFromDB, saveWeightEntryToDB } from './weight';
 import { getWeekMealDataFromDB, loadAllWeekPresetsFromDB, saveWeekPresetToDB } from './presets';
 import { clearAllDataFromDB, exportAllDataFromDB, importAllDataToDB } from './maintenance';
-import type { Dish } from '../types';
+import { loadAllIngredientsFromDB, saveIngredientToDB } from './ingredients';
+import { loadAllDishesFromDB, saveDishToDB } from './dishes';
+import type { Dish, IngredientInput } from '../types';
 
 const DATE = '2026-03-02';
 
@@ -190,5 +192,42 @@ describe('web restore', () => {
     it('refuses a backup from iOS or Android and changes nothing', async () => {
         expect(await importAllDataToDB({ platform: 'native', tables: {} })).toBe(false);
         expect(await AsyncStorage.getItem(STORAGE_KEYS.DISHES)).toBe(JSON.stringify([dish]));
+    });
+});
+
+describe('web ids', () => {
+    const ingredient: IngredientInput = {
+        name: 'Rice',
+        gramsPerPackage: 1000,
+        caloriesPer100g: 350,
+        proteinPer100g: 7,
+        carbsPer100g: 78,
+        fatPer100g: 1,
+        pricePerPackage: 2,
+    };
+
+    afterEach(() => {
+        jest.restoreAllMocks();
+    });
+
+    it('gives ingredients saved within the same millisecond different ids', async () => {
+        jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+
+        await saveIngredientToDB(ingredient);
+        await saveIngredientToDB({ ...ingredient, name: 'Oats' });
+        await saveIngredientToDB({ ...ingredient, name: 'Milk' });
+
+        const ids = (await loadAllIngredientsFromDB()).map(entry => entry.id);
+        expect(new Set(ids).size).toBe(3);
+    });
+
+    it('gives dishes saved within the same millisecond different ids', async () => {
+        jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+
+        await saveDishToDB({ name: 'Porridge', servings: 1, ingredients: [] });
+        await saveDishToDB({ name: 'Risotto', servings: 2, ingredients: [] });
+
+        const ids = (await loadAllDishesFromDB()).map(entry => entry.id);
+        expect(new Set(ids).size).toBe(3);
     });
 });
