@@ -106,11 +106,12 @@ Adding a new native dependency usually means adding it there too.
 A single React Native app — Expo SDK 54, RN 0.81, React 19. Android, iOS and web from one codebase.
 **No backend, no accounts, no network calls.** Everything lives on the device.
 
-This is changing by design: milestones M4–M5 add an optional Cloudflare backend (`server/`) that
-syncs planning data and lets Claude edit meal plans over MCP
-([ADR 0002](docs/adr/0002-claude-through-subscription-via-mcp.md),
-[ADR 0003](docs/adr/0003-cloud-sync-on-cloudflare.md)). Until then the statement above holds, and
-afterwards the only network calls allowed are those of the sync module. The app must always keep
+This is changing by design: milestone M4 keeps every user's data in a Cloudflare D1 database
+under their Cloudflare Access login, synced with a local copy on each device, through Pages
+Functions in `functions/api/`
+([ADR 0013](docs/adr/0013-every-users-data-in-the-cloud-local-first.md)); M5 lets Claude edit meal
+plans over MCP ([ADR 0002](docs/adr/0002-claude-through-subscription-via-mcp.md)). Until then the
+statement above holds, and afterwards the only network calls allowed are those of the sync module. The app must always keep
 working fully offline and without signing in.
 
 ### The layer cake
@@ -384,11 +385,12 @@ Maestro covers what Jest structurally cannot — real navigation and native rend
 
 ## Current phase
 
-Meal planning and meal check-off (M0) are done. Active milestone: **M1, codebase health** —
-clearing the lint warnings and splitting the over-length files listed above. After that: the app
-on the owner's iPhone via free sideloading (M2), backup and restore (M3), cloud sync (M4), Claude
-planning meals over MCP (M5), and finally a paid developer account and an unlisted App Store
-release (M6–M7).
+Meal planning and meal check-off (M0) are done, and the app reaches the iPhone as the web app on
+Cloudflare Pages behind a Cloudflare Access login (M2,
+[ADR 0012](docs/adr/0012-web-app-is-the-iphone-path.md)); friends get in by being added to the Access
+policy. Next: finishing codebase health (M1) and backup and restore (M3), then every user's data in
+the cloud under their login with offline-capable sync (M4), then Claude planning meals over MCP
+(M5). A native iOS release (paid developer account, App Store, M6–M7) is deferred.
 
 The full plan is [`docs/roadmap.md`](docs/roadmap.md); the concrete next tasks are the open GitHub
 issues of each milestone. A public, listed App Store app with open sign-up and a

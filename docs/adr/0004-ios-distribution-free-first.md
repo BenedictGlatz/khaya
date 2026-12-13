@@ -1,6 +1,6 @@
 # 0004. iOS: sideload free first, paid account later, unlisted App Store at the end
 
-- **Status:** Accepted
+- **Status:** Superseded by [0012](0012-web-app-is-the-iphone-path.md)
 - **Date:** 2026-12-13
 
 ## Context

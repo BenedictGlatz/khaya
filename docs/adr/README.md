@@ -8,15 +8,17 @@ after the conversation that produced it is gone.
 |---|---|---|
 | [0001](0001-record-architecture-decisions.md) | Record architecture decisions as ADRs | Accepted |
 | [0002](0002-claude-through-subscription-via-mcp.md) | Claude edits meal plans through the subscription, via our own MCP server | Accepted |
-| [0003](0003-cloud-sync-on-cloudflare.md) | Planning data syncs to Cloudflare Workers + D1 | Accepted |
-| [0004](0004-ios-distribution-free-first.md) | iOS: sideload free first, paid account later, unlisted App Store at the end | Accepted |
-| [0005](0005-cloud-access-owner-only.md) | The cloud is invite-only, enforced on the server | Accepted |
+| [0003](0003-cloud-sync-on-cloudflare.md) | Planning data syncs to Cloudflare Workers + D1 | Superseded by 0013 |
+| [0004](0004-ios-distribution-free-first.md) | iOS: sideload free first, paid account later, unlisted App Store at the end | Superseded by 0012 |
+| [0005](0005-cloud-access-owner-only.md) | The cloud is invite-only, enforced on the server | Accepted for `/mcp`; app side superseded by 0013 |
 | [0006](0006-feature-based-folder-layout.md) | Source is grouped by feature, tests sit next to their module | Accepted |
 | [0007](0007-typescript-incremental-migration.md) | Move to TypeScript, one slice at a time | Accepted |
 | [0008](0008-solo-trunk-workflow-with-issues.md) | One protected main, issues as the task queue, push early | Accepted |
 | [0009](0009-unused-styles-rule-per-file.md) | Keep `no-unused-styles`, switch it off only in theme-factory files | Accepted |
 | [0010](0010-translations-next-to-components.md) | Keep translations next to the component, both languages in one typed file | Accepted |
 | [0011](0011-web-app-on-cloudflare-pages-behind-access.md) | The iPhone uses the web app on Cloudflare Pages, behind Cloudflare Access, while sideloading is blocked | Accepted |
+| [0012](0012-web-app-is-the-iphone-path.md) | The web app is how Fit Fuel reaches the iPhone; the native iOS release is deferred | Accepted |
+| [0013](0013-every-users-data-in-the-cloud-local-first.md) | Every user's data lives in the cloud under their login; each device keeps a synced local copy | Accepted |
 
 ## Writing one
 

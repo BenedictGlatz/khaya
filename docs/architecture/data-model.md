@@ -65,7 +65,7 @@ erDiagram
 Tables with no relations: `weight_history`, `daily_data`, `dynamic_slots` (keyed by date) and
 `app_settings` (key-value).
 
-**Note for the cloud sync:** the synced tables use auto-increment integer ids. Two copies of the
+**Note for the cloud sync:** the tables use auto-increment integer ids (the web backend uses the save time). Two copies of the
 database (phone and cloud) would hand out the same id for different rows. Before sync is built,
 synced rows need ids that are unique everywhere. See
-[ADR 0003](../adr/0003-cloud-sync-on-cloudflare.md).
+[ADR 0013](../adr/0013-every-users-data-in-the-cloud-local-first.md).

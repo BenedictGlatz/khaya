@@ -1,6 +1,6 @@
 # 0005. The cloud is invite-only, enforced on the server
 
-- **Status:** Accepted
+- **Status:** Accepted for `/mcp`; the app side is superseded by [0013](0013-every-users-data-in-the-cloud-local-first.md)
 - **Date:** 2026-12-13
 
 ## Context

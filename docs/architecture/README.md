@@ -8,8 +8,8 @@ extension) render them directly.
 | [system-context.md](system-context.md) | Fit Fuel, the user, Claude and every outside system it talks to | Current + target |
 | [app-layers.md](app-layers.md) | How the app is built inside: entry point, providers, features, storage | Current |
 | [data-model.md](data-model.md) | The SQLite tables and how they relate | Current |
-| [claude-integration.md](claude-integration.md) | Claude editing meal plans through the MCP server, cloud sync, and who may get in | Target |
-| [ios-delivery.md](ios-delivery.md) | From a commit to the app on the iPhone: sideload → TestFlight → App Store | Target |
+| [claude-integration.md](claude-integration.md) | Claude editing meal plans through the MCP server, syncing each user's data, and who may get in | Target |
+| [ios-delivery.md](ios-delivery.md) | From a commit to the app on the iPhone: the web app now; the native stages, deferred | Current + deferred |
 
 Each diagram is marked **Current** (describes code that exists) or **Target** (describes what the
 [roadmap](../roadmap.md) is building towards). When a target piece ships, the diagram switches to
