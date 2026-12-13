@@ -26,7 +26,11 @@
       "edgeToEdgeEnabled": true
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "name": "Fit Fuel",
+      "shortName": "Fit Fuel",
+      "favicon": "./assets/favicon.png",
+      "themeColor": "#0F0F0F",
+      "backgroundColor": "#0F0F0F"
     },
     "plugins": [
       "expo-sqlite",

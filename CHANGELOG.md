@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The web version is published to Cloudflare Pages after every merge (`.github/workflows/web-deploy.yml`), behind a Cloudflare Access login through GitHub; the setup is in `docs/guides/web-hosting.md`. Meant for the iPhone while sideloading with SideStore is blocked
 - Settings: *Restore Data* replaces everything on the device with a backup file picked from Files, iCloud Drive or Downloads (on web, from the browser's file dialog), after a confirmation, and starts over on the dashboard. A file that is not a backup, comes from a newer app version or from the other kind of device (phone vs. web) is refused with a message, and the data stays as it was
 - Settings: *Export Data* works. It saves everything as one backup file (`fitfuel-backup-<date>.json`), offered through the share sheet on iOS and Android (Files, iCloud, mail, AirDrop, …) and downloaded on web
 - Settings: *Clear All Data* works. After a confirmation it deletes the profile, weights, ingredients, dishes, meal plans, presets and snack slots on this device and starts over on the welcome screen; dark mode and language stay
