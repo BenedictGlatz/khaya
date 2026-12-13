@@ -30,6 +30,20 @@ describe('DishesScreen', () => {
         navigation.navigate.mockClear();
     });
 
+    it('filters the list by the search, and says when nothing matches', async () => {
+        const pasta: Dish = { ...bowl, id: 5, name: 'Spaghetti Bolognese' };
+        jest.mocked(loadAllDishes).mockResolvedValue([bowl, pasta]);
+        const { findByText, getByTestId, queryByText, getByText } = renderScreen();
+        await findByText('Chicken bowl');
+
+        fireEvent.changeText(getByTestId('dishes-search'), 'bolo');
+        expect(getByText('Spaghetti Bolognese')).toBeTruthy();
+        expect(queryByText('Chicken bowl')).toBeNull();
+
+        fireEvent.changeText(getByTestId('dishes-search'), 'curry');
+        expect(getByText('DishesScreen:noMatches')).toBeTruthy();
+    });
+
     it('shows the empty state without dishes', async () => {
         const { findByText } = renderScreen();
         expect(await findByText('DishesScreen:empty')).toBeTruthy();

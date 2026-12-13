@@ -3,6 +3,7 @@ import { defineTranslations } from '@i18n/defineTranslations';
 /** Texts of the ingredient list. */
 export default defineTranslations('IngredientsScreen', {
     en: {
+        noMatches: 'Nothing matches “{{search}}”',
         title: 'Ingredients',
         empty: 'No ingredients yet. Tap + to add one!',
         stock: 'Stock: {{grams}}g',
@@ -16,6 +17,7 @@ export default defineTranslations('IngredientsScreen', {
         errorDelete: 'Failed to delete ingredient',
     },
     de: {
+        noMatches: 'Nichts passt zu „{{search}}“',
         title: 'Zutaten',
         empty: 'Noch keine Zutaten. Tippe auf + um welche hinzuzufügen!',
         stock: 'Bestand: {{grams}}g',
