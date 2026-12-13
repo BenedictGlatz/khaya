@@ -10,7 +10,9 @@ import { DEFAULT_PHASE_PERCENTS } from '@core/calculations';
 import { APP_VERSION } from '@core/constants/appVersion';
 import { seedDatabase } from '@core/utils/seedDatabase';
 import { confirmAlert, messageAlert } from '@core/utils/confirmAlert';
-import { clearAllData } from '@core/storage';
+import { clearAllData, exportAllData } from '@core/storage';
+import { prepareBackup, shareBackupFile } from '@core/backup';
+import { createLogger } from '@core/logger';
 import BottomNav, { TAB_ROUTES } from '@shared/BottomNav';
 import type { TabId } from '@shared/BottomNav';
 import type { RootScreenProps } from '@navigation/types';
@@ -29,10 +31,12 @@ import strings from './SettingsScreen.i18n';
 const FULL_PERCENT = 100;
 const ADJUSTABLE_PHASES: AdjustablePhase[] = ['bulk', 'cut'];
 
+const logger = createLogger('SettingsScreen');
+
 /**
  * Settings: the profile link, the planner week, the bulk and cut adjustments
- * with a calorie preview, theme, language, notifications, sample data and the
- * app version.
+ * with a calorie preview, theme, language, notifications, the data actions
+ * (sample data, export, clear all) and the app version.
  * @param props - Screen props from the navigator
  * @returns Rendered settings screen
  */
@@ -53,6 +57,17 @@ const SettingsScreen = ({ navigation }: RootScreenProps<'Settings'>): ReactEleme
             ? t('seedSuccess', { ingredientsAdded: result.ingredientsAdded, dishesAdded: result.dishesAdded })
             : t('seedError', { error: result.error });
         messageAlert(t('seedSampleData'), message);
+    };
+
+    const handleExportData = async (): Promise<void> => {
+        try {
+            const contents = await exportAllData();
+            if (!contents) throw new Error('The stored data could not be read');
+            await shareBackupFile(prepareBackup(contents, new Date(), APP_VERSION), t('exportData'));
+        } catch (error) {
+            logger.error('Export failed:', error);
+            messageAlert(t('exportData'), t('exportDataFailed'));
+        }
     };
 
     // After everything is gone the app starts over on the welcome screen, with
@@ -159,10 +174,14 @@ const SettingsScreen = ({ navigation }: RootScreenProps<'Settings'>): ReactEleme
                     </TouchableOpacity>
                     <Text style={[shared.settingDescription, styles.seedDescription]}>{t('seedDescription')}</Text>
 
-                    {/* Export has no function yet; it comes with backup and restore (#57). */}
-                    <TouchableOpacity style={[shared.settingButton, styles.exportButton]}>
+                    <TouchableOpacity
+                        testID="settings-export-data"
+                        style={[shared.settingButton, styles.exportButton]}
+                        onPress={() => { void handleExportData(); }}
+                    >
                         <Text style={shared.settingButtonText}>{t('exportData')}</Text>
                     </TouchableOpacity>
+                    <Text style={[shared.settingDescription, styles.seedDescription]}>{t('exportDescription')}</Text>
                     <TouchableOpacity
                         testID="settings-clear-all-data"
                         style={[shared.settingButton, styles.dangerButton]}

@@ -40,8 +40,9 @@ Done when: the app has run on the iPhone for 14 days, surviving two 7-day refres
 
 Goal: the database can leave the device safely. M4 changes the schema, so this comes first.
 
-- Export to a file via the share sheet; import from a file. On native, checkpoint the WAL first
-  (the database is three files).
+- Export to a file via the share sheet; import from a file. ✅ Export (#57): one JSON file
+  (`src/core/backup/`) with every user-data table's rows (native) or every data entry (web), read
+  through SQLite, so the WAL needs no checkpoint. Import: #58.
 - Same on web.
 
 Done when: a backup made on one install restores completely on a fresh install.

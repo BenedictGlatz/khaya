@@ -12,7 +12,7 @@ import {
 import { getDayNutritionFromDB, getRawMealPlansForRangeFromDB, toggleMealConsumedInDB } from './cart';
 import { getMonthlyWeightAverages, getLatestWeightFromDB, saveWeightEntryToDB } from './weight';
 import { getWeekMealDataFromDB, loadAllWeekPresetsFromDB, saveWeekPresetToDB } from './presets';
-import { clearAllDataFromDB } from './maintenance';
+import { clearAllDataFromDB, exportAllDataFromDB } from './maintenance';
 import type { Dish } from '../types';
 
 const DATE = '2026-03-02';
@@ -147,5 +147,22 @@ describe('web clear all data', () => {
         expect(await clearAllDataFromDB()).toBe(true);
         const remaining = [...(await AsyncStorage.getAllKeys())].sort();
         expect(remaining).toEqual(['@app_language', '@app_theme', '@fit_fuel_migration_complete']);
+    });
+});
+
+describe('web export', () => {
+    it('returns every data entry as stored, without the import flags and device preferences', async () => {
+        await AsyncStorage.multiSet([
+            [`@fit_fuel_dynamic_slots_${DATE}`, '["snack1"]'],
+            ['@fit_fuel_migration_complete', 'true'],
+            ['@app_theme', 'dark'],
+        ]);
+        expect(await exportAllDataFromDB()).toEqual({
+            platform: 'web',
+            entries: {
+                [STORAGE_KEYS.DISHES]: JSON.stringify([dish]),
+                [`@fit_fuel_dynamic_slots_${DATE}`]: '["snack1"]',
+            },
+        });
     });
 });

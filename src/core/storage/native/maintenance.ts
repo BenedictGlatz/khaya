@@ -1,6 +1,6 @@
 import { getDatabase } from './connection';
 import { createLogger } from '@core/logger';
-import type { DatabaseStats } from '../types';
+import type { BackupContents, BackupRow, DatabaseStats } from '../types';
 
 const logger = createLogger('DB:maintenance');
 
@@ -44,6 +44,26 @@ export const clearAllDataFromDB = async (): Promise<boolean> => {
     } catch (error) {
         logger.error('Error clearing data:', error);
         return false;
+    }
+};
+
+/**
+ * Reads every row of every user-data table, ids included, for a backup.
+ * Reading through SQLite sees the rows still in the WAL file too, so no
+ * checkpoint is needed.
+ * @returns The tables and their rows, or null on error
+ */
+export const exportAllDataFromDB = async (): Promise<BackupContents | null> => {
+    try {
+        const database = await getDatabase();
+        const tables: Record<string, BackupRow[]> = {};
+        for (const table of USER_DATA_TABLES) {
+            tables[table] = await database.getAllAsync<BackupRow>(`SELECT * FROM ${table}`);
+        }
+        return { platform: 'native', tables };
+    } catch (error) {
+        logger.error('Error exporting data:', error);
+        return null;
     }
 };
 

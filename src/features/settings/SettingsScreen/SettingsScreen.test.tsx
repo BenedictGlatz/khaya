@@ -1,11 +1,15 @@
 import React from 'react';
 import { Alert } from 'react-native';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
-import { clearAllData, loadUserProfile, saveUserProfile } from '@core/storage';
+import { clearAllData, exportAllData, loadUserProfile, saveUserProfile } from '@core/storage';
+import { shareBackupFile } from '@core/backup/shareBackupFile';
 import { APP_VERSION } from '@core/constants/appVersion';
 import type { RootScreenProps } from '@navigation/types';
 import { ThemeProvider } from '@theme/ThemeContext';
 import SettingsScreen from './SettingsScreen';
+
+// Writing and sharing a real file needs a device; here only the hand-over is checked.
+jest.mock('@core/backup/shareBackupFile', () => ({ shareBackupFile: jest.fn(() => Promise.resolve()) }));
 
 jest.mock('@core/utils/seedDatabase', () => ({
     seedDatabase: jest.fn(() => Promise.resolve({ success: true, ingredientsAdded: 3, dishesAdded: 2 })),
@@ -62,6 +66,27 @@ describe('SettingsScreen', () => {
         expect(navigation.navigate).toHaveBeenCalledWith('ProfileSetup');
         fireEvent.press(getByLabelText('SettingsScreen:back'));
         expect(navigation.goBack).toHaveBeenCalled();
+    });
+
+    it('exports everything as a backup file and offers it for sharing', async () => {
+        const { getByTestId } = renderScreen();
+        await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
+        fireEvent.press(getByTestId('settings-export-data'));
+        await waitFor(() => expect(shareBackupFile).toHaveBeenCalledWith(
+            { fileName: expect.stringMatching(/^fitfuel-backup-\d{4}-\d{2}-\d{2}\.json$/), json: expect.stringContaining('"platform": "web"') },
+            'SettingsScreen:exportData',
+        ));
+    });
+
+    it('says so when the data cannot be read for the export', async () => {
+        jest.mocked(exportAllData).mockResolvedValueOnce(null);
+        // The screen logs the failure; keep that out of the test output.
+        jest.spyOn(console, 'error').mockImplementation(() => undefined);
+        const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+        const { getByTestId } = renderScreen();
+        await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
+        fireEvent.press(getByTestId('settings-export-data'));
+        await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('SettingsScreen:exportData', 'SettingsScreen:exportDataFailed'));
     });
 
     it('clears all data after confirmation and starts over on the welcome screen', async () => {

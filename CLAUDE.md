@@ -183,7 +183,7 @@ its test and an `index.ts` barrel.
 
 ```
 src/
-  core/         storage/ calculations/ logger/ constants/ utils/     -> @core
+  core/         storage/ calculations/ backup/ logger/ constants/ utils/ -> @core
   shared/       Button/ InputField/ ConfirmModal/ BottomNav/ icons/  -> @shared
   features/                                                          -> @features
     dashboard/  DashboardScreen/ TodayCard/ CompactCalorieMacros/ PhaseIndicator/
