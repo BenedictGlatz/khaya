@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Dashboard: the settings button is labelled, and the phase, date and view buttons are announced as buttons, for screen readers
+- Phase date picker: the year column runs from two years before to seven years after today, instead of the fixed 2024 – 2033
 - Settings: the week-start and language buttons are announced as buttons, with the selected one marked, by screen readers
 - Shopping list rows are announced as checkboxes, ticked or not, by screen readers
 - Restructured `src/` by feature: `core/` for storage, calculations, logger and constants; `shared/` for generic UI primitives; `features/<area>/` for each app area. Every component and screen now lives in its own folder with its test and an `index.js` barrel
@@ -36,6 +38,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Dashboard: the calorie and macro targets follow the latest logged weight; they used to stay on the weight entered at profile setup
+- Dashboard: a phase with no dates of its own starts today and runs twelve weeks, instead of the fixed, long-past range 20.10.2025 – 10.01.2026
+- Phase date picker: moving from the 31st to a shorter month picks that month's last day instead of jumping into the next month, and only the month's real days are offered
+- Phase date picker: it opens on the stored date; after the dashboard loaded it opened on the default date
+- Logging a weight for "today" saves the local date; near midnight it saved yesterday's or tomorrow's date
+- Weight dialog: an invalid weight or an impossible or future date is named under the fields instead of being silently ignored, and a comma is accepted as the decimal mark
 - Settings: the About section shows the app's real version from `app.json` instead of a hard-coded 0.13.0
 - Settings: while a bulk or cut percent beyond its limit is being typed, the calorie line already shows the limited value that will be saved, not the typed one
 - The profile's activity total now turns green at 24 hours also when the hours have decimals

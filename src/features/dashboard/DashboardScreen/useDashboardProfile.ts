@@ -1,0 +1,100 @@
+import { useCallback, useState } from 'react';
+import { loadUserProfile, getLatestWeight, saveUserProfile } from '@core/storage';
+import type { UserProfile } from '@core/storage/types';
+import { DEFAULT_GOAL_PHASE, normalizeProfileSettings } from '@core/calculations';
+import type { GoalPhase } from '@core/calculations';
+import { createLogger } from '@core/logger';
+import { dailyTargets } from '@features/dashboard/dashboardTargets';
+import type { DailyTargets } from '@features/dashboard/dashboardTargets';
+import { defaultPhaseRange, readStoredDate } from '@features/dashboard/phaseDates';
+import type { PhaseRange } from '@features/dashboard/phaseDates';
+
+const logger = createLogger('useDashboardProfile');
+
+/** What {@link useDashboardProfile} hands the dashboard. */
+export interface DashboardProfile {
+    profile: UserProfile | null;
+    /** Current body weight in kg: the latest weigh-in, else the weight given at setup. */
+    weight: number | null;
+    phase: GoalPhase;
+    range: PhaseRange;
+    targets: DailyTargets;
+    /** Re-reads the profile and the latest weigh-in. */
+    reload: () => Promise<void>;
+    setPhase: (phase: GoalPhase) => void;
+    setPhaseStart: (date: Date) => void;
+    setPhaseEnd: (date: Date) => void;
+}
+
+/**
+ * The profile side of the dashboard: who the user is, their current weight,
+ * the goal phase with its dates, and the day's targets that follow from them.
+ * Changes to the phase or its dates are stored in the profile's settings.
+ * @returns The current values and the handlers that change them
+ */
+export const useDashboardProfile = (): DashboardProfile => {
+    const [profile, setProfile] = useState<UserProfile | null>(null);
+    const [weight, setWeight] = useState<number | null>(null);
+    const [phase, setPhaseState] = useState<GoalPhase>(DEFAULT_GOAL_PHASE);
+    // A phase with no stored dates starts today and runs twelve weeks.
+    const [fallbackRange] = useState(() => defaultPhaseRange(new Date()));
+    const [range, setRange] = useState<PhaseRange>(fallbackRange);
+
+    const reload = useCallback(async (): Promise<void> => {
+        try {
+            const stored = await loadUserProfile();
+            const latest = await getLatestWeight();
+            const settings = normalizeProfileSettings(stored?.settings);
+
+            setProfile(stored ? { ...stored, settings } : null);
+            setPhaseState(settings.goalPhase);
+            setRange({
+                start: readStoredDate(settings.phaseStartDate, fallbackRange.start),
+                end: readStoredDate(settings.phaseEndDate, fallbackRange.end),
+            });
+            // The latest weigh-in wins: the profile's weight is the one given at setup.
+            setWeight(latest?.weight ?? stored?.weight ?? null);
+        } catch (error) {
+            logger.error('Failed to load the profile:', error);
+        }
+    }, [fallbackRange]);
+
+    // Writes one setting into the stored profile; nothing to store before setup.
+    const storeSetting = (key: 'goalPhase' | 'phaseStartDate' | 'phaseEndDate', value: string): void => {
+        if (!profile) return;
+        const updated: UserProfile = {
+            ...profile,
+            settings: { ...normalizeProfileSettings(profile.settings), [key]: value },
+            updatedAt: new Date().toISOString(),
+        };
+        setProfile(updated);
+        saveUserProfile(updated).catch(error => logger.error('Failed to save the phase:', error));
+    };
+
+    const setPhase = (next: GoalPhase): void => {
+        setPhaseState(next);
+        storeSetting('goalPhase', next);
+    };
+
+    const setPhaseStart = (date: Date): void => {
+        setRange(current => ({ ...current, start: date }));
+        storeSetting('phaseStartDate', date.toISOString());
+    };
+
+    const setPhaseEnd = (date: Date): void => {
+        setRange(current => ({ ...current, end: date }));
+        storeSetting('phaseEndDate', date.toISOString());
+    };
+
+    return {
+        profile,
+        weight,
+        phase,
+        range,
+        targets: dailyTargets(profile, weight, phase),
+        reload,
+        setPhase,
+        setPhaseStart,
+        setPhaseEnd,
+    };
+};

@@ -1,45 +1,54 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React from 'react';
+import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { useTranslation } from 'react-i18next';
-import Svg, { Path } from 'react-native-svg';
 import { useTheme } from '@theme/ThemeContext';
+import type { ThemeColors } from '@theme/colors';
+import type { Nutrition } from '@core/calculations';
+import type { DayNutritionEntry } from '@core/storage/types';
+import { useTranslations } from '@i18n/useTranslations';
+import { CheckIcon } from '@features/dashboard/DashboardIcons';
+import type { DailyTargets } from '@features/dashboard/dashboardTargets';
+import strings from './TodayCard.i18n';
 
-/**
- * Tick mark shown inside a checked checkbox.
- * @param {object} props - Component props
- * @param {string} props.color - Stroke colour for the tick
- * @returns {React.ReactElement} Rendered tick icon
- */
-const CheckIcon = ({ color }) => (
-    <Svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-        <Path d="M20 6L9 17L4 12" stroke={color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-    </Svg>
-);
+type Styles = ReturnType<typeof createStyles>;
 
-/**
- * One consumed-versus-target figure.
- * @param {object} props - Component props
- * @param {string} props.label - Nutrient name
- * @param {number} props.value - Amount consumed
- * @param {number} props.target - Daily target for this nutrient
- * @param {string} props.unit - Unit suffix shown after the value
- * @param {string} props.color - Accent colour for the value and bar
- * @param {object} props.styles - Themed styles from the parent
- * @param {object} props.colors - Active theme palette
- * @returns {React.ReactElement} Rendered nutrient figure
- */
-const NutrientStat = ({ label, value, target, unit, color, styles, colors }) => {
-    const rounded = Math.round(value);
+/** Props of {@link TodayCard}. */
+export interface TodayCardProps {
+    /** The next meal not yet checked off, if any. */
+    nextMeal: DayNutritionEntry | null;
+    /** Calories and macros eaten so far. */
+    consumed: Nutrition;
+    /** The day's calorie and macro targets. */
+    targets: DailyTargets;
+    /** Whether the day has any planned meals. */
+    hasPlan?: boolean;
+    /** Whether the day is still being read. */
+    isLoading?: boolean;
+    /** Checks a meal off, by its entry id. */
+    onToggleMeal: (entryId: string) => void;
+}
+
+interface NutrientStatProps {
+    label: string;
+    value: number;
+    target: number;
+    unit: string;
+    color: string;
+    styles: Styles;
+}
+
+// One consumed-versus-target figure with a small bar under it.
+const NutrientStat = ({ label, value, target, unit, color, styles }: NutrientStatProps): ReactElement => {
     // A target of zero would make the ratio meaningless, so show an empty bar.
     const ratio = target > 0 ? Math.min(value / target, 1) : 0;
 
     return (
         <View style={styles.stat}>
-            <Text style={[styles.statValue, { color }]}>{rounded}{unit}</Text>
+            <Text style={[styles.statValue, { color }]}>{Math.round(value)}{unit}</Text>
             <Text style={styles.statTarget}>/ {Math.round(target)}{unit}</Text>
             <Text style={styles.statLabel}>{label}</Text>
-            <View style={[styles.statTrack, { backgroundColor: colors.surfaceLight }]}>
+            <View style={styles.statTrack}>
                 <View style={[styles.statFill, { width: `${ratio * 100}%`, backgroundColor: color }]} />
             </View>
         </View>
@@ -49,14 +58,8 @@ const NutrientStat = ({ label, value, target, unit, color, styles, colors }) => 
 /**
  * Today's quick overview: the next meal to check off, plus calories and macros
  * eaten against the day's targets.
- * @param {object} props - Component props
- * @param {object|null} props.nextMeal - Next unchecked meal entry, if any
- * @param {object} props.consumed - Calories and macros eaten so far
- * @param {object} props.targets - Daily calorie and macro targets
- * @param {boolean} [props.hasPlan] - Whether the day has any planned meals
- * @param {boolean} [props.isLoading] - Whether the day is still being read
- * @param {Function} props.onToggleMeal - Called with the entry id to check off
- * @returns {React.ReactElement} Rendered today card
+ * @param props - Component props, see {@link TodayCardProps}
+ * @returns The rendered card
  */
 const TodayCard = ({
     nextMeal,
@@ -65,20 +68,20 @@ const TodayCard = ({
     hasPlan = true,
     isLoading = false,
     onToggleMeal,
-}) => {
+}: TodayCardProps): ReactElement => {
     const { colors } = useTheme();
-    const { t } = useTranslation();
+    const { t } = useTranslations(strings);
     const styles = createStyles(colors);
 
-    const renderNextMeal = () => {
+    const renderNextMeal = (): ReactElement => {
         if (isLoading) {
             return <ActivityIndicator size="small" color={colors.primary} />;
         }
         if (!hasPlan) {
-            return <Text style={styles.emptyText}>{t('dashboard.today.nothingPlanned')}</Text>;
+            return <Text style={styles.emptyText}>{t('nothingPlanned')}</Text>;
         }
         if (!nextMeal) {
-            return <Text style={styles.emptyText}>{t('dashboard.today.allDone')}</Text>;
+            return <Text style={styles.emptyText}>{t('allDone')}</Text>;
         }
         return (
             <TouchableOpacity
@@ -86,7 +89,7 @@ const TodayCard = ({
                 onPress={() => onToggleMeal(nextMeal.entryId)}
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: false }}
-                accessibilityLabel={t('dashboard.today.markEaten', { meal: nextMeal.dishName })}
+                accessibilityLabel={t('markEaten', { meal: nextMeal.dishName })}
             >
                 <View style={styles.checkbox} />
                 <View style={styles.mealText}>
@@ -100,36 +103,28 @@ const TodayCard = ({
         );
     };
 
+    const stats = [
+        { key: 'calories', label: t('common:calories'), value: consumed.calories, target: targets.calories, unit: '', color: colors.primary },
+        { key: 'protein', label: t('common:protein'), value: consumed.protein, target: targets.protein, unit: 'g', color: colors.protein },
+        { key: 'carbs', label: t('common:carbs'), value: consumed.carbs, target: targets.carbs, unit: 'g', color: colors.carbs },
+        { key: 'fat', label: t('common:fat'), value: consumed.fat, target: targets.fat, unit: 'g', color: colors.fat },
+    ];
+
     return (
         <View style={styles.container}>
-            <Text style={styles.heading}>{t('dashboard.today.title')}</Text>
+            <Text style={styles.heading}>{t('title')}</Text>
 
-            <Text style={styles.sectionLabel}>{t('dashboard.today.nextMeal')}</Text>
+            <Text style={styles.sectionLabel}>{t('nextMeal')}</Text>
             {renderNextMeal()}
 
             <View style={styles.statsRow}>
-                <NutrientStat
-                    label={t('common:calories')} value={consumed.calories} target={targets.calories}
-                    unit="" color={colors.primary} styles={styles} colors={colors}
-                />
-                <NutrientStat
-                    label={t('common:protein')} value={consumed.protein} target={targets.protein}
-                    unit="g" color={colors.protein} styles={styles} colors={colors}
-                />
-                <NutrientStat
-                    label={t('common:carbs')} value={consumed.carbs} target={targets.carbs}
-                    unit="g" color={colors.carbs} styles={styles} colors={colors}
-                />
-                <NutrientStat
-                    label={t('common:fat')} value={consumed.fat} target={targets.fat}
-                    unit="g" color={colors.fat} styles={styles} colors={colors}
-                />
+                {stats.map(({ key, ...stat }) => <NutrientStat key={key} {...stat} styles={styles} />)}
             </View>
         </View>
     );
 };
 
-const createStyles = (colors) => StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
     container: {
         backgroundColor: colors.surface,
         borderRadius: 16,
@@ -209,6 +204,7 @@ const createStyles = (colors) => StyleSheet.create({
         height: 4,
         borderRadius: 2,
         overflow: 'hidden',
+        backgroundColor: colors.surfaceLight,
     },
     statFill: {
         height: '100%',

@@ -39,7 +39,7 @@ npm run web          # also the fastest way to check imports still resolve
 # Unit + component tests (Jest, jest-expo preset)
 npm test
 npx jest src/features/dashboard              # a single folder
-npx jest CalorieRing                         # a single suite by name pattern
+npx jest TodayCard                           # a single suite by name pattern
 npx jest -t "renders with the given title"   # a single test by name
 
 # Coverage — text + lcov + HTML in coverage/lcov-report/index.html
@@ -79,9 +79,9 @@ and `App.js` alone has 59 indent errors against the 4-space rule because of it.
 | Rule | Count |
 |---|---|
 | `react-native/no-unused-styles` | 0 |
-| `no-unused-vars` | 18 warnings |
+| `no-unused-vars` | 14 warnings |
 | `no-console` | 9 warnings (mostly `logger.ts` and its test, where it is legitimate) |
-| `react-hooks/exhaustive-deps` | 4 warnings |
+| `react-hooks/exhaustive-deps` | 3 warnings |
 | **errors** | **0** |
 
 `react-native/no-unused-styles` cannot follow the `createStyles(colors)` theme factory, so files
@@ -89,7 +89,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **283 tests across 33 suites, all passing.** A drop in that count means a test file
+Test baseline: **340 tests across 42 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -184,9 +184,10 @@ src/
   core/         storage/ calculations/ logger/ constants/ utils/     -> @core
   shared/       Button/ InputField/ ConfirmModal/ BottomNav/         -> @shared
   features/                                                          -> @features
-    dashboard/  DashboardScreen/ CompactCalorieMacros/ PhaseIndicator/
-                WeightHistory/ WeightInputModal/ CalorieRing/ MacroCard/
-    diet/       DietScreen/ PresetMenuModal/ MonthCalendar/ MealCard/ NutrientBar/
+    dashboard/  DashboardScreen/ TodayCard/ CompactCalorieMacros/ PhaseIndicator/
+                PhasePickerModal/ DatePickerModal/ WeightHistory/ WeightChart/
+                WeightInputModal/
+    diet/       DietScreen/ PresetMenuModal/ MonthCalendar/
     cart/       CartScreen/
     dishes/     DishesScreen/ AddDishModal/
     ingredients/ IngredientsScreen/ AddIngredientModal/
@@ -211,10 +212,12 @@ disagree. Two rules that are easy to break:
   alias.
 
 **Known dead code**, kept only so its removal is a deliberate decision rather than a side effect of
-a move: `MealCard` and the `NutrientBar` it alone uses, plus `CalorieRing` and `MacroCard`, which
-are imported by nothing but their own tests. `CompactCalorieMacros` superseded the latter two.
-Likewise `src/data/` (a static food list and sample week plans that predate the ingredient and dish
+a move: `src/data/` (a static food list and sample week plans that predate the ingredient and dish
 tables).
+
+Calendar dates go through `@core/utils/dates` (`toLocalISODate`, `fromLocalISODate`, …), never
+`toISOString().slice(0, 10)` or `new Date('YYYY-MM-DD')`: both work in UTC and name the wrong day
+near midnight or west of Greenwich.
 
 Confirmation dialogs go through `confirmAlert()` (`@core/utils/confirmAlert`), never `Alert.alert`
 with buttons: on web those buttons do nothing. A plain message goes through `messageAlert()` from the
@@ -269,7 +272,7 @@ Shared words (Cancel, Save, nutrients, units) live once in `src/i18n/common.i18n
 components reaches them as `i18n.t('common:cancel')`. `src/i18n/translations.test.ts` checks every
 `*.i18n.ts` for equal keys, non-empty texts and matching `{{placeholders}}`.
 
-Mid-migration, the rest of the texts are still in `locales/<lang>/translation.json` (161 keys
+Mid-migration, the rest of the texts are still in `locales/<lang>/translation.json` (90 keys
 each, kept equal by the same test) and used with the plain `useTranslation()` and `t('cart.title')`.
 Each feature issue moves its area's keys out, and the file is deleted when empty. In tests the
 `react-i18next` mock returns keys, prefixed with the namespace for component files
