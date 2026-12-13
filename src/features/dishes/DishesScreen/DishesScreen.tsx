@@ -140,6 +140,7 @@ const DishesScreen = ({ navigation }: RootScreenProps<'Dishes'>): ReactElement =
             />
 
             <TouchableOpacity
+                testID="dishes-add"
                 style={[styles.fab, { backgroundColor: colors.primary }]}
                 onPress={openAddModal}
                 activeOpacity={0.8}

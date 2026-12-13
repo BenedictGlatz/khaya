@@ -150,6 +150,7 @@ const IngredientsScreen = ({ navigation }: RootScreenProps<'Ingredients'>): Reac
             />
 
             <TouchableOpacity
+                testID="ingredients-add"
                 style={[styles.fab, { backgroundColor: colors.primary }]}
                 onPress={() => openModal(null)}
                 activeOpacity={0.8}
