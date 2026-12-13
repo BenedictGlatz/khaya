@@ -7,7 +7,7 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
 import { DEFAULT_PHASE_PERCENTS } from '@core/calculations';
-import { APP_VERSION } from '@core/constants/appVersion';
+import { versionLabel } from '@core/constants/appVersion';
 import BottomNav, { TAB_ROUTES } from '@shared/BottomNav';
 import type { TabId } from '@shared/BottomNav';
 import type { RootScreenProps } from '@navigation/types';
@@ -173,7 +173,7 @@ const SettingsScreen = ({ navigation }: RootScreenProps<'Settings'>): ReactEleme
                     <Text style={shared.sectionTitle}>{t('about')}</Text>
                     <View style={shared.settingItem}>
                         <Text style={styles.aboutLabel}>{t('version')}</Text>
-                        <Text style={styles.aboutValue}>{APP_VERSION}</Text>
+                        <Text style={styles.aboutValue}>{versionLabel(process.env.EXPO_PUBLIC_BUILD_ID)}</Text>
                     </View>
                 </View>
             </ScrollView>
