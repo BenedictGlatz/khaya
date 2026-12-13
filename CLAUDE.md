@@ -93,7 +93,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **513 tests across 79 suites, all passing.** A drop in that count means a test file
+Test baseline: **519 tests across 80 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -160,7 +160,7 @@ src/core/storage/
   database.contract.ts   type-level proof that both backends implement StorageBackend
 ```
 
-Metro's **platform extensions** pick the implementation: a `./database` import resolves to
+Metro's **platform extensions** pick the implementation (and so a `name.web.ts` must never import values from `./name`: on web that is itself; `src/platformFiles.test.ts` checks it): a `./database` import resolves to
 `database.native.ts` on iOS/Android and `database.web.ts` on web, automatically. Nothing imports
 either file directly. TypeScript does not know that rule, so `database.d.ts` declares the import
 as the `StorageBackend` contract, and `database.contract.ts` fails `npm run typecheck` if either

@@ -5,11 +5,7 @@
  * healthImport.web.ts.
  */
 
-/** Where the iOS Shortcut sends the weight, below the web app's address. */
-export const SHORTCUT_WEIGHT_PATH = '/api/shortcut/weight';
-
-/** The new import key, or why there is none. */
-export type ImportKeyResult = { key: string } | { error: 'not-configured' | 'unavailable' | 'failed' };
+import type { ImportKeyResult } from './shortcutApi';
 
 /**
  * Adds weigh-ins sent from Apple Health to the weight history.
