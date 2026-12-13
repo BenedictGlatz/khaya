@@ -79,7 +79,7 @@ and `App.js` alone has 59 indent errors against the 4-space rule because of it.
 | Rule | Count |
 |---|---|
 | `react-native/no-unused-styles` | 0 |
-| `no-unused-vars` | 27 warnings |
+| `no-unused-vars` | 24 warnings |
 | `no-console` | 9 warnings (mostly `logger.ts` and its test, where it is legitimate) |
 | `react-hooks/exhaustive-deps` | 4 warnings |
 | **errors** | **0** |
@@ -89,7 +89,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **175 tests across 20 suites, all passing.** A drop in that count means a test file
+Test baseline: **195 tests across 23 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -214,7 +214,10 @@ disagree. Two rules that are easy to break:
 a move: `MealCard` and the `NutrientBar` it alone uses, plus `CalorieRing` and `MacroCard`, which
 are imported by nothing but their own tests. `CompactCalorieMacros` superseded the latter two.
 Likewise `src/data/` (a static food list and sample week plans that predate the ingredient and dish
-tables) and `core/utils/confirmAlert.ts` (nothing calls it yet).
+tables).
+
+Confirmation dialogs go through `confirmAlert()` (`@core/utils/confirmAlert`), never `Alert.alert`
+with buttons: on web those buttons do nothing.
 
 ### Domain calculations — `src/core/calculations/`
 
@@ -261,7 +264,7 @@ Shared words (Cancel, Save, nutrients, units) live once in `src/i18n/common.i18n
 components reaches them as `i18n.t('common:cancel')`. `src/i18n/translations.test.ts` checks every
 `*.i18n.ts` for equal keys, non-empty texts and matching `{{placeholders}}`.
 
-Mid-migration, the rest of the texts are still in `locales/<lang>/translation.json` (337 keys
+Mid-migration, the rest of the texts are still in `locales/<lang>/translation.json` (308 keys
 each, kept equal by the same test) and used with the plain `useTranslation()` and `t('cart.title')`.
 Each feature issue moves its area's keys out, and the file is deleted when empty. In tests the
 `react-i18next` mock returns keys, prefixed with the namespace for component files

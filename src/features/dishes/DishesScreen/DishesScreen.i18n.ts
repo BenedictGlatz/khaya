@@ -1,0 +1,29 @@
+import { defineTranslations } from '@i18n/defineTranslations';
+
+/** Texts of the dish list. */
+export default defineTranslations('DishesScreen', {
+    en: {
+        title: 'Dishes',
+        empty: 'No dishes yet. Tap + to create one!',
+        deleteDish: 'Delete Dish',
+        deleteConfirm: 'Are you sure you want to delete "{{name}}"?',
+        errorSave: 'Failed to save dish',
+        errorUpdate: 'Failed to update dish',
+        errorDelete: 'Failed to delete dish',
+        macro: 'P: {{protein}}g • C: {{carbs}}g • F: {{fat}}g',
+        serving_one: '{{count}} serving',
+        serving_other: '{{count}} servings',
+    },
+    de: {
+        title: 'Gerichte',
+        empty: 'Noch keine Gerichte. Tippe auf + um eins zu erstellen!',
+        deleteDish: 'Gericht löschen',
+        deleteConfirm: 'Bist du sicher, dass du "{{name}}" löschen möchtest?',
+        errorSave: 'Gericht konnte nicht gespeichert werden',
+        errorUpdate: 'Gericht konnte nicht aktualisiert werden',
+        errorDelete: 'Gericht konnte nicht gelöscht werden',
+        macro: 'P: {{protein}}g • K: {{carbs}}g • F: {{fat}}g',
+        serving_one: '{{count}} Portion',
+        serving_other: '{{count}} Portionen',
+    },
+});
