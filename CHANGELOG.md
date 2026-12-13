@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A short haptic tap when a meal is ticked off or unticked, in the planner and on the dashboard. In the iPhone web app it relies on a Safari behaviour of iOS 18 and later, since Safari has no vibration API
 - A real app icon, a lime lightning bolt on the app's dark background, for iOS, Android (adaptive icon), the splash screen, the browser tab and the iPhone home screen. The web app embeds its home-screen icon in the page, since the login in front of the site kept iOS from loading it as a separate file
 - The web version is published to Cloudflare Pages after every merge (`.github/workflows/web-deploy.yml`), behind a Cloudflare Access login through GitHub; the setup is in `docs/guides/web-hosting.md`. Meant for the iPhone while sideloading with SideStore is blocked
 - Settings: *Restore Data* replaces everything on the device with a backup file picked from Files, iCloud Drive or Downloads (on web, from the browser's file dialog), after a confirmation, and starts over on the dashboard. A file that is not a backup, comes from a newer app version or from the other kind of device (phone vs. web) is refused with a message, and the data stays as it was

@@ -185,7 +185,7 @@ its test and an `index.ts` barrel.
 
 ```
 src/
-  core/         storage/ calculations/ backup/ logger/ constants/ utils/ -> @core
+  core/         storage/ calculations/ backup/ haptics/ logger/ constants/ utils/ -> @core
   shared/       Button/ InputField/ ConfirmModal/ DatePickerModal/ BottomNav/ TopFade/ useSheetInsets/
                 icons/                                               -> @shared
   features/                                                          -> @features

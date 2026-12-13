@@ -5,8 +5,10 @@ import {
     loadDynamicSlots,
     saveDynamicSlots,
     saveMealPlanItem,
+    toggleMealConsumed,
     updateMealServings,
 } from '@core/storage';
+import * as Haptics from 'expo-haptics';
 import type { DayMealPlan, MealPlanEntry } from '@core/storage/types';
 import { useDayPlan } from './useDayPlan';
 
@@ -45,6 +47,18 @@ describe('useDayPlan', () => {
         });
         expect(saveMealPlanItem).toHaveBeenCalledWith(DATE, 'breakfast', 1);
         expect(result.current.plan).toEqual(stored);
+    });
+
+    it('taps the hand and stores the meal as eaten', async () => {
+        const { result } = renderHook(() => useDayPlan(DATE));
+        await waitFor(() => expect(loadDynamicSlots).toHaveBeenCalled());
+
+        await act(async () => {
+            await result.current.toggleEaten('e1');
+        });
+
+        expect(Haptics.selectionAsync).toHaveBeenCalledTimes(1);
+        expect(toggleMealConsumed).toHaveBeenCalledWith('e1');
     });
 
     it('steps the servings to the next size', async () => {
