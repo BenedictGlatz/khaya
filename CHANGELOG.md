@@ -50,6 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Web: ingredients and dishes saved in quick succession (as the sample data does) no longer share one id, which made the dish form refuse every further ingredient as *already added*
 - Profile: the birthday is picked with the day / month / year picker instead of typed. A birthday typed as DD.MM.YYYY was ignored by the calorie calculation (it fell back to a default age); such birthdays from older versions are now read correctly
 - Planner: a swipe that starts on the pinned top (week, days, daily goal and weekly average) now scrolls the meals too, instead of doing nothing; the top stays where it is
 - Every screen now starts below the fade under the status bar, so its first line no longer looks dimmed when scrolled all the way up

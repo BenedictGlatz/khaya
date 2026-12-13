@@ -20,6 +20,22 @@ export const STORAGE_KEYS = {
     WEEK_PRESETS: '@fit_fuel_week_presets',
 } as const;
 
+/**
+ * The id for a new ingredient or dish. The current time in milliseconds, as
+ * before, but always above every stored id: several saves within the same
+ * millisecond (the sample data does that) would otherwise share one id.
+ * @param stored - The entries already stored
+ * @param now - The current time in milliseconds
+ * @returns An id no stored entry has
+ */
+export const nextId = (stored: readonly { id: number }[], now: number): number => {
+    let highest = 0;
+    for (const entry of stored) {
+        if (entry.id > highest) highest = entry.id;
+    }
+    return Math.max(now, highest + 1);
+};
+
 /** A meal plan entry as the web backend stores it. */
 export interface StoredMealPlanEntry {
     entryId: string;
