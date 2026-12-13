@@ -97,8 +97,9 @@ npm run web
 | `npm run web` | Run in browser |
 | `npm test` | Run unit & component tests |
 | `npm run test:coverage` | Run tests with HTML coverage report |
-| `npm run test:e2e` | Run Maestro E2E tests |
-| `npm run test:e2e:report` | Run E2E tests with HTML report |
+| `npm run test:e2e` | Start the emulator if needed, install a release build, run the Maestro E2E flows |
+| `npm run test:e2e:flows` | Same, without rebuilding the app |
+| `npm run test:e2e:report` | Full E2E run with HTML report |
 | `npm run lint` | Lint; fails on any warning |
 | `npm run lint:fix` | Lint and auto-fix issues |
 | `npm run typecheck` | Type-check with `tsc` |

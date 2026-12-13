@@ -45,9 +45,11 @@ npx jest -t "renders with the given title"   # a single test by name
 # Coverage — text + lcov + HTML in coverage/lcov-report/index.html
 npm run test:coverage
 
-# End-to-end (Maestro, flows in .maestro/, needs an emulator + `npm start` running)
+# End-to-end (Maestro, flows in .maestro/). scripts/e2e.js starts the emulator if needed,
+# builds and installs a release app (no dev server needed) and runs the flows.
 npm run test:e2e
-npm run test:e2e:report                      # writes reports/e2e-report.html
+npm run test:e2e:flows                       # skip the build, reuse the installed app
+npm run test:e2e:report                      # also writes reports/e2e-report.html
 
 # Lint (.js, .jsx, .ts, .tsx under src/)
 npm run lint
@@ -71,8 +73,8 @@ component documents its props once, on its exported `<Name>Props` interface, and
 `@param props - Component props, see {@link NameProps}`.
 
 `npm run lint` covers `src/` and the entry files `App.tsx` and `index.ts`. The config files
-(`babel.config.js`, `metro.config.js`, `jest.setup*.js`) are the only JavaScript left, and are not
-linted.
+(`babel.config.js`, `metro.config.js`, `jest.setup*.js`) and the plain-Node tool script
+`scripts/e2e.js` are the only JavaScript left, and are not linted.
 
 **The lint is clean, and `npm run lint` keeps it so:** it runs with `--max-warnings 0`, so a single
 warning fails it, the pre-push hook and CI. A warning that is genuinely wrong for one spot is
@@ -377,7 +379,7 @@ path in `jest.setup.js` must move with it**, or the mock stops applying and test
 real database without failing loudly.
 
 Maestro covers what Jest structurally cannot — real navigation and native rendering. Flows are
-`.maestro/*.yaml` and need an emulator plus a running dev server.
+`.maestro/*.yaml`; `npm run test:e2e` starts the emulator and installs the app itself.
 
 ## Current phase
 
