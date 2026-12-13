@@ -73,19 +73,43 @@ and `InputField` pass one through.
 
 Setup, once (Windows):
 
-1. Install Android Studio and create an emulator (Device Manager → any recent Pixel).
-2. Install Maestro: see the [Maestro install guide](https://maestro.mobile.dev/getting-started/installing-maestro).
+1. Install Android Studio and create an emulator: *More Actions → Virtual Device Manager →
+   Create Virtual Device*, e.g. Pixel 8 with an API 35 *Google APIs* x86_64 image.
+2. Install Maestro: download
+   `https://github.com/mobile-dev-inc/maestro/releases/latest/download/maestro.zip` (with
+   `curl.exe -L -o`, since PowerShell 5.1's `Invoke-WebRequest` is very slow) and unzip it into
+   your user folder, so `%USERPROFILE%\maestro\bin` holds `maestro.bat`.
 
-Each run:
+Each run, one command from the repository root:
 
 ```bash
-npm run android            # builds and installs the native app (id com.fitfuel.mobile) on the emulator
-npm run test:e2e           # runs all flows
-npm run test:e2e:report    # same, plus reports/e2e-report.html
+npm run test:e2e           # start emulator if needed, build + install release app, run all flows
+npm run test:e2e:flows     # same, but reuse the installed app (no build): when only flows changed
+npm run test:e2e:report    # full run, plus reports/e2e-report.html
 ```
 
-Expo Go cannot be used here: Maestro launches the app by its id, and inside Expo Go the app has
-Expo Go's id, not its own.
+`scripts/e2e.js` does the work: it finds the Android SDK, Android Studio's Java and Maestro by
+their default locations (no PATH or environment variables needed), starts the first emulator
+Android Studio lists (or `E2E_AVD=<name>`) unless a device is already connected, waits for it to
+boot, installs a **release** build via `expo run:android --variant release`, and runs `.maestro/`.
+The release build carries its JavaScript inside, so no `npm start` has to run beside it. The
+emulator is left running, so the next run starts at once. Results: `reports/e2e-results.xml`.
+
+Two things the script handles that once cost an afternoon:
+
+- **A space in the Windows user name** (`C:\Users\First Last\…`) breaks the native C++ build with
+  `ld.lld: error: undefined symbol: operator new`: the build calls `clang++` by its 8.3 short name
+  and clang then links without the C++ library. The script points the build at a junction
+  `C:\Android\Sdk` to the same SDK, creating it if needed. Building by hand with
+  `npm run android`, set `ANDROID_HOME=C:\Android\Sdk` yourself.
+- **Two builds at once** in the same `android/` folder (say `npm run android` in one terminal and
+  this script in another) block or corrupt each other. Run one at a time.
+
+Only the emulator's processor type is compiled (`reactNativeArchitectures`), so a rebuild takes
+about two minutes; the very first one, which downloads Gradle and every library, about fifteen.
+
+Expo Go cannot be used here: Maestro launches the app by its id (`com.fitfuel.mobile`), and inside
+Expo Go the app has Expo Go's id, not its own.
 
 ## 3. Trying the app by hand
 
