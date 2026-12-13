@@ -128,18 +128,6 @@
     "eaten": "Gegessen",
     "notEaten": "Nicht gegessen"
   },
-  "dishes": {
-    "header": "Gerichte",
-    "empty": "Noch keine Gerichte. Tippe auf + um eins zu erstellen!",
-    "deleteDish": "Gericht löschen",
-    "deleteConfirm": "Bist du sicher, dass du \"{{name}}\" löschen möchtest?",
-    "errorSave": "Gericht konnte nicht gespeichert werden",
-    "errorUpdate": "Gericht konnte nicht aktualisiert werden",
-    "errorDelete": "Gericht konnte nicht gelöscht werden",
-    "macro": "P: {{protein}}g • K: {{carbs}}g • F: {{fat}}g",
-    "serving_one": "{{count}} Portion",
-    "serving_other": "{{count}} Portionen"
-  },
   "ingredients": {
     "header": "Zutaten",
     "empty": "Noch keine Zutaten. Tippe auf + um welche hinzuzufügen!",
@@ -221,27 +209,6 @@
     }
   },
   "components": {
-    "addDish": {
-      "createDish": "Gericht erstellen",
-      "editDish": "Gericht bearbeiten",
-      "dishName": "Gerichtname",
-      "dishNamePlaceholder": "z.B. Gegrillter Hähnchensalat",
-      "servings": "Portionen",
-      "ingredients": "Zutaten",
-      "alreadyAdded": "Bereits hinzugefügt",
-      "alreadyAddedMessage": "Diese Zutat ist bereits im Gericht",
-      "noIngredients": "Noch keine Zutaten hinzugefügt",
-      "nutritionalSummary": "Nährwertübersicht",
-      "totalCost": "Gesamtkosten: €{{price}}",
-      "selectIngredient": "Zutat auswählen",
-      "noIngredientsAvailable": "Keine Zutaten verfügbar. Füge zuerst Zutaten hinzu!",
-      "errorName": "Bitte gib einen Gerichtnamen ein",
-      "errorIngredients": "Bitte füge mindestens eine Zutat hinzu",
-      "updateDish": "Gericht aktualisieren",
-      "gram": "Gramm",
-      "ingredientMacro": "{{calories}} kcal • E: {{protein}}g • K: {{carbs}}g • F: {{fat}}g",
-      "kcalPer100g": "{{kcal}} kcal/100g"
-    },
     "addIngredient": {
       "addIngredient": "Zutat hinzufügen",
       "editIngredient": "Zutat bearbeiten",

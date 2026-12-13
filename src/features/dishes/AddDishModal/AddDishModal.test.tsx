@@ -1,0 +1,74 @@
+import React from 'react';
+import type { ReactElement } from 'react';
+import { Alert } from 'react-native';
+import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import { loadAllIngredients } from '@core/storage';
+import type { Dish, Ingredient } from '@core/storage/types';
+import AddDishModal from './AddDishModal';
+import { ThemeProvider } from '@theme/ThemeContext';
+
+const renderWithTheme = (ui: ReactElement) => render(<ThemeProvider>{ui}</ThemeProvider>);
+
+const oats: Ingredient = {
+    id: 1, name: 'Oats', gramsPerPackage: 500, gramsInStock: 0, caloriesPer100g: 380, proteinPer100g: 13,
+    carbsPer100g: 60, fatPer100g: 7, pricePerPackage: 2, pricePerKg: 4, storeSection: null, createdAt: '', updatedAt: '',
+};
+
+describe('AddDishModal', () => {
+    beforeEach(() => {
+        jest.mocked(loadAllIngredients).mockResolvedValue([oats]);
+    });
+
+    afterEach(() => {
+        jest.mocked(loadAllIngredients).mockResolvedValue([]);
+        jest.restoreAllMocks();
+    });
+
+    it('adds a picked ingredient and saves the dish', async () => {
+        const onSave = jest.fn();
+        const { getByText, getAllByText, getByPlaceholderText, findByText } = renderWithTheme(
+            <AddDishModal visible onClose={jest.fn()} onSave={onSave} initialData={null} isEditing={false} />,
+        );
+
+        // Picking first also waits for the form to finish loading, which empties it.
+        fireEvent.press(getByText('common:add'));
+        fireEvent.press(await findByText('Oats'));
+        fireEvent.changeText(getByPlaceholderText('AddDishModal:dishNamePlaceholder'), 'Porridge');
+
+        // The totals card appears once the dish has a line.
+        expect(getByText('DishTotalsCard:title')).toBeTruthy();
+
+        // The title and the save button share the text; the button comes last.
+        const createTexts = getAllByText('AddDishModal:createDish');
+        fireEvent.press(createTexts[createTexts.length - 1]!);
+        await waitFor(() =>
+            expect(onSave).toHaveBeenCalledWith({ name: 'Porridge', servings: 1, ingredients: [{ ingredientId: 1, grams: 100 }] }),
+        );
+    });
+
+    it('fills the form from the dish being edited', async () => {
+        const dish: Dish = {
+            id: 7, name: 'Porridge', servings: 3, totalCalories: 0, totalProtein: 0, totalCarbs: 0, totalFat: 0,
+            totalPrice: 0, ingredients: [{ ingredientId: 1, grams: 80 }], createdAt: '', updatedAt: '',
+        };
+        const { findByDisplayValue, getByText } = renderWithTheme(
+            <AddDishModal visible onClose={jest.fn()} onSave={jest.fn()} initialData={dish} isEditing />,
+        );
+        expect(await findByDisplayValue('Porridge')).toBeTruthy();
+        expect(await findByDisplayValue('80')).toBeTruthy();
+        expect(getByText('AddDishModal:editDish')).toBeTruthy();
+    });
+
+    it('refuses to save without a name', async () => {
+        const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+        const onSave = jest.fn();
+        const { getAllByText } = renderWithTheme(
+            <AddDishModal visible onClose={jest.fn()} onSave={onSave} initialData={null} isEditing={false} />,
+        );
+        await waitFor(() => expect(loadAllIngredients).toHaveBeenCalled());
+        const saveButtons = getAllByText('AddDishModal:createDish');
+        fireEvent.press(saveButtons[saveButtons.length - 1]!);
+        expect(alertSpy).toHaveBeenCalledWith('common:error', 'AddDishModal:errorName');
+        expect(onSave).not.toHaveBeenCalled();
+    });
+});

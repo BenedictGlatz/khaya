@@ -128,18 +128,6 @@
     "eaten": "Eaten",
     "notEaten": "Not eaten"
   },
-  "dishes": {
-    "header": "Dishes",
-    "empty": "No dishes yet. Tap + to create one!",
-    "deleteDish": "Delete Dish",
-    "deleteConfirm": "Are you sure you want to delete \"{{name}}\"?",
-    "errorSave": "Failed to save dish",
-    "errorUpdate": "Failed to update dish",
-    "errorDelete": "Failed to delete dish",
-    "macro": "P: {{protein}}g • C: {{carbs}}g • F: {{fat}}g",
-    "serving_one": "{{count}} serving",
-    "serving_other": "{{count}} servings"
-  },
   "ingredients": {
     "header": "Ingredients",
     "empty": "No ingredients yet. Tap + to add one!",
@@ -221,27 +209,6 @@
     }
   },
   "components": {
-    "addDish": {
-      "createDish": "Create Dish",
-      "editDish": "Edit Dish",
-      "dishName": "Dish Name",
-      "dishNamePlaceholder": "e.g. Grilled Chicken Salad",
-      "servings": "Servings",
-      "ingredients": "Ingredients",
-      "alreadyAdded": "Already Added",
-      "alreadyAddedMessage": "This ingredient is already in the dish",
-      "noIngredients": "No ingredients added yet",
-      "nutritionalSummary": "Nutritional Summary",
-      "totalCost": "Total Cost: €{{price}}",
-      "selectIngredient": "Select Ingredient",
-      "noIngredientsAvailable": "No ingredients available. Add ingredients first!",
-      "errorName": "Please enter a dish name",
-      "errorIngredients": "Please add at least one ingredient",
-      "updateDish": "Update Dish",
-      "gram": "gram",
-      "ingredientMacro": "{{calories}} kcal • P: {{protein}}g • C: {{carbs}}g • F: {{fat}}g",
-      "kcalPer100g": "{{kcal}} kcal/100g"
-    },
     "addIngredient": {
       "addIngredient": "Add Ingredient",
       "editIngredient": "Edit Ingredient",
