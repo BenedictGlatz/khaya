@@ -79,9 +79,9 @@ and `App.js` alone has 59 indent errors against the 4-space rule because of it.
 | Rule | Count |
 |---|---|
 | `react-native/no-unused-styles` | 0 |
-| `no-unused-vars` | 14 warnings |
+| `no-unused-vars` | 0 |
 | `no-console` | 9 warnings (mostly `logger.ts` and its test, where it is legitimate) |
-| `react-hooks/exhaustive-deps` | 3 warnings |
+| `react-hooks/exhaustive-deps` | 0 |
 | **errors** | **0** |
 
 `react-native/no-unused-styles` cannot follow the `createStyles(colors)` theme factory, so files
@@ -89,7 +89,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **340 tests across 42 suites, all passing.** A drop in that count means a test file
+Test baseline: **402 tests across 54 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -187,7 +187,10 @@ src/
     dashboard/  DashboardScreen/ TodayCard/ CompactCalorieMacros/ PhaseIndicator/
                 PhasePickerModal/ DatePickerModal/ WeightHistory/ WeightChart/
                 WeightInputModal/
-    diet/       DietScreen/ PresetMenuModal/ MonthCalendar/
+    diet/       DietScreen/ WeekNavigator/ DayTabs/ TargetSummaryCard/ MealSlotSection/
+                PlannedMealRow/ DishPickerModal/ CalendarModal/ MonthCalendar/
+                PresetMenuModal/ PresetMenuHome/ SavePresetPage/ LoadPresetPage/
+                CreatePresetPage/ DraftSlotSection/ PresetPageHeader/ PresetConfirmOverlay/
     cart/       CartScreen/
     dishes/     DishesScreen/ AddDishModal/
     ingredients/ IngredientsScreen/ AddIngredientModal/
@@ -272,9 +275,9 @@ Shared words (Cancel, Save, nutrients, units) live once in `src/i18n/common.i18n
 components reaches them as `i18n.t('common:cancel')`. `src/i18n/translations.test.ts` checks every
 `*.i18n.ts` for equal keys, non-empty texts and matching `{{placeholders}}`.
 
-Mid-migration, the rest of the texts are still in `locales/<lang>/translation.json` (90 keys
-each, kept equal by the same test) and used with the plain `useTranslation()` and `t('cart.title')`.
-Each feature issue moves its area's keys out, and the file is deleted when empty. In tests the
+Mid-migration, `locales/<lang>/translation.json` still holds the `app` group (2 keys each, kept
+equal by the same test), used by `App.js` with the plain `useTranslation()`. They move out with
+the entry files, and the file is deleted when empty. In tests the
 `react-i18next` mock returns keys, prefixed with the namespace for component files
 (`'BottomNav:home'`, `'common:cancel'`).
 
@@ -293,20 +296,13 @@ Each feature issue moves its area's keys out, and the file is deleted when empty
 
 - **No source file over 400 lines.** Split into focused modules before growing past it.
 
-  This rule is currently **violated by 2 files**, down from 12. Listed so the debt stays visible;
-  do not add lines to these:
-
-  | File | Lines |
-  |---|---|
-  | `features/diet/DietScreen/DietScreen.js` | 1003 |
-  | `features/diet/PresetMenuModal/PresetMenuModal.js` | 701 |
-
-  These two need real extraction — hooks and sub-components — not a mechanical split. The
-  pattern the cart established (496 → 162 lines, see `features/cart/`): pure arithmetic in a
-  React-free module with unit tests (`shoppingList.ts`), state and storage calls in a hook next to
-  the screen (`useShoppingCart.ts`, tested with `renderHook`), each visual part its own component
-  folder with its own `<Name>.i18n.ts`, and SVG icons in one `<Feature>Icons.tsx`. Each part takes
-  its own styles with it.
+  No file breaks it any more (down from 12). A file that outgrows it needs real extraction, not a
+  mechanical split. The pattern the cart and the meal planner follow (see `features/cart/` and
+  `features/diet/`): pure arithmetic in a React-free module with unit tests (`shoppingList.ts`,
+  `plannerTotals.ts`), state and storage calls in a hook next to the screen (`useShoppingCart.ts`,
+  `useDayPlan.ts`, tested with `renderHook`), each visual part its own component folder with its
+  own `<Name>.i18n.ts`, and SVG icons in one `<Feature>Icons.tsx`. Each part takes its own styles
+  with it.
 
 - **No hard-coded user-facing strings.** New texts go into the component's `<Name>.i18n.ts`, both
   languages at once (see *Theme and i18n*); never add keys to `translation.json`. Code outside

@@ -8,7 +8,7 @@ import type { Nutrition } from '@core/calculations';
 import type { DayNutritionEntry } from '@core/storage/types';
 import { useTranslations } from '@i18n/useTranslations';
 import { CheckIcon } from '@features/dashboard/DashboardIcons';
-import type { DailyTargets } from '@features/dashboard/dashboardTargets';
+import type { DailyTargets } from '@core/calculations';
 import strings from './TodayCard.i18n';
 
 type Styles = ReturnType<typeof createStyles>;

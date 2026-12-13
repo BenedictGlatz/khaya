@@ -1,11 +1,12 @@
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import MonthCalendar from './MonthCalendar';
+import type { MonthCalendarProps } from './MonthCalendar';
 import { ThemeProvider } from '@theme/ThemeContext';
 
 // The react-i18next mock returns the key itself, so month labels render as
-// 'diet.monthNames.<index>' rather than a translated name.
-const renderCalendar = (props = {}) => render(
+// 'common:monthLong_<key>' rather than a translated name.
+const renderCalendar = (props: Partial<MonthCalendarProps> = {}) => render(
     <ThemeProvider>
         <MonthCalendar
             initialMonth={1}
@@ -35,7 +36,7 @@ describe('MonthCalendar', () => {
 
     it('shows the month and year in the header', () => {
         const { getByText } = renderCalendar();
-        expect(getByText('diet.monthNames.1 2025')).toBeTruthy();
+        expect(getByText('common:monthLong_feb 2025')).toBeTruthy();
     });
 
     it('reports the tapped day as a YYYY-MM-DD string', () => {
@@ -53,18 +54,23 @@ describe('MonthCalendar', () => {
     });
 
     it('steps back across a year boundary', () => {
-        const { getByText } = renderCalendar({ initialMonth: 0 });
-        // Two arrows are rendered; the first is "previous".
-        const [previous] = getByText('diet.monthNames.0 2025').parent.parent.children
-            .filter((child) => typeof child !== 'string');
-        fireEvent.press(previous);
-        expect(getByText('diet.monthNames.11 2024')).toBeTruthy();
+        const { getByText, getByLabelText } = renderCalendar({ initialMonth: 0 });
+        expect(getByText('common:monthLong_jan 2025')).toBeTruthy();
+        fireEvent.press(getByLabelText('MonthCalendar:previousMonth'));
+        expect(getByText('common:monthLong_dec 2024')).toBeTruthy();
     });
 
     it('renders seven weekday labels starting at the configured day', () => {
         const { getAllByText } = renderCalendar({ weekStartDay: 0 });
         // weekStartDay 0 means Sunday first.
-        expect(getAllByText(/^diet\.dayLabels\.\d$/)).toHaveLength(7);
-        expect(getAllByText(/^diet\.dayLabels\.\d$/)[0].props.children).toBe('diet.dayLabels.0');
+        const labels = getAllByText(/^common:weekday_/);
+        expect(labels).toHaveLength(7);
+        expect(labels[0]?.props.children).toBe('common:weekday_sun');
+    });
+
+    it('steps forward across a year boundary', () => {
+        const { getByText, getByLabelText } = renderCalendar({ initialMonth: 11, initialYear: 2025 });
+        fireEvent.press(getByLabelText('MonthCalendar:nextMonth'));
+        expect(getByText('common:monthLong_jan 2026')).toBeTruthy();
     });
 });

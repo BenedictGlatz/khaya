@@ -1,11 +1,9 @@
 import { useCallback, useState } from 'react';
 import { loadUserProfile, getLatestWeight, saveUserProfile } from '@core/storage';
 import type { UserProfile } from '@core/storage/types';
-import { DEFAULT_GOAL_PHASE, normalizeProfileSettings } from '@core/calculations';
-import type { GoalPhase } from '@core/calculations';
+import { DEFAULT_GOAL_PHASE, dailyTargets, normalizeProfileSettings } from '@core/calculations';
+import type { DailyTargets, GoalPhase } from '@core/calculations';
 import { createLogger } from '@core/logger';
-import { dailyTargets } from '@features/dashboard/dashboardTargets';
-import type { DailyTargets } from '@features/dashboard/dashboardTargets';
 import { defaultPhaseRange, readStoredDate } from '@features/dashboard/phaseDates';
 import type { PhaseRange } from '@features/dashboard/phaseDates';
 

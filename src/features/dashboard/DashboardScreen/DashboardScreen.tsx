@@ -16,7 +16,7 @@ import CompactCalorieMacros from '@features/dashboard/CompactCalorieMacros';
 import WeightHistory from '@features/dashboard/WeightHistory';
 import TodayCard, { useTodayNutrition } from '@features/dashboard/TodayCard';
 import { SettingsIcon } from '@features/dashboard/DashboardIcons';
-import { greetingKey } from '@features/dashboard/dashboardTargets';
+import { greetingKey } from '@features/dashboard/greeting';
 import { useDashboardProfile } from './useDashboardProfile';
 import strings from './DashboardScreen.i18n';
 

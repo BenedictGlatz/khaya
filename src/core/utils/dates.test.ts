@@ -1,4 +1,4 @@
-import { addDays, daysBetween, daysInMonth, formatDayMonthYear, fromLocalISODate, toLocalISODate } from './dates';
+import { addDays, daysBetween, daysInMonth, formatDayMonthYear, fromLocalISODate, toLocalISODate, toWeekStartDay } from './dates';
 
 describe('toLocalISODate', () => {
     it('names the local calendar day, also just before midnight', () => {
@@ -39,5 +39,16 @@ describe('addDays and daysBetween', () => {
         expect(toLocalISODate(addDays(new Date(2026, 11, 30), 3))).toBe('2027-01-02');
         expect(daysBetween(new Date(2026, 11, 30, 22), new Date(2027, 0, 2, 1))).toBe(3);
         expect(daysBetween(new Date(2026, 0, 10), new Date(2026, 0, 3))).toBe(-7);
+    });
+});
+
+describe('toWeekStartDay', () => {
+    it('keeps a weekday number and falls back to Monday otherwise', () => {
+        expect(toWeekStartDay(0)).toBe(0);
+        expect(toWeekStartDay('6')).toBe(6);
+        expect(toWeekStartDay(7)).toBe(1);
+        expect(toWeekStartDay(undefined)).toBe(1);
+        expect(toWeekStartDay(null)).toBe(1);
+        expect(toWeekStartDay(2.5)).toBe(1);
     });
 });

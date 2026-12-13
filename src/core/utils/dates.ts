@@ -12,6 +12,25 @@ const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 /** The months as the `common:month_*` translation keys name them, January first. */
 export const MONTH_KEYS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'] as const;
 
+/** The weekdays as the `common:weekday_*` translation keys name them, Sunday first as `Date.getDay()` counts. */
+export const WEEKDAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
+
+/** One of {@link WEEKDAY_KEYS}. */
+export type WeekdayKey = typeof WEEKDAY_KEYS[number];
+
+/** Monday, as `Date.getDay()` numbers it: the first day of the planner week unless the user picks another. */
+export const DEFAULT_WEEK_START_DAY = 1;
+
+/**
+ * Reads a stored first weekday.
+ * @param value - What the settings hold
+ * @returns 0 (Sunday) to 6 (Saturday), or {@link DEFAULT_WEEK_START_DAY} for anything else
+ */
+export const toWeekStartDay = (value: unknown): number => {
+    const day = Number(value);
+    return value !== null && value !== '' && Number.isInteger(day) && day >= 0 && day <= 6 ? day : DEFAULT_WEEK_START_DAY;
+};
+
 /** One of {@link MONTH_KEYS}. */
 export type MonthKey = typeof MONTH_KEYS[number];
 
