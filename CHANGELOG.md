@@ -54,6 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- iPhone web app: ticking off a meal tries the haptic tap again. Safari stopped playing it for the hidden switch the app clicked by code; the tick buttons now carry a nearly invisible real switch that the finger toggles itself
 - Web: ingredients and dishes saved in quick succession (as the sample data does) no longer share one id, which made the dish form refuse every further ingredient as *already added*
 - Profile: the birthday is picked with the day / month / year picker instead of typed. A birthday typed as DD.MM.YYYY was ignored by the calorie calculation (it fell back to a default age); such birthdays from older versions are now read correctly
 - Planner: a swipe that starts on the pinned top (week, days, daily goal and weekly average) now scrolls the meals too, instead of doing nothing; the top stays where it is
