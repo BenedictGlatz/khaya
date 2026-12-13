@@ -48,12 +48,23 @@ is not where described, search the dashboard for it.
    - Save.
 5. Check in a private browser window: `https://fit-fuel-mobile.pages.dev` must redirect to GitHub;
    after logging in (Bitwarden fills it in), the app opens.
+6. Let the home-screen icon past the login. iOS fetches `/apple-touch-icon.png` without the
+   login cookie; without this it gets the login page and draws a letter instead of the icon.
+   Zero Trust → **Access → Applications → Add an application → Self-hosted**:
+   - Application name: `Fit Fuel Icon`
+   - Domain: `fit-fuel-mobile.pages.dev`, path `apple-touch-icon.png`
+   - Policy: name `Public`, action **Bypass**, include **Everyone**
+   - Save. Access applies the most specific path, so only this one file is public.
+   Check: `curl -I https://fit-fuel-mobile.pages.dev/apple-touch-icon.png` answers `200`, while the
+   site itself still answers `302`.
 
 ## 3. On the iPhone
 
 1. Safari → `https://fit-fuel-mobile.pages.dev` → log in through GitHub (Bitwarden autofill or
    passkey).
-2. Share button → **Add to Home Screen**. It opens like an app from then on.
+2. Share button → **Add to Home Screen**, with **Open as Web App** on. It opens like an app from
+   then on. iOS takes the icon only while adding: after an icon change, remove the home-screen app
+   and add it again (its data goes with it, so export first).
 
 ## Good to know
 
