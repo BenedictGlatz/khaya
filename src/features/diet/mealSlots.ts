@@ -17,9 +17,6 @@ export interface PlannerSlot {
     color: string;
 }
 
-/** Snacks a day shows when nothing else is known about it. */
-export const DEFAULT_SNACK_KEYS: readonly MealSlot[] = Object.freeze(['snack1', 'snack2']);
-
 /**
  * Whether a slot is a snack.
  * @param key - Slot key
@@ -66,16 +63,15 @@ export const sortSnackKeys = (keys: readonly MealSlot[]): MealSlot[] =>
 
 /**
  * The snack slots a day shows: the ones stored for it, plus any snack that
- * holds meals (in case the stored list was lost), or the two default snacks
- * when the day has neither.
+ * holds meals (in case the stored list was lost). A day with neither has no
+ * snack slots at all; the user adds them one by one.
  * @param storedKeys - Snack keys saved for the day
  * @param plan - The day's meals by slot
  * @returns Snack keys, sorted by number
  */
 export const snackKeysForDay = (storedKeys: readonly MealSlot[], plan: DayMealPlan): MealSlot[] => {
     const plannedSnacks = Object.keys(plan).filter(key => isSnackSlot(key) && (plan[key]?.length ?? 0) > 0);
-    const keys = sortSnackKeys([...storedKeys.filter(isSnackSlot), ...plannedSnacks]);
-    return keys.length > 0 ? keys : [...DEFAULT_SNACK_KEYS];
+    return sortSnackKeys([...storedKeys.filter(isSnackSlot), ...plannedSnacks]);
 };
 
 /**
