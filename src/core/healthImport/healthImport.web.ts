@@ -9,12 +9,10 @@
  */
 import { loadWeightHistory, saveWeightEntry } from '@core/storage';
 import { createLogger } from '@core/logger';
-import type { ImportKeyResult } from './healthImport';
+import type { ImportKeyResult } from './shortcutApi';
 import { weighInsToSave } from './weighInsToSave';
 import type { ImportedWeight } from './weighInsToSave';
 
-export { SHORTCUT_WEIGHT_PATH } from './healthImport';
-export type { ImportKeyResult } from './healthImport';
 
 const logger = createLogger('healthImport');
 

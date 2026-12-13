@@ -1,0 +1,11 @@
+/**
+ * What the native and the web version of the health import share. It lives in
+ * its own file because on the web `./healthImport` means healthImport.web.ts
+ * itself: re-exporting from there made the module import itself.
+ */
+
+/** Where the iOS Shortcut sends the weight, below the web app's address. */
+export const SHORTCUT_WEIGHT_PATH = '/api/shortcut/weight';
+
+/** The new import key, or why there is none. */
+export type ImportKeyResult = { key: string } | { error: 'not-configured' | 'unavailable' | 'failed' };
