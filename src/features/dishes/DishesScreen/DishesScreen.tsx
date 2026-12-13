@@ -14,6 +14,7 @@ import AddDishModal from '@features/dishes/AddDishModal';
 import type { RootScreenProps } from '@navigation/types';
 import { PlusIcon } from '@shared/icons';
 import strings from './DishesScreen.i18n';
+import { TOP_FADE_HEIGHT } from '@core/constants';
 
 /**
  * The list of dishes with their calories, macros, price and servings. Tap a
@@ -162,8 +163,10 @@ const DishesScreen = ({ navigation }: RootScreenProps<'Dishes'>): ReactElement =
 };
 
 const styles = StyleSheet.create({
+    // Starts the screen below the fade under the status bar (TopFade).
     container: {
         flex: 1,
+        paddingTop: TOP_FADE_HEIGHT,
     },
     header: {
         alignItems: 'center',
