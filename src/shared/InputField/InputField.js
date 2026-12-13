@@ -91,9 +91,6 @@ const styles = StyleSheet.create({
         minHeight: 100,
         textAlignVertical: 'top',
     },
-    inputError: {
-        // Handled by dynamic styles
-    },
     suffix: {
         fontSize: 16,
         marginLeft: 8,

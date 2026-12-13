@@ -76,17 +76,16 @@ and `App.js` alone has 59 indent errors against the 4-space rule because of it.
 
 | Rule | Count |
 |---|---|
-| `react-native/no-unused-styles` | 64 warnings |
+| `react-native/no-unused-styles` | 0 |
 | `no-unused-vars` | 37 warnings |
 | `no-console` | 9 warnings (mostly `logger.ts` and its test, where it is legitimate) |
 | `react-hooks/exhaustive-deps` | 4 warnings |
 | **errors** | **0** |
 
-**Read `react-native/no-unused-styles` with suspicion: 63 of those 64 are false positives.** The
-rule cannot resolve the `createStyles(colors)` theme factory this codebase uses everywhere, so it
-reports styles that are demonstrably referenced. Those show up as `undefined.<name>`; the five
-genuine one shows up as `styles.<name>`. Filter on that distinction before acting on any of them,
-and do not restructure working code to satisfy the rule.
+`react-native/no-unused-styles` cannot follow the `createStyles(colors)` theme factory, so files
+using that factory disable it with a file-level comment ([ADR 0009](docs/adr/0009-unused-styles-rule-per-file.md)).
+A new file using the factory adds the same comment; do not restructure working code to satisfy the
+rule.
 
 Test baseline: **120 tests across 11 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
