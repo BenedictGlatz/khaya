@@ -150,11 +150,11 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }) => {
 
     const handleSave = () => {
         if (!name.trim()) {
-            Alert.alert(t('common.error'), t('components.addDish.errorName'));
+            Alert.alert(t('common:error'), t('components.addDish.errorName'));
             return;
         }
         if (dishIngredients.length === 0) {
-            Alert.alert(t('common.error'), t('components.addDish.errorIngredients'));
+            Alert.alert(t('common:error'), t('components.addDish.errorIngredients'));
             return;
         }
 
@@ -265,7 +265,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }) => {
                                     onPress={() => setShowIngredientPicker(true)}
                                 >
                                     <PlusIcon color="#0F0F0F" />
-                                    <Text style={styles.addButtonText}>{t('common.add')}</Text>
+                                    <Text style={styles.addButtonText}>{t('common:add')}</Text>
                                 </TouchableOpacity>
                             </View>
 
@@ -302,7 +302,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }) => {
                                             {Math.round(totals.protein)}g
                                         </Text>
                                         <Text style={[styles.totalLabel, { color: colors.textSecondary }]}>
-                                            {t('common.protein')}
+                                            {t('common:protein')}
                                         </Text>
                                     </View>
                                     <View style={styles.totalItem}>
@@ -310,7 +310,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }) => {
                                             {Math.round(totals.carbs)}g
                                         </Text>
                                         <Text style={[styles.totalLabel, { color: colors.textSecondary }]}>
-                                            {t('common.carbs')}
+                                            {t('common:carbs')}
                                         </Text>
                                     </View>
                                     <View style={styles.totalItem}>
@@ -318,7 +318,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }) => {
                                             {Math.round(totals.fat)}g
                                         </Text>
                                         <Text style={[styles.totalLabel, { color: colors.textSecondary }]}>
-                                            {t('common.fat')}
+                                            {t('common:fat')}
                                         </Text>
                                     </View>
                                 </View>

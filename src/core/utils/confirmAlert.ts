@@ -16,8 +16,8 @@ export const confirmAlert = (title: string, message: string, onConfirm: () => vo
         }
     } else {
         Alert.alert(title, message, [
-            { text: i18n.t('common.cancel'), style: 'cancel' },
-            { text: i18n.t('common.delete'), style: 'destructive', onPress: onConfirm },
+            { text: i18n.t('common:cancel'), style: 'cancel' },
+            { text: i18n.t('common:delete'), style: 'destructive', onPress: onConfirm },
         ]);
     }
 };

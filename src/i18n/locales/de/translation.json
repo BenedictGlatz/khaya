@@ -1,23 +1,4 @@
 {
-  "common": {
-    "cancel": "Abbrechen",
-    "confirm": "Bestätigen",
-    "save": "Speichern",
-    "delete": "Löschen",
-    "ok": "OK",
-    "error": "Fehler",
-    "add": "Hinzufügen",
-    "update": "Aktualisieren",
-    "loading": "Laden…",
-    "protein": "Protein",
-    "carbs": "Kohlenhydrate",
-    "fat": "Fett",
-    "calories": "Kalorien",
-    "kcal": "kcal",
-    "kg": "kg",
-    "gram": "Gramm",
-    "items": "Artikel"
-  },
   "app": {
     "initializing": "Initialisierung...",
     "databaseError": "Datenbankfehler: {{error}}"
@@ -258,13 +239,6 @@
       "sat": "Samstag",
       "sun": "Sonntag"
     }
-  },
-  "nav": {
-    "planner": "Planer",
-    "cart": "Einkauf",
-    "home": "Start",
-    "dishes": "Gerichte",
-    "ingredients": "Zutaten"
   },
   "components": {
     "addDish": {

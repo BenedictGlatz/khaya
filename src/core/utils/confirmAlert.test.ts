@@ -23,8 +23,8 @@ describe('confirmAlert', () => {
         confirmAlert('Title', 'Message', onConfirm);
 
         expect(alertSpy).toHaveBeenCalledWith('Title', 'Message', [
-            { text: 'common.cancel', style: 'cancel' },
-            { text: 'common.delete', style: 'destructive', onPress: onConfirm },
+            { text: 'common:cancel', style: 'cancel' },
+            { text: 'common:delete', style: 'destructive', onPress: onConfirm },
         ]);
         expect(onConfirm).not.toHaveBeenCalled();
     });

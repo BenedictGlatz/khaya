@@ -92,7 +92,7 @@ const TodayCard = ({
                 <View style={styles.mealText}>
                     <Text style={styles.mealName} numberOfLines={1}>{nextMeal.dishName}</Text>
                     <Text style={styles.mealMeta}>
-                        {Math.round(nextMeal.calories)} {t('common.kcal')}
+                        {Math.round(nextMeal.calories)} {t('common:kcal')}
                     </Text>
                 </View>
                 <CheckIcon color={colors.textMuted} />
@@ -109,19 +109,19 @@ const TodayCard = ({
 
             <View style={styles.statsRow}>
                 <NutrientStat
-                    label={t('common.calories')} value={consumed.calories} target={targets.calories}
+                    label={t('common:calories')} value={consumed.calories} target={targets.calories}
                     unit="" color={colors.primary} styles={styles} colors={colors}
                 />
                 <NutrientStat
-                    label={t('common.protein')} value={consumed.protein} target={targets.protein}
+                    label={t('common:protein')} value={consumed.protein} target={targets.protein}
                     unit="g" color={colors.protein} styles={styles} colors={colors}
                 />
                 <NutrientStat
-                    label={t('common.carbs')} value={consumed.carbs} target={targets.carbs}
+                    label={t('common:carbs')} value={consumed.carbs} target={targets.carbs}
                     unit="g" color={colors.carbs} styles={styles} colors={colors}
                 />
                 <NutrientStat
-                    label={t('common.fat')} value={consumed.fat} target={targets.fat}
+                    label={t('common:fat')} value={consumed.fat} target={targets.fat}
                     unit="g" color={colors.fat} styles={styles} colors={colors}
                 />
             </View>

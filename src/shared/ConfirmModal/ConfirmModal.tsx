@@ -1,23 +1,42 @@
 import React from 'react';
+import type { ReactElement } from 'react';
 import { Modal, View, Text, StyleSheet, TouchableOpacity, TouchableWithoutFeedback } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
-import { useTranslation } from 'react-i18next';
+import { useTranslations } from '@i18n/useTranslations';
+import common from '@i18n/common.i18n';
+
+/** Props of {@link ConfirmModal}. */
+export interface ConfirmModalProps {
+    /** Whether the modal is visible. */
+    visible: boolean;
+    title: string;
+    message: string;
+    /** Called by the cancel button, a tap outside the dialog and the Android back button. */
+    onCancel: () => void;
+    onConfirm: () => void;
+    /** Label of the confirm button; defaults to "Confirm". */
+    confirmText?: string;
+    /** Label of the cancel button; defaults to "Cancel". */
+    cancelText?: string;
+}
 
 /**
  * Themed confirmation modal with customizable title, message, and action buttons.
- * @param {object} props - Component props
- * @param {boolean} props.visible - Whether the modal is visible
- * @param {string} props.title - Dialog title
- * @param {string} props.message - Dialog message body
- * @param {Function} props.onCancel - Cancel button callback
- * @param {Function} props.onConfirm - Confirm button callback
- * @param {string} [props.confirmText] - Custom confirm button label
- * @param {string} [props.cancelText] - Custom cancel button label
- * @returns {React.ReactElement} Rendered confirm modal
+ * It has no texts of its own, only the shared `common` words for its default labels.
+ * @param props - Component props, see {@link ConfirmModalProps}
+ * @returns Rendered confirm modal
  */
-const ConfirmModal = ({ visible, title, message, onCancel, onConfirm, confirmText, cancelText }) => {
+const ConfirmModal = ({
+    visible,
+    title,
+    message,
+    onCancel,
+    onConfirm,
+    confirmText,
+    cancelText,
+}: ConfirmModalProps): ReactElement => {
     const { colors } = useTheme();
-    const { t } = useTranslation();
+    const { t } = useTranslations(common);
 
     return (
         <Modal
@@ -38,14 +57,14 @@ const ConfirmModal = ({ visible, title, message, onCancel, onConfirm, confirmTex
                                     style={[styles.button, { backgroundColor: colors.background }]}
                                     onPress={onCancel}
                                 >
-                                    <Text style={[styles.buttonText, { color: colors.text }]}>{cancelText || t('common.cancel')}</Text>
+                                    <Text style={[styles.buttonText, { color: colors.text }]}>{cancelText || t('common:cancel')}</Text>
                                 </TouchableOpacity>
 
                                 <TouchableOpacity
-                                    style={[styles.button, styles.confirmButton, { backgroundColor: colors.primary }]}
+                                    style={[styles.button, { backgroundColor: colors.primary }]}
                                     onPress={onConfirm}
                                 >
-                                    <Text style={[styles.buttonText, styles.confirmButtonText]}>{confirmText || t('common.confirm')}</Text>
+                                    <Text style={[styles.buttonText, styles.confirmButtonText]}>{confirmText || t('common:confirm')}</Text>
                                 </TouchableOpacity>
                             </View>
                         </View>
@@ -96,8 +115,6 @@ const styles = StyleSheet.create({
         borderRadius: 8,
         minWidth: 80,
         alignItems: 'center',
-    },
-    confirmButton: {
     },
     buttonText: {
         fontSize: 15,

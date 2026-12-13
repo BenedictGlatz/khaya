@@ -507,9 +507,9 @@ const DietScreen = ({ navigation }) => {
                 t('diet.deleteCategory'),
                 t('diet.deleteCategoryMessage'),
                 [
-                    { text: t('common.cancel'), style: 'cancel' },
+                    { text: t('common:cancel'), style: 'cancel' },
                     {
-                        text: t('common.delete'),
+                        text: t('common:delete'),
                         style: 'destructive',
                         onPress: async () => {
                             // Delete all meals in this slot
@@ -854,7 +854,7 @@ const DietScreen = ({ navigation }) => {
                                                 { color: meal.consumedAt ? colors.textMuted : colors.text },
                                             ]}>{meal.dishName}</Text>
                                             <Text style={[styles.mealCardDetails, { color: colors.textSecondary }]}>
-                                                {Math.round(meal.calories)} kcal • {Math.round(meal.protein)}g {t('common.protein')}
+                                                {Math.round(meal.calories)} kcal • {Math.round(meal.protein)}g {t('common:protein')}
                                             </Text>
                                         </View>
                                         <TouchableOpacity

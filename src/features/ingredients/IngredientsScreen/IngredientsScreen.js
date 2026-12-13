@@ -72,7 +72,7 @@ const IngredientsScreen = ({ navigation }) => {
             setModalVisible(false);
             loadIngredients();
         } else {
-            Alert.alert(t('common.error'), t('ingredients.errorSave'));
+            Alert.alert(t('common:error'), t('ingredients.errorSave'));
         }
     };
 
@@ -83,7 +83,7 @@ const IngredientsScreen = ({ navigation }) => {
             setEditingIngredient(null);
             loadIngredients();
         } else {
-            Alert.alert(t('common.error'), t('ingredients.errorUpdate'));
+            Alert.alert(t('common:error'), t('ingredients.errorUpdate'));
         }
     };
 
@@ -92,16 +92,16 @@ const IngredientsScreen = ({ navigation }) => {
             t('ingredients.deleteIngredient'),
             t('ingredients.deleteConfirm', { name }),
             [
-                { text: t('common.cancel'), style: 'cancel' },
+                { text: t('common:cancel'), style: 'cancel' },
                 {
-                    text: t('common.delete'),
+                    text: t('common:delete'),
                     style: 'destructive',
                     onPress: async () => {
                         const success = await deleteIngredient(id);
                         if (success) {
                             loadIngredients();
                         } else {
-                            Alert.alert(t('common.error'), t('ingredients.errorDelete'));
+                            Alert.alert(t('common:error'), t('ingredients.errorDelete'));
                         }
                     },
                 },

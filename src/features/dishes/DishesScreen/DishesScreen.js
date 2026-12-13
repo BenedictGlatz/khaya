@@ -64,7 +64,7 @@ const DishesScreen = ({ navigation }) => {
             setModalVisible(false);
             loadDishes();
         } else {
-            Alert.alert(t('common.error'), t('dishes.errorSave'));
+            Alert.alert(t('common:error'), t('dishes.errorSave'));
         }
     };
 
@@ -75,7 +75,7 @@ const DishesScreen = ({ navigation }) => {
             setEditingDish(null);
             loadDishes();
         } else {
-            Alert.alert(t('common.error'), t('dishes.errorUpdate'));
+            Alert.alert(t('common:error'), t('dishes.errorUpdate'));
         }
     };
 
@@ -84,16 +84,16 @@ const DishesScreen = ({ navigation }) => {
             t('dishes.deleteDish'),
             t('dishes.deleteConfirm', { name }),
             [
-                { text: t('common.cancel'), style: 'cancel' },
+                { text: t('common:cancel'), style: 'cancel' },
                 {
-                    text: t('common.delete'),
+                    text: t('common:delete'),
                     style: 'destructive',
                     onPress: async () => {
                         const success = await deleteDish(id);
                         if (success) {
                             loadDishes();
                         } else {
-                            Alert.alert(t('common.error'), t('dishes.errorDelete'));
+                            Alert.alert(t('common:error'), t('dishes.errorDelete'));
                         }
                     },
                 },
