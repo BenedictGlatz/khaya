@@ -5,18 +5,29 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
-import { WEEKDAYS } from '../profileForm';
-import type { Weekday } from '../profileForm';
 import strings from './ShoppingDayPicker.i18n';
+
+// The buttons in display order, Monday first; values as `Date.getDay()` numbers them.
+const DAYS = [
+    { value: 1, key: 'mon' },
+    { value: 2, key: 'tue' },
+    { value: 3, key: 'wed' },
+    { value: 4, key: 'thu' },
+    { value: 5, key: 'fri' },
+    { value: 6, key: 'sat' },
+    { value: 0, key: 'sun' },
+] as const;
 
 /** Props of {@link ShoppingDayPicker}. */
 export interface ShoppingDayPickerProps {
-    selected: Weekday;
-    onSelect: (day: Weekday) => void;
+    /** The selected day, 0 = Sunday … 6 = Saturday. */
+    selected: number;
+    onSelect: (day: number) => void;
 }
 
 /**
- * A row of short weekday buttons to pick the day the user goes shopping.
+ * A row of short weekday buttons to pick the day the user goes shopping,
+ * which is also the day the planner week starts on.
  * @param props - Component props, see {@link ShoppingDayPickerProps}
  * @returns The picker
  */
@@ -28,18 +39,19 @@ const ShoppingDayPicker = ({ selected, onSelect }: ShoppingDayPickerProps): Reac
     return (
         <View style={styles.container}>
             <Text style={styles.label}>{t('label')}</Text>
+            <Text style={styles.hint}>{t('hint')}</Text>
             <View style={styles.days}>
-                {WEEKDAYS.map(day => {
-                    const isSelected = selected === day;
+                {DAYS.map(day => {
+                    const isSelected = selected === day.value;
                     return (
                         <TouchableOpacity
-                            key={day}
+                            key={day.value}
                             style={[styles.dayButton, isSelected && styles.dayButtonActive]}
-                            onPress={() => onSelect(day)}
+                            onPress={() => onSelect(day.value)}
                             accessibilityRole="radio"
                             accessibilityState={{ selected: isSelected }}
                         >
-                            <Text style={[styles.dayButtonText, isSelected && styles.dayButtonTextActive]}>{t(day)}</Text>
+                            <Text style={[styles.dayButtonText, isSelected && styles.dayButtonTextActive]}>{t(day.key)}</Text>
                         </TouchableOpacity>
                     );
                 })}
@@ -56,7 +68,11 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         fontSize: 14,
         fontWeight: '500',
         color: colors.textSecondary,
-        marginBottom: 8,
+        marginBottom: 4,
+    },
+    hint: {
+        fontSize: 12,
+        color: colors.textSecondary,
     },
     days: {
         flexDirection: 'row',
@@ -82,7 +98,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         fontWeight: '500',
     },
     dayButtonTextActive: {
-        color: colors.background,
+        color: colors.onPrimary,
         fontWeight: '600',
     },
 });

@@ -135,7 +135,7 @@ const ProfileSetupScreen = ({ navigation }: RootScreenProps<'ProfileSetup'>): Re
                         suffix="€"
                     />
 
-                    <ShoppingDayPicker selected={values.shoppingDay} onSelect={day => setField('shoppingDay', day)} />
+                    <ShoppingDayPicker selected={values.weekStartDay} onSelect={day => setField('weekStartDay', day)} />
                 </View>
 
                 <ActivityHoursFields values={values.activities} onChange={form.setActivity} />

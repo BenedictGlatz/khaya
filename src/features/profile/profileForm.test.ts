@@ -20,7 +20,7 @@ const completeForm: ProfileFormValues = {
     initialWeight: '65.5',
     kcalAdjustment: '-200',
     gymCost: '29.90',
-    shoppingDay: 'Friday',
+    weekStartDay: 5,
 };
 
 describe('activity hours', () => {
@@ -46,13 +46,19 @@ describe('validateProfileForm', () => {
                 height: 170,
                 kcalAdjustment: -200,
                 gymCost: 29.9,
-                shoppingDay: 'Friday',
+                settings: { weekStartDay: 5 },
                 activities: { sleep: 8, sitLie: 0, sit: 9, sitWalk: 3, walkStand: 2, stressful: 2 },
                 createdAt: NOW.toISOString(),
                 updatedAt: NOW.toISOString(),
             },
             initialWeightKg: 65.5,
         });
+    });
+
+    it('keeps the other stored settings and changes only the week start', () => {
+        const stored = { goalPhase: 'cut', weekStartDay: 1, notifications: false };
+        const result = validateProfileForm(completeForm, false, NOW, stored);
+        expect('profile' in result && result.profile.settings).toEqual({ goalPhase: 'cut', weekStartDay: 5, notifications: false });
     });
 
     it('does not ask for the weight once a profile exists', () => {
@@ -84,8 +90,7 @@ describe('toProfileFormValues', () => {
         weight: 80,
         kcalAdjustment: 150,
         gymCost: null,
-        shoppingDay: 'Sunday',
-        settings: normalizeProfileSettings(null),
+        settings: { ...normalizeProfileSettings(null), weekStartDay: 0 },
         activities: { sleep: 7, sitLie: 1, sit: 10, sitWalk: 2, walkStand: 2, stressful: 2 },
     };
 
@@ -98,14 +103,14 @@ describe('toProfileFormValues', () => {
             initialWeight: '',
             kcalAdjustment: '150',
             gymCost: '',
-            shoppingDay: 'Sunday',
+            weekStartDay: 0,
             activities: { sleep: '7', sitLie: '1', sit: '10', sitWalk: '2', walkStand: '2', stressful: '2' },
         });
     });
 
-    it('falls back to the defaults for missing activities and an unknown shopping day', () => {
-        const values = toProfileFormValues({ ...stored, activities: null, shoppingDay: 'Someday' });
+    it('falls back to the defaults for missing activities and an unknown week start', () => {
+        const values = toProfileFormValues({ ...stored, activities: null, settings: { ...stored.settings, weekStartDay: 'Someday' } });
         expect(values.activities).toEqual(DEFAULT_PROFILE_FORM.activities);
-        expect(values.shoppingDay).toBe('Saturday');
+        expect(values.weekStartDay).toBe(DEFAULT_PROFILE_FORM.weekStartDay);
     });
 });
