@@ -16,6 +16,10 @@ flowchart LR
     ss -. "re-signs every 7 days<br/>automatically in the background" .-> phone
 ```
 
+How: on GitHub, Actions → **iOS unsigned build** → *Run workflow* (it also runs for a `v*` tag).
+The `.ipa` is attached to the run as the artifact `FitFuel-unsigned-ipa` for 30 days. The workflow
+is `.github/workflows/ios-unsigned.yml`.
+
 Limits: signing expires after 7 days (SideStore refreshes it), at most 3 sideloaded apps, and some
 capabilities (for example push notifications) are not available.
 
