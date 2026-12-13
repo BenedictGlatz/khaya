@@ -4,12 +4,21 @@
  */
 
 import { saveIngredient, saveDish } from '@core/storage';
+import type { DishInput, IngredientInput } from '@core/storage/types';
 import { createLogger } from '@core/logger';
+
+/** What a seeding run did, or why it failed. */
+export interface SeedResult {
+    success: boolean;
+    ingredientsAdded?: number;
+    dishesAdded?: number;
+    error?: string;
+}
 
 const logger = createLogger('Seed');
 
 // Sample ingredients with realistic nutritional data
-const sampleIngredients = [
+const sampleIngredients: IngredientInput[] = [
     // Proteins
     { name: 'Chicken Breast', gramsPerPackage: 500, gramsInStock: 1000, caloriesPer100g: 165, proteinPer100g: 31, carbsPer100g: 0, fatPer100g: 3.6, pricePerPackage: 6.99 },
     { name: 'Ground Beef (Lean)', gramsPerPackage: 500, gramsInStock: 500, caloriesPer100g: 250, proteinPer100g: 26, carbsPer100g: 0, fatPer100g: 15, pricePerPackage: 5.49 },
@@ -40,58 +49,60 @@ const sampleIngredients = [
 ];
 
 // Sample dishes with ingredient combinations
-const createSampleDishes = (ingredientIds) => {
-    // Note: ingredientIds should be the actual IDs returned from saving ingredients
+const createSampleDishes = (ingredientIds: number[]): DishInput[] => {
+    // ingredientIds are the IDs returned from saving the sample ingredients, in
+    // the same order. A missing ID (a failed save) becomes 0 and matches nothing.
+    const id = (index: number): number => ingredientIds[index] ?? 0;
     return [
         {
             name: 'Grilled Chicken with Rice & Broccoli',
             servings: 2,
             ingredients: [
-                { ingredientId: ingredientIds[0], grams: 300 }, // Chicken Breast
-                { ingredientId: ingredientIds[6], grams: 150 }, // Rice
-                { ingredientId: ingredientIds[12], grams: 200 }, // Broccoli
-                { ingredientId: ingredientIds[17], grams: 10 },  // Olive Oil
+                { ingredientId: id(0), grams: 300 }, // Chicken Breast
+                { ingredientId: id(6), grams: 150 }, // Rice
+                { ingredientId: id(12), grams: 200 }, // Broccoli
+                { ingredientId: id(17), grams: 10 },  // Olive Oil
             ],
         },
         {
             name: 'Spaghetti Bolognese',
             servings: 3,
             ingredients: [
-                { ingredientId: ingredientIds[7], grams: 300 },  // Spaghetti
-                { ingredientId: ingredientIds[1], grams: 400 },  // Ground Beef
-                { ingredientId: ingredientIds[14], grams: 300 }, // Tomatoes
-                { ingredientId: ingredientIds[16], grams: 100 }, // Onions
-                { ingredientId: ingredientIds[17], grams: 15 },  // Olive Oil
+                { ingredientId: id(7), grams: 300 },  // Spaghetti
+                { ingredientId: id(1), grams: 400 },  // Ground Beef
+                { ingredientId: id(14), grams: 300 }, // Tomatoes
+                { ingredientId: id(16), grams: 100 }, // Onions
+                { ingredientId: id(17), grams: 15 },  // Olive Oil
             ],
         },
         {
             name: 'Salmon with Quinoa & Vegetables',
             servings: 2,
             ingredients: [
-                { ingredientId: ingredientIds[2], grams: 300 },  // Salmon
-                { ingredientId: ingredientIds[11], grams: 150 }, // Quinoa
-                { ingredientId: ingredientIds[15], grams: 150 }, // Bell Peppers
-                { ingredientId: ingredientIds[12], grams: 150 }, // Broccoli
-                { ingredientId: ingredientIds[17], grams: 10 },  // Olive Oil
+                { ingredientId: id(2), grams: 300 },  // Salmon
+                { ingredientId: id(11), grams: 150 }, // Quinoa
+                { ingredientId: id(15), grams: 150 }, // Bell Peppers
+                { ingredientId: id(12), grams: 150 }, // Broccoli
+                { ingredientId: id(17), grams: 10 },  // Olive Oil
             ],
         },
         {
             name: 'Protein Breakfast Bowl',
             servings: 1,
             ingredients: [
-                { ingredientId: ingredientIds[3], grams: 150 },  // Eggs
-                { ingredientId: ingredientIds[10], grams: 100 }, // Bread
-                { ingredientId: ingredientIds[14], grams: 50 },  // Tomatoes
-                { ingredientId: ingredientIds[13], grams: 30 },  // Spinach
+                { ingredientId: id(3), grams: 150 },  // Eggs
+                { ingredientId: id(10), grams: 100 }, // Bread
+                { ingredientId: id(14), grams: 50 },  // Tomatoes
+                { ingredientId: id(13), grams: 30 },  // Spinach
             ],
         },
         {
             name: 'Greek Yogurt Power Bowl',
             servings: 1,
             ingredients: [
-                { ingredientId: ingredientIds[4], grams: 250 },  // Greek Yogurt
-                { ingredientId: ingredientIds[9], grams: 50 },   // Oats
-                { ingredientId: ingredientIds[19], grams: 30 },  // Almonds
+                { ingredientId: id(4), grams: 250 },  // Greek Yogurt
+                { ingredientId: id(9), grams: 50 },   // Oats
+                { ingredientId: id(19), grams: 30 },  // Almonds
             ],
         },
     ];
@@ -99,15 +110,15 @@ const createSampleDishes = (ingredientIds) => {
 
 /**
  * Populate the database with sample ingredients and dishes.
- * @returns {Promise<{success: boolean, ingredientsAdded?: number, dishesAdded?: number, error?: string}>} Seeding result
+ * @returns Seeding result
  */
-export const seedDatabase = async () => {
+export const seedDatabase = async (): Promise<SeedResult> => {
     logger.info('Starting database seeding...');
 
     try {
         // Save all ingredients
         logger.info('Adding 20 sample ingredients...');
-        const ingredientIds = [];
+        const ingredientIds: number[] = [];
 
         for (const ingredient of sampleIngredients) {
             const result = await saveIngredient(ingredient);
@@ -148,7 +159,7 @@ export const seedDatabase = async () => {
         logger.error('Seeding failed:', error);
         return {
             success: false,
-            error: error.message,
+            error: error instanceof Error ? error.message : String(error),
         };
     }
 };

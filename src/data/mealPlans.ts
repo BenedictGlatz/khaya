@@ -1,15 +1,35 @@
-// Pre-made meal plans with different calorie targets
-// Users can select from these or create their own
+// Pre-made meal plans with different calorie targets.
+// Predates the meal planning in storage and is imported by nothing but its own
+// tests: kept as known dead code until it is removed deliberately.
 
-import { FOOD_DATABASE, calculateMealTotals } from './foodDatabase';
+import { calculateMealTotals } from './foodDatabase';
+import type { FoodId, FoodNutrition } from './foodDatabase';
 
 // Days of the week
-export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
+
+/** A day of the week, as used for the keys of a plan. */
+export type DayName = typeof DAYS[number];
 
 // Meal types
-export const MEAL_TYPES = ['breakfast', 'lunch', 'dinner', 'snack1', 'snack2'];
+export const MEAL_TYPES = ['breakfast', 'lunch', 'dinner', 'snack1', 'snack2'] as const;
 
-export const MEAL_TYPE_LABELS = {
+/** One of the five meals of a day. */
+export type MealType = typeof MEAL_TYPES[number];
+
+/** The food chosen for each meal of one day; null for an empty meal. */
+export type DayMeals = Record<MealType, FoodId | null>;
+
+/** A week of meals with the calorie target it was designed for. */
+export interface SampleMealPlan {
+    id: string;
+    name: string;
+    targetCalories: number;
+    isCustom?: boolean;
+    meals: Record<DayName, DayMeals>;
+}
+
+export const MEAL_TYPE_LABELS: Record<MealType, string> = {
     breakfast: 'Breakfast',
     lunch: 'Lunch',
     dinner: 'Dinner',
@@ -18,7 +38,7 @@ export const MEAL_TYPE_LABELS = {
 };
 
 // Sample meal plans with different calorie targets
-export const SAMPLE_MEAL_PLANS = [
+export const SAMPLE_MEAL_PLANS: SampleMealPlan[] = [
     {
         id: 'plan_2293',
         name: 'Balanced Plan',
@@ -121,22 +141,27 @@ export const SAMPLE_MEAL_PLANS = [
 
 /**
  * Calculate combined daily nutritional totals for one day's meals.
- * @param {object} dayMeals - Object mapping meal slots to food IDs
- * @returns {{calories: number, protein: number, carbs: number, fat: number}} Daily totals
+ * @param dayMeals - Object mapping meal slots to food IDs
+ * @returns Daily totals
  */
-export const calculateDayTotals = (dayMeals) => {
-    const foodIds = Object.values(dayMeals).filter(id => id !== null);
+export const calculateDayTotals = (dayMeals: Partial<Record<MealType, string | null>>): FoodNutrition => {
+    const foodIds: string[] = [];
+    for (const foodId of Object.values(dayMeals)) {
+        if (foodId) {
+            foodIds.push(foodId);
+        }
+    }
     return calculateMealTotals(foodIds);
 };
 
 /**
  * Calculate weekly average nutritional values for a meal plan.
- * @param {object} plan - Meal plan with meals keyed by day name
- * @returns {{calories: number, protein: number, carbs: number, fat: number}} Weekly averages
+ * @param plan - Meal plan with meals keyed by day name
+ * @returns Weekly averages
  */
-export const calculateWeeklyAverage = (plan) => {
+export const calculateWeeklyAverage = (plan: SampleMealPlan): FoodNutrition => {
     const dailyTotals = DAYS.map(day => calculateDayTotals(plan.meals[day]));
-    const totals = dailyTotals.reduce((acc, day) => ({
+    const totals = dailyTotals.reduce<FoodNutrition>((acc, day) => ({
         calories: acc.calories + day.calories,
         protein: acc.protein + day.protein,
         carbs: acc.carbs + day.carbs,
@@ -153,19 +178,27 @@ export const calculateWeeklyAverage = (plan) => {
 
 /**
  * Create an empty meal plan template with null slots for all days.
- * @param {string} name - Name for the new meal plan
- * @param {number} targetCalories - Daily calorie target
- * @returns {object} Empty meal plan object
+ * @param name - Name for the new meal plan
+ * @param targetCalories - Daily calorie target
+ * @returns Empty meal plan object
  */
-export const createEmptyMealPlan = (name, targetCalories) => ({
-    id: `plan_${Date.now()}`,
-    name,
-    targetCalories,
-    isCustom: true,
-    meals: DAYS.reduce((acc, day) => {
-        acc[day] = { breakfast: null, lunch: null, dinner: null, snack1: null, snack2: null };
-        return acc;
-    }, {}),
-});
+export const createEmptyMealPlan = (name: string, targetCalories: number): SampleMealPlan => {
+    const emptyDay = (): DayMeals => ({ breakfast: null, lunch: null, dinner: null, snack1: null, snack2: null });
+    return {
+        id: `plan_${Date.now()}`,
+        name,
+        targetCalories,
+        isCustom: true,
+        meals: {
+            Monday: emptyDay(),
+            Tuesday: emptyDay(),
+            Wednesday: emptyDay(),
+            Thursday: emptyDay(),
+            Friday: emptyDay(),
+            Saturday: emptyDay(),
+            Sunday: emptyDay(),
+        },
+    };
+};
 
 export default SAMPLE_MEAL_PLANS;

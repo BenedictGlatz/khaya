@@ -1,11 +1,11 @@
 import {
     DAYS,
-    MEAL_TYPES,
     SAMPLE_MEAL_PLANS,
     calculateDayTotals,
     calculateWeeklyAverage,
     createEmptyMealPlan,
-} from '@data/mealPlans';
+} from './mealPlans';
+import type { SampleMealPlan } from './mealPlans';
 import { FOOD_DATABASE } from '@data/foodDatabase';
 
 describe('calculateDayTotals', () => {
@@ -30,9 +30,18 @@ describe('calculateDayTotals', () => {
     });
 });
 
+// The first sample plan; failing loudly here beats a confusing failure later.
+const firstSamplePlan = (): SampleMealPlan => {
+    const plan = SAMPLE_MEAL_PLANS[0];
+    if (!plan) {
+        throw new Error('SAMPLE_MEAL_PLANS is empty');
+    }
+    return plan;
+};
+
 describe('calculateWeeklyAverage', () => {
     it('returns averaged macros for a sample plan', () => {
-        const plan = SAMPLE_MEAL_PLANS[0];
+        const plan = firstSamplePlan();
         const avg = calculateWeeklyAverage(plan);
         expect(avg.calories).toBeGreaterThan(0);
         expect(avg.protein).toBeGreaterThan(0);
@@ -41,7 +50,7 @@ describe('calculateWeeklyAverage', () => {
     });
 
     it('returns rounded integer values', () => {
-        const plan = SAMPLE_MEAL_PLANS[0];
+        const plan = firstSamplePlan();
         const avg = calculateWeeklyAverage(plan);
         expect(avg.calories).toBe(Math.round(avg.calories));
         expect(avg.protein).toBe(Math.round(avg.protein));

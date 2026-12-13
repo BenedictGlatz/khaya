@@ -77,7 +77,7 @@ and `App.js` alone has 59 indent errors against the 4-space rule because of it.
 | Rule | Count |
 |---|---|
 | `react-native/no-unused-styles` | 0 |
-| `no-unused-vars` | 37 warnings |
+| `no-unused-vars` | 34 warnings |
 | `no-console` | 9 warnings (mostly `logger.ts` and its test, where it is legitimate) |
 | `react-hooks/exhaustive-deps` | 4 warnings |
 | **errors** | **0** |
@@ -87,7 +87,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **131 tests across 12 suites, all passing.** A drop in that count means a test file
+Test baseline: **134 tests across 13 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -117,10 +117,15 @@ renders), awaits `initDatabase()` behind a loading gate, then mounts the provide
 `GestureHandlerRootView → SafeAreaProvider → ThemeProvider → AppNavigator`. Screens can therefore
 assume the database is open and the theme is available; they never re-check.
 
-`src/navigation/AppNavigator.js` is a native-stack navigator with `headerShown: false` and
+`src/navigation/AppNavigator.tsx` is a native-stack navigator with `headerShown: false` and
 `animation: 'none'` globally. Its `initialRouteName` is chosen at runtime: `Dashboard` if a profile
 with a name exists, otherwise `Welcome`. There is no tab navigator — `BottomNav` is a plain
 component each screen renders itself and drives via `navigation.navigate`.
+
+The routes and their params are declared once, in `RootStackParamList` (`src/navigation/types.ts`),
+which is also registered globally for React Navigation, so `navigation.navigate('Diet')` and
+`useNavigation()` are type-checked everywhere. A new screen is added there first. Screens type their
+props with `RootScreenProps<'Diet'>`.
 
 ### Persistence — the three-file trick
 
@@ -205,6 +210,8 @@ disagree. Two rules that are easy to break:
 **Known dead code**, kept only so its removal is a deliberate decision rather than a side effect of
 a move: `MealCard` and the `NutrientBar` it alone uses, plus `CalorieRing` and `MacroCard`, which
 are imported by nothing but their own tests. `CompactCalorieMacros` superseded the latter two.
+Likewise `src/data/` (a static food list and sample week plans that predate the ingredient and dish
+tables) and `core/utils/confirmAlert.ts` (nothing calls it yet).
 
 ### Domain calculations — `src/core/calculations/`
 
@@ -228,7 +235,7 @@ AsyncStorage, defaulting to dark. Components take colors from `useTheme()` and b
 the component (`const styles = createStyles(colors)`), because a module-level `StyleSheet.create`
 cannot see the theme.
 
-`src/i18n/i18n.js` initialises i18next with `en` and `de`, picking the device language on first
+`src/i18n/i18n.ts` initialises i18next with `en` and `de`, picking the device language on first
 launch and remembering an explicit choice. Both locale files must stay at the same key count.
 
 ## Project conventions
@@ -265,8 +272,9 @@ launch and remembering an explicit choice. Both locale files must stay at the sa
 
 - **No hard-coded user-facing strings.** Everything goes through `react-i18next` with namespaced
   keys (`dashboard.goodMorning`, `cart.selected`). **Add the key to `en` and `de` in the same
-  commit** — the two files are currently at 370 keys each and must stay equal. Known exception
-  still to fix: `src/core/utils/confirmAlert.js` hard-codes `Cancel` and `Delete`.
+  commit** — the two files are currently at 370 keys each and must stay equal. Code outside React
+  components translates through the i18n instance: `import i18n from '@i18n/i18n'`, then
+  `i18n.t('common.cancel')`.
 - **TypeScript for everything new.** The codebase is mid-migration from JavaScript
   ([ADR 0007](docs/adr/0007-typescript-incremental-migration.md)): `allowJs` lets both coexist, but
   every **new** file is `.ts`/`.tsx`, and a file you substantially rewrite is converted too, with

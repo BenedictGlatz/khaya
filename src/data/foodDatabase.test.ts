@@ -1,4 +1,4 @@
-import { FOOD_DATABASE, getFoodsByCategory, getAllFoods, calculateMealTotals } from '@data/foodDatabase';
+import { FOOD_DATABASE, getFoodsByCategory, getAllFoods, calculateMealTotals } from './foodDatabase';
 
 describe('getFoodsByCategory', () => {
     it('returns only breakfast items for "breakfast"', () => {

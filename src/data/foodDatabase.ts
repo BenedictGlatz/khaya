@@ -1,7 +1,25 @@
-// Dummy food database with nutritional values
-// To be replaced with actual database later
+// Dummy food database with nutritional values.
+// Predates the ingredient and dish tables in storage and is imported by nothing
+// but its own tests: kept as known dead code until it is removed deliberately.
 
-/** @type {object} Static food database keyed by food ID */
+import type { Nutrition } from '@core/calculations';
+
+/** The meal a food belongs to. */
+export type FoodCategory = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+
+/** Calories and macros of a food or a meal; the static database has no prices. */
+export type FoodNutrition = Omit<Nutrition, 'price'>;
+
+/** One food with the nutrition of a single serving. */
+export interface Food extends FoodNutrition {
+    id: string;
+    name: string;
+    category: FoodCategory;
+    /** Serving size in grams. */
+    servingSize: number;
+}
+
+/** Static food database keyed by food ID. */
 export const FOOD_DATABASE = {
     // Breakfast items
     muesli: {
@@ -160,39 +178,46 @@ export const FOOD_DATABASE = {
         carbs: 8,
         fat: 4,
     },
-};
+} satisfies Record<string, Food>;
+
+/** The ID of a food in the static database. */
+export type FoodId = keyof typeof FOOD_DATABASE;
+
+// The same table, looked up by an arbitrary string that may not be a known ID.
+const FOODS_BY_ID: Partial<Record<string, Food>> = FOOD_DATABASE;
 
 /**
  * Get all food items belonging to a specific category.
- * @param {string} category - Food category (e.g. 'breakfast', 'lunch', 'dinner', 'snack')
- * @returns {Array<object>} Filtered food items
+ * @param category - Food category (e.g. 'breakfast', 'lunch', 'dinner', 'snack')
+ * @returns Filtered food items
  */
-export const getFoodsByCategory = (category) => {
-    return Object.values(FOOD_DATABASE).filter(food => food.category === category);
+export const getFoodsByCategory = (category: string): Food[] => {
+    return getAllFoods().filter(food => food.category === category);
 };
 
 /**
  * Get all food items from the database.
- * @returns {Array<object>} All food items
+ * @returns All food items
  */
-export const getAllFoods = () => Object.values(FOOD_DATABASE);
+export const getAllFoods = (): Food[] => Object.values(FOOD_DATABASE);
 
 /**
  * Calculate combined nutritional totals for a list of food IDs.
- * @param {Array<string>} foodIds - Array of food database IDs
- * @returns {{calories: number, protein: number, carbs: number, fat: number}} Combined totals
+ * @param foodIds - Array of food database IDs; unknown IDs are skipped
+ * @returns Combined totals
  */
-export const calculateMealTotals = (foodIds) => {
-    return foodIds.reduce((totals, foodId) => {
-        const food = FOOD_DATABASE[foodId];
+export const calculateMealTotals = (foodIds: readonly string[]): FoodNutrition => {
+    const totals: FoodNutrition = { calories: 0, protein: 0, carbs: 0, fat: 0 };
+    for (const foodId of foodIds) {
+        const food = FOODS_BY_ID[foodId];
         if (food) {
             totals.calories += food.calories;
             totals.protein += food.protein;
             totals.carbs += food.carbs;
             totals.fat += food.fat;
         }
-        return totals;
-    }, { calories: 0, protein: 0, carbs: 0, fat: 0 });
+    }
+    return totals;
 };
 
 export default FOOD_DATABASE;
