@@ -8,6 +8,21 @@ import { UNSECTIONED_KEY } from '../shoppingList';
 import type { ShoppingSection } from '../shoppingList';
 import strings from './CartSectionGroup.i18n';
 
+/**
+ * The title a store section is shown with: its own name, "Section 3" without
+ * one, or "Other" for items without a section.
+ * @returns A function giving a section's title in the current language
+ */
+export const useSectionTitle = (): ((section: ShoppingSection) => string) => {
+    const { t } = useTranslations(strings);
+    return (section: ShoppingSection): string => {
+        if (section.key === UNSECTIONED_KEY) {
+            return t('other');
+        }
+        return section.customName ?? t('section', { num: section.key });
+    };
+};
+
 /** Props of {@link CartSectionGroup}. */
 export interface CartSectionGroupProps {
     section: ShoppingSection;
@@ -23,13 +38,8 @@ export interface CartSectionGroupProps {
  */
 const CartSectionGroup = ({ section, isChecked, onToggle }: CartSectionGroupProps): ReactElement => {
     const { colors } = useTheme();
-    const { t } = useTranslations(strings);
+    const title = useSectionTitle()(section);
     const isUnsectioned = section.key === UNSECTIONED_KEY;
-
-    let title = section.customName ?? t('section', { num: section.key });
-    if (isUnsectioned) {
-        title = t('other');
-    }
 
     return (
         <View style={styles.sectionGroup}>

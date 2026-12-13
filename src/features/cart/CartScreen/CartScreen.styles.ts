@@ -14,6 +14,8 @@ export const styles = StyleSheet.create({
     },
     headerTitle: { fontSize: 20, fontWeight: '600' },
     headerSubtitle: { fontSize: 13, marginTop: 2 },
+    // Top right of the centred header.
+    shareButton: { position: 'absolute', right: 16, top: 16, padding: 6 },
 
     scrollView: { flex: 1 },
     scrollContent: { paddingHorizontal: 16, paddingTop: 8 },
