@@ -20,6 +20,21 @@ These can happen alongside the coding tasks and remove risk early.
 
 ## For a coding session
 
+### 0. M1: Continue the TypeScript migration (one slice per branch)
+
+Tooling and the first slice (`core/calculations`, `core/constants`, `core/logger`, `theme`) are
+merged. Convert the next slices in this order, one `refactor/ts-<slice>` branch each, with `git mv`
+so history follows; `npm run typecheck`, lint and tests must pass after each:
+
+1. `core/storage`: define the row and domain types (`Ingredient`, `Dish`, `MealPlanEntry`,
+   `Profile`, …) here first; they become the contract M4 sync and the M5 MCP server reuse.
+2. `core/utils`, `data`, `i18n`, `navigation` (typed route params for React Navigation).
+3. `shared` components (typed props).
+4. Features, smallest first: `cart`, `dishes`, `ingredients`, `profile`, `settings`, `dashboard`,
+   `diet`. Do the 400-line splits (task 3) as part of converting that feature.
+5. `App.js`, `index.js`; then switch `allowJs` off and remove the `.js` parts of the Jest and ESLint
+   globs.
+
 ### 1. M1: Clear the genuine lint warnings
 
 - Run `npm run lint`; fix the five genuine `react-native/no-unused-styles` hits (reported as

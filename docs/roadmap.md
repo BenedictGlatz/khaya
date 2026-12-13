@@ -18,9 +18,13 @@ Goal: a clean base before the app grows a backend.
 - Lint at zero warnings (baseline in `CLAUDE.md`; most `no-unused-styles` hits are false positives).
 - The six files over 400 lines split into hooks and sub-components.
 - `src/utils/confirmAlert.js` strings moved into i18n.
+- TypeScript migration ([ADR 0007](adr/0007-typescript-incremental-migration.md)): tooling, `core`
+  calculations, constants, logger and theme are done; storage, `shared`, `data`, `navigation` and
+  the features follow slice by slice.
 
 Done when: `npm run lint` shows 0 problems (genuine ones fixed, false positives suppressed with a
-reason), no source file is over 400 lines, all tests pass.
+reason), no source file is over 400 lines, no `.js` file is left in `src/` (`allowJs` off), and
+`npm run typecheck` and all tests pass.
 
 ## M2 — Fit Fuel on the iPhone, free ⏳
 

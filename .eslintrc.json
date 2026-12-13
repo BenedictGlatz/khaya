@@ -106,7 +106,50 @@
     "overrides": [
         {
             "files": [
-                "src/**/*.test.js"
+                "src/**/*.ts",
+                "src/**/*.tsx"
+            ],
+            "parser": "@typescript-eslint/parser",
+            "plugins": [
+                "@typescript-eslint"
+            ],
+            "extends": [
+                "plugin:@typescript-eslint/recommended",
+                "plugin:jsdoc/recommended-typescript"
+            ],
+            "rules": {
+                "no-unused-vars": "off",
+                "@typescript-eslint/no-unused-vars": [
+                    "warn",
+                    {
+                        "argsIgnorePattern": "^_",
+                        "varsIgnorePattern": "^_"
+                    }
+                ],
+                "@typescript-eslint/no-explicit-any": "warn",
+                "@typescript-eslint/consistent-type-imports": "warn",
+                "jsdoc/require-jsdoc": [
+                    "warn",
+                    {
+                        "publicOnly": true,
+                        "require": {
+                            "FunctionDeclaration": true,
+                            "ArrowFunctionExpression": true,
+                            "FunctionExpression": true,
+                            "MethodDefinition": true
+                        }
+                    }
+                ],
+                "jsdoc/require-param-description": "warn",
+                "jsdoc/require-returns-description": "warn",
+                "jsdoc/tag-lines": "off"
+            }
+        },
+        {
+            "files": [
+                "src/**/*.test.js",
+                "src/**/*.test.ts",
+                "src/**/*.test.tsx"
             ],
             "rules": {
                 "jsdoc/require-jsdoc": "off"

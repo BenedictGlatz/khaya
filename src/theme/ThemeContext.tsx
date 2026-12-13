@@ -1,26 +1,41 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import type { ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { darkTheme, lightTheme } from './colors';
+import type { ThemeColors } from './colors';
 import { createLogger } from '@core/logger';
 
 const logger = createLogger('Theme');
 
 const THEME_STORAGE_KEY = '@app_theme';
 
-const ThemeContext = createContext({
+/** What {@link useTheme} hands to a component. */
+export interface ThemeContextValue {
+    isDarkMode: boolean;
+    colors: ThemeColors;
+    toggleTheme: () => void;
+    setDarkMode: (value: boolean) => void;
+}
+
+const ThemeContext = createContext<ThemeContextValue>({
     isDarkMode: true,
     colors: darkTheme,
     toggleTheme: () => { },
     setDarkMode: () => { },
 });
 
+interface ThemeProviderProps {
+    /** Child components to receive theme context. */
+    children: ReactNode;
+}
+
 /**
  * Theme provider component that manages dark/light mode state and persistence.
- * @param {object} props - Component props
- * @param {React.ReactNode} props.children - Child components to receive theme context
- * @returns {React.ReactElement} Theme context provider
+ * @param props - Component props
+ * @param props.children - Child components to receive theme context
+ * @returns Theme context provider
  */
-export const ThemeProvider = ({ children }) => {
+export const ThemeProvider = ({ children }: ThemeProviderProps): React.ReactElement => {
     const [isDarkMode, setIsDarkMode] = useState(true);
 
     useEffect(() => {
@@ -28,7 +43,7 @@ export const ThemeProvider = ({ children }) => {
         loadThemePreference();
     }, []);
 
-    const loadThemePreference = async () => {
+    const loadThemePreference = async (): Promise<void> => {
         try {
             const savedTheme = await AsyncStorage.getItem(THEME_STORAGE_KEY);
             if (savedTheme !== null) {
@@ -39,7 +54,7 @@ export const ThemeProvider = ({ children }) => {
         }
     };
 
-    const saveThemePreference = async (isDark) => {
+    const saveThemePreference = async (isDark: boolean): Promise<void> => {
         try {
             await AsyncStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
         } catch (error) {
@@ -47,13 +62,13 @@ export const ThemeProvider = ({ children }) => {
         }
     };
 
-    const toggleTheme = () => {
+    const toggleTheme = (): void => {
         const newValue = !isDarkMode;
         setIsDarkMode(newValue);
         saveThemePreference(newValue);
     };
 
-    const setDarkMode = (value) => {
+    const setDarkMode = (value: boolean): void => {
         setIsDarkMode(value);
         saveThemePreference(value);
     };
@@ -69,9 +84,9 @@ export const ThemeProvider = ({ children }) => {
 
 /**
  * Hook to access the current theme colors and toggle functions.
- * @returns {{isDarkMode: boolean, colors: object, toggleTheme: Function, setDarkMode: Function}} Theme context value
+ * @returns Theme context value
  */
-export const useTheme = () => {
+export const useTheme = (): ThemeContextValue => {
     const context = useContext(ThemeContext);
     if (!context) {
         throw new Error('useTheme must be used within a ThemeProvider');

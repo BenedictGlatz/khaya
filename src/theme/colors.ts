@@ -1,7 +1,26 @@
 // Color themes for the app
 
-/** @type {object} Dark theme color palette */
-export const darkTheme = {
+/** Every color role a theme must fill. Both palettes implement this shape. */
+export interface ThemeColors {
+    primary: string;
+    primaryDark: string;
+    background: string;
+    surface: string;
+    surfaceLight: string;
+    text: string;
+    textSecondary: string;
+    textMuted: string;
+    success: string;
+    warning: string;
+    error: string;
+    protein: string;
+    carbs: string;
+    fat: string;
+    overlay: string;
+}
+
+/** Dark theme color palette */
+export const darkTheme: ThemeColors = {
     // Primary colors
     primary: '#A3E635', // Lime green
     primaryDark: '#84CC16',
@@ -30,8 +49,8 @@ export const darkTheme = {
     overlay: 'rgba(0, 0, 0, 0.7)',
 };
 
-/** @type {object} Light theme color palette */
-export const lightTheme = {
+/** Light theme color palette */
+export const lightTheme: ThemeColors = {
     // Primary colors
     primary: '#65A30D', // Darker lime green for light mode
     primaryDark: '#4D7C0F',

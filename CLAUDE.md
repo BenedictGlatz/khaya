@@ -45,15 +45,24 @@ npm run test:coverage
 npm run test:e2e
 npm run test:e2e:report                      # writes reports/e2e-report.html
 
-# Lint
+# Lint (.js, .jsx, .ts, .tsx under src/)
 npm run lint
 npm run lint:fix
+
+# Type check (tsc --noEmit; Metro/Babel only strip types, this is the only thing that checks them)
+npm run typecheck
 ```
+
+**Before calling a change done, all three must pass: `npm run lint` (0 errors), `npm run typecheck`
+and `npm test`.**
 
 `.eslintrc.json` is a classic eslintrc file, not a flat config — ESLint is pinned at 8.x for that
 reason. `eslint-plugin-jsdoc` runs with `publicOnly: true`, so it demands JSDoc with described
 `@param`/`@returns` on exported functions, classes and methods, and ignores module-private helpers.
-Test files are exempted by an `overrides` block.
+Test files are exempted by an `overrides` block. `.ts`/`.tsx` files get their own override:
+`@typescript-eslint/parser` with `plugin:@typescript-eslint/recommended` and
+`plugin:jsdoc/recommended-typescript`, which wants JSDoc **without** `{type}` annotations, since the
+types live in the signature.
 
 `npm run lint` only covers `src/`. `App.js`, `index.js` and the config files are **not linted**,
 and `App.js` alone has 59 indent errors against the 4-space rule because of it.
@@ -63,19 +72,19 @@ and `App.js` alone has 59 indent errors against the 4-space rule because of it.
 
 | Rule | Count |
 |---|---|
-| `react-native/no-unused-styles` | 48 warnings |
-| `no-unused-vars` | 29 warnings |
-| `no-console` | 11 warnings (mostly `logger.js`, where it is legitimate) |
+| `react-native/no-unused-styles` | 64 warnings |
+| `no-unused-vars` | 37 warnings |
+| `no-console` | 9 warnings (mostly `logger.ts` and its test, where it is legitimate) |
 | `react-hooks/exhaustive-deps` | 4 warnings |
 | **errors** | **0** |
 
-**Read `react-native/no-unused-styles` with suspicion: 43 of those 48 are false positives.** The
+**Read `react-native/no-unused-styles` with suspicion: 63 of those 64 are false positives.** The
 rule cannot resolve the `createStyles(colors)` theme factory this codebase uses everywhere, so it
 reports styles that are demonstrably referenced. Those show up as `undefined.<name>`; the five
-genuine ones show up as `styles.<name>`. Filter on that distinction before acting on any of them,
+genuine one shows up as `styles.<name>`. Filter on that distinction before acting on any of them,
 and do not restructure working code to satisfy the rule.
 
-Test baseline: **100 tests across 11 suites, all passing.** A drop in that count means a test file
+Test baseline: **120 tests across 11 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -171,8 +180,9 @@ component used by two or more features belongs in `shared/`; one used by a singl
 inside it.
 
 **Imports use the aliases, not relative chains.** They are declared in `babel.config.js` and
-mirrored in the `moduleNameMapper` block of `package.json` — **add a new alias to both or Jest and
-Metro will disagree.** Two rules that are easy to break:
+mirrored in the `moduleNameMapper` block of `package.json` and the `paths` block of
+`tsconfig.json`. **Add a new alias to all three**, or Jest, Metro and the type checker will
+disagree. Two rules that are easy to break:
 
 - A folder's `index.js` re-exports with a **relative** path (`export { default } from './Button';`).
   Writing the alias there makes the barrel import itself and the module recurses until the stack
@@ -245,13 +255,22 @@ launch and remembering an explicit choice. Both locale files must stay at the sa
   keys (`dashboard.goodMorning`, `cart.selected`). **Add the key to `en` and `de` in the same
   commit** — the two files are currently at 370 keys each and must stay equal. Known exception
   still to fix: `src/core/utils/confirmAlert.js` hard-codes `Cancel` and `Delete`.
+- **TypeScript for everything new.** The codebase is mid-migration from JavaScript
+  ([ADR 0007](docs/adr/0007-typescript-incremental-migration.md)): `allowJs` lets both coexist, but
+  every **new** file is `.ts`/`.tsx`, and a file you substantially rewrite is converted too, with
+  `git mv` so history follows it. `strict` and `noUncheckedIndexedAccess` are on. No `any` (use
+  `unknown` and narrow); no `@ts-ignore` (a `@ts-expect-error` with a reason, if truly needed).
+  Types are declared and exported next to the code that owns them (e.g. `GoalPhase` in
+  `calculations.ts`, `ThemeColors` in `colors.ts`), not in a central `types/` dump. Use
+  `import type` for type-only imports.
 - **No magic numbers.** Named constants live in `src/core/constants/`; colors in
-  `src/theme/colors.js`.
+  `src/theme/colors.ts`.
 - **JSDoc on every exported function**, with described `@param` and `@returns`. Enforced by ESLint.
+  In `.ts` files the description only: `@param weight - Body weight in kg`, no `{number}`.
 - **Unit tests are required for all calculation and data-transformation functions.**
 - **Platform parity.** Any change to `database.native.js` needs the matching change in
   `database.web.js`, or web silently diverges. Same for anything added to `storage.js`.
-- **Naming.** `PascalCase.js` for components and screens, `camelCase.js` for everything else,
+- **Naming.** `PascalCase.tsx` for components and screens, `camelCase.ts` for everything else,
   `kebab-case.md` for Markdown. `snake_case` for SQL columns, `camelCase` for the JS objects they
   map to — the database layer does the translation so the rest of the app never sees `snake_case`.
 
@@ -275,17 +294,17 @@ launch and remembering an explicit choice. Both locale files must stay at the sa
 
 ### Testing layout
 
-Unit and component tests sit **next to the code they cover** as `<Module>.test.js`. Component and
-screen folders hold their own test:
+Unit and component tests sit **next to the code they cover** as `<Module>.test.ts(x)` (or `.test.js`
+for modules not yet converted). Component and screen folders hold their own test:
 
 ```
 Button/
-  Button.js
-  Button.test.js
-  index.js
+  Button.tsx
+  Button.test.tsx
+  index.ts
 ```
 
-Jest collects `src/**/*.test.js`. A test placed anywhere else silently never runs, so never invent
+Jest collects `src/**/*.test.{js,jsx,ts,tsx}`. A test placed anywhere else silently never runs, so never invent
 a new location. Component tests render through `ThemeProvider`, since `useTheme()` throws outside
 it. Shared mocks — AsyncStorage, expo-sqlite, react-i18next, react-native-svg, gesture-handler,
 navigation, and the storage layer — live in `jest.setup.js`; **if a module path moves, its mock
