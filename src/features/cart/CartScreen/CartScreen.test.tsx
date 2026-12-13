@@ -3,6 +3,9 @@ import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import { getRawMealPlansForRange, loadAllDishes, loadAllIngredients, bulkUpdateIngredientStock } from '@core/storage';
 import type { Dish, Ingredient } from '@core/storage/types';
 import type { RootScreenProps } from '@navigation/types';
+
+jest.mock('@core/share', () => ({ shareText: jest.fn().mockResolvedValue('shared') }));
+import { shareText } from '@core/share';
 import CartScreen from './CartScreen';
 import { ThemeProvider } from '@theme/ThemeContext';
 
@@ -49,6 +52,19 @@ describe('CartScreen', () => {
         await waitFor(() =>
             expect(bulkUpdateIngredientStock).toHaveBeenCalledWith([{ id: 1, gramsInStock: 1000 }]),
         );
+    });
+
+    it('shares what is left to buy as text', async () => {
+        jest.mocked(getRawMealPlansForRange).mockResolvedValue([9]);
+        jest.mocked(loadAllDishes).mockResolvedValue([riceBowl]);
+        jest.mocked(loadAllIngredients).mockResolvedValue([rice]);
+
+        const { findByText, getByTestId } = renderScreen();
+        await findByText('Rice');
+        fireEvent.press(getByTestId('cart-share'));
+
+        await waitFor(() => expect(shareText).toHaveBeenCalled());
+        expect(jest.mocked(shareText).mock.calls[0]?.[0]).toContain('- Rice: 1 × 1000 g');
     });
 
     it('navigates to the screen of a pressed tab', async () => {

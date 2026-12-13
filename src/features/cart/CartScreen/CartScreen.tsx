@@ -9,9 +9,11 @@ import BottomNav, { TAB_ROUTES } from '@shared/BottomNav';
 import type { TabId } from '@shared/BottomNav';
 import ConfirmModal from '@shared/ConfirmModal';
 import CartSummary from '@features/cart/CartSummary';
-import CartSectionGroup from '@features/cart/CartSectionGroup';
+import CartSectionGroup, { useSectionTitle } from '@features/cart/CartSectionGroup';
 import type { RootScreenProps } from '@navigation/types';
-import { CartBagIcon } from '../CartIcons';
+import { CartBagIcon, ShareIcon } from '../CartIcons';
+import { shoppingListText } from '../shoppingListText';
+import { shareText } from '@core/share';
 import { CheckIcon } from '@shared/icons';
 import { useShoppingCart } from './useShoppingCart';
 import { styles } from './CartScreen.styles';
@@ -36,6 +38,7 @@ const CartScreen = ({ navigation }: RootScreenProps<'Cart'>): ReactElement => {
     const { t } = useTranslations(strings);
     const cart = useShoppingCart();
     const [confirmVisible, setConfirmVisible] = useState(false);
+    const sectionTitle = useSectionTitle();
     const { reload } = cart;
 
     useFocusEffect(
@@ -49,6 +52,18 @@ const CartScreen = ({ navigation }: RootScreenProps<'Cart'>): ReactElement => {
         const saved = await cart.purchaseChecked();
         if (!saved) {
             messageAlert(t('common:error'), t('stockUpdateError'));
+        }
+    };
+
+    // Sends what is left to buy as text. Called straight from the tap, since
+    // browsers only open their share sheet or touch the clipboard then.
+    const handleShare = async (): Promise<void> => {
+        const heading = cart.dateRange ? `${t('title')} ${cart.dateRange}` : t('title');
+        const outcome = await shareText(shoppingListText(heading, cart.sections, sectionTitle));
+        if (outcome === 'copied') {
+            messageAlert(t('copiedTitle'), t('copiedMessage'));
+        } else if (outcome === 'failed') {
+            messageAlert(t('common:error'), t('shareError'));
         }
     };
 
@@ -145,6 +160,18 @@ const CartScreen = ({ navigation }: RootScreenProps<'Cart'>): ReactElement => {
                     <Text style={[styles.headerTitle, { color: colors.text }]}>{t('title')}</Text>
                     {cart.dateRange ? (
                         <Text style={[styles.headerSubtitle, { color: colors.textSecondary }]}>{cart.dateRange}</Text>
+                    ) : null}
+                    {cart.buyableItems.length > 0 ? (
+                        <TouchableOpacity
+                            testID="cart-share"
+                            style={styles.shareButton}
+                            onPress={handleShare}
+                            accessibilityRole="button"
+                            accessibilityLabel={t('share')}
+                            hitSlop={8}
+                        >
+                            <ShareIcon color={colors.text} />
+                        </TouchableOpacity>
                     ) : null}
                 </View>
 
