@@ -1,0 +1,55 @@
+/**
+ * Storage keys and initialisation for the web implementation.
+ *
+ * expo-sqlite has no web build, so the web platform backs the same API with
+ * AsyncStorage key-value blobs. There are no joins here: what native does in
+ * one SQL statement, this does by loading a collection and filtering it.
+ */
+import { createLogger } from '@core/logger';
+import type { ISODate, MealSlot } from '../types';
+
+const logger = createLogger('DatabaseWeb');
+
+export const STORAGE_KEYS = {
+    USER_PROFILE: '@fit_fuel_user_profile',
+    WEIGHT_HISTORY: '@fit_fuel_weight_history',
+    DAILY_DATA: '@fit_fuel_daily_data',
+    INGREDIENTS: '@fit_fuel_ingredients',
+    DISHES: '@fit_fuel_dishes',
+    MEAL_PLANS: '@fit_fuel_meal_plans',
+    WEEK_PRESETS: '@fit_fuel_week_presets',
+} as const;
+
+/** A meal plan entry as the web backend stores it. */
+export interface StoredMealPlanEntry {
+    entryId: string;
+    dishId: number;
+    servingsEaten?: number;
+    consumedAt?: string | null;
+}
+
+/**
+ * What a slot may hold in storage. Current data is an array of entries; data
+ * from before multiple dishes per slot holds a bare dish id, or an array of them.
+ */
+export type StoredSlot = StoredMealPlanEntry | number | Array<StoredMealPlanEntry | number>;
+
+/** The whole stored meal plan: date → slot → entries. */
+export type StoredMealPlans = Record<ISODate, Record<MealSlot, StoredSlot>>;
+
+/**
+ * Read a slot as a list, whatever format it was stored in.
+ * @param slot - The stored slot value
+ * @returns The slot's items as an array
+ */
+export const slotItems = (slot: StoredSlot): Array<StoredMealPlanEntry | number> =>
+    (Array.isArray(slot) ? slot : [slot]);
+
+/**
+ * Initializes the web database (no-op, uses AsyncStorage).
+ * @returns Always true
+ */
+export const initDatabase = async (): Promise<boolean> => {
+    logger.info('Using AsyncStorage for web platform');
+    return true;
+};

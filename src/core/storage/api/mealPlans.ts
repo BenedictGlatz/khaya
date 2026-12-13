@@ -1,0 +1,124 @@
+import {
+    bulkUpdateIngredientStockInDB,
+    deleteMealPlanItemFromDB,
+    getDayNutritionFromDB,
+    getMealPlanForDateFromDB,
+    getMealPlanForWeekFromDB,
+    getRawMealPlansForRangeFromDB,
+    saveMealPlanItemToDB,
+    toggleMealConsumedInDB,
+    updateMealServingsInDB,
+} from '../database';
+import { ensureDbInitialized } from './ensureDb';
+import type {
+    DayMealPlan, DayNutrition, ISODate, MealSlot, StockUpdate, ToggleConsumedResult, WeekMealPlan,
+} from '../types';
+
+// ==================== MEAL PLANS ====================
+
+/**
+ * Save a meal plan item for a specific date and slot.
+ * @param date - Date in 'YYYY-MM-DD' format
+ * @param mealSlot - Meal slot identifier (e.g. 'breakfast', 'lunch')
+ * @param dishId - ID of the dish to assign
+ * @param [servingsEaten] - Portions of that dish this entry represents
+ * @returns Save result
+ */
+export const saveMealPlanItem = async (
+    date: ISODate,
+    mealSlot: MealSlot,
+    dishId: number,
+    servingsEaten = 1,
+): Promise<boolean> => {
+    await ensureDbInitialized();
+    return saveMealPlanItemToDB(date, mealSlot, dishId, servingsEaten);
+};
+
+/**
+ * Mark a planned meal as eaten, or undo that mark.
+ * @param entryId - Meal plan entry identifier
+ * @returns New consumedAt timestamp, null if cleared, false on error
+ */
+export const toggleMealConsumed = async (entryId: string): Promise<ToggleConsumedResult> => {
+    await ensureDbInitialized();
+    return toggleMealConsumedInDB(entryId);
+};
+
+/**
+ * Set how many portions of its dish a planned meal entry represents.
+ * @param entryId - Meal plan entry identifier
+ * @param servingsEaten - Portions eaten; may be fractional
+ * @returns True if updated successfully
+ */
+export const updateMealServings = async (entryId: string, servingsEaten: number): Promise<boolean> => {
+    await ensureDbInitialized();
+    return updateMealServingsInDB(entryId, servingsEaten);
+};
+
+/**
+ * Get a day's planned and actually-eaten nutrition totals.
+ * @param date - Date in 'YYYY-MM-DD' format
+ * @returns Object with date, entries, planned and consumed totals
+ */
+export const getDayNutrition = async (date: ISODate): Promise<DayNutrition> => {
+    await ensureDbInitialized();
+    return getDayNutritionFromDB(date);
+};
+
+/**
+ * Get the meal plan for a specific date.
+ * @param date - Date in 'YYYY-MM-DD' format
+ * @returns Meal plan for the date
+ */
+export const getMealPlanForDate = async (date: ISODate): Promise<DayMealPlan> => {
+    await ensureDbInitialized();
+    return getMealPlanForDateFromDB(date);
+};
+
+/**
+ * Get the meal plan for a week range.
+ * @param startDate - Week start date in 'YYYY-MM-DD' format
+ * @param endDate - Week end date in 'YYYY-MM-DD' format
+ * @returns Meal plans for the week
+ */
+export const getMealPlanForWeek = async (startDate: ISODate, endDate: ISODate): Promise<WeekMealPlan> => {
+    await ensureDbInitialized();
+    return getMealPlanForWeekFromDB(startDate, endDate);
+};
+
+/**
+ * Delete a meal plan item.
+ * @param date - Date in 'YYYY-MM-DD' format
+ * @param mealSlot - Meal slot identifier
+ * @param entryId - The entry to delete; without it, every entry in the slot is deleted
+ * @returns True if deleted successfully
+ */
+export const deleteMealPlanItem = async (
+    date: ISODate,
+    mealSlot: MealSlot,
+    entryId: string | null = null,
+): Promise<boolean> => {
+    await ensureDbInitialized();
+    return deleteMealPlanItemFromDB(date, mealSlot, entryId);
+};
+
+/**
+ * Get raw meal plan data for a date range.
+ * @param startDate - Range start date in 'YYYY-MM-DD' format
+ * @param endDate - Range end date in 'YYYY-MM-DD' format
+ * @returns Dish ids of every planned entry in the range, one per entry
+ */
+export const getRawMealPlansForRange = async (startDate: ISODate, endDate: ISODate): Promise<number[]> => {
+    await ensureDbInitialized();
+    return getRawMealPlansForRangeFromDB(startDate, endDate);
+};
+
+/**
+ * Bulk update ingredient stock levels.
+ * @param updates - New stock levels as {id, gramsInStock}
+ * @returns Update result
+ */
+export const bulkUpdateIngredientStock = async (updates: StockUpdate[]): Promise<boolean> => {
+    await ensureDbInitialized();
+    return bulkUpdateIngredientStockInDB(updates);
+};

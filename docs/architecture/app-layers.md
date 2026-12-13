@@ -53,16 +53,18 @@ flowchart TB
 
 ## Storage — one API, two implementations
 
-Metro picks the implementation by platform extension. Nothing imports `database.native.js` or
-`database.web.js` directly.
+Metro picks the implementation by platform extension. Nothing imports `database.native.ts` or
+`database.web.ts` directly. Both implement the `StorageBackend` interface in `types.ts`; the type
+checker proves it (`database.contract.ts`).
 
 ```mermaid
 flowchart TB
-    screens["Screens and hooks"] -- "import from '@core/storage'" --> storage["storage.js<br/>+ api/ (one file per table group)<br/>owns ensureDbInitialized()"]
+    screens["Screens and hooks"] -- "import from '@core/storage'" --> storage["storage.ts<br/>+ api/ (one file per table group)<br/>owns ensureDbInitialized()"]
     storage -- "import './database'" --> pick{"Metro platform<br/>extension"}
-    pick -- "iOS / Android" --> native["database.native.js + native/<br/>expo-sqlite, real tables,<br/>foreign keys, joins, WAL"]
-    pick -- "web" --> web["database.web.js + web/<br/>AsyncStorage key-value,<br/>joins faked in JS"]
+    pick -- "iOS / Android" --> native["database.native.ts + native/<br/>expo-sqlite, real tables,<br/>foreign keys, joins, WAL"]
+    pick -- "web" --> web["database.web.ts + web/<br/>AsyncStorage key-value,<br/>joins faked in JS"]
 ```
 
 The two sides are **not** equivalent: a one-line join on native can be a load-and-filter on web.
-Every change to one side needs the matching change on the other.
+The signatures are checked; equal behaviour is not, so every change to one side needs the
+matching change on the other.

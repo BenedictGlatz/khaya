@@ -1,0 +1,132 @@
+// The web backend turns AsyncStorage blobs, including data in older formats,
+// into the shapes of the storage contract. These tests run it against the
+// in-memory AsyncStorage mock from jest.setup.js.
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { STORAGE_KEYS } from './keys';
+import {
+    deleteMealPlanItemFromDB,
+    getMealPlanForDateFromDB,
+    getMealPlanForWeekFromDB,
+    saveMealPlanItemToDB,
+} from './mealPlans';
+import { getDayNutritionFromDB, getRawMealPlansForRangeFromDB, toggleMealConsumedInDB } from './cart';
+import { getMonthlyWeightAverages, getLatestWeightFromDB, saveWeightEntryToDB } from './weight';
+import { getWeekMealDataFromDB, loadAllWeekPresetsFromDB, saveWeekPresetToDB } from './presets';
+import type { Dish } from '../types';
+
+const DATE = '2026-03-02';
+
+const dish: Dish = {
+    id: 7,
+    name: 'Chili',
+    servings: 4,
+    totalCalories: 2000,
+    totalProtein: 120,
+    totalCarbs: 200,
+    totalFat: 60,
+    totalPrice: 8,
+    ingredients: [],
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+};
+
+beforeEach(async () => {
+    await AsyncStorage.clear();
+    await AsyncStorage.setItem(STORAGE_KEYS.DISHES, JSON.stringify([dish]));
+});
+
+describe('web meal plans', () => {
+    it('reports nutrition for the portions eaten, not the whole recipe', async () => {
+        await saveMealPlanItemToDB(DATE, 'lunch', dish.id, 2);
+        const plan = await getMealPlanForDateFromDB(DATE);
+        const entry = plan.lunch?.[0];
+        expect(entry).toMatchObject({ dishId: 7, dishName: 'Chili', servings: 4, servingsEaten: 2, consumedAt: null });
+        expect(entry?.calories).toBe(1000);
+        expect(entry?.price).toBe(4);
+    });
+
+    it('reads slots stored in the old format as a bare dish id', async () => {
+        await AsyncStorage.setItem(STORAGE_KEYS.MEAL_PLANS, JSON.stringify({ [DATE]: { dinner: 7 } }));
+        const plan = await getMealPlanForDateFromDB(DATE);
+        expect(plan.dinner).toHaveLength(1);
+        expect(plan.dinner?.[0]).toMatchObject({ entryId: 'legacy_0', dishId: 7, servingsEaten: 1 });
+    });
+
+    it('converts an old-format slot when a dish is added to it', async () => {
+        await AsyncStorage.setItem(STORAGE_KEYS.MEAL_PLANS, JSON.stringify({ [DATE]: { dinner: 7 } }));
+        await saveMealPlanItemToDB(DATE, 'dinner', 7);
+        const plan = await getMealPlanForDateFromDB(DATE);
+        expect(plan.dinner).toHaveLength(2);
+    });
+
+    it('drops entries whose dish no longer exists', async () => {
+        await saveMealPlanItemToDB(DATE, 'lunch', 999);
+        const plan = await getMealPlanForDateFromDB(DATE);
+        expect(plan.lunch).toEqual([]);
+    });
+
+    it('deletes one entry by id and removes the slot when it empties', async () => {
+        await saveMealPlanItemToDB(DATE, 'lunch', 7);
+        const entryId = (await getMealPlanForDateFromDB(DATE)).lunch?.[0]?.entryId ?? null;
+        await deleteMealPlanItemFromDB(DATE, 'lunch', entryId);
+        expect(await getMealPlanForDateFromDB(DATE)).toEqual({});
+    });
+
+    it('limits the week view to the requested range', async () => {
+        await saveMealPlanItemToDB('2026-03-01', 'lunch', 7);
+        await saveMealPlanItemToDB('2026-03-09', 'lunch', 7);
+        const week = await getMealPlanForWeekFromDB('2026-03-02', '2026-03-08');
+        expect(Object.keys(week)).toEqual([]);
+        expect(await getRawMealPlansForRangeFromDB('2026-03-01', '2026-03-31')).toEqual([7, 7]);
+    });
+});
+
+describe('web check-off and day nutrition', () => {
+    it('toggles consumedAt and counts only checked-off meals as consumed', async () => {
+        await saveMealPlanItemToDB(DATE, 'lunch', 7, 1);
+        await saveMealPlanItemToDB(DATE, 'dinner', 7, 1);
+        const entryId = (await getMealPlanForDateFromDB(DATE)).lunch?.[0]?.entryId ?? '';
+
+        const stamped = await toggleMealConsumedInDB(entryId);
+        expect(typeof stamped).toBe('string');
+
+        const day = await getDayNutritionFromDB(DATE);
+        expect(day.planned.calories).toBe(1000);
+        expect(day.consumed.calories).toBe(500);
+
+        expect(await toggleMealConsumedInDB(entryId)).toBeNull();
+        expect(await toggleMealConsumedInDB('does-not-exist')).toBe(false);
+    });
+});
+
+describe('web weight', () => {
+    it('returns the latest weigh-in with its date', async () => {
+        await saveWeightEntryToDB('2026-01-01', 80);
+        await saveWeightEntryToDB('2026-02-01', 78);
+        expect(await getLatestWeightFromDB()).toMatchObject({ date: '2026-02-01', weight: 78 });
+    });
+
+    it('averages by month and reports the number of weigh-ins, like native', async () => {
+        await saveWeightEntryToDB('2026-01-01', 80);
+        await saveWeightEntryToDB('2026-01-15', 82);
+        await saveWeightEntryToDB('2026-02-01', 78);
+        expect(await getMonthlyWeightAverages()).toEqual([
+            { month: '2026-01', avg_weight: 81, entries: 2 },
+            { month: '2026-02', avg_weight: 78, entries: 1 },
+        ]);
+    });
+});
+
+describe('web week presets', () => {
+    it('stores every slot as a list of dish ids, like native', async () => {
+        await saveWeekPresetToDB({ name: 'Cut week', days: { '0': { lunch: 7, dinner: [7, 8] } } });
+        const [preset] = await loadAllWeekPresetsFromDB();
+        expect(preset?.days).toEqual({ '0': { lunch: [7], dinner: [7, 8] } });
+    });
+
+    it('extracts the planned dishes of a week by day position', async () => {
+        await saveMealPlanItemToDB('2026-03-03', 'lunch', 7);
+        const data = await getWeekMealDataFromDB(['2026-03-02', '2026-03-03']);
+        expect(data).toEqual({ '1': { lunch: [7] } });
+    });
+});
