@@ -16,6 +16,7 @@ after the conversation that produced it is gone.
 | [0008](0008-solo-trunk-workflow-with-issues.md) | One protected main, issues as the task queue, push early | Accepted |
 | [0009](0009-unused-styles-rule-per-file.md) | Keep `no-unused-styles`, switch it off only in theme-factory files | Accepted |
 | [0010](0010-translations-next-to-components.md) | Keep translations next to the component, both languages in one typed file | Accepted |
+| [0011](0011-web-app-on-cloudflare-pages-behind-access.md) | The iPhone uses the web app on Cloudflare Pages, behind Cloudflare Access, while sideloading is blocked | Accepted |
 
 ## Writing one
 

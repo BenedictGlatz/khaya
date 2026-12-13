@@ -32,9 +32,14 @@ Goal: the app runs on the owner's iPhone without a Mac and without paying. Stage
 
 - `app.json`: iOS bundle identifier, follow the system light/dark setting, real icon and splash.
 - A cloud build (EAS Build, or GitHub Actions on a macOS runner) that produces an unsigned `.ipa`.
-- SideStore set up on the iPhone; the app installed and auto-refreshing.
+- SideStore set up on the iPhone; the app installed and auto-refreshing. **Blocked** since
+  2026-12-10: Apple removed LocalDevVPN, which SideStore needs (#23).
+- Meanwhile ([ADR 0011](adr/0011-web-app-on-cloudflare-pages-behind-access.md)): the web build on
+  Cloudflare Pages after every merge, behind Cloudflare Access with GitHub login (#67, owner setup
+  #68, how-to [guides/web-hosting.md](guides/web-hosting.md)).
 
-Done when: the app has run on the iPhone for 14 days, surviving two 7-day refreshes.
+Done when: the app has run on the iPhone for 14 days, surviving two 7-day refreshes. Interim goal:
+the web app opens on the iPhone behind the login.
 
 ## M3 — Backup and restore ⏳
 
