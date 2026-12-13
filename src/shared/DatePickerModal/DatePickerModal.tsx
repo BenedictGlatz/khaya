@@ -1,13 +1,14 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Modal, ScrollView } from 'react-native';
+import type { LayoutChangeEvent } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
 import { MONTH_KEYS, daysInMonth } from '@core/utils/dates';
-import { pickerYears, setDatePart } from '@features/dashboard/phaseDates';
-import type { DatePart } from '@features/dashboard/phaseDates';
+import { pickerYears, setDatePart } from './datePickerParts';
+import type { DatePart } from './datePickerParts';
 import strings from './DatePickerModal.i18n';
 
 // Alpha suffix for the tinted background of the selected entry.
@@ -24,6 +25,8 @@ export interface DatePickerModalProps {
     /** Called with the picked date when the user confirms. */
     onConfirm: (date: Date) => void;
     onClose: () => void;
+    /** The years to offer, in the order shown; by default a few around today. */
+    years?: readonly number[];
 }
 
 interface PickerColumnProps {
@@ -34,28 +37,44 @@ interface PickerColumnProps {
     styles: Styles;
 }
 
-// One scrolling column of the picker: days, months or years.
-const PickerColumn = ({ label, options, selected, onSelect, styles }: PickerColumnProps): ReactElement => (
-    <View style={styles.column}>
-        <Text style={styles.columnLabel}>{label}</Text>
-        <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
-            {options.map(option => {
-                const isSelected = option.value === selected;
-                return (
-                    <TouchableOpacity
-                        key={option.value}
-                        style={[styles.item, isSelected ? styles.itemSelected : null]}
-                        onPress={() => onSelect(option.value)}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected: isSelected }}
-                    >
-                        <Text style={[styles.itemText, isSelected ? styles.itemTextSelected : null]}>{option.label}</Text>
-                    </TouchableOpacity>
-                );
-            })}
-        </ScrollView>
-    </View>
-);
+// One scrolling column of the picker: days, months or years. When it opens it
+// scrolls the selected entry into view once (a birthday year can be far down the
+// list); after that it stays where the user scrolls it.
+const PickerColumn = ({ label, options, selected, onSelect, styles }: PickerColumnProps): ReactElement => {
+    const scrollRef = useRef<ScrollView>(null);
+    const hasScrolledToSelected = useRef(false);
+
+    const scrollToSelected = (event: LayoutChangeEvent): void => {
+        if (hasScrolledToSelected.current) return;
+        hasScrolledToSelected.current = true;
+        // Leave one entry above the selected one visible.
+        const { y, height } = event.nativeEvent.layout;
+        scrollRef.current?.scrollTo({ y: Math.max(0, y - height), animated: false });
+    };
+
+    return (
+        <View style={styles.column}>
+            <Text style={styles.columnLabel}>{label}</Text>
+            <ScrollView ref={scrollRef} style={styles.scroll} showsVerticalScrollIndicator={false}>
+                {options.map(option => {
+                    const isSelected = option.value === selected;
+                    return (
+                        <TouchableOpacity
+                            key={option.value}
+                            style={[styles.item, isSelected ? styles.itemSelected : null]}
+                            onPress={() => onSelect(option.value)}
+                            onLayout={isSelected ? scrollToSelected : undefined}
+                            accessibilityRole="button"
+                            accessibilityState={{ selected: isSelected }}
+                        >
+                            <Text style={[styles.itemText, isSelected ? styles.itemTextSelected : null]}>{option.label}</Text>
+                        </TouchableOpacity>
+                    );
+                })}
+            </ScrollView>
+        </View>
+    );
+};
 
 /**
  * A dialog picking a date from day, month and year columns. Nothing changes
@@ -63,7 +82,7 @@ const PickerColumn = ({ label, options, selected, onSelect, styles }: PickerColu
  * @param props - Component props, see {@link DatePickerModalProps}
  * @returns The rendered dialog
  */
-const DatePickerModal = ({ visible, title, selectedDate, onConfirm, onClose }: DatePickerModalProps): ReactElement => {
+const DatePickerModal = ({ visible, title, selectedDate, onConfirm, onClose, years }: DatePickerModalProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     const styles = createStyles(colors);
@@ -85,7 +104,7 @@ const DatePickerModal = ({ visible, title, selectedDate, onConfirm, onClose }: D
         dayOptions.push({ value: day, label: String(day) });
     }
     const monthOptions = MONTH_KEYS.map((key, index) => ({ value: index, label: t(`common:month_${key}`) }));
-    const yearOptions = pickerYears(draft, new Date()).map(year => ({ value: year, label: String(year) }));
+    const yearOptions = (years ?? pickerYears(draft, new Date())).map(year => ({ value: year, label: String(year) }));
 
     const handleConfirm = (): void => {
         onConfirm(draft);
@@ -108,7 +127,7 @@ const DatePickerModal = ({ visible, title, selectedDate, onConfirm, onClose }: D
                         <TouchableOpacity style={[styles.button, styles.cancelButton]} onPress={onClose}>
                             <Text style={styles.cancelText}>{t('common:cancel')}</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity style={[styles.button, styles.confirmButton]} onPress={handleConfirm}>
+                        <TouchableOpacity testID="date-picker-confirm" style={[styles.button, styles.confirmButton]} onPress={handleConfirm}>
                             <Text style={styles.confirmText}>{t('common:confirm')}</Text>
                         </TouchableOpacity>
                     </View>

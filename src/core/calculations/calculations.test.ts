@@ -140,6 +140,17 @@ describe('calculateAge', () => {
         expect(calculateAge(birthday.toISOString())).toBe(30);
     });
 
+    it('reads a birthday stored as DD.MM.YYYY by older versions', () => {
+        const today = new Date();
+        const year = today.getFullYear() - 40;
+        // 1 January has always passed by today, so the age is the full difference.
+        expect(calculateAge(`01.01.${year}`)).toBe(40);
+    });
+
+    it('returns 0 for a birthday it cannot read', () => {
+        expect(calculateAge('someday')).toBe(0);
+    });
+
     it('returns age minus 1 if birthday has not occurred this year', () => {
         const today = new Date();
         const birthday = new Date(today.getFullYear() - 25, today.getMonth() + 1, 15);

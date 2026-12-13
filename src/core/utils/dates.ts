@@ -96,3 +96,41 @@ export const daysBetween = (from: Date, to: Date): number => {
     const end = new Date(to.getFullYear(), to.getMonth(), to.getDate());
     return Math.round((end.getTime() - start.getTime()) / MILLISECONDS_PER_DAY);
 };
+
+// A birthday as the app stores it, and as older versions stored what was typed.
+const ISO_DATE_PATTERN = /^(\d{4})-(\d{1,2})-(\d{1,2})$/;
+const DAY_MONTH_YEAR_PATTERN = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/;
+
+/**
+ * Reads a stored birthday. New profiles store 'YYYY-MM-DD'; older versions
+ * stored whatever was typed, usually 'DD.MM.YYYY'. Both are read, as local
+ * midnight; anything else, or a day that does not exist, gives null.
+ * @param stored - The stored birthday
+ * @returns The birthday, or null when there is none or it cannot be read
+ */
+export const parseBirthday = (stored: string | null | undefined): Date | null => {
+    if (!stored) return null;
+    const text = stored.trim();
+
+    let year: number;
+    let month: number;
+    let day: number;
+    const iso = ISO_DATE_PATTERN.exec(text);
+    const dayMonthYear = DAY_MONTH_YEAR_PATTERN.exec(text);
+    if (iso) {
+        year = Number(iso[1]);
+        month = Number(iso[2]);
+        day = Number(iso[3]);
+    } else if (dayMonthYear) {
+        day = Number(dayMonthYear[1]);
+        month = Number(dayMonthYear[2]);
+        year = Number(dayMonthYear[3]);
+    } else {
+        return null;
+    }
+
+    // new Date() rolls 31.02. over into March; such a date was mistyped, not meant.
+    const date = new Date(year, month - 1, day);
+    const isRealDay = date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+    return isRealDay ? date : null;
+};

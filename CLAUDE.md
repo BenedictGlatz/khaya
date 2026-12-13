@@ -186,10 +186,11 @@ its test and an `index.ts` barrel.
 ```
 src/
   core/         storage/ calculations/ backup/ logger/ constants/ utils/ -> @core
-  shared/       Button/ InputField/ ConfirmModal/ BottomNav/ TopFade/ useSheetInsets/ icons/  -> @shared
+  shared/       Button/ InputField/ ConfirmModal/ DatePickerModal/ BottomNav/ TopFade/ useSheetInsets/
+                icons/                                               -> @shared
   features/                                                          -> @features
     dashboard/  DashboardScreen/ TodayCard/ CompactCalorieMacros/ PhaseIndicator/
-                PhasePickerModal/ DatePickerModal/ WeightHistory/ WeightChart/
+                PhasePickerModal/ WeightHistory/ WeightChart/
                 WeightInputModal/
     diet/       DietScreen/ WeekNavigator/ DayTabs/ TargetSummaryCard/ MealSlotSection/
                 PlannedMealRow/ DishPickerModal/ CalendarModal/ MonthCalendar/

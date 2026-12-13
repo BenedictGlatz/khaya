@@ -14,7 +14,7 @@ const NOW = new Date('2026-05-01T10:00:00Z');
 const completeForm: ProfileFormValues = {
     ...DEFAULT_PROFILE_FORM,
     name: ' Alex ',
-    birthday: '01.02.1990',
+    birthday: '1990-02-01',
     gender: 'F',
     height: '170',
     initialWeight: '65.5',
@@ -41,7 +41,7 @@ describe('validateProfileForm', () => {
         expect(result).toEqual({
             profile: {
                 name: 'Alex',
-                birthday: '01.02.1990',
+                birthday: '1990-02-01',
                 gender: 'F',
                 height: 170,
                 kcalAdjustment: -200,
@@ -81,6 +81,18 @@ describe('validateProfileForm', () => {
     });
 });
 
+describe('birthday', () => {
+    it('stores a birthday typed by an older version as YYYY-MM-DD', () => {
+        const result = validateProfileForm({ ...completeForm, birthday: '01.02.1990' }, true, NOW);
+        expect('profile' in result && result.profile.birthday).toBe('1990-02-01');
+    });
+
+    it('keeps text that is no date as it is rather than losing it', () => {
+        const result = validateProfileForm({ ...completeForm, birthday: 'spring' }, true, NOW);
+        expect('profile' in result && result.profile.birthday).toBe('spring');
+    });
+});
+
 describe('toProfileFormValues', () => {
     const stored: UserProfile = {
         name: 'Sam',
@@ -97,7 +109,8 @@ describe('toProfileFormValues', () => {
     it('fills the fields from a stored profile', () => {
         expect(toProfileFormValues(stored)).toEqual({
             name: 'Sam',
-            birthday: '24.12.1995',
+            // Stored as typed by an older version, read as the date it names.
+            birthday: '1995-12-24',
             gender: 'M',
             height: '182',
             initialWeight: '',

@@ -38,3 +38,9 @@ export type Macronutrient = keyof typeof CALORIES_PER_GRAM;
 
 /** Height, in points, of the fade under the status bar where scrolled content disappears. */
 export const TOP_FADE_HEIGHT = 24;
+
+/** How many years back the birthday picker's year column reaches. */
+export const BIRTHDAY_YEARS_SPAN = 100;
+
+/** Age the birthday picker opens on while no birthday is set, so it starts near likely years. */
+export const BIRTHDAY_PICKER_START_AGE = 30;

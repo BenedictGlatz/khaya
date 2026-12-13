@@ -4,7 +4,7 @@
  */
 import type { ActivityHours, RawProfileSettings } from '@core/calculations';
 import type { UserProfile, UserProfileInput } from '@core/storage/types';
-import { DEFAULT_WEEK_START_DAY, toWeekStartDay } from '@core/utils/dates';
+import { DEFAULT_WEEK_START_DAY, parseBirthday, toLocalISODate, toWeekStartDay } from '@core/utils/dates';
 
 /** Hours the six activity categories must add up to. */
 export const HOURS_PER_DAY = 24;
@@ -23,7 +23,7 @@ export type ActivityKey = typeof ACTIVITY_KEYS[number];
 /** The form fields, exactly as typed. */
 export interface ProfileFormValues {
     name: string;
-    /** As typed, e.g. '24.12.1995'; stored as it is. */
+    /** As 'YYYY-MM-DD' from the date picker, or empty. */
     birthday: string;
     gender: FormGender;
     height: string;
@@ -53,6 +53,13 @@ export const DEFAULT_PROFILE_FORM: ProfileFormValues = {
     activities: { sleep: '8', sitLie: '0', sit: '9', sitWalk: '3', walkStand: '2', stressful: '2' },
 };
 
+// A stored birthday as 'YYYY-MM-DD'. Older versions stored what was typed
+// ('DD.MM.YYYY'); that is converted, and text that is no date is kept as it is.
+const toISOBirthday = (stored: string): string => {
+    const birthday = parseBirthday(stored);
+    return birthday ? toLocalISODate(birthday) : stored;
+};
+
 // A stored number as a form field, or the fallback when it is missing.
 const numberField = (value: number | null | undefined, fallback: string): string =>
     value === null || value === undefined ? fallback : String(value);
@@ -70,7 +77,7 @@ export const toProfileFormValues = (profile: UserProfile): ProfileFormValues => 
     }
     return {
         name: profile.name ?? '',
-        birthday: profile.birthday ?? '',
+        birthday: toISOBirthday(profile.birthday ?? ''),
         gender: profile.gender === 'F' ? 'F' : 'M',
         height: numberField(profile.height, ''),
         initialWeight: '',
@@ -140,7 +147,7 @@ export const validateProfileForm = (
     return {
         profile: {
             name,
-            birthday: values.birthday,
+            birthday: toISOBirthday(values.birthday),
             gender: values.gender,
             height: parseFloat(values.height),
             kcalAdjustment: parseFloat(values.kcalAdjustment) || 0,
