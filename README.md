@@ -110,7 +110,7 @@ The app supports **English** and **German** via i18next with runtime language sw
 
 ## Testing
 
-The project has **93 unit/component tests** (Jest) and **4 E2E flows** (Maestro). See [TESTING.md](TESTING.md) for the full testing documentation.
+Unit and component tests run with Jest, end-to-end flows with Maestro. See [docs/guides/testing.md](docs/guides/testing.md) for how to run them and how to test the app by hand.
 
 ## Changelog
 

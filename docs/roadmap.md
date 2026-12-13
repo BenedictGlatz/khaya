@@ -1,7 +1,7 @@
 # Roadmap
 
 Where Fit Fuel is going, in order. Each milestone has a goal and a "done when" so it is clear when
-to move on. The concrete next tasks live in [next-steps.md](next-steps.md); the reasons behind the
+to move on. The concrete next tasks are GitHub issues in the milestone of the same name; the reasons behind the
 big choices live in [adr/](adr/).
 
 **Status legend:** ✅ done · 🔄 in progress · ⏳ planned

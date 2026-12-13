@@ -1,0 +1,24 @@
+name: Task
+description: A feature, refactor, chore or docs change to work on
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should be different when this is done, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: Concrete steps or files, if already known. Leave empty to let the session work it out.
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: How to tell it is finished. Checks that must pass, behaviour to see in the app.
+      value: |
+        - [ ] `npm run check` passes
+    validations:
+      required: true
