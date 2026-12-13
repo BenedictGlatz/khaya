@@ -105,11 +105,14 @@ export function createLogger(moduleName: string): Logger {
         const formatted = formatMessage(level, moduleName, message);
         const method = LEVEL_METHODS[level];
 
+        // The logger is the one place allowed to write to the console; everything else goes through it.
+        /* eslint-disable no-console */
         if (args.length > 0) {
             console[method](formatted, ...args);
         } else {
             console[method](formatted);
         }
+        /* eslint-enable no-console */
     }
 
     return {

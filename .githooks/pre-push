@@ -17,7 +17,7 @@ done
 [ "$only_deletes" = true ] && exit 0
 
 echo "pre-push: lint" >&2
-npm run -s lint -- --quiet >&2  # errors only; warnings are tracked in CLAUDE.md
+npm run -s lint >&2  # fails on any warning too (--max-warnings 0)
 echo "pre-push: type check" >&2
 npm run -s typecheck >&2
 echo "pre-push: tests" >&2
