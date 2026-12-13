@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Shopping list rows are announced as checkboxes, ticked or not, by screen readers
 - Restructured `src/` by feature: `core/` for storage, calculations, logger and constants; `shared/` for generic UI primitives; `features/<area>/` for each app area. Every component and screen now lives in its own folder with its test and an `index.js` barrel
 - Tests moved next to the code they cover; `src/__tests__/` removed
 - Planned meals now count **one portion** of a dish by default instead of the entire recipe. Day and week totals in the planner will drop for any dish with a servings count above 1 — those totals were previously too high

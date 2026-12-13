@@ -4,6 +4,8 @@
 export interface ThemeColors {
     primary: string;
     primaryDark: string;
+    /** Text and icons drawn on a `primary` fill. */
+    onPrimary: string;
     background: string;
     surface: string;
     surfaceLight: string;
@@ -24,6 +26,7 @@ export const darkTheme: ThemeColors = {
     // Primary colors
     primary: '#A3E635', // Lime green
     primaryDark: '#84CC16',
+    onPrimary: '#0F0F0F',
 
     // Background colors
     background: '#0F0F0F',
@@ -54,6 +57,7 @@ export const lightTheme: ThemeColors = {
     // Primary colors
     primary: '#65A30D', // Darker lime green for light mode
     primaryDark: '#4D7C0F',
+    onPrimary: '#0F0F0F',
 
     // Background colors
     background: '#F5F5F5',
