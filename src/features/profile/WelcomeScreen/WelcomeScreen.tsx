@@ -10,6 +10,7 @@ import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
 import type { RootScreenProps } from '@navigation/types';
 import strings from './WelcomeScreen.i18n';
+import { TOP_FADE_HEIGHT } from '@core/constants';
 
 // Leaf/sprout mark shown above the app name, in the theme's colors.
 const Logo = ({ colors }: { colors: ThemeColors }): ReactElement => (
@@ -106,8 +107,10 @@ const styles = StyleSheet.create({
 });
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
+    // Starts the screen below the fade under the status bar (TopFade).
     container: {
         flex: 1,
+        paddingTop: TOP_FADE_HEIGHT,
         backgroundColor: colors.background,
     },
     title: {

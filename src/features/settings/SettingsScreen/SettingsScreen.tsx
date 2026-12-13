@@ -22,6 +22,7 @@ import type { AdjustablePhase } from '@features/settings/phaseSettings';
 import { useSettings } from './useSettings';
 import { useDataActions } from './useDataActions';
 import strings from './SettingsScreen.i18n';
+import { TOP_FADE_HEIGHT } from '@core/constants';
 
 // Maintenance is shown as a share of the TDEE: 100 % plus its fixed offset.
 const FULL_PERCENT = 100;
@@ -178,8 +179,10 @@ const SettingsScreen = ({ navigation }: RootScreenProps<'Settings'>): ReactEleme
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
+    // Starts the screen below the fade under the status bar (TopFade).
     container: {
         flex: 1,
+        paddingTop: TOP_FADE_HEIGHT,
         backgroundColor: colors.background,
     },
     header: {
