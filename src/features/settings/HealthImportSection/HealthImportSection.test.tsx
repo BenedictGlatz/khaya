@@ -1,0 +1,39 @@
+import React from 'react';
+import { render, fireEvent } from '@testing-library/react-native';
+import { ThemeProvider } from '@theme/ThemeContext';
+import { createImportKey } from '@core/healthImport';
+import { copyText } from '@core/share';
+import HealthImportSection from './HealthImportSection';
+
+jest.mock('@core/healthImport', () => ({
+    createImportKey: jest.fn(),
+    SHORTCUT_WEIGHT_PATH: '/api/shortcut/weight',
+}));
+jest.mock('@core/share', () => ({ copyText: jest.fn().mockResolvedValue(true) }));
+
+const renderSection = () =>
+    render(<ThemeProvider><HealthImportSection origin="https://app.example" /></ThemeProvider>);
+
+describe('HealthImportSection', () => {
+    it('shows the address, then the new key, and copies it', async () => {
+        jest.mocked(createImportKey).mockResolvedValue({ key: 'secret-key' });
+        const { getByTestId, findByTestId, getAllByText, findByText } = renderSection();
+        expect(getByTestId('health-import-address').props.children).toBe('https://app.example/api/shortcut/weight');
+
+        fireEvent.press(getByTestId('health-import-create-key'));
+        expect((await findByTestId('health-import-key')).props.children).toBe('secret-key');
+
+        const copyButtons = getAllByText('HealthImportSection:copy');
+        fireEvent.press(copyButtons[1]!);
+        expect(await findByText('HealthImportSection:copied')).toBeTruthy();
+        expect(copyText).toHaveBeenCalledWith('secret-key');
+    });
+
+    it('says when the database is not set up yet', async () => {
+        jest.mocked(createImportKey).mockResolvedValue({ error: 'not-configured' });
+        const { getByTestId, findByText, queryByTestId } = renderSection();
+        fireEvent.press(getByTestId('health-import-create-key'));
+        expect(await findByText('HealthImportSection:notConfigured')).toBeTruthy();
+        expect(queryByTestId('health-import-key')).toBeNull();
+    });
+});

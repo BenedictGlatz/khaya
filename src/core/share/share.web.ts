@@ -41,3 +41,18 @@ export const shareText = async (text: string): Promise<ShareOutcome> => {
     }
     return 'failed';
 };
+
+/**
+ * Copies a text to the clipboard. Must be called straight from a tap.
+ * @param text - The text to copy
+ * @returns Whether the clipboard took it
+ */
+export const copyText = async (text: string): Promise<boolean> => {
+    if (typeof navigator === 'undefined' || !navigator.clipboard) return false;
+    try {
+        await navigator.clipboard.writeText(text);
+        return true;
+    } catch {
+        return false;
+    }
+};

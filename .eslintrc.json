@@ -108,6 +108,8 @@
             "files": [
                 "src/**/*.ts",
                 "src/**/*.tsx",
+                "server/**/*.ts",
+                "functions/**/*.ts",
                 "App.tsx",
                 "index.ts"
             ],
@@ -152,7 +154,9 @@
         {
             "files": [
                 "src/**/*.test.ts",
-                "src/**/*.test.tsx"
+                "src/**/*.test.tsx",
+                "server/**/*.test.ts",
+                "server/**/*.test-helper.ts"
             ],
             "rules": {
                 "jsdoc/require-jsdoc": "off",
