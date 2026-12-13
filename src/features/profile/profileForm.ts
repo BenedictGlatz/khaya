@@ -2,19 +2,14 @@
  * The profile form, free of React: the fields as typed, the defaults of a
  * first setup, the activity-hours total, and validation into what storage saves.
  */
-import type { ActivityHours } from '@core/calculations';
+import type { ActivityHours, RawProfileSettings } from '@core/calculations';
 import type { UserProfile, UserProfileInput } from '@core/storage/types';
+import { DEFAULT_WEEK_START_DAY, toWeekStartDay } from '@core/utils/dates';
 
 /** Hours the six activity categories must add up to. */
 export const HOURS_PER_DAY = 24;
 // Floating-point slack when comparing the total with 24 (e.g. 7.5 + 16.5).
 const HOURS_TOLERANCE = 0.001;
-
-/** The days of the week, as stored for the shopping day. */
-export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
-
-/** A day of the week. */
-export type Weekday = typeof WEEKDAYS[number];
 
 /** Genders the form offers; the calculations treat a stored 'D' like 'M'. */
 export type FormGender = 'M' | 'F';
@@ -36,7 +31,12 @@ export interface ProfileFormValues {
     initialWeight: string;
     kcalAdjustment: string;
     gymCost: string;
-    shoppingDay: Weekday;
+    /**
+     * The shopping day, which is also the first day of the planner week:
+     * 0 = Sunday … 6 = Saturday. Stored as `settings.weekStartDay`, the value
+     * the settings screen edits too.
+     */
+    weekStartDay: number;
     activities: Record<ActivityKey, string>;
 }
 
@@ -49,11 +49,9 @@ export const DEFAULT_PROFILE_FORM: ProfileFormValues = {
     initialWeight: '',
     kcalAdjustment: '0',
     gymCost: '',
-    shoppingDay: 'Saturday',
+    weekStartDay: DEFAULT_WEEK_START_DAY,
     activities: { sleep: '8', sitLie: '0', sit: '9', sitWalk: '3', walkStand: '2', stressful: '2' },
 };
-
-const isWeekday = (value: unknown): value is Weekday => WEEKDAYS.some(day => day === value);
 
 // A stored number as a form field, or the fallback when it is missing.
 const numberField = (value: number | null | undefined, fallback: string): string =>
@@ -78,7 +76,7 @@ export const toProfileFormValues = (profile: UserProfile): ProfileFormValues => 
         initialWeight: '',
         kcalAdjustment: numberField(profile.kcalAdjustment, defaults.kcalAdjustment),
         gymCost: numberField(profile.gymCost, ''),
-        shoppingDay: isWeekday(profile.shoppingDay) ? profile.shoppingDay : defaults.shoppingDay,
+        weekStartDay: toWeekStartDay(profile.settings?.weekStartDay),
         activities,
     };
 };
@@ -118,12 +116,14 @@ export interface ProfileToSave {
  * @param values - The fields as typed
  * @param isFirstSetup - Whether no profile exists yet, so the starting weight is required
  * @param now - The time to stamp the profile with
+ * @param storedSettings - The settings stored so far, kept as they are except for the week start
  * @returns The profile (and starting weight), or the first problem found
  */
 export const validateProfileForm = (
     values: ProfileFormValues,
     isFirstSetup: boolean,
     now: Date,
+    storedSettings: RawProfileSettings | null = null,
 ): ProfileToSave | { problem: ProfileFormProblem } => {
     const name = values.name.trim();
     if (!name) return { problem: 'missingName' };
@@ -145,7 +145,8 @@ export const validateProfileForm = (
             height: parseFloat(values.height),
             kcalAdjustment: parseFloat(values.kcalAdjustment) || 0,
             gymCost: parseFloat(values.gymCost) || 0,
-            shoppingDay: values.shoppingDay,
+            // Saving replaces the whole settings object, so the other settings are carried over.
+            settings: { ...storedSettings, weekStartDay: values.weekStartDay },
             activities,
             createdAt: timestamp,
             updatedAt: timestamp,

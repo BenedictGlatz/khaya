@@ -39,11 +39,6 @@ export interface UserProfile {
     kcalAdjustment: number | null;
     /** Monthly gym cost, in the user's currency. */
     gymCost: number | null;
-    /**
-     * English weekday name ('Saturday') the user shops on. Only kept on web: native has no
-     * column for it yet, and nothing reads it (#36).
-     */
-    shoppingDay?: string | null;
     createdAt?: ISODateTime | null;
     updatedAt?: ISODateTime | null;
     settings: ProfileSettings;

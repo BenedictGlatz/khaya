@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The shopping day and the first day of the planner week are now one setting: the shopping day picked in the profile is the day the meal planner week starts, and Settings shows it as *Shopping Day*. The profile's own shopping day used to be stored nowhere on iOS and Android and used by nothing; the week now starts on Monday until it is picked
 - System parts of the interface (keyboard, alerts, date pickers) follow the device's light or dark setting instead of always being light; the app's own theme is unchanged
 - The whole app is TypeScript now, the entry files included; the start-up screen takes its colors from the dark theme instead of its own near-identical copies
 - Meal planner: a day with no snack slots of its own shows Snack 1 and Snack 2; it used to carry over the snack slots of the day viewed before
@@ -45,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Web: saving the profile form no longer resets the settings (phase, percentages, week start) to their defaults
 - Shopping cart: the week it shops for is counted in local days, like the planner's; after midnight east of Greenwich it started a day early
 - Profile setup: the starting weight is logged under the local date; near midnight it went to yesterday's or tomorrow's date
 - Age from a birthday is no longer a day early west of Greenwich. Data stored by earlier versions near midnight may sit one day off and is left as it is

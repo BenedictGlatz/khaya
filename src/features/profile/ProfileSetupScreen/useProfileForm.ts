@@ -3,6 +3,7 @@ import { saveUserProfile, loadUserProfile, saveWeightEntry } from '@core/storage
 import { DEFAULT_PROFILE_FORM, toProfileFormValues, validateProfileForm } from '../profileForm';
 import type { ActivityKey, ProfileFormProblem, ProfileFormValues } from '../profileForm';
 import { toLocalISODate } from '@core/utils/dates';
+import type { RawProfileSettings } from '@core/calculations';
 
 /** How a save attempt ended. */
 export type ProfileSaveOutcome = 'saved' | 'saveFailed' | ProfileFormProblem;
@@ -28,12 +29,15 @@ export const useProfileForm = (): ProfileForm => {
     const [values, setValues] = useState<ProfileFormValues>(DEFAULT_PROFILE_FORM);
     const [isFirstSetup, setIsFirstSetup] = useState(true);
     const [saving, setSaving] = useState(false);
+    // The stored settings, so saving the form changes only the week start among them.
+    const [storedSettings, setStoredSettings] = useState<RawProfileSettings | null>(null);
 
     useEffect(() => {
         const fillFromStoredProfile = async (): Promise<void> => {
             const storedProfile = await loadUserProfile();
             if (storedProfile) {
                 setIsFirstSetup(false);
+                setStoredSettings(storedProfile.settings);
                 setValues(toProfileFormValues(storedProfile));
             }
         };
@@ -50,7 +54,7 @@ export const useProfileForm = (): ProfileForm => {
 
     const save = async (): Promise<ProfileSaveOutcome> => {
         const now = new Date();
-        const result = validateProfileForm(values, isFirstSetup, now);
+        const result = validateProfileForm(values, isFirstSetup, now, storedSettings);
         if ('problem' in result) {
             return result.problem;
         }

@@ -3,8 +3,8 @@ import { defineTranslations } from '@i18n/defineTranslations';
 /** Texts of the week-start picker in the settings. */
 export default defineTranslations('WeekStartPicker', {
     en: {
-        label: 'Week Starts On',
-        description: 'Choose which day your meal planner week begins',
+        label: 'Shopping Day',
+        description: 'Your meal planner week starts on this day',
         mon: 'Mon',
         tue: 'Tue',
         wed: 'Wed',
@@ -14,8 +14,8 @@ export default defineTranslations('WeekStartPicker', {
         sun: 'Sun',
     },
     de: {
-        label: 'Woche beginnt am',
-        description: 'Wähle den Starttag deiner Essensplaner-Woche',
+        label: 'Einkaufstag',
+        description: 'An diesem Tag beginnt deine Woche im Essensplaner',
         mon: 'Mo',
         tue: 'Di',
         wed: 'Mi',
