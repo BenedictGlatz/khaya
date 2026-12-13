@@ -16,6 +16,8 @@ import { PlusIcon } from '@shared/icons';
 import strings from './IngredientsScreen.i18n';
 import { TOP_FADE_HEIGHT } from '@core/constants';
 import TabSwipeArea from '@shared/TabSwipeArea';
+import SearchField from '@shared/SearchField';
+import { matchesSearch } from '@core/utils/search';
 
 // Alphabetical, ignoring case and accents ("apple" next to "Äpfel").
 const byName = (a: Ingredient, b: Ingredient): number => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
@@ -30,6 +32,7 @@ const IngredientsScreen = ({ navigation }: RootScreenProps<'Ingredients'>): Reac
     const { colors, isDarkMode } = useTheme();
     const { t } = useTranslations(strings);
     const [ingredients, setIngredients] = useState<Ingredient[]>([]);
+    const [search, setSearch] = useState('');
     const [modalVisible, setModalVisible] = useState(false);
     const [editingIngredient, setEditingIngredient] = useState<Ingredient | null>(null);
     const [sectionNames, setSectionNames] = useState<SectionNames>({});
@@ -131,6 +134,9 @@ const IngredientsScreen = ({ navigation }: RootScreenProps<'Ingredients'>): Reac
         );
     };
 
+    // What the list shows: everything, or the names matching the search.
+    const shown = ingredients.filter(item => matchesSearch(item.name, search));
+
     return (
         <SafeAreaView testID="screen-ingredients" style={[styles.container, { backgroundColor: colors.background }]}>
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
@@ -140,14 +146,18 @@ const IngredientsScreen = ({ navigation }: RootScreenProps<'Ingredients'>): Reac
                     <Text style={[styles.headerTitle, { color: colors.text }]}>{t('title')}</Text>
                 </View>
 
+                {ingredients.length > 0 ? <SearchField value={search} onChangeText={setSearch} testID="ingredients-search" /> : null}
+
                 <FlatList
-                    data={ingredients}
+                    data={shown}
                     renderItem={renderIngredient}
                     keyExtractor={item => String(item.id)}
                     contentContainerStyle={styles.listContent}
                     ListEmptyComponent={
                         <View style={styles.emptyContainer}>
-                            <Text style={[styles.emptyText, { color: colors.textSecondary }]}>{t('empty')}</Text>
+                            <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
+                                {search ? t('noMatches', { search }) : t('empty')}
+                            </Text>
                         </View>
                     }
                 />

@@ -3,6 +3,7 @@ import { defineTranslations } from '@i18n/defineTranslations';
 /** Texts of the dish list. */
 export default defineTranslations('DishesScreen', {
     en: {
+        noMatches: 'Nothing matches “{{search}}”',
         title: 'Dishes',
         empty: 'No dishes yet. Tap + to create one!',
         deleteDish: 'Delete Dish',
@@ -15,6 +16,7 @@ export default defineTranslations('DishesScreen', {
         serving_other: '{{count}} servings',
     },
     de: {
+        noMatches: 'Nichts passt zu „{{search}}“',
         title: 'Gerichte',
         empty: 'Noch keine Gerichte. Tippe auf + um eins zu erstellen!',
         deleteDish: 'Gericht löschen',

@@ -16,6 +16,8 @@ import { PlusIcon } from '@shared/icons';
 import strings from './DishesScreen.i18n';
 import { TOP_FADE_HEIGHT } from '@core/constants';
 import TabSwipeArea from '@shared/TabSwipeArea';
+import SearchField from '@shared/SearchField';
+import { matchesSearch } from '@core/utils/search';
 
 /**
  * The list of dishes with their calories, macros, price and servings. Tap a
@@ -27,6 +29,7 @@ const DishesScreen = ({ navigation }: RootScreenProps<'Dishes'>): ReactElement =
     const { colors, isDarkMode } = useTheme();
     const { t } = useTranslations(strings);
     const [dishes, setDishes] = useState<Dish[]>([]);
+    const [search, setSearch] = useState('');
     const [modalVisible, setModalVisible] = useState(false);
     // The dish open in the modal, with its ingredient lines; null while creating.
     const [editingDish, setEditingDish] = useState<Dish | null>(null);
@@ -121,6 +124,9 @@ const DishesScreen = ({ navigation }: RootScreenProps<'Dishes'>): ReactElement =
         </TouchableOpacity>
     );
 
+    // What the list shows: everything, or the names matching the search.
+    const shown = dishes.filter(item => matchesSearch(item.name, search));
+
     return (
         <SafeAreaView testID="screen-dishes" style={[styles.container, { backgroundColor: colors.background }]}>
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
@@ -130,14 +136,18 @@ const DishesScreen = ({ navigation }: RootScreenProps<'Dishes'>): ReactElement =
                     <Text style={[styles.headerTitle, { color: colors.text }]}>{t('title')}</Text>
                 </View>
 
+                {dishes.length > 0 ? <SearchField value={search} onChangeText={setSearch} testID="dishes-search" /> : null}
+
                 <FlatList
-                    data={dishes}
+                    data={shown}
                     renderItem={renderDish}
                     keyExtractor={item => String(item.id)}
                     contentContainerStyle={styles.listContent}
                     ListEmptyComponent={
                         <View style={styles.emptyContainer}>
-                            <Text style={[styles.emptyText, { color: colors.textSecondary }]}>{t('empty')}</Text>
+                            <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
+                                {search ? t('noMatches', { search }) : t('empty')}
+                            </Text>
                         </View>
                     }
                 />

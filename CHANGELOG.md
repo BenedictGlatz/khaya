@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A search field on the Dishes and Ingredients lists: type part of a name to narrow the list. Upper and lower case and accents do not matter, and several words must all appear ("chick bowl" finds "Chicken bowl")
 - Swipe left or right on Planner, Cart, Home, Dishes or Ingredients to open the neighbouring tab, in the order the bottom bar shows, including an order rearranged by dragging. The first and last tab do not wrap around; scrolling up and down works as before
 - The web app starts without a network: after one online launch, the home-screen app opens and works in airplane mode too (a service worker keeps the app on the device). Online, it still loads the newest version first
 - A short haptic tap when a meal is ticked off or unticked, in the planner and on the dashboard. In the iPhone web app it relies on a Safari behaviour of iOS 18 and later, since Safari has no vibration API
