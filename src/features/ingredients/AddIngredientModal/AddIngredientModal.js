@@ -154,31 +154,31 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
 
     const handleSave = () => {
         if (!name.trim()) {
-            Alert.alert(t('common.error'), t('components.addIngredient.errorName'));
+            Alert.alert(t('common:error'), t('components.addIngredient.errorName'));
             return;
         }
         if (!gramsPerPackage || parseFloat(gramsPerPackage) <= 0) {
-            Alert.alert(t('common.error'), t('components.addIngredient.errorGrams'));
+            Alert.alert(t('common:error'), t('components.addIngredient.errorGrams'));
             return;
         }
         if (!caloriesPer100g || parseFloat(caloriesPer100g) < 0) {
-            Alert.alert(t('common.error'), t('components.addIngredient.errorCalories'));
+            Alert.alert(t('common:error'), t('components.addIngredient.errorCalories'));
             return;
         }
         if (!proteinPer100g || parseFloat(proteinPer100g) < 0) {
-            Alert.alert(t('common.error'), t('components.addIngredient.errorProtein'));
+            Alert.alert(t('common:error'), t('components.addIngredient.errorProtein'));
             return;
         }
         if (!carbsPer100g || parseFloat(carbsPer100g) < 0) {
-            Alert.alert(t('common.error'), t('components.addIngredient.errorCarbs'));
+            Alert.alert(t('common:error'), t('components.addIngredient.errorCarbs'));
             return;
         }
         if (!fatPer100g || parseFloat(fatPer100g) < 0) {
-            Alert.alert(t('common.error'), t('components.addIngredient.errorFat'));
+            Alert.alert(t('common:error'), t('components.addIngredient.errorFat'));
             return;
         }
         if (!pricePerPackage || parseFloat(pricePerPackage) <= 0) {
-            Alert.alert(t('common.error'), t('components.addIngredient.errorPrice'));
+            Alert.alert(t('common:error'), t('components.addIngredient.errorPrice'));
             return;
         }
 
@@ -265,7 +265,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                             </Text>
 
                             <InputField
-                                label={t('common.calories')}
+                                label={t('common:calories')}
                                 value={caloriesPer100g}
                                 onChangeText={setCaloriesPer100g}
                                 placeholder="165"
@@ -275,7 +275,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
 
                             <View style={styles.row}>
                                 <InputField
-                                    label={t('common.protein')}
+                                    label={t('common:protein')}
                                     value={proteinPer100g}
                                     onChangeText={setProteinPer100g}
                                     placeholder="31"
@@ -284,7 +284,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                                     style={styles.thirdInput}
                                 />
                                 <InputField
-                                    label={t('common.carbs')}
+                                    label={t('common:carbs')}
                                     value={carbsPer100g}
                                     onChangeText={setCarbsPer100g}
                                     placeholder="0"
@@ -293,7 +293,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                                     style={styles.thirdInput}
                                 />
                                 <InputField
-                                    label={t('common.fat')}
+                                    label={t('common:fat')}
                                     value={fatPer100g}
                                     onChangeText={setFatPer100g}
                                     placeholder="3.6"

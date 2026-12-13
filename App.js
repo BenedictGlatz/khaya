@@ -1,4 +1,4 @@
-import '@i18n/i18n';
+import { i18nReady } from '@i18n/i18n';
 import React, { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StyleSheet, View, ActivityIndicator, Text } from 'react-native';
@@ -19,7 +19,8 @@ export default function App() {
   useEffect(() => {
     const initDb = async () => {
       try {
-        await initDatabase();
+        // The saved language is applied while the database opens, so the first screen is in it.
+        await Promise.all([initDatabase(), i18nReady]);
         setIsDbReady(true);
       } catch (error) {
         logger.error('Database initialization failed:', error);

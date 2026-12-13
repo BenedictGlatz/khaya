@@ -71,7 +71,7 @@ describe('TodayCard', () => {
             nextMeal: { entryId: '7', dishName: 'Lasagne', calories: 800.4 },
         });
         expect(getByText('Lasagne')).toBeTruthy();
-        expect(getByText('800 common.kcal')).toBeTruthy();
+        expect(getByText('800 common:kcal')).toBeTruthy();
     });
 
     it('reports the entry id when the meal is checked off', () => {

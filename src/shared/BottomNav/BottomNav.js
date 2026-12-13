@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Animated, PanResponder, Dimensions } from 'react-native';
 import Svg, { Path, Circle, Line, Rect } from 'react-native-svg';
-import { useTranslation } from 'react-i18next';
+import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
 import { saveTabOrder, loadTabOrder } from '@core/storage';
+import strings from './BottomNav.i18n';
 
 // Planner Icon (Calendar grid)
 const PlannerIcon = ({ active, color }) => (
@@ -83,11 +84,11 @@ const IngredientsIcon = ({ active, color }) => (
 
 // Default tab order
 const DEFAULT_TABS = [
-    { id: 'planner', labelKey: 'nav.planner', Icon: PlannerIcon },
-    { id: 'cart', labelKey: 'nav.cart', Icon: CartIcon },
-    { id: 'home', labelKey: 'nav.home', Icon: HomeIcon },
-    { id: 'dishes', labelKey: 'nav.dishes', Icon: DishesIcon },
-    { id: 'ingredients', labelKey: 'nav.ingredients', Icon: IngredientsIcon },
+    { id: 'planner', labelKey: 'planner', Icon: PlannerIcon },
+    { id: 'cart', labelKey: 'cart', Icon: CartIcon },
+    { id: 'home', labelKey: 'home', Icon: HomeIcon },
+    { id: 'dishes', labelKey: 'dishes', Icon: DishesIcon },
+    { id: 'ingredients', labelKey: 'ingredients', Icon: IngredientsIcon },
 ];
 
 /**
@@ -99,7 +100,7 @@ const DEFAULT_TABS = [
  */
 const BottomNav = ({ activeTab = 'home', onTabPress }) => {
     const { colors } = useTheme();
-    const { t } = useTranslation();
+    const { t } = useTranslations(strings);
     const [tabs, setTabs] = useState(DEFAULT_TABS);
     const [draggedIndex, setDraggedIndex] = useState(null);
     const longPressTimer = useRef(null);

@@ -74,15 +74,15 @@ const CompactCalorieMacros = ({
             <View style={styles.macrosSection}>
                 <View style={styles.macroItem}>
                     <Text style={[styles.macroValue, { color: colors.protein }]}>{protein}g</Text>
-                    <Text style={[styles.macroLabel, { color: colors.textSecondary }]}>{t('common.protein')}</Text>
+                    <Text style={[styles.macroLabel, { color: colors.textSecondary }]}>{t('common:protein')}</Text>
                 </View>
                 <View style={styles.macroItem}>
                     <Text style={[styles.macroValue, { color: colors.carbs }]}>{carbs}g</Text>
-                    <Text style={[styles.macroLabel, { color: colors.textSecondary }]}>{t('common.carbs')}</Text>
+                    <Text style={[styles.macroLabel, { color: colors.textSecondary }]}>{t('common:carbs')}</Text>
                 </View>
                 <View style={styles.macroItem}>
                     <Text style={[styles.macroValue, { color: colors.fat }]}>{fat}g</Text>
-                    <Text style={[styles.macroLabel, { color: colors.textSecondary }]}>{t('common.fat')}</Text>
+                    <Text style={[styles.macroLabel, { color: colors.textSecondary }]}>{t('common:fat')}</Text>
                 </View>
             </View>
         </View>

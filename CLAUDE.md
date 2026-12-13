@@ -66,7 +66,9 @@ reason. `eslint-plugin-jsdoc` runs with `publicOnly: true`, so it demands JSDoc 
 Test files are exempted by an `overrides` block. `.ts`/`.tsx` files get their own override:
 `@typescript-eslint/parser` with `plugin:@typescript-eslint/recommended` and
 `plugin:jsdoc/recommended-typescript`, which wants JSDoc **without** `{type}` annotations, since the
-types live in the signature.
+types live in the signature. There, destructured parameters need no `@param props.x` lines: a
+component documents its props once, on its exported `<Name>Props` interface, and its JSDoc says
+`@param props - Component props, see {@link NameProps}`.
 
 `npm run lint` only covers `src/`. `App.js`, `index.js` and the config files are **not linted**,
 and `App.js` alone has 59 indent errors against the 4-space rule because of it.
@@ -87,7 +89,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **134 tests across 13 suites, all passing.** A drop in that count means a test file
+Test baseline: **146 tests across 15 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -235,8 +237,33 @@ AsyncStorage, defaulting to dark. Components take colors from `useTheme()` and b
 the component (`const styles = createStyles(colors)`), because a module-level `StyleSheet.create`
 cannot see the theme.
 
-`src/i18n/i18n.ts` initialises i18next with `en` and `de`, picking the device language on first
-launch and remembering an explicit choice. Both locale files must stay at the same key count.
+`src/i18n/i18n.ts` initialises i18next with `en` and `de` synchronously, starting in the device
+language; an explicit choice saved in the settings is applied right after, and `App.js` waits for
+that (`i18nReady`) together with the database.
+
+Texts live **next to the component** ([ADR 0010](docs/adr/0010-translations-next-to-components.md)):
+
+```ts
+// BottomNav/BottomNav.i18n.ts — both languages side by side, one i18next namespace per file
+export default defineTranslations('BottomNav', {
+    en: { home: 'Home' },
+    de: { home: 'Start' },   // must have exactly the keys of `en`, or typecheck fails
+});
+
+// BottomNav/BottomNav.tsx
+const { t } = useTranslations(strings);   // import strings from './BottomNav.i18n'
+t('home'); t('common:cancel');            // own keys, plus shared words from common.i18n.ts
+```
+
+Shared words (Cancel, Save, nutrients, units) live once in `src/i18n/common.i18n.ts`; code outside
+components reaches them as `i18n.t('common:cancel')`. `src/i18n/translations.test.ts` checks every
+`*.i18n.ts` for equal keys, non-empty texts and matching `{{placeholders}}`.
+
+Mid-migration, the rest of the texts are still in `locales/<lang>/translation.json` (355 keys
+each, kept equal by the same test) and used with the plain `useTranslation()` and `t('cart.title')`.
+Each feature issue moves its area's keys out, and the file is deleted when empty. In tests the
+`react-i18next` mock returns keys, prefixed with the namespace for component files
+(`'BottomNav:home'`, `'common:cancel'`).
 
 ## Project conventions
 
@@ -270,11 +297,10 @@ launch and remembering an explicit choice. Both locale files must stay at the sa
   `<Name>.styles.js`, and a file organised by `// ===== SECTION =====` comments splits cleanly
   along exactly those boundaries.
 
-- **No hard-coded user-facing strings.** Everything goes through `react-i18next` with namespaced
-  keys (`dashboard.goodMorning`, `cart.selected`). **Add the key to `en` and `de` in the same
-  commit** — the two files are currently at 370 keys each and must stay equal. Code outside React
-  components translates through the i18n instance: `import i18n from '@i18n/i18n'`, then
-  `i18n.t('common.cancel')`.
+- **No hard-coded user-facing strings.** New texts go into the component's `<Name>.i18n.ts`, both
+  languages at once (see *Theme and i18n*); never add keys to `translation.json`. Code outside
+  React components translates through the i18n instance: `import i18n from '@i18n/i18n'`, then
+  `i18n.t('common:cancel')`.
 - **TypeScript for everything new.** The codebase is mid-migration from JavaScript
   ([ADR 0007](docs/adr/0007-typescript-incremental-migration.md)): `allowJs` lets both coexist, but
   every **new** file is `.ts`/`.tsx`, and a file you substantially rewrite is converted too, with

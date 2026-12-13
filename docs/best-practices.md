@@ -69,7 +69,7 @@ flowchart LR
 | **Platform split by file name** | `database.native.ts` / `database.web.ts`; Metro picks the right one. Both implement one `StorageBackend` interface, and the type checker proves it. | One import, two implementations, no `if (Platform.OS)` in business logic. |
 | **No magic numbers** | Named values in `src/core/constants/`, colors in `src/theme/colors.ts`. | A number with a name explains itself and changes in one place. |
 | **Theme through context** | Colors come from `useTheme()`, never from a static import. | Light and dark mode work everywhere, not only where someone remembered. |
-| **i18n for every user-facing string** | Keys like `dashboard.goodMorning` in `en` and `de`, both files always with the same keys. | Adding or fixing a language never means hunting through components. |
+| **i18n for every user-facing string, next to its component** | `<Name>.i18n.ts` holds `en` and `de` side by side; the type demands the same keys in both, `t()` only accepts existing keys ([ADR 0010](adr/0010-translations-next-to-components.md)). | A component's texts are in its folder, and a missing German text fails the type check instead of showing up in the app. |
 | **Structured logger** | `createLogger('Module')` instead of `console.log`. | Timestamps, levels and module names; quiet in production builds. |
 | **Small files** | No source file over 400 lines; big ones are split into hooks, sub-components and `.styles` modules. | A file you can read in one sitting is a file you can review and test. |
 | **JSDoc on exports** | Every exported function has a description, `@param` and `@returns` text. In TS files the types live in the signature, not the comment. | The "why" and the units (kcal, grams, cm) are not in the type system. |

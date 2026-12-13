@@ -644,7 +644,7 @@ const PresetMenuModal = ({
                                 style={[styles.confirmBtn, { backgroundColor: colors.primary }]}
                                 onPress={() => setConfirmVisible(false)}
                             >
-                                <Text style={styles.confirmBtnText}>{t('common.ok')}</Text>
+                                <Text style={styles.confirmBtnText}>{t('common:ok')}</Text>
                             </TouchableOpacity>
                         ) : (
                             <>
@@ -652,14 +652,14 @@ const PresetMenuModal = ({
                                     style={[styles.confirmBtn, { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.textMuted + '40' }]}
                                     onPress={() => setConfirmVisible(false)}
                                 >
-                                    <Text style={[styles.confirmBtnText, { color: colors.text }]}>{t('common.cancel')}</Text>
+                                    <Text style={[styles.confirmBtnText, { color: colors.text }]}>{t('common:cancel')}</Text>
                                 </TouchableOpacity>
                                 <TouchableOpacity
                                     style={[styles.confirmBtn, { backgroundColor: confirmDestructive ? '#EF4444' : colors.primary }]}
                                     onPress={() => confirmCallback?.()}
                                 >
                                     <Text style={styles.confirmBtnText}>
-                                        {confirmDestructive ? t('common.delete') : t('common.confirm')}
+                                        {confirmDestructive ? t('common:delete') : t('common:confirm')}
                                     </Text>
                                 </TouchableOpacity>
                             </>

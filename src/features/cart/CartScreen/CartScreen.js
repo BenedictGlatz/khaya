@@ -236,7 +236,7 @@ const CartScreen = ({ navigation }) => {
         if (ok) {
             await loadCart(); // refresh
         } else {
-            Alert.alert(t('common.error'), t('cart.stockUpdateError'));
+            Alert.alert(t('common:error'), t('cart.stockUpdateError'));
         }
     };
 
@@ -386,7 +386,7 @@ const CartScreen = ({ navigation }) => {
             {/* Content */}
             {loading ? (
                 <View style={styles.emptyContainer}>
-                    <Text style={[styles.emptySubtitle, { color: colors.textSecondary }]}>{t('common.loading')}</Text>
+                    <Text style={[styles.emptySubtitle, { color: colors.textSecondary }]}>{t('common:loading')}</Text>
                 </View>
             ) : shoppingItems.length === 0 ? (
                 renderEmpty()

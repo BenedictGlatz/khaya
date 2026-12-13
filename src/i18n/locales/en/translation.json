@@ -1,23 +1,4 @@
 {
-  "common": {
-    "cancel": "Cancel",
-    "confirm": "Confirm",
-    "save": "Save",
-    "delete": "Delete",
-    "ok": "OK",
-    "error": "Error",
-    "add": "Add",
-    "update": "Update",
-    "loading": "Loading…",
-    "protein": "Protein",
-    "carbs": "Carbs",
-    "fat": "Fat",
-    "calories": "Calories",
-    "kcal": "kcal",
-    "kg": "kg",
-    "gram": "gram",
-    "items": "items"
-  },
   "app": {
     "initializing": "Initializing...",
     "databaseError": "Database Error: {{error}}"
@@ -258,13 +239,6 @@
       "sat": "Saturday",
       "sun": "Sunday"
     }
-  },
-  "nav": {
-    "planner": "Planner",
-    "cart": "Cart",
-    "home": "Home",
-    "dishes": "Dishes",
-    "ingredients": "Ingredients"
   },
   "components": {
     "addDish": {

@@ -114,20 +114,20 @@ const ProfileSetupScreen = ({ navigation }) => {
     const handleSave = async () => {
         // Basic validation
         if (!name.trim()) {
-            Alert.alert(t('common.error'), t('profile.errorName'));
+            Alert.alert(t('common:error'), t('profile.errorName'));
             return;
         }
         if (!height) {
-            Alert.alert(t('common.error'), t('profile.errorHeight'));
+            Alert.alert(t('common:error'), t('profile.errorHeight'));
             return;
         }
         // Only require weight on first-time setup
         if (isFirstTimeSetup && !initialWeight) {
-            Alert.alert(t('common.error'), t('profile.errorWeight'));
+            Alert.alert(t('common:error'), t('profile.errorWeight'));
             return;
         }
         if (Math.abs(totalHours - 24) > 0.001) {
-            Alert.alert(t('common.error'), t('profile.errorHours'));
+            Alert.alert(t('common:error'), t('profile.errorHours'));
             return;
         }
 
@@ -171,7 +171,7 @@ const ProfileSetupScreen = ({ navigation }) => {
         if (success) {
             navigation.replace('Dashboard');
         } else {
-            Alert.alert(t('common.error'), t('profile.errorSave'));
+            Alert.alert(t('common:error'), t('profile.errorSave'));
         }
     };
 

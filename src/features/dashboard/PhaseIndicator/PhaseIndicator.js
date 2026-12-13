@@ -161,10 +161,10 @@ const SimpleDatePicker = ({ visible, onClose, selectedDate, onDateChange, title,
 
                     <View style={styles.datePickerButtons}>
                         <TouchableOpacity style={[styles.datePickerCancelBtn, { backgroundColor: colors.surface }]} onPress={onClose}>
-                            <Text style={[styles.datePickerCancelText, { color: colors.textSecondary }]}>{t('common.cancel')}</Text>
+                            <Text style={[styles.datePickerCancelText, { color: colors.textSecondary }]}>{t('common:cancel')}</Text>
                         </TouchableOpacity>
                         <TouchableOpacity style={[styles.datePickerConfirmBtn, { backgroundColor: colors.primary }]} onPress={handleConfirm}>
-                            <Text style={[styles.datePickerConfirmText, { color: colors.background }]}>{t('common.confirm')}</Text>
+                            <Text style={[styles.datePickerConfirmText, { color: colors.background }]}>{t('common:confirm')}</Text>
                         </TouchableOpacity>
                     </View>
                 </View>

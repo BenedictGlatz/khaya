@@ -21,9 +21,14 @@ jest.mock('expo-localization', () => ({
 }));
 
 // Mock react-i18next
+// Returns the key instead of the text. A key of a component namespace comes back
+// as `<namespace>:<key>`, the way i18next spells it, so tests see which file it is from.
 jest.mock('react-i18next', () => ({
-    useTranslation: () => ({
-        t: (key, params) => {
+    useTranslation: (namespace) => ({
+        t: (rawKey, params) => {
+            const key = typeof namespace === 'string' && !rawKey.includes(':')
+                ? `${namespace}:${rawKey}`
+                : rawKey;
             if (params) {
                 let result = key;
                 Object.entries(params).forEach(([k, v]) => {
