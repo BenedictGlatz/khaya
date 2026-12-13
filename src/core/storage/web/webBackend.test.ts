@@ -12,6 +12,7 @@ import {
 import { getDayNutritionFromDB, getRawMealPlansForRangeFromDB, toggleMealConsumedInDB } from './cart';
 import { getMonthlyWeightAverages, getLatestWeightFromDB, saveWeightEntryToDB } from './weight';
 import { getWeekMealDataFromDB, loadAllWeekPresetsFromDB, saveWeekPresetToDB } from './presets';
+import { clearAllDataFromDB } from './maintenance';
 import type { Dish } from '../types';
 
 const DATE = '2026-03-02';
@@ -128,5 +129,23 @@ describe('web week presets', () => {
         await saveMealPlanItemToDB('2026-03-03', 'lunch', 7);
         const data = await getWeekMealDataFromDB(['2026-03-02', '2026-03-03']);
         expect(data).toEqual({ '1': { lunch: [7] } });
+    });
+});
+
+describe('web clear all data', () => {
+    it('removes every data key, keeps the import flags and the device preferences', async () => {
+        await AsyncStorage.multiSet([
+            [STORAGE_KEYS.USER_PROFILE, '{}'],
+            [STORAGE_KEYS.MEAL_PLANS, '{}'],
+            [STORAGE_KEYS.WEEK_PRESETS, '[]'],
+            [`@fit_fuel_dynamic_slots_${DATE}`, '["snack1"]'],
+            ['@fit_fuel_setting_tab_order', '[]'],
+            ['@fit_fuel_migration_complete', 'true'],
+            ['@app_theme', 'dark'],
+            ['@app_language', 'de'],
+        ]);
+        expect(await clearAllDataFromDB()).toBe(true);
+        const remaining = [...(await AsyncStorage.getAllKeys())].sort();
+        expect(remaining).toEqual(['@app_language', '@app_theme', '@fit_fuel_migration_complete']);
     });
 });
