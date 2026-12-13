@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createLogger } from '@core/logger';
 import { STORAGE_KEYS } from './keys';
-import type { DatabaseStats } from '../types';
+import type { BackupContents, DatabaseStats } from '../types';
 
 const logger = createLogger('WebDB:maintenance');
 
@@ -13,6 +13,12 @@ const DATA_KEY_PREFIX = '@fit_fuel_';
 // Flags of one-time imports; removing them would only make those run again.
 const MIGRATION_FLAG_SUFFIX = '_migration_complete';
 
+// The keys that hold user data: everything of the app's except the import flags.
+const listDataKeys = async (): Promise<string[]> => {
+    const allKeys = await AsyncStorage.getAllKeys();
+    return allKeys.filter(key => key.startsWith(DATA_KEY_PREFIX) && !key.endsWith(MIGRATION_FLAG_SUFFIX));
+};
+
 /**
  * Deletes every piece of user data from AsyncStorage: profile, weights,
  * ingredients, dishes, meal plans, presets, snack slots and app settings.
@@ -21,13 +27,29 @@ const MIGRATION_FLAG_SUFFIX = '_migration_complete';
  */
 export const clearAllDataFromDB = async (): Promise<boolean> => {
     try {
-        const allKeys = await AsyncStorage.getAllKeys();
-        const dataKeys = allKeys.filter(key => key.startsWith(DATA_KEY_PREFIX) && !key.endsWith(MIGRATION_FLAG_SUFFIX));
-        await AsyncStorage.multiRemove(dataKeys);
+        await AsyncStorage.multiRemove(await listDataKeys());
         return true;
     } catch (error) {
         logger.error('Error clearing data:', error);
         return false;
+    }
+};
+
+/**
+ * Reads every user-data entry, as stored, for a backup.
+ * @returns The entries by key, or null on error
+ */
+export const exportAllDataFromDB = async (): Promise<BackupContents | null> => {
+    try {
+        const pairs = await AsyncStorage.multiGet(await listDataKeys());
+        const entries: Record<string, string> = {};
+        for (const [key, value] of pairs) {
+            if (value !== null) entries[key] = value;
+        }
+        return { platform: 'web', entries };
+    } catch (error) {
+        logger.error('Error exporting data:', error);
+        return null;
     }
 };
 

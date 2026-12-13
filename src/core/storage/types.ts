@@ -221,6 +221,20 @@ export interface DatabaseStats {
     platform: string;
 }
 
+/** One table row exactly as SQLite returns it: column name → value. */
+export type BackupRow = Record<string, unknown>;
+
+/**
+ * Every piece of user data, exactly as one backend stores it: what a backup
+ * file carries. Native keeps rows with their ids, so dishes, ingredients and
+ * meal plans still point at each other after a restore; web keeps its
+ * AsyncStorage entries as they are. A backup restores on the platform that
+ * made it.
+ */
+export type BackupContents =
+    | { platform: 'native'; tables: Record<string, BackupRow[]> }
+    | { platform: 'web'; entries: Record<string, string> };
+
 // ==================== THE CONTRACT ====================
 
 /** Everything a platform backend must provide. The api/ layer calls only these. */
@@ -240,6 +254,7 @@ export interface StorageBackend {
     loadAllDailyDataFromDB: () => Promise<Record<ISODate, DailyData>>;
 
     clearAllDataFromDB: () => Promise<boolean>;
+    exportAllDataFromDB: () => Promise<BackupContents | null>;
     getDatabaseStats: () => Promise<DatabaseStats | null>;
 
     saveIngredientToDB: (ingredient: IngredientInput) => Promise<SaveResult<number>>;

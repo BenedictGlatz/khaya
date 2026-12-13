@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Settings: *Export Data* works. It saves everything as one backup file (`fitfuel-backup-<date>.json`), offered through the share sheet on iOS and Android (Files, iCloud, mail, AirDrop, …) and downloaded on web
 - Settings: *Clear All Data* works. After a confirmation it deletes the profile, weights, ingredients, dishes, meal plans, presets and snack slots on this device and starts over on the welcome screen; dark mode and language stay
 - A manually started GitHub Actions workflow that builds an unsigned iOS `.ipa` for sideloading with SideStore, no Mac needed
 - iOS build settings in `app.json`: bundle identifier `com.fitfuel.mobile` (as on Android) and build number 1

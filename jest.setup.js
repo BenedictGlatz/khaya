@@ -142,6 +142,7 @@ jest.mock('./src/core/storage/storage', () => ({
     toggleMealConsumed: jest.fn(() => Promise.resolve(null)),
     updateMealServings: jest.fn(() => Promise.resolve(true)),
     clearAllData: jest.fn(() => Promise.resolve(true)),
+    exportAllData: jest.fn(() => Promise.resolve({ platform: 'web', entries: {} })),
 }));
 
 // Mock seedDatabase

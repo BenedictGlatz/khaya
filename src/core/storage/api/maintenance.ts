@@ -1,9 +1,10 @@
 import {
     clearAllDataFromDB,
+    exportAllDataFromDB,
     getDatabaseStats,
 } from '../database';
 import { ensureDbInitialized } from './ensureDb';
-import type { DatabaseStats } from '../types';
+import type { BackupContents, DatabaseStats } from '../types';
 
 // ==================== UTILITY ====================
 
@@ -14,6 +15,15 @@ import type { DatabaseStats } from '../types';
 export const clearAllData = async (): Promise<boolean> => {
     await ensureDbInitialized();
     return clearAllDataFromDB();
+};
+
+/**
+ * Read every piece of user data, as this platform stores it, for a backup.
+ * @returns The data, or null when it could not be read
+ */
+export const exportAllData = async (): Promise<BackupContents | null> => {
+    await ensureDbInitialized();
+    return exportAllDataFromDB();
 };
 
 /**

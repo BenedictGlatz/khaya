@@ -20,6 +20,7 @@ export declare const getMonthlyWeightAverages: StorageBackend['getMonthlyWeightA
 export declare const saveDailyDataToDB: StorageBackend['saveDailyDataToDB'];
 export declare const loadAllDailyDataFromDB: StorageBackend['loadAllDailyDataFromDB'];
 export declare const clearAllDataFromDB: StorageBackend['clearAllDataFromDB'];
+export declare const exportAllDataFromDB: StorageBackend['exportAllDataFromDB'];
 export declare const getDatabaseStats: StorageBackend['getDatabaseStats'];
 export declare const saveIngredientToDB: StorageBackend['saveIngredientToDB'];
 export declare const loadAllIngredientsFromDB: StorageBackend['loadAllIngredientsFromDB'];
