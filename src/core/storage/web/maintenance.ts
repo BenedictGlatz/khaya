@@ -13,11 +13,10 @@ const DATA_KEY_PREFIX = '@fit_fuel_';
 // Flags of one-time imports; removing them would only make those run again.
 const MIGRATION_FLAG_SUFFIX = '_migration_complete';
 
-// The keys that hold user data: everything of the app's except the import flags.
-const listDataKeys = async (): Promise<string[]> => {
-    const allKeys = await AsyncStorage.getAllKeys();
-    return allKeys.filter(key => key.startsWith(DATA_KEY_PREFIX) && !key.endsWith(MIGRATION_FLAG_SUFFIX));
-};
+// Whether a key holds user data: any of the app's keys except the import flags.
+const isDataKey = (key: string): boolean => key.startsWith(DATA_KEY_PREFIX) && !key.endsWith(MIGRATION_FLAG_SUFFIX);
+
+const listDataKeys = async (): Promise<string[]> => (await AsyncStorage.getAllKeys()).filter(isDataKey);
 
 /**
  * Deletes every piece of user data from AsyncStorage: profile, weights,
@@ -50,6 +49,28 @@ export const exportAllDataFromDB = async (): Promise<BackupContents | null> => {
     } catch (error) {
         logger.error('Error exporting data:', error);
         return null;
+    }
+};
+
+/**
+ * Replaces all user data with a backup's entries. Keys that are not the app's
+ * data keys, and values that are not text, are skipped.
+ * @param contents - The backup's data; it must come from web
+ * @returns True if restored, false for an iOS or Android backup or on error
+ */
+export const importAllDataToDB = async (contents: BackupContents): Promise<boolean> => {
+    if (contents.platform !== 'web') return false;
+    try {
+        const entries: Array<[string, string]> = [];
+        for (const [key, value] of Object.entries(contents.entries)) {
+            if (isDataKey(key) && typeof value === 'string') entries.push([key, value]);
+        }
+        await AsyncStorage.multiRemove(await listDataKeys());
+        await AsyncStorage.multiSet(entries);
+        return true;
+    } catch (error) {
+        logger.error('Error importing data:', error);
+        return false;
     }
 };
 

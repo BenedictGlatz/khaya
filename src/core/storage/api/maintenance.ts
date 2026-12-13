@@ -1,6 +1,7 @@
 import {
     clearAllDataFromDB,
     exportAllDataFromDB,
+    importAllDataToDB,
     getDatabaseStats,
 } from '../database';
 import { ensureDbInitialized } from './ensureDb';
@@ -24,6 +25,16 @@ export const clearAllData = async (): Promise<boolean> => {
 export const exportAllData = async (): Promise<BackupContents | null> => {
     await ensureDbInitialized();
     return exportAllDataFromDB();
+};
+
+/**
+ * Replace all user data with a backup's.
+ * @param contents - The data of a backup made on this platform
+ * @returns True if restored, false when nothing was changed
+ */
+export const importAllData = async (contents: BackupContents): Promise<boolean> => {
+    await ensureDbInitialized();
+    return importAllDataToDB(contents);
 };
 
 /**

@@ -42,7 +42,9 @@ Goal: the database can leave the device safely. M4 changes the schema, so this c
 
 - Export to a file via the share sheet; import from a file. ✅ Export (#57): one JSON file
   (`src/core/backup/`) with every user-data table's rows (native) or every data entry (web), read
-  through SQLite, so the WAL needs no checkpoint. Import: #58.
+  through SQLite, so the WAL needs no checkpoint. ✅ Restore (#58): replaces all data in one
+  transaction, ids kept; a backup restores on the kind of platform (native or web) that made it.
+  Still to do: try it once on a device (export, *Clear All Data*, restore).
 - Same on web.
 
 Done when: a backup made on one install restores completely on a fresh install.

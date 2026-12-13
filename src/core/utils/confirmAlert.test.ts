@@ -15,6 +15,14 @@ describe('confirmAlert', () => {
         jest.restoreAllMocks();
     });
 
+    it('labels the confirming native button as asked', () => {
+        Platform.OS = 'ios';
+        const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+        confirmAlert('Title', 'Message', jest.fn(), 'Restore');
+        const buttons = alertSpy.mock.calls[0]?.[2];
+        expect(buttons?.[1]).toMatchObject({ text: 'Restore', style: 'destructive' });
+    });
+
     it('shows a native alert with translated buttons', () => {
         Platform.OS = 'ios';
         const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
