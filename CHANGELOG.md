@@ -45,6 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Android: the light or dark setting of system parts of the interface now takes effect; `expo-system-ui` was missing, so `npm run android` warned and ignored it
 - Shopping cart: the week it shops for is counted in local days, like the planner's; after midnight east of Greenwich it started a day early
 - Profile setup: the starting weight is logged under the local date; near midnight it went to yesterday's or tomorrow's date
 - Age from a birthday is no longer a day early west of Greenwich. Data stored by earlier versions near midnight may sit one day off and is left as it is
