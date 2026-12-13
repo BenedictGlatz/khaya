@@ -8,6 +8,7 @@ import InputField from '@shared/InputField';
 import Button from '@shared/Button';
 import StoreSectionPicker from '@features/ingredients/StoreSectionPicker';
 import { CloseIcon } from '@shared/icons';
+import useSheetInsets from '@shared/useSheetInsets';
 import { EMPTY_INGREDIENT_FORM, pricePerKgText, toFormValues, validateIngredientForm } from '../ingredientForm';
 import type { IngredientFormValues } from '../ingredientForm';
 import { styles } from './AddIngredientModal.styles';
@@ -64,17 +65,22 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
         }
     };
 
+    // Keeps the header (and its close button) out from under the status bar.
+    const sheetInsets = useSheetInsets();
     const headerBorder = isDarkMode ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)';
 
     return (
         <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-            <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboardAvoider}>
-                <View style={[styles.container, { backgroundColor: colors.background }]}>
+            <KeyboardAvoidingView
+                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                style={[styles.keyboardAvoider, sheetInsets, { backgroundColor: colors.background }]}
+            >
+                <View testID="ingredient-sheet" style={[styles.container, { backgroundColor: colors.background }]}>
                     <View style={[styles.header, { borderBottomColor: headerBorder }]}>
                         <Text style={[styles.title, { color: colors.text }]}>
                             {isEditing ? t('editIngredient') : t('addIngredient')}
                         </Text>
-                        <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+                        <TouchableOpacity testID="ingredient-sheet-close" onPress={onClose} style={styles.closeButton}>
                             <CloseIcon color={colors.text} />
                         </TouchableOpacity>
                     </View>

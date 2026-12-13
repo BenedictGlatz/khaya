@@ -50,6 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Android (and the web app on the iPhone home screen): the *Add Ingredient* and *Create Dish* sheets can be closed again. Their header no longer slides under the status bar, where the close button could not be tapped, and the white strip below them is gone
 - Scrolled content no longer ends at a hard edge under the status bar: a short fade into the background colour sits over the top of every screen
 - Web app opened from the iPhone home screen: the status bar is no longer a white strip above the dark app, the app runs full-screen with the right safe-area padding, and the home-screen icon is the app icon (`public/index.html`, `public/apple-touch-icon.png`)
 - Web: saving the profile form no longer resets the settings (phase, percentages, week start) to their defaults
