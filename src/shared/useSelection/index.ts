@@ -1,2 +1,2 @@
 export { useSelection } from './useSelection';
-export type { Selection } from './useSelection';
+export type { Selection, SelectionState } from './useSelection';
