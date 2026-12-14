@@ -97,10 +97,9 @@ day; above that, queries fail until 00:00 UTC, stored data stays.
 2. **Note the login's audience tag.** Zero Trust → **Access controls → Applications → Fit Fuel →**
    overview: copy the **Application Audience (AUD) Tag**. The sync function checks that every
    token was issued for exactly this application. Not a secret either; it goes into `wrangler.toml`.
-3. **Let the deploy token reach D1.** Dashboard → profile menu → **My Profile → API Tokens** → the
-   token `GitHub Fit Fuel` → **Edit** → add the permission **Account → D1 → Edit** next to Cloudflare
-   Pages → **Continue to summary → Update token**. The token's value stays the same, so the GitHub
-   secret needs no change.
+
+The deploy token needs no D1 permission: the database is only named in `wrangler.toml`, and
+Cloudflare connects it when the deploy lands (checked with the first deploy in #120).
 
 Hand the Database ID and the AUD tag to whoever wires up the server (#98). The database tables are
 created by the sync function itself on its first call.
