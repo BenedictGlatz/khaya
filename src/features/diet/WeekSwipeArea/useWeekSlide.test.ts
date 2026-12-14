@@ -1,0 +1,57 @@
+import { act, renderHook } from '@testing-library/react-native';
+import type { LayoutChangeEvent } from 'react-native';
+import { WEEK_SLIDE_DURATION_MS } from '@core/constants';
+import { useWeekSlide } from './useWeekSlide';
+
+const WIDTH = 400;
+const layout = { nativeEvent: { layout: { x: 0, y: 0, width: WIDTH, height: 80 } } } as LayoutChangeEvent;
+
+// The current number behind an Animated.Value.
+const valueOf = (value: unknown): number => (value as { __getValue: () => number }).__getValue();
+
+// The slide itself runs on the native driver here, so these tests follow the
+// week turning; the positions in between are checked in the browser and by Maestro.
+describe('useWeekSlide', () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    const setUp = () => {
+        const onPrevious = jest.fn();
+        const onNext = jest.fn();
+        const { result } = renderHook(() => useWeekSlide(onPrevious, onNext));
+        act(() => result.current.onLayout(layout));
+        return { result, onPrevious, onNext };
+    };
+
+    it('moves the dates with the finger', () => {
+        const { result } = setUp();
+        act(() => result.current.drag(-60));
+        expect(valueOf(result.current.offsetX)).toBe(-60);
+    });
+
+    it('slides out, turns to the next week and slides the new one in', () => {
+        const { result, onNext, onPrevious } = setUp();
+        act(() => result.current.release(-120, -0.5));
+        expect(onNext).not.toHaveBeenCalled();
+
+        act(() => jest.advanceTimersByTime(WEEK_SLIDE_DURATION_MS * 3));
+        expect(onNext).toHaveBeenCalledTimes(1);
+        expect(onPrevious).not.toHaveBeenCalled();
+    });
+
+    it('turns to the previous week on a swipe to the right', () => {
+        const { result, onPrevious } = setUp();
+        act(() => result.current.release(120, 0));
+        act(() => jest.advanceTimersByTime(WEEK_SLIDE_DURATION_MS * 3));
+        expect(onPrevious).toHaveBeenCalledTimes(1);
+    });
+
+    it('springs back without turning on a short slow swipe', () => {
+        const { result, onNext, onPrevious } = setUp();
+        act(() => result.current.drag(-20));
+        act(() => result.current.release(-20, -0.1));
+        act(() => jest.advanceTimersByTime(WEEK_SLIDE_DURATION_MS * 10));
+        expect(onNext).not.toHaveBeenCalled();
+        expect(onPrevious).not.toHaveBeenCalled();
+    });
+});

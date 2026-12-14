@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text } from 'react-native';
-import { render } from '@testing-library/react-native';
+import { act, render } from '@testing-library/react-native';
 // The mock in jest.setup.js keeps the last rendered gesture, to play a swipe.
 import * as GestureHandler from 'react-native-gesture-handler';
 import WeekSwipeArea from './WeekSwipeArea';
@@ -25,12 +25,12 @@ describe('WeekSwipeArea on iOS and Android', () => {
         const onPrevious = jest.fn();
         const onNext = jest.fn();
         renderArea(onPrevious, onNext);
-        lastPan().handlers.onEnd({ translationX: -80, velocityX: -200 });
+        act(() => lastPan().handlers.onEnd({ translationX: -80, velocityX: -200 }));
         expect(onNext).toHaveBeenCalledTimes(1);
-        lastPan().handlers.onEnd({ translationX: 80, velocityX: 0 });
+        act(() => lastPan().handlers.onEnd({ translationX: 80, velocityX: 0 }));
         expect(onPrevious).toHaveBeenCalledTimes(1);
         // 20 px at 100 px per second: neither far nor fast enough.
-        lastPan().handlers.onEnd({ translationX: -20, velocityX: -100 });
+        act(() => lastPan().handlers.onEnd({ translationX: -20, velocityX: -100 }));
         expect(onNext).toHaveBeenCalledTimes(1);
     });
 });

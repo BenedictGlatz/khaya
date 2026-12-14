@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Claude can correct what you saved through the Fit Fuel connector: change an ingredient ("correct the values of the Skyr"; every dish with it gets its kcal and macros worked out again) or a dish (name, portions, ingredients), and delete a week preset
-- In the planner, a sideways swipe on the week bar at the top turns the week (left: next, right: previous); a swipe anywhere else still changes the tab
+- In the planner, a sideways swipe on the week bar at the top turns the week (left: next, right: previous), with the dates following the finger and the new week sliding in like the tabs; a swipe anywhere else still changes the tab
 - Claude can do more through the Fit Fuel connector: add new ingredients (for example from a photo of a nutrition label, or values it looked up), plan "next week" from your shopping day instead of Monday, and save, list and apply week presets ("save this as a preset", "take the preset closest to my calories and adjust it")
 - A small dot on the settings gear on Start when the cloud sync needs attention: red when only you can fix it (sign in again, or choose which data to keep on a new device), amber when changes are waiting because the last attempt failed (for example offline). Nothing while everything is saved
 - Switching to another goal phase on Start before the current one's end date asks first and says what changes: the daily target before and after (kcal), in the planner too; the start and end date stay and nothing is deleted. After the end date it switches without asking
