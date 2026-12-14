@@ -18,14 +18,19 @@ import type { ToolContext } from './userRecords';
 export const MAX_DISHES_PER_SLOT = 10;
 /** Ingredient lines of a dish made through `add_dish`. */
 export const MAX_DISH_INGREDIENTS = 50;
-const MAX_DISH_NAME_LENGTH = 100;
-const MAX_SERVINGS = 100;
-const MAX_GRAMS = 10000;
+/** The longest dish name. */
+export const MAX_DISH_NAME_LENGTH = 100;
+/** The most portions a recipe yields, or a meal holds. */
+export const MAX_SERVINGS = 100;
+/** The most grams of one ingredient in a recipe. */
+export const MAX_GRAMS = 10000;
 // The random part of a new entry id, as the web backend makes it.
 const ENTRY_ID_RANDOM_BASE = 36;
 const ENTRY_ID_RANDOM_LENGTH = 9;
-const GRAMS_PER_100 = 100;
-const GRAMS_PER_KG = 1000;
+/** Nutrition values are per this many grams. */
+export const GRAMS_PER_100 = 100;
+/** Grams in a kilogram, for the price per kg. */
+export const GRAMS_PER_KG = 1000;
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -116,7 +121,7 @@ export const clearMeal = async (context: ToolContext, args: ToolArguments): Prom
  * @param ingredients - The ingredients, by id
  * @returns Totals for the whole recipe
  */
-const dishTotals = (lines: DishIngredient[], ingredients: Map<number, Ingredient>):
+export const dishTotals = (lines: DishIngredient[], ingredients: Map<number, Ingredient>):
     Pick<Dish, 'totalCalories' | 'totalProtein' | 'totalCarbs' | 'totalFat' | 'totalPrice'> => {
     const totals = { totalCalories: 0, totalProtein: 0, totalCarbs: 0, totalFat: 0, totalPrice: 0 };
     for (const line of lines) {
@@ -166,9 +171,12 @@ export const addDish = async (context: ToolContext, args: ToolArguments): Promis
 
 /** The most kcal 100 g of anything can hold (pure fat). */
 export const MAX_CALORIES_PER_100G = 900;
-const MAX_INGREDIENT_NAME_LENGTH = 100;
-const MAX_PACKAGE_GRAMS = 100000;
-const MAX_PACKAGE_PRICE = 10000;
+/** The longest ingredient name. */
+export const MAX_INGREDIENT_NAME_LENGTH = 100;
+/** The most grams in one package. */
+export const MAX_PACKAGE_GRAMS = 100000;
+/** The highest price of one package, in euros. */
+export const MAX_PACKAGE_PRICE = 10000;
 const DEFAULT_PACKAGE_GRAMS = 1000;
 
 /**

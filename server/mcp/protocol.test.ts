@@ -117,7 +117,8 @@ describe('/api/mcp', () => {
         const { result } = await rpc('tools/list');
         expect((result?.tools as { name: string }[]).map(tool => tool.name)).toEqual([
             'get_targets', 'get_planner_weeks', 'list_dishes', 'list_ingredients', 'get_week_plan', 'list_presets',
-            'set_meal', 'clear_meal', 'add_dish', 'add_ingredient', 'save_preset', 'apply_preset',
+            'set_meal', 'clear_meal', 'add_dish', 'update_dish', 'add_ingredient', 'update_ingredient',
+            'save_preset', 'apply_preset', 'delete_preset',
         ]);
         expect(init.result?.instructions).toEqual(expect.stringContaining('get_planner_weeks'));
     });
