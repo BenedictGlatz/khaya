@@ -52,9 +52,12 @@ formats, so a change by Claude reaches every device like an edit on another devi
 | `clear_meal(date, slot?)` | Empty a slot, or the whole day |
 | `add_dish(name, servings?, ingredients[])` | Create a dish from existing ingredients; totals computed as the app does |
 | `add_ingredient(name, calories, protein, carbs, fat, gramsPerPackage?, pricePerPackage?)` | Create an ingredient from values per 100 g (a label photo, or looked up); refuses a name that exists |
+| `update_ingredient(id, …?)` | Correct any of an ingredient's name, values, package size and price; every dish using it gets its totals worked out again |
+| `update_dish(id, name?, servings?, ingredients[]?)` | Change a dish; a given ingredient list replaces the old one; totals worked out again |
 | `list_presets()` | Saved week presets: dishes per day and slot, kcal per day and the average, to pick the closest |
 | `save_preset(name, start)` | Save the meals of the week from `start` as a preset, as the app's "save this week" does |
 | `apply_preset(presetId, start)` | Lay a preset over the week from `start`: each preset day replaces that day, the others stay |
+| `delete_preset(presetId)` | Delete a preset on every device; weeks it was applied to keep their meals |
 
 ## Sync between app and cloud
 
