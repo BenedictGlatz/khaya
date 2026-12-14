@@ -1,0 +1,49 @@
+# A tap on a planned meal's portions (1x) opens the portion slider: a drag on
+# it changes the portions in steps of 0.1, and Save stores them on the meal.
+# The flow plans a fresh sample dish each run and works on the one still at 1x,
+# so meals left by earlier runs do not get in the way.
+appId: com.fitfuel.mobile
+---
+- runFlow: subflows/open_with_profile.yaml
+
+# Sample dishes to plan from.
+- tapOn:
+    id: "dashboard-settings"
+- scrollUntilVisible:
+    element:
+      id: "settings-seed"
+- tapOn:
+    id: "settings-seed"
+- tapOn: "OK"
+
+- tapOn:
+    id: "tab-planner"
+- tapOn:
+    id: "slot-add-dish"
+    index: 0
+- tapOn:
+    text: "Grilled Chicken.*"
+    index: 0
+
+# Open the slider on the new meal and drag towards more.
+- tapOn:
+    id: "portion-badge"
+    text: "1x"
+- assertVisible:
+    id: "portion-value"
+- swipe:
+    from:
+      id: "portion-slider"
+    direction: RIGHT
+    duration: 600
+- assertNotVisible:
+    id: "portion-value"
+    text: "1x"
+- tapOn: "Save|Speichern"
+
+# The meal keeps the new portions.
+- assertNotVisible:
+    id: "portion-value"
+- assertNotVisible:
+    id: "portion-badge"
+    text: "1x"

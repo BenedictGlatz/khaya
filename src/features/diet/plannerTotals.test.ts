@@ -1,5 +1,5 @@
 import type { DayMealPlan, MealPlanEntry } from '@core/storage/types';
-import { averageWeekDay, nextServingStep, sumDay, targetStatus } from './plannerTotals';
+import { averageWeekDay, sumDay, targetStatus } from './plannerTotals';
 
 const meal = (calories: number, protein: number): MealPlanEntry => ({
     entryId: String(calories), dishId: 1, dishName: 'Dish', servings: 1, servingsEaten: 1, consumedAt: null,
@@ -40,17 +40,5 @@ describe('targetStatus', () => {
     it('tells under from over', () => {
         expect(targetStatus(1800, 2000, 100)).toBe('under');
         expect(targetStatus(2200, 2000, 100)).toBe('over');
-    });
-});
-
-describe('nextServingStep', () => {
-    it('steps through the portions and starts over', () => {
-        expect(nextServingStep(0.5)).toBe(1);
-        expect(nextServingStep(2)).toBe(3);
-        expect(nextServingStep(3)).toBe(0.5);
-    });
-
-    it('starts from the first step for an unusual amount', () => {
-        expect(nextServingStep(1.25)).toBe(0.5);
     });
 });

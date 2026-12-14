@@ -7,7 +7,7 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
 import { TOP_FADE_HEIGHT, MEAL_SLOT_ORDER, FLOATING_BUTTON_BOTTOM, FLOATING_BUTTON_CLEARANCE } from '@core/constants';
-import type { Dish, MealSlot } from '@core/storage/types';
+import type { Dish, MealPlanEntry, MealSlot } from '@core/storage/types';
 import { MONTH_KEYS, toLocalISODate } from '@core/utils/dates';
 import { confirmAlert } from '@core/utils/confirmAlert';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
@@ -17,6 +17,7 @@ import WeekSwipeArea from '@features/diet/WeekSwipeArea';
 import TargetSummaryCard from '@features/diet/TargetSummaryCard';
 import MealSlotSection from '@features/diet/MealSlotSection';
 import DishPickerModal from '@features/diet/DishPickerModal';
+import PortionSliderModal from '@features/diet/PortionSliderModal';
 import CalendarModal from '@features/diet/CalendarModal';
 import PresetMenuModal from '@features/diet/PresetMenuModal';
 import { MoreIcon } from '@features/diet/DietIcons';
@@ -48,6 +49,8 @@ const DietScreen = (): ReactElement => {
     const styles = createStyles(colors);
     const [openDialog, setOpenDialog] = useState<OpenDialog>(null);
     const [pickingFor, setPickingFor] = useState<MealSlot | null>(null);
+    // The planned meal whose portions are being set on the slider.
+    const [portionsFor, setPortionsFor] = useState<MealPlanEntry | null>(null);
 
     const { weekStartDay, targets, calorieTolerance, dishes } = usePlannerProfile();
     const plannerWeek = usePlannerWeek(weekStartDay);
@@ -125,7 +128,7 @@ const DietScreen = (): ReactElement => {
                             onAddDish={() => setPickingFor(slot.key)}
                             onDelete={slot.snackNumber !== null ? () => handleDeleteSnack(slot.key) : undefined}
                             onToggleEaten={meal => { void day.toggleEaten(meal.entryId); }}
-                            onCycleServings={meal => { void day.cycleServings(meal); }}
+                            onEditServings={setPortionsFor}
                             onRemoveMeal={meal => { void day.removeMeal(slot.key, meal.entryId); }}
                         />
                     ))}
@@ -137,6 +140,15 @@ const DietScreen = (): ReactElement => {
                 <PlusIcon color={colors.onPrimary} size={28} strokeWidth={2.5} />
             </TouchableOpacity>
 
+
+            <PortionSliderModal
+                meal={portionsFor}
+                onClose={() => setPortionsFor(null)}
+                onSave={portions => {
+                    if (portionsFor) void day.setServings(portionsFor, portions);
+                    setPortionsFor(null);
+                }}
+            />
 
             <DishPickerModal
                 visible={pickingFor !== null}
