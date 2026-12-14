@@ -93,7 +93,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **542 tests across 86 suites, all passing.** A drop in that count means a test file
+Test baseline: **556 tests across 87 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -220,10 +220,13 @@ src/
 ```
 
 Server code (Cloudflare Pages Functions, deployed with the web app) lives outside `src/`:
-`functions/` holds only the route files (`functions/api/import-key.ts` is `POST /api/import-key`),
+`functions/` holds only the route files (`functions/api/import-key.ts` is `POST /api/import-key`,
+`functions/api/sync.ts` is the sync's `GET`/`POST /api/sync`),
 each a one-line hand-off to `server/`, which has the logic, its tests and its own `tsconfig.json`
 (Workers types, no DOM, no React Native). `wrangler.toml` binds the D1 database and the Access
-settings. A test or helper inside `functions/` would become a route, so none goes there.
+settings. A test or helper inside `functions/` would become a route, so none goes there. Server tests that need
+the SQL itself to run use `sqliteD1.test-helper.ts`, a real in-memory SQLite (Node's `node:sqlite`)
+behind D1's interface; `fakeD1.test-helper.ts` only records the statements.
 
 A folder whose name ends in `Screen` is a navigator route; anything else is a component. A
 component used by two or more features belongs in `shared/`; one used by a single feature lives
