@@ -6,7 +6,11 @@
 import { MAX_PLAN_DAYS, getTargets, getWeekPlan, listDishes, listIngredients } from './readTools';
 import type { ToolArguments } from './toolInput';
 import type { ToolContext } from './userRecords';
-import { MAX_DISHES_PER_SLOT, MAX_DISH_INGREDIENTS, addDish, clearMeal, setMeal } from './writeTools';
+import { applyPreset, listPresets, savePreset } from './presetTools';
+import { getPlannerWeeks } from './weekTools';
+import {
+    MAX_CALORIES_PER_100G, MAX_DISHES_PER_SLOT, MAX_DISH_INGREDIENTS, addDish, addIngredient, clearMeal, setMeal,
+} from './writeTools';
 
 /** One tool as `tools/list` describes it, plus the function that runs it. */
 export interface Tool {
@@ -25,6 +29,8 @@ const SLOT = {
     description: 'breakfast, lunch, dinner, or a numbered snack: snack1, snack2, …',
 };
 const NO_ARGUMENTS = { type: 'object', properties: {}, additionalProperties: false };
+const WEEK_START = { ...DATE, description: 'The first day of the week, YYYY-MM-DD: a start from get_planner_weeks.' };
+const GRAMS_PER_100G = (nutrient: string) => ({ type: 'number', minimum: 0, maximum: 100, description: `Grams of ${nutrient} in 100 g.` });
 
 /** Every tool, in the order `tools/list` returns them. */
 export const TOOLS: readonly Tool[] = [
@@ -38,6 +44,20 @@ export const TOOLS: readonly Tool[] = [
         run: getTargets,
     },
     {
+        name: 'get_planner_weeks',
+        title: 'Planner weeks',
+        description: 'The user\'s planner weeks start on their shopping day, not necessarily Monday. Returns that '
+            + 'weekday and the first and last day of this week and next week. Call it before planning or reading '
+            + '"this week", "next week" or "the week"; pass today\'s date as the user sees it, if known.',
+        inputSchema: {
+            type: 'object',
+            properties: { today: { ...DATE, description: 'The user\'s today, YYYY-MM-DD. Without it, the server\'s date (UTC).' } },
+            additionalProperties: false,
+        },
+        annotations: { readOnlyHint: true },
+        run: getPlannerWeeks,
+    },
+    {
         name: 'list_dishes',
         title: 'List dishes',
         description: 'Every dish the user has saved: its id, name, how many portions the recipe yields, what one '
@@ -49,7 +69,8 @@ export const TOOLS: readonly Tool[] = [
     {
         name: 'list_ingredients',
         title: 'List ingredients',
-        description: 'Every ingredient the user has saved, with its id and what 100 g hold. Needed to add a dish.',
+        description: 'Every ingredient the user has saved, with its id and what 100 g hold. Needed to add a dish; '
+            + 'check here before add_ingredient, so a food is not added twice.',
         inputSchema: NO_ARGUMENTS,
         annotations: { readOnlyHint: true },
         run: listIngredients,
@@ -62,7 +83,7 @@ export const TOOLS: readonly Tool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                start: { ...DATE, description: 'The first day, YYYY-MM-DD.' },
+                start: { ...DATE, description: 'The first day, YYYY-MM-DD; for a week, its start from get_planner_weeks.' },
                 days: { type: 'integer', minimum: 1, maximum: MAX_PLAN_DAYS, default: 7, description: 'How many days.' },
             },
             required: ['start'],
@@ -70,6 +91,16 @@ export const TOOLS: readonly Tool[] = [
         },
         annotations: { readOnlyHint: true },
         run: getWeekPlan,
+    },
+    {
+        name: 'list_presets',
+        title: 'List week presets',
+        description: 'The user\'s saved week presets: for each its id, name, and per day of the week (0 = the week\'s '
+            + 'first day) the dishes by slot and their kcal at one portion each, plus the average kcal of its planned '
+            + 'days. Use it to pick the preset closest to the user\'s target before apply_preset.',
+        inputSchema: NO_ARGUMENTS,
+        annotations: { readOnlyHint: true },
+        run: listPresets,
     },
     {
         name: 'set_meal',
@@ -144,5 +175,57 @@ export const TOOLS: readonly Tool[] = [
         },
         annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
         run: addDish,
+    },
+    {
+        name: 'add_ingredient',
+        title: 'Add an ingredient',
+        description: 'Saves a new ingredient with what 100 g hold, for example read from a photo of a nutrition label '
+            + 'or from a reliable source; convert per-portion values to 100 g. Refuses a name that already exists. '
+            + 'Returns the new ingredient id, ready for add_dish.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                name: { type: 'string', minLength: 1, maxLength: 100 },
+                calories: { type: 'number', minimum: 0, maximum: MAX_CALORIES_PER_100G, description: 'kcal in 100 g.' },
+                protein: GRAMS_PER_100G('protein'),
+                carbs: GRAMS_PER_100G('carbohydrates'),
+                fat: GRAMS_PER_100G('fat'),
+                gramsPerPackage: { type: 'number', minimum: 1, default: 1000, description: 'Grams in one package, for the shopping list.' },
+                pricePerPackage: { type: 'number', minimum: 0, default: 0, description: 'Price of one package in euros, if known.' },
+            },
+            required: ['name', 'calories', 'protein', 'carbs', 'fat'],
+            additionalProperties: false,
+        },
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+        run: addIngredient,
+    },
+    {
+        name: 'save_preset',
+        title: 'Save a week as a preset',
+        description: 'Saves the meals planned in a week under a name, as the app\'s "save this week" does: which dishes '
+            + 'are in which slot of which day (not portions or check-offs). Use the week\'s start from get_planner_weeks.',
+        inputSchema: {
+            type: 'object',
+            properties: { name: { type: 'string', minLength: 1, maxLength: 100 }, start: WEEK_START },
+            required: ['name', 'start'],
+            additionalProperties: false,
+        },
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+        run: savePreset,
+    },
+    {
+        name: 'apply_preset',
+        title: 'Apply a week preset',
+        description: 'Lays a preset over a week, as the app does: every day the preset holds replaces that day\'s '
+            + 'planned meals (one portion of each dish); days the preset leaves empty keep theirs. Adjust single meals '
+            + 'with set_meal afterwards.',
+        inputSchema: {
+            type: 'object',
+            properties: { presetId: { type: 'string', description: 'A preset id from list_presets.' }, start: WEEK_START },
+            required: ['presetId', 'start'],
+            additionalProperties: false,
+        },
+        annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
+        run: applyPreset,
     },
 ];

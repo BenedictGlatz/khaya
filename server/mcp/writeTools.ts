@@ -1,5 +1,5 @@
 /**
- * The MCP tools that change the user's data: a slot's meals, and new dishes.
+ * The MCP tools that change the user's data: a slot's meals, new dishes and new ingredients.
  * They write records in the formats the web backend stores
  * (`@fit_fuel_meal_plans`: date → slot → entries; `@fit_fuel_dishes`: one
  * dish per id), so the devices pull them like an edit made on another device.
@@ -35,7 +35,7 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
  * @param now - The current time in milliseconds
  * @returns The id
  */
-const newEntryId = (now: number): string =>
+export const newEntryId = (now: number): string =>
     `${now}_${Math.random().toString(ENTRY_ID_RANDOM_BASE).slice(2, 2 + ENTRY_ID_RANDOM_LENGTH)}`;
 
 /**
@@ -162,4 +162,51 @@ export const addDish = async (context: ToolContext, args: ToolArguments): Promis
 
     await writeParts(context, DATA_KEYS.dishes, new Map([[String(id), dish]]));
     return { id, name, servings, totalCalories: Math.round(dish.totalCalories), totalProtein: Math.round(dish.totalProtein) };
+};
+
+/** The most kcal 100 g of anything can hold (pure fat). */
+export const MAX_CALORIES_PER_100G = 900;
+const MAX_INGREDIENT_NAME_LENGTH = 100;
+const MAX_PACKAGE_GRAMS = 100000;
+const MAX_PACKAGE_PRICE = 10000;
+const DEFAULT_PACKAGE_GRAMS = 1000;
+
+/**
+ * add_ingredient: a new ingredient with what 100 g hold, for instance read
+ * from a nutrition label photo or looked up. Refuses a name already used, so
+ * the same food does not end up twice.
+ * @param context - Who is asking
+ * @param args - `name`, per 100 g `calories`, `protein`, `carbs`, `fat`, and optionally
+ * `gramsPerPackage` and `pricePerPackage` (for the shopping list)
+ * @returns The new ingredient's id, ready for add_dish
+ */
+export const addIngredient = async (context: ToolContext, args: ToolArguments): Promise<unknown> => {
+    const name = textArgument(args, 'name', MAX_INGREDIENT_NAME_LENGTH);
+    const caloriesPer100g = numberArgument(args, 'calories', { min: 0, max: MAX_CALORIES_PER_100G });
+    const proteinPer100g = numberArgument(args, 'protein', { min: 0, max: GRAMS_PER_100 });
+    const carbsPer100g = numberArgument(args, 'carbs', { min: 0, max: GRAMS_PER_100 });
+    const fatPer100g = numberArgument(args, 'fat', { min: 0, max: GRAMS_PER_100 });
+    const gramsPerPackage = numberArgument(args, 'gramsPerPackage', { min: 1, max: MAX_PACKAGE_GRAMS, fallback: DEFAULT_PACKAGE_GRAMS });
+    const pricePerPackage = numberArgument(args, 'pricePerPackage', { min: 0, max: MAX_PACKAGE_PRICE, fallback: 0 });
+
+    const ingredients = await loadIngredients(context);
+    const sameName = ingredients.find(ingredient => ingredient.name.trim().toLowerCase() === name.toLowerCase());
+    if (sameName) {
+        throw new ToolInputError(`An ingredient named "${sameName.name}" already exists, with the id ${sameName.id}.`);
+    }
+
+    // Ids are the time of creation, always above every stored id, as in the app.
+    const now = context.now();
+    const id = Math.max(now, ...ingredients.map(ingredient => ingredient.id + 1));
+    const createdAt = new Date(now).toISOString();
+    const ingredient: Ingredient = {
+        id, name, caloriesPer100g, proteinPer100g, carbsPer100g, fatPer100g,
+        gramsPerPackage, pricePerPackage,
+        // The app works the price per kg out on every save, the same way.
+        pricePerKg: pricePerPackage / (gramsPerPackage / GRAMS_PER_KG),
+        gramsInStock: 0, storeSection: null, createdAt, updatedAt: createdAt,
+    };
+
+    await writeParts(context, DATA_KEYS.ingredients, new Map([[String(id), ingredient]]));
+    return { id, name, per100g: { calories: caloriesPer100g, protein: proteinPer100g, carbs: carbsPer100g, fat: fatPer100g } };
 };

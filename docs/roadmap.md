@@ -96,9 +96,12 @@ Goal: the owner talks to Claude in the Claude app and the meal plan changes. See
   login until the OAuth sign-in exists.
 - ✅ OAuth for the connector (code): logging in through GitHub, mapped to the same e-mail key as the
   app's data, allowed when that account has synced data (ADR 0017).
-- OAuth for the connector (owner, #139): GitHub OAuth app, its id and secret as Pages secrets, an
+- ✅ OAuth for the connector (owner, #139): GitHub OAuth app, its id and secret as Pages secrets, an
   Access bypass for `/api/mcp` and `/.well-known` (`docs/guides/web-hosting.md`, section 7).
-- Connector added in the Claude app; voice tested.
+- ✅ Connector added in the Claude app; a week of dinners planned through it.
+- ✅ More tools (#163): `add_ingredient`, `get_planner_weeks` (weeks from the shopping day),
+  `list_presets`, `save_preset`, `apply_preset`.
+- Voice tested (#25).
 
 Done when: "plan next week's dinners from my dishes, around 700 kcal each" in the Claude app results
 in a correct plan in Fit Fuel after a refresh.
