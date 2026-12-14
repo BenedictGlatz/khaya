@@ -33,6 +33,7 @@ export declare const saveDishToDB: StorageBackend['saveDishToDB'];
 export declare const loadAllDishesFromDB: StorageBackend['loadAllDishesFromDB'];
 export declare const getDishByIdFromDB: StorageBackend['getDishByIdFromDB'];
 export declare const updateDishInDB: StorageBackend['updateDishInDB'];
+export declare const refreshDishTotalsForIngredientInDB: StorageBackend['refreshDishTotalsForIngredientInDB'];
 export declare const deleteDishFromDB: StorageBackend['deleteDishFromDB'];
 export declare const saveMealPlanItemToDB: StorageBackend['saveMealPlanItemToDB'];
 export declare const getMealPlanForDateFromDB: StorageBackend['getMealPlanForDateFromDB'];

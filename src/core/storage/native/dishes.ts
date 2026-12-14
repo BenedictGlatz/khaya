@@ -209,6 +209,41 @@ export const updateDishInDB = async (id: number, dish: DishInput): Promise<boole
 };
 
 /**
+ * Recalculates the stored totals of every dish that uses an ingredient, after that ingredient's
+ * values changed. Without this a dish keeps the calories it had when it was last saved.
+ * @param ingredientId - The ingredient whose values changed
+ * @returns True if every affected dish was updated, false on error
+ */
+export const refreshDishTotalsForIngredientInDB = async (ingredientId: number): Promise<boolean> => {
+    try {
+        const database = await getDatabase();
+        const affectedDishes = await database.getAllAsync<{ dish_id: number }>(
+            'SELECT DISTINCT dish_id FROM dish_ingredients WHERE ingredient_id = ?',
+            [ingredientId],
+        );
+
+        for (const { dish_id: dishId } of affectedDishes) {
+            const lineRows = await database.getAllAsync<DishIngredientRow>(
+                'SELECT * FROM dish_ingredients WHERE dish_id = ?',
+                [dishId],
+            );
+            const lines = lineRows.map(toDishIngredient);
+            const { totalCalories, totalProtein, totalCarbs, totalFat, totalPrice } = await computeDishTotals(lines);
+
+            await database.runAsync(
+                `UPDATE dishes SET total_calories = ?, total_protein = ?, total_carbs = ?, total_fat = ?,
+                 total_price = ?, updated_at = ? WHERE id = ?`,
+                [totalCalories, totalProtein, totalCarbs, totalFat, totalPrice, new Date().toISOString(), dishId],
+            );
+        }
+        return true;
+    } catch (error) {
+        logger.error('Error refreshing dish totals:', error);
+        return false;
+    }
+};
+
+/**
  * Deletes a dish and its ingredient associations from the database.
  * @param id - The dish ID to delete
  * @returns True if deleted successfully, false on error
