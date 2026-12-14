@@ -12,7 +12,8 @@ import { useTranslations } from '@i18n/useTranslations';
 import { CalendarIcon, ChevronDownIcon } from '@features/dashboard/DashboardIcons';
 import DatePickerModal from '@shared/DatePickerModal';
 import PhasePickerModal from '@features/dashboard/PhasePickerModal';
-import { phaseProgress } from '@features/dashboard/phaseDates';
+import { isPhaseRunning, phaseProgress } from '@features/dashboard/phaseDates';
+import { confirmAlert } from '@core/utils/confirmAlert';
 import type { PhaseRange } from '@features/dashboard/phaseDates';
 import strings from './PhaseIndicator.i18n';
 
@@ -24,6 +25,8 @@ export interface PhaseIndicatorProps {
     phase: GoalPhase;
     range: PhaseRange;
     onPhaseChange: (phase: GoalPhase) => void;
+    /** The daily calorie target a phase would give, for the warning before an early switch. */
+    caloriesFor: (phase: GoalPhase) => number;
     onStartDateChange: (date: Date) => void;
     onEndDateChange: (date: Date) => void;
 }
@@ -33,11 +36,13 @@ type OpenDialog = 'phase' | 'start' | 'end' | null;
 
 /**
  * The current goal phase as a menu button, and a bar showing how far through
- * the phase's date range today is. The phase and both dates can be changed.
+ * the phase's date range today is. The phase and both dates can be changed;
+ * switching to another phase before the current one's end date asks first,
+ * naming the daily target before and after.
  * @param props - Component props, see {@link PhaseIndicatorProps}
  * @returns The rendered indicator
  */
-const PhaseIndicator = ({ phase, range, onPhaseChange, onStartDateChange, onEndDateChange }: PhaseIndicatorProps): ReactElement => {
+const PhaseIndicator = ({ phase, range, onPhaseChange, caloriesFor, onStartDateChange, onEndDateChange }: PhaseIndicatorProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     const styles = createStyles(colors);
@@ -47,9 +52,23 @@ const PhaseIndicator = ({ phase, range, onPhaseChange, onStartDateChange, onEndD
     const progressPercent: `${number}%` = `${phaseProgress(range, new Date()) * 100}%`;
     const phaseOptions = PHASE_ORDER.map(id => ({ id, label: t(id), color: PHASE_COLORS[id] }));
 
+    // A phase that has not reached its end date is ended early only after a warning
+    // saying what changes: the daily target. The dates stay; nothing is deleted.
     const handleSelectPhase = (selected: GoalPhase): void => {
-        onPhaseChange(selected);
         close();
+        if (selected === phase) return;
+        if (!isPhaseRunning(range, new Date())) {
+            onPhaseChange(selected);
+            return;
+        }
+        const message = t('switchMessage', {
+            current: t(phase),
+            next: t(selected),
+            end: formatDayMonthYear(range.end, '.'),
+            from: Math.round(caloriesFor(phase)),
+            to: Math.round(caloriesFor(selected)),
+        });
+        confirmAlert(t('switchTitle'), message, () => onPhaseChange(selected), t('switchConfirm'));
     };
 
     return (
@@ -58,6 +77,7 @@ const PhaseIndicator = ({ phase, range, onPhaseChange, onStartDateChange, onEndD
                 style={styles.phaseSelector}
                 onPress={() => setOpenDialog('phase')}
                 activeOpacity={0.8}
+                testID="phase-selector"
                 accessibilityRole="button"
                 accessibilityHint={t('selectPhase')}
             >

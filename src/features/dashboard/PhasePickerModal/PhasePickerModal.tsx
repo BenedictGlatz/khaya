@@ -48,6 +48,7 @@ const PhasePickerModal = ({ visible, title, options, selected, onSelect, onClose
                                 key={option.id}
                                 style={[styles.option, isSelected ? styles.optionSelected : null]}
                                 onPress={() => onSelect(option.id)}
+                                testID={`phase-option-${option.id}`}
                                 accessibilityRole="button"
                                 accessibilityState={{ selected: isSelected }}
                             >
