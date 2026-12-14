@@ -140,7 +140,7 @@ const SettingsScreen = ({ navigation }: RootScreenProps<'Settings'>): ReactEleme
 
                 <View style={shared.section}>
                     <Text style={shared.sectionTitle}>{t('data')}</Text>
-                    <TouchableOpacity style={shared.settingButton} onPress={() => { void dataActions.seedSampleData(); }}>
+                    <TouchableOpacity testID="settings-seed" style={shared.settingButton} onPress={() => { void dataActions.seedSampleData(); }}>
                         <Text style={shared.settingButtonText}>{t('seedSampleData')}</Text>
                     </TouchableOpacity>
                     <Text style={[shared.settingDescription, styles.seedDescription]}>{t('seedDescription')}</Text>
