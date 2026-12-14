@@ -72,3 +72,12 @@ export const SYNC_CHECK_INTERVAL_MS = 10000;
 
 /** How long, in milliseconds, the cloud sync waits after a failed run before trying again on its own. */
 export const SYNC_RETRY_AFTER_PROBLEM_MS = 60000;
+
+/** Pixels a finger moves sideways on the planner's week bar before it counts as swiping the week. */
+export const WEEK_SWIPE_START_PX = 10;
+
+/** Pixels a swipe on the week bar must travel to change the week, unless it is a flick. */
+export const WEEK_SWIPE_DISTANCE_PX = 40;
+
+/** Speed, in pixels per millisecond, at which a shorter swipe on the week bar still changes the week. */
+export const WEEK_SWIPE_FLICK_SPEED = 0.3;

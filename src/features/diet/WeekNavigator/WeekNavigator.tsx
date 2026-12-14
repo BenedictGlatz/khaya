@@ -1,11 +1,15 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
-import React from 'react';
+import React, { useRef } from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, PanResponder } from 'react-native';
+import type { PanResponderGestureState } from 'react-native';
+import { WEEK_SWIPE_START_PX } from '@core/constants';
+import { usePauseTabSwipe } from '@navigation/usePauseTabSwipe';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
 import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from '@features/diet/DietIcons';
+import { weekSwipeStep } from '@features/diet/weekSwipe';
 import strings from './WeekNavigator.i18n';
 
 /** Props of {@link WeekNavigator}. */
@@ -20,9 +24,16 @@ export interface WeekNavigatorProps {
     onOpenCalendar: () => void;
 }
 
+// A move that is more sideways than up or down, and far enough to be meant.
+const isSidewaysSwipe = (gesture: PanResponderGestureState): boolean =>
+    Math.abs(gesture.dx) > WEEK_SWIPE_START_PX && Math.abs(gesture.dx) > Math.abs(gesture.dy);
+
 /**
  * Arrows to the previous and next week, the month as a button back to today,
- * and a button opening the month calendar.
+ * and a button opening the month calendar. A sideways swipe on the bar turns
+ * the week too (left: next, right: previous); while a finger is on it, the
+ * swipe between tabs pauses, so the bar gets the swipe and the rest of the
+ * screen still changes the tab.
  * @param props - Component props, see {@link WeekNavigatorProps}
  * @returns The rendered navigation row
  */
@@ -30,9 +41,33 @@ const WeekNavigator = ({ title, isAwayFromToday, onPrevious, onNext, onToday, on
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     const styles = createStyles(colors);
+    const tabSwipe = usePauseTabSwipe();
+
+    // The responder is made once; the latest callbacks are read through a ref.
+    const latest = useRef({ onPrevious, onNext, resumeTabSwipe: tabSwipe.resume });
+    latest.current = { onPrevious, onNext, resumeTabSwipe: tabSwipe.resume };
+    const swipe = useRef(PanResponder.create({
+        // Capture: a sideways move started on an arrow or the month still turns the week.
+        onMoveShouldSetPanResponderCapture: (_event, gesture) => isSidewaysSwipe(gesture),
+        onPanResponderTerminationRequest: () => false,
+        onPanResponderRelease: (_event, gesture) => {
+            const step = weekSwipeStep(gesture.dx, gesture.vx);
+            if (step === 1) latest.current.onNext();
+            if (step === -1) latest.current.onPrevious();
+            latest.current.resumeTabSwipe();
+        },
+        onPanResponderTerminate: () => latest.current.resumeTabSwipe(),
+    })).current;
 
     return (
-        <View style={styles.row}>
+        <View
+            testID="week-navigator"
+            style={styles.row}
+            onTouchStart={tabSwipe.pause}
+            onTouchEnd={tabSwipe.resume}
+            onTouchCancel={tabSwipe.resume}
+            {...swipe.panHandlers}
+        >
             <TouchableOpacity style={styles.arrow} onPress={onPrevious} accessibilityRole="button" accessibilityLabel={t('previousWeek')}>
                 <ChevronLeftIcon color={colors.text} />
             </TouchableOpacity>

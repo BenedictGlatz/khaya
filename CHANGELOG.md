@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- In the planner, a sideways swipe on the week bar at the top turns the week (left: next, right: previous); a swipe anywhere else still changes the tab
 - A small dot on the settings gear on Start when the cloud sync needs attention: red when only you can fix it (sign in again, or choose which data to keep on a new device), amber when changes are waiting because the last attempt failed (for example offline). Nothing while everything is saved
 - Switching to another goal phase on Start before the current one's end date asks first and says what changes: the daily target before and after (kcal), in the planner too; the start and end date stay and nothing is deleted. After the end date it switches without asking
 - *All* in the ingredient and dish choice is a box like the rows' boxes and switches: empty when nothing is chosen, outlined with a minus when some items are, filled when all are. A tap chooses all, or lets all go when all are chosen. Choosing then stays open with nothing chosen (Delete greyed out) until the cross, Back or leaving the tab
