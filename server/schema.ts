@@ -1,7 +1,7 @@
 /**
- * The tables of the weight import. They stand apart from the sync schema of
- * M4 (#96): imported weigh-ins wait here until each device has pulled them
- * into its own weight history.
+ * The server's tables: those of the weight import, where imported weigh-ins
+ * wait until each device has pulled them into its own weight history, and
+ * those of the sync (ADR 0016), which keep every user's records.
  */
 
 const STATEMENTS = [
@@ -19,6 +19,23 @@ const STATEMENTS = [
         kg REAL NOT NULL,
         received_at TEXT NOT NULL,
         PRIMARY KEY (user, measured_at)
+    )`,
+    // One row per record of a user's data: a removed record keeps its row with
+    // value NULL, so other devices remove it too. seq is the cursor devices pull from.
+    `CREATE TABLE IF NOT EXISTS sync_records (
+        user TEXT NOT NULL,
+        data_key TEXT NOT NULL,
+        part TEXT NOT NULL,
+        value TEXT,
+        updated_at INTEGER NOT NULL,
+        seq INTEGER NOT NULL,
+        PRIMARY KEY (user, data_key, part)
+    )`,
+    'CREATE INDEX IF NOT EXISTS sync_records_seq ON sync_records (user, seq)',
+    // The last seq handed out per user, so every change gets a higher one.
+    `CREATE TABLE IF NOT EXISTS sync_counters (
+        user TEXT PRIMARY KEY,
+        seq INTEGER NOT NULL
     )`,
 ];
 

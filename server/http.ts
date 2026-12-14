@@ -6,6 +6,7 @@ export const HTTP = {
     created: 201,
     badRequest: 400,
     unauthorized: 401,
+    payloadTooLarge: 413,
     notConfigured: 503,
 } as const;
 

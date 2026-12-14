@@ -3,36 +3,23 @@
  */
 import { bytesToBase64Url } from './base64url';
 import { accessUser, verifyAccessToken } from './accessAuth';
-import type { AccessKey } from './accessAuth';
+import type { KeyFetcher } from './accessAuth';
+import { createTestSigner } from './accessToken.test-helper';
+import type { TestSigner } from './accessToken.test-helper';
 
 const TEAM = 'team.cloudflareaccess.com';
 const AUD = 'aud-tag';
 const NOW = 1_800_000_000;
-const algorithm = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };
-
-let privateKey: CryptoKey;
-let publicJwk: AccessKey;
+let signToken: TestSigner['signToken'];
+let keys: KeyFetcher;
 
 beforeAll(async () => {
-    const pair = await crypto.subtle.generateKey(
-        { ...algorithm, modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]) },
-        true,
-        ['sign', 'verify'],
-    ) as CryptoKeyPair;
-    privateKey = pair.privateKey;
-    publicJwk = { ...(await crypto.subtle.exportKey('jwk', pair.publicKey) as JsonWebKey), kid: 'key-1' };
+    ({ signToken, keys } = await createTestSigner());
 });
 
 const encode = (value: object): string => bytesToBase64Url(new TextEncoder().encode(JSON.stringify(value)));
 
-const signToken = async (claims: object, kid = 'key-1'): Promise<string> => {
-    const unsigned = `${encode({ alg: 'RS256', kid })}.${encode(claims)}`;
-    const signature = await crypto.subtle.sign(algorithm, privateKey, new TextEncoder().encode(unsigned));
-    return `${unsigned}.${bytesToBase64Url(new Uint8Array(signature))}`;
-};
-
 const goodClaims = { aud: [AUD], iss: `https://${TEAM}`, exp: NOW + 60, email: 'Me@Example.org' };
-const keys = async (): Promise<AccessKey[]> => [publicJwk];
 
 describe('verifyAccessToken', () => {
     it('accepts a valid token and returns the e-mail lower-cased', async () => {

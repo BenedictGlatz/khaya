@@ -67,6 +67,8 @@ they sign in on shows it, also after working offline. See
 - Server: Pages Functions (`functions/api/`) with a D1 database; every call checks the Cloudflare
   Access token and is scoped to that user's e-mail. ~~Owner: create the D1 database and bindings.~~
   Done in #97: D1 `fit-fuel` (EU), bound as `DB` in `wrangler.toml` with the Access AUD tag.
+  ~~`/api/sync`~~ Done in #98 (`server/sync.ts`): pull since a cursor, push with newer-wins per
+  record, tombstones; tested against real SQLite (`node:sqlite`).
 - The weight from Apple Health through an iOS Shortcut (#112,
   [ADR 0014](adr/0014-weight-from-apple-health-through-a-shortcut.md)): built, including the Access
   token check in `server/accessAuth.ts` the sync server reuses. Works once the database is there.
