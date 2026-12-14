@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The cloud database is connected: the weight import from Apple Health works in the web app (Settings → Apple Health creates the Shortcut's key)
 - Settings → About shows, after the version, which deploy of the web app is running (a short commit code), to check that the home-screen app has picked up the newest version
 - The weight from Apple Health: an iOS Shortcut sends each weigh-in the scale app writes to Health to Fit Fuel, and it appears in the weight history when the dashboard opens. Settings → Apple Health (web app) creates the Shortcut's key; the setup is in `docs/guides/web-hosting.md`, section 6. Works once the cloud database is set up
 - Share the shopping list: a share button on the cart sends what is left to buy as text, grouped by store section, through the share sheet (messages, mail, notes, …). In a browser without a share sheet the list is copied to the clipboard
