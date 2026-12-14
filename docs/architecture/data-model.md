@@ -1,7 +1,16 @@
 # Data model
 
-The native SQLite schema (`src/core/storage/native/connection.js`). The web side stores the same
-data as key-value blobs. Only key columns are shown; nutrition and price columns are left out.
+The same data lives in three shapes, one per place it is kept:
+
+| Where | Shape | Defined in |
+|---|---|---|
+| iOS and Android (on the device) | The relational SQLite tables below | `src/core/storage/native/connection.ts` |
+| Web app (in the browser) | One AsyncStorage entry per kind of data (`@fit_fuel_dishes`, `@fit_fuel_meal_plans`, …), each a JSON list or map | `src/core/storage/web/` |
+| Cloud (D1, per user) | The web entries cut into records: one row per ingredient, dish, day of the plan, … | `server/schema.ts`, [ADR 0016](../adr/0016-sync-records-of-the-web-storage.md) |
+
+The diagram below is the **native** schema, the one modelled relationally. Only key columns are
+shown; nutrition and price columns are left out. The web and cloud shapes hold the same entities and
+fields (in `camelCase`), as described in *In the browser and in the cloud* below.
 
 ```mermaid
 erDiagram
@@ -65,7 +74,34 @@ erDiagram
 Tables with no relations: `weight_history`, `daily_data`, `dynamic_slots` (keyed by date) and
 `app_settings` (key-value).
 
-**Note for the cloud sync:** the tables use auto-increment integer ids (the web backend uses the save time). Two copies of the
-database (phone and cloud) would hand out the same id for different rows. Before sync is built,
-synced rows need ids that are unique everywhere. See
-[ADR 0013](../adr/0013-every-users-data-in-the-cloud-local-first.md).
+## In the browser and in the cloud
+
+The web app keeps each kind of data as one JSON entry, and the cloud stores that data as records in
+a single table, so it looks nothing like the tables above when opened in the D1 console:
+
+```mermaid
+erDiagram
+    sync_records {
+        text user PK "the Access login (email)"
+        text data_key PK "the web entry, e.g. @fit_fuel_dishes"
+        text part PK "the item: a dish or ingredient id, a date, or empty for a whole entry"
+        text value "the item as JSON; NULL once deleted (a tombstone)"
+        int updated_at "when it changed; the newer change wins"
+        int seq "per-user change counter the devices pull from"
+    }
+```
+
+A row's `value` is one domain object as the app uses it: a dish with its ingredient lines and
+totals, one day of the meal plan with its slots, the profile. The relations of the diagram above
+are ids inside that JSON (a planned meal's `dishId`, a dish line's `ingredientId`).
+
+Why not the relational tables in the cloud too: the sync then needs to know nothing about the
+domain. A new field or a new kind of data syncs without a migration on the server, and the web
+backend, the sync and the MCP tools all read the same shape. The cost is that a question across
+items ("every dish with Skyr") loads and filters JSON instead of running one SQL join; at one
+person's data that is a few hundred rows. [ADR 0016](../adr/0016-sync-records-of-the-web-storage.md)
+has the full reasoning, and the alternatives it rejected.
+
+Ids: the native tables count ids up from 1, while the web backend and the cloud use the save time
+in milliseconds, so two devices never hand out the same id. The native app does not sync
+([ADR 0013](../adr/0013-every-users-data-in-the-cloud-local-first.md)).

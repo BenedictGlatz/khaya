@@ -10,6 +10,7 @@ Code sessions alike: a session starts with no memory, so what is not written her
 | [guides/development-workflow.md](guides/development-workflow.md) | You want to make a change or release a version: issue → branch → PR → merge → tag |
 | [guides/testing.md](guides/testing.md) | You want to test: automatic tests, end-to-end, and trying the app by hand with a checklist |
 | [guides/web-hosting.md](guides/web-hosting.md) | You want the app in the browser on any device, behind the owner-only login: Cloudflare Pages and Access setup |
+| [use-cases/](use-cases/) | You want to know what people and Claude can do with the app, today and planned |
 | [architecture/](architecture/) | You need the big picture: Mermaid diagrams of the system, app layers, data model, Claude integration and iOS delivery |
 | [adr/](adr/) | You are wondering why something is built the way it is, or want to change it |
 | [best-practices.md](best-practices.md) | You want the short version of every practice this codebase follows, and why |
