@@ -1,0 +1,22 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
+
+// The web tab pager relies on a patch to react-native-tab-view (patches/,
+// ADR 0018, issue #158). patch-package applies it on every install; this test
+// fails if an upgrade or a skipped postinstall left the library unpatched.
+const adapterFiles = [
+    'node_modules/react-native-tab-view/lib/module/PanResponderAdapter.js',
+    'node_modules/react-native-tab-view/src/PanResponderAdapter.tsx',
+];
+
+describe('react-native-tab-view pager patch', () => {
+    it.each(adapterFiles)('is applied to %s', file => {
+        const source = readFileSync(join(__dirname, '..', '..', file), 'utf8');
+        // A swipe that starts while a page settles reports that page first.
+        expect(source).toContain('onIndexChangeRef.current(settlingIndex)');
+        // The drag bounds use the pager's own index.
+        expect(source).toContain('currentIndexRef.current >= routes.length - 1');
+        // The value restarts from zero once the offset holds the position.
+        expect(source).toMatch(/panX\.setOffset\(panX\._value\);\s*\/\/[^\n]*\n[^\n]*\n\s*panX\.setValue\(0\);/);
+    });
+});

@@ -1,3 +1,5 @@
 # Shell scripts must keep LF line endings, or sh fails on the CR in "#!/bin/sh\r".
 .githooks/* text eol=lf
 *.sh text eol=lf
+# patch-package applies patches line by line; a CR from a Windows checkout breaks them.
+*.patch text eol=lf
