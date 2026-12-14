@@ -1,0 +1,202 @@
+/**
+ * The MCP tools that only read: the dishes and ingredients to plan with, the
+ * planned meals of some days, and the day's targets. Each reads the records the
+ * devices sync and answers with plain JSON for Claude.
+ */
+import { dailyTargets, mealEntryNutrition, normalizeProfileSettings } from '@core/calculations';
+import type { Nutrition } from '@core/calculations';
+import type { Dish, Ingredient, UserProfile } from '@core/storage/types';
+import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
+import { dateArgument, numberArgument } from './toolInput';
+import type { ToolArguments } from './toolInput';
+import { DATA_KEYS, WHOLE_ENTRY, readList, readParts } from './userRecords';
+import type { ToolContext } from './userRecords';
+
+/** How many days `get_week_plan` returns at most. */
+export const MAX_PLAN_DAYS = 31;
+const DEFAULT_PLAN_DAYS = 7;
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+    typeof value === 'object' && value !== null && !Array.isArray(value);
+
+// One decimal is plenty for Claude, and keeps the answers short.
+const round = (value: number): number => Math.round(value * 10) / 10;
+
+/**
+ * Energy and macros, rounded, without the price.
+ * @param nutrition - Amounts as calculated
+ * @returns The rounded amounts
+ */
+const roundedMacros = (nutrition: Nutrition): Omit<Nutrition, 'price'> => ({
+    calories: round(nutrition.calories),
+    protein: round(nutrition.protein),
+    carbs: round(nutrition.carbs),
+    fat: round(nutrition.fat),
+});
+
+/**
+ * Every stored dish that has an id and a name.
+ * @param context - Who is asking
+ * @returns The dishes
+ */
+export const loadDishes = async (context: ToolContext): Promise<Dish[]> => {
+    const items = await readList(context, DATA_KEYS.dishes);
+    return items.filter((item): item is Dish => isObject(item) && typeof item.id === 'number' && typeof item.name === 'string');
+};
+
+/**
+ * Every stored ingredient that has an id and a name.
+ * @param context - Who is asking
+ * @returns The ingredients
+ */
+export const loadIngredients = async (context: ToolContext): Promise<Ingredient[]> => {
+    const items = await readList(context, DATA_KEYS.ingredients);
+    return items.filter((item): item is Ingredient => isObject(item) && typeof item.id === 'number' && typeof item.name === 'string');
+};
+
+/**
+ * list_dishes: each dish with what one portion holds and its ingredients.
+ * @param context - Who is asking
+ * @returns The dishes for Claude
+ */
+export const listDishes = async (context: ToolContext): Promise<unknown> => {
+    const [dishes, ingredients] = await Promise.all([loadDishes(context), loadIngredients(context)]);
+    const ingredientNames = new Map(ingredients.map(ingredient => [ingredient.id, ingredient.name]));
+    return {
+        dishes: dishes.map(dish => ({
+            id: dish.id,
+            name: dish.name,
+            servings: dish.servings,
+            perServing: roundedMacros(mealEntryNutrition(dish, 1)),
+            ingredients: (Array.isArray(dish.ingredients) ? dish.ingredients : []).map(line => ({
+                ingredientId: line.ingredientId,
+                name: ingredientNames.get(line.ingredientId) ?? null,
+                grams: line.grams,
+            })),
+        })),
+    };
+};
+
+/**
+ * list_ingredients: each ingredient with what 100 g hold.
+ * @param context - Who is asking
+ * @returns The ingredients for Claude
+ */
+export const listIngredients = async (context: ToolContext): Promise<unknown> => {
+    const ingredients = await loadIngredients(context);
+    return {
+        ingredients: ingredients.map(ingredient => ({
+            id: ingredient.id,
+            name: ingredient.name,
+            per100g: {
+                calories: ingredient.caloriesPer100g,
+                protein: ingredient.proteinPer100g,
+                carbs: ingredient.carbsPer100g,
+                fat: ingredient.fatPer100g,
+            },
+        })),
+    };
+};
+
+/**
+ * The entries of a stored slot, whatever format it was saved in: current data
+ * is a list of entry objects, data from older versions a bare dish id.
+ * @param slot - The stored slot value
+ * @returns The entries as objects
+ */
+export const slotEntries = (slot: unknown): Record<string, unknown>[] => {
+    const items = Array.isArray(slot) ? slot : [slot];
+    const entries: Record<string, unknown>[] = [];
+    for (const item of items) {
+        if (typeof item === 'number') entries.push({ entryId: String(item), dishId: item });
+        else if (isObject(item) && typeof item.dishId === 'number') entries.push(item);
+    }
+    return entries;
+};
+
+/**
+ * get_week_plan: the planned meals of some days, each with its nutrition and
+ * whether it was eaten, and each day's totals.
+ * @param context - Who is asking
+ * @param args - `start` (YYYY-MM-DD) and `days` (1–31, default 7)
+ * @returns The days for Claude
+ */
+export const getWeekPlan = async (context: ToolContext, args: ToolArguments): Promise<unknown> => {
+    const start = dateArgument(args, 'start');
+    const dayCount = Math.round(numberArgument(args, 'days', { min: 1, max: MAX_PLAN_DAYS, fallback: DEFAULT_PLAN_DAYS }));
+    const dates: string[] = [];
+    for (let offset = 0; offset < dayCount; offset++) {
+        dates.push(toLocalISODate(addDays(fromLocalISODate(start), offset)));
+    }
+
+    const [plans, dishes] = await Promise.all([
+        readParts(context, DATA_KEYS.mealPlans, { from: dates[0] ?? start, to: dates[dates.length - 1] ?? start }),
+        loadDishes(context),
+    ]);
+    const dishesById = new Map(dishes.map(dish => [dish.id, dish]));
+
+    const days = dates.map(date => {
+        const stored = plans.get(date);
+        const meals: Record<string, unknown[]> = {};
+        const total: Nutrition = { calories: 0, protein: 0, carbs: 0, fat: 0, price: 0 };
+        for (const [slot, slotValue] of Object.entries(isObject(stored) ? stored : {})) {
+            const entries = slotEntries(slotValue);
+            if (entries.length === 0) continue;
+            meals[slot] = entries.map(entry => {
+                const dish = dishesById.get(entry.dishId as number);
+                const servingsEaten = typeof entry.servingsEaten === 'number' ? entry.servingsEaten : 1;
+                const nutrition = mealEntryNutrition(dish, servingsEaten);
+                total.calories += nutrition.calories;
+                total.protein += nutrition.protein;
+                total.carbs += nutrition.carbs;
+                total.fat += nutrition.fat;
+                return {
+                    entryId: entry.entryId,
+                    dishId: entry.dishId,
+                    dish: dish?.name ?? null,
+                    servingsEaten,
+                    eaten: typeof entry.consumedAt === 'string',
+                    ...roundedMacros(nutrition),
+                };
+            });
+        }
+        return { date, meals, total: roundedMacros(total) };
+    });
+    return { days };
+};
+
+/**
+ * The latest weigh-in, as the app picks it: the entry with the latest date.
+ * @param context - Who is asking
+ * @returns The weight in kg, or null when there is none
+ */
+const latestWeight = async (context: ToolContext): Promise<number | null> => {
+    const history = await readParts(context, DATA_KEYS.weightHistory);
+    const latestDate = [...history.keys()].filter(date => date !== WHOLE_ENTRY).sort().pop();
+    const latest = latestDate ? history.get(latestDate) : undefined;
+    const weight = isObject(latest) ? Number(latest.weight) : NaN;
+    return Number.isFinite(weight) && weight > 0 ? weight : null;
+};
+
+/**
+ * get_targets: the day's calorie and macro targets in the user's goal phase,
+ * worked out exactly as the app does.
+ * @param context - Who is asking
+ * @returns The targets for Claude
+ */
+export const getTargets = async (context: ToolContext): Promise<unknown> => {
+    const [profileParts, weighedIn] = await Promise.all([readParts(context, DATA_KEYS.profile), latestWeight(context)]);
+    const stored = profileParts.get(WHOLE_ENTRY);
+    const profile = isObject(stored) ? (stored as unknown as UserProfile) : null;
+    const settings = normalizeProfileSettings(profile?.settings);
+    const weight = weighedIn ?? profile?.weight ?? null;
+    const targets = dailyTargets(profile, weight, settings.goalPhase);
+    return {
+        goalPhase: settings.goalPhase,
+        ...targets,
+        calorieTolerance: settings.rangeLimiters[settings.goalPhase],
+        weight,
+        // False: profile, weight or height is missing, so these are the app's fallback targets.
+        profileComplete: Boolean(profile && weight && profile.height),
+    };
+};

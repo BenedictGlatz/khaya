@@ -1,0 +1,165 @@
+/**
+ * The MCP tools that change the user's data: a slot's meals, and new dishes.
+ * They write records in the formats the web backend stores
+ * (`@fit_fuel_meal_plans`: date → slot → entries; `@fit_fuel_dishes`: one
+ * dish per id), so the devices pull them like an edit made on another device.
+ */
+import { normalizeServings } from '@core/calculations';
+import type { Dish, DishIngredient, Ingredient } from '@core/storage/types';
+import { loadDishes, loadIngredients, slotEntries } from './readTools';
+import {
+    ToolInputError, dateArgument, numberArgument, objectListArgument, optionalSlotArgument, slotArgument, textArgument,
+} from './toolInput';
+import type { ToolArguments } from './toolInput';
+import { DATA_KEYS, readParts, writeParts } from './userRecords';
+import type { ToolContext } from './userRecords';
+
+/** Dishes one slot may hold through `set_meal`. */
+export const MAX_DISHES_PER_SLOT = 10;
+/** Ingredient lines of a dish made through `add_dish`. */
+export const MAX_DISH_INGREDIENTS = 50;
+const MAX_DISH_NAME_LENGTH = 100;
+const MAX_SERVINGS = 100;
+const MAX_GRAMS = 10000;
+// The random part of a new entry id, as the web backend makes it.
+const ENTRY_ID_RANDOM_BASE = 36;
+const ENTRY_ID_RANDOM_LENGTH = 9;
+const GRAMS_PER_100 = 100;
+const GRAMS_PER_KG = 1000;
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+    typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/**
+ * A new meal plan entry id: the time, then a random tail, like the app's.
+ * @param now - The current time in milliseconds
+ * @returns The id
+ */
+const newEntryId = (now: number): string =>
+    `${now}_${Math.random().toString(ENTRY_ID_RANDOM_BASE).slice(2, 2 + ENTRY_ID_RANDOM_LENGTH)}`;
+
+/**
+ * set_meal: a slot of a day holds exactly the given dishes afterwards. A dish
+ * that was already there keeps its entry, and so whether it was eaten.
+ * @param context - Who is asking
+ * @param args - `date`, `slot` and `dishes` ([{ dishId, servings? }]; empty clears the slot)
+ * @returns What the slot holds now
+ */
+export const setMeal = async (context: ToolContext, args: ToolArguments): Promise<unknown> => {
+    const date = dateArgument(args, 'date');
+    const slot = slotArgument(args, 'slot');
+    const wanted = objectListArgument(args, 'dishes', MAX_DISHES_PER_SLOT).map((item, index) => ({
+        dishId: numberArgument(item, 'dishId', { min: 1, max: Number.MAX_SAFE_INTEGER }),
+        servingsEaten: normalizeServings(numberArgument(item, 'servings', { min: 0.1, max: MAX_SERVINGS, fallback: 1 })),
+        index,
+    }));
+
+    const dishes = await loadDishes(context);
+    const known = new Set(dishes.map(dish => dish.id));
+    const unknown = wanted.filter(item => !known.has(item.dishId)).map(item => item.dishId);
+    if (unknown.length > 0) {
+        throw new ToolInputError(`No dish has the id ${unknown.join(', ')}. list_dishes shows the dishes there are.`);
+    }
+
+    const plans = await readParts(context, DATA_KEYS.mealPlans, { from: date, to: date });
+    const storedDay = plans.get(date);
+    const day: Record<string, unknown> = isObject(storedDay) ? { ...storedDay } : {};
+    const previous = slotEntries(day[slot]);
+
+    // Reuse an entry of the same dish once each, so a planned meal stays checked off.
+    const now = context.now();
+    const reused = new Set<Record<string, unknown>>();
+    const entries = wanted.map(item => {
+        const match = previous.find(entry => entry.dishId === item.dishId && !reused.has(entry));
+        if (match) {
+            reused.add(match);
+            return { ...match, servingsEaten: item.servingsEaten };
+        }
+        return { entryId: newEntryId(now + item.index), dishId: item.dishId, servingsEaten: item.servingsEaten, consumedAt: null };
+    });
+
+    if (entries.length > 0) day[slot] = entries;
+    else delete day[slot];
+    await writeParts(context, DATA_KEYS.mealPlans, new Map([[date, Object.keys(day).length > 0 ? day : null]]));
+    return { date, slot, entries };
+};
+
+/**
+ * clear_meal: removes the meals of one slot, or of the whole day.
+ * @param context - Who is asking
+ * @param args - `date`, and `slot` (leave it out to clear the whole day)
+ * @returns How many entries were removed
+ */
+export const clearMeal = async (context: ToolContext, args: ToolArguments): Promise<unknown> => {
+    const date = dateArgument(args, 'date');
+    const slot = optionalSlotArgument(args, 'slot');
+
+    const plans = await readParts(context, DATA_KEYS.mealPlans, { from: date, to: date });
+    const storedDay = plans.get(date);
+    const day: Record<string, unknown> = isObject(storedDay) ? { ...storedDay } : {};
+    const slots = slot === null ? Object.keys(day) : [slot];
+
+    let removed = 0;
+    for (const key of slots) {
+        removed += slotEntries(day[key]).length;
+        delete day[key];
+    }
+    if (removed > 0 || (slot === null && storedDay !== undefined)) {
+        await writeParts(context, DATA_KEYS.mealPlans, new Map([[date, Object.keys(day).length > 0 ? day : null]]));
+    }
+    return { date, slot, removed };
+};
+
+/**
+ * A dish's totals from its ingredient lines, as the web backend adds them up.
+ * @param lines - Ingredient lines with grams
+ * @param ingredients - The ingredients, by id
+ * @returns Totals for the whole recipe
+ */
+const dishTotals = (lines: DishIngredient[], ingredients: Map<number, Ingredient>):
+    Pick<Dish, 'totalCalories' | 'totalProtein' | 'totalCarbs' | 'totalFat' | 'totalPrice'> => {
+    const totals = { totalCalories: 0, totalProtein: 0, totalCarbs: 0, totalFat: 0, totalPrice: 0 };
+    for (const line of lines) {
+        const ingredient = ingredients.get(line.ingredientId);
+        if (!ingredient) continue;
+        const share = line.grams / GRAMS_PER_100;
+        totals.totalCalories += Number(ingredient.caloriesPer100g || 0) * share;
+        totals.totalProtein += Number(ingredient.proteinPer100g || 0) * share;
+        totals.totalCarbs += Number(ingredient.carbsPer100g || 0) * share;
+        totals.totalFat += Number(ingredient.fatPer100g || 0) * share;
+        totals.totalPrice += (Number(ingredient.pricePerKg || 0) / GRAMS_PER_KG) * line.grams;
+    }
+    return totals;
+};
+
+/**
+ * add_dish: a new dish made of stored ingredients.
+ * @param context - Who is asking
+ * @param args - `name`, `servings` (portions the recipe yields) and `ingredients` ([{ ingredientId, grams }])
+ * @returns The new dish's id and totals
+ */
+export const addDish = async (context: ToolContext, args: ToolArguments): Promise<unknown> => {
+    const name = textArgument(args, 'name', MAX_DISH_NAME_LENGTH);
+    const servings = numberArgument(args, 'servings', { min: 1, max: MAX_SERVINGS, fallback: 1 });
+    const lines: DishIngredient[] = objectListArgument(args, 'ingredients', MAX_DISH_INGREDIENTS).map(item => ({
+        ingredientId: numberArgument(item, 'ingredientId', { min: 1, max: Number.MAX_SAFE_INTEGER }),
+        grams: numberArgument(item, 'grams', { min: 0.1, max: MAX_GRAMS }),
+    }));
+    if (lines.length === 0) throw new ToolInputError('"ingredients" must name at least one ingredient.');
+
+    const [ingredients, dishes] = await Promise.all([loadIngredients(context), loadDishes(context)]);
+    const ingredientsById = new Map(ingredients.map(ingredient => [ingredient.id, ingredient]));
+    const unknown = lines.filter(line => !ingredientsById.has(line.ingredientId)).map(line => line.ingredientId);
+    if (unknown.length > 0) {
+        throw new ToolInputError(`No ingredient has the id ${unknown.join(', ')}. list_ingredients shows the ingredients there are.`);
+    }
+
+    // Ids are the time of creation, always above every stored id, as in the app.
+    const now = context.now();
+    const id = Math.max(now, ...dishes.map(dish => dish.id + 1));
+    const createdAt = new Date(now).toISOString();
+    const dish: Dish = { id, name, servings, ingredients: lines, ...dishTotals(lines, ingredientsById), createdAt, updatedAt: createdAt };
+
+    await writeParts(context, DATA_KEYS.dishes, new Map([[String(id), dish]]));
+    return { id, name, servings, totalCalories: Math.round(dish.totalCalories), totalProtein: Math.round(dish.totalProtein) };
+};
