@@ -25,6 +25,10 @@ applied.
 The pager patch: a swipe that starts while a page is still settling reports that page to the
 navigator first, the drag bounds use the pager's own index, and the gesture's start resets the
 animated value to zero after moving it into the offset.
+A second change (issue #160) decides at release whether a swipe turns the page: the library looked
+only at the speed of the very last touch move and otherwise wanted 57 % of the width, so natural
+flicks, which slow down just before the finger lifts, snapped back. The page now turns after 30 % of
+the width, or after a flick faster than 0.2 px/ms over the last 100 ms, unless that flick went back.
 
 ## Consequences
 

@@ -2,7 +2,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 
 // The web tab pager relies on a patch to react-native-tab-view (patches/,
-// ADR 0018, issue #158). patch-package applies it on every install; this test
+// ADR 0018, issues #158 and #160). patch-package applies it on every install; this test
 // fails if an upgrade or a skipped postinstall left the library unpatched.
 const adapterFiles = [
     'node_modules/react-native-tab-view/lib/module/PanResponderAdapter.js',
@@ -18,5 +18,8 @@ describe('react-native-tab-view pager patch', () => {
         expect(source).toContain('currentIndexRef.current >= routes.length - 1');
         // The value restarts from zero once the offset holds the position.
         expect(source).toMatch(/panX\.setOffset\(panX\._value\);\s*\/\/[^\n]*\n[^\n]*\n\s*panX\.setValue\(0\);/);
+        // A swipe turns the page by distance or by a flick over the last moves (#160).
+        expect(source).toContain('const TURN_DISTANCE_SHARE = 0.3;');
+        expect(source).toContain('!flickedBack && (swipedFar || flickedForward)');
     });
 });
