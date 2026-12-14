@@ -33,7 +33,7 @@ const WeightHistory = ({ initialWeight = 0 }: WeightHistoryProps): ReactElement 
     const styles = createStyles(colors);
     const { width: screenWidth } = useWindowDimensions();
     const [isLogging, setIsLogging] = useState(false);
-    const { view, setView, points, currentWeight, change, saveEntry } = useWeightHistory(initialWeight);
+    const { view, setView, points, currentWeight, change, todayWeight, saveEntry } = useWeightHistory(initialWeight);
 
     // Losing weight shows green, gaining red.
     const trendColor = change < 0 ? colors.success : colors.error;
@@ -82,7 +82,12 @@ const WeightHistory = ({ initialWeight = 0 }: WeightHistoryProps): ReactElement 
                 <WeightChart points={points} view={view} width={screenWidth - CHART_HORIZONTAL_INSET} />
             </View>
 
-            <WeightInputModal visible={isLogging} onClose={() => setIsLogging(false)} onSave={saveEntry} />
+            <WeightInputModal
+                visible={isLogging}
+                todayWeight={todayWeight}
+                onClose={() => setIsLogging(false)}
+                onSave={saveEntry}
+            />
         </View>
     );
 };
