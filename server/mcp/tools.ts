@@ -6,6 +6,7 @@
 import { MAX_PLAN_DAYS, getTargets, getWeekPlan, listDishes, listIngredients } from './readTools';
 import type { ToolArguments } from './toolInput';
 import type { ToolContext } from './userRecords';
+import { deletePreset, updateDish, updateIngredient } from './editTools';
 import { applyPreset, listPresets, savePreset } from './presetTools';
 import { getPlannerWeeks } from './weekTools';
 import {
@@ -30,6 +31,20 @@ const SLOT = {
 };
 const NO_ARGUMENTS = { type: 'object', properties: {}, additionalProperties: false };
 const WEEK_START = { ...DATE, description: 'The first day of the week, YYYY-MM-DD: a start from get_planner_weeks.' };
+const INGREDIENT_LINES = {
+    type: 'array',
+    minItems: 1,
+    maxItems: MAX_DISH_INGREDIENTS,
+    items: {
+        type: 'object',
+        properties: {
+            ingredientId: { type: 'integer', description: 'An ingredient id from list_ingredients.' },
+            grams: { type: 'number', exclusiveMinimum: 0, description: 'Grams in the whole recipe.' },
+        },
+        required: ['ingredientId', 'grams'],
+        additionalProperties: false,
+    },
+};
 const GRAMS_PER_100G = (nutrient: string) => ({ type: 'number', minimum: 0, maximum: 100, description: `Grams of ${nutrient} in 100 g.` });
 
 /** Every tool, in the order `tools/list` returns them. */
@@ -155,26 +170,33 @@ export const TOOLS: readonly Tool[] = [
             properties: {
                 name: { type: 'string', minLength: 1, maxLength: 100 },
                 servings: { type: 'number', minimum: 1, default: 1, description: 'Portions the whole recipe yields.' },
-                ingredients: {
-                    type: 'array',
-                    minItems: 1,
-                    maxItems: MAX_DISH_INGREDIENTS,
-                    items: {
-                        type: 'object',
-                        properties: {
-                            ingredientId: { type: 'integer', description: 'An ingredient id from list_ingredients.' },
-                            grams: { type: 'number', exclusiveMinimum: 0, description: 'Grams in the whole recipe.' },
-                        },
-                        required: ['ingredientId', 'grams'],
-                        additionalProperties: false,
-                    },
-                },
+                ingredients: INGREDIENT_LINES,
             },
             required: ['name', 'ingredients'],
             additionalProperties: false,
         },
         annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
         run: addDish,
+    },
+    {
+        name: 'update_dish',
+        title: 'Change a dish',
+        description: 'Changes a saved dish: any of its name, the portions the recipe yields, and its ingredient list '
+            + '(given, the list replaces the old one; leave it out to keep it). Its nutrition is worked out again. '
+            + 'Meals already planned with it show the new values.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                id: { type: 'integer', description: 'A dish id from list_dishes.' },
+                name: { type: 'string', minLength: 1, maxLength: 100 },
+                servings: { type: 'number', minimum: 1, description: 'Portions the whole recipe yields.' },
+                ingredients: { ...INGREDIENT_LINES, description: 'The complete new ingredient list.' },
+            },
+            required: ['id'],
+            additionalProperties: false,
+        },
+        annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
+        run: updateDish,
     },
     {
         name: 'add_ingredient',
@@ -198,6 +220,30 @@ export const TOOLS: readonly Tool[] = [
         },
         annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
         run: addIngredient,
+    },
+    {
+        name: 'update_ingredient',
+        title: 'Change an ingredient',
+        description: 'Corrects a saved ingredient: any of its name, values per 100 g, package size and price; what is '
+            + 'left out stays. Every dish using it gets its nutrition worked out again, so planned meals show the '
+            + 'corrected values. Returns the dishes that changed.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                id: { type: 'integer', description: 'An ingredient id from list_ingredients.' },
+                name: { type: 'string', minLength: 1, maxLength: 100 },
+                calories: { type: 'number', minimum: 0, maximum: MAX_CALORIES_PER_100G, description: 'kcal in 100 g.' },
+                protein: GRAMS_PER_100G('protein'),
+                carbs: GRAMS_PER_100G('carbohydrates'),
+                fat: GRAMS_PER_100G('fat'),
+                gramsPerPackage: { type: 'number', minimum: 1, description: 'Grams in one package.' },
+                pricePerPackage: { type: 'number', minimum: 0, description: 'Price of one package in euros.' },
+            },
+            required: ['id'],
+            additionalProperties: false,
+        },
+        annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
+        run: updateIngredient,
     },
     {
         name: 'save_preset',
@@ -227,5 +273,18 @@ export const TOOLS: readonly Tool[] = [
         },
         annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
         run: applyPreset,
+    },
+    {
+        name: 'delete_preset',
+        title: 'Delete a week preset',
+        description: 'Deletes a saved week preset on every device. Weeks it was applied to keep their meals.',
+        inputSchema: {
+            type: 'object',
+            properties: { presetId: { type: 'string', description: 'A preset id from list_presets.' } },
+            required: ['presetId'],
+            additionalProperties: false,
+        },
+        annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
+        run: deletePreset,
     },
 ];
