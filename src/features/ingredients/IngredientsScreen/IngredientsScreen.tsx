@@ -11,8 +11,11 @@ import { confirmAlert, messageAlert } from '@core/utils/confirmAlert';
 import AddIngredientModal from '@features/ingredients/AddIngredientModal';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import { PlusIcon } from '@shared/icons';
+import SelectionBar from '@shared/SelectionBar';
+import SelectionCheckbox from '@shared/SelectionCheckbox';
+import { useSelection } from '@shared/useSelection';
 import strings from './IngredientsScreen.i18n';
-import { TOP_FADE_HEIGHT } from '@core/constants';
+import { FLOATING_BUTTON_BOTTOM, FLOATING_BUTTON_CLEARANCE, TOP_FADE_HEIGHT } from '@core/constants';
 import SearchField from '@shared/SearchField';
 import { matchesSearch } from '@core/utils/search';
 
@@ -21,7 +24,8 @@ const byName = (a: Ingredient, b: Ingredient): number => a.name.localeCompare(b.
 
 /**
  * The ingredient list, alphabetical, with stock, package size, price per kilo
- * and store section. Tap to edit, long-press to delete, + to add.
+ * and store section. Tap to edit, + to add. A long press starts choosing
+ * several ingredients, which are then deleted together.
  * @returns Rendered ingredients screen
  */
 const IngredientsScreen = (): ReactElement => {
@@ -32,7 +36,8 @@ const IngredientsScreen = (): ReactElement => {
     const [modalVisible, setModalVisible] = useState(false);
     const [editingIngredient, setEditingIngredient] = useState<Ingredient | null>(null);
     const [sectionNames, setSectionNames] = useState<SectionNames>({});
-
+    const selection = useSelection();
+    const { clear: clearSelection } = selection;
 
     // Ingredients and section names; the form may have renamed sections.
     const reload = useCallback(async (): Promise<void> => {
@@ -44,7 +49,9 @@ const IngredientsScreen = (): ReactElement => {
     useFocusEffect(
         useCallback(() => {
             reload();
-        }, [reload]),
+            // Leaving the tab ends a selection, so it never waits unseen.
+            return clearSelection;
+        }, [reload, clearSelection]),
     );
 
     const closeModal = (): void => {
@@ -70,13 +77,20 @@ const IngredientsScreen = (): ReactElement => {
         closeModal();
     };
 
+    // Deletes the chosen ingredients after asking once for all of them.
     // confirmAlert, not Alert.alert with buttons: those buttons do nothing on web.
-    const handleDelete = (ingredient: Ingredient): void => {
-        confirmAlert(t('deleteIngredient'), t('deleteConfirm', { name: ingredient.name }), async () => {
-            const deleted = await deleteIngredient(ingredient.id);
-            if (deleted) {
-                reload();
-            } else {
+    const handleDeleteSelected = (): void => {
+        const ids = [...selection.selectedIds];
+        const count = ids.length;
+        confirmAlert(t('deleteTitle', { count }), t('deleteSelectedConfirm', { count }), async () => {
+            let failures = 0;
+            for (const id of ids) {
+                const deleted = await deleteIngredient(id);
+                if (!deleted) failures += 1;
+            }
+            clearSelection();
+            reload();
+            if (failures > 0) {
                 messageAlert(t('common:error'), t('errorDelete'));
             }
         });
@@ -89,12 +103,16 @@ const IngredientsScreen = (): ReactElement => {
 
     const renderIngredient = ({ item }: { item: Ingredient }): ReactElement => {
         const section = item.storeSection;
+        const checked = selection.isSelected(item.id);
         return (
             <TouchableOpacity
+                testID={`ingredient-row-${item.id}`}
                 style={[styles.ingredientItem, { backgroundColor: colors.surface }]}
-                onPress={() => openModal(item)}
-                onLongPress={() => handleDelete(item)}
+                // While choosing, a tap chooses or lets go; otherwise it opens the ingredient.
+                onPress={() => (selection.selecting ? selection.toggle(item.id) : openModal(item))}
+                onLongPress={() => selection.toggle(item.id)}
             >
+                {selection.selecting ? <SelectionCheckbox checked={checked} testID={`ingredient-check-${item.id}`} /> : null}
                 <View style={styles.ingredientInfo}>
                     <View style={styles.ingredientHeader}>
                         <Text style={[styles.ingredientName, { color: colors.text }]}>{item.name}</Text>
@@ -152,14 +170,24 @@ const IngredientsScreen = (): ReactElement => {
                 }
             />
 
-            <TouchableOpacity
-                testID="ingredients-add"
-                style={[styles.fab, { backgroundColor: colors.primary }]}
-                onPress={() => openModal(null)}
-                activeOpacity={0.8}
-            >
-                <PlusIcon color={colors.onPrimary} size={28} strokeWidth={2.5} />
-            </TouchableOpacity>
+            {selection.selecting ? (
+                <SelectionBar
+                    count={selection.count}
+                    onCancel={clearSelection}
+                    onSelectAll={() => selection.selectAll(shown.map(item => item.id))}
+                    onDelete={handleDeleteSelected}
+                    testIDPrefix="ingredients-selection"
+                />
+            ) : (
+                <TouchableOpacity
+                    testID="ingredients-add"
+                    style={[styles.fab, { backgroundColor: colors.primary }]}
+                    onPress={() => openModal(null)}
+                    activeOpacity={0.8}
+                >
+                    <PlusIcon color={colors.onPrimary} size={28} strokeWidth={2.5} />
+                </TouchableOpacity>
+            )}
 
             <AddIngredientModal
                 visible={modalVisible}
@@ -191,9 +219,13 @@ const styles = StyleSheet.create({
     },
     listContent: {
         padding: 16,
-        paddingBottom: 80,
+        paddingBottom: FLOATING_BUTTON_CLEARANCE,
     },
     ingredientItem: {
+        // A long press chooses the item; in a browser it must not select the text as well.
+        userSelect: 'none',
+        flexDirection: 'row',
+        alignItems: 'center',
         padding: 16,
         borderRadius: 12,
         marginBottom: 12,
@@ -250,7 +282,7 @@ const styles = StyleSheet.create({
     fab: {
         position: 'absolute',
         right: 20,
-        bottom: 140,
+        bottom: FLOATING_BUTTON_BOTTOM,
         width: 56,
         height: 56,
         borderRadius: 28,

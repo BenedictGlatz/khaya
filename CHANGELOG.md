@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Choose several ingredients or dishes and delete them together: a long press shows a box next to every item, with the pressed one chosen (filled, with a minus). Taps choose more or let go of them, *All* chooses the whole (searched) list, and *Delete* asks once, "Do you really want to delete 3 ingredients?". The cross or Android's back button ends the choice without deleting
 - The cloud database is connected: the weight import from Apple Health works in the web app (Settings → Apple Health creates the Shortcut's key)
 - Settings → About shows, after the version, which deploy of the web app is running (a short commit code), to check that the home-screen app has picked up the newest version
 - The weight from Apple Health: an iOS Shortcut sends each weigh-in the scale app writes to Health to Fit Fuel, and it appears in the weight history when the dashboard opens. Settings → Apple Health (web app) creates the Shortcut's key; the setup is in `docs/guides/web-hosting.md`, section 6. Works once the cloud database is set up
@@ -62,6 +63,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A long press on an ingredient or dish no longer deletes it at once and then opens the next item in the list
+- The + button on the Ingredients, Dishes and Planner screens sits just above the tab bar again instead of floating halfway up the screen
 - The Apple Health Shortcut's weight was refused (`kg-invalid`): Shortcuts sends the value of "Find Health Samples" as a one-element list, which is now accepted. A refused value is now shown in the Shortcut's answer
 - The settings screen stayed empty in the web app (iPhone home-screen app included) since the Apple Health import: a web file imported itself. A test now checks every web file for this
 - iPhone web app: ticking off a meal tries the haptic tap again. Safari stopped playing it for the hidden switch the app clicked by code; the tick buttons now carry a nearly invisible real switch that the finger toggles itself
