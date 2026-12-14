@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
-import { TOP_FADE_HEIGHT, MEAL_SLOT_ORDER } from '@core/constants';
+import { TOP_FADE_HEIGHT, MEAL_SLOT_ORDER, FLOATING_BUTTON_BOTTOM, FLOATING_BUTTON_CLEARANCE } from '@core/constants';
 import type { Dish, MealSlot } from '@core/storage/types';
 import { MONTH_KEYS, toLocalISODate } from '@core/utils/dates';
 import { confirmAlert } from '@core/utils/confirmAlert';
@@ -31,8 +31,6 @@ import strings from './DietScreen.i18n';
 // Alpha suffixes for the tinted presets button.
 const PRESETS_BUTTON_FILL_ALPHA = '12';
 const PRESETS_BUTTON_BORDER_ALPHA = '30';
-// Room under the last slot so the floating button never covers it.
-const FLOATING_BUTTON_CLEARANCE = 140;
 
 /** Which dialog is open, if any. */
 type OpenDialog = 'calendar' | 'presets' | null;
@@ -221,7 +219,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     floatingButton: {
         position: 'absolute',
         right: 20,
-        bottom: 140,
+        bottom: FLOATING_BUTTON_BOTTOM,
         width: 56,
         height: 56,
         borderRadius: 28,

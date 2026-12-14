@@ -19,6 +19,10 @@ const ingredient = (id: number, name: string): Ingredient => ({
 });
 
 describe('IngredientsScreen', () => {
+    beforeEach(() => {
+        jest.mocked(deleteIngredient).mockClear();
+    });
+
     afterEach(() => {
         jest.mocked(loadAllIngredients).mockResolvedValue([]);
     });
@@ -36,12 +40,29 @@ describe('IngredientsScreen', () => {
         expect(names).toEqual(['Apple', 'banana', 'rice']);
     });
 
-    it('deletes an ingredient after confirmation on long press', async () => {
-        jest.mocked(loadAllIngredients).mockResolvedValue([ingredient(7, 'Oats')]);
-        const { findByText } = renderScreen();
+    it('chooses ingredients with a long press and deletes them together after one confirmation', async () => {
+        jest.mocked(loadAllIngredients).mockResolvedValue([ingredient(7, 'Oats'), ingredient(8, 'Rice'), ingredient(9, 'Milk')]);
+        const { findByText, getByTestId, queryByTestId } = renderScreen();
+
+        // A long press shows the boxes with the pressed ingredient chosen, and deletes nothing yet.
         fireEvent(await findByText('Oats'), 'longPress');
-        expect(confirmAlert).toHaveBeenCalled();
-        await waitFor(() => expect(deleteIngredient).toHaveBeenCalledWith(7));
+        expect(deleteIngredient).not.toHaveBeenCalled();
+        expect(getByTestId('ingredient-check-7').props.accessibilityState).toEqual({ checked: true });
+        expect(queryByTestId('ingredients-add')).toBeNull();
+
+        // "All" chooses every listed ingredient; a tap lets one go again.
+        fireEvent.press(getByTestId('ingredients-selection-all'));
+        fireEvent.press(getByTestId('ingredient-row-8'));
+        expect(getByTestId('ingredient-check-8').props.accessibilityState).toEqual({ checked: false });
+
+        fireEvent.press(getByTestId('ingredients-selection-delete'));
+        expect(confirmAlert).toHaveBeenCalledWith(
+            'IngredientsScreen:deleteTitle', 'IngredientsScreen:deleteSelectedConfirm', expect.any(Function),
+        );
+        await waitFor(() => expect(deleteIngredient).toHaveBeenCalledTimes(2));
+        expect(deleteIngredient).toHaveBeenCalledWith(7);
+        expect(deleteIngredient).toHaveBeenCalledWith(9);
+        await waitFor(() => expect(getByTestId('ingredients-add')).toBeTruthy());
         // Let the reload after the delete finish inside act().
         await act(async () => {
             await Promise.resolve();

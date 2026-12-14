@@ -11,14 +11,18 @@ import { confirmAlert, messageAlert } from '@core/utils/confirmAlert';
 import AddDishModal from '@features/dishes/AddDishModal';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import { PlusIcon } from '@shared/icons';
+import SelectionBar from '@shared/SelectionBar';
+import SelectionCheckbox from '@shared/SelectionCheckbox';
+import { useSelection } from '@shared/useSelection';
 import strings from './DishesScreen.i18n';
-import { TOP_FADE_HEIGHT } from '@core/constants';
+import { FLOATING_BUTTON_BOTTOM, FLOATING_BUTTON_CLEARANCE, TOP_FADE_HEIGHT } from '@core/constants';
 import SearchField from '@shared/SearchField';
 import { matchesSearch } from '@core/utils/search';
 
 /**
  * The list of dishes with their calories, macros, price and servings. Tap a
- * dish to edit it, long-press to delete it, + to create one.
+ * dish to edit it, + to create one. A long press starts choosing several
+ * dishes, which are then deleted together.
  * @returns Rendered dishes screen
  */
 const DishesScreen = (): ReactElement => {
@@ -29,7 +33,8 @@ const DishesScreen = (): ReactElement => {
     const [modalVisible, setModalVisible] = useState(false);
     // The dish open in the modal, with its ingredient lines; null while creating.
     const [editingDish, setEditingDish] = useState<Dish | null>(null);
-
+    const selection = useSelection();
+    const { clear: clearSelection } = selection;
 
     const reloadDishes = useCallback(async (): Promise<void> => {
         setDishes(await loadAllDishes());
@@ -38,7 +43,9 @@ const DishesScreen = (): ReactElement => {
     useFocusEffect(
         useCallback(() => {
             reloadDishes();
-        }, [reloadDishes]),
+            // Leaving the tab ends a selection, so it never waits unseen.
+            return clearSelection;
+        }, [reloadDishes, clearSelection]),
     );
 
     const closeModal = (): void => {
@@ -64,13 +71,20 @@ const DishesScreen = (): ReactElement => {
         reloadDishes();
     };
 
+    // Deletes the chosen dishes after asking once for all of them.
     // confirmAlert, not Alert.alert with buttons: those buttons do nothing on web.
-    const handleDelete = (dish: Dish): void => {
-        confirmAlert(t('deleteDish'), t('deleteConfirm', { name: dish.name }), async () => {
-            const deleted = await deleteDish(dish.id);
-            if (deleted) {
-                reloadDishes();
-            } else {
+    const handleDeleteSelected = (): void => {
+        const ids = [...selection.selectedIds];
+        const count = ids.length;
+        confirmAlert(t('deleteTitle', { count }), t('deleteSelectedConfirm', { count }), async () => {
+            let failures = 0;
+            for (const id of ids) {
+                const deleted = await deleteDish(id);
+                if (!deleted) failures += 1;
+            }
+            clearSelection();
+            reloadDishes();
+            if (failures > 0) {
                 messageAlert(t('common:error'), t('errorDelete'));
             }
         });
@@ -89,10 +103,13 @@ const DishesScreen = (): ReactElement => {
 
     const renderDish = ({ item }: { item: Dish }): ReactElement => (
         <TouchableOpacity
+            testID={`dish-row-${item.id}`}
             style={[styles.dishItem, { backgroundColor: colors.surface }]}
-            onPress={() => openEditModal(item)}
-            onLongPress={() => handleDelete(item)}
+            // While choosing, a tap chooses or lets go; otherwise it opens the dish.
+            onPress={() => (selection.selecting ? selection.toggle(item.id) : openEditModal(item))}
+            onLongPress={() => selection.toggle(item.id)}
         >
+            {selection.selecting ? <SelectionCheckbox checked={selection.isSelected(item.id)} testID={`dish-check-${item.id}`} /> : null}
             <View style={styles.dishInfo}>
                 <Text style={[styles.dishName, { color: colors.text }]}>{item.name}</Text>
                 <View style={styles.dishDetails}>
@@ -142,14 +159,24 @@ const DishesScreen = (): ReactElement => {
                 }
             />
 
-            <TouchableOpacity
-                testID="dishes-add"
-                style={[styles.fab, { backgroundColor: colors.primary }]}
-                onPress={openAddModal}
-                activeOpacity={0.8}
-            >
-                <PlusIcon color={colors.onPrimary} size={28} strokeWidth={2.5} />
-            </TouchableOpacity>
+            {selection.selecting ? (
+                <SelectionBar
+                    count={selection.count}
+                    onCancel={clearSelection}
+                    onSelectAll={() => selection.selectAll(shown.map(item => item.id))}
+                    onDelete={handleDeleteSelected}
+                    testIDPrefix="dishes-selection"
+                />
+            ) : (
+                <TouchableOpacity
+                    testID="dishes-add"
+                    style={[styles.fab, { backgroundColor: colors.primary }]}
+                    onPress={openAddModal}
+                    activeOpacity={0.8}
+                >
+                    <PlusIcon color={colors.onPrimary} size={28} strokeWidth={2.5} />
+                </TouchableOpacity>
+            )}
 
             <AddDishModal
                 visible={modalVisible}
@@ -181,9 +208,13 @@ const styles = StyleSheet.create({
     },
     listContent: {
         padding: 16,
-        paddingBottom: 140,
+        paddingBottom: FLOATING_BUTTON_CLEARANCE,
     },
     dishItem: {
+        // A long press chooses the item; in a browser it must not select the text as well.
+        userSelect: 'none',
+        flexDirection: 'row',
+        alignItems: 'center',
         padding: 16,
         borderRadius: 12,
         marginBottom: 12,
@@ -223,7 +254,7 @@ const styles = StyleSheet.create({
     fab: {
         position: 'absolute',
         right: 20,
-        bottom: 140,
+        bottom: FLOATING_BUTTON_BOTTOM,
         width: 56,
         height: 56,
         borderRadius: 28,

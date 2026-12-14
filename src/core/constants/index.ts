@@ -39,6 +39,15 @@ export type Macronutrient = keyof typeof CALORIES_PER_GRAM;
 /** Height, in points, of the fade under the status bar where scrolled content disappears. */
 export const TOP_FADE_HEIGHT = 24;
 
+/**
+ * Distance, in points, of a screen's round floating button (the + of a list)
+ * from the bottom of the screen, which ends at the tab bar.
+ */
+export const FLOATING_BUTTON_BOTTOM = 20;
+
+/** Space, in points, a scrolling list leaves under its last item so the floating button never covers it. */
+export const FLOATING_BUTTON_CLEARANCE = 96;
+
 /** How many years back the birthday picker's year column reaches. */
 export const BIRTHDAY_YEARS_SPAN = 100;
 

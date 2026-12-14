@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import { render, fireEvent, waitFor, act } from '@testing-library/react-native';
 import { loadAllDishes, deleteDish } from '@core/storage';
 import type { Dish } from '@core/storage/types';
 import { confirmAlert } from '@core/utils/confirmAlert';
@@ -19,6 +19,10 @@ const bowl: Dish = {
 };
 
 describe('DishesScreen', () => {
+    beforeEach(() => {
+        jest.mocked(deleteDish).mockClear();
+    });
+
     afterEach(() => {
         jest.mocked(loadAllDishes).mockResolvedValue([]);
     });
@@ -49,12 +53,42 @@ describe('DishesScreen', () => {
         expect(getByText('812 common:kcal')).toBeTruthy();
     });
 
-    it('deletes a dish after confirmation on long press', async () => {
-        jest.mocked(loadAllDishes).mockResolvedValue([bowl]);
-        const { findByText } = renderScreen();
+    it('chooses dishes with a long press and deletes them together after one confirmation', async () => {
+        const pasta: Dish = { ...bowl, id: 5, name: 'Spaghetti Bolognese' };
+        const curry: Dish = { ...bowl, id: 6, name: 'Curry' };
+        jest.mocked(loadAllDishes).mockResolvedValue([bowl, pasta, curry]);
+        const { findByText, getByTestId, queryByTestId } = renderScreen();
+
+        // A long press shows the boxes, with the pressed dish chosen; nothing is deleted yet.
         fireEvent(await findByText('Chicken bowl'), 'longPress');
-        expect(confirmAlert).toHaveBeenCalled();
-        await waitFor(() => expect(deleteDish).toHaveBeenCalledWith(4));
+        expect(deleteDish).not.toHaveBeenCalled();
+        expect(getByTestId('dish-check-4').props.accessibilityState).toEqual({ checked: true });
+        expect(getByTestId('dish-check-5').props.accessibilityState).toEqual({ checked: false });
+        expect(queryByTestId('dishes-add')).toBeNull();
+
+        // While choosing, a tap chooses instead of opening the dish.
+        fireEvent.press(getByTestId('dish-row-6'));
+        expect(getByTestId('dish-check-6').props.accessibilityState).toEqual({ checked: true });
+
+        fireEvent.press(getByTestId('dishes-selection-delete'));
+        expect(confirmAlert).toHaveBeenCalledWith('DishesScreen:deleteTitle', 'DishesScreen:deleteSelectedConfirm', expect.any(Function));
+        await waitFor(() => expect(deleteDish).toHaveBeenCalledTimes(2));
+        expect(deleteDish).toHaveBeenCalledWith(4);
+        expect(deleteDish).toHaveBeenCalledWith(6);
+        await waitFor(() => expect(getByTestId('dishes-add')).toBeTruthy());
+        // Let the reload after the delete finish inside act().
+        await act(async () => {
+            await Promise.resolve();
+        });
+    });
+
+    it('ends the selection with the cross without deleting', async () => {
+        jest.mocked(loadAllDishes).mockResolvedValue([bowl]);
+        const { findByText, getByTestId, queryByTestId } = renderScreen();
+        fireEvent(await findByText('Chicken bowl'), 'longPress');
+        fireEvent.press(getByTestId('dishes-selection-cancel'));
+        expect(queryByTestId('dish-check-4')).toBeNull();
+        expect(deleteDish).not.toHaveBeenCalled();
     });
 
 });
