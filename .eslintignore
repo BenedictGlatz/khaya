@@ -6,3 +6,6 @@ reports/
 assets/
 .expo/
 build/
+
+# Dot folders are skipped by default; this one holds Pages Functions (the OAuth metadata).
+!functions/.well-known

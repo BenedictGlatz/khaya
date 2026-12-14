@@ -1,5 +1,5 @@
-import type { ServerEnv } from '../../server/env';
-import { handleMcpGet, handleMcpPost } from '../../server/mcp/protocol';
+import type { ServerEnv } from '../../../server/env';
+import { handleMcpGet, handleMcpPost } from '../../../server/mcp/protocol';
 
 /**
  * POST /api/mcp: one MCP (JSON-RPC) message from Claude; see server/mcp/protocol.ts.

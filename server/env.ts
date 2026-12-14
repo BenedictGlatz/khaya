@@ -10,4 +10,8 @@ export interface ServerEnv {
     ACCESS_TEAM_DOMAIN?: string;
     /** The Application Audience (AUD) Tag of the Access application "Fit Fuel". */
     ACCESS_AUD?: string;
+    /** The GitHub OAuth app Claude's connector signs in through (ADR 0017); a Pages secret. */
+    GITHUB_CLIENT_ID?: string;
+    /** That app's client secret; a Pages secret, never in the repository. */
+    GITHUB_CLIENT_SECRET?: string;
 }

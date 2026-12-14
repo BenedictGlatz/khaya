@@ -14,5 +14,5 @@
       "@core/*": ["../src/core/*"]
     }
   },
-  "include": ["./**/*.ts", "../functions/**/*.ts"]
+  "include": ["./**/*.ts", "../functions/**/*.ts", "../functions/.well-known/**/*.ts"]
 }

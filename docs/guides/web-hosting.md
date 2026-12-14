@@ -139,6 +139,46 @@ The scale app writes the weight to Apple Health; an iOS Shortcut sends it on to 
 A lost or leaked key: create a new one (step 2) and paste it into the Shortcut; the old one stops
 working at once.
 
+## 7. Claude plans meals (M5)
+
+Claude reaches the meal plans through `/api/mcp` ([ADR 0002](../adr/0002-claude-through-subscription-via-mcp.md)).
+Claude's servers cannot pass the Access login, so Claude signs in through GitHub on its own:
+Fit Fuel's small OAuth server, which lets in a GitHub account whose verified e-mail already has
+synced data, so the Access policy (section 4) stays the only list of who may use Fit Fuel
+([ADR 0017](../adr/0017-claude-signs-in-through-github-oauth.md)). Needs section 5 done.
+
+1. **Create a GitHub OAuth app** (once, owner). GitHub → **Settings → Developer settings → OAuth
+   Apps → New OAuth App**:
+   - Application name: `Fit Fuel`
+   - Homepage URL: `https://fit-fuel-mobile.pages.dev`
+   - Authorization callback URL: `https://fit-fuel-mobile.pages.dev/api/mcp/callback`
+   - **Register application**, then **Generate a new client secret**. Keep both values in the
+     password manager; they never go into the repository or a chat.
+2. **Store them as Pages secrets** (once, owner). Cloudflare dashboard → **Workers & Pages →
+   fit-fuel-mobile → Settings → Variables and Secrets → Add** (Production), type **Secret**:
+   - `GITHUB_CLIENT_ID`: the app's Client ID
+   - `GITHUB_CLIENT_SECRET`: the client secret
+   They apply from the next deploy on (any merge, or **Deployments → Retry deployment**).
+3. **Let Claude past the login** (once, owner). Zero Trust → **Access → Applications → Add an
+   application → Self-hosted**, as for the Shortcut in section 6:
+   - Application name: `Fit Fuel Claude`
+   - Domain: `fit-fuel-mobile.pages.dev`, path `api/mcp`, and a second domain entry with path
+     `.well-known`
+   - Policy: name `Public`, action **Bypass**, include **Everyone**
+   - Save. `/api/mcp` itself refuses every call without a valid Claude sign-in.
+   Check: `curl -i -X POST https://fit-fuel-mobile.pages.dev/api/mcp` answers `401` with a
+   `WWW-Authenticate` header (not `302`), and
+   `curl https://fit-fuel-mobile.pages.dev/.well-known/oauth-authorization-server` shows JSON.
+4. **Add the connector** (each user). Claude (web or app) → **Settings → Connectors → Add custom
+   connector**: name `Fit Fuel`, URL `https://fit-fuel-mobile.pages.dev/api/mcp` → **Connect** →
+   sign in with GitHub (the same account as for the web app) → allow. Open the Fit Fuel web app
+   once before, so the account has synced data. Then, for example: "Plan next week's dinners from
+   my dishes, around 700 kcal each."
+
+Removing a friend from the Access policy does not end their Claude sign-in: their synced data
+still lets them in. Delete their data from D1 as well (`sync_records`, `sync_counters` and
+`oauth_tokens` rows of their e-mail).
+
 ## Good to know
 
 - **The app starts offline.** A service worker (`public/sw.js`) keeps the app on the device after

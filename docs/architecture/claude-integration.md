@@ -81,7 +81,9 @@ Rules (details in ADR 0013):
 The web app sits behind Cloudflare Access: only people on the Access policy can open it, and every
 call to `/api/sync` carries Access's signed token with their verified e-mail address. That address
 is the user; every query is scoped to it. Claude's `/api/mcp` cannot pass Access, so it keeps its own
-OAuth sign-in ([ADR 0005](../adr/0005-cloud-access-owner-only.md)) and maps to the same address.
+OAuth sign-in through GitHub ([ADR 0017](../adr/0017-claude-signs-in-through-github-oauth.md),
+`server/oauth/`), maps to the same address, and lets it in only when that account has synced data,
+so the Access policy stays the only list.
 
 ```mermaid
 flowchart TB
@@ -91,7 +93,11 @@ flowchart TB
     auth -- no --> r401["401 — rejected"]
     auth -- yes --> scope["Run the request,<br/>every query scoped<br/>to that e-mail"]
 
-    mcpreq["Call to /api/mcp<br/>(from Claude)"] --> oauth{"Valid OAuth token,<br/>allowlisted?"}
-    oauth -- no --> r401b["401 / 403"]
+    mcpreq["Call to /api/mcp<br/>(from Claude)"] --> oauth{"Valid OAuth<br/>access token?"}
+    oauth -- no --> r401b["401, pointing to<br/>the sign-in"]
     oauth -- yes --> scope
+    r401b -.-> gh["Sign-in through GitHub:<br/>a verified e-mail<br/>with synced data?"]
+    gh -- no --> r403["403 page"]
+    gh -- yes --> token["Code, then<br/>access + refresh token"]
+    token -.-> mcpreq
 ```

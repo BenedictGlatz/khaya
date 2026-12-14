@@ -1,6 +1,6 @@
 # 0005. The cloud is invite-only, enforced on the server
 
-- **Status:** Accepted for `/mcp`; the app side is superseded by [0013](0013-every-users-data-in-the-cloud-local-first.md)
+- **Status:** Accepted for `/mcp`, its allowlist (point 2) amended by [0017](0017-claude-signs-in-through-github-oauth.md); the app side is superseded by [0013](0013-every-users-data-in-the-cloud-local-first.md)
 - **Date:** 2026-12-13
 
 ## Context

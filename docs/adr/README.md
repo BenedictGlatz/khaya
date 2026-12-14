@@ -22,6 +22,7 @@ after the conversation that produced it is gone.
 | [0014](0014-weight-from-apple-health-through-a-shortcut.md) | The weight comes from Apple Health through an iOS Shortcut and a key of its own | Accepted |
 | [0015](0015-tab-screens-in-a-pager.md) | The five bottom-bar screens live side by side in a pager | Accepted |
 | [0016](0016-sync-records-of-the-web-storage.md) | The sync moves records of the web app's stored entries, found by comparing with the last synced state | Accepted |
+| [0017](0017-claude-signs-in-through-github-oauth.md) | Claude's connector signs in through GitHub, and an account with synced data may use it | Accepted |
 
 ## Writing one
 
