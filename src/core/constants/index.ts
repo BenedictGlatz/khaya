@@ -45,6 +45,12 @@ export const TOP_FADE_HEIGHT = 24;
  */
 export const FLOATING_BUTTON_BOTTOM = 20;
 
+/** How long, in milliseconds, a finger must rest on a list item for a long press. */
+export const LONG_PRESS_MS = 500;
+
+/** How far, in points, a finger may drift during a long press before it counts as scrolling. */
+export const LONG_PRESS_MOVE_TOLERANCE = 10;
+
 /** Space, in points, a scrolling list leaves under its last item so the floating button never covers it. */
 export const FLOATING_BUTTON_CLEARANCE = 96;
 

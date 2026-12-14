@@ -3,8 +3,11 @@ import { render, fireEvent, waitFor, act } from '@testing-library/react-native';
 import { loadAllDishes, deleteDish } from '@core/storage';
 import type { Dish } from '@core/storage/types';
 import { confirmAlert } from '@core/utils/confirmAlert';
+import { tapFeedback } from '@core/haptics';
 import DishesScreen from './DishesScreen';
 import { ThemeProvider } from '@theme/ThemeContext';
+
+jest.mock('@core/haptics', () => ({ tapFeedback: jest.fn() }));
 
 jest.mock('@core/utils/confirmAlert', () => ({
     // Confirms straight away, as if the user tapped Delete.
@@ -21,6 +24,7 @@ const bowl: Dish = {
 describe('DishesScreen', () => {
     beforeEach(() => {
         jest.mocked(deleteDish).mockClear();
+        jest.mocked(tapFeedback).mockClear();
     });
 
     afterEach(() => {
@@ -61,6 +65,8 @@ describe('DishesScreen', () => {
 
         // A long press shows the boxes, with the pressed dish chosen; nothing is deleted yet.
         fireEvent(await findByText('Chicken bowl'), 'longPress');
+        // The switch into choosing is felt as a tick.
+        expect(tapFeedback).toHaveBeenCalledTimes(1);
         expect(deleteDish).not.toHaveBeenCalled();
         expect(getByTestId('dish-check-4').props.accessibilityState).toEqual({ checked: true });
         expect(getByTestId('dish-check-5').props.accessibilityState).toEqual({ checked: false });
@@ -68,6 +74,7 @@ describe('DishesScreen', () => {
 
         // While choosing, a tap chooses instead of opening the dish.
         fireEvent.press(getByTestId('dish-row-6'));
+        expect(tapFeedback).toHaveBeenCalledTimes(2);
         expect(getByTestId('dish-check-6').props.accessibilityState).toEqual({ checked: true });
 
         fireEvent.press(getByTestId('dishes-selection-delete'));

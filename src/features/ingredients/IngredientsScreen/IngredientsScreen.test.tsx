@@ -3,8 +3,11 @@ import { render, fireEvent, waitFor, act } from '@testing-library/react-native';
 import { loadAllIngredients, deleteIngredient } from '@core/storage';
 import type { Ingredient } from '@core/storage/types';
 import { confirmAlert } from '@core/utils/confirmAlert';
+import { tapFeedback } from '@core/haptics';
 import IngredientsScreen from './IngredientsScreen';
 import { ThemeProvider } from '@theme/ThemeContext';
+
+jest.mock('@core/haptics', () => ({ tapFeedback: jest.fn() }));
 
 jest.mock('@core/utils/confirmAlert', () => ({
     // Confirms straight away, as if the user tapped Delete.
@@ -21,6 +24,7 @@ const ingredient = (id: number, name: string): Ingredient => ({
 describe('IngredientsScreen', () => {
     beforeEach(() => {
         jest.mocked(deleteIngredient).mockClear();
+        jest.mocked(tapFeedback).mockClear();
     });
 
     afterEach(() => {
@@ -46,6 +50,8 @@ describe('IngredientsScreen', () => {
 
         // A long press shows the boxes with the pressed ingredient chosen, and deletes nothing yet.
         fireEvent(await findByText('Oats'), 'longPress');
+        // The switch into choosing is felt as a tick.
+        expect(tapFeedback).toHaveBeenCalledTimes(1);
         expect(deleteIngredient).not.toHaveBeenCalled();
         expect(getByTestId('ingredient-check-7').props.accessibilityState).toEqual({ checked: true });
         expect(queryByTestId('ingredients-add')).toBeNull();
@@ -53,6 +59,7 @@ describe('IngredientsScreen', () => {
         // "All" chooses every listed ingredient; a tap lets one go again.
         fireEvent.press(getByTestId('ingredients-selection-all'));
         fireEvent.press(getByTestId('ingredient-row-8'));
+        expect(tapFeedback).toHaveBeenCalledTimes(2);
         expect(getByTestId('ingredient-check-8').props.accessibilityState).toEqual({ checked: false });
 
         fireEvent.press(getByTestId('ingredients-selection-delete'));
