@@ -17,6 +17,8 @@ export interface DashboardProfile {
     phase: GoalPhase;
     range: PhaseRange;
     targets: DailyTargets;
+    /** The daily calorie target another phase would give, with the same profile and weight. */
+    caloriesFor: (phase: GoalPhase) => number;
     /** Re-reads the profile and the latest weigh-in. */
     reload: () => Promise<void>;
     setPhase: (phase: GoalPhase) => void;
@@ -90,6 +92,7 @@ export const useDashboardProfile = (): DashboardProfile => {
         phase,
         range,
         targets: dailyTargets(profile, weight, phase),
+        caloriesFor: (other: GoalPhase) => dailyTargets(profile, weight, other).calories,
         reload,
         setPhase,
         setPhaseStart,

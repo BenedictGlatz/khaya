@@ -1,7 +1,7 @@
 /**
  * The goal phase's date range: its defaults and how far through it today is.
  */
-import { addDays } from '@core/utils/dates';
+import { addDays, toLocalISODate } from '@core/utils/dates';
 
 /** A new phase runs twelve weeks unless the user picks other dates. */
 export const DEFAULT_PHASE_LENGTH_DAYS = 84;
@@ -46,3 +46,13 @@ export const phaseProgress = (range: PhaseRange, now: Date): number => {
     const elapsed = now.getTime() - range.start.getTime();
     return Math.max(0, Math.min(1, elapsed / total));
 };
+
+/**
+ * Whether a phase still runs on a day: until and including its end date.
+ * Compared as calendar days, so the end day itself still counts.
+ * @param range - The phase's start and end
+ * @param today - The day to check
+ * @returns True until the end date has passed
+ */
+export const isPhaseRunning = (range: PhaseRange, today: Date): boolean =>
+    toLocalISODate(today) <= toLocalISODate(range.end);
