@@ -2,7 +2,7 @@ import React, { useState, useCallback } from 'react';
 import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, StatusBar, TouchableOpacity, FlatList } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
+import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
 import { loadAllDishes, deleteDish, saveDish, updateDish, getDishById } from '@core/storage';
@@ -40,7 +40,7 @@ const DishesScreen = (): ReactElement => {
         setDishes(await loadAllDishes());
     }, []);
 
-    useFocusEffect(
+    useLoadWhenShown(
         useCallback(() => {
             reloadDishes();
             // Leaving the tab ends a selection, so it never waits unseen.

@@ -2,7 +2,7 @@ import React, { useCallback, useState } from 'react';
 import type { ReactElement } from 'react';
 import { View, Text, StatusBar, ScrollView, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
+import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
 import ConfirmModal from '@shared/ConfirmModal';
@@ -37,7 +37,7 @@ const CartScreen = (): ReactElement => {
     const sectionTitle = useSectionTitle();
     const { reload } = cart;
 
-    useFocusEffect(
+    useLoadWhenShown(
         useCallback(() => {
             reload();
         }, [reload]),

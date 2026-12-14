@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
+import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { loadWeightHistory, saveWeightEntry } from '@core/storage';
 import type { ISODate, WeightHistory } from '@core/storage/types';
 import { toLocalISODate } from '@core/utils/dates';
@@ -49,7 +49,7 @@ export const useWeightHistory = (fallbackWeight: number): WeightHistoryState => 
         }
     }, []);
 
-    useFocusEffect(
+    useLoadWhenShown(
         useCallback(() => {
             void reload();
         }, [reload]),
