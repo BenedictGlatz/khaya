@@ -24,7 +24,7 @@ export interface MealSlotSectionProps {
     /** Shown for snacks only: deletes the slot. */
     onDelete?: () => void;
     onToggleEaten: (meal: MealPlanEntry) => void;
-    onCycleServings: (meal: MealPlanEntry) => void;
+    onEditServings: (meal: MealPlanEntry) => void;
     onRemoveMeal: (meal: MealPlanEntry) => void;
 }
 
@@ -41,7 +41,7 @@ const MealSlotSection = ({
     onAddDish,
     onDelete,
     onToggleEaten,
-    onCycleServings,
+    onEditServings,
     onRemoveMeal,
 }: MealSlotSectionProps): ReactElement => {
     const { colors } = useTheme();
@@ -71,6 +71,7 @@ const MealSlotSection = ({
                         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                         accessibilityRole="button"
                         accessibilityLabel={t('addDish')}
+                        testID="slot-add-dish"
                     >
                         <PlusIcon color={colors.primary} strokeWidth={3} />
                     </TouchableOpacity>
@@ -84,7 +85,7 @@ const MealSlotSection = ({
                         meal={meal}
                         color={color}
                         onToggleEaten={() => onToggleEaten(meal)}
-                        onCycleServings={() => onCycleServings(meal)}
+                        onEditServings={() => onEditServings(meal)}
                         onRemove={() => onRemoveMeal(meal)}
                     />
                 ))

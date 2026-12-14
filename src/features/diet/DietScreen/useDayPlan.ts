@@ -12,7 +12,6 @@ import {
 import type { DayMealPlan, ISODate, MealPlanEntry, MealSlot } from '@core/storage/types';
 import { createLogger } from '@core/logger';
 import { nextSnackKey, snackKeysForDay } from '@features/diet/mealSlots';
-import { nextServingStep } from '@features/diet/plannerTotals';
 import { tapFeedback } from '@core/haptics';
 
 const logger = createLogger('useDayPlan');
@@ -28,7 +27,7 @@ export interface DayPlan {
     addDish: (slot: MealSlot, dishId: number) => Promise<void>;
     removeMeal: (slot: MealSlot, entryId: string) => Promise<void>;
     toggleEaten: (entryId: string) => Promise<void>;
-    cycleServings: (meal: MealPlanEntry) => Promise<void>;
+    setServings: (meal: MealPlanEntry, servings: number) => Promise<void>;
     addSnack: () => void;
     /** Removes a snack slot and every meal in it. */
     deleteSnack: (slot: MealSlot) => Promise<void>;
@@ -95,8 +94,8 @@ export const useDayPlan = (date: ISODate): DayPlan => {
         await reload();
     };
 
-    const cycleServings = async (meal: MealPlanEntry): Promise<void> => {
-        await updateMealServings(meal.entryId, nextServingStep(meal.servingsEaten));
+    const setServings = async (meal: MealPlanEntry, servings: number): Promise<void> => {
+        await updateMealServings(meal.entryId, servings);
         await reload();
     };
 
@@ -112,5 +111,5 @@ export const useDayPlan = (date: ISODate): DayPlan => {
         setPlan(await getMealPlanForDate(date));
     };
 
-    return { plan, snackKeys, reload, addDish, removeMeal, toggleEaten, cycleServings, addSnack, deleteSnack };
+    return { plan, snackKeys, reload, addDish, removeMeal, toggleEaten, setServings, addSnack, deleteSnack };
 };

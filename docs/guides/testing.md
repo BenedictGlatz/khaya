@@ -168,7 +168,7 @@ fresh install (web: clear site data; emulator: uninstall the app) so onboarding 
 - [ ] Adding a weight entry updates the weight history.
 
 **Planner**
-- [ ] Add a dish to a meal slot; change its portions; check it off.
+- [ ] Add a dish to a meal slot; tap its portions (1x), drag the slider and save (e.g. 1,3x); check it off.
 - [ ] Switch days and weeks; the month calendar opens and jumps to a date.
 - [ ] Save the week as a preset and apply it to another week.
 

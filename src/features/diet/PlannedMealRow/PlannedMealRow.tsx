@@ -7,6 +7,8 @@ import type { ThemeColors } from '@theme/colors';
 import type { MealPlanEntry } from '@core/storage/types';
 import { useTranslations } from '@i18n/useTranslations';
 import { CheckIcon, CloseIcon } from '@shared/icons';
+import i18n from '@i18n/i18n';
+import { formatPortion } from '@features/diet/portionMath';
 import strings from './PlannedMealRow.i18n';
 import HapticSwitch from '@shared/HapticSwitch';
 
@@ -18,18 +20,18 @@ export interface PlannedMealRowProps {
     /** The slot's color, for the checkbox. */
     color: string;
     onToggleEaten: () => void;
-    /** Steps the portion count on. */
-    onCycleServings: () => void;
+    /** Opens the portion slider. */
+    onEditServings: () => void;
     onRemove: () => void;
 }
 
 /**
  * One planned meal: a checkbox to mark it eaten, its name, calories and
- * protein, a badge stepping through portion counts, and a remove button.
+ * protein, a portion badge that opens the portion slider, and a remove button.
  * @param props - Component props, see {@link PlannedMealRowProps}
  * @returns The rendered row
  */
-const PlannedMealRow = ({ meal, color, onToggleEaten, onCycleServings, onRemove }: PlannedMealRowProps): ReactElement => {
+const PlannedMealRow = ({ meal, color, onToggleEaten, onEditServings, onRemove }: PlannedMealRowProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     const styles = createStyles(colors);
@@ -58,9 +60,9 @@ const PlannedMealRow = ({ meal, color, onToggleEaten, onCycleServings, onRemove 
                     {t('kcalProtein', { calories: Math.round(meal.calories), protein: Math.round(meal.protein) })}
                 </Text>
             </View>
-            <TouchableOpacity onPress={onCycleServings} hitSlop={{ ...HIT_SLOP, left: 6, right: 6 }} accessibilityLabel={t('portions')}>
+            <TouchableOpacity onPress={onEditServings} hitSlop={{ ...HIT_SLOP, left: 6, right: 6 }} accessibilityLabel={t('portions')}>
                 <View style={styles.portionBadge}>
-                    <Text style={styles.portionText}>{meal.servingsEaten}x</Text>
+                    <Text style={styles.portionText} testID="portion-badge">{formatPortion(meal.servingsEaten, i18n.language)}x</Text>
                 </View>
             </TouchableOpacity>
             <TouchableOpacity style={styles.removeButton} onPress={onRemove} hitSlop={HIT_SLOP} accessibilityLabel={t('remove')}>

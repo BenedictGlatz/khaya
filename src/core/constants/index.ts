@@ -82,6 +82,15 @@ export const SYNC_PULL_INTERVAL_MS = 30000;
 /** How long, in milliseconds, the sync button's arrows take for one turn while it syncs. */
 export const SYNC_SPIN_DURATION_MS = 800;
 
+/** The step a planned meal's portions change by on the portion slider. */
+export const PORTION_STEP = 0.1;
+
+/** The fewest portions a planned meal can have on the slider. */
+export const PORTION_MIN = 0.1;
+
+/** The right end of the portion slider; a meal planned with more (e.g. by Claude) widens it. */
+export const PORTION_SLIDER_MAX = 3;
+
 /** Pixels a finger moves sideways on the planner's week bar before it counts as swiping the week. */
 export const WEEK_SWIPE_START_PX = 10;
 

@@ -61,13 +61,12 @@ describe('useDayPlan', () => {
         expect(toggleMealConsumed).toHaveBeenCalledWith('e1');
     });
 
-    it('steps the servings to the next size', async () => {
+    it('stores the portions chosen on the slider', async () => {
         const { result } = renderHook(() => useDayPlan(DATE));
         await act(async () => {
-            await result.current.cycleServings(meal('a', 1));
+            await result.current.setServings(meal('a', 1), 0.7);
         });
-        expect(updateMealServings).toHaveBeenCalledWith('a', expect.any(Number));
-        expect(jest.mocked(updateMealServings).mock.calls[0]?.[1]).not.toBe(1);
+        expect(updateMealServings).toHaveBeenCalledWith('a', 0.7);
     });
 
     it('adds the next snack number and stores the slots', async () => {

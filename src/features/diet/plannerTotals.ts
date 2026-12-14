@@ -19,9 +19,6 @@ export type TargetStatus = 'under' | 'hit' | 'over';
 /** A macro hits its target within this share of it either way. */
 export const MACRO_TOLERANCE_SHARE = 0.1;
 
-/** Portions a tap on the badge steps through, then starts over. */
-export const SERVING_STEPS: readonly number[] = Object.freeze([0.5, 1, 1.5, 2, 3]);
-
 const ZERO_TOTALS: MacroTotals = Object.freeze({ calories: 0, protein: 0, carbs: 0, fat: 0 });
 
 /**
@@ -77,12 +74,3 @@ export const targetStatus = (current: number, target: number, tolerance: number)
     return current > target ? 'over' : 'under';
 };
 
-/**
- * The portion count after a tap on the badge.
- * @param current - The portions now
- * @returns The next step, or the first step when `current` is not one of them
- */
-export const nextServingStep = (current: number): number => {
-    const index = SERVING_STEPS.indexOf(current);
-    return SERVING_STEPS[(index + 1) % SERVING_STEPS.length] ?? 1;
-};

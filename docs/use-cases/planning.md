@@ -10,7 +10,7 @@ flowchart LR
 
     subgraph planner["Meal planner"]
         plan(["Plan a dish in a meal slot"])
-        portions(["Change the portions of a planned meal<br/>(slider in 0.1 steps planned, #180)"])
+        portions(["Change the portions of a planned meal<br/>(slider in 0.1 steps)"])
         clear(["Remove a planned meal"])
         checkOff(["Check off a meal as eaten"])
         dayTotals(["Compare a day with the daily target"])
