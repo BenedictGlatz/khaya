@@ -3,6 +3,7 @@
  * figure hits its target, and the portion steps of a planned meal.
  */
 import type { DayMealPlan } from '@core/storage/types';
+import { DAYS_PER_WEEK } from '@core/constants';
 
 /** Calories in kcal, macros in grams. */
 export interface MacroTotals {
@@ -42,25 +43,25 @@ export const sumDay = (plan: DayMealPlan): MacroTotals => {
 };
 
 /**
- * The average day of a week, counting only days with something planned.
- * @param days - Each day's totals
- * @returns The average, or zeros when no day has anything planned
+ * The average day of a planner week: everything planned in its seven days,
+ * divided by seven. A day with nothing planned counts as a day of zero, so the
+ * average says what the week holds per day, not per planned day.
+ * @param days - Each day's totals; a shorter list counts the missing days as zero
+ * @returns The week's totals divided by seven
  */
-export const averagePlannedDay = (days: readonly MacroTotals[]): MacroTotals => {
-    const plannedDays = days.filter(day => day.calories > 0 || day.protein > 0 || day.carbs > 0 || day.fat > 0);
-    if (plannedDays.length === 0) return { ...ZERO_TOTALS };
+export const averageWeekDay = (days: readonly MacroTotals[]): MacroTotals => {
     const sum = { ...ZERO_TOTALS };
-    for (const day of plannedDays) {
+    for (const day of days) {
         sum.calories += day.calories;
         sum.protein += day.protein;
         sum.carbs += day.carbs;
         sum.fat += day.fat;
     }
     return {
-        calories: sum.calories / plannedDays.length,
-        protein: sum.protein / plannedDays.length,
-        carbs: sum.carbs / plannedDays.length,
-        fat: sum.fat / plannedDays.length,
+        calories: sum.calories / DAYS_PER_WEEK,
+        protein: sum.protein / DAYS_PER_WEEK,
+        carbs: sum.carbs / DAYS_PER_WEEK,
+        fat: sum.fat / DAYS_PER_WEEK,
     };
 };
 
