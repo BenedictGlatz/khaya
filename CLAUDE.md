@@ -93,7 +93,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **566 tests across 88 suites, all passing.** A drop in that count means a test file
+Test baseline: **603 tests across 93 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -104,18 +104,22 @@ Adding a new native dependency usually means adding it there too.
 ## Architecture
 
 A single React Native app — Expo SDK 54, RN 0.81, React 19. Android, iOS and web from one codebase.
-**No backend, no accounts, no network calls.** Everything lives on the device.
+**Local first.** Everything the app shows is read from and written to the device's own storage,
+and the app works fully offline and, on native, without signing in.
 
-This is changing by design: milestone M4 keeps every user's data in a Cloudflare D1 database
-under their Cloudflare Access login, synced with a local copy on each device, through Pages
-Functions in `functions/api/`
-([ADR 0013](docs/adr/0013-every-users-data-in-the-cloud-local-first.md)); M5 lets Claude edit meal
-plans over MCP ([ADR 0002](docs/adr/0002-claude-through-subscription-via-mcp.md)). Until then the
-statement above holds, and afterwards the only network calls allowed are those of the sync module.
-The one exception already in place is `@core/healthImport` (web only): it pulls weigh-ins an iOS
-Shortcut sent from Apple Health ([ADR 0014](docs/adr/0014-weight-from-apple-health-through-a-shortcut.md)),
-fails quietly offline, and moves into the sync module once that exists. The app must always keep
-working fully offline and without signing in.
+The web app also keeps every user's data in a Cloudflare D1 database under their Cloudflare Access
+login (M4, [ADR 0013](docs/adr/0013-every-users-data-in-the-cloud-local-first.md)), through
+`@core/sync`: it splits the stored web entries into records (one per ingredient, dish, preset, day of
+the meal plan, …), finds local changes by comparing with a shadow copy of the last synced state, and
+pulls then pushes through `GET`/`POST /api/sync` ([ADR 0016](docs/adr/0016-sync-records-of-the-web-storage.md)).
+It runs when the app opens, comes back to the front or gets the network back, and every 10 s looks
+for local changes. Screens never call it: `AppNavigator` starts it and mounts every screen afresh
+when it pulled data. The native app stays local-only (its `cloudSync.ts` does nothing). The only
+network calls allowed are those of `@core/sync` and `@core/healthImport` (web only: it pulls
+weigh-ins an iOS Shortcut sent from Apple Health,
+[ADR 0014](docs/adr/0014-weight-from-apple-health-through-a-shortcut.md)); both fail quietly offline.
+M5 lets Claude edit meal plans over MCP ([ADR 0002](docs/adr/0002-claude-through-subscription-via-mcp.md)),
+reading and writing the same records.
 
 ### The layer cake
 

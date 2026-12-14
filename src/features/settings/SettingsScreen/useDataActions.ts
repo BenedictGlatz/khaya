@@ -1,12 +1,12 @@
 import { Platform } from 'react-native';
 import { useTranslations } from '@i18n/useTranslations';
-import { clearAllData, exportAllData, importAllData, loadUserProfile } from '@core/storage';
-import { parseBackupFile, pickBackupFile, prepareBackup, shareBackupFile } from '@core/backup';
+import { clearAllData, importAllData, loadUserProfile } from '@core/storage';
+import { exportBackup, parseBackupFile, pickBackupFile } from '@core/backup';
 import type { BackupProblem } from '@core/backup';
-import { APP_VERSION } from '@core/constants/appVersion';
 import { createLogger } from '@core/logger';
 import { confirmAlert, messageAlert } from '@core/utils/confirmAlert';
 import { seedDatabase } from '@core/utils/seedDatabase';
+import { getSyncSnapshot, syncNow } from '@core/sync';
 import type { RootScreenProps } from '@navigation/types';
 import strings from './SettingsScreen.i18n';
 
@@ -41,7 +41,9 @@ export const useDataActions = (navigation: RootScreenProps<'Settings'>['navigati
     const { t } = useTranslations(strings);
 
     // Start over where a fresh start would land: the dashboard with a profile, else the welcome screen.
+    // The new state goes to the account right away instead of at the sync's next look.
     const startOver = async (): Promise<void> => {
+        void syncNow();
         const profile = await loadUserProfile();
         navigation.reset({ index: 0, routes: [{ name: profile?.name ? 'Tabs' : 'Welcome' }] });
     };
@@ -56,9 +58,7 @@ export const useDataActions = (navigation: RootScreenProps<'Settings'>['navigati
 
     const exportData = async (): Promise<void> => {
         try {
-            const contents = await exportAllData();
-            if (!contents) throw new Error('The stored data could not be read');
-            await shareBackupFile(prepareBackup(contents, new Date(), APP_VERSION), t('exportData'));
+            await exportBackup(t('exportData'));
         } catch (error) {
             logger.error('Export failed:', error);
             messageAlert(t('exportData'), t('exportDataFailed'));
@@ -83,7 +83,10 @@ export const useDataActions = (navigation: RootScreenProps<'Settings'>['navigati
         }
         const { backup } = parsed;
         const madeOn = backup.createdAt ? new Date(backup.createdAt).toLocaleString() : '?';
-        confirmAlert(t('restoreData'), t('restoreConfirmMessage', { date: madeOn }), async () => {
+        // Once this device syncs with an account, the change reaches the account too.
+        const synced = getSyncSnapshot().user !== null;
+        const message = synced ? t('restoreConfirmMessageSynced', { date: madeOn }) : t('restoreConfirmMessage', { date: madeOn });
+        confirmAlert(t('restoreData'), message, async () => {
             const restored = await importAllData(backup.contents);
             if (!restored) {
                 messageAlert(t('restoreData'), t('restoreFailed'));
@@ -94,7 +97,9 @@ export const useDataActions = (navigation: RootScreenProps<'Settings'>['navigati
     };
 
     const clearData = (): void => {
-        confirmAlert(t('clearAllData'), t('clearAllDataMessage'), async () => {
+        // Once this device syncs with an account, the deletion reaches the account too.
+        const synced = getSyncSnapshot().user !== null;
+        confirmAlert(t('clearAllData'), synced ? t('clearAllDataMessageSynced') : t('clearAllDataMessage'), async () => {
             const cleared = await clearAllData();
             if (!cleared) {
                 messageAlert(t('clearAllData'), t('clearAllDataFailed'));

@@ -66,3 +66,9 @@ export const BIRTHDAY_PICKER_START_AGE = 30;
  * is left, so a quick switch to Fit Fuel would otherwise miss it.
  */
 export const WEIGHT_RECHECK_AFTER_RESUME_MS = 10000;
+
+/** How often, in milliseconds, the cloud sync looks for local changes while the app is open. */
+export const SYNC_CHECK_INTERVAL_MS = 10000;
+
+/** How long, in milliseconds, the cloud sync waits after a failed run before trying again on its own. */
+export const SYNC_RETRY_AFTER_PROBLEM_MS = 60000;
