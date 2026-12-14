@@ -33,7 +33,10 @@ const INTERNAL_ERROR = -32603;
 
 const INSTRUCTIONS = 'Fit Fuel is the user\'s meal planner. Plan with the user\'s own dishes (list_dishes) and aim at '
     + 'their daily targets (get_targets). Days are YYYY-MM-DD; slots are breakfast, lunch, dinner and snack1, '
-    + 'snack2, …. Changes appear on every device of the user within seconds.';
+    + 'snack2, …. The user\'s weeks start on their shopping day: before working with "this week" or "next week", '
+    + 'call get_planner_weeks. New foods (from a label photo or looked up) are saved with add_ingredient, values per '
+    + '100 g. Whole weeks can be saved as presets (save_preset) and laid over a week (list_presets, apply_preset). '
+    + 'Changes appear on every device of the user within seconds.';
 
 type RequestId = string | number;
 

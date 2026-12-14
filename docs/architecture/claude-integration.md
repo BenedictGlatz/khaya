@@ -34,7 +34,7 @@ sequenceDiagram
     A->>A: write into the local copy, re-render
 ```
 
-## The MCP tools (first set)
+## The MCP tools
 
 Kept small on purpose: every tool is one clear action with a strict input schema, so Claude cannot
 produce a half-broken plan. They live in `server/api/mcp/` and read and write the same records the
@@ -43,13 +43,18 @@ formats, so a change by Claude reaches every device like an edit on another devi
 
 | Tool | Does |
 |---|---|
+| `get_planner_weeks(today?)` | The weekday the user's weeks start on (their shopping day) and the days of this and next week; Claude calls it before "next week" |
 | `get_targets()` | Daily calorie and macro targets in the goal phase, worked out on the server from the synced profile and latest weigh-in with the app's own `@core/calculations` |
 | `list_dishes()` | Dishes Claude may plan, with per-serving macros and their ingredients |
-| `list_ingredients()` | Ingredients with what 100 g hold, for `add_dish` |
+| `list_ingredients()` | Ingredients with what 100 g hold, for `add_dish` (and to check before `add_ingredient`) |
 | `get_week_plan(start, days?)` | Meals of 1–31 days (default 7) by slot, with dish names, nutrition, whether eaten, and day totals |
 | `set_meal(date, slot, dishes[])` | A slot holds exactly these dishes afterwards; a dish already there stays checked off; empty clears |
 | `clear_meal(date, slot?)` | Empty a slot, or the whole day |
 | `add_dish(name, servings?, ingredients[])` | Create a dish from existing ingredients; totals computed as the app does |
+| `add_ingredient(name, calories, protein, carbs, fat, gramsPerPackage?, pricePerPackage?)` | Create an ingredient from values per 100 g (a label photo, or looked up); refuses a name that exists |
+| `list_presets()` | Saved week presets: dishes per day and slot, kcal per day and the average, to pick the closest |
+| `save_preset(name, start)` | Save the meals of the week from `start` as a preset, as the app's "save this week" does |
+| `apply_preset(presetId, start)` | Lay a preset over the week from `start`: each preset day replaces that day, the others stay |
 
 ## Sync between app and cloud
 

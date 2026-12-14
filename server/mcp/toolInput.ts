@@ -32,6 +32,15 @@ export const dateArgument = (args: ToolArguments, name: string): string => {
 };
 
 /**
+ * An optional calendar date.
+ * @param args - The tool's arguments
+ * @param name - The argument's name
+ * @returns The date as YYYY-MM-DD, or null when the argument is missing
+ */
+export const optionalDateArgument = (args: ToolArguments, name: string): string | null =>
+    (args[name] === undefined || args[name] === null ? null : dateArgument(args, name));
+
+/**
  * A required meal slot: breakfast, lunch, dinner or a numbered snack.
  * @param args - The tool's arguments
  * @param name - The argument's name
