@@ -162,6 +162,7 @@ const IngredientsScreen = (): ReactElement => {
 
     // What the list shows: everything, or the names matching the search.
     const shown = ingredients.filter(item => matchesSearch(item.name, search));
+    const shownIds = shown.map(item => item.id);
 
     return (
         <SafeAreaView testID="screen-ingredients" edges={TAB_SCREEN_EDGES} style={[styles.container, { backgroundColor: colors.background }]}>
@@ -191,7 +192,11 @@ const IngredientsScreen = (): ReactElement => {
                 <SelectionBar
                     count={selection.count}
                     onCancel={clearSelection}
-                    onSelectAll={() => selection.selectAll(shown.map(item => item.id))}
+                    allState={selection.stateOf(shownIds)}
+                    onToggleAll={() => {
+                        tapFeedback();
+                        selection.toggleAll(shownIds);
+                    }}
                     onDelete={handleDeleteSelected}
                     testIDPrefix="ingredients-selection"
                 />

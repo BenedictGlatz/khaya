@@ -160,6 +160,7 @@ const DishesScreen = (): ReactElement => {
 
     // What the list shows: everything, or the names matching the search.
     const shown = dishes.filter(item => matchesSearch(item.name, search));
+    const shownIds = shown.map(item => item.id);
 
     return (
         <SafeAreaView testID="screen-dishes" edges={TAB_SCREEN_EDGES} style={[styles.container, { backgroundColor: colors.background }]}>
@@ -189,7 +190,11 @@ const DishesScreen = (): ReactElement => {
                 <SelectionBar
                     count={selection.count}
                     onCancel={clearSelection}
-                    onSelectAll={() => selection.selectAll(shown.map(item => item.id))}
+                    allState={selection.stateOf(shownIds)}
+                    onToggleAll={() => {
+                        tapFeedback();
+                        selection.toggleAll(shownIds);
+                    }}
                     onDelete={handleDeleteSelected}
                     testIDPrefix="dishes-selection"
                 />

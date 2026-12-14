@@ -56,10 +56,20 @@ describe('IngredientsScreen', () => {
         expect(getByTestId('ingredient-check-7').props.accessibilityState).toEqual({ checked: true });
         expect(queryByTestId('ingredients-add')).toBeNull();
 
-        // "All" chooses every listed ingredient; a tap lets one go again.
+        // "All" shows that only some are chosen, and chooses every listed ingredient.
+        const allBox = (): unknown => getByTestId('ingredients-selection-all').props.accessibilityState;
+        expect(allBox()).toEqual({ checked: 'mixed' });
         fireEvent.press(getByTestId('ingredients-selection-all'));
+        expect(allBox()).toEqual({ checked: true });
+        // Pressed again it lets all go, and choosing stays open with Delete disabled.
+        fireEvent.press(getByTestId('ingredients-selection-all'));
+        expect(allBox()).toEqual({ checked: false });
+        expect(getByTestId('ingredient-check-7').props.accessibilityState).toEqual({ checked: false });
+        expect(getByTestId('ingredients-selection-delete').props.accessibilityState).toMatchObject({ disabled: true });
+        fireEvent.press(getByTestId('ingredients-selection-all'));
+        // A tap lets one go again.
         fireEvent.press(getByTestId('ingredient-row-8'));
-        expect(tapFeedback).toHaveBeenCalledTimes(2);
+        expect(tapFeedback).toHaveBeenCalledTimes(5);
         expect(getByTestId('ingredient-check-8').props.accessibilityState).toEqual({ checked: false });
 
         fireEvent.press(getByTestId('ingredients-selection-delete'));
