@@ -17,7 +17,7 @@ import { useSelection } from '@shared/useSelection';
 import HapticPressOverlay from '@shared/HapticPressOverlay';
 import { tapFeedback } from '@core/haptics';
 import strings from './IngredientsScreen.i18n';
-import { DEFAULT_ACTIVE_OPACITY, FLOATING_BUTTON_BOTTOM, FLOATING_BUTTON_CLEARANCE, TOP_FADE_HEIGHT } from '@core/constants';
+import { FLOATING_BUTTON_BOTTOM, FLOATING_BUTTON_CLEARANCE, TOP_FADE_HEIGHT } from '@core/constants';
 import SearchField from '@shared/SearchField';
 import { matchesSearch } from '@core/utils/search';
 
@@ -112,27 +112,17 @@ const IngredientsScreen = (): ReactElement => {
     const renderIngredient = ({ item }: { item: Ingredient }): ReactElement => {
         const section = item.storeSection;
         const checked = selection.isSelected(item.id);
-        // A tap opens the ingredient. While choosing only the checkbox reacts, so the row scrolls.
-        const handlePress = (): void => openModal(item);
+        // While choosing, a tap chooses or lets go; otherwise it opens the ingredient.
+        const handlePress = (): void => (selection.selecting ? choose(item.id) : openModal(item));
         const handleLongPress = (): void => choose(item.id);
         return (
             <TouchableOpacity
                 testID={`ingredient-row-${item.id}`}
                 style={[styles.ingredientItem, { backgroundColor: colors.surface }]}
-                // While choosing the row has no action and no press highlight (not `disabled`,
-                // which would mark the checkbox inside it as disabled too).
-                onPress={selection.selecting ? undefined : handlePress}
-                onLongPress={selection.selecting ? undefined : handleLongPress}
-                activeOpacity={selection.selecting ? 1 : DEFAULT_ACTIVE_OPACITY}
+                onPress={handlePress}
+                onLongPress={handleLongPress}
             >
-                {selection.selecting ? (
-                    <SelectionCheckbox
-                        checked={checked}
-                        onPress={() => choose(item.id)}
-                        label={item.name}
-                        testID={`ingredient-check-${item.id}`}
-                    />
-                ) : null}
+                {selection.selecting ? <SelectionCheckbox checked={checked} testID={`ingredient-check-${item.id}`} /> : null}
                 <View style={styles.ingredientInfo}>
                     <View style={styles.ingredientHeader}>
                         <Text style={[styles.ingredientName, { color: colors.text }]}>{item.name}</Text>
@@ -159,16 +149,13 @@ const IngredientsScreen = (): ReactElement => {
                         </Text>
                     </View>
                 </View>
-                {/* Outside choosing only: while choosing, the rest of the row is left for scrolling. */}
-                {selection.selecting ? null : (
-                    <HapticPressOverlay
-                        checked={false}
-                        tapTicks={false}
-                        onPress={handlePress}
-                        onLongPress={handleLongPress}
-                        label={item.name}
-                    />
-                )}
+                <HapticPressOverlay
+                    checked={checked}
+                    tapTicks={selection.selecting}
+                    onPress={handlePress}
+                    onLongPress={handleLongPress}
+                    label={item.name}
+                />
             </TouchableOpacity>
         );
     };
