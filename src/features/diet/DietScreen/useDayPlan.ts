@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
+import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import {
     deleteMealPlanItem,
     getMealPlanForDate,
@@ -67,7 +67,7 @@ export const useDayPlan = (date: ISODate): DayPlan => {
         };
     }, [date]);
 
-    useFocusEffect(
+    useLoadWhenShown(
         useCallback(() => {
             reload().catch(error => logger.error('Failed to reload the day:', error));
         }, [reload]),
