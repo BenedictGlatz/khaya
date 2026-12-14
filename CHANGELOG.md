@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Groundwork for the cloud sync (M4): the web app's data can be read and written as single records (one per ingredient, dish, preset, day of the meal plan, …), ADR 0016. Nothing visible changes yet
 - The weight on the dashboard updates when you come back to the app, not only after closing and reopening it: a weigh-in sent from Apple Health shows up right away, or within about 10 seconds if the Shortcut is still sending it
 - *Log weight* starts with the weight already saved for today (typed in earlier or imported from Apple Health), so it can be checked or corrected, instead of an empty field
 - Swiping between the tabs now moves the screen with the finger, like turning a page: halfway through you see half of each screen, and letting go slides the rest of the way or back. The bottom bar highlights the new tab as soon as a swipe passes halfway, with a short line that slides along. Tapping a tab still jumps straight to it

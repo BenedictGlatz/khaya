@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createLogger } from '@core/logger';
 import { STORAGE_KEYS } from './keys';
-import type { BackupContents, DatabaseStats } from '../types';
+import type { BackupContents, DataEntryChanges, DatabaseStats } from '../types';
 
 const logger = createLogger('WebDB:maintenance');
 
@@ -70,6 +70,33 @@ export const importAllDataToDB = async (contents: BackupContents): Promise<boole
         return true;
     } catch (error) {
         logger.error('Error importing data:', error);
+        return false;
+    }
+};
+
+/**
+ * Writes the cloud sync's changes: sets every key given a text and removes
+ * every key given null. Keys that are not the app's data keys are skipped.
+ * @param changes - The new text of each changed key, or null to remove it
+ * @returns True if written, false on error
+ */
+export const applyDataEntriesToDB = async (changes: DataEntryChanges): Promise<boolean> => {
+    try {
+        const toSet: Array<[string, string]> = [];
+        const toRemove: string[] = [];
+        for (const [key, value] of Object.entries(changes)) {
+            if (!isDataKey(key)) continue;
+            if (value === null) {
+                toRemove.push(key);
+            } else {
+                toSet.push([key, value]);
+            }
+        }
+        if (toRemove.length > 0) await AsyncStorage.multiRemove(toRemove);
+        if (toSet.length > 0) await AsyncStorage.multiSet(toSet);
+        return true;
+    } catch (error) {
+        logger.error('Error applying synced data:', error);
         return false;
     }
 };

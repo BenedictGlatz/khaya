@@ -18,9 +18,10 @@ after the conversation that produced it is gone.
 | [0010](0010-translations-next-to-components.md) | Keep translations next to the component, both languages in one typed file | Accepted |
 | [0011](0011-web-app-on-cloudflare-pages-behind-access.md) | The iPhone uses the web app on Cloudflare Pages, behind Cloudflare Access, while sideloading is blocked | Accepted |
 | [0012](0012-web-app-is-the-iphone-path.md) | The web app is how Fit Fuel reaches the iPhone; the native iOS release is deferred | Accepted |
-| [0013](0013-every-users-data-in-the-cloud-local-first.md) | Every user's data lives in the cloud under their login; each device keeps a synced local copy | Accepted |
+| [0013](0013-every-users-data-in-the-cloud-local-first.md) | Every user's data lives in the cloud under their login; each device keeps a synced local copy | Accepted; point 5 amended by 0016 |
 | [0014](0014-weight-from-apple-health-through-a-shortcut.md) | The weight comes from Apple Health through an iOS Shortcut and a key of its own | Accepted |
 | [0015](0015-tab-screens-in-a-pager.md) | The five bottom-bar screens live side by side in a pager | Accepted |
+| [0016](0016-sync-records-of-the-web-storage.md) | The sync moves records of the web app's stored entries, found by comparing with the last synced state | Accepted |
 
 ## Writing one
 

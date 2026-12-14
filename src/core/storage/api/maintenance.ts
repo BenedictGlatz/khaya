@@ -2,10 +2,11 @@ import {
     clearAllDataFromDB,
     exportAllDataFromDB,
     importAllDataToDB,
+    applyDataEntriesToDB,
     getDatabaseStats,
 } from '../database';
 import { ensureDbInitialized } from './ensureDb';
-import type { BackupContents, DatabaseStats } from '../types';
+import type { BackupContents, DataEntryChanges, DatabaseStats } from '../types';
 
 // ==================== UTILITY ====================
 
@@ -35,6 +36,16 @@ export const exportAllData = async (): Promise<BackupContents | null> => {
 export const importAllData = async (contents: BackupContents): Promise<boolean> => {
     await ensureDbInitialized();
     return importAllDataToDB(contents);
+};
+
+/**
+ * Write the cloud sync's changes to single data entries (web only).
+ * @param changes - The new text of each changed key, or null to remove it
+ * @returns True if written; false on error, and always on iOS and Android
+ */
+export const applyDataEntries = async (changes: DataEntryChanges): Promise<boolean> => {
+    await ensureDbInitialized();
+    return applyDataEntriesToDB(changes);
 };
 
 /**

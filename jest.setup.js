@@ -177,6 +177,7 @@ jest.mock('./src/core/storage/storage', () => ({
     updateMealServings: jest.fn(() => Promise.resolve(true)),
     clearAllData: jest.fn(() => Promise.resolve(true)),
     exportAllData: jest.fn(() => Promise.resolve({ platform: 'web', entries: {} })),
+    applyDataEntries: jest.fn(() => Promise.resolve(true)),
     importAllData: jest.fn(() => Promise.resolve(true)),
 }));
 

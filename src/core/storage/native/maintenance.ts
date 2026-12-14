@@ -1,6 +1,6 @@
 import { getDatabase } from './connection';
 import { createLogger } from '@core/logger';
-import type { BackupContents, BackupRow, DatabaseStats } from '../types';
+import type { BackupContents, BackupRow, DataEntryChanges, DatabaseStats } from '../types';
 
 const logger = createLogger('DB:maintenance');
 
@@ -116,6 +116,15 @@ export const importAllDataToDB = async (contents: BackupContents): Promise<boole
         return false;
     }
 };
+
+/**
+ * The cloud sync's changes do not apply here: the native app keeps its data in
+ * SQLite tables, not key-value entries, and stays local-only until it has a
+ * sign-in of its own (ADR 0016).
+ * @param _changes - Ignored
+ * @returns Always false: nothing was written
+ */
+export const applyDataEntriesToDB = async (_changes: DataEntryChanges): Promise<boolean> => false;
 
 /**
  * Retrieves database statistics including entry counts and profile status.

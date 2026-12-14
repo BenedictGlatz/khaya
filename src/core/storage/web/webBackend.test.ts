@@ -12,7 +12,7 @@ import {
 import { getDayNutritionFromDB, getRawMealPlansForRangeFromDB, toggleMealConsumedInDB } from './cart';
 import { getMonthlyWeightAverages, getLatestWeightFromDB, saveWeightEntryToDB } from './weight';
 import { getWeekMealDataFromDB, loadAllWeekPresetsFromDB, saveWeekPresetToDB } from './presets';
-import { clearAllDataFromDB, exportAllDataFromDB, importAllDataToDB } from './maintenance';
+import { applyDataEntriesToDB, clearAllDataFromDB, exportAllDataFromDB, importAllDataToDB } from './maintenance';
 import { loadAllIngredientsFromDB, saveIngredientToDB } from './ingredients';
 import { loadAllDishesFromDB, saveDishToDB } from './dishes';
 import type { Dish, IngredientInput } from '../types';
@@ -192,6 +192,22 @@ describe('web restore', () => {
     it('refuses a backup from iOS or Android and changes nothing', async () => {
         expect(await importAllDataToDB({ platform: 'native', tables: {} })).toBe(false);
         expect(await AsyncStorage.getItem(STORAGE_KEYS.DISHES)).toBe(JSON.stringify([dish]));
+    });
+});
+
+describe('synced entries', () => {
+    it('sets and removes single data keys and leaves everything else alone', async () => {
+        await AsyncStorage.setItem('@app_theme', 'dark');
+        const written = await applyDataEntriesToDB({
+            [STORAGE_KEYS.WEEK_PRESETS]: '[]',
+            [STORAGE_KEYS.DISHES]: null,
+            '@app_theme': 'light',
+        });
+        expect(written).toBe(true);
+        expect(await AsyncStorage.getItem(STORAGE_KEYS.WEEK_PRESETS)).toBe('[]');
+        expect(await AsyncStorage.getItem(STORAGE_KEYS.DISHES)).toBeNull();
+        // Not a data key: the sync never touches device preferences.
+        expect(await AsyncStorage.getItem('@app_theme')).toBe('dark');
     });
 });
 
