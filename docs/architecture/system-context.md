@@ -2,19 +2,27 @@
 
 Who and what Fit Fuel talks to. Read this first.
 
-## Current — everything on the device
+## Current — local first, the web app synced with your account
 
-No backend, no accounts, no network calls. The database never leaves the phone.
+The native app keeps everything on the device. The web app reads and writes its local copy too, so it
+works offline, and `@core/sync` keeps that copy in step with your records in D1 through
+`/api/sync`, behind the Access login ([ADR 0016](../adr/0016-sync-records-of-the-web-storage.md)).
 
 ```mermaid
 flowchart LR
     user([You])
-    subgraph phone["iPhone / Android / browser"]
-        app["Fit Fuel app<br/>(Expo, React Native)"]
-        db[("Local database<br/>SQLite on native,<br/>AsyncStorage on web")]
+    subgraph device["iPhone home screen / browser"]
+        app["Fit Fuel web app"]
+        local[("Local copy<br/>AsyncStorage")]
+    end
+    subgraph cloudflare["Cloudflare"]
+        access["Access login"]
+        sync["/api/sync<br/>pull since a cursor, push changes"]
+        d1[("D1: sync_records<br/>one row per record, per user")]
     end
     user -- taps --> app
-    app <--> db
+    app <--> local
+    app -- "on open, on return, online again,<br/>10 s after a change" --> access --> sync <--> d1
 ```
 
 ## Target — your data in the cloud, Claude can plan meals

@@ -74,10 +74,13 @@ they sign in on shows it, also after working offline. See
 - The weight from Apple Health through an iOS Shortcut (#112,
   [ADR 0014](adr/0014-weight-from-apple-health-through-a-shortcut.md)): built, including the Access
   token check in `server/accessAuth.ts` the sync server reuses. Works once the database is there.
-- `src/core/sync/` in the app: pull, then push, on open, when the network returns and after edits;
-  a note while changes are not saved yet.
-- First sign-in on a device: an empty account takes the device's data; otherwise the account's data
-  replaces the device's, after offering an export.
+- ~~`src/core/sync/` in the app: pull, then push, on open, when the network returns and after edits;
+  a note while changes are not saved yet.~~ Done in #99: Settings → Cloud sync shows the state and
+  the changes not saved yet.
+- ~~First sign-in on a device: an empty account takes the device's data; otherwise the account's data
+  replaces the device's, after offering an export.~~ Done in #100 (`FirstSyncPrompt`).
+- Owner: check on the iPhone and the PC that an edit on one shows on the other (the "done when"
+  below).
 
 Done when: an edit on the phone appears on the PC after signing in, also after a period offline;
 removing and re-adding the home-screen app brings all data back; a friend signed in with another
