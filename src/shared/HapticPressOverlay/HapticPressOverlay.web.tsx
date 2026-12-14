@@ -22,8 +22,10 @@ const NEAR_INVISIBLE = 0.011;
  * - A finger that moves (scrolling) does neither.
  *
  * The row underneath must be positioned (the React Native default) and this
- * must come after its content, so it lies on top. Touches stop here, so the
- * row does not react a second time.
+ * must come after its content, so it lies on top. Touches go on to the page,
+ * so the list scrolls and the tab pager follows a sideways swipe; the row
+ * therefore takes its press handlers through `pressBelowOverlay`, which drops
+ * them on the web. Only the click stops here.
  * @param props - Component props, see {@link HapticPressOverlayProps}
  * @returns The overlay
  */
@@ -39,10 +41,7 @@ export default function HapticPressOverlay({ checked, tapTicks, onPress, onLongP
     };
     useEffect(() => stopTimer, []);
 
-    const keepToSelf = (event: SyntheticEvent): void => event.stopPropagation();
-
     const handlePointerDown = (event: PointerEvent): void => {
-        event.stopPropagation();
         start.current = { x: event.clientX, y: event.clientY };
         longPressed.current = false;
         stopTimer();
@@ -55,7 +54,6 @@ export default function HapticPressOverlay({ checked, tapTicks, onPress, onLongP
 
     // Moving the finger means scrolling: no long press.
     const handlePointerMove = (event: PointerEvent): void => {
-        event.stopPropagation();
         const movedX = Math.abs(event.clientX - start.current.x);
         const movedY = Math.abs(event.clientY - start.current.y);
         if (movedX > LONG_PRESS_MOVE_TOLERANCE || movedY > LONG_PRESS_MOVE_TOLERANCE) stopTimer();
@@ -84,8 +82,6 @@ export default function HapticPressOverlay({ checked, tapTicks, onPress, onLongP
             onPointerMove: handlePointerMove,
             onPointerUp: stopTimer,
             onPointerCancel: stopTimer,
-            onMouseDown: keepToSelf,
-            onTouchStart: keepToSelf,
             // No menu or text selection under a resting finger.
             onContextMenu: (event: SyntheticEvent) => event.preventDefault(),
             'data-testid': testID,
