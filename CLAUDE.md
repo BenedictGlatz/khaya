@@ -93,7 +93,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **603 tests across 93 suites, all passing.** A drop in that count means a test file
+Test baseline: **615 tests across 94 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -226,9 +226,13 @@ src/
 
 Server code (Cloudflare Pages Functions, deployed with the web app) lives outside `src/`:
 `functions/` holds only the route files (`functions/api/import-key.ts` is `POST /api/import-key`,
-`functions/api/sync.ts` is the sync's `GET`/`POST /api/sync`),
+`functions/api/sync.ts` is the sync's `GET`/`POST /api/sync`, `functions/api/mcp.ts` is Claude's
+MCP endpoint `POST /api/mcp`, whose tools in `server/mcp/` read and write the same sync records),
 each a one-line hand-off to `server/`, which has the logic, its tests and its own `tsconfig.json`
-(Workers types, no DOM, no React Native). `wrangler.toml` binds the D1 database and the Access
+(Workers types, no DOM, no React Native). That `tsconfig.json` maps `@core/*` too, so server code
+may import the app's **pure** modules (`@core/calculations`, `@core/utils/dates`, `@core/sync/records`)
+and work things out exactly as the app does; never a module that reaches React Native, AsyncStorage
+or the DOM. `wrangler.toml` binds the D1 database and the Access
 settings. A test or helper inside `functions/` would become a route, so none goes there. Server tests that need
 the SQL itself to run use `sqliteD1.test-helper.ts`, a real in-memory SQLite (Node's `node:sqlite`)
 behind D1's interface; `fakeD1.test-helper.ts` only records the statements.

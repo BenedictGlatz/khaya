@@ -9,7 +9,10 @@
     "noEmit": true,
     "skipLibCheck": true,
     "isolatedModules": true,
-    "types": ["@cloudflare/workers-types", "jest"]
+    "types": ["@cloudflare/workers-types", "jest"],
+    "paths": {
+      "@core/*": ["../src/core/*"]
+    }
   },
   "include": ["./**/*.ts", "../functions/**/*.ts"]
 }

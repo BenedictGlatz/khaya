@@ -49,7 +49,7 @@ flowchart TB
         pages["Pages: the web app"]
         sync["Pages Function /api/sync<br/>pull / push, scoped to your e-mail"]
         weightIn["/api/shortcut/weight<br/>past the login, own import key"]
-        mcp["/mcp<br/>meal-planning tools for Claude<br/>own OAuth login"]
+        mcp["/api/mcp<br/>meal-planning tools for Claude<br/>own OAuth login"]
         d1[("D1 database<br/>every row belongs to one user")]
     end
 

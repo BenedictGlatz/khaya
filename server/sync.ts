@@ -142,8 +142,15 @@ export const pushRecords = async (db: D1Database, user: string, records: SyncRec
     return results;
 };
 
-// The checks every sync call starts with: set up, and signed in.
-const signedInUser = async (
+/**
+ * The checks every call on the user's records starts with (/api/sync, /api/mcp):
+ * set up, and signed in.
+ * @param request - The incoming request
+ * @param env - The function's environment
+ * @param fetchKeys - Where the Access public keys come from; replaced in tests
+ * @returns The database and the user, or the response to give instead (503 or 401)
+ */
+export const signedInUser = async (
     request: Request,
     env: ServerEnv,
     fetchKeys?: KeyFetcher,

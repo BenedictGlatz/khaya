@@ -4,8 +4,10 @@
 export const HTTP = {
     ok: 200,
     created: 201,
+    accepted: 202,
     badRequest: 400,
     unauthorized: 401,
+    methodNotAllowed: 405,
     payloadTooLarge: 413,
     notConfigured: 503,
 } as const;

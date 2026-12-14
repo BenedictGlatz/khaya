@@ -91,10 +91,11 @@ address sees none of it.
 Goal: the owner talks to Claude in the Claude app and the meal plan changes. See
 [ADR 0002](adr/0002-claude-through-subscription-via-mcp.md).
 
-- `/mcp` route with the first tool set (`get_week_plan`, `list_dishes`, `get_targets`, `set_meal`,
-  `clear_meal`, `add_dish`).
+- ✅ `/api/mcp` route with the first tool set (`get_week_plan`, `list_dishes`, `list_ingredients`,
+  `get_targets`, `set_meal`, `clear_meal`, `add_dish`) over the sync records; behind the Access
+  login until the OAuth sign-in exists.
 - OAuth for the connector, logging in through GitHub, allowlisted; mapped to the same e-mail key
-  as the app's data, and let past the Access login by a bypass for `/mcp` (ADR 0013).
+  as the app's data, and let past the Access login by a bypass for `/api/mcp` (ADR 0013).
 - Connector added in the Claude app; voice tested.
 
 Done when: "plan next week's dinners from my dishes, around 700 kcal each" in the Claude app results

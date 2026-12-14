@@ -12,41 +12,44 @@ sequenceDiagram
     actor You
     participant CA as Claude iOS app
     participant C as Claude (Anthropic)
-    participant M as Worker /mcp
+    participant M as Pages Function /api/mcp
     participant D as D1 database
     participant S as Pages Function /api/sync
     participant A as Fit Fuel app
 
     You->>CA: "Plan pasta for Tuesday dinner"
     CA->>C: message
-    C->>M: list_dishes(search: "pasta")
-    M->>D: SELECT dishes
-    D-->>M: rows
-    M-->>C: [{id, name, kcal}, ...]
-    C->>M: set_meal(date, slot: "dinner", dish_id)
-    M->>D: UPSERT meal_plans, updated_at = now
+    C->>M: list_dishes()
+    M->>D: SELECT the user's dish records
+    D-->>M: records
+    M-->>C: [{id, name, perServing}, ...]
+    C->>M: set_meal(date, slot: "dinner", dishes: [{dishId}])
+    M->>D: UPSERT the day's meal-plan record, new seq, updated_at = now
     M-->>C: ok
     C-->>CA: "Done — Tuesday dinner is pasta (640 kcal)"
     Note over A: later: app opens, or the network returns
     A->>S: pull changes since last sync
-    S->>D: rows with updated_at > cursor
-    S-->>A: changed rows
+    S->>D: records with seq > cursor
+    S-->>A: changed records
     A->>A: write into the local copy, re-render
 ```
 
 ## The MCP tools (first set)
 
 Kept small on purpose: every tool is one clear action with a strict input schema, so Claude cannot
-produce a half-broken plan.
+produce a half-broken plan. They live in `server/api/mcp/` and read and write the same records the
+devices sync ([ADR 0016](../adr/0016-sync-records-of-the-web-storage.md)), in the web backend's
+formats, so a change by Claude reaches every device like an edit on another device.
 
 | Tool | Does |
 |---|---|
-| `get_week_plan(start_date)` | Meals for 7 days, with dish names and nutrition |
-| `list_dishes(search?)` | Dishes Claude may plan, with per-serving macros |
-| `get_targets()` | Daily calorie and macro targets (computed on the phone, pushed on sync) |
-| `set_meal(date, meal_slot, dish_id, servings?)` | Put a dish in a slot |
-| `clear_meal(date, meal_slot)` | Empty a slot |
-| `add_dish(name, ingredients[])` | Create a dish from existing ingredients |
+| `get_targets()` | Daily calorie and macro targets in the goal phase, worked out on the server from the synced profile and latest weigh-in with the app's own `@core/calculations` |
+| `list_dishes()` | Dishes Claude may plan, with per-serving macros and their ingredients |
+| `list_ingredients()` | Ingredients with what 100 g hold, for `add_dish` |
+| `get_week_plan(start, days?)` | Meals of 1–31 days (default 7) by slot, with dish names, nutrition, whether eaten, and day totals |
+| `set_meal(date, slot, dishes[])` | A slot holds exactly these dishes afterwards; a dish already there stays checked off; empty clears |
+| `clear_meal(date, slot?)` | Empty a slot, or the whole day |
+| `add_dish(name, servings?, ingredients[])` | Create a dish from existing ingredients; totals computed as the app does |
 
 ## Sync between app and cloud
 
@@ -61,7 +64,7 @@ flowchart LR
     sync -- "pull rows changed<br/>since cursor" --> queue
     queue --> local
     sync <--> d1[("D1<br/>every row has its user")]
-    mcp["/mcp<br/>own OAuth, Access bypass"] <--> d1
+    mcp["/api/mcp<br/>own OAuth, Access bypass"] <--> d1
 ```
 
 Rules (details in ADR 0013):
@@ -77,7 +80,7 @@ Rules (details in ADR 0013):
 
 The web app sits behind Cloudflare Access: only people on the Access policy can open it, and every
 call to `/api/sync` carries Access's signed token with their verified e-mail address. That address
-is the user; every query is scoped to it. Claude's `/mcp` cannot pass Access, so it keeps its own
+is the user; every query is scoped to it. Claude's `/api/mcp` cannot pass Access, so it keeps its own
 OAuth sign-in ([ADR 0005](../adr/0005-cloud-access-owner-only.md)) and maps to the same address.
 
 ```mermaid
@@ -88,7 +91,7 @@ flowchart TB
     auth -- no --> r401["401 — rejected"]
     auth -- yes --> scope["Run the request,<br/>every query scoped<br/>to that e-mail"]
 
-    mcpreq["Call to /mcp<br/>(from Claude)"] --> oauth{"Valid OAuth token,<br/>allowlisted?"}
+    mcpreq["Call to /api/mcp<br/>(from Claude)"] --> oauth{"Valid OAuth token,<br/>allowlisted?"}
     oauth -- no --> r401b["401 / 403"]
     oauth -- yes --> scope
 ```

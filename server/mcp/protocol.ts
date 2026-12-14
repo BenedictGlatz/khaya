@@ -1,0 +1,168 @@
+/**
+ * /api/mcp: the Model Context Protocol over Streamable HTTP, so Claude can plan
+ * meals with the user's own data (ADR 0002). Each POST carries one JSON-RPC
+ * message and gets one JSON answer; the server never starts a stream, so GET
+ * is refused. Until the OAuth sign-in exists (#139) the route sits behind the
+ * Access login like the rest of the app.
+ */
+import type { KeyFetcher } from '../accessAuth';
+import type { ServerEnv } from '../env';
+import { HTTP, json } from '../http';
+import { signedInUser } from '../sync';
+import { ToolInputError } from './toolInput';
+import type { ToolArguments } from './toolInput';
+import { TOOLS } from './tools';
+import type { ToolContext } from './userRecords';
+
+/** The protocol versions this server speaks, newest first. */
+export const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'] as const;
+const LATEST_PROTOCOL_VERSION = PROTOCOL_VERSIONS[0];
+const SERVER_VERSION = '1.0.0';
+/** Bytes of one request body. */
+const MAX_REQUEST_BYTES = 100_000;
+
+// JSON-RPC error codes.
+const PARSE_ERROR = -32700;
+const INVALID_REQUEST = -32600;
+const METHOD_NOT_FOUND = -32601;
+const INVALID_PARAMS = -32602;
+const INTERNAL_ERROR = -32603;
+
+const INSTRUCTIONS = 'Fit Fuel is the user\'s meal planner. Plan with the user\'s own dishes (list_dishes) and aim at '
+    + 'their daily targets (get_targets). Days are YYYY-MM-DD; slots are breakfast, lunch, dinner and snack1, '
+    + 'snack2, …. Changes appear on every device of the user within seconds.';
+
+type RequestId = string | number;
+
+interface RpcMessage {
+    jsonrpc: '2.0';
+    id?: RequestId;
+    method: string;
+    params?: Record<string, unknown>;
+}
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+    typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const isRpcMessage = (value: unknown): value is RpcMessage =>
+    isObject(value)
+    && value.jsonrpc === '2.0'
+    && typeof value.method === 'string'
+    && (value.id === undefined || typeof value.id === 'string' || typeof value.id === 'number')
+    && (value.params === undefined || isObject(value.params));
+
+const rpcResult = (id: RequestId, result: unknown): Response => json(HTTP.ok, { jsonrpc: '2.0', id, result });
+
+const rpcError = (id: RequestId | null, code: number, message: string): Response =>
+    json(HTTP.ok, { jsonrpc: '2.0', id, error: { code, message } });
+
+/**
+ * A tool's answer: its JSON as text for any client, and as structured content.
+ * @param value - What the tool returned
+ * @param isError - Whether the tool refused the arguments
+ * @returns The `tools/call` result
+ */
+const toolResult = (value: unknown, isError = false): Record<string, unknown> => ({
+    content: [{ type: 'text', text: typeof value === 'string' ? value : JSON.stringify(value) }],
+    ...(isError ? {} : { structuredContent: value }),
+    isError,
+});
+
+/**
+ * Runs one tool call.
+ * @param context - Who is asking
+ * @param params - The call's `name` and `arguments`
+ * @returns The tool's result, or null when no tool has that name
+ */
+const callTool = async (context: ToolContext, params: Record<string, unknown>): Promise<Record<string, unknown> | null> => {
+    const tool = TOOLS.find(candidate => candidate.name === params.name);
+    if (!tool) return null;
+    const args: ToolArguments = isObject(params.arguments) ? params.arguments : {};
+    try {
+        return toolResult(await tool.run(context, args));
+    } catch (error) {
+        if (error instanceof ToolInputError) return toolResult(error.message, true);
+        throw error;
+    }
+};
+
+/**
+ * Answers one JSON-RPC request.
+ * @param context - Who is asking
+ * @param message - The request; it has an id
+ * @param id - The request's id
+ * @returns The JSON-RPC response
+ */
+const answer = async (context: ToolContext, message: RpcMessage, id: RequestId): Promise<Response> => {
+    const params = message.params ?? {};
+    switch (message.method) {
+        case 'initialize': {
+            const asked = params.protocolVersion;
+            const supported = (PROTOCOL_VERSIONS as readonly unknown[]).includes(asked);
+            return rpcResult(id, {
+                protocolVersion: supported ? asked : LATEST_PROTOCOL_VERSION,
+                capabilities: { tools: { listChanged: false } },
+                serverInfo: { name: 'fit-fuel', title: 'Fit Fuel', version: SERVER_VERSION },
+                instructions: INSTRUCTIONS,
+            });
+        }
+        case 'ping':
+            return rpcResult(id, {});
+        case 'tools/list':
+            return rpcResult(id, {
+                tools: TOOLS.map(({ name, title, description, inputSchema, annotations }) =>
+                    ({ name, title, description, inputSchema, annotations })),
+            });
+        case 'tools/call': {
+            const result = await callTool(context, params);
+            return result ? rpcResult(id, result) : rpcError(id, INVALID_PARAMS, `Unknown tool: ${String(params.name)}`);
+        }
+        default:
+            return rpcError(id, METHOD_NOT_FOUND, `Unknown method: ${message.method}`);
+    }
+};
+
+/**
+ * POST /api/mcp: one JSON-RPC message from Claude.
+ * @param request - The incoming request
+ * @param env - The function's environment
+ * @param fetchKeys - Where the Access public keys come from; replaced in tests
+ * @param now - The current time in milliseconds; replaced in tests
+ * @returns The JSON-RPC answer; 202 for a notification; 401, 413 or 503 before any
+ */
+export const handleMcpPost = async (
+    request: Request,
+    env: ServerEnv,
+    fetchKeys?: KeyFetcher,
+    now: () => number = Date.now,
+): Promise<Response> => {
+    const session = await signedInUser(request, env, fetchKeys);
+    if (session instanceof Response) return session;
+
+    const text = await request.text();
+    if (text.length > MAX_REQUEST_BYTES) return json(HTTP.payloadTooLarge, { error: 'too-large' });
+    let body: unknown;
+    try {
+        body = JSON.parse(text);
+    } catch {
+        return rpcError(null, PARSE_ERROR, 'The body is not JSON.');
+    }
+    // Batches were dropped from the protocol in 2025-06-18; one message per request.
+    if (!isRpcMessage(body)) return rpcError(null, INVALID_REQUEST, 'Expected one JSON-RPC 2.0 message.');
+    // A notification (no id), such as notifications/initialized, needs no answer.
+    if (body.id === undefined) return new Response(null, { status: HTTP.accepted });
+
+    const context: ToolContext = { db: session.db, user: session.user, now };
+    try {
+        return await answer(context, body, body.id);
+    } catch {
+        return rpcError(body.id, INTERNAL_ERROR, 'The request failed on the server.');
+    }
+};
+
+/**
+ * GET /api/mcp: this server sends nothing unasked, so it offers no stream.
+ * @returns 405, as the protocol asks of a server without one
+ */
+export const handleMcpGet = (): Response =>
+    new Response(null, { status: HTTP.methodNotAllowed, headers: { Allow: 'POST' } });
