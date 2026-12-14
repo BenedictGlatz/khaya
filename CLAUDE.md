@@ -93,7 +93,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **628 tests across 95 suites, all passing.** A drop in that count means a test file
+Test baseline: **611 tests across 93 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -221,7 +221,7 @@ src/
     ingredients/ IngredientsScreen/ AddIngredientModal/
     profile/    WelcomeScreen/ ProfileSetupScreen/
     settings/   SettingsScreen/
-  navigation/  theme/  i18n/  data/
+  navigation/  theme/  i18n/
 ```
 
 Server code (Cloudflare Pages Functions, deployed with the web app) lives outside `src/`:
@@ -254,10 +254,6 @@ disagree. Two rules that are easy to break:
   blows.
 - A test imports its own subject relatively (`import Button from './Button';`), everything else by
   alias.
-
-**Known dead code**, kept only so its removal is a deliberate decision rather than a side effect of
-a move: `src/data/` (a static food list and sample week plans that predate the ingredient and dish
-tables).
 
 Calendar dates go through `@core/utils/dates` (`toLocalISODate`, `fromLocalISODate`, …), never
 `toISOString().slice(0, 10)` or `new Date('YYYY-MM-DD')`: both work in UTC and name the wrong day

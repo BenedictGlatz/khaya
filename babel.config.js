@@ -20,7 +20,6 @@ module.exports = function (api) {
                         '@features': './src/features',
                         '@theme': './src/theme',
                         '@i18n': './src/i18n',
-                        '@data': './src/data',
                         '@navigation': './src/navigation',
                     },
                     extensions: ['.ts', '.tsx', '.js', '.jsx', '.json'],
