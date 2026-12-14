@@ -1,5 +1,5 @@
 import type { DayMealPlan, MealPlanEntry } from '@core/storage/types';
-import { averagePlannedDay, nextServingStep, sumDay, targetStatus } from './plannerTotals';
+import { averageWeekDay, nextServingStep, sumDay, targetStatus } from './plannerTotals';
 
 const meal = (calories: number, protein: number): MealPlanEntry => ({
     entryId: String(calories), dishId: 1, dishName: 'Dish', servings: 1, servingsEaten: 1, consumedAt: null,
@@ -17,16 +17,17 @@ describe('sumDay', () => {
     });
 });
 
-describe('averagePlannedDay', () => {
-    it('averages only the days with something planned', () => {
+describe('averageWeekDay', () => {
+    it('divides the whole week by seven, counting empty days as zero', () => {
         const empty = { calories: 0, protein: 0, carbs: 0, fat: 0 };
-        const average = averagePlannedDay([
-            { calories: 2000, protein: 100, carbs: 200, fat: 60 },
+        const week = [
+            { calories: 2100, protein: 140, carbs: 210, fat: 70 },
             empty,
-            { calories: 2400, protein: 140, carbs: 240, fat: 80 },
-        ]);
-        expect(average).toEqual({ calories: 2200, protein: 120, carbs: 220, fat: 70 });
-        expect(averagePlannedDay([empty, empty])).toEqual(empty);
+            { calories: 2800, protein: 140, carbs: 280, fat: 70 },
+            empty, empty, empty, empty,
+        ];
+        expect(averageWeekDay(week)).toEqual({ calories: 700, protein: 40, carbs: 70, fat: 20 });
+        expect(averageWeekDay([])).toEqual(empty);
     });
 });
 
