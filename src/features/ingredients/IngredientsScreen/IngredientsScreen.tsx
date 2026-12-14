@@ -14,7 +14,7 @@ import { PlusIcon } from '@shared/icons';
 import SelectionBar from '@shared/SelectionBar';
 import SelectionCheckbox from '@shared/SelectionCheckbox';
 import { useSelection } from '@shared/useSelection';
-import HapticPressOverlay from '@shared/HapticPressOverlay';
+import HapticPressOverlay, { pressBelowOverlay } from '@shared/HapticPressOverlay';
 import { tapFeedback } from '@core/haptics';
 import strings from './IngredientsScreen.i18n';
 import { FLOATING_BUTTON_BOTTOM, FLOATING_BUTTON_CLEARANCE, TOP_FADE_HEIGHT } from '@core/constants';
@@ -119,8 +119,9 @@ const IngredientsScreen = (): ReactElement => {
             <TouchableOpacity
                 testID={`ingredient-row-${item.id}`}
                 style={[styles.ingredientItem, { backgroundColor: colors.surface }]}
-                onPress={handlePress}
-                onLongPress={handleLongPress}
+                // On the web the overlay below handles both and lets swipes through to the pager.
+                onPress={pressBelowOverlay(handlePress)}
+                onLongPress={pressBelowOverlay(handleLongPress)}
             >
                 {selection.selecting ? <SelectionCheckbox checked={checked} testID={`ingredient-check-${item.id}`} /> : null}
                 <View style={styles.ingredientInfo}>

@@ -4,7 +4,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
 import { CloseIcon, TrashIcon } from '@shared/icons';
-import HapticPressOverlay from '@shared/HapticPressOverlay';
+import HapticPressOverlay, { pressBelowOverlay } from '@shared/HapticPressOverlay';
 import SelectionCheckbox from '@shared/SelectionCheckbox';
 import type { SelectionState } from '@shared/useSelection';
 import { FLOATING_BUTTON_BOTTOM } from '@core/constants';
@@ -62,7 +62,7 @@ const SelectionBar = ({ count, allState, onCancel, onToggleAll, onDelete, testID
                 <TouchableOpacity
                     testID={`${testIDPrefix}-all`}
                     style={styles.allButton}
-                    onPress={onToggleAll}
+                    onPress={pressBelowOverlay(onToggleAll)}
                     hitSlop={BUTTON_HIT_SLOP}
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked: allState === 'some' ? 'mixed' : allChosen }}

@@ -14,7 +14,7 @@ import { PlusIcon } from '@shared/icons';
 import SelectionBar from '@shared/SelectionBar';
 import SelectionCheckbox from '@shared/SelectionCheckbox';
 import { useSelection } from '@shared/useSelection';
-import HapticPressOverlay from '@shared/HapticPressOverlay';
+import HapticPressOverlay, { pressBelowOverlay } from '@shared/HapticPressOverlay';
 import { tapFeedback } from '@core/haptics';
 import strings from './DishesScreen.i18n';
 import { FLOATING_BUTTON_BOTTOM, FLOATING_BUTTON_CLEARANCE, TOP_FADE_HEIGHT } from '@core/constants';
@@ -124,8 +124,9 @@ const DishesScreen = (): ReactElement => {
             <TouchableOpacity
                 testID={`dish-row-${item.id}`}
                 style={[styles.dishItem, { backgroundColor: colors.surface }]}
-                onPress={handlePress}
-                onLongPress={handleLongPress}
+                // On the web the overlay below handles both and lets swipes through to the pager.
+                onPress={pressBelowOverlay(handlePress)}
+                onLongPress={pressBelowOverlay(handleLongPress)}
             >
                 {selection.selecting ? <SelectionCheckbox checked={checked} testID={`dish-check-${item.id}`} /> : null}
                 <View style={styles.dishInfo}>
