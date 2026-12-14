@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A haptic tick when a long press starts choosing ingredients or dishes, and on every item chosen or let go afterwards, like the meal checkboxes (on the iPhone web app too). The delete button while choosing is round like the + button, red with a bin
 - Choose several ingredients or dishes and delete them together: a long press shows a box next to every item, with the pressed one chosen (filled, with a minus). Taps choose more or let go of them, *All* chooses the whole (searched) list, and *Delete* asks once, "Do you really want to delete 3 ingredients?". The cross or Android's back button ends the choice without deleting
 - The cloud database is connected: the weight import from Apple Health works in the web app (Settings → Apple Health creates the Shortcut's key)
 - Settings → About shows, after the version, which deploy of the web app is running (a short commit code), to check that the home-screen app has picked up the newest version
