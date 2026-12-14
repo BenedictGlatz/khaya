@@ -1,13 +1,14 @@
 /**
  * The cloud sync in the web app (ADR 0013, ADR 0016): runs {@link runSync}
  * when the app opens, when it comes back to the front, when the network
- * returns, and shortly after a local change (it looks every few seconds).
+ * returns, shortly after a local change (it looks every few seconds), and
+ * every half minute while the app is open, to pull changes made elsewhere.
  * Screens learn about pulled data through {@link onSyncedDataChange}; the
  * settings read {@link getSyncSnapshot}. Native is cloudSync.ts.
  */
 import { AppState } from 'react-native';
 import { applyDataEntries, exportAllData } from '@core/storage';
-import { SYNC_CHECK_INTERVAL_MS, SYNC_RETRY_AFTER_PROBLEM_MS } from '@core/constants';
+import { SYNC_CHECK_INTERVAL_MS, SYNC_PULL_INTERVAL_MS, SYNC_RETRY_AFTER_PROBLEM_MS } from '@core/constants';
 import { createLogger } from '@core/logger';
 import { pullPage, pushRecords } from './syncApi';
 import { noticeLocalChanges, runSync } from './syncEngine';
@@ -132,7 +133,8 @@ export const syncNow = async (options: { replaceDeviceData?: boolean } = {}): Pr
 export const replaceDeviceDataWithAccount = (): Promise<void> => syncNow({ replaceDeviceData: true });
 
 // The periodic look: notices local changes, and syncs when some wait for the
-// server, unless the sync waits for the user or a recent run failed.
+// server or the last pull is a while ago (so Claude's changes arrive while the
+// app stays open), unless the sync waits for the user or a recent run failed.
 const check = async (): Promise<void> => {
     if (running || typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
     const pendingChanges = await noticeLocalChanges(deps);
@@ -140,12 +142,13 @@ const check = async (): Promise<void> => {
     if (pendingChanges !== snapshot.pendingChanges) setSnapshot({ pendingChanges });
     const waiting = snapshot.status === 'needs-decision' || snapshot.status === 'not-configured';
     const recentlyFailed = lastProblemAt > 0 && Date.now() - lastProblemAt < SYNC_RETRY_AFTER_PROBLEM_MS;
-    if (pendingChanges > 0 && !waiting && !recentlyFailed) await syncNow();
+    const pullDue = snapshot.lastSyncAt !== null && Date.now() - snapshot.lastSyncAt >= SYNC_PULL_INTERVAL_MS;
+    if ((pendingChanges > 0 || pullDue) && !waiting && !recentlyFailed) await syncNow();
 };
 
 /**
  * Starts the sync: once now, then on every return to the app, when the network
- * returns, and every few seconds a look for local changes.
+ * returns, and every few seconds a look for local changes and whether a pull is due.
  * @returns A function that stops it
  */
 export const startCloudSync = (): (() => void) => {

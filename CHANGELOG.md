@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A sync button on Start, left of the settings gear: a tap syncs with your account at once, its arrows turn meanwhile, and if it cannot finish a message says why (offline, signed out). The web app also fetches new data every 30 s while it is open, so meals Claude plans appear without reopening the app
 - Claude can correct what you saved through the Fit Fuel connector: change an ingredient ("correct the values of the Skyr"; every dish with it gets its kcal and macros worked out again) or a dish (name, portions, ingredients), and delete a week preset
 - In the planner, a sideways swipe on the week bar at the top turns the week (left: next, right: previous), with the dates following the finger and the new week sliding in like the tabs; a swipe anywhere else still changes the tab
 - Claude can do more through the Fit Fuel connector: add new ingredients (for example from a photo of a nutrition label, or values it looked up), plan "next week" from your shopping day instead of Monday, and save, list and apply week presets ("save this as a preset", "take the preset closest to my calories and adjust it")

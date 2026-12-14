@@ -10,7 +10,7 @@ flowchart LR
 
     subgraph planner["Meal planner"]
         plan(["Plan a dish in a meal slot"])
-        portions(["Change the portions of a planned meal"])
+        portions(["Change the portions of a planned meal<br/>(slider in 0.1 steps planned, #180)"])
         clear(["Remove a planned meal"])
         checkOff(["Check off a meal as eaten"])
         dayTotals(["Compare a day with the daily target"])
@@ -20,9 +20,9 @@ flowchart LR
         savePreset(["Save a week as a preset"])
         applyPreset(["Apply a preset to a week"])
         createPreset(["Create or delete a preset"])
-        fitPreset(["Adapt a preset to the daily target"])
-        tune(["Fine-tune a planned dish<br/>(e.g. Bolognese with less pasta)"])
-        oneOff(["Plan a one-off meal<br/>(e.g. from a photo), not saved as a dish"])
+        fitPreset(["Adapt a preset to the daily target<br/>#182"])
+        tune(["Fine-tune a planned dish<br/>(e.g. Bolognese with less pasta)<br/>#181, #182"])
+        oneOff(["Plan a one-off meal<br/>(e.g. from a photo), not saved as a dish<br/>#181, #182"])
     end
 
     you --- plan & portions & clear & checkOff & dayTotals & weekAverage & turnWeek

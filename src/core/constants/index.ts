@@ -73,6 +73,15 @@ export const SYNC_CHECK_INTERVAL_MS = 10000;
 /** How long, in milliseconds, the cloud sync waits after a failed run before trying again on its own. */
 export const SYNC_RETRY_AFTER_PROBLEM_MS = 60000;
 
+/**
+ * How long, in milliseconds, the cloud sync goes without pulling while the app is open. Changes
+ * made elsewhere (by Claude, or on another device) then appear on their own within about this time.
+ */
+export const SYNC_PULL_INTERVAL_MS = 30000;
+
+/** How long, in milliseconds, the sync button's arrows take for one turn while it syncs. */
+export const SYNC_SPIN_DURATION_MS = 800;
+
 /** Pixels a finger moves sideways on the planner's week bar before it counts as swiping the week. */
 export const WEEK_SWIPE_START_PX = 10;
 
