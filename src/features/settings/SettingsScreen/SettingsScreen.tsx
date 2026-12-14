@@ -19,6 +19,7 @@ import CaloriePreview from '@features/settings/CaloriePreview';
 import LanguagePicker from '@features/settings/LanguagePicker';
 import SettingToggleRow from '@features/settings/SettingToggleRow';
 import HealthImportSection from '@features/settings/HealthImportSection';
+import CloudSyncSection from '@features/settings/CloudSyncSection';
 import type { AdjustablePhase } from '@features/settings/phaseSettings';
 import { useSettings } from './useSettings';
 import { useDataActions } from './useDataActions';
@@ -134,6 +135,7 @@ const SettingsScreen = ({ navigation }: RootScreenProps<'Settings'>): ReactEleme
                 </View>
 
                 {/* The weight import runs through the web app's server, so only the web app offers it. */}
+                {Platform.OS === 'web' ? <CloudSyncSection /> : null}
                 {Platform.OS === 'web' ? <HealthImportSection origin={window.location.origin} /> : null}
 
                 <View style={shared.section}>
