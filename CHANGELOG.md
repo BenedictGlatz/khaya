@@ -62,6 +62,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- The unused static food list and sample week plans (`src/data/`), which predate the ingredient and dish tables, and their `@data` path alias
 - Unused dependencies `react-native-calendars`, `lodash`, `@react-native-community/datetimepicker` and `expo-status-bar`
 - Fake **Login** button on the welcome screen. It was a `TODO` that navigated straight to the Dashboard; the app has no accounts
 - Dead components with no remaining callers: `MealCard`, `NutrientBar` (used only by `MealCard`), `CalorieRing` and `MacroCard` (both superseded by `CompactCalorieMacros`)

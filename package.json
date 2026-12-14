@@ -49,7 +49,6 @@
       "^@features/(.*)$": "<rootDir>/src/features/$1",
       "^@theme/(.*)$": "<rootDir>/src/theme/$1",
       "^@i18n/(.*)$": "<rootDir>/src/i18n/$1",
-      "^@data/(.*)$": "<rootDir>/src/data/$1",
       "^@navigation/(.*)$": "<rootDir>/src/navigation/$1"
     }
   },
