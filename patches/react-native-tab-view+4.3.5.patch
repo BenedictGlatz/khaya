@@ -1,0 +1,101 @@
+diff --git a/node_modules/react-native-tab-view/lib/module/PanResponderAdapter.js b/node_modules/react-native-tab-view/lib/module/PanResponderAdapter.js
+index 22c1705..bb40107 100644
+--- a/node_modules/react-native-tab-view/lib/module/PanResponderAdapter.js
++++ b/node_modules/react-native-tab-view/lib/module/PanResponderAdapter.js
+@@ -107,24 +107,39 @@ export function PanResponderAdapter({
+     if (keyboardDismissMode === 'on-drag') {
+       Keyboard.dismiss();
+     }
++    // Patched in fit-fuel-mobile (patches/, issue #158): a swipe that starts while
++    // the previous page is still settling lands that page first. Without it the
++    // navigator never learns the page (the stopped animation reports
++    // finished: false), and the drag below clamps against the old index.
++    if (typeof pendingIndexRef.current === 'number') {
++      const settlingIndex = pendingIndexRef.current;
++      pendingIndexRef.current = undefined;
++      onIndexChangeRef.current(settlingIndex);
++      onTabSelectRef.current?.({
++        index: settlingIndex
++      });
++    }
+     panX.stopAnimation();
+     // @ts-expect-error: _value is private, but docs use it as well
+     panX.setOffset(panX._value);
++    // Patched (#158): the offset now holds the position, so the value starts from
++    // zero; otherwise a render before the first move draws the position twice.
++    panX.setValue(0);
+   };
+   const respondToGesture = (_, gestureState) => {
+     const diffX = layoutDirection === 'rtl' ? -gestureState.dx : gestureState.dx;
+     if (
+     // swiping left
+-    diffX > 0 && index <= 0 ||
++    diffX > 0 && currentIndexRef.current <= 0 ||
+     // swiping right
+-    diffX < 0 && index >= routes.length - 1) {
++    diffX < 0 && currentIndexRef.current >= routes.length - 1) {
+       return;
+     }
+     if (layout.width) {
+       // @ts-expect-error: _offset is private, but docs use it as well
+       const position = (panX._offset + diffX) / -layout.width;
+-      const next = position > index ? Math.ceil(position) : Math.floor(position);
+-      if (next !== index) {
++      const next = position > currentIndexRef.current ? Math.ceil(position) : Math.floor(position);
++      if (next !== currentIndexRef.current) {
+         listenersRef.current.forEach(listener => listener(next));
+       }
+     }
+diff --git a/node_modules/react-native-tab-view/src/PanResponderAdapter.tsx b/node_modules/react-native-tab-view/src/PanResponderAdapter.tsx
+index 69a98f5..1cb9b2d 100644
+--- a/node_modules/react-native-tab-view/src/PanResponderAdapter.tsx
++++ b/node_modules/react-native-tab-view/src/PanResponderAdapter.tsx
+@@ -169,9 +169,24 @@ export function PanResponderAdapter<T extends Route>({
+       Keyboard.dismiss();
+     }
+ 
++    // Patched in fit-fuel-mobile (patches/, issue #158): a swipe that starts while
++    // the previous page is still settling lands that page first. Without it the
++    // navigator never learns the page (the stopped animation reports
++    // finished: false), and the drag below clamps against the old index.
++    if (typeof pendingIndexRef.current === 'number') {
++      const settlingIndex = pendingIndexRef.current;
++      pendingIndexRef.current = undefined;
++      onIndexChangeRef.current(settlingIndex);
++      onTabSelectRef.current?.({
++        index: settlingIndex
++      });
++    }
+     panX.stopAnimation();
+     // @ts-expect-error: _value is private, but docs use it as well
+     panX.setOffset(panX._value);
++    // Patched (#158): the offset now holds the position, so the value starts from
++    // zero; otherwise a render before the first move draws the position twice.
++    panX.setValue(0);
+   };
+ 
+   const respondToGesture = (
+@@ -183,9 +198,9 @@ export function PanResponderAdapter<T extends Route>({
+ 
+     if (
+       // swiping left
+-      (diffX > 0 && index <= 0) ||
++      (diffX > 0 && currentIndexRef.current <= 0) ||
+       // swiping right
+-      (diffX < 0 && index >= routes.length - 1)
++      (diffX < 0 && currentIndexRef.current >= routes.length - 1)
+     ) {
+       return;
+     }
+@@ -194,9 +209,9 @@ export function PanResponderAdapter<T extends Route>({
+       // @ts-expect-error: _offset is private, but docs use it as well
+       const position = (panX._offset + diffX) / -layout.width;
+       const next =
+-        position > index ? Math.ceil(position) : Math.floor(position);
++        position > currentIndexRef.current ? Math.ceil(position) : Math.floor(position);
+ 
+-      if (next !== index) {
++      if (next !== currentIndexRef.current) {
+         listenersRef.current.forEach((listener) => listener(next));
+       }
+     }
