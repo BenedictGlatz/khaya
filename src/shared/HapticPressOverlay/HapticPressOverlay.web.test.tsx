@@ -26,7 +26,9 @@ describe('HapticPressOverlay (web)', () => {
 
     let container: HTMLDivElement;
     let root: Root;
+    // A click below must not come (the row would act twice); touches must (the pager follows them).
     const rowBelow = jest.fn();
+    const pageBelow = jest.fn();
 
     const mount = (props: Partial<HapticPressOverlayProps>): {
         input: HTMLInputElement; label: HTMLLabelElement; onPress: jest.Mock; onLongPress: jest.Mock; toggles: () => number;
@@ -36,7 +38,7 @@ describe('HapticPressOverlay (web)', () => {
         act(() => {
             root.render(createElement(
                 'div',
-                { onClick: rowBelow, onPointerDown: rowBelow },
+                { onClick: rowBelow, onPointerDown: pageBelow, onTouchStart: pageBelow, onMouseDown: pageBelow },
                 createElement(HapticPressOverlay, { checked: false, tapTicks: false, onPress, onLongPress, label: 'Oats', ...props }),
             ));
         });
@@ -54,6 +56,7 @@ describe('HapticPressOverlay (web)', () => {
     beforeEach(() => {
         jest.useFakeTimers();
         rowBelow.mockClear();
+        pageBelow.mockClear();
         container = document.createElement('div');
         document.body.appendChild(container);
         root = createRoot(container);
@@ -103,6 +106,16 @@ describe('HapticPressOverlay (web)', () => {
         });
         expect(toggles()).toBe(1);
         expect(onPress).not.toHaveBeenCalled();
+    });
+
+    it('lets touches through to the page, so the list scrolls and the tab pager follows a swipe', () => {
+        const { label } = mount({});
+        act(() => {
+            pointer(label, 'pointerdown');
+            label.dispatchEvent(new Event('touchstart', { bubbles: true }));
+            pointer(label, 'mousedown');
+        });
+        expect(pageBelow).toHaveBeenCalledTimes(3);
     });
 
     it('ignores a finger that moves away, as when scrolling', () => {
