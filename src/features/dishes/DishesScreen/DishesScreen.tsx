@@ -14,6 +14,8 @@ import { PlusIcon } from '@shared/icons';
 import SelectionBar from '@shared/SelectionBar';
 import SelectionCheckbox from '@shared/SelectionCheckbox';
 import { useSelection } from '@shared/useSelection';
+import HapticPressOverlay from '@shared/HapticPressOverlay';
+import { tapFeedback } from '@core/haptics';
 import strings from './DishesScreen.i18n';
 import { FLOATING_BUTTON_BOTTOM, FLOATING_BUTTON_CLEARANCE, TOP_FADE_HEIGHT } from '@core/constants';
 import SearchField from '@shared/SearchField';
@@ -35,6 +37,12 @@ const DishesScreen = (): ReactElement => {
     const [editingDish, setEditingDish] = useState<Dish | null>(null);
     const selection = useSelection();
     const { clear: clearSelection } = selection;
+
+    // Choosing or letting go of an item, felt as a tick like the meal checkboxes.
+    const choose = (id: number): void => {
+        tapFeedback();
+        selection.toggle(id);
+    };
 
     const reloadDishes = useCallback(async (): Promise<void> => {
         setDishes(await loadAllDishes());
@@ -101,36 +109,54 @@ const DishesScreen = (): ReactElement => {
         setModalVisible(true);
     };
 
-    const renderDish = ({ item }: { item: Dish }): ReactElement => (
-        <TouchableOpacity
-            testID={`dish-row-${item.id}`}
-            style={[styles.dishItem, { backgroundColor: colors.surface }]}
-            // While choosing, a tap chooses or lets go; otherwise it opens the dish.
-            onPress={() => (selection.selecting ? selection.toggle(item.id) : openEditModal(item))}
-            onLongPress={() => selection.toggle(item.id)}
-        >
-            {selection.selecting ? <SelectionCheckbox checked={selection.isSelected(item.id)} testID={`dish-check-${item.id}`} /> : null}
-            <View style={styles.dishInfo}>
-                <Text style={[styles.dishName, { color: colors.text }]}>{item.name}</Text>
-                <View style={styles.dishDetails}>
-                    <Text style={[styles.detailText, { color: colors.primary }]}>
-                        {Math.round(item.totalCalories)} {t('common:kcal')}
-                    </Text>
-                    <Text style={[styles.detailText, { color: colors.textSecondary }]}> • </Text>
-                    <Text style={[styles.detailText, { color: colors.textSecondary }]}>
-                        {t('macro', {
-                            protein: Math.round(item.totalProtein),
-                            carbs: Math.round(item.totalCarbs),
-                            fat: Math.round(item.totalFat),
-                        })}
+    const renderDish = ({ item }: { item: Dish }): ReactElement => {
+        const checked = selection.isSelected(item.id);
+        // While choosing, a tap chooses or lets go; otherwise it opens the dish.
+        const handlePress = (): void => {
+            if (selection.selecting) {
+                choose(item.id);
+            } else {
+                openEditModal(item);
+            }
+        };
+        const handleLongPress = (): void => choose(item.id);
+        return (
+            <TouchableOpacity
+                testID={`dish-row-${item.id}`}
+                style={[styles.dishItem, { backgroundColor: colors.surface }]}
+                onPress={handlePress}
+                onLongPress={handleLongPress}
+            >
+                {selection.selecting ? <SelectionCheckbox checked={checked} testID={`dish-check-${item.id}`} /> : null}
+                <View style={styles.dishInfo}>
+                    <Text style={[styles.dishName, { color: colors.text }]}>{item.name}</Text>
+                    <View style={styles.dishDetails}>
+                        <Text style={[styles.detailText, { color: colors.primary }]}>
+                            {Math.round(item.totalCalories)} {t('common:kcal')}
+                        </Text>
+                        <Text style={[styles.detailText, { color: colors.textSecondary }]}> • </Text>
+                        <Text style={[styles.detailText, { color: colors.textSecondary }]}>
+                            {t('macro', {
+                                protein: Math.round(item.totalProtein),
+                                carbs: Math.round(item.totalCarbs),
+                                fat: Math.round(item.totalFat),
+                            })}
+                        </Text>
+                    </View>
+                    <Text style={[styles.priceText, { color: colors.textSecondary }]}>
+                    €{item.totalPrice.toFixed(2)} • {t('serving', { count: item.servings })}
                     </Text>
                 </View>
-                <Text style={[styles.priceText, { color: colors.textSecondary }]}>
-                    €{item.totalPrice.toFixed(2)} • {t('serving', { count: item.servings })}
-                </Text>
-            </View>
-        </TouchableOpacity>
-    );
+                <HapticPressOverlay
+                    checked={checked}
+                    tapTicks={selection.selecting}
+                    onPress={handlePress}
+                    onLongPress={handleLongPress}
+                    label={item.name}
+                />
+            </TouchableOpacity>
+        );
+    };
 
     // What the list shows: everything, or the names matching the search.
     const shown = dishes.filter(item => matchesSearch(item.name, search));

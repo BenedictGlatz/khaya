@@ -14,6 +14,8 @@ import { PlusIcon } from '@shared/icons';
 import SelectionBar from '@shared/SelectionBar';
 import SelectionCheckbox from '@shared/SelectionCheckbox';
 import { useSelection } from '@shared/useSelection';
+import HapticPressOverlay from '@shared/HapticPressOverlay';
+import { tapFeedback } from '@core/haptics';
 import strings from './IngredientsScreen.i18n';
 import { FLOATING_BUTTON_BOTTOM, FLOATING_BUTTON_CLEARANCE, TOP_FADE_HEIGHT } from '@core/constants';
 import SearchField from '@shared/SearchField';
@@ -38,6 +40,12 @@ const IngredientsScreen = (): ReactElement => {
     const [sectionNames, setSectionNames] = useState<SectionNames>({});
     const selection = useSelection();
     const { clear: clearSelection } = selection;
+
+    // Choosing or letting go of an item, felt as a tick like the meal checkboxes.
+    const choose = (id: number): void => {
+        tapFeedback();
+        selection.toggle(id);
+    };
 
     // Ingredients and section names; the form may have renamed sections.
     const reload = useCallback(async (): Promise<void> => {
@@ -104,13 +112,15 @@ const IngredientsScreen = (): ReactElement => {
     const renderIngredient = ({ item }: { item: Ingredient }): ReactElement => {
         const section = item.storeSection;
         const checked = selection.isSelected(item.id);
+        // While choosing, a tap chooses or lets go; otherwise it opens the ingredient.
+        const handlePress = (): void => (selection.selecting ? choose(item.id) : openModal(item));
+        const handleLongPress = (): void => choose(item.id);
         return (
             <TouchableOpacity
                 testID={`ingredient-row-${item.id}`}
                 style={[styles.ingredientItem, { backgroundColor: colors.surface }]}
-                // While choosing, a tap chooses or lets go; otherwise it opens the ingredient.
-                onPress={() => (selection.selecting ? selection.toggle(item.id) : openModal(item))}
-                onLongPress={() => selection.toggle(item.id)}
+                onPress={handlePress}
+                onLongPress={handleLongPress}
             >
                 {selection.selecting ? <SelectionCheckbox checked={checked} testID={`ingredient-check-${item.id}`} /> : null}
                 <View style={styles.ingredientInfo}>
@@ -139,6 +149,13 @@ const IngredientsScreen = (): ReactElement => {
                         </Text>
                     </View>
                 </View>
+                <HapticPressOverlay
+                    checked={checked}
+                    tapTicks={selection.selecting}
+                    onPress={handlePress}
+                    onLongPress={handleLongPress}
+                    label={item.name}
+                />
             </TouchableOpacity>
         );
     };
