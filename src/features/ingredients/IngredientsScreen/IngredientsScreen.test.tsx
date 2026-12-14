@@ -67,8 +67,11 @@ describe('IngredientsScreen', () => {
         expect(getByTestId('ingredient-check-7').props.accessibilityState).toEqual({ checked: false });
         expect(getByTestId('ingredients-selection-delete').props.accessibilityState).toMatchObject({ disabled: true });
         fireEvent.press(getByTestId('ingredients-selection-all'));
-        // A tap lets one go again.
+        // A tap on the row itself does nothing while choosing: that space is for scrolling.
         fireEvent.press(getByTestId('ingredient-row-8'));
+        expect(getByTestId('ingredient-check-8').props.accessibilityState).toEqual({ checked: true });
+        // A tap on the checkbox lets one go again.
+        fireEvent.press(getByTestId('ingredient-check-8'));
         expect(tapFeedback).toHaveBeenCalledTimes(5);
         expect(getByTestId('ingredient-check-8').props.accessibilityState).toEqual({ checked: false });
 

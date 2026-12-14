@@ -17,7 +17,7 @@ import { useSelection } from '@shared/useSelection';
 import HapticPressOverlay from '@shared/HapticPressOverlay';
 import { tapFeedback } from '@core/haptics';
 import strings from './DishesScreen.i18n';
-import { FLOATING_BUTTON_BOTTOM, FLOATING_BUTTON_CLEARANCE, TOP_FADE_HEIGHT } from '@core/constants';
+import { DEFAULT_ACTIVE_OPACITY, FLOATING_BUTTON_BOTTOM, FLOATING_BUTTON_CLEARANCE, TOP_FADE_HEIGHT } from '@core/constants';
 import SearchField from '@shared/SearchField';
 import { matchesSearch } from '@core/utils/search';
 
@@ -111,23 +111,29 @@ const DishesScreen = (): ReactElement => {
 
     const renderDish = ({ item }: { item: Dish }): ReactElement => {
         const checked = selection.isSelected(item.id);
-        // While choosing, a tap chooses or lets go; otherwise it opens the dish.
+        // A tap opens the dish. While choosing only the checkbox reacts, so the row scrolls.
         const handlePress = (): void => {
-            if (selection.selecting) {
-                choose(item.id);
-            } else {
-                openEditModal(item);
-            }
+            openEditModal(item);
         };
         const handleLongPress = (): void => choose(item.id);
         return (
             <TouchableOpacity
                 testID={`dish-row-${item.id}`}
                 style={[styles.dishItem, { backgroundColor: colors.surface }]}
-                onPress={handlePress}
-                onLongPress={handleLongPress}
+                // While choosing the row has no action and no press highlight (not `disabled`,
+                // which would mark the checkbox inside it as disabled too).
+                onPress={selection.selecting ? undefined : handlePress}
+                onLongPress={selection.selecting ? undefined : handleLongPress}
+                activeOpacity={selection.selecting ? 1 : DEFAULT_ACTIVE_OPACITY}
             >
-                {selection.selecting ? <SelectionCheckbox checked={checked} testID={`dish-check-${item.id}`} /> : null}
+                {selection.selecting ? (
+                    <SelectionCheckbox
+                        checked={checked}
+                        onPress={() => choose(item.id)}
+                        label={item.name}
+                        testID={`dish-check-${item.id}`}
+                    />
+                ) : null}
                 <View style={styles.dishInfo}>
                     <Text style={[styles.dishName, { color: colors.text }]}>{item.name}</Text>
                     <View style={styles.dishDetails}>
@@ -147,13 +153,16 @@ const DishesScreen = (): ReactElement => {
                     €{item.totalPrice.toFixed(2)} • {t('serving', { count: item.servings })}
                     </Text>
                 </View>
-                <HapticPressOverlay
-                    checked={checked}
-                    tapTicks={selection.selecting}
-                    onPress={handlePress}
-                    onLongPress={handleLongPress}
-                    label={item.name}
-                />
+                {/* Outside choosing only: while choosing, the rest of the row is left for scrolling. */}
+                {selection.selecting ? null : (
+                    <HapticPressOverlay
+                        checked={false}
+                        tapTicks={false}
+                        onPress={handlePress}
+                        onLongPress={handleLongPress}
+                        label={item.name}
+                    />
+                )}
             </TouchableOpacity>
         );
     };
