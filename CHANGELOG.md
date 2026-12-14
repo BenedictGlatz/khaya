@@ -75,6 +75,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Swiping the week in the planner works on the day row too (Mo 14, Di 15, …), not only on the month row, and in the Android app, where the tab swipe took the move first
 - Swiping between tabs in the web app turns the page with a normal flick again, also one that slows down before the finger lifts; a slow drag turns it after a third of the screen width, and a flick back cancels the swipe. Before, only very large swings worked
 - Swiping between tabs in the web app again follows the finger when the previous swipe has not quite settled (about a second): the page no longer jumps there at once, and later swipes no longer land on a tab that is not the neighbour. A fix to the pager library, applied by `patch-package` on every install
 - Swiping left or right over the lists of Zutaten and Gerichte moves to the neighbouring tab again; the invisible layer that makes taps tick no longer keeps the swipe from the tab pager

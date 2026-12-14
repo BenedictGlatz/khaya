@@ -81,3 +81,15 @@ export const WEEK_SWIPE_DISTANCE_PX = 40;
 
 /** Speed, in pixels per millisecond, at which a shorter swipe on the week bar still changes the week. */
 export const WEEK_SWIPE_FLICK_SPEED = 0.3;
+
+/**
+ * Pixels (dp) sideways after which the native week swipe takes the move. Below
+ * Android's touch slop (8 dp), where the tab pager would take it otherwise.
+ */
+export const WEEK_SWIPE_START_NATIVE_PX = 6;
+
+/** Pixels (dp) up or down after which the native week swipe lets go, so the screen scrolls. */
+export const WEEK_SWIPE_VERTICAL_FAIL_PX = 12;
+
+/** Milliseconds in a second: gesture handler speeds are per second, the week swipe's per millisecond. */
+export const MS_PER_SECOND = 1000;
