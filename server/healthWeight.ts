@@ -24,17 +24,33 @@ export interface HealthWeight {
     measuredAt: string;
 }
 
+/** Why a body was refused, with the value that was sent, so the Shortcut shows what went wrong. */
+export interface WeightBodyError {
+    error: string;
+    received?: unknown;
+}
+
+// "Find Health Samples" returns a list even with limit 1, so a value read from
+// it arrives as a one-element array. Such a list stands for its only element.
+const unwrapSingle = (value: unknown): unknown =>
+    Array.isArray(value) && value.length === 1 ? value[0] : value;
+
 /**
  * Reads the Shortcut's body: `{ "kg": 82.4, "date": "2026-12-13T07:12:00+01:00" }`.
  * The weight may also be text with a decimal comma or a unit (`"82,4 kg"`),
- * which is what Shortcuts sends from a text field on a German iPhone.
+ * which is what Shortcuts sends from a text field on a German iPhone, and
+ * either value may come as a one-element list.
  * @param body - The parsed JSON body
  * @param now - The current time, in ms since 1970
  * @returns The weigh-in, or an error code saying what is wrong
  */
-export const parseWeightBody = (body: unknown, now: number): HealthWeight | { error: string } => {
-    if (typeof body !== 'object' || body === null) return { error: 'body-not-an-object' };
-    const { kg, date } = body as { kg?: unknown; date?: unknown };
+export const parseWeightBody = (body: unknown, now: number): HealthWeight | WeightBodyError => {
+    if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+        return { error: 'body-not-an-object', received: body };
+    }
+    const raw = body as { kg?: unknown; date?: unknown };
+    const kg = unwrapSingle(raw.kg);
+    const date = unwrapSingle(raw.date);
 
     let weight = Number.NaN;
     if (typeof kg === 'number') {
@@ -43,12 +59,12 @@ export const parseWeightBody = (body: unknown, now: number): HealthWeight | { er
         weight = parseFloat(kg.replace(',', '.'));
     }
     if (!Number.isFinite(weight) || weight < MIN_WEIGHT_KG || weight > MAX_WEIGHT_KG) {
-        return { error: 'kg-invalid' };
+        return { error: 'kg-invalid', received: raw.kg ?? null };
     }
 
     const measured = typeof date === 'string' ? Date.parse(date) : Number.NaN;
     if (!Number.isFinite(measured) || measured < EARLIEST_MEASUREMENT || measured > now + ALLOWED_FUTURE_MS) {
-        return { error: 'date-invalid' };
+        return { error: 'date-invalid', received: raw.date ?? null };
     }
     return { kg: Math.round(weight * 10) / 10, measuredAt: new Date(measured).toISOString() };
 };
