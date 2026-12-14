@@ -1,5 +1,5 @@
 import { toLocalISODate } from '@core/utils/dates';
-import { defaultPhaseRange, phaseProgress, readStoredDate } from './phaseDates';
+import { defaultPhaseRange, phaseProgress, readStoredDate, isPhaseRunning } from './phaseDates';
 
 describe('defaultPhaseRange', () => {
     it('starts today and runs twelve weeks', () => {
@@ -40,3 +40,17 @@ describe('phaseProgress', () => {
         expect(phaseProgress({ start: range.start, end: range.start }, new Date(2026, 0, 6))).toBe(0);
     });
 });
+
+describe('isPhaseRunning', () => {
+    const phase = { start: new Date(2026, 0, 1), end: new Date(2026, 2, 31, 0, 0) };
+
+    it('runs until and including the end day, whatever the time of day', () => {
+        expect(isPhaseRunning(phase, new Date(2026, 1, 15))).toBe(true);
+        expect(isPhaseRunning(phase, new Date(2026, 2, 31, 23, 59))).toBe(true);
+    });
+
+    it('has ended from the day after the end date', () => {
+        expect(isPhaseRunning(phase, new Date(2026, 3, 1, 0, 1))).toBe(false);
+    });
+});
+

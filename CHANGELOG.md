@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Switching to another goal phase on Start before the current one's end date asks first and says what changes: the daily target before and after (kcal), in the planner too; the start and end date stay and nothing is deleted. After the end date it switches without asking
 - *All* in the ingredient and dish choice is a box like the rows' boxes and switches: empty when nothing is chosen, outlined with a minus when some items are, filled when all are. A tap chooses all, or lets all go when all are chosen. Choosing then stays open with nothing chosen (Delete greyed out) until the cross, Back or leaving the tab
 - Meal planning for Claude (M5, first part): `POST /api/mcp` speaks the Model Context Protocol with seven tools: the daily targets, the dishes, the ingredients, the planned meals of some days, setting or clearing a meal slot, and adding a dish. They change the same data the devices sync, so a plan Claude makes appears on every device within seconds. Still behind the web app's login, so the Claude app cannot connect until its own sign-in exists
 - Claude's own sign-in for the Fit Fuel connector: Claude signs in through GitHub (OAuth with PKCE, registering itself), and an account that has synced Fit Fuel data is let in. Works once the GitHub app and the Access exception are set up (`docs/guides/web-hosting.md`, section 7)
