@@ -93,7 +93,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **550 tests across 86 suites, all passing.** A drop in that count means a test file
+Test baseline: **552 tests across 87 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -134,10 +134,10 @@ assume the database is open and the theme is available; they never re-check.
 `Tabs` is `TabsNavigator.tsx`, a material-top-tabs navigator (a pager; `react-native-pager-view` on
 native, a pan responder on web) holding the five bottom-bar screens side by side, in the order the
 user gave the bar ([ADR 0015](docs/adr/0015-tab-screens-in-a-pager.md)). A swipe drags the screen
-with the finger and shows the neighbour moving in; neighbours are rendered ahead
-(`lazyPreloadDistance: 1`). Its tab bar is `PagerTabBar`, which wraps `BottomNav` and slides an
+with the finger and shows the neighbour moving in; all five are mounted at the start
+(`lazy: false`), so none mounts mid-swipe. Its tab bar is `PagerTabBar`, which wraps `BottomNav` and slides an
 indicator with the pager. Tab screens do **not** render `BottomNav` themselves and pad only the top
-of the safe area (`TAB_SCREEN_EDGES`); `useFocusEffect` fires when their page becomes the shown one.
+of the safe area (`TAB_SCREEN_EDGES`); they load their data through `useLoadWhenShown` (`@shared`), on mount and whenever their page becomes the shown one, so a neighbour has its content mid-swipe.
 Inside a tab screen, `navigation.navigate('Cart')` reaches a sibling tab; from a stack screen it is
 `navigate('Tabs', { screen: 'Cart' })`. `TAB_ROUTES` in `BottomNav.tsx` says which route each tab opens.
 `Settings` and `ProfileSetup` still draw a plain `BottomNav` of their own.
@@ -202,7 +202,7 @@ src/
                 constants/ utils/                                    -> @core
   shared/       Button/ InputField/ ConfirmModal/ DatePickerModal/ BottomNav/ TopFade/
                 HapticSwitch/ HapticPressOverlay/ SearchField/ SelectionBar/ SelectionCheckbox/
-                useSelection/ useSheetInsets/ useAppResume/
+                useLoadWhenShown/ useSelection/ useSheetInsets/ useAppResume/
                 icons/                                               -> @shared
   features/                                                          -> @features
     dashboard/  DashboardScreen/ TodayCard/ CompactCalorieMacros/ PhaseIndicator/

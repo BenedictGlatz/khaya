@@ -3,7 +3,7 @@ import React, { useCallback, useState } from 'react';
 import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, ScrollView, StatusBar, TouchableOpacity, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
+import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
@@ -40,7 +40,7 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
     const todayNutrition = useTodayNutrition(today);
     const { reload: reloadToday, consumed } = todayNutrition;
 
-    useFocusEffect(
+    useLoadWhenShown(
         useCallback(() => {
             void reloadProfile();
             void reloadToday();

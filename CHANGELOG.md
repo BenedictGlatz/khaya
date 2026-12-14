@@ -65,6 +65,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Swiping between tabs no longer shows the neighbouring tab empty ("No dishes yet") until the swipe has ended, with its content jumping in afterwards; all tabs are ready from the start
 - Tests: the first test of the heavy screen and modal suites no longer times out when Jest's cache is cold (after a dependency change); each test may now take 20 s
 - A long press on an ingredient or dish no longer deletes it at once and then opens the next item in the list
 - The + button on the Ingredients, Dishes and Planner screens sits just above the tab bar again instead of floating halfway up the screen

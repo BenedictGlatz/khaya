@@ -36,7 +36,7 @@ const renderTabScreen = (tabId: TabId): ReactElement => {
 /**
  * The five tab screens side by side in a pager, in the bottom bar's order.
  * Swiping drags the screen with the finger and shows its neighbour moving in,
- * like turning a page; the neighbours are rendered ahead so they are there
+ * like turning a page; every screen is rendered ahead so it is there
  * mid-swipe. The first and last tab do not wrap around. Pressing a tab jumps
  * straight to it.
  * @returns The tab navigator
@@ -64,8 +64,10 @@ const TabsNavigator = (): ReactElement => {
             tabBarPosition="bottom"
             tabBar={props => <PagerTabBar {...props} onOrderChange={setOrder} />}
             screenOptions={{
-                lazy: true,
-                lazyPreloadDistance: 1,
+                // All five screens are mounted at the start. Mounting one lazily
+                // (with its storage load) while a swipe is still moving took a
+                // frame or two and made the swipe stutter now and then.
+                lazy: false,
                 sceneStyle: { backgroundColor: colors.background },
             }}
         >

@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
+import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { loadUserProfile, getLatestWeight, loadAllDishes } from '@core/storage';
 import type { Dish, UserProfile } from '@core/storage/types';
 import { FALLBACK_TARGETS, dailyTargets, normalizeProfileSettings } from '@core/calculations';
@@ -36,7 +36,7 @@ interface LoadedProfile {
 export const usePlannerProfile = (): PlannerProfile => {
     const [loaded, setLoaded] = useState<LoadedProfile>({ profile: null, weight: null, dishes: [] });
 
-    useFocusEffect(
+    useLoadWhenShown(
         useCallback(() => {
             let isActive = true;
             const load = async (): Promise<void> => {

@@ -2,7 +2,7 @@ import React, { useState, useCallback } from 'react';
 import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, StatusBar, TouchableOpacity, FlatList } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
+import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
 import { loadAllIngredients, deleteIngredient, saveIngredient, updateIngredient, loadSectionNames } from '@core/storage';
@@ -54,7 +54,7 @@ const IngredientsScreen = (): ReactElement => {
         setSectionNames(loadedNames);
     }, []);
 
-    useFocusEffect(
+    useLoadWhenShown(
         useCallback(() => {
             reload();
             // Leaving the tab ends a selection, so it never waits unseen.
