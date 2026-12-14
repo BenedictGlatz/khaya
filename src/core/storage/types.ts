@@ -235,6 +235,12 @@ export type BackupContents =
     | { platform: 'native'; tables: Record<string, BackupRow[]> }
     | { platform: 'web'; entries: Record<string, string> };
 
+/**
+ * Changes to single web data entries, as the cloud sync applies them: the new
+ * stored text of each changed key, or null for a key to remove.
+ */
+export type DataEntryChanges = Record<string, string | null>;
+
 // ==================== THE CONTRACT ====================
 
 /** Everything a platform backend must provide. The api/ layer calls only these. */
@@ -256,6 +262,7 @@ export interface StorageBackend {
     clearAllDataFromDB: () => Promise<boolean>;
     exportAllDataFromDB: () => Promise<BackupContents | null>;
     importAllDataToDB: (contents: BackupContents) => Promise<boolean>;
+    applyDataEntriesToDB: (changes: DataEntryChanges) => Promise<boolean>;
     getDatabaseStats: () => Promise<DatabaseStats | null>;
 
     saveIngredientToDB: (ingredient: IngredientInput) => Promise<SaveResult<number>>;

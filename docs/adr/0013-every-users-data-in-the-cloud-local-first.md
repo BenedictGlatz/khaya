@@ -1,6 +1,6 @@
 # 0013. Every user's data lives in the cloud under their login; each device keeps a synced local copy
 
-- **Status:** Accepted
+- **Status:** Accepted; point 5 amended by [0016](0016-sync-records-of-the-web-storage.md)
 - **Date:** 2026-12-13
 - **Supersedes:** [0003](0003-cloud-sync-on-cloudflare.md); the app side of
   [0005](0005-cloud-access-owner-only.md)

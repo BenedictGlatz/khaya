@@ -62,8 +62,10 @@ they sign in on shows it, also after working offline. See
 
 - ~~The web app starts offline: a service worker keeps the app on the device.~~ Done in #95
   (`public/sw.js`).
-- Schema migration on both backends: UUIDs, `updated_at`, `deleted_at` on every user-data table;
-  the web backend tracks rows instead of whole blobs.
+- ~~Schema migration on both backends~~ Replaced by
+  [ADR 0016](adr/0016-sync-records-of-the-web-storage.md): the sync splits the web app's stored
+  entries into records (`src/core/sync/records.ts`) and finds changes by comparing with the last
+  synced state; ids and stored formats stay. Done in #96.
 - Server: Pages Functions (`functions/api/`) with a D1 database; every call checks the Cloudflare
   Access token and is scoped to that user's e-mail. ~~Owner: create the D1 database and bindings.~~
   Done in #97: D1 `fit-fuel` (EU), bound as `DB` in `wrangler.toml` with the Access AUD tag.
