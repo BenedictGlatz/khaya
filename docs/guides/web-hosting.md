@@ -151,14 +151,18 @@ synced data, so the Access policy (section 4) stays the only list of who may use
    Apps → New OAuth App**:
    - Application name: `Fit Fuel`
    - Homepage URL: `https://fit-fuel-mobile.pages.dev`
-   - Authorization callback URL: `https://fit-fuel-mobile.pages.dev/api/mcp/callback`
+   - Redirect URI (older form: Authorization callback URL), exactly:
+     `https://fit-fuel-mobile.pages.dev/api/mcp/callback`; no wildcard matching, no device flow.
+     *Expire user access tokens* may stay on: the server uses the GitHub token only once, to read
+     the verified e-mail, and gives Claude tokens of its own.
    - **Register application**, then **Generate a new client secret**. Keep both values in the
      password manager; they never go into the repository or a chat.
 2. **Store them as Pages secrets** (once, owner). Cloudflare dashboard → **Workers & Pages →
    fit-fuel-mobile → Settings → Variables and Secrets → Add** (Production), type **Secret**:
    - `GITHUB_CLIENT_ID`: the app's Client ID
    - `GITHUB_CLIENT_SECRET`: the client secret
-   They apply from the next deploy on (any merge, or **Deployments → Retry deployment**).
+   They apply from the next deploy on: any merge to `main`, or GitHub → **Actions → Web deploy →
+   Run workflow** (not Cloudflare's *Create deployment*, which uploads files by hand).
 3. **Let Claude past the login** (once, owner). Zero Trust → **Access → Applications → Add an
    application → Self-hosted**, as for the Shortcut in section 6:
    - Application name: `Fit Fuel Claude`
@@ -171,7 +175,9 @@ synced data, so the Access policy (section 4) stays the only list of who may use
    `curl https://fit-fuel-mobile.pages.dev/.well-known/oauth-authorization-server` shows JSON.
 4. **Add the connector** (each user). Claude (web or app) → **Settings → Connectors → Add custom
    connector**: name `Fit Fuel`, URL `https://fit-fuel-mobile.pages.dev/api/mcp` → **Connect** →
-   sign in with GitHub (the same account as for the web app) → allow. Open the Fit Fuel web app
+   sign in with GitHub (the same account as for the web app) → allow. In the desktop app the
+   connectors are under **Settings → Plugins → Connectors**; sign-in method *OAuth* and OAuth client
+   *Automatic registration (DCR)* are detected by themselves, and no extra header is needed. Open the Fit Fuel web app
    once before, so the account has synced data. Then, for example: "Plan next week's dinners from
    my dishes, around 700 kcal each."
 
