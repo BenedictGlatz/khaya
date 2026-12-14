@@ -13,6 +13,7 @@ import { confirmAlert } from '@core/utils/confirmAlert';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import WeekNavigator from '@features/diet/WeekNavigator';
 import DayTabs from '@features/diet/DayTabs';
+import WeekSwipeArea from '@features/diet/WeekSwipeArea';
 import TargetSummaryCard from '@features/diet/TargetSummaryCard';
 import MealSlotSection from '@features/diet/MealSlotSection';
 import DishPickerModal from '@features/diet/DishPickerModal';
@@ -95,16 +96,18 @@ const DietScreen = (): ReactElement => {
                         </TouchableOpacity>
                     </View>
 
-                    <WeekNavigator
-                        title={weekTitle}
-                        isAwayFromToday={plannerWeek.weekOffset !== 0}
-                        onPrevious={plannerWeek.previousWeek}
-                        onNext={plannerWeek.nextWeek}
-                        onToday={plannerWeek.goToToday}
-                        onOpenCalendar={() => setOpenDialog('calendar')}
-                    />
+                    <WeekSwipeArea onPrevious={plannerWeek.previousWeek} onNext={plannerWeek.nextWeek}>
+                        <WeekNavigator
+                            title={weekTitle}
+                            isAwayFromToday={plannerWeek.weekOffset !== 0}
+                            onPrevious={plannerWeek.previousWeek}
+                            onNext={plannerWeek.nextWeek}
+                            onToday={plannerWeek.goToToday}
+                            onOpenCalendar={() => setOpenDialog('calendar')}
+                        />
 
-                    <DayTabs week={week} selectedIndex={plannerWeek.dayIndex} onSelect={plannerWeek.selectDay} />
+                        <DayTabs week={week} selectedIndex={plannerWeek.dayIndex} onSelect={plannerWeek.selectDay} />
+                    </WeekSwipeArea>
 
                     <View style={styles.targetRow}>
                         <TargetSummaryCard title={t('dailyGoal')} icon="day" totals={sumDay(day.plan)} targets={targets} calorieTolerance={calorieTolerance} />
