@@ -13,8 +13,8 @@ import { getDayNutritionFromDB, getRawMealPlansForRangeFromDB, toggleMealConsume
 import { getMonthlyWeightAverages, getLatestWeightFromDB, saveWeightEntryToDB } from './weight';
 import { getWeekMealDataFromDB, loadAllWeekPresetsFromDB, saveWeekPresetToDB } from './presets';
 import { applyDataEntriesToDB, clearAllDataFromDB, exportAllDataFromDB, importAllDataToDB } from './maintenance';
-import { loadAllIngredientsFromDB, saveIngredientToDB } from './ingredients';
-import { loadAllDishesFromDB, saveDishToDB } from './dishes';
+import { loadAllIngredientsFromDB, saveIngredientToDB, updateIngredientInDB } from './ingredients';
+import { loadAllDishesFromDB, refreshDishTotalsForIngredientInDB, saveDishToDB } from './dishes';
 import type { Dish, IngredientInput } from '../types';
 
 const DATE = '2026-03-02';
@@ -245,5 +245,31 @@ describe('web ids', () => {
 
         const ids = (await loadAllDishesFromDB()).map(entry => entry.id);
         expect(new Set(ids).size).toBe(3);
+    });
+});
+
+describe('web dish totals after an ingredient change', () => {
+    const skyr: IngredientInput = {
+        name: 'Skyr',
+        gramsPerPackage: 500,
+        caloriesPer100g: 60,
+        proteinPer100g: 11,
+        carbsPer100g: 4,
+        fatPer100g: 0,
+        pricePerPackage: 2,
+    };
+
+    it('recalculates the dishes that use the ingredient and leaves the others alone', async () => {
+        const saved = await saveIngredientToDB(skyr);
+        if (!saved.success) throw new Error('saving the ingredient failed');
+        const skyrId = saved.id;
+        await saveDishToDB({ name: 'Bowl', servings: 1, ingredients: [{ ingredientId: skyrId, grams: 200 }] });
+
+        await updateIngredientInDB(skyrId, { ...skyr, caloriesPer100g: 70 });
+        expect(await refreshDishTotalsForIngredientInDB(skyrId)).toBe(true);
+
+        const dishes = await loadAllDishesFromDB();
+        expect(dishes.find(entry => entry.name === 'Bowl')?.totalCalories).toBe(140);
+        expect(dishes.find(entry => entry.name === 'Chili')?.totalCalories).toBe(2000);
     });
 });

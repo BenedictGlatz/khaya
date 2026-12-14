@@ -135,6 +135,44 @@ export const updateDishInDB = async (id: number, dish: DishInput): Promise<boole
 };
 
 /**
+ * Recalculates the stored totals of every dish that uses an ingredient, after that ingredient's
+ * values changed. Without this a dish keeps the calories it had when it was last saved.
+ * @param ingredientId - The ingredient whose values changed
+ * @returns True if the affected dishes were updated (or none use it), false on error
+ */
+export const refreshDishTotalsForIngredientInDB = async (ingredientId: number): Promise<boolean> => {
+    try {
+        const dishesJson = await AsyncStorage.getItem(STORAGE_KEYS.DISHES);
+        if (!dishesJson) return true;
+        const dishes = JSON.parse(dishesJson) as Dish[];
+
+        const ingredientsJson = await AsyncStorage.getItem(STORAGE_KEYS.INGREDIENTS);
+        const allIngredients: Ingredient[] = ingredientsJson ? JSON.parse(ingredientsJson) : [];
+
+        let changedAny = false;
+        const refreshed = dishes.map(dish => {
+            const usesIngredient = dish.ingredients.some(line => line.ingredientId === ingredientId);
+            if (!usesIngredient) return dish;
+            changedAny = true;
+            return {
+                ...dish,
+                ...computeDishTotals(dish.ingredients, allIngredients),
+                updatedAt: new Date().toISOString(),
+            };
+        });
+
+        // Writing only when something changed keeps the sync from seeing a change that is none.
+        if (changedAny) {
+            await AsyncStorage.setItem(STORAGE_KEYS.DISHES, JSON.stringify(refreshed));
+        }
+        return true;
+    } catch (error) {
+        logger.error('Error refreshing dish totals:', error);
+        return false;
+    }
+};
+
+/**
  * Deletes a dish from AsyncStorage by ID.
  * @param id - The dish ID to delete
  * @returns True if deleted successfully, false on error

@@ -275,6 +275,7 @@ export interface StorageBackend {
     loadAllDishesFromDB: () => Promise<Dish[]>;
     getDishByIdFromDB: (id: number) => Promise<Dish | null>;
     updateDishInDB: (id: number, dish: DishInput) => Promise<boolean>;
+    refreshDishTotalsForIngredientInDB: (ingredientId: number) => Promise<boolean>;
     deleteDishFromDB: (id: number) => Promise<boolean>;
 
     saveMealPlanItemToDB: (date: ISODate, mealSlot: MealSlot, dishId: number, servingsEaten?: number) => Promise<boolean>;

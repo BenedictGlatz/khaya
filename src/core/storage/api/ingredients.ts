@@ -2,6 +2,7 @@ import {
     deleteIngredientFromDB,
     getIngredientByIdFromDB,
     loadAllIngredientsFromDB,
+    refreshDishTotalsForIngredientInDB,
     saveIngredientToDB,
     updateIngredientInDB,
 } from '../database';
@@ -40,14 +41,17 @@ export const getIngredientById = async (id: number): Promise<Ingredient | null> 
 };
 
 /**
- * Update an existing ingredient.
+ * Update an existing ingredient, then recalculate the totals of every dish that uses it, so a
+ * dish shows the new calories at once rather than only after it is edited itself.
  * @param id - Ingredient ID
  * @param ingredient - Updated ingredient data
  * @returns Update result
  */
 export const updateIngredient = async (id: number, ingredient: IngredientInput): Promise<boolean> => {
     await ensureDbInitialized();
-    return updateIngredientInDB(id, ingredient);
+    const updated = await updateIngredientInDB(id, ingredient);
+    if (!updated) return false;
+    return refreshDishTotalsForIngredientInDB(id);
 };
 
 /**
