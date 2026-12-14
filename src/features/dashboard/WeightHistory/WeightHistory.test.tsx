@@ -1,5 +1,7 @@
 import React from 'react';
-import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import { render, fireEvent, waitFor, act } from '@testing-library/react-native';
+import { AppState } from 'react-native';
+import type { AppStateStatus } from 'react-native';
 import { loadWeightHistory, saveWeightEntry } from '@core/storage';
 import { ThemeProvider } from '@theme/ThemeContext';
 import { toLocalISODate } from '@core/utils/dates';
@@ -48,5 +50,30 @@ describe('WeightHistory', () => {
         await findByText('WeightHistory:weightKg');
         fireEvent.press(getByText('WeightHistory:currentWeight'));
         expect(getByLabelText('WeightInputModal:weight').props.value).toBe('98.3');
+    });
+
+    it('reloads when the app comes back to the foreground, and once more a little later', async () => {
+        let emitChange: (state: AppStateStatus) => void = () => undefined;
+        const spy = jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
+            emitChange = listener as (state: AppStateStatus) => void;
+            return { remove: jest.fn() };
+        });
+        const { findByText } = renderSection();
+        await findByText('WeightChart:noData');
+        jest.useFakeTimers();
+        try {
+            const loadsBefore = jest.mocked(loadWeightHistory).mock.calls.length;
+            jest.mocked(loadWeightHistory).mockResolvedValue({
+                [toLocalISODate(new Date())]: { weight: 98.3, timestamp: '' },
+            });
+            await act(async () => { emitChange('active'); });
+            expect(jest.mocked(loadWeightHistory).mock.calls.length).toBe(loadsBefore + 1);
+            await act(async () => { jest.advanceTimersByTime(10000); });
+            expect(jest.mocked(loadWeightHistory).mock.calls.length).toBe(loadsBefore + 2);
+        } finally {
+            jest.useRealTimers();
+            spy.mockRestore();
+        }
+        expect(await findByText('WeightHistory:weightKg')).toBeTruthy();
     });
 });

@@ -1,10 +1,12 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { loadWeightHistory, saveWeightEntry } from '@core/storage';
 import type { ISODate, WeightHistory } from '@core/storage/types';
 import { toLocalISODate } from '@core/utils/dates';
 import { createLogger } from '@core/logger';
 import { importHealthWeights } from '@core/healthImport';
+import { WEIGHT_RECHECK_AFTER_RESUME_MS } from '@core/constants';
+import { useAppResume } from '@shared/useAppResume';
 import { latestChange, latestWeight, toChartPoints } from '@features/dashboard/weightChartData';
 import type { ChartPoint, WeightView } from '@features/dashboard/weightChartData';
 
@@ -28,7 +30,8 @@ export interface WeightHistoryState {
 
 /**
  * The weight history behind the dashboard's weight card, reloaded each time
- * the screen comes into focus, after adding the weigh-ins sent from Apple Health.
+ * the screen comes into focus or the app comes back to the foreground, after
+ * adding the weigh-ins sent from Apple Health.
  * @param fallbackWeight - Shown as the current weight until the first weigh-in, e.g. the profile's
  * @returns The chart data, the current weight and its trend, and the save action
  */
@@ -51,6 +54,18 @@ export const useWeightHistory = (fallbackWeight: number): WeightHistoryState => 
             void reload();
         }, [reload]),
     );
+
+    // Back in the app (a minimized home-screen app does not refocus the screen):
+    // reload now, and once more a little later for a weigh-in still on its way.
+    const recheckTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    useAppResume(() => {
+        void reload();
+        if (recheckTimer.current) clearTimeout(recheckTimer.current);
+        recheckTimer.current = setTimeout(() => { void reload(); }, WEIGHT_RECHECK_AFTER_RESUME_MS);
+    });
+    useEffect(() => () => {
+        if (recheckTimer.current) clearTimeout(recheckTimer.current);
+    }, []);
 
     const saveEntry = async (date: ISODate, weight: number): Promise<void> => {
         if (await saveWeightEntry(date, weight)) {
