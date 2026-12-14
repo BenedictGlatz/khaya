@@ -28,7 +28,9 @@ describe('HapticPressOverlay (web)', () => {
     let root: Root;
     const rowBelow = jest.fn();
 
-    const mount = (props: Partial<HapticPressOverlayProps>): { input: HTMLInputElement; onPress: jest.Mock; onLongPress: jest.Mock } => {
+    const mount = (props: Partial<HapticPressOverlayProps>): {
+        input: HTMLInputElement; label: HTMLLabelElement; onPress: jest.Mock; onLongPress: jest.Mock; toggles: () => number;
+    } => {
         const onPress = jest.fn();
         const onLongPress = jest.fn();
         act(() => {
@@ -41,8 +43,12 @@ describe('HapticPressOverlay (web)', () => {
         container.addEventListener('click', recordClick);
         lastClickToggled = false;
         const input = container.querySelector('input');
-        if (!input) throw new Error('no switch rendered');
-        return { input, onPress, onLongPress };
+        const label = container.querySelector('label');
+        if (!input || !label) throw new Error('no label with a switch rendered');
+        // Each click that reaches the switch is a toggle: what makes the iPhone tick.
+        let toggleCount = 0;
+        input.addEventListener('click', () => { toggleCount += 1; });
+        return { input, label, onPress, onLongPress, toggles: () => toggleCount };
     };
 
     beforeEach(() => {
@@ -59,55 +65,63 @@ describe('HapticPressOverlay (web)', () => {
         jest.useRealTimers();
     });
 
-    it('is a real switch, and a tap opens the item without toggling it', () => {
-        const { input, onPress, onLongPress } = mount({});
+    it('covers the row with a label holding a tiny real switch', () => {
+        const { input, label } = mount({});
         expect(input.type).toBe('checkbox');
         expect(input.hasAttribute('switch')).toBe(true);
+        expect(label.contains(input)).toBe(true);
+        expect(label.style.position).toBe('absolute');
+        expect(input.style.width).toBe('1px');
+    });
 
+    it('opens the item on a tap without toggling the switch', () => {
+        const { label, onPress, onLongPress, toggles } = mount({});
         act(() => {
-            pointer(input, 'pointerdown');
-            pointer(input, 'pointerup');
-            input.click();
+            pointer(label, 'pointerdown');
+            pointer(label, 'pointerup');
+            label.click();
         });
         expect(onPress).toHaveBeenCalledTimes(1);
         expect(onLongPress).not.toHaveBeenCalled();
         // Cancelled, so Safari plays no tick for a plain open.
+        expect(toggles()).toBe(0);
         expect(lastClickToggled).toBe(false);
         expect(rowBelow).not.toHaveBeenCalled();
     });
 
     it('calls onLongPress after a resting finger, and lets the release toggle the switch', () => {
-        const { input, onPress, onLongPress } = mount({});
+        const { label, onPress, onLongPress, toggles } = mount({});
         act(() => {
-            pointer(input, 'pointerdown');
+            pointer(label, 'pointerdown');
             jest.advanceTimersByTime(LONG_PRESS_MS);
         });
         expect(onLongPress).toHaveBeenCalledTimes(1);
 
         act(() => {
-            pointer(input, 'pointerup');
-            input.click();
+            pointer(label, 'pointerup');
+            label.click();
         });
-        expect(lastClickToggled).toBe(true);
+        expect(toggles()).toBe(1);
         expect(onPress).not.toHaveBeenCalled();
     });
 
     it('ignores a finger that moves away, as when scrolling', () => {
-        const { input, onLongPress } = mount({});
+        const { label, onLongPress } = mount({});
         act(() => {
-            pointer(input, 'pointerdown', 10, 10);
-            pointer(input, 'pointermove', 10, 60);
+            pointer(label, 'pointerdown', 10, 10);
+            pointer(label, 'pointermove', 10, 60);
             jest.advanceTimersByTime(LONG_PRESS_MS * 2);
         });
         expect(onLongPress).not.toHaveBeenCalled();
     });
 
-    it('lets a tap toggle the switch while choosing, for the tick', () => {
-        const { input, onPress } = mount({ tapTicks: true });
+    it('lets a tap toggle the switch while choosing, for the tick, and acts once', () => {
+        const { label, onPress, toggles } = mount({ tapTicks: true });
         act(() => {
-            input.click();
+            label.click();
         });
         expect(onPress).toHaveBeenCalledTimes(1);
-        expect(lastClickToggled).toBe(true);
+        expect(toggles()).toBe(1);
+        expect(rowBelow).not.toHaveBeenCalled();
     });
 });

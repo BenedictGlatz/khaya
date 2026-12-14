@@ -72,6 +72,3 @@ export const SYNC_CHECK_INTERVAL_MS = 10000;
 
 /** How long, in milliseconds, the cloud sync waits after a failed run before trying again on its own. */
 export const SYNC_RETRY_AFTER_PROBLEM_MS = 60000;
-
-/** React Native's own press highlight of a TouchableOpacity, for when a row switches it off and on. */
-export const DEFAULT_ACTIVE_OPACITY = 0.2;
