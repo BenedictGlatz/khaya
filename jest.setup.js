@@ -1,5 +1,12 @@
 // Jest setup file for fit-fuel-mobile
 
+// 20 s per test instead of Jest's 5 s. React Native loads many of its modules
+// lazily, on first use, so the first test of a heavy screen or modal suite is
+// the one that transforms them. With a warm cache that takes milliseconds; with
+// a cold one (after a change to package.json, or `--no-cache`) it took 5 to 15 s
+// and those first tests timed out (#53). A hanging test still fails, just later.
+jest.setTimeout(20000);
+
 // Mock AsyncStorage
 jest.mock('@react-native-async-storage/async-storage', () =>
     require('@react-native-async-storage/async-storage/jest/async-storage-mock')

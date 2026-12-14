@@ -63,6 +63,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Tests: the first test of the heavy screen and modal suites no longer times out when Jest's cache is cold (after a dependency change); each test may now take 20 s
 - A long press on an ingredient or dish no longer deletes it at once and then opens the next item in the list
 - The + button on the Ingredients, Dishes and Planner screens sits just above the tab bar again instead of floating halfway up the screen
 - The Apple Health Shortcut's weight was refused (`kg-invalid`): Shortcuts sends the value of "Find Health Samples" as a one-element list, which is now accepted. A refused value is now shown in the Shortcut's answer

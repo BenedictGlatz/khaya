@@ -61,6 +61,11 @@ react-i18next, react-native-svg, gesture-handler, navigation and the storage lay
 globally in `jest.setup.js`, so tests never touch a real database. **If a module moves, move its
 mock path in `jest.setup.js` too**, or the mock silently stops applying.
 
+Each test may take up to 20 s (`jest.setTimeout` in `jest.setup.js`), not Jest's 5 s. With a cold
+transform cache (after a change to `package.json`, or `npx jest --no-cache`) the first test of a
+heavy screen suite spends several seconds transforming React Native modules that load lazily, and
+used to time out. A test that truly hangs still fails, only later.
+
 ## 2. End-to-end tests (Maestro)
 
 Maestro taps through the installed app like a user. Flows are the `.maestro/*.yaml` files.
