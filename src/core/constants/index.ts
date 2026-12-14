@@ -93,3 +93,6 @@ export const WEEK_SWIPE_VERTICAL_FAIL_PX = 12;
 
 /** Milliseconds in a second: gesture handler speeds are per second, the week swipe's per millisecond. */
 export const MS_PER_SECOND = 1000;
+
+/** How long the planner's dates take to slide out, and the new week's to slide in (ms). */
+export const WEEK_SLIDE_DURATION_MS = 180;

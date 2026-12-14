@@ -1,10 +1,10 @@
 import React, { useRef } from 'react';
 import type { ReactElement } from 'react';
-import { PanResponder, View } from 'react-native';
+import { Animated, PanResponder, StyleSheet, View } from 'react-native';
 import type { PanResponderGestureState } from 'react-native';
 import { WEEK_SWIPE_START_PX } from '@core/constants';
 import { usePauseTabSwipe } from '@navigation/usePauseTabSwipe';
-import { weekSwipeStep } from '@features/diet/weekSwipe';
+import { useWeekSlide } from './useWeekSlide';
 import type { WeekSwipeAreaProps } from './WeekSwipeArea.types';
 
 // A move that is more sideways than up or down, and far enough to be meant.
@@ -16,27 +16,31 @@ const isSidewaysSwipe = (gesture: PanResponderGestureState): boolean =>
  * (left: next, right: previous) instead of the tab. The web's tab pager is a
  * pan responder too, the outer one, so it would take any sideways move first:
  * while a finger is on the area, its swiping pauses. Taps on the controls inside work as before; a swipe
- * that starts on one turns the week without pressing it.
+ * that starts on one turns the week without pressing it. The dates follow the
+ * finger and slide to the new week, like the tabs.
  * @param props - Component props, see WeekSwipeAreaProps in WeekSwipeArea.types.ts
  * @returns The area around the date controls
  */
 const WeekSwipeArea = ({ onPrevious, onNext, children }: WeekSwipeAreaProps): ReactElement => {
     const tabSwipe = usePauseTabSwipe();
+    const slide = useWeekSlide(onPrevious, onNext);
 
     // The responder is made once; the latest callbacks are read through a ref.
-    const latest = useRef({ onPrevious, onNext, resumeTabSwipe: tabSwipe.resume });
-    latest.current = { onPrevious, onNext, resumeTabSwipe: tabSwipe.resume };
+    const latest = useRef({ slide, resumeTabSwipe: tabSwipe.resume });
+    latest.current = { slide, resumeTabSwipe: tabSwipe.resume };
     const swipe = useRef(PanResponder.create({
         // Capture: the move is taken from the button it started on.
         onMoveShouldSetPanResponderCapture: (_event, gesture) => isSidewaysSwipe(gesture),
         onPanResponderTerminationRequest: () => false,
+        onPanResponderMove: (_event, gesture) => latest.current.slide.drag(gesture.dx),
         onPanResponderRelease: (_event, gesture) => {
-            const step = weekSwipeStep(gesture.dx, gesture.vx);
-            if (step === 1) latest.current.onNext();
-            if (step === -1) latest.current.onPrevious();
+            latest.current.slide.release(gesture.dx, gesture.vx);
             latest.current.resumeTabSwipe();
         },
-        onPanResponderTerminate: () => latest.current.resumeTabSwipe(),
+        onPanResponderTerminate: () => {
+            latest.current.slide.release(0, 0);
+            latest.current.resumeTabSwipe();
+        },
     })).current;
 
     return (
@@ -45,11 +49,20 @@ const WeekSwipeArea = ({ onPrevious, onNext, children }: WeekSwipeAreaProps): Re
             onTouchStart={tabSwipe.pause}
             onTouchEnd={tabSwipe.resume}
             onTouchCancel={tabSwipe.resume}
+            onLayout={slide.onLayout}
+            style={styles.clip}
             {...swipe.panHandlers}
         >
-            {children}
+            <Animated.View style={{ transform: [{ translateX: slide.offsetX }] }}>
+                {children}
+            </Animated.View>
         </View>
     );
 };
+
+// The dates sliding out of the area are cut off at its edges.
+const styles = StyleSheet.create({
+    clip: { overflow: 'hidden' },
+});
 
 export default WeekSwipeArea;
