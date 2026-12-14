@@ -17,6 +17,16 @@ describe('parseWeightBody', () => {
         expect(parseWeightBody({ kg: '82,4 kg', date: '2026-12-13T07:12:00Z' }, NOW)).toMatchObject({ kg: 82.4 });
     });
 
+    it('reads one-element lists, as "Find Health Samples" gives them', () => {
+        expect(parseWeightBody({ kg: [82.4], date: ['2026-12-13T07:12:00Z'] }, NOW))
+            .toEqual({ kg: 82.4, measuredAt: '2026-12-13T07:12:00.000Z' });
+    });
+
+    it('names the value it refused', () => {
+        expect(parseWeightBody({ kg: [80, 81], date: '2026-12-13T07:12:00Z' }, NOW))
+            .toEqual({ error: 'kg-invalid', received: [80, 81] });
+    });
+
     it.each([
         [{ kg: 5, date: '2026-12-13T07:12:00Z' }, 'kg-invalid'],
         [{ kg: 'heavy', date: '2026-12-13T07:12:00Z' }, 'kg-invalid'],
@@ -24,7 +34,7 @@ describe('parseWeightBody', () => {
         [{ kg: 80, date: '2027-02-01T00:00:00Z' }, 'date-invalid'],
         [null, 'body-not-an-object'],
     ])('refuses %j', (body, error) => {
-        expect(parseWeightBody(body, NOW)).toEqual({ error });
+        expect(parseWeightBody(body, NOW)).toMatchObject({ error });
     });
 });
 

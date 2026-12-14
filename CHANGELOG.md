@@ -60,6 +60,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The Apple Health Shortcut's weight was refused (`kg-invalid`): Shortcuts sends the value of "Find Health Samples" as a one-element list, which is now accepted. A refused value is now shown in the Shortcut's answer
 - The settings screen stayed empty in the web app (iPhone home-screen app included) since the Apple Health import: a web file imported itself. A test now checks every web file for this
 - iPhone web app: ticking off a meal tries the haptic tap again. Safari stopped playing it for the hidden switch the app clicked by code; the tick buttons now carry a nearly invisible real switch that the finger toggles itself
 - Web: ingredients and dishes saved in quick succession (as the sample data does) no longer share one id, which made the dish form refuse every further ingredient as *already added*
