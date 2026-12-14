@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { applyDataEntries, exportAllData } from '@core/storage';
+import { SYNC_CHECK_INTERVAL_MS, SYNC_PULL_INTERVAL_MS } from '@core/constants';
 import { getSyncSnapshot, onSyncedDataChange, replaceDeviceDataWithAccount, startCloudSync, syncNow } from './cloudSync.web';
 
 const ME = 'me@example.org';
@@ -63,5 +64,25 @@ describe('cloud sync (web)', () => {
         expect(globalThis.fetch).toHaveBeenCalled();
         stop();
         expect(removeListener).toHaveBeenCalledWith('online', expect.any(Function));
+    });
+
+    it('pulls again on its own after a while, even with nothing to send', async () => {
+        jest.useFakeTimers();
+        Object.assign(window, { addEventListener: jest.fn(), removeEventListener: jest.fn() });
+        const pulls = (): number => jest.mocked(globalThis.fetch).mock.calls
+            .filter(([, init]) => (init as RequestInit | undefined)?.method !== 'POST').length;
+        const stop = startCloudSync();
+        await syncNow();
+        const pullsAfterStart = pulls();
+
+        // A look for local changes finds none, and the last pull is recent.
+        await jest.advanceTimersByTimeAsync(SYNC_CHECK_INTERVAL_MS);
+        expect(pulls()).toBe(pullsAfterStart);
+
+        // Half a minute on, it pulls.
+        await jest.advanceTimersByTimeAsync(SYNC_PULL_INTERVAL_MS);
+        expect(pulls()).toBeGreaterThan(pullsAfterStart);
+        stop();
+        jest.useRealTimers();
     });
 });

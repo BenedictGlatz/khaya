@@ -93,7 +93,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **654 tests across 104 suites, all passing.** A drop in that count means a test file
+Test baseline: **660 tests across 105 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -112,8 +112,8 @@ login (M4, [ADR 0013](docs/adr/0013-every-users-data-in-the-cloud-local-first.md
 `@core/sync`: it splits the stored web entries into records (one per ingredient, dish, preset, day of
 the meal plan, …), finds local changes by comparing with a shadow copy of the last synced state, and
 pulls then pushes through `GET`/`POST /api/sync` ([ADR 0016](docs/adr/0016-sync-records-of-the-web-storage.md)).
-It runs when the app opens, comes back to the front or gets the network back, and every 10 s looks
-for local changes. Screens never call it: `AppNavigator` starts it and mounts every screen afresh
+It runs when the app opens, comes back to the front or gets the network back, every 10 s looks
+for local changes, pulls at least every 30 s while the app is open, and on the sync button on Start. Screens never call it: `AppNavigator` starts it and mounts every screen afresh
 when it pulled data. The native app stays local-only (its `cloudSync.ts` does nothing). The only
 network calls allowed are those of `@core/sync` and `@core/healthImport` (web only: it pulls
 weigh-ins an iOS Shortcut sent from Apple Health,

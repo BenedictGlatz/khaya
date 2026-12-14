@@ -18,7 +18,7 @@ flowchart LR
         list(["List ingredients and dishes"])
         shopping(["Get the shopping list<br/>from the shopping day on"])
         stock(["Keep track of what is in stock"])
-        promote(["Turn a one-off meal into a dish,<br/>adding missing ingredients"])
+        promote(["Turn a one-off meal into a dish,<br/>adding missing ingredients<br/>#182"])
     end
 
     you --- addIngredient & editIngredient & addDish & editDish & delete & search

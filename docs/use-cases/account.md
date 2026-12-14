@@ -9,9 +9,9 @@ flowchart LR
 
     subgraph account["Account, sync, settings"]
         signIn(["Sign in to the web app<br/>(Cloudflare Access)"])
-        autoSync(["Sync automatically<br/>(open, return, network back, local change)"])
+        autoSync(["Sync automatically<br/>(open, return, network back,<br/>local change, every 30 s)"])
         syncStatus(["See the sync status"])
-        syncNow(["Sync now by hand"])
+        syncNow(["Sync now by hand<br/>(button on Start)"])
         firstSync(["Choose which data to keep<br/>on a new device"])
         backup(["Save or restore a backup"])
         clearAll(["Clear all data"])
@@ -28,9 +28,6 @@ flowchart LR
 
     signIn -. includes .-> autoSync
     syncNow -. includes .-> autoSync
-
-    classDef planned stroke-dasharray: 5 5
-    class syncNow planned
 ```
 
 Notes:

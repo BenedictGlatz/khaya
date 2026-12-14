@@ -15,6 +15,7 @@ import CompactCalorieMacros from '@features/dashboard/CompactCalorieMacros';
 import WeightHistory from '@features/dashboard/WeightHistory';
 import TodayCard, { useTodayNutrition } from '@features/dashboard/TodayCard';
 import { SettingsIcon } from '@features/dashboard/DashboardIcons';
+import SyncButton from '@features/dashboard/SyncButton';
 import { greetingKey } from '@features/dashboard/greeting';
 import { useDashboardProfile } from './useDashboardProfile';
 import strings from './DashboardScreen.i18n';
@@ -75,21 +76,24 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                         <Text style={styles.greeting}>{t(greetingKey(new Date().getHours()))},</Text>
                         <Text style={styles.userName}>{dashboard.profile?.name || t('fallbackName')}</Text>
                     </View>
-                    <TouchableOpacity
-                        style={styles.settingsButton}
-                        onPress={() => navigation.navigate('Settings')}
-                        accessibilityRole="button"
-                        accessibilityLabel={settingsLabel}
-                        testID="dashboard-settings"
-                    >
-                        <SettingsIcon color={colors.textSecondary} />
-                        {attention === 'none' ? null : (
-                            <View
-                                testID={`dashboard-sync-dot-${attention}`}
-                                style={[styles.syncDot, { backgroundColor: attention === 'action' ? colors.error : colors.warning }]}
-                            />
-                        )}
-                    </TouchableOpacity>
+                    <View style={styles.headerButtons}>
+                        <SyncButton />
+                        <TouchableOpacity
+                            style={styles.settingsButton}
+                            onPress={() => navigation.navigate('Settings')}
+                            accessibilityRole="button"
+                            accessibilityLabel={settingsLabel}
+                            testID="dashboard-settings"
+                        >
+                            <SettingsIcon color={colors.textSecondary} />
+                            {attention === 'none' ? null : (
+                                <View
+                                    testID={`dashboard-sync-dot-${attention}`}
+                                    style={[styles.syncDot, { backgroundColor: attention === 'action' ? colors.error : colors.warning }]}
+                                />
+                            )}
+                        </TouchableOpacity>
+                    </View>
                 </View>
 
                 <PhaseIndicator
@@ -155,6 +159,11 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         fontWeight: 'bold',
         color: colors.text,
         marginTop: 2,
+    },
+    // Sync now, then the settings gear, side by side on the right.
+    headerButtons: {
+        flexDirection: 'row',
+        gap: 8,
     },
     settingsButton: {
         padding: 10,

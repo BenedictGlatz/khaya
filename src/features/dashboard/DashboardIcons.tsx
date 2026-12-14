@@ -62,3 +62,22 @@ export const CalendarIcon = ({ color }: DashboardIconProps): ReactElement => (
     </Svg>
 );
 
+
+/**
+ * Two arrows in a circle, for the button that syncs now.
+ * @param props - Component props, see {@link DashboardIconProps}
+ * @returns The icon
+ */
+export const SyncIcon = ({ color }: DashboardIconProps): ReactElement => (
+    <Svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <Path d="M23 4V10H17" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <Path d="M1 20V14H7" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <Path
+            d="M3.51 9A9 9 0 0 1 18.36 5.64L23 10M1 14L5.64 18.36A9 9 0 0 0 20.49 15"
+            stroke={color}
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+        />
+    </Svg>
+);
