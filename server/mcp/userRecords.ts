@@ -14,6 +14,7 @@ export const DATA_KEYS = {
     mealPlans: '@fit_fuel_meal_plans',
     profile: '@fit_fuel_user_profile',
     weightHistory: '@fit_fuel_weight_history',
+    weekPresets: '@fit_fuel_week_presets',
 } as const;
 
 /** The part name of a record holding a whole entry. */
