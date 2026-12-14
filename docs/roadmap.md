@@ -94,8 +94,10 @@ Goal: the owner talks to Claude in the Claude app and the meal plan changes. See
 - ✅ `/api/mcp` route with the first tool set (`get_week_plan`, `list_dishes`, `list_ingredients`,
   `get_targets`, `set_meal`, `clear_meal`, `add_dish`) over the sync records; behind the Access
   login until the OAuth sign-in exists.
-- OAuth for the connector, logging in through GitHub, allowlisted; mapped to the same e-mail key
-  as the app's data, and let past the Access login by a bypass for `/api/mcp` (ADR 0013).
+- ✅ OAuth for the connector (code): logging in through GitHub, mapped to the same e-mail key as the
+  app's data, allowed when that account has synced data (ADR 0017).
+- OAuth for the connector (owner, #139): GitHub OAuth app, its id and secret as Pages secrets, an
+  Access bypass for `/api/mcp` and `/.well-known` (`docs/guides/web-hosting.md`, section 7).
 - Connector added in the Claude app; voice tested.
 
 Done when: "plan next week's dinners from my dishes, around 700 kcal each" in the Claude app results

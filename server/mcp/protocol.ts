@@ -2,12 +2,15 @@
  * /api/mcp: the Model Context Protocol over Streamable HTTP, so Claude can plan
  * meals with the user's own data (ADR 0002). Each POST carries one JSON-RPC
  * message and gets one JSON answer; the server never starts a stream, so GET
- * is refused. Until the OAuth sign-in exists (#139) the route sits behind the
- * Access login like the rest of the app.
+ * is refused. Claude signs in with an OAuth token (ADR 0017, `server/oauth/`);
+ * the Access login works too, while the route is not yet let past Access.
  */
 import type { KeyFetcher } from '../accessAuth';
 import type { ServerEnv } from '../env';
-import { HTTP, json } from '../http';
+import { HTTP, json, notConfigured } from '../http';
+import { OAUTH_PATHS } from '../oauth/oauthClients';
+import { bearerUser } from '../oauth/oauthToken';
+import { ensureSchema } from '../schema';
 import { signedInUser } from '../sync';
 import { ToolInputError } from './toolInput';
 import type { ToolArguments } from './toolInput';
@@ -123,12 +126,52 @@ const answer = async (context: ToolContext, message: RpcMessage, id: RequestId):
 };
 
 /**
+ * The 401 that tells a client where to sign in (RFC 9728): the address of the
+ * metadata naming this server's sign-in.
+ * @param request - The incoming request
+ * @param error - `invalid_token` when a token was sent but is not valid
+ * @returns The response
+ */
+const signInRequired = (request: Request, error?: 'invalid_token'): Response => {
+    const metadata = `${new URL(request.url).origin}${OAUTH_PATHS.resourceMetadata}`;
+    const challenge = `Bearer ${error ? `error="${error}", ` : ''}resource_metadata="${metadata}"`;
+    return new Response(JSON.stringify({ error: error ?? 'not-signed-in' }), {
+        status: HTTP.unauthorized,
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'WWW-Authenticate': challenge },
+    });
+};
+
+/**
+ * Who is calling: the user of an OAuth access token, or else of the Access login.
+ * @param request - The incoming request
+ * @param env - The function's environment
+ * @param fetchKeys - Where the Access public keys come from; replaced in tests
+ * @param now - The current time in milliseconds
+ * @returns The database and the user, or the response to give instead
+ */
+const mcpSession = async (
+    request: Request,
+    env: ServerEnv,
+    fetchKeys: KeyFetcher | undefined,
+    now: number,
+): Promise<{ db: D1Database; user: string } | Response> => {
+    if (!env.DB) return notConfigured();
+    await ensureSchema(env.DB);
+    const tokenUser = await bearerUser(request, env.DB, now);
+    if (tokenUser === 'invalid') return signInRequired(request, 'invalid_token');
+    if (tokenUser !== null) return { db: env.DB, user: tokenUser };
+
+    const session = await signedInUser(request, env, fetchKeys);
+    return session instanceof Response && session.status === HTTP.unauthorized ? signInRequired(request) : session;
+};
+
+/**
  * POST /api/mcp: one JSON-RPC message from Claude.
  * @param request - The incoming request
  * @param env - The function's environment
  * @param fetchKeys - Where the Access public keys come from; replaced in tests
  * @param now - The current time in milliseconds; replaced in tests
- * @returns The JSON-RPC answer; 202 for a notification; 401, 413 or 503 before any
+ * @returns The JSON-RPC answer; 202 for a notification; 401 (pointing to the sign-in), 413 or 503 before any
  */
 export const handleMcpPost = async (
     request: Request,
@@ -136,7 +179,7 @@ export const handleMcpPost = async (
     fetchKeys?: KeyFetcher,
     now: () => number = Date.now,
 ): Promise<Response> => {
-    const session = await signedInUser(request, env, fetchKeys);
+    const session = await mcpSession(request, env, fetchKeys, now());
     if (session instanceof Response) return session;
 
     const text = await request.text();

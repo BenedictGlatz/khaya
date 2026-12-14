@@ -1,8 +1,10 @@
 /**
  * The server's tables: those of the weight import, where imported weigh-ins
- * wait until each device has pulled them into its own weight history, and
- * those of the sync (ADR 0016), which keep every user's records.
+ * wait until each device has pulled them into its own weight history, those
+ * of the sync (ADR 0016), which keep every user's records, and those of
+ * Claude's sign-in (ADR 0017, `oauth/`).
  */
+import { OAUTH_TABLES } from './oauth/oauthTables';
 
 const STATEMENTS = [
     // One key per user for the Shortcut; only its SHA-256 hash is stored.
@@ -37,6 +39,7 @@ const STATEMENTS = [
         user TEXT PRIMARY KEY,
         seq INTEGER NOT NULL
     )`,
+    ...OAUTH_TABLES,
 ];
 
 let ready: D1Database | null = null;
