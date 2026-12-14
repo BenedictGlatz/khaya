@@ -1,0 +1,87 @@
+# Choosing several list entries and deleting them, on the Ingredients and the
+# Dishes tab: a long press starts choosing, Cancel ends it, a tap adds or drops
+# a row, "All" takes every shown row, and Delete (after the confirmation) removes them.
+# The flow seeds the sample data first and narrows each list with the search, so
+# it works on a fresh install and after earlier runs (each seeding adds copies).
+appId: com.fitfuel.mobile
+---
+- runFlow: subflows/open_with_profile.yaml
+
+# Seed the sample ingredients and dishes from the settings.
+- tapOn:
+    id: "dashboard-settings"
+- scrollUntilVisible:
+    element:
+      id: "settings-seed"
+- tapOn:
+    id: "settings-seed"
+- tapOn: "OK"
+
+# Ingredients: a long press starts choosing, Cancel ends it again.
+- tapOn:
+    id: "tab-ingredients"
+- tapOn:
+    id: "ingredients-search"
+- inputText: "Tofu"
+- hideKeyboard
+- longPressOn:
+    id: "ingredient-row-.*"
+    index: 0
+- assertVisible:
+    id: "ingredients-selection-delete"
+- assertVisible:
+    id: "ingredient-check-.*"
+- tapOn:
+    id: "ingredients-selection-cancel"
+- assertNotVisible:
+    id: "ingredients-selection-delete"
+- assertVisible:
+    id: "ingredients-add"
+
+# Choose again, tap the chosen row to unselect it (choosing goes on, with
+# nothing chosen), then take every shown Tofu with "All" and delete them. "All"
+# unselects when every shown row is chosen, so it is tapped with none chosen.
+- longPressOn:
+    id: "ingredient-row-.*"
+    index: 0
+- tapOn:
+    id: "ingredient-row-.*"
+    index: 0
+- assertVisible:
+    id: "ingredients-selection-delete"
+- tapOn:
+    id: "ingredients-selection-all"
+- tapOn:
+    id: "ingredients-selection-delete"
+- tapOn: "(?i)(delete|löschen)"
+- assertNotVisible:
+    id: "ingredient-row-.*"
+- assertVisible:
+    id: "ingredients-add"
+
+# Dishes: a long press chooses the first bowl, a tap moves the choice to the
+# second, "All" then adds the rest, and Delete removes every bowl.
+- tapOn:
+    id: "tab-dishes"
+- tapOn:
+    id: "dishes-search"
+- inputText: "Bowl"
+- hideKeyboard
+- longPressOn:
+    id: "dish-row-.*"
+    index: 0
+- tapOn:
+    id: "dish-row-.*"
+    index: 0
+- tapOn:
+    id: "dish-row-.*"
+    index: 1
+- tapOn:
+    id: "dishes-selection-all"
+- tapOn:
+    id: "dishes-selection-delete"
+- tapOn: "(?i)(delete|löschen)"
+- assertNotVisible:
+    id: "dish-row-.*"
+- assertVisible:
+    id: "dishes-add"
