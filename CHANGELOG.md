@@ -70,6 +70,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- While choosing ingredients or dishes the list scrolls again: only the checkbox and a little around it choose an item, a swipe anywhere else on a card scrolls, and a tap there does nothing
 - Swiping between tabs no longer shows the neighbouring tab empty ("No dishes yet") until the swipe has ended, with its content jumping in afterwards; all tabs are ready from the start
 - Tests: the first test of the heavy screen and modal suites no longer times out when Jest's cache is cold (after a dependency change); each test may now take 20 s
 - A long press on an ingredient or dish no longer deletes it at once and then opens the next item in the list

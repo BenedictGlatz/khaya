@@ -72,8 +72,10 @@ describe('DishesScreen', () => {
         expect(getByTestId('dish-check-5').props.accessibilityState).toEqual({ checked: false });
         expect(queryByTestId('dishes-add')).toBeNull();
 
-        // While choosing, a tap chooses instead of opening the dish.
+        // While choosing, a tap on the row neither opens nor chooses (that space scrolls); the checkbox chooses.
         fireEvent.press(getByTestId('dish-row-6'));
+        expect(getByTestId('dish-check-6').props.accessibilityState).toEqual({ checked: false });
+        fireEvent.press(getByTestId('dish-check-6'));
         expect(tapFeedback).toHaveBeenCalledTimes(2);
         expect(getByTestId('dish-check-6').props.accessibilityState).toEqual({ checked: true });
 
