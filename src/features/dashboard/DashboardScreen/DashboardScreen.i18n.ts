@@ -7,6 +7,8 @@ export default defineTranslations('DashboardScreen', {
         goodAfternoon: 'Good Afternoon',
         goodEvening: 'Good Evening',
         openSettings: 'Settings',
+        syncWaiting: 'Settings, changes not saved to your account yet',
+        syncAction: 'Settings, the cloud sync needs you',
         fallbackName: 'User',
     },
     de: {
@@ -14,6 +16,8 @@ export default defineTranslations('DashboardScreen', {
         goodAfternoon: 'Guten Nachmittag',
         goodEvening: 'Guten Abend',
         openSettings: 'Einstellungen',
+        syncWaiting: 'Einstellungen, Änderungen noch nicht im Konto gespeichert',
+        syncAction: 'Einstellungen, die Cloud-Synchronisierung braucht dich',
         fallbackName: 'Nutzer',
     },
 });

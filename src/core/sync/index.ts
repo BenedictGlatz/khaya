@@ -9,3 +9,5 @@ export {
 } from './cloudSync';
 export type { SyncedDataChange } from './cloudSync';
 export type { SyncSnapshot, SyncStatus } from './syncTypes';
+export { syncAttention } from './syncAttention';
+export type { SyncAttention } from './syncAttention';

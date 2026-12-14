@@ -4,7 +4,16 @@ import { loadUserProfile, getLatestWeight } from '@core/storage';
 import { normalizeProfileSettings } from '@core/calculations';
 import type { RootScreenProps } from '@navigation/types';
 import { ThemeProvider } from '@theme/ThemeContext';
+import { useSyncSnapshot } from '@shared/useSyncSnapshot';
+import type { SyncSnapshot, SyncStatus } from '@core/sync';
 import DashboardScreen from './DashboardScreen';
+
+// The sync as the dot reads it; by default as on native, where the app stays local.
+let mockSnapshot: SyncSnapshot = { status: 'unsupported', pendingChanges: 0, lastSyncAt: null, user: null };
+jest.mock('@shared/useSyncSnapshot', () => ({ useSyncSnapshot: jest.fn(() => mockSnapshot) }));
+const syncStands = (status: SyncStatus, pendingChanges = 0): void => {
+    mockSnapshot = { status, pendingChanges, lastSyncAt: null, user: 'me@example.org' };
+};
 
 const navigation = { navigate: jest.fn() };
 
@@ -16,6 +25,7 @@ const renderScreen = () => {
 describe('DashboardScreen', () => {
     beforeEach(() => {
         navigation.navigate.mockClear();
+        syncStands('unsupported');
         jest.mocked(loadUserProfile).mockResolvedValue(null);
         jest.mocked(getLatestWeight).mockResolvedValue(null);
     });
@@ -43,4 +53,29 @@ describe('DashboardScreen', () => {
         expect(navigation.navigate).toHaveBeenCalledWith('Settings');
     });
 
+    it('shows no dot on the gear while the sync needs nothing', async () => {
+        syncStands('synced', 2);
+        const { queryByTestId } = renderScreen();
+        await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
+        expect(queryByTestId('dashboard-sync-dot-waiting')).toBeNull();
+        expect(queryByTestId('dashboard-sync-dot-action')).toBeNull();
+    });
+
+    it('shows an amber dot while changes wait after a failed attempt', async () => {
+        syncStands('offline', 3);
+        const { getByTestId, getByLabelText } = renderScreen();
+        await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
+        expect(getByTestId('dashboard-sync-dot-waiting')).toBeTruthy();
+        expect(getByLabelText('DashboardScreen:syncWaiting')).toBeTruthy();
+    });
+
+    it('shows a red dot when only the user can fix the sync', async () => {
+        syncStands('signed-out');
+        const { getByTestId, getByLabelText } = renderScreen();
+        await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
+        expect(getByTestId('dashboard-sync-dot-action')).toBeTruthy();
+        fireEvent.press(getByLabelText('DashboardScreen:syncAction'));
+        expect(navigation.navigate).toHaveBeenCalledWith('Settings');
+        expect(useSyncSnapshot).toHaveBeenCalled();
+    });
 });

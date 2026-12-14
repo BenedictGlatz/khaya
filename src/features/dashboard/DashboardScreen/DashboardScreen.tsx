@@ -19,6 +19,8 @@ import { greetingKey } from '@features/dashboard/greeting';
 import { useDashboardProfile } from './useDashboardProfile';
 import strings from './DashboardScreen.i18n';
 import { TOP_FADE_HEIGHT } from '@core/constants';
+import { syncAttention } from '@core/sync';
+import { useSyncSnapshot } from '@shared/useSyncSnapshot';
 
 /**
  * The home screen: a greeting, the goal phase, today's meals and what has been
@@ -33,6 +35,10 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
     const [refreshing, setRefreshing] = useState(false);
 
     const dashboard = useDashboardProfile();
+    // A dot on the gear only when the cloud sync needs attention (#154): red when only
+    // the user can fix it, amber when changes wait because the last attempt failed.
+    const attention = syncAttention(useSyncSnapshot());
+    const settingsLabel = { none: t('openSettings'), waiting: t('syncWaiting'), action: t('syncAction') }[attention];
     const { reload: reloadProfile } = dashboard;
 
     // The local calendar day the screen opened on.
@@ -73,10 +79,16 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                         style={styles.settingsButton}
                         onPress={() => navigation.navigate('Settings')}
                         accessibilityRole="button"
-                        accessibilityLabel={t('openSettings')}
+                        accessibilityLabel={settingsLabel}
                         testID="dashboard-settings"
                     >
                         <SettingsIcon color={colors.textSecondary} />
+                        {attention === 'none' ? null : (
+                            <View
+                                testID={`dashboard-sync-dot-${attention}`}
+                                style={[styles.syncDot, { backgroundColor: attention === 'action' ? colors.error : colors.warning }]}
+                            />
+                        )}
                     </TouchableOpacity>
                 </View>
 
@@ -147,6 +159,17 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         padding: 10,
         backgroundColor: colors.surface,
         borderRadius: 12,
+    },
+    // Top right on the gear's button, ringed in the button's colour so it stands apart.
+    syncDot: {
+        position: 'absolute',
+        top: 5,
+        right: 5,
+        width: 10,
+        height: 10,
+        borderRadius: 5,
+        borderWidth: 2,
+        borderColor: colors.surface,
     },
 });
 
