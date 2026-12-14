@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { loadWeightHistory, saveWeightEntry } from '@core/storage';
 import type { ISODate, WeightHistory } from '@core/storage/types';
+import { toLocalISODate } from '@core/utils/dates';
 import { createLogger } from '@core/logger';
 import { importHealthWeights } from '@core/healthImport';
 import { latestChange, latestWeight, toChartPoints } from '@features/dashboard/weightChartData';
@@ -19,6 +20,8 @@ export interface WeightHistoryState {
     currentWeight: number;
     /** Change from the previous weigh-in, in kg. */
     change: number;
+    /** The weight saved for today (typed in or imported), or null when today has none. */
+    todayWeight: number | null;
     /** Stores a weigh-in and reloads. */
     saveEntry: (date: ISODate, weight: number) => Promise<void>;
 }
@@ -61,6 +64,7 @@ export const useWeightHistory = (fallbackWeight: number): WeightHistoryState => 
         points: toChartPoints(history, view, new Date()),
         currentWeight: latestWeight(history) ?? fallbackWeight,
         change: latestChange(history),
+        todayWeight: history[toLocalISODate(new Date())]?.weight ?? null,
         saveEntry,
     };
 };

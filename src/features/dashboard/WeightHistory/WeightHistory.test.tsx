@@ -39,4 +39,14 @@ describe('WeightHistory', () => {
         fireEvent.press(getByText('common:save'));
         await waitFor(() => expect(saveWeightEntry).toHaveBeenCalledWith(toLocalISODate(new Date()), 79.4));
     });
+
+    it("opens the dialog with today's saved weight, e.g. one imported from Apple Health", async () => {
+        jest.mocked(loadWeightHistory).mockResolvedValue({
+            [toLocalISODate(new Date())]: { weight: 98.3, timestamp: '' },
+        });
+        const { findByText, getByText, getByLabelText } = renderSection();
+        await findByText('WeightHistory:weightKg');
+        fireEvent.press(getByText('WeightHistory:currentWeight'));
+        expect(getByLabelText('WeightInputModal:weight').props.value).toBe('98.3');
+    });
 });

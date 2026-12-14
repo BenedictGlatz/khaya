@@ -16,18 +16,21 @@ type DateMode = 'today' | 'custom';
 /** Props of {@link WeightInputModal}. */
 export interface WeightInputModalProps {
     visible: boolean;
+    /** The weight already saved for today; the field starts with it so it can be checked or corrected. */
+    todayWeight?: number | null;
     onClose: () => void;
     /** Called with the date and the weight in kg once both are valid. */
     onSave: (date: ISODate, weight: number) => void;
 }
 
 /**
- * A dialog to log a weight, for today or another past date. An invalid weight
- * or date is named under the fields instead of being ignored.
+ * A dialog to log a weight, for today or another past date. When today already
+ * has a weight, the field starts with it. An invalid weight or date is named
+ * under the fields instead of being ignored.
  * @param props - Component props, see {@link WeightInputModalProps}
  * @returns The rendered dialog
  */
-const WeightInputModal = ({ visible, onClose, onSave }: WeightInputModalProps): ReactElement => {
+const WeightInputModal = ({ visible, todayWeight = null, onClose, onSave }: WeightInputModalProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     const styles = createStyles(colors);
@@ -35,6 +38,16 @@ const WeightInputModal = ({ visible, onClose, onSave }: WeightInputModalProps): 
     const [dateMode, setDateMode] = useState<DateMode>('today');
     const [dateText, setDateText] = useState('');
     const [problem, setProblem] = useState<'invalidWeight' | 'invalidDate' | null>(null);
+
+    // Each time the dialog opens, the field starts with today's saved weight, if there is one.
+    // Adjusted while rendering rather than in an effect (see AddIngredientModal).
+    const [wasVisible, setWasVisible] = useState(false);
+    if (visible !== wasVisible) {
+        setWasVisible(visible);
+        if (visible && todayWeight !== null) {
+            setWeightText(String(todayWeight));
+        }
+    }
 
     const reset = (): void => {
         setWeightText('');

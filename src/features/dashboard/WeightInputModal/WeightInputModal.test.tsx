@@ -13,6 +13,27 @@ const renderDialog = () => {
 };
 
 describe('WeightInputModal', () => {
+    it("starts with today's saved weight, and empty without one", () => {
+        const withWeight = render(
+            <ThemeProvider><WeightInputModal visible todayWeight={98.3} onSave={jest.fn()} onClose={jest.fn()} /></ThemeProvider>,
+        );
+        expect(withWeight.getByLabelText('WeightInputModal:weight').props.value).toBe('98.3');
+        withWeight.unmount();
+
+        const { getByLabelText } = renderDialog();
+        expect(getByLabelText('WeightInputModal:weight').props.value).toBe('');
+    });
+
+    it('saves a corrected weight for today', () => {
+        const onSave = jest.fn();
+        const { getByText, getByLabelText } = render(
+            <ThemeProvider><WeightInputModal visible todayWeight={98.3} onSave={onSave} onClose={jest.fn()} /></ThemeProvider>,
+        );
+        fireEvent.changeText(getByLabelText('WeightInputModal:weight'), '88,5');
+        fireEvent.press(getByText('common:save'));
+        expect(onSave).toHaveBeenCalledWith(expect.any(String), 88.5);
+    });
+
     it('names an invalid weight instead of saving', () => {
         const { getByText, getByLabelText, onSave } = renderDialog();
         fireEvent.changeText(getByLabelText('WeightInputModal:weight'), 'abc');

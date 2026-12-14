@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- *Log weight* starts with the weight already saved for today (typed in earlier or imported from Apple Health), so it can be checked or corrected, instead of an empty field
 - Swiping between the tabs now moves the screen with the finger, like turning a page: halfway through you see half of each screen, and letting go slides the rest of the way or back. The bottom bar highlights the new tab as soon as a swipe passes halfway, with a short line that slides along. Tapping a tab still jumps straight to it
 - The shopping day and the first day of the planner week are now one setting: the shopping day picked in the profile is the day the meal planner week starts, and Settings shows it as *Shopping Day*. The profile's own shopping day used to be stored nowhere on iOS and Android and used by nothing; the week now starts on Monday until it is picked
 - System parts of the interface (keyboard, alerts, date pickers) follow the device's light or dark setting instead of always being light; the app's own theme is unchanged
