@@ -113,9 +113,13 @@ test('a one-off meal counts towards the day but not the shopping list', async ({
     await openTab(page, 'planner', 'screen-diet');
     await page.getByTestId('slot-add-dish').nth(2).click();
     await page.getByTestId('picker-one-off').click();
+    // The picker slides away first; while it is still there, its focus trap can take the typing.
+    await expect(page.getByTestId('dish-picker')).toHaveCount(0);
     await settled(page.getByTestId('one-off-name'));
     await page.getByTestId('one-off-name').fill('Döner at the station');
+    await expect(page.getByTestId('one-off-name')).toHaveValue('Döner at the station');
     await page.getByTestId('one-off-calories').fill('750');
+    await expect(page.getByTestId('one-off-calories')).toHaveValue('750');
     await page.getByTestId('one-off-save').click();
 
     await expect(page.getByTestId('screen-diet').getByText('Döner at the station')).toBeVisible();
