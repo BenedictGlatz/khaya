@@ -18,6 +18,7 @@ import TargetSummaryCard from '@features/diet/TargetSummaryCard';
 import MealSlotSection from '@features/diet/MealSlotSection';
 import DishPickerModal from '@features/diet/DishPickerModal';
 import PortionSliderModal from '@features/diet/PortionSliderModal';
+import OneOffMealModal from '@features/diet/OneOffMealModal';
 import CalendarModal from '@features/diet/CalendarModal';
 import PresetMenuModal from '@features/diet/PresetMenuModal';
 import { MoreIcon } from '@features/diet/DietIcons';
@@ -51,8 +52,10 @@ const DietScreen = (): ReactElement => {
     const [pickingFor, setPickingFor] = useState<MealSlot | null>(null);
     // The planned meal whose portions are being set on the slider.
     const [portionsFor, setPortionsFor] = useState<MealPlanEntry | null>(null);
+    // The slot a one-off meal is being entered for.
+    const [oneOffFor, setOneOffFor] = useState<MealSlot | null>(null);
 
-    const { weekStartDay, targets, calorieTolerance, dishes } = usePlannerProfile();
+    const { weekStartDay, targets, calorieTolerance, dishes, ingredients } = usePlannerProfile();
     const plannerWeek = usePlannerWeek(weekStartDay);
     const { week, selectedDate } = plannerWeek;
     const day = useDayPlan(selectedDate);
@@ -153,9 +156,11 @@ const DietScreen = (): ReactElement => {
 
             <PortionSliderModal
                 meal={portionsFor}
+                dish={dishes.find(dish => dish.id === portionsFor?.dishId)}
+                ingredients={ingredients}
                 onClose={() => setPortionsFor(null)}
-                onSave={portions => {
-                    if (portionsFor) void day.setServings(portionsFor, portions);
+                onSave={(portions, tuning) => {
+                    if (portionsFor) void day.saveMeal(portionsFor, portions, tuning);
                     setPortionsFor(null);
                 }}
             />
@@ -165,7 +170,20 @@ const DietScreen = (): ReactElement => {
                 slotLabel={pickingFor ? slotLabel(pickingFor) : ''}
                 dishes={dishes}
                 onSelect={dish => { void handleSelectDish(dish); }}
+                onOneOff={() => {
+                    setOneOffFor(pickingFor);
+                    setPickingFor(null);
+                }}
                 onClose={() => setPickingFor(null)}
+            />
+            <OneOffMealModal
+                visible={oneOffFor !== null}
+                slotLabel={oneOffFor ? slotLabel(oneOffFor) : ''}
+                onClose={() => setOneOffFor(null)}
+                onSave={meal => {
+                    if (oneOffFor) void day.addOneOff(oneOffFor, meal);
+                    setOneOffFor(null);
+                }}
             />
             <CalendarModal
                 visible={openDialog === 'calendar'}

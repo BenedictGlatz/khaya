@@ -8,6 +8,8 @@ export default defineTranslations('PlannedMealRow', {
         portions: 'Portions',
         kcalProtein: '{{calories}} kcal • {{protein}}g Protein',
         remove: 'Remove',
+        oneOff: 'one-off',
+        tuned: 'adjusted',
     },
     de: {
         eaten: 'Gegessen',
@@ -15,5 +17,7 @@ export default defineTranslations('PlannedMealRow', {
         portions: 'Portionen',
         kcalProtein: '{{calories}} kcal • {{protein}}g Protein',
         remove: 'Entfernen',
+        oneOff: 'einmalig',
+        tuned: 'angepasst',
     },
 });

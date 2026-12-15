@@ -1,0 +1,58 @@
+# The portion dialog also lists one portion's ingredients: changing one marks
+# the planned meal as adjusted. The dish picker also plans a one-off meal,
+# a name and its calories without a dish, marked as one-off in the planner.
+appId: com.fitfuel.mobile
+---
+- runFlow: subflows/open_with_profile.yaml
+
+# Sample dishes to plan from.
+- tapOn:
+    id: "dashboard-settings"
+- scrollUntilVisible:
+    element:
+      id: "settings-seed"
+- tapOn:
+    id: "settings-seed"
+- tapOn: "OK"
+
+- tapOn:
+    id: "tab-planner"
+- tapOn:
+    id: "slot-add-dish"
+    index: 0
+- tapOn:
+    text: "Grilled Chicken.*"
+    index: 0
+
+# Less of the first ingredient in this meal only.
+- tapOn:
+    id: "portion-badge"
+    text: "1x"
+- tapOn:
+    id: "tuning-grams-.*"
+    index: 0
+- eraseText
+- inputText: "10"
+- hideKeyboard
+- assertVisible: "changed|geändert"
+- tapOn: "Save|Speichern"
+# The marker is part of the row's kcal line (on Android a nested text has no id of its own).
+- assertVisible: ".*(adjusted|angepasst).*"
+
+# A meal out, without a dish.
+- tapOn:
+    id: "slot-add-dish"
+    index: 0
+- tapOn:
+    id: "picker-one-off"
+- tapOn:
+    id: "one-off-name"
+- inputText: "Test meal out"
+- tapOn:
+    id: "one-off-calories"
+- inputText: "650"
+- hideKeyboard
+- tapOn:
+    id: "one-off-save"
+- assertVisible: "Test meal out"
+- assertVisible: ".*(one-off|einmalig).*"

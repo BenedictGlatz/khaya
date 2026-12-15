@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
-import { loadUserProfile, getLatestWeight, loadAllDishes } from '@core/storage';
-import type { Dish, UserProfile } from '@core/storage/types';
+import { loadUserProfile, getLatestWeight, loadAllDishes, loadAllIngredients } from '@core/storage';
+import type { Dish, Ingredient, UserProfile } from '@core/storage/types';
 import { FALLBACK_TARGETS, dailyTargets, normalizeProfileSettings } from '@core/calculations';
 import type { DailyTargets } from '@core/calculations';
 import { createLogger } from '@core/logger';
@@ -19,30 +19,35 @@ export interface PlannerProfile {
     calorieTolerance: number;
     /** Every dish, for the dish picker. */
     dishes: Dish[];
+    /** Every ingredient, for tuning a planned dish. */
+    ingredients: Ingredient[];
 }
 
 interface LoadedProfile {
     profile: UserProfile | null;
     weight: number | null;
     dishes: Dish[];
+    ingredients: Ingredient[];
 }
 
 /**
  * The parts of the profile the planner needs: the first weekday, the targets
- * and their tolerance, plus the dishes to pick from. Reloaded each time the
+ * and their tolerance, plus the dishes to pick from and the ingredients to tune them with. Reloaded each time the
  * planner comes into focus, so changes in the settings apply at once.
  * @returns The settings, targets and dishes
  */
 export const usePlannerProfile = (): PlannerProfile => {
-    const [loaded, setLoaded] = useState<LoadedProfile>({ profile: null, weight: null, dishes: [] });
+    const [loaded, setLoaded] = useState<LoadedProfile>({ profile: null, weight: null, dishes: [], ingredients: [] });
 
     useLoadWhenShown(
         useCallback(() => {
             let isActive = true;
             const load = async (): Promise<void> => {
-                const [profile, latest, dishes] = await Promise.all([loadUserProfile(), getLatestWeight(), loadAllDishes()]);
+                const [profile, latest, dishes, ingredients] = await Promise.all([
+                    loadUserProfile(), getLatestWeight(), loadAllDishes(), loadAllIngredients(),
+                ]);
                 // The latest weigh-in wins: the profile's weight is the one given at setup.
-                if (isActive) setLoaded({ profile, weight: latest?.weight ?? profile?.weight ?? null, dishes });
+                if (isActive) setLoaded({ profile, weight: latest?.weight ?? profile?.weight ?? null, dishes, ingredients });
             };
             load().catch(error => logger.error('Failed to load the planner profile:', error));
             return () => {
@@ -51,7 +56,7 @@ export const usePlannerProfile = (): PlannerProfile => {
         }, []),
     );
 
-    const { profile, weight, dishes } = loaded;
+    const { profile, weight, dishes, ingredients } = loaded;
     const settings = normalizeProfileSettings(profile?.settings);
     const targets = profile ? dailyTargets(profile, weight, settings.goalPhase) : { ...FALLBACK_TARGETS };
 
@@ -60,5 +65,6 @@ export const usePlannerProfile = (): PlannerProfile => {
         targets,
         calorieTolerance: settings.rangeLimiters[settings.goalPhase],
         dishes,
+        ingredients,
     };
 };

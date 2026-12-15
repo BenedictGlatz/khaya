@@ -7,7 +7,7 @@ import type { ThemeColors } from '@theme/colors';
 import type { Dish } from '@core/storage/types';
 import { useTranslations } from '@i18n/useTranslations';
 import { FoodIcon } from '@features/diet/DietIcons';
-import { CloseIcon } from '@shared/icons';
+import { CloseIcon, PlusIcon } from '@shared/icons';
 import strings from './DishPickerModal.i18n';
 
 // Alpha suffix for the tinted square behind a dish's icon.
@@ -20,15 +20,18 @@ export interface DishPickerModalProps {
     slotLabel: string;
     dishes: Dish[];
     onSelect: (dish: Dish) => void;
+    /** Opens the form for a meal without a dish. */
+    onOneOff: () => void;
     onClose: () => void;
 }
 
 /**
- * A sheet listing every dish with its calories and macros; tapping one adds it to the slot.
+ * A sheet listing every dish with its calories and macros; tapping one adds it
+ * to the slot. A button above the list plans a one-off meal instead.
  * @param props - Component props, see {@link DishPickerModalProps}
  * @returns The rendered sheet
  */
-const DishPickerModal = ({ visible, slotLabel, dishes, onSelect, onClose }: DishPickerModalProps): ReactElement => {
+const DishPickerModal = ({ visible, slotLabel, dishes, onSelect, onOneOff, onClose }: DishPickerModalProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     const styles = createStyles(colors);
@@ -43,6 +46,11 @@ const DishPickerModal = ({ visible, slotLabel, dishes, onSelect, onClose }: Dish
                             <CloseIcon color={colors.text} />
                         </TouchableOpacity>
                     </View>
+
+                    <TouchableOpacity style={styles.oneOffButton} onPress={onOneOff} accessibilityRole="button" testID="picker-one-off">
+                        <PlusIcon color={colors.primary} size={18} />
+                        <Text style={styles.oneOffText}>{t('oneOff')}</Text>
+                    </TouchableOpacity>
 
                     {dishes.length === 0 ? (
                         <View style={styles.empty}>
@@ -91,6 +99,24 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         maxHeight: '80%',
         paddingBottom: 40,
         backgroundColor: colors.background,
+    },
+    oneOffButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        marginHorizontal: 20,
+        marginTop: 12,
+        paddingVertical: 12,
+        paddingHorizontal: 16,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderStyle: 'dashed',
+        borderColor: colors.primary,
+    },
+    oneOffText: {
+        fontSize: 15,
+        fontWeight: '600',
+        color: colors.primary,
     },
     header: {
         flexDirection: 'row',

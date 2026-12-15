@@ -6,10 +6,12 @@ import {
     loadDynamicSlots,
     saveDynamicSlots,
     saveMealPlanItem,
+    saveOneOffMeal,
+    setMealTuning,
     toggleMealConsumed,
     updateMealServings,
 } from '@core/storage';
-import type { DayMealPlan, ISODate, MealPlanEntry, MealSlot } from '@core/storage/types';
+import type { DayMealPlan, ISODate, MealPlanEntry, MealSlot, MealTuning, OneOffMeal } from '@core/storage/types';
 import { createLogger } from '@core/logger';
 import { nextSnackKey, snackKeysForDay } from '@features/diet/mealSlots';
 import { tapFeedback } from '@core/haptics';
@@ -27,7 +29,10 @@ export interface DayPlan {
     addDish: (slot: MealSlot, dishId: number) => Promise<void>;
     removeMeal: (slot: MealSlot, entryId: string) => Promise<void>;
     toggleEaten: (entryId: string) => Promise<void>;
-    setServings: (meal: MealPlanEntry, servings: number) => Promise<void>;
+    /** Stores what the portion dialog set: the portions, and the tuning (null: as in the dish). */
+    saveMeal: (meal: MealPlanEntry, servings: number, tuning: MealTuning | null) => Promise<void>;
+    /** Plans a meal without a dish in a slot. */
+    addOneOff: (slot: MealSlot, meal: OneOffMeal) => Promise<void>;
     addSnack: () => void;
     /** Removes a snack slot and every meal in it. */
     deleteSnack: (slot: MealSlot) => Promise<void>;
@@ -94,8 +99,16 @@ export const useDayPlan = (date: ISODate): DayPlan => {
         await reload();
     };
 
-    const setServings = async (meal: MealPlanEntry, servings: number): Promise<void> => {
-        await updateMealServings(meal.entryId, servings);
+    const saveMeal = async (meal: MealPlanEntry, servings: number, tuning: MealTuning | null): Promise<void> => {
+        if (servings !== meal.servingsEaten) await updateMealServings(meal.entryId, servings);
+        // Only a dish can be tuned, and only a change is written.
+        const wasTuned = meal.tuning !== undefined;
+        if (meal.dishId !== null && (tuning !== null || wasTuned)) await setMealTuning(meal.entryId, tuning);
+        await reload();
+    };
+
+    const addOneOff = async (slot: MealSlot, meal: OneOffMeal): Promise<void> => {
+        await saveOneOffMeal(date, slot, meal);
         await reload();
     };
 
@@ -111,5 +124,5 @@ export const useDayPlan = (date: ISODate): DayPlan => {
         setPlan(await getMealPlanForDate(date));
     };
 
-    return { plan, snackKeys, reload, addDish, removeMeal, toggleEaten, setServings, addSnack, deleteSnack };
+    return { plan, snackKeys, reload, addDish, removeMeal, toggleEaten, saveMeal, addOneOff, addSnack, deleteSnack };
 };

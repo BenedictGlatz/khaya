@@ -20,14 +20,15 @@ export interface PlannedMealRowProps {
     /** The slot's color, for the checkbox. */
     color: string;
     onToggleEaten: () => void;
-    /** Opens the portion slider. */
+    /** Opens the portion dialog. */
     onEditServings: () => void;
     onRemove: () => void;
 }
 
 /**
  * One planned meal: a checkbox to mark it eaten, its name, calories and
- * protein, a portion badge that opens the portion slider, and a remove button.
+ * protein (marked when it is a one-off or tuned), a portion badge that opens
+ * the portion dialog, and a remove button.
  * @param props - Component props, see {@link PlannedMealRowProps}
  * @returns The rendered row
  */
@@ -36,6 +37,7 @@ const PlannedMealRow = ({ meal, color, onToggleEaten, onEditServings, onRemove }
     const { t } = useTranslations(strings);
     const styles = createStyles(colors);
     const isEaten = meal.consumedAt !== null;
+    const kind = meal.oneOff ? 'oneOff' : meal.tuning ? 'tuned' : null;
 
     return (
         <View style={styles.row}>
@@ -58,6 +60,8 @@ const PlannedMealRow = ({ meal, color, onToggleEaten, onEditServings, onRemove }
                 <Text style={[styles.name, isEaten ? styles.nameEaten : null]}>{meal.dishName}</Text>
                 <Text style={styles.details}>
                     {t('kcalProtein', { calories: Math.round(meal.calories), protein: Math.round(meal.protein) })}
+                    {/* A meal without a dish, or a dish changed for this meal only (ADR 0019). */}
+                    {kind ? <Text style={styles.kind} testID={`meal-${kind}`}>{`  ${t(kind)}`}</Text> : null}
                 </Text>
             </View>
             <TouchableOpacity onPress={onEditServings} hitSlop={{ ...HIT_SLOP, left: 6, right: 6 }} accessibilityLabel={t('portions')}>
@@ -105,6 +109,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     details: {
         fontSize: 13,
         color: colors.textSecondary,
+    },
+    kind: {
+        fontWeight: '600',
+        color: colors.primary,
     },
     portionBadge: {
         paddingHorizontal: 8,
