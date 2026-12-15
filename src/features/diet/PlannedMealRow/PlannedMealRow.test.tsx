@@ -24,8 +24,10 @@ describe('PlannedMealRow', () => {
         fireEvent.press(getByLabelText('PlannedMealRow:notEaten'));
         fireEvent.press(getByLabelText('PlannedMealRow:portions'));
         fireEvent.press(getByLabelText('PlannedMealRow:remove'));
+        // The meal itself opens the same dialog as the badge: portions and fine-tuning.
+        fireEvent.press(getByLabelText('PlannedMealRow:adjust'));
         expect(onToggleEaten).toHaveBeenCalledTimes(1);
-        expect(onEditServings).toHaveBeenCalledTimes(1);
+        expect(onEditServings).toHaveBeenCalledTimes(2);
         expect(onRemove).toHaveBeenCalledTimes(1);
     });
 

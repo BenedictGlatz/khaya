@@ -77,7 +77,8 @@ test('dragging the portion slider to the right gives more portions', async ({ pa
 test('one meal is fine-tuned without changing the dish, and the shopping list follows', async ({ page }) => {
     await openApp(page, LUNCH_TODAY);
     await openTab(page, 'planner', 'screen-diet');
-    await page.getByTestId('portion-badge').click();
+    // A tap on the meal itself opens the dialog, as the badge does.
+    await page.getByTestId('planned-meal-open').click();
     await settled(page.getByTestId('tuning-grams-1'));
 
     // 80 g pasta instead of 125 g, and no mince.
