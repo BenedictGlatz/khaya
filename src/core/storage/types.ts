@@ -7,9 +7,11 @@
  * checker prove it. Everything above the storage layer sees only these types,
  * never SQLite rows; the M4 sync layer and the M5 MCP server reuse them.
  */
-import type { ActivityHours, MealTuning, Nutrition, OneOffMeal, ProfileSettings, RawProfileSettings } from '@core/calculations';
+import type {
+    ActivityHours, MealTuning, Nutrition, OneOffMeal, PresetMeal, ProfileSettings, RawProfileSettings,
+} from '@core/calculations';
 
-export type { MealTuning, OneOffMeal } from '@core/calculations';
+export type { MealTuning, OneOffMeal, PresetMeal, PresetMealDetails } from '@core/calculations';
 
 /** A calendar date as 'YYYY-MM-DD'. */
 export type ISODate = string;
@@ -204,8 +206,11 @@ export type ToggleConsumedResult = ISODateTime | null | false;
 
 // ==================== WEEK PRESETS ====================
 
-/** Dish ids per slot per weekday; the day key is the weekday index '0'–'6'. */
-export type WeekPresetDays = Record<string, Record<MealSlot, number[]>>;
+/**
+ * Meals per slot per weekday; the day key is the weekday index '0'–'6'. A meal
+ * is a dish id for one plain portion, or its details (ADR 0019).
+ */
+export type WeekPresetDays = Record<string, Record<MealSlot, PresetMeal[]>>;
 
 /** A saved week of meals that can be applied to any week. */
 export interface WeekPreset {
@@ -218,7 +223,7 @@ export interface WeekPreset {
 /** What is needed to save a preset. A slot may hold a single dish id (older format). */
 export interface WeekPresetInput {
     name: string;
-    days?: Record<string, Record<MealSlot, number | number[]>>;
+    days?: Record<string, Record<MealSlot, PresetMeal | PresetMeal[]>>;
 }
 
 // ==================== SETTINGS AND MAINTENANCE ====================
@@ -292,7 +297,7 @@ export interface StorageBackend {
     refreshDishTotalsForIngredientInDB: (ingredientId: number) => Promise<boolean>;
     deleteDishFromDB: (id: number) => Promise<boolean>;
 
-    saveMealPlanItemToDB: (date: ISODate, mealSlot: MealSlot, dishId: number, servingsEaten?: number) => Promise<boolean>;
+    saveMealPlanItemToDB: (date: ISODate, mealSlot: MealSlot, dishId: number, servingsEaten?: number, tuning?: MealTuning) => Promise<boolean>;
     getMealPlanForDateFromDB: (date: ISODate) => Promise<DayMealPlan>;
     getMealPlanForWeekFromDB: (startDate: ISODate, endDate: ISODate) => Promise<WeekMealPlan>;
     deleteMealPlanItemFromDB: (date: ISODate, mealSlot: MealSlot, entryId?: string | null) => Promise<boolean>;

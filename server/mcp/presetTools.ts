@@ -2,13 +2,15 @@
  * The MCP tools for week presets: saved weeks of meals the user can lay over
  * any week. They read and write `@fit_fuel_week_presets` in the web backend's
  * format (one record per preset; `days` maps the day's place in the week,
- * '0' to '6', to slot → dish ids), and apply a preset as the app does: each day
+ * '0' to '6', to slot → meals: a dish id, or a meal's portions, tuning or
+ * one-off values, ADR 0019), and apply a preset as the app does: each day
  * the preset holds replaces that day of the week, the other days stay.
  */
-import { mealEntryNutrition } from '@core/calculations';
-import type { WeekPreset, WeekPresetDays } from '@core/storage/types';
+import { fromPresetMeal, plannedMealNutrition, toPresetMeal } from '@core/calculations';
+import type { PlannedMealSpec } from '@core/calculations';
+import type { PresetMeal, WeekPreset, WeekPresetDays } from '@core/storage/types';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
-import { loadDishes, slotEntries } from './readTools';
+import { isOneOff, loadDishes, loadIngredients, slotEntries, tuningOf } from './readTools';
 import { ToolInputError, dateArgument, textArgument } from './toolInput';
 import type { ToolArguments } from './toolInput';
 import { DATA_KEYS, readList, readParts, writeParts } from './userRecords';
@@ -50,12 +52,14 @@ const loadPresets = async (context: ToolContext): Promise<WeekPreset[]> => {
 };
 
 /**
- * The dish ids of a stored preset slot, whatever format it was saved in.
- * @param slot - A slot of a preset day: a list of ids, or one id (older format)
- * @returns The dish ids
+ * The meals of a stored preset slot, whatever format it was saved in.
+ * @param slot - A slot of a preset day: a list of meals, or one dish id (older format)
+ * @returns The meals to plan, unreadable ones left out
  */
-const presetDishIds = (slot: unknown): number[] =>
-    (Array.isArray(slot) ? slot : [slot]).filter((id): id is number => typeof id === 'number');
+const presetMeals = (slot: unknown): PlannedMealSpec[] =>
+    (Array.isArray(slot) ? slot : [slot])
+        .map(fromPresetMeal)
+        .filter((meal): meal is PlannedMealSpec => meal !== null);
 
 /**
  * list_presets: each preset with its days, the dishes in them and their kcal,
@@ -64,7 +68,7 @@ const presetDishIds = (slot: unknown): number[] =>
  * @returns The presets for Claude
  */
 export const listPresets = async (context: ToolContext): Promise<unknown> => {
-    const [presets, dishes] = await Promise.all([loadPresets(context), loadDishes(context)]);
+    const [presets, dishes, ingredients] = await Promise.all([loadPresets(context), loadDishes(context), loadIngredients(context)]);
     const dishesById = new Map(dishes.map(dish => [dish.id, dish]));
 
     return {
@@ -73,12 +77,19 @@ export const listPresets = async (context: ToolContext): Promise<unknown> => {
                 .sort(([a], [b]) => Number(a) - Number(b))
                 .map(([dayKey, slots]) => {
                     let calories = 0;
-                    const meals: Record<string, { dishId: number; dish: string | null }[]> = {};
+                    const meals: Record<string, Record<string, unknown>[]> = {};
                     for (const [slot, value] of Object.entries(isObject(slots) ? slots : {})) {
-                        meals[slot] = presetDishIds(value).map(dishId => {
-                            const dish = dishesById.get(dishId);
-                            calories += mealEntryNutrition(dish, 1).calories;
-                            return { dishId, dish: dish?.name ?? null };
+                        meals[slot] = presetMeals(value).map(meal => {
+                            const dish = meal.dishId === null ? undefined : dishesById.get(meal.dishId);
+                            const mealCalories = plannedMealNutrition(meal, dish, ingredients).calories;
+                            calories += mealCalories;
+                            const shown: Record<string, unknown> = meal.oneOff
+                                ? { oneOff: meal.oneOff.name }
+                                : { dishId: meal.dishId, dish: dish?.name ?? null };
+                            if (meal.servingsEaten !== 1) shown.servingsEaten = meal.servingsEaten;
+                            if (meal.tuning) shown.tuned = true;
+                            shown.calories = Math.round(mealCalories);
+                            return shown;
                         });
                     }
                     return { dayOfWeek: Number(dayKey), meals, calories: Math.round(calories) };
@@ -96,7 +107,8 @@ export const listPresets = async (context: ToolContext): Promise<unknown> => {
 
 /**
  * save_preset: the meals of a planned week, saved under a name, as the app's
- * "save this week" does (dish ids only; portions and check-offs are not kept).
+ * "save this week" does: dishes with their portions and tuning, and one-off
+ * meals (ADR 0019); whether they were eaten is not kept.
  * @param context - Who is asking
  * @param args - `name`, and `start`: the week's first day
  * @returns The new preset's id and how many days it holds
@@ -110,13 +122,19 @@ export const savePreset = async (context: ToolContext, args: ToolArguments): Pro
     const days: WeekPresetDays = {};
     dates.forEach((date, dayIndex) => {
         const stored = plans.get(date);
-        const slots: Record<string, number[]> = {};
+        const slots: Record<string, PresetMeal[]> = {};
         for (const [slot, value] of Object.entries(isObject(stored) ? stored : {})) {
-            // One-off meals have no dish to keep in a preset.
-            const dishIds = slotEntries(value)
-                .map(entry => entry.dishId)
-                .filter((dishId): dishId is number => typeof dishId === 'number');
-            if (dishIds.length > 0) slots[slot] = dishIds;
+            const meals: PresetMeal[] = [];
+            for (const entry of slotEntries(value)) {
+                const meal = toPresetMeal({
+                    dishId: typeof entry.dishId === 'number' ? entry.dishId : null,
+                    servingsEaten: typeof entry.servingsEaten === 'number' ? entry.servingsEaten : 1,
+                    tuning: tuningOf(entry.tuning),
+                    oneOff: isOneOff(entry.oneOff) ? entry.oneOff : undefined,
+                });
+                if (meal !== null) meals.push(meal);
+            }
+            if (meals.length > 0) slots[slot] = meals;
         }
         if (Object.keys(slots).length > 0) days[String(dayIndex)] = slots;
     });
@@ -133,8 +151,8 @@ export const savePreset = async (context: ToolContext, args: ToolArguments): Pro
 
 /**
  * apply_preset: lays a preset over a week. Each day the preset holds replaces
- * that day's meals (one portion of each dish, not eaten yet); days the preset
- * leaves empty keep what they had. Dishes deleted since are left out.
+ * that day's meals (as saved: portions, tuning, one-off meals; not eaten yet);
+ * days the preset leaves empty keep what they had. Dishes deleted since are left out.
  * @param context - Who is asking
  * @param args - `presetId`, and `start`: the first day of the week to fill
  * @returns The days filled, and the ids of dishes that no longer exist
@@ -159,12 +177,19 @@ export const applyPreset = async (context: ToolContext, args: ToolArguments): Pr
         const day: Record<string, unknown[]> = {};
         for (const [slot, value] of Object.entries(isObject(slots) ? slots : {})) {
             const entries = [];
-            for (const dishId of presetDishIds(value)) {
-                if (!knownDishes.has(dishId)) {
-                    missingDishes.add(dishId);
+            for (const meal of presetMeals(value)) {
+                const entryId = newEntryId(now + entryCount);
+                if (meal.oneOff) {
+                    entries.push({ entryId, oneOff: meal.oneOff, servingsEaten: meal.servingsEaten, consumedAt: null });
+                } else if (meal.dishId !== null && knownDishes.has(meal.dishId)) {
+                    entries.push({
+                        entryId, dishId: meal.dishId, servingsEaten: meal.servingsEaten, consumedAt: null,
+                        ...(meal.tuning ? { tuning: meal.tuning } : {}),
+                    });
+                } else {
+                    if (meal.dishId !== null) missingDishes.add(meal.dishId);
                     continue;
                 }
-                entries.push({ entryId: newEntryId(now + entryCount), dishId, servingsEaten: 1, consumedAt: null });
                 entryCount += 1;
             }
             if (entries.length > 0) day[slot] = entries;

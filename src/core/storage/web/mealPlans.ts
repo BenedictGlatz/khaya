@@ -4,7 +4,7 @@ import { createLogger } from '@core/logger';
 import { STORAGE_KEYS, slotItems } from './keys';
 import type { StoredMealPlanEntry, StoredMealPlans } from './keys';
 import type {
-    DayMealPlan, Dish, ISODate, Ingredient, MealPlanEntry, MealSlot, OneOffMeal, WeekMealPlan,
+    DayMealPlan, Dish, ISODate, Ingredient, MealPlanEntry, MealSlot, MealTuning, OneOffMeal, WeekMealPlan,
 } from '../types';
 
 const logger = createLogger('WebDB:mealPlans');
@@ -124,6 +124,7 @@ const toDayMealPlan = (
  * @param mealSlot - The meal slot identifier
  * @param dishId - The dish ID to assign
  * @param [servingsEaten] - Portions of that dish this entry represents
+ * @param [tuning] - Grams per portion that differ from the dish (ADR 0019)
  * @returns True if saved successfully, false on error
  */
 export const saveMealPlanItemToDB = async (
@@ -131,9 +132,12 @@ export const saveMealPlanItemToDB = async (
     mealSlot: MealSlot,
     dishId: number,
     servingsEaten = 1,
+    tuning?: MealTuning,
 ): Promise<boolean> => {
     try {
-        await appendEntry(date, mealSlot, { dishId, servingsEaten: normalizeServings(servingsEaten), consumedAt: null });
+        const entry: Omit<StoredMealPlanEntry, 'entryId'> = { dishId, servingsEaten: normalizeServings(servingsEaten), consumedAt: null };
+        if (isTuned(tuning)) entry.tuning = tuning;
+        await appendEntry(date, mealSlot, entry);
         return true;
     } catch (error) {
         logger.error('Error saving meal plan item:', error);

@@ -1,5 +1,5 @@
 import {
-    isTuned, linesNutrition, plannedMealNutrition, plannedMealShoppingLines, tunedPortionLines,
+    fromPresetMeal, isTuned, linesNutrition, plannedMealNutrition, plannedMealShoppingLines, toPresetMeal, tunedPortionLines,
 } from './plannedMeal';
 import type { IngredientValues, PlannedDish } from './plannedMeal';
 
@@ -105,5 +105,30 @@ describe('plannedMealShoppingLines', () => {
 
     it('needs nothing for a one-off meal', () => {
         expect(plannedMealShoppingLines({ oneOff: { name: 'Döner', calories: 700, protein: 35, carbs: 60, fat: 30 } }, undefined)).toEqual([]);
+    });
+});
+
+describe('toPresetMeal and fromPresetMeal', () => {
+    const doener = { name: 'Döner', calories: 700, protein: 35, carbs: 60, fat: 30 };
+
+    it('keeps one plain portion as a bare dish id, as presets always held', () => {
+        expect(toPresetMeal({ dishId: 7, servingsEaten: 1 })).toBe(7);
+        expect(fromPresetMeal(7)).toEqual({ dishId: 7, servingsEaten: 1 });
+    });
+
+    it('keeps portions, tuning and one-off meals as details', () => {
+        expect(toPresetMeal({ dishId: 7, servingsEaten: 1.5, tuning: { [PASTA]: 80 } }))
+            .toEqual({ dishId: 7, servingsEaten: 1.5, tuning: { [PASTA]: 80 } });
+        expect(toPresetMeal({ dishId: null, servingsEaten: 1, oneOff: doener })).toEqual({ oneOff: doener });
+        expect(fromPresetMeal({ dishId: 7, servingsEaten: 1.5, tuning: { [PASTA]: 80 } }))
+            .toEqual({ dishId: 7, servingsEaten: 1.5, tuning: { [PASTA]: 80 } });
+        expect(fromPresetMeal({ oneOff: doener, servingsEaten: 0.5 })).toEqual({ dishId: null, servingsEaten: 0.5, oneOff: doener });
+    });
+
+    it('skips what it cannot read', () => {
+        expect(toPresetMeal({ dishId: null, servingsEaten: 1 })).toBeNull();
+        expect(fromPresetMeal('7')).toBeNull();
+        expect(fromPresetMeal({ servingsEaten: 2 })).toBeNull();
+        expect(fromPresetMeal(0)).toBeNull();
     });
 });

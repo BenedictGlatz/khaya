@@ -7,8 +7,10 @@ import {
     loadAllDishes,
     loadAllWeekPresets,
     saveMealPlanItem,
+    saveOneOffMeal,
     saveWeekPreset,
 } from '@core/storage';
+import { fromPresetMeal } from '@core/calculations';
 import type { Dish, ISODate, WeekPreset, WeekPresetDays } from '@core/storage/types';
 import { createLogger } from '@core/logger';
 
@@ -86,9 +88,12 @@ export const usePresetMenu = (weekDates: readonly ISODate[]): PresetMenu => {
                     await deleteMealPlanItem(date, slot, meal.entryId);
                 }
             }
-            for (const [slot, dishIds] of Object.entries(slots)) {
-                for (const dishId of dishIds) {
-                    await saveMealPlanItem(date, slot, dishId);
+            for (const [slot, presetMeals] of Object.entries(slots)) {
+                for (const presetMeal of presetMeals) {
+                    // Each meal as it was saved: portions, tuning, or a one-off meal (ADR 0019).
+                    const meal = fromPresetMeal(presetMeal);
+                    if (meal?.oneOff) await saveOneOffMeal(date, slot, meal.oneOff, meal.servingsEaten);
+                    else if (meal?.dishId) await saveMealPlanItem(date, slot, meal.dishId, meal.servingsEaten, meal.tuning);
                 }
             }
         }

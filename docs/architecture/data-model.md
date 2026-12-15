@@ -76,7 +76,8 @@ erDiagram
         text preset_id FK
         int day_index
         text meal_slot
-        int dish_id "no FK constraint"
+        int dish_id "no FK constraint; null for a one-off meal"
+        text meal_json "portions, tuning or one-off values, if any"
     }
 ```
 
@@ -84,7 +85,9 @@ A planned meal is a dish and its portions, a dish with some amounts of its own (
 less pasta in today's Bolognese), or a one-off meal with no dish, only a name and nutrition
 ([ADR 0019](../adr/0019-tuned-and-one-off-planned-meals.md)). Untuned lines follow later changes to
 the dish. On the web and in the cloud the same is an entry's optional `tuning` (ingredient id →
-grams per portion) and `oneOff` (`{ name, calories, protein, carbs, fat }`, no `dishId`).
+grams per portion) and `oneOff` (`{ name, calories, protein, carbs, fat }`, no `dishId`). A week
+preset keeps its meals the same way: a bare dish id for one plain portion, otherwise an object with
+`dishId`, `servingsEaten`, `tuning` or `oneOff`.
 
 Tables with no relations: `weight_history`, `daily_data`, `dynamic_slots` (keyed by date) and
 `app_settings` (key-value).

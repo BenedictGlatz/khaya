@@ -9,9 +9,12 @@ import { MEAL_SLOT_ORDER } from '@core/constants';
 import type { MealSlot, WeekPresetDays } from '@core/storage/types';
 import { nextSnackKey, isSnackSlot, sortSnackKeys } from '@features/diet/mealSlots';
 
+/** A preset's dishes by day and slot, as one built from scratch holds them: plain dish ids. */
+export type DraftDays = Record<string, Record<MealSlot, number[]>>;
+
 /** A preset being built: its dishes, and the snack slots added to each day. */
 export interface PresetDraft {
-    days: WeekPresetDays;
+    days: DraftDays;
     snacks: Record<string, MealSlot[]>;
 }
 
@@ -20,8 +23,8 @@ export const EMPTY_DRAFT: PresetDraft = Object.freeze({ days: {}, snacks: {} });
 
 /**
  * How big a preset is.
- * @param days - The preset's dishes by day and slot
- * @returns Days with at least one dish, and the number of dishes in all
+ * @param days - The preset's meals by day and slot
+ * @returns Days with at least one meal, and the number of meals in all
  */
 export const presetSize = (days: WeekPresetDays): { days: number; dishes: number } => {
     let dishes = 0;
@@ -61,7 +64,7 @@ export const addDraftDish = (draft: PresetDraft, dayKey: string, slot: MealSlot,
 };
 
 // A copy of the days with one slot replaced, dropping a slot or day left empty.
-const withSlot = (days: WeekPresetDays, dayKey: string, slot: MealSlot, dishIds: number[]): WeekPresetDays => {
+const withSlot = (days: DraftDays, dayKey: string, slot: MealSlot, dishIds: number[]): DraftDays => {
     const day = { ...(days[dayKey] ?? {}) };
     if (dishIds.length > 0) {
         day[slot] = dishIds;
