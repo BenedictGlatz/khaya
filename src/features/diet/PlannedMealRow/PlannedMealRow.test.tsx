@@ -37,4 +37,16 @@ describe('PlannedMealRow', () => {
         );
         expect(getByLabelText('PlannedMealRow:eaten').props.accessibilityState).toEqual({ checked: true });
     });
+
+    it('marks a tuned dish and a one-off meal, and a plain dish not at all', () => {
+        const renderRow = (entry: MealPlanEntry) => render(
+            <ThemeProvider>
+                <PlannedMealRow meal={entry} color="#fff" onToggleEaten={jest.fn()} onEditServings={jest.fn()} onRemove={jest.fn()} />
+            </ThemeProvider>,
+        );
+        expect(renderRow(meal).queryByTestId('meal-tuned')).toBeNull();
+        expect(renderRow({ ...meal, tuning: { 3: 80 } }).getByTestId('meal-tuned')).toBeTruthy();
+        const doener = { ...meal, dishId: null, dishName: 'Döner', oneOff: { name: 'Döner', calories: 700, protein: 35, carbs: 60, fat: 30 } };
+        expect(renderRow(doener).getByTestId('meal-oneOff')).toBeTruthy();
+    });
 });

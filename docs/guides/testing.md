@@ -169,6 +169,8 @@ fresh install (web: clear site data; emulator: uninstall the app) so onboarding 
 
 **Planner**
 - [ ] Add a dish to a meal slot; tap its portions (1x), drag the slider and save (e.g. 1,3x); check it off.
+- [ ] In the portions dialog, change an ingredient's grams and save: the row says *adjusted*, the kcal and the shopping list follow; *As in the dish* undoes it.
+- [ ] Plan a one-off meal from the dish picker (name, kcal): it counts in the day's total, says *one-off*, and is not on the shopping list.
 - [ ] Switch days and weeks; the month calendar opens and jumps to a date.
 - [ ] Save the week as a preset and apply it to another week.
 

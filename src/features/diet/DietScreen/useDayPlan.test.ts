@@ -5,6 +5,8 @@ import {
     loadDynamicSlots,
     saveDynamicSlots,
     saveMealPlanItem,
+    saveOneOffMeal,
+    setMealTuning,
     toggleMealConsumed,
     updateMealServings,
 } from '@core/storage';
@@ -61,12 +63,35 @@ describe('useDayPlan', () => {
         expect(toggleMealConsumed).toHaveBeenCalledWith('e1');
     });
 
-    it('stores the portions chosen on the slider', async () => {
+    it('stores the portions chosen on the slider, and no tuning that did not change', async () => {
         const { result } = renderHook(() => useDayPlan(DATE));
         await act(async () => {
-            await result.current.setServings(meal('a', 1), 0.7);
+            await result.current.saveMeal(meal('a', 1), 0.7, null);
         });
         expect(updateMealServings).toHaveBeenCalledWith('a', 0.7);
+        expect(setMealTuning).not.toHaveBeenCalled();
+    });
+
+    it('stores a new tuning, and clears one set back to the dish, without touching unchanged portions', async () => {
+        const { result } = renderHook(() => useDayPlan(DATE));
+        await act(async () => {
+            await result.current.saveMeal(meal('a', 1), 1, { 3: 80 });
+        });
+        expect(setMealTuning).toHaveBeenCalledWith('a', { 3: 80 });
+        await act(async () => {
+            await result.current.saveMeal({ ...meal('a', 1), tuning: { 3: 80 } }, 1, null);
+        });
+        expect(setMealTuning).toHaveBeenLastCalledWith('a', null);
+        expect(updateMealServings).not.toHaveBeenCalled();
+    });
+
+    it('plans a one-off meal in a slot', async () => {
+        const doener = { name: 'Döner', calories: 700, protein: 35, carbs: 60, fat: 30 };
+        const { result } = renderHook(() => useDayPlan(DATE));
+        await act(async () => {
+            await result.current.addOneOff('lunch', doener);
+        });
+        expect(saveOneOffMeal).toHaveBeenCalledWith(DATE, 'lunch', doener);
     });
 
     it('adds the next snack number and stores the slots', async () => {
