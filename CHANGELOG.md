@@ -52,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- When making a dish, a tap on an ingredient's grams selects the 100 g a new line starts with, so typing the amount replaces it instead of adding to it
 - The planner's weekly average adds up all seven days of the planner week (from the start day in the settings, e.g. the shopping day) and divides by 7; a day with nothing planned counts as 0. Before, it averaged only the days with something planned
 - Groundwork for the cloud sync (M4): the web app's data can be read and written as single records (one per ingredient, dish, preset, day of the meal plan, …), ADR 0016. Nothing visible changes yet
 - The weight on the dashboard updates when you come back to the app, not only after closing and reopening it: a weigh-in sent from Apple Health shows up right away, or within about 10 seconds if the Shortcut is still sending it

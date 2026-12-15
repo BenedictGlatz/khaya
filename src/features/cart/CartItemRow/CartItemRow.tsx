@@ -56,6 +56,7 @@ const CartItemRow = ({ item, checked, onToggle }: CartItemRowProps): ReactElemen
             disabled={coveredByStock}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: checked || coveredByStock, disabled: coveredByStock }}
+            testID={`cart-item-${item.id}`}
         >
             <View style={[styles.checkbox, { borderColor: checkboxBorder, backgroundColor: checkboxFill }]}>
                 {checked || coveredByStock ? (

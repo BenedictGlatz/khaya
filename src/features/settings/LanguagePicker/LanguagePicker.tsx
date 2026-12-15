@@ -45,6 +45,7 @@ const LanguagePicker = (): ReactElement => {
                             onPress={() => { void chooseLanguage(language); }}
                             accessibilityRole="button"
                             accessibilityState={{ selected: isSelected }}
+                            testID={`language-${language}`}
                         >
                             <Text style={[shared.settingLabel, styles.languageText]}>{t(language)}</Text>
                         </TouchableOpacity>

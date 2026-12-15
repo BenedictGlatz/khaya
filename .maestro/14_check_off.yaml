@@ -1,0 +1,14 @@
+# Checking a planned meal off as eaten, and back.
+appId: com.fitfuel.mobile
+---
+- runFlow: subflows/open_with_profile.yaml
+- runFlow: subflows/seed_and_plan.yaml
+
+- tapOn:
+    text: "Not eaten|Nicht gegessen"
+    index: 0
+- assertVisible: "Eaten|Gegessen"
+- tapOn:
+    text: "Eaten|Gegessen"
+    index: 0
+- assertVisible: "Not eaten|Nicht gegessen"

@@ -11,6 +11,8 @@ appId: com.fitfuel.mobile
 - assertNotVisible:
     id: "week-today-hint"
 # Finger to the left on the day row: next week, still the planner.
+# Let the page settle first: a swipe during the settling is lost on the native pager.
+- waitForAnimationToEnd
 - swipe:
     from:
       id: "week-swipe-area"
@@ -21,6 +23,7 @@ appId: com.fitfuel.mobile
 - assertVisible:
     id: "screen-diet"
 # Finger to the right: back to this week.
+- waitForAnimationToEnd
 - swipe:
     from:
       id: "week-swipe-area"
@@ -31,6 +34,7 @@ appId: com.fitfuel.mobile
 - assertVisible:
     id: "screen-diet"
 # Below the day row a swipe to the left still opens the next tab.
+- waitForAnimationToEnd
 - swipe:
     start: 85%, 75%
     end: 15%, 75%

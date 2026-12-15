@@ -83,6 +83,26 @@ welcome screen or the profile form start from `subflows/create_profile.yaml` (a 
 in `subflows/` are not run on their own. A new element a flow taps gets a `testID`; `Button`
 and `InputField` pass one through.
 
+What the flows cover, in the order they run:
+
+| Flows | Covers |
+|---|---|
+| `01`–`03` | welcome screen, profile form, Start |
+| `04`–`06` | bottom bar, sheets closing with Back, swiping between tabs |
+| `07` | choosing several ingredients or dishes and deleting them |
+| `08`–`10` | week swipe, portion slider, fine-tuning a dish and one-off meals |
+| `11` | a new ingredient → a new dish from it → planned, with its kcal |
+| `12` | buying from the shopping list puts the item in stock |
+| `13` | saving this week as a preset and loading it into the next |
+| `14` | checking a meal off as eaten, and back |
+| `15` | logging a weight on Start |
+| `16` | dark mode, and switching the language to German and back |
+
+`subflows/seed_and_plan.yaml` seeds the sample data and plans the first dish for breakfast, for
+flows that need something planned. `subflows/create_dish.yaml` makes an ingredient and a dish of it
+through the forms, named after its `NAME` (flows `11` and `12` pass a name with the time in it, so
+a run never trips over what an earlier one left).
+
 Setup, once (Windows):
 
 1. Install Android Studio and create an emulator: *More Actions → Virtual Device Manager →

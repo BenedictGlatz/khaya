@@ -1,0 +1,26 @@
+# Settings: the dark mode switches off and on, and the language changes every
+# text. The flow ends in English; the other flows accept either language.
+appId: com.fitfuel.mobile
+---
+- runFlow: subflows/open_with_profile.yaml
+- tapOn:
+    id: "dashboard-settings"
+- scrollUntilVisible:
+    element:
+      id: "settings-dark-mode"
+- tapOn:
+    id: "settings-dark-mode"
+- tapOn:
+    id: "settings-dark-mode"
+- assertVisible:
+    id: "screen-settings"
+
+- scrollUntilVisible:
+    element:
+      id: "language-de"
+- tapOn:
+    id: "language-de"
+- assertVisible: "Einstellungen"
+- tapOn:
+    id: "language-en"
+- assertVisible: "Settings"

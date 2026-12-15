@@ -126,6 +126,7 @@ const CartScreen = (): ReactElement => {
                         <TouchableOpacity
                             style={[styles.confirmButton, { backgroundColor: colors.primary }]}
                             onPress={() => setConfirmVisible(true)}
+                            testID="cart-confirm"
                             activeOpacity={0.8}
                         >
                             <CheckIcon color={colors.onPrimary} size={18} strokeWidth={2.5} />

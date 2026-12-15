@@ -125,6 +125,8 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }: AddD
                             keyboardType="numeric"
                             style={styles.gramsField}
                             testID={`dish-line-grams-${line.ingredientId}`}
+                            // A tap selects the 100 g a new line starts with, so typing replaces it.
+                            selectTextOnFocus
                         />
                     </View>
                     <Text style={[styles.gramLabel, { color: colors.textSecondary }]}>{t('gram')}</Text>
@@ -156,12 +158,14 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }: AddD
                         <View style={styles.section}>
                             <InputField
                                 label={t('dishName')}
+                                testID="dish-name"
                                 value={name}
                                 onChangeText={setName}
                                 placeholder={t('dishNamePlaceholder')}
                             />
                             <InputField
                                 label={t('servings')}
+                                testID="dish-servings"
                                 value={servings}
                                 onChangeText={setServings}
                                 placeholder="1"
@@ -175,6 +179,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }: AddD
                                 <TouchableOpacity
                                     style={[styles.addButton, { backgroundColor: colors.primary }]}
                                     onPress={() => setPickerVisible(true)}
+                                    testID="dish-add-ingredient"
                                 >
                                     <PlusIcon color={colors.onPrimary} size={20} />
                                     <Text style={[styles.addButtonText, { color: colors.onPrimary }]}>{t('common:add')}</Text>
@@ -192,7 +197,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }: AddD
                     </ScrollView>
 
                     <View style={styles.footer}>
-                        <Button title={isEditing ? t('updateDish') : t('createDish')} onPress={handleSave} />
+                        <Button title={isEditing ? t('updateDish') : t('createDish')} onPress={handleSave} testID="dish-save" />
                     </View>
 
                     {pickerVisible ? (

@@ -90,12 +90,14 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                             <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('basicInformation')}</Text>
                             <InputField
                                 label={t('ingredientName')}
+                                testID="ingredient-name"
                                 placeholder={t('ingredientNamePlaceholder')}
                                 {...bind('name')}
                             />
                             <View style={styles.row}>
                                 <InputField
                                     label={t('gramsPerPackage')}
+                                    testID="ingredient-package-grams"
                                     placeholder="500"
                                     keyboardType="numeric"
                                     suffix="g"
@@ -104,6 +106,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                                 />
                                 <InputField
                                     label={t('currentStock')}
+                                    testID="ingredient-stock"
                                     placeholder="0"
                                     keyboardType="numeric"
                                     suffix="g"
@@ -117,6 +120,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                             <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('nutritionalValues')}</Text>
                             <InputField
                                 label={t('common:calories')}
+                                testID="ingredient-calories"
                                 placeholder="165"
                                 keyboardType="numeric"
                                 suffix={t('common:kcal')}
@@ -125,6 +129,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                             <View style={styles.row}>
                                 <InputField
                                     label={t('common:protein')}
+                                    testID="ingredient-protein"
                                     placeholder="31"
                                     keyboardType="numeric"
                                     suffix="g"
@@ -133,6 +138,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                                 />
                                 <InputField
                                     label={t('common:carbs')}
+                                    testID="ingredient-carbs"
                                     placeholder="0"
                                     keyboardType="numeric"
                                     suffix="g"
@@ -141,6 +147,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                                 />
                                 <InputField
                                     label={t('common:fat')}
+                                    testID="ingredient-fat"
                                     placeholder="3.6"
                                     keyboardType="numeric"
                                     suffix="g"
@@ -154,6 +161,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                             <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('pricing')}</Text>
                             <InputField
                                 label={t('pricePerPackage')}
+                                testID="ingredient-price"
                                 placeholder="6.99"
                                 keyboardType="numeric"
                                 suffix="€"
@@ -174,7 +182,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                     </ScrollView>
 
                     <View style={styles.footer}>
-                        <Button title={isEditing ? t('updateIngredient') : t('addIngredient')} onPress={handleSave} />
+                        <Button title={isEditing ? t('updateIngredient') : t('addIngredient')} onPress={handleSave} testID="ingredient-save" />
                     </View>
                 </View>
             </KeyboardAvoidingView>

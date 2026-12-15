@@ -40,10 +40,12 @@ const SavePresetPage = ({ isBusy, onBack, onSave }: SavePresetPageProps): ReactE
                 placeholderTextColor={colors.textMuted}
                 autoFocus
                 accessibilityLabel={t('title')}
+                testID="preset-name"
             />
             <TouchableOpacity
                 style={[shared.primaryButton, canSave ? null : shared.primaryButtonDisabled]}
                 onPress={() => onSave(name.trim())}
+                testID="preset-save"
                 disabled={!canSave}
                 activeOpacity={0.8}
                 accessibilityRole="button"
