@@ -23,15 +23,36 @@ export interface PlannerWeek {
     goToDate: (date: ISODate) => void;
 }
 
+// The day last selected, kept outside the component for the rest of the app
+// session: when a sync brings new data, every screen is mounted afresh, and the
+// planner must stay on the day it showed rather than jump back to today. Only
+// kept for the calendar day it was chosen on: the next day the planner opens on
+// today again.
+let rememberedDay: { date: ISODate; chosenOn: ISODate } | null = null;
+
+/**
+ * Forgets the remembered day, so the next planner opens on today. For tests,
+ * which mount the planner many times in one session.
+ */
+export const forgetPlannerDay = (): void => {
+    rememberedDay = null;
+};
+
 /**
  * Which week the planner shows and which day of it is selected. It opens on
- * today. When the user's first weekday changes, the same date stays selected.
+ * today, or on the day selected before if the planner was only mounted afresh
+ * the same day (after a sync). When the user's first weekday changes, the same
+ * date stays selected.
  * @param weekStartDay - The weekday weeks start on, 0 = Sunday
  * @returns The week, the selection, and the moves between them
  */
 export const usePlannerWeek = (weekStartDay: number): PlannerWeek => {
     const today = new Date();
-    const [position, setPosition] = useState(() => positionOf(toLocalISODate(today), weekStartDay, today));
+    const todayDate = toLocalISODate(today);
+    const [position, setPosition] = useState(() => {
+        const startDate = rememberedDay?.chosenOn === todayDate ? rememberedDay.date : todayDate;
+        return positionOf(startDate, weekStartDay, today);
+    });
 
     // The selection is a week offset and an index, both relative to the first
     // weekday. When that changes, re-find the selected date under the new one;
@@ -47,13 +68,15 @@ export const usePlannerWeek = (weekStartDay: number): PlannerWeek => {
 
     const week = buildWeek(weekStartDay, current.weekOffset, today);
     const goToDate = (date: ISODate): void => setPosition(positionOf(date, weekStartDay, new Date()));
+    const selectedDate = week[current.dayIndex]?.date ?? todayDate;
+    rememberedDay = { date: selectedDate, chosenOn: todayDate };
 
     return {
         week,
         weekAt: step => buildWeek(weekStartDay, current.weekOffset + step, today),
         weekOffset: current.weekOffset,
         dayIndex: current.dayIndex,
-        selectedDate: week[current.dayIndex]?.date ?? toLocalISODate(today),
+        selectedDate,
         selectDay: index => setPosition(previous => ({ ...previous, dayIndex: index })),
         previousWeek: () => setPosition(previous => ({ ...previous, weekOffset: previous.weekOffset - 1 })),
         nextWeek: () => setPosition(previous => ({ ...previous, weekOffset: previous.weekOffset + 1 })),

@@ -1,8 +1,20 @@
 import { renderHook, act } from '@testing-library/react-native';
 import { addDays, toLocalISODate } from '@core/utils/dates';
-import { usePlannerWeek } from './usePlannerWeek';
+import { forgetPlannerDay, usePlannerWeek } from './usePlannerWeek';
 
 describe('usePlannerWeek', () => {
+    beforeEach(() => forgetPlannerDay());
+
+    it('stays on the chosen day when the planner is mounted afresh, as after a sync', () => {
+        const first = renderHook(() => usePlannerWeek(1));
+        const tomorrow = toLocalISODate(addDays(new Date(), 1));
+        act(() => first.result.current.goToDate(tomorrow));
+        first.unmount();
+
+        const second = renderHook(() => usePlannerWeek(1));
+        expect(second.result.current.selectedDate).toBe(tomorrow);
+    });
+
     it('starts on today, in a seven-day week beginning on the chosen weekday', () => {
         const { result } = renderHook(() => usePlannerWeek(1));
         expect(result.current.week).toHaveLength(7);
