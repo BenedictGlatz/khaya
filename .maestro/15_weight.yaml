@@ -1,0 +1,14 @@
+# Logging a weight on Start: the card shows the new weight.
+appId: com.fitfuel.mobile
+---
+- runFlow: subflows/open_with_profile.yaml
+- tapOn:
+    id: "weight-card"
+- tapOn:
+    id: "weight-input"
+- eraseText
+- inputText: "78.5"
+- hideKeyboard
+- tapOn:
+    id: "weight-save"
+- assertVisible: "78[.,]5 kg"

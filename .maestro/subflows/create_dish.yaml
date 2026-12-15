@@ -1,0 +1,91 @@
+# Makes an ingredient through the form (1 kg packages at 2 €, 130 kcal per
+# 100 g, nothing in stock)
+# and a dish of 300 g of it for 2 portions, both named after ${NAME}: the
+# ingredient ${NAME}, the dish "${NAME} bowl". Starts and ends on any tab.
+appId: com.fitfuel.mobile
+---
+- tapOn:
+    id: "tab-ingredients"
+- tapOn:
+    id: "ingredients-add"
+- tapOn:
+    id: "ingredient-name"
+- inputText: ${NAME}
+- tapOn:
+    id: "ingredient-package-grams"
+- inputText: "1000"
+- hideKeyboard
+# The fields lie below each other; the keyboard covers the lower ones.
+- scrollUntilVisible:
+    element:
+      id: "ingredient-calories"
+- tapOn:
+    id: "ingredient-calories"
+- inputText: "130"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "ingredient-protein"
+- tapOn:
+    id: "ingredient-protein"
+- inputText: "3"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "ingredient-carbs"
+- tapOn:
+    id: "ingredient-carbs"
+- inputText: "28"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "ingredient-fat"
+- tapOn:
+    id: "ingredient-fat"
+- inputText: "1"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "ingredient-price"
+- tapOn:
+    id: "ingredient-price"
+- inputText: "2"
+- hideKeyboard
+- tapOn:
+    id: "ingredient-save"
+# The list is sorted by name and long after the sample data; search for it.
+- tapOn:
+    id: "ingredients-search"
+- inputText: ${NAME}
+- hideKeyboard
+- assertVisible: ${NAME}
+
+- tapOn:
+    id: "tab-dishes"
+- tapOn:
+    id: "dishes-add"
+- tapOn:
+    id: "dish-name"
+- inputText: ${NAME + ' bowl'}
+- tapOn:
+    id: "dish-servings"
+- eraseText
+- inputText: "2"
+- hideKeyboard
+- tapOn:
+    id: "dish-add-ingredient"
+- scrollUntilVisible:
+    element: ${NAME}
+- tapOn: ${NAME}
+# The tap selects the 100 g the line starts with; typing replaces them.
+- tapOn:
+    id: "dish-line-grams-.*"
+- inputText: "300"
+- hideKeyboard
+- tapOn:
+    id: "dish-save"
+- tapOn:
+    id: "dishes-search"
+- inputText: ${NAME}
+- hideKeyboard
+- assertVisible: ${NAME + ' bowl'}

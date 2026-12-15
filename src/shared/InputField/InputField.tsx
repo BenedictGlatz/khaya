@@ -27,6 +27,8 @@ export interface InputFieldProps {
     error?: string;
     /** Handle on the text input for end-to-end tests. */
     testID?: string;
+    /** Selects the whole text when the field gets the focus, so typing replaces it. */
+    selectTextOnFocus?: boolean;
 }
 
 /**
@@ -48,6 +50,7 @@ const InputField = ({
     inputStyle,
     error,
     testID,
+    selectTextOnFocus = false,
 }: InputFieldProps): ReactElement => {
     const { colors } = useTheme();
 
@@ -75,6 +78,7 @@ const InputField = ({
                     multiline={multiline}
                     numberOfLines={numberOfLines}
                     testID={testID}
+                    selectTextOnFocus={selectTextOnFocus}
                     // The visible label names the field for screen readers too.
                     accessibilityLabel={label}
                 />

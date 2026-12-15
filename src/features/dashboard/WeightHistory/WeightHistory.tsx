@@ -40,7 +40,7 @@ const WeightHistory = ({ initialWeight = 0 }: WeightHistoryProps): ReactElement 
 
     return (
         <View style={styles.container}>
-            <TouchableOpacity style={styles.weightCard} onPress={() => setIsLogging(true)} activeOpacity={0.7} accessibilityRole="button">
+            <TouchableOpacity style={styles.weightCard} onPress={() => setIsLogging(true)} activeOpacity={0.7} accessibilityRole="button" testID="weight-card">
                 <View>
                     <Text style={styles.weightLabel}>{t('currentWeight')}</Text>
                     <View style={styles.weightRow}>

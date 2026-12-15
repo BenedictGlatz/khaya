@@ -52,12 +52,13 @@ const PresetConfirmOverlay = ({ dialog, onDismiss }: PresetConfirmOverlayProps):
                             <TouchableOpacity
                                 style={[styles.button, dialog.isDestructive ? styles.destructiveButton : styles.confirmButton]}
                                 onPress={onConfirm}
+                                testID="preset-dialog-confirm"
                             >
                                 <Text style={styles.buttonText}>{dialog.isDestructive ? t('common:delete') : t('common:confirm')}</Text>
                             </TouchableOpacity>
                         </>
                     ) : (
-                        <TouchableOpacity style={[styles.button, styles.confirmButton]} onPress={onDismiss}>
+                        <TouchableOpacity style={[styles.button, styles.confirmButton]} onPress={onDismiss} testID="preset-dialog-ok">
                             <Text style={styles.buttonText}>{t('common:ok')}</Text>
                         </TouchableOpacity>
                     )}

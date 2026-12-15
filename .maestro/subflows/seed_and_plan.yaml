@@ -1,0 +1,21 @@
+# Seeds the sample ingredients and dishes, and plans the first dish in the
+# picker for breakfast on the day the planner shows (today). Each run seeds
+# copies again, which the flows that use this do not mind.
+appId: com.fitfuel.mobile
+---
+- tapOn:
+    id: "dashboard-settings"
+- scrollUntilVisible:
+    element:
+      id: "settings-seed"
+- tapOn:
+    id: "settings-seed"
+- tapOn: "OK"
+- tapOn:
+    id: "tab-planner"
+- tapOn:
+    id: "slot-add-dish"
+    index: 0
+- tapOn:
+    id: "picker-dish-.*"
+    index: 0

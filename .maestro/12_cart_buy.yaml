@@ -1,0 +1,34 @@
+# Buying from the shopping list: a planned dish puts its ingredient on the
+# list, a tap chooses it, and confirming the purchase puts it in stock. The
+# ingredient is new each run, so it is never in stock yet (its name starts
+# with A, so the sorted pickers show it near the top).
+appId: com.fitfuel.mobile
+---
+- runFlow: subflows/open_with_profile.yaml
+- evalScript: ${output.name = 'A Cart ' + Date.now()}
+- runFlow:
+    file: subflows/create_dish.yaml
+    env:
+      NAME: ${output.name}
+- tapOn:
+    id: "tab-planner"
+- tapOn:
+    id: "slot-add-dish"
+    index: 0
+- scrollUntilVisible:
+    element: ${output.name + ' bowl'}
+- tapOn: ${output.name + ' bowl'}
+
+- tapOn:
+    id: "tab-cart"
+- scrollUntilVisible:
+    element: ${output.name}
+- tapOn: ${output.name}
+- tapOn:
+    id: "cart-confirm"
+- tapOn:
+    id: "confirm-modal-confirm"
+# Bought: nothing is chosen any more, and the item counts as in stock.
+- assertNotVisible:
+    id: "cart-confirm"
+- assertVisible: ".*(in stock|vorrätig).*"

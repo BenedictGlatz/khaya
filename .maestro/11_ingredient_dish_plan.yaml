@@ -1,0 +1,26 @@
+# A new ingredient made through the form goes into a new dish, and the dish is
+# planned: 300 g rice (130 kcal per 100 g) for 2 portions is 195 kcal a portion.
+# A name of its own per run, so runs do not mix with what earlier ones left;
+# it starts with A, so the long sorted pickers show it without scrolling far.
+appId: com.fitfuel.mobile
+---
+- runFlow: subflows/open_with_profile.yaml
+- evalScript: ${output.name = 'A Rice ' + Date.now()}
+- runFlow:
+    file: subflows/create_dish.yaml
+    env:
+      NAME: ${output.name}
+
+- tapOn:
+    id: "tab-planner"
+- tapOn:
+    id: "slot-add-dish"
+    index: 0
+- scrollUntilVisible:
+    element: ${output.name + ' bowl'}
+- tapOn: ${output.name + ' bowl'}
+# Earlier runs may have filled breakfast already; the new meal is the last.
+- scrollUntilVisible:
+    element: ${output.name + ' bowl'}
+- scrollUntilVisible:
+    element: "195 kcal.*"

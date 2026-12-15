@@ -113,6 +113,7 @@ const SettingsScreen = ({ navigation }: RootScreenProps<'Settings'>): ReactEleme
                     <Text style={shared.sectionTitle}>{t('appearance')}</Text>
                     <SettingToggleRow
                         label={t('darkMode')}
+                        testID="settings-dark-mode"
                         description={t('darkModeDescription')}
                         value={isDarkMode}
                         onValueChange={setDarkMode}

@@ -131,6 +131,7 @@ const WeightInputModal = ({ visible, todayWeight = null, onClose, onSave }: Weig
                                     placeholder="75.0"
                                     placeholderTextColor={colors.textSecondary}
                                     keyboardType="decimal-pad"
+                                    testID="weight-input"
                                     autoFocus
                                     accessibilityLabel={t('weight')}
                                 />
@@ -142,7 +143,7 @@ const WeightInputModal = ({ visible, todayWeight = null, onClose, onSave }: Weig
                                 <TouchableOpacity style={[styles.button, styles.cancelButton]} onPress={handleClose}>
                                     <Text style={styles.cancelText}>{t('common:cancel')}</Text>
                                 </TouchableOpacity>
-                                <TouchableOpacity style={[styles.button, styles.saveButton]} onPress={handleSave}>
+                                <TouchableOpacity style={[styles.button, styles.saveButton]} onPress={handleSave} testID="weight-save">
                                     <Text style={styles.saveText}>{t('common:save')}</Text>
                                 </TouchableOpacity>
                             </View>

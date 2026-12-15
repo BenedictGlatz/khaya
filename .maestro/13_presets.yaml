@@ -1,0 +1,40 @@
+# Week presets: this week is saved under a name and loaded into the next week,
+# where the same weekday then holds the planned dish.
+appId: com.fitfuel.mobile
+---
+- runFlow: subflows/open_with_profile.yaml
+- runFlow: subflows/seed_and_plan.yaml
+
+- tapOn:
+    id: "planner-presets"
+- tapOn:
+    id: "preset-menu-save"
+- tapOn:
+    id: "preset-name"
+- inputText: "E2E week"
+- hideKeyboard
+- tapOn:
+    id: "preset-save"
+- tapOn:
+    id: "preset-dialog-ok"
+- tapOn: "Close|Schließen"
+
+# Into the next week, which starts empty unless an earlier run filled it.
+- tapOn: "Next week|Nächste Woche"
+- tapOn:
+    id: "planner-presets"
+- tapOn:
+    id: "preset-menu-load"
+- tapOn:
+    text: "E2E week"
+    index: 0
+- tapOn:
+    id: "preset-dialog-confirm"
+- tapOn:
+    id: "preset-dialog-ok"
+    optional: true
+- tapOn:
+    text: "Close|Schließen"
+    optional: true
+- assertVisible:
+    id: "portion-badge"

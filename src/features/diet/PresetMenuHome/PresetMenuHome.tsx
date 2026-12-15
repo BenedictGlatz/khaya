@@ -51,7 +51,7 @@ const PresetMenuHome = ({ presetCount, onSaveWeek, onLoad, onCreate }: PresetMen
         <View>
             <Text style={shared.title}>{t('weekPresets')}</Text>
             {entries.map(({ key, title, subtitle, color, Icon, onPress }) => (
-                <TouchableOpacity key={key} style={styles.entry} onPress={onPress} activeOpacity={0.7} accessibilityRole="button">
+                <TouchableOpacity key={key} style={styles.entry} onPress={onPress} activeOpacity={0.7} accessibilityRole="button" testID={`preset-menu-${key}`}>
                     <View style={[styles.iconWrap, { backgroundColor: color + ICON_TINT_ALPHA }]}>
                         <Icon color={color} />
                     </View>

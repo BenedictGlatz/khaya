@@ -10,6 +10,8 @@ export interface SettingToggleRowProps {
     description: string;
     value: boolean;
     onValueChange: (value: boolean) => void;
+    /** Handle on the switch for end-to-end tests. */
+    testID?: string;
 }
 
 /**
@@ -17,7 +19,7 @@ export interface SettingToggleRowProps {
  * @param props - Component props, see {@link SettingToggleRowProps}
  * @returns The rendered row
  */
-const SettingToggleRow = ({ label, description, value, onValueChange }: SettingToggleRowProps): ReactElement => {
+const SettingToggleRow = ({ label, description, value, onValueChange, testID }: SettingToggleRowProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createSettingsStyles(colors);
 
@@ -33,6 +35,7 @@ const SettingToggleRow = ({ label, description, value, onValueChange }: SettingT
                 trackColor={{ false: colors.surfaceLight, true: colors.primary }}
                 thumbColor={colors.text}
                 accessibilityLabel={label}
+                testID={testID}
             />
         </View>
     );

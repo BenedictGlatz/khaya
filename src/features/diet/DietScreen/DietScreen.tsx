@@ -96,7 +96,7 @@ const DietScreen = (): ReactElement => {
                 <View style={styles.pinnedTop}>
                     <View style={styles.header}>
                         <Text style={styles.title}>{t('mealPlanner')}</Text>
-                        <TouchableOpacity style={styles.presetsButton} onPress={() => setOpenDialog('presets')} activeOpacity={0.7} accessibilityRole="button">
+                        <TouchableOpacity style={styles.presetsButton} onPress={() => setOpenDialog('presets')} activeOpacity={0.7} accessibilityRole="button" testID="planner-presets">
                             <MoreIcon color={colors.primary} />
                             <Text style={styles.presetsText}>{t('presets')}</Text>
                         </TouchableOpacity>

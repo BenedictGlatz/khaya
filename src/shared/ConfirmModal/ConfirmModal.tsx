@@ -63,6 +63,7 @@ const ConfirmModal = ({
                                 <TouchableOpacity
                                     style={[styles.button, { backgroundColor: colors.primary }]}
                                     onPress={onConfirm}
+                                    testID="confirm-modal-confirm"
                                 >
                                     <Text style={[styles.buttonText, styles.confirmButtonText]}>{confirmText || t('common:confirm')}</Text>
                                 </TouchableOpacity>
