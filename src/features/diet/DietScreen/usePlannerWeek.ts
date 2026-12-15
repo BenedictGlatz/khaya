@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ISODate } from '@core/storage/types';
 import { toLocalISODate } from '@core/utils/dates';
 import { buildWeek, positionOf } from '@features/diet/plannerWeek';
@@ -69,7 +69,9 @@ export const usePlannerWeek = (weekStartDay: number): PlannerWeek => {
     const week = buildWeek(weekStartDay, current.weekOffset, today);
     const goToDate = (date: ISODate): void => setPosition(positionOf(date, weekStartDay, new Date()));
     const selectedDate = week[current.dayIndex]?.date ?? todayDate;
-    rememberedDay = { date: selectedDate, chosenOn: todayDate };
+    useEffect(() => {
+        rememberedDay = { date: selectedDate, chosenOn: todayDate };
+    }, [selectedDate, todayDate]);
 
     return {
         week,
