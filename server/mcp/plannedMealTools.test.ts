@@ -6,7 +6,7 @@ import { sqliteD1 } from '../sqliteD1.test-helper';
 import { ensureSchema } from '../schema';
 import { pushRecords } from '../sync';
 import type { SyncRecordIn } from '../sync';
-import { savePreset } from './presetTools';
+import { applyPreset, listPresets, savePreset } from './presetTools';
 import { getWeekPlan } from './readTools';
 import { DATA_KEYS, readList, readParts } from './userRecords';
 import type { ToolContext } from './userRecords';
@@ -82,10 +82,25 @@ describe('set_meal beside a one-off meal', () => {
     });
 });
 
-describe('save_preset with a one-off meal', () => {
-    it('keeps the dish and leaves out the one-off meal', async () => {
-        await savePreset(context, { name: 'Pasta week', start: DATE });
-        const presets = await readList(context, DATA_KEYS.weekPresets) as { days: Record<string, Record<string, number[]>> }[];
-        expect(presets[0]?.days).toEqual({ 0: { lunch: [7] } });
+describe('presets with tuned and one-off meals', () => {
+    it('saves the tuning and the one-off meal, lists them, and plans them again', async () => {
+        const saved = await savePreset(context, { name: 'Pasta week', start: DATE }) as { id: string };
+        const presets = await readList(context, DATA_KEYS.weekPresets) as { days: unknown }[];
+        expect(presets[0]?.days).toEqual({ 0: { lunch: [{ dishId: 7, tuning: { 1: 80 } }, { oneOff: doener }] } });
+
+        const listed = await listPresets(context) as { presets: { days: { meals: Record<string, unknown[]>; calories: number }[] }[] };
+        expect(listed.presets[0]?.days[0]).toEqual({
+            dayOfWeek: 0,
+            meals: { lunch: [{ dishId: 7, dish: 'Bolognese', tuned: true, calories: 380 }, { oneOff: 'Döner', calories: 700 }] },
+            calories: 1080,
+        });
+
+        // The next Monday gets the same lunch, not eaten yet.
+        await applyPreset(context, { presetId: saved.id, start: '2026-12-28' });
+        const day = (await readParts(context, DATA_KEYS.mealPlans, { from: '2026-12-28', to: '2026-12-28' })).get('2026-12-28') as Record<string, Record<string, unknown>[]>;
+        expect(day.lunch).toEqual([
+            expect.objectContaining({ dishId: 7, servingsEaten: 1, tuning: { 1: 80 }, consumedAt: null }),
+            expect.objectContaining({ oneOff: doener, servingsEaten: 1, consumedAt: null }),
+        ]);
     });
 });

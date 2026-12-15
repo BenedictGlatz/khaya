@@ -5,6 +5,7 @@ import type { ExpoLikeDatabase } from './sqliteExpo.test-helper';
 import type * as Connection from './connection';
 import type * as MealPlans from './mealPlans';
 import type * as Cart from './cart';
+import type * as Presets from './presets';
 
 let mockDatabase: ExpoLikeDatabase;
 jest.mock('expo-sqlite', () => ({ openDatabaseAsync: jest.fn(async () => mockDatabase) }));
@@ -14,6 +15,7 @@ const load = () => ({
     connection: jest.requireActual<typeof Connection>('./connection'),
     mealPlans: jest.requireActual<typeof MealPlans>('./mealPlans'),
     cart: jest.requireActual<typeof Cart>('./cart'),
+    presets: jest.requireActual<typeof Presets>('./presets'),
 });
 
 const DATE = '2026-03-02';
@@ -104,5 +106,36 @@ describe('native planned meals', () => {
         expect(columns.map(column => column.name)).toContain('one_off_name');
         expect((await mealPlans.getMealPlanForDateFromDB(DATE)).lunch?.[0]).toMatchObject({ entryId: '41', dishId: 7, servingsEaten: 2 });
         expect(await mealPlans.saveOneOffMealToDB(DATE, 'dinner', doener)).toBe(true);
+    });
+
+    it('keeps tuning and one-off meals in a preset, and plans a tuned dish in one step', async () => {
+        const { connection, mealPlans, presets } = load();
+        await connection.getDatabase();
+        seedBolognese();
+        await mealPlans.saveMealPlanItemToDB(DATE, 'lunch', 7, 1.5, { [PASTA]: 80 });
+        await mealPlans.saveOneOffMealToDB(DATE, 'dinner', doener);
+        expect((await mealPlans.getMealPlanForDateFromDB(DATE)).lunch?.[0]?.tuning).toEqual({ [PASTA]: 80 });
+
+        const days = await presets.getWeekMealDataFromDB([DATE]);
+        expect(days).toEqual({ 0: { lunch: [{ dishId: 7, servingsEaten: 1.5, tuning: { [PASTA]: 80 } }], dinner: [{ oneOff: doener }] } });
+        await presets.saveWeekPresetToDB({ name: 'Week', days: { ...days, 1: { lunch: [7] } } });
+        expect((await presets.loadAllWeekPresetsFromDB())[0]?.days).toEqual({ ...days, 1: { lunch: [7] } });
+    });
+
+    it('rebuilds an old week_preset_days table once, keeping its rows', async () => {
+        mockDatabase.sqlite.exec(`
+            CREATE TABLE week_presets (id TEXT PRIMARY KEY, name TEXT NOT NULL, created_at TEXT NOT NULL);
+            CREATE TABLE week_preset_days (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, preset_id TEXT NOT NULL, day_index INTEGER NOT NULL,
+                meal_slot TEXT NOT NULL, dish_id INTEGER NOT NULL
+            );
+            INSERT INTO week_presets VALUES ('p1', 'Old week', '2026-01-01');
+            INSERT INTO week_preset_days (preset_id, day_index, meal_slot, dish_id) VALUES ('p1', 2, 'dinner', 7);
+        `);
+        const { connection, presets } = load();
+        await connection.getDatabase();
+        const columns = mockDatabase.sqlite.prepare('PRAGMA table_info(week_preset_days)').all() as { name: string; notnull: number }[];
+        expect(columns.find(column => column.name === 'dish_id')?.notnull).toBe(0);
+        expect((await presets.loadAllWeekPresetsFromDB())[0]).toMatchObject({ name: 'Old week', days: { 2: { dinner: [7] } } });
     });
 });

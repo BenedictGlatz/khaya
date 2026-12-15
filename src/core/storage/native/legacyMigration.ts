@@ -10,6 +10,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createLogger } from '@core/logger';
 import { getDatabase } from './connection';
+import { insertPresetMeal } from './presets';
 import { saveUserProfileToDB } from './profile';
 import { saveWeightEntryToDB } from './weight';
 import type { UserProfileInput, WeekPresetInput, WeightHistory } from '../types';
@@ -45,13 +46,9 @@ export const migratePresetsAndSettingsFromAsyncStorage = async (): Promise<void>
                     [preset.id, preset.name, preset.createdAt || new Date().toISOString()],
                 );
                 for (const [dayIndex, slots] of Object.entries(preset.days || {})) {
-                    for (const [mealSlot, dishIds] of Object.entries(slots)) {
-                        const ids = Array.isArray(dishIds) ? dishIds : [dishIds];
-                        for (const dishId of ids) {
-                            await database.runAsync(
-                                'INSERT INTO week_preset_days (preset_id, day_index, meal_slot, dish_id) VALUES (?, ?, ?, ?)',
-                                [preset.id, parseInt(dayIndex, 10), mealSlot, dishId],
-                            );
+                    for (const [mealSlot, meals] of Object.entries(slots)) {
+                        for (const meal of Array.isArray(meals) ? meals : [meals]) {
+                            await insertPresetMeal(database, preset.id, parseInt(dayIndex, 10), mealSlot, meal);
                         }
                     }
                 }

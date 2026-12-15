@@ -50,7 +50,7 @@ describe('usePresetMenu', () => {
         });
         expect(getMealPlanForDate).toHaveBeenCalledWith('2026-12-16');
         expect(deleteMealPlanItem).toHaveBeenCalledWith('2026-12-16', 'lunch', 'old');
-        expect(saveMealPlanItem).toHaveBeenCalledWith('2026-12-16', 'dinner', 4);
-        expect(saveMealPlanItem).toHaveBeenCalledWith('2026-12-16', 'dinner', 5);
+        expect(saveMealPlanItem).toHaveBeenCalledWith('2026-12-16', 'dinner', 4, 1, undefined);
+        expect(saveMealPlanItem).toHaveBeenCalledWith('2026-12-16', 'dinner', 5, 1, undefined);
     });
 });

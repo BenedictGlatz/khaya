@@ -5,6 +5,7 @@ import { STORAGE_KEYS } from './keys';
 import type { StoredMealPlans } from './keys';
 import { getMealPlanForDateFromDB, getMealPlanForWeekFromDB, saveMealPlanItemToDB, saveOneOffMealToDB } from './mealPlans';
 import { getDayNutritionFromDB, getRawMealPlansForRangeFromDB, setMealTuningInDB } from './cart';
+import { getWeekMealDataFromDB, loadAllWeekPresetsFromDB, saveWeekPresetToDB } from './presets';
 import type { Dish, Ingredient } from '../types';
 
 const DATE = '2026-03-02';
@@ -105,5 +106,18 @@ describe('one-off meals on the web', () => {
         expect((await getDayNutritionFromDB(DATE)).planned.calories).toBeCloseTo(700 + 537.5);
         const week = await getMealPlanForWeekFromDB(DATE, DATE);
         expect(week[DATE]?.lunch?.[0]).toMatchObject({ dishId: null, dishName: 'Döner', calories: 700 });
+    });
+});
+
+describe('presets on the web keep tuning and one-off meals', () => {
+    it('saves a week with them, and plans a tuned dish in one step', async () => {
+        await saveMealPlanItemToDB(DATE, 'lunch', bolognese.id, 1.5, { [PASTA]: 80 });
+        await saveOneOffMealToDB(DATE, 'dinner', doener);
+        expect((await firstLunch())?.tuning).toEqual({ [PASTA]: 80 });
+
+        const days = await getWeekMealDataFromDB([DATE]);
+        expect(days).toEqual({ 0: { lunch: [{ dishId: 7, servingsEaten: 1.5, tuning: { [PASTA]: 80 } }], dinner: [{ oneOff: doener }] } });
+        await saveWeekPresetToDB({ name: 'Week', days });
+        expect((await loadAllWeekPresetsFromDB())[0]?.days).toEqual(days);
     });
 });

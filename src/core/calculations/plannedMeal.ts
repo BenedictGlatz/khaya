@@ -164,3 +164,63 @@ export const plannedMealShoppingLines = (meal: PlannedMealContent, dish: Planned
     const portions = normalizeServings(dish.servings);
     return tunedPortionLines(dish, meal.tuning).map(line => ({ ingredientId: line.ingredientId, grams: line.grams * portions }));
 };
+
+/**
+ * A planned meal as a week preset keeps it (ADR 0019): a bare dish id for one
+ * plain portion, as presets always held, or the meal's details.
+ */
+export type PresetMeal = number | PresetMealDetails;
+
+/** A preset meal with more than a dish id: portions, tuning, or a one-off meal. */
+export interface PresetMealDetails {
+    /** Absent for a one-off meal. */
+    dishId?: number;
+    servingsEaten?: number;
+    tuning?: MealTuning;
+    oneOff?: OneOffMeal;
+}
+
+/** A preset meal read back: what to plan again. */
+export interface PlannedMealSpec {
+    dishId: number | null;
+    servingsEaten: number;
+    tuning?: MealTuning;
+    oneOff?: OneOffMeal;
+}
+
+/**
+ * How a preset keeps a planned meal: a bare dish id when it is one plain
+ * portion, its details otherwise.
+ * @param meal - The planned meal's dish, portions, tuning or one-off values
+ * @returns What the preset stores, or null for a meal with neither dish nor one-off values
+ */
+export const toPresetMeal = (meal: PlannedMealContent & { dishId?: number | null }): PresetMeal | null => {
+    const servingsEaten = normalizeServings(meal.servingsEaten);
+    if (meal.oneOff) return servingsEaten === 1 ? { oneOff: meal.oneOff } : { oneOff: meal.oneOff, servingsEaten };
+    if (typeof meal.dishId !== 'number') return null;
+    const tuned = isTuned(meal.tuning);
+    if (!tuned && servingsEaten === 1) return meal.dishId;
+    const details: PresetMealDetails = { dishId: meal.dishId };
+    if (servingsEaten !== 1) details.servingsEaten = servingsEaten;
+    if (tuned) details.tuning = meal.tuning as MealTuning;
+    return details;
+};
+
+/**
+ * What a preset meal plans again. Anything unreadable gives null and is skipped.
+ * @param item - A stored preset meal
+ * @returns The meal to plan, or null
+ */
+export const fromPresetMeal = (item: unknown): PlannedMealSpec | null => {
+    if (typeof item === 'number') return Number.isFinite(item) && item > 0 ? { dishId: item, servingsEaten: 1 } : null;
+    if (typeof item !== 'object' || item === null) return null;
+    const details = item as PresetMealDetails;
+    const servingsEaten = normalizeServings(details.servingsEaten);
+    if (details.oneOff && typeof details.oneOff.name === 'string') {
+        return { dishId: null, servingsEaten, oneOff: details.oneOff };
+    }
+    if (typeof details.dishId !== 'number') return null;
+    return isTuned(details.tuning)
+        ? { dishId: details.dishId, servingsEaten, tuning: details.tuning }
+        : { dishId: details.dishId, servingsEaten };
+};

@@ -17,6 +17,7 @@ const logger = createLogger('DB:mealPlans');
  * @param mealSlot - The meal slot identifier
  * @param dishId - The dish ID to assign
  * @param [servingsEaten] - Portions of that dish this entry represents
+ * @param [tuning] - Grams per portion that differ from the dish (ADR 0019)
  * @returns True if saved successfully, false on error
  */
 export const saveMealPlanItemToDB = async (
@@ -24,14 +25,16 @@ export const saveMealPlanItemToDB = async (
     mealSlot: MealSlot,
     dishId: number,
     servingsEaten = 1,
+    tuning?: MealTuning,
 ): Promise<boolean> => {
     try {
         const database = await getDatabase();
         // Use INSERT without REPLACE to allow multiple dishes per slot
-        await database.runAsync(
+        const inserted = await database.runAsync(
             `INSERT INTO meal_plans (date, meal_slot, dish_id, servings_eaten) VALUES (?, ?, ?, ?)`,
             [date, mealSlot, dishId, normalizeServings(servingsEaten)],
         );
+        if (isTuned(tuning)) return setMealTuningInDB(String(inserted.lastInsertRowId), tuning);
         return true;
     } catch (error) {
         logger.error('Error saving meal plan item:', error);

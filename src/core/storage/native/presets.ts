@@ -1,10 +1,49 @@
+import type { SQLiteDatabase } from 'expo-sqlite';
+import { toPresetMeal } from '@core/calculations';
 import { getDatabase } from './connection';
+import { loadPlannedMeals } from './plannedMealRows';
 import { createLogger } from '@core/logger';
-import type { ISODate, SaveResult, WeekPreset, WeekPresetDays, WeekPresetInput } from '../types';
+import type { ISODate, PresetMeal, SaveResult, WeekPreset, WeekPresetDays, WeekPresetInput } from '../types';
 
 const logger = createLogger('DB:presets');
 
 // ==================== WEEK PRESETS ====================
+
+/**
+ * Stores one meal of a preset: a plain dish as its id, anything more as
+ * meal_json beside it (ADR 0019).
+ * @param database - The open database
+ * @param presetId - The preset
+ * @param dayIndex - Position in the week, 0–6
+ * @param mealSlot - The slot
+ * @param meal - The meal as the preset keeps it
+ */
+export const insertPresetMeal = async (
+    database: SQLiteDatabase,
+    presetId: string,
+    dayIndex: number,
+    mealSlot: string,
+    meal: PresetMeal,
+): Promise<void> => {
+    const dishId = typeof meal === 'number' ? meal : meal.dishId ?? null;
+    const mealJson = typeof meal === 'number' ? null : JSON.stringify(meal);
+    await database.runAsync(
+        'INSERT INTO week_preset_days (preset_id, day_index, meal_slot, dish_id, meal_json) VALUES (?, ?, ?, ?, ?)',
+        [presetId, dayIndex, mealSlot, dishId, mealJson],
+    );
+};
+
+// A stored row back as a preset meal: its details when it has them, else its dish id.
+const toPresetMealOfRow = (row: { dish_id: number | null; meal_json: string | null }): PresetMeal | null => {
+    if (row.meal_json) {
+        try {
+            return JSON.parse(row.meal_json) as PresetMeal;
+        } catch {
+            return row.dish_id;
+        }
+    }
+    return row.dish_id;
+};
 
 /**
  * Saves a new week preset with its day/slot/dish assignments.
@@ -22,15 +61,11 @@ export const saveWeekPresetToDB = async (preset: WeekPresetInput): Promise<SaveR
             [id, preset.name, createdAt],
         );
 
-        // Insert all day/slot/dish entries
+        // Insert every meal of every day and slot
         for (const [dayIndex, slots] of Object.entries(preset.days || {})) {
-            for (const [mealSlot, dishIds] of Object.entries(slots)) {
-                const ids = Array.isArray(dishIds) ? dishIds : [dishIds];
-                for (const dishId of ids) {
-                    await database.runAsync(
-                        'INSERT INTO week_preset_days (preset_id, day_index, meal_slot, dish_id) VALUES (?, ?, ?, ?)',
-                        [id, parseInt(dayIndex, 10), mealSlot, dishId],
-                    );
+            for (const [mealSlot, meals] of Object.entries(slots)) {
+                for (const meal of Array.isArray(meals) ? meals : [meals]) {
+                    await insertPresetMeal(database, id, parseInt(dayIndex, 10), mealSlot, meal);
                 }
             }
         }
@@ -52,16 +87,17 @@ export const loadAllWeekPresetsFromDB = async (): Promise<WeekPreset[]> => {
         const presets = await database.getAllAsync<{ id: string; name: string; created_at: string }>(
             'SELECT * FROM week_presets ORDER BY created_at DESC',
         );
-        const allDays = await database.getAllAsync<{ preset_id: string; day_index: number; meal_slot: string; dish_id: number }>(
-            'SELECT * FROM week_preset_days ORDER BY preset_id, day_index, meal_slot',
-        );
+        const allDays = await database.getAllAsync<{
+            preset_id: string; day_index: number; meal_slot: string; dish_id: number | null; meal_json: string | null;
+        }>('SELECT * FROM week_preset_days ORDER BY preset_id, day_index, meal_slot, id');
 
         // Group days by preset_id
         const daysByPreset: Record<string, WeekPresetDays> = {};
         for (const row of allDays) {
             const days = (daysByPreset[row.preset_id] ??= {});
             const slots = (days[String(row.day_index)] ??= {});
-            (slots[row.meal_slot] ??= []).push(row.dish_id);
+            const meal = toPresetMealOfRow(row);
+            if (meal !== null) (slots[row.meal_slot] ??= []).push(meal);
         }
 
         return presets.map(p => ({
@@ -103,18 +139,13 @@ export const getWeekMealDataFromDB = async (dates: ISODate[]): Promise<WeekPrese
         const database = await getDatabase();
         const result: WeekPresetDays = {};
         for (const [dayIndex, dateStr] of dates.entries()) {
-            const rows = await database.getAllAsync<{ meal_slot: string; dish_id: number }>(
-                // One-off meals have no dish to keep in a preset.
-                'SELECT meal_slot, dish_id FROM meal_plans WHERE date = ? AND dish_id IS NOT NULL',
-                [dateStr],
-            );
-            if (rows.length > 0) {
-                const slots: Record<string, number[]> = {};
-                for (const row of rows) {
-                    (slots[row.meal_slot] ??= []).push(row.dish_id);
-                }
-                result[String(dayIndex)] = slots;
+            // Each meal with its portions, tuning or one-off values (ADR 0019).
+            const slots: Record<string, PresetMeal[]> = {};
+            for (const { mealSlot, entry } of await loadPlannedMeals(database, 'mp.date = ?', [dateStr])) {
+                const meal = toPresetMeal(entry);
+                if (meal !== null) (slots[mealSlot] ??= []).push(meal);
             }
+            if (Object.keys(slots).length > 0) result[String(dayIndex)] = slots;
         }
         return result;
     } catch (error) {

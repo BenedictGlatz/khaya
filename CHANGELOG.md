@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Week presets keep each meal as it was planned: saving a week keeps the portions, the adjusted amounts and one-off meals, and loading the preset plans them that way again. Before, a preset kept only which dishes there were, each at one portion
 - Fine-tune a planned dish for one meal: the portions dialog (tap on 1x) now lists the ingredients of one portion with their grams. Change one (e.g. 80 g pasta instead of 125 g) or leave it out with the cross; the kcal follow live, the row is marked *adjusted*, and the shopping list uses the new amounts. Everything you did not change still follows the dish when you edit it later, and *As in the dish* undoes it
 - Plan a one-off meal without creating a dish: *One-off meal* at the top of the dish picker takes a name and the calories (macros optional) for one portion, e.g. a meal out. It counts towards the day and the week, is marked *one-off*, and is not on the shopping list
 - A planned meal's portions are set with a slider: a tap on the portions (1x) opens it, a drag left or right changes them in steps of 0.1 (−/+ for a single step), and the kcal and protein follow live until you save. Replaces the tap that stepped through 0.5 / 1 / 1.5 / 2 / 3

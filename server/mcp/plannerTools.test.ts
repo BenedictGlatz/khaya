@@ -88,22 +88,22 @@ describe('add_ingredient', () => {
 });
 
 describe('week presets', () => {
-    it('saves a week by the day\'s place in it, and lists it with its kcal', async () => {
+    it('saves a week by the day\'s place in it, with each meal\'s portions, and lists it with its kcal', async () => {
         const saved = await savePreset(context, { name: 'Cut week', start: '2026-12-19' }) as { id: string };
         expect(saved).toMatchObject({ name: 'Cut week', start: '2026-12-19', plannedDays: 2 });
 
         const presets = await readList(context, DATA_KEYS.weekPresets);
-        expect(presets[0]).toMatchObject({ id: saved.id, name: 'Cut week', days: { 0: { breakfast: [10] }, 2: { dinner: [11] } } });
+        expect(presets[0]).toMatchObject({ id: saved.id, name: 'Cut week', days: { 0: { breakfast: [{ dishId: 10, servingsEaten: 2 }] }, 2: { dinner: [11] } } });
 
         expect(await listPresets(context)).toEqual({
             presets: [{
                 id: saved.id,
                 name: 'Cut week',
                 days: [
-                    { dayOfWeek: 0, meals: { breakfast: [{ dishId: 10, dish: 'Porridge' }] }, calories: 500 },
-                    { dayOfWeek: 2, meals: { dinner: [{ dishId: 11, dish: 'Salad' }] }, calories: 300 },
+                    { dayOfWeek: 0, meals: { breakfast: [{ dishId: 10, dish: 'Porridge', servingsEaten: 2, calories: 1000 }] }, calories: 1000 },
+                    { dayOfWeek: 2, meals: { dinner: [{ dishId: 11, dish: 'Salad', calories: 300 }] }, calories: 300 },
                 ],
-                averageCaloriesPerPlannedDay: 400,
+                averageCaloriesPerPlannedDay: 650,
             }],
         });
     });

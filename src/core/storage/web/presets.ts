@@ -1,22 +1,23 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { toPresetMeal } from '@core/calculations';
 import { createLogger } from '@core/logger';
 import { STORAGE_KEYS, slotItems } from './keys';
 import type { StoredMealPlans } from './keys';
-import type { ISODate, SaveResult, WeekPreset, WeekPresetDays, WeekPresetInput } from '../types';
+import type { ISODate, PresetMeal, SaveResult, WeekPreset, WeekPresetDays, WeekPresetInput } from '../types';
 
 const logger = createLogger('WebDB:presets');
 
 /**
- * Normalise preset days so every slot holds a list of dish ids, as native stores them.
+ * Normalise preset days so every slot holds a list of meals, as native stores them.
  * @param days - Days as passed in; a slot may hold a single id
  * @returns Days with every slot as an array
  */
 const toPresetDays = (days: WeekPresetInput['days']): WeekPresetDays => {
     const result: WeekPresetDays = {};
     for (const [dayIndex, slots] of Object.entries(days || {})) {
-        const daySlots: Record<string, number[]> = {};
-        for (const [slot, dishIds] of Object.entries(slots)) {
-            daySlots[slot] = Array.isArray(dishIds) ? dishIds : [dishIds];
+        const daySlots: Record<string, PresetMeal[]> = {};
+        for (const [slot, meals] of Object.entries(slots)) {
+            daySlots[slot] = Array.isArray(meals) ? meals : [meals];
         }
         result[dayIndex] = daySlots;
     }
@@ -88,7 +89,7 @@ export const deleteWeekPresetFromDB = async (id: string): Promise<boolean> => {
 /**
  * Extracts meal plan data for a list of dates, indexed by day position.
  * @param dates - Array of date strings representing the week
- * @returns Object mapping day index strings to slot/dish data
+ * @returns Day index → slot → meals, each as a preset keeps it
  */
 export const getWeekMealDataFromDB = async (dates: ISODate[]): Promise<WeekPresetDays> => {
     try {
@@ -98,15 +99,17 @@ export const getWeekMealDataFromDB = async (dates: ISODate[]): Promise<WeekPrese
 
         dates.forEach((dateStr, dayIndex) => {
             const dayPlan = plans[dateStr] || {};
-            const slots: Record<string, number[]> = {};
+            const slots: Record<string, PresetMeal[]> = {};
 
             for (const [slot, entries] of Object.entries(dayPlan)) {
-                const dishIds = slotItems(entries)
-                    .map(e => (typeof e === 'object' ? e.dishId : e))
-                    // One-off meals have no dish to keep in a preset.
-                    .filter((dishId): dishId is number => typeof dishId === 'number' && dishId > 0);
-                if (dishIds.length > 0) {
-                    slots[slot] = dishIds;
+                // Each meal with its portions, tuning or one-off values (ADR 0019).
+                const meals: PresetMeal[] = [];
+                for (const entry of slotItems(entries)) {
+                    const meal = typeof entry === 'object' ? toPresetMeal(entry) : toPresetMeal({ dishId: entry });
+                    if (meal !== null) meals.push(meal);
+                }
+                if (meals.length > 0) {
+                    slots[slot] = meals;
                 }
             }
 

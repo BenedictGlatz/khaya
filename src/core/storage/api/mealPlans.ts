@@ -25,6 +25,7 @@ import type {
  * @param mealSlot - Meal slot identifier (e.g. 'breakfast', 'lunch')
  * @param dishId - ID of the dish to assign
  * @param [servingsEaten] - Portions of that dish this entry represents
+ * @param [tuning] - Grams per portion that differ from the dish (ADR 0019)
  * @returns Save result
  */
 export const saveMealPlanItem = async (
@@ -32,9 +33,10 @@ export const saveMealPlanItem = async (
     mealSlot: MealSlot,
     dishId: number,
     servingsEaten = 1,
+    tuning?: MealTuning,
 ): Promise<boolean> => {
     await ensureDbInitialized();
-    return saveMealPlanItemToDB(date, mealSlot, dishId, servingsEaten);
+    return saveMealPlanItemToDB(date, mealSlot, dishId, servingsEaten, tuning);
 };
 
 /**

@@ -35,6 +35,19 @@ const MEAL_PLANS_COLUMNS = `
     FOREIGN KEY (dish_id) REFERENCES dishes(id)
 `;
 
+// The columns of week_preset_days. meal_json holds a meal's details when it is
+// more than one plain portion of a dish (portions, tuning, or a one-off meal
+// with no dish_id), as the preset keeps it (ADR 0019).
+const PRESET_DAYS_COLUMNS = `
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    preset_id TEXT NOT NULL,
+    day_index INTEGER NOT NULL,
+    meal_slot TEXT NOT NULL,
+    dish_id INTEGER,
+    meal_json TEXT,
+    FOREIGN KEY (preset_id) REFERENCES week_presets(id) ON DELETE CASCADE
+`;
+
 /**
  * Initializes the SQLite database, creates all tables and indexes, and runs migrations.
  * @returns The SQLite database instance
@@ -143,14 +156,7 @@ export const initDatabase = async (): Promise<SQLiteDatabase> => {
                 created_at TEXT NOT NULL
             );
 
-            CREATE TABLE IF NOT EXISTS week_preset_days (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                preset_id TEXT NOT NULL,
-                day_index INTEGER NOT NULL,
-                meal_slot TEXT NOT NULL,
-                dish_id INTEGER NOT NULL,
-                FOREIGN KEY (preset_id) REFERENCES week_presets(id) ON DELETE CASCADE
-            );
+            CREATE TABLE IF NOT EXISTS week_preset_days (${PRESET_DAYS_COLUMNS});
 
             CREATE TABLE IF NOT EXISTS dynamic_slots (
                 date TEXT PRIMARY KEY,
@@ -173,6 +179,7 @@ export const initDatabase = async (): Promise<SQLiteDatabase> => {
         await ensureUserProfileSchema(database);
         await ensureIngredientSchema(database);
         await ensureMealPlanSchema(database);
+        await ensurePresetDaysSchema(database);
 
         await migrateFromAsyncStorage();
         logger.info('SQLite database initialized successfully');
@@ -237,6 +244,23 @@ const ensureMealPlanSchema = async (database: SQLiteDatabase): Promise<void> => 
             `);
         });
     }
+};
+
+// Presets from before one-off meals require a dish on every row: the table is
+// rebuilt once with the current columns, keeping every row (see ensureMealPlanSchema).
+const ensurePresetDaysSchema = async (database: SQLiteDatabase): Promise<void> => {
+    const tableInfo = await database.getAllAsync<ColumnInfo>('PRAGMA table_info(week_preset_days)');
+    if (tableInfo.some((column) => column.name === 'meal_json')) return;
+    await database.withTransactionAsync(async () => {
+        await database.execAsync(`
+            CREATE TABLE week_preset_days_rebuilt (${PRESET_DAYS_COLUMNS});
+            INSERT INTO week_preset_days_rebuilt (id, preset_id, day_index, meal_slot, dish_id)
+                SELECT id, preset_id, day_index, meal_slot, dish_id FROM week_preset_days;
+            DROP TABLE week_preset_days;
+            ALTER TABLE week_preset_days_rebuilt RENAME TO week_preset_days;
+            CREATE INDEX IF NOT EXISTS idx_preset_days ON week_preset_days(preset_id, day_index);
+        `);
+    });
 };
 
 /**
