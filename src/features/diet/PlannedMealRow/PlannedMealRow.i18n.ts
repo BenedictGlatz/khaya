@@ -10,6 +10,7 @@ export default defineTranslations('PlannedMealRow', {
         remove: 'Remove',
         oneOff: 'one-off',
         tuned: 'adjusted',
+        adjust: 'Adjust this meal',
     },
     de: {
         eaten: 'Gegessen',
@@ -19,5 +20,6 @@ export default defineTranslations('PlannedMealRow', {
         remove: 'Entfernen',
         oneOff: 'einmalig',
         tuned: 'angepasst',
+        adjust: 'Diese Mahlzeit anpassen',
     },
 });
