@@ -61,6 +61,9 @@ formats, so a change by Claude reaches every device like an edit on another devi
 | `save_preset(name, start)` | Save the meals of the week from `start` as a preset, as the app's "save this week" does, with portions, tuned amounts and one-off meals |
 | `apply_preset(presetId, start)` | Lay a preset over the week from `start`: each preset day replaces that day, the others stay |
 | `delete_preset(presetId)` | Delete a preset on every device; weeks it was applied to keep their meals |
+| `list_store_sections()` | The store sections in the shopping list's order, each with its ingredients, and the ingredients in none |
+| `set_ingredient_sections(assignments)` | File ingredients under sections (`section: 0` for none) |
+| `update_store_sections(sections)` | The whole list of sections in the store's order: rename, add, reorder, remove; ingredients follow their section's new number, those of a removed one end up in none |
 
 ## Sync between app and cloud
 

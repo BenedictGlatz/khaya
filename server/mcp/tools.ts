@@ -5,6 +5,7 @@
  */
 import { MAX_PLAN_DAYS, getTargets, getWeekPlan, listDishes, listIngredients } from './readTools';
 import { MEAL_TOOLS } from './mealTools';
+import { SECTION_TOOLS } from './sectionTools';
 import { DATE, GRAMS_PER_100G, INGREDIENT_LINES, NO_ARGUMENTS, SLOT, WEEK_START } from './toolSchemas';
 import type { Tool } from './toolSchemas';
 import { deletePreset, updateDish, updateIngredient } from './editTools';
@@ -260,4 +261,5 @@ export const TOOLS: readonly Tool[] = [
         annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
         run: deletePreset,
     },
+    ...SECTION_TOOLS,
 ];

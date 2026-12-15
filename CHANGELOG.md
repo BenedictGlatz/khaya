@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude can look after your store sections through the Fit Fuel connector: sort ingredients into sections ("put my ingredients in the right sections"), and rename, add, reorder or remove sections ("my store has the dairy right after the bakery"). Start a new chat in the Claude app for the new tools to appear
 - Store sections can be put in the order of your store: on the shopping list, hold a section's heading and drag it up or down (the list folds to its headings meanwhile); in the ingredient form, hold the ≡ of a section and drag it. The sections are numbered anew and every ingredient keeps its section
 - Deleting ingredients that dishes still use now warns first: the confirmation names those dishes and says they will show the ingredient without its name and values
 - A tap on a planned meal in the planner (its name and kcal) opens its dialog, the same as a tap on the portions (1x): change the portions there, and for a dish the grams of its ingredients for this meal only, without changing the dish
