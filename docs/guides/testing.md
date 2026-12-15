@@ -103,6 +103,10 @@ flows that need something planned. `subflows/create_dish.yaml` makes an ingredie
 through the forms, named after its `NAME` (flows `11` and `12` pass a name with the time in it, so
 a run never trips over what an earlier one left).
 
+A swipe between tabs in `06` and `08` lasts 800 ms and may be tried twice (Maestro's `retry`): on
+the emulator a fast injected swipe sometimes snaps back to the page it started on, which is
+tracked in #195. Swipes that test something else (the week swipe) are not retried.
+
 Setup, once (Windows):
 
 1. Install Android Studio and create an emulator: *More Actions → Virtual Device Manager →
