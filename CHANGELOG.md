@@ -85,6 +85,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The planner stays on the day you chose when a sync brings new data, instead of jumping back to today
 - In Chrome (on a computer or Android), tapping + on the ingredients or dishes no longer shifts the whole screen sideways, half into the neighbouring tab. The browser moved the tab pager to show the button that got the focus; such a move is now undone at once
 - Screen readers (VoiceOver) now name every text field in the forms by its label, e.g. *Ingredient Name* or *Calories*, instead of reading an unnamed field
 - Changing an ingredient in the app now works out the kcal, macros and price of every dish that uses it again at once; before, a dish kept its old values until it was edited itself
