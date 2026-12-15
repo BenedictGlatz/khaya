@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude can change single meals through the Fit Fuel connector: adjust the ingredients of one planned meal ("Bolognese today, but with less pasta"; also to fit a loaded preset to your daily target while keeping its dishes), plan a meal that is no dish from a photo or a description ("put this in instead of my dinner"), and save such a one-off meal as a dish, adding the ingredients it is missing ("make a dish of it"). Start a new chat in the Claude app for the new tools to appear
 - Week presets keep each meal as it was planned: saving a week keeps the portions, the adjusted amounts and one-off meals, and loading the preset plans them that way again. Before, a preset kept only which dishes there were, each at one portion
 - Fine-tune a planned dish for one meal: the portions dialog (tap on 1x) now lists the ingredients of one portion with their grams. Change one (e.g. 80 g pasta instead of 125 g) or leave it out with the cross; the kcal follow live, the row is marked *adjusted*, and the shopping list uses the new amounts. Everything you did not change still follows the dish when you edit it later, and *As in the dish* undoes it
 - Plan a one-off meal without creating a dish: *One-off meal* at the top of the dish picker takes a name and the calories (macros optional) for one portion, e.g. a meal out. It counts towards the day and the week, is marked *one-off*, and is not on the shopping list
@@ -148,6 +149,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude can change single meals through the Fit Fuel connector: adjust the ingredients of one planned meal ("Bolognese today, but with less pasta"; also to fit a loaded preset to your daily target while keeping its dishes), plan a meal that is no dish from a photo or a description ("put this in instead of my dinner"), and save such a one-off meal as a dish, adding the ingredients it is missing ("make a dish of it"). Start a new chat in the Claude app for the new tools to appear
 - JSDoc documentation on all exported functions enforced via `eslint-plugin-jsdoc`
 - `plugin:jsdoc/recommended` ESLint preset with project-specific rule overrides
 - JSDoc `@param` and `@returns` tags on ~100 exported functions across all source files
@@ -161,6 +163,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude can change single meals through the Fit Fuel connector: adjust the ingredients of one planned meal ("Bolognese today, but with less pasta"; also to fit a loaded preset to your daily target while keeping its dishes), plan a meal that is no dish from a photo or a description ("put this in instead of my dinner"), and save such a one-off meal as a dish, adding the ingredients it is missing ("make a dish of it"). Start a new chat in the Claude app for the new tools to appear
 - SQLite-backed storage for week presets on native platforms (new `week_presets` + `week_preset_days` tables)
 - SQLite-backed storage for dynamic meal slots per day (new `dynamic_slots` table)
 - SQLite-backed storage for app settings: tab order and section names (new `app_settings` table)
@@ -178,6 +181,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude can change single meals through the Fit Fuel connector: adjust the ingredients of one planned meal ("Bolognese today, but with less pasta"; also to fit a loaded preset to your daily target while keeping its dishes), plan a meal that is no dish from a photo or a description ("put this in instead of my dinner"), and save such a one-off meal as a dish, adding the ingredients it is missing ("make a dish of it"). Start a new chat in the Claude app for the new tools to appear
 - ESLint 8.x mit Plugins (react, react-hooks, react-native) als Linter eingerichtet
 - `.eslintrc.json` Konfiguration passend zum bestehenden Code-Stil (4 Spaces, Semikolons, Single Quotes)
 - `.eslintignore` für Build-Artefakte und generierte Dateien
@@ -207,6 +211,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude can change single meals through the Fit Fuel connector: adjust the ingredients of one planned meal ("Bolognese today, but with less pasta"; also to fit a loaded preset to your daily target while keeping its dishes), plan a meal that is no dish from a photo or a description ("put this in instead of my dinner"), and save such a one-off meal as a dish, adding the ingredients it is missing ("make a dish of it"). Start a new chat in the Claude app for the new tools to appear
 - Unit testing setup with Jest, jest-expo preset, and @testing-library/react-native
 - 93 unit and component tests across 10 test suites
 - Utility tests: `calculateBMR`, `calculateTDEE`, `calculateTargetCalories`, `calculateAge`, `calculateMacros`, normalizer functions
@@ -224,6 +229,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude can change single meals through the Fit Fuel connector: adjust the ingredients of one planned meal ("Bolognese today, but with less pasta"; also to fit a loaded preset to your daily target while keeping its dishes), plan a meal that is no dish from a photo or a description ("put this in instead of my dinner"), and save such a one-off meal as a dish, adding the ingredients it is missing ("make a dish of it"). Start a new chat in the Claude app for the new tools to appear
 - Custom Logger (`src/utils/logger.js`) with structured, level-based output and module tagging
 - Log levels: `DEBUG` (0), `INFO` (1), `WARN` (2), `ERROR` (3), `SILENT` (4)
 - Factory function `createLogger(moduleName)` for per-module scoped logger instances
@@ -235,6 +241,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude can change single meals through the Fit Fuel connector: adjust the ingredients of one planned meal ("Bolognese today, but with less pasta"; also to fit a loaded preset to your daily target while keeping its dishes), plan a meal that is no dish from a photo or a description ("put this in instead of my dinner"), and save such a one-off meal as a dish, adding the ingredients it is missing ("make a dish of it"). Start a new chat in the Claude app for the new tools to appear
 - Internationalization (i18n) with EN/DE language support via i18next
 - Language selection in Settings screen
 - Translation files for all screens and components (English, German)
@@ -248,12 +255,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude can change single meals through the Fit Fuel connector: adjust the ingredients of one planned meal ("Bolognese today, but with less pasta"; also to fit a loaded preset to your daily target while keeping its dishes), plan a meal that is no dish from a photo or a description ("put this in instead of my dinner"), and save such a one-off meal as a dish, adding the ingredients it is missing ("make a dish of it"). Start a new chat in the Claude app for the new tools to appear
 - Project README with feature overview and tech stack documentation
 
 ## [0.9.0] - 2026-03-14
 
 ### Added
 
+- Claude can change single meals through the Fit Fuel connector: adjust the ingredients of one planned meal ("Bolognese today, but with less pasta"; also to fit a loaded preset to your daily target while keeping its dishes), plan a meal that is no dish from a photo or a description ("put this in instead of my dinner"), and save such a one-off meal as a dish, adding the ingredients it is missing ("make a dish of it"). Start a new chat in the Claude app for the new tools to appear
 - Settings screen with dark/light mode toggle
 - Phase configuration (bulk/cut/maintenance) with percentage sliders and calorie preview
 - Range limiter settings for allowed calorie deviation
@@ -266,6 +275,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude can change single meals through the Fit Fuel connector: adjust the ingredients of one planned meal ("Bolognese today, but with less pasta"; also to fit a loaded preset to your daily target while keeping its dishes), plan a meal that is no dish from a photo or a description ("put this in instead of my dinner"), and save such a one-off meal as a dish, adding the ingredients it is missing ("make a dish of it"). Start a new chat in the Claude app for the new tools to appear
 - Shopping cart screen with automatic ingredient aggregation from meal plans
 - Grouped shopping list by store section
 - Stock tracking with check-off functionality
@@ -275,6 +285,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude can change single meals through the Fit Fuel connector: adjust the ingredients of one planned meal ("Bolognese today, but with less pasta"; also to fit a loaded preset to your daily target while keeping its dishes), plan a meal that is no dish from a photo or a description ("put this in instead of my dinner"), and save such a one-off meal as a dish, adding the ingredients it is missing ("make a dish of it"). Start a new chat in the Claude app for the new tools to appear
 - Meal planning screen with weekly calendar view
 - Drag-and-drop date scroller for week navigation
 - Meal slots (breakfast, lunch, dinner, snacks) with dish assignment
@@ -286,6 +297,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude can change single meals through the Fit Fuel connector: adjust the ingredients of one planned meal ("Bolognese today, but with less pasta"; also to fit a loaded preset to your daily target while keeping its dishes), plan a meal that is no dish from a photo or a description ("put this in instead of my dinner"), and save such a one-off meal as a dish, adding the ingredients it is missing ("make a dish of it"). Start a new chat in the Claude app for the new tools to appear
 - Dish management screen with CRUD operations
 - Dish creation modal with ingredient composition
 - Per-serving nutritional breakdown (calories, protein, carbs, fat)
@@ -296,6 +308,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude can change single meals through the Fit Fuel connector: adjust the ingredients of one planned meal ("Bolognese today, but with less pasta"; also to fit a loaded preset to your daily target while keeping its dishes), plan a meal that is no dish from a photo or a description ("put this in instead of my dinner"), and save such a one-off meal as a dish, adding the ingredients it is missing ("make a dish of it"). Start a new chat in the Claude app for the new tools to appear
 - Ingredient management screen with CRUD operations
 - Add ingredient modal with nutritional data input
 - Store section categorization for ingredients
@@ -307,6 +320,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude can change single meals through the Fit Fuel connector: adjust the ingredients of one planned meal ("Bolognese today, but with less pasta"; also to fit a loaded preset to your daily target while keeping its dishes), plan a meal that is no dish from a photo or a description ("put this in instead of my dinner"), and save such a one-off meal as a dish, adding the ingredients it is missing ("make a dish of it"). Start a new chat in the Claude app for the new tools to appear
 - Dashboard screen with daily calorie ring visualization
 - Compact calorie and macro summary display
 - Macro cards for protein, carbs, and fat tracking
@@ -320,6 +334,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude can change single meals through the Fit Fuel connector: adjust the ingredients of one planned meal ("Bolognese today, but with less pasta"; also to fit a loaded preset to your daily target while keeping its dishes), plan a meal that is no dish from a photo or a description ("put this in instead of my dinner"), and save such a one-off meal as a dish, adding the ingredients it is missing ("make a dish of it"). Start a new chat in the Claude app for the new tools to appear
 - Welcome screen with app introduction
 - Profile setup screen with multi-step form
 - User profile persistence (name, birthday, gender, height, weight)
@@ -331,6 +346,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude can change single meals through the Fit Fuel connector: adjust the ingredients of one planned meal ("Bolognese today, but with less pasta"; also to fit a loaded preset to your daily target while keeping its dishes), plan a meal that is no dish from a photo or a description ("put this in instead of my dinner"), and save such a one-off meal as a dish, adding the ingredients it is missing ("make a dish of it"). Start a new chat in the Claude app for the new tools to appear
 - SQLite database layer for native platforms (iOS/Android)
 - AsyncStorage-based database layer for web platform
 - Platform-specific database routing via Metro bundler
@@ -347,6 +363,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude can change single meals through the Fit Fuel connector: adjust the ingredients of one planned meal ("Bolognese today, but with less pasta"; also to fit a loaded preset to your daily target while keeping its dishes), plan a meal that is no dish from a photo or a description ("put this in instead of my dinner"), and save such a one-off meal as a dish, adding the ingredients it is missing ("make a dish of it"). Start a new chat in the Claude app for the new tools to appear
 - App shell with React Navigation stack navigator
 - Bottom navigation bar with 5 tabs (Planner, Cart, Home, Dishes, Ingredients)
 - Tab reordering via drag-and-drop with persistence
@@ -360,6 +377,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude can change single meals through the Fit Fuel connector: adjust the ingredients of one planned meal ("Bolognese today, but with less pasta"; also to fit a loaded preset to your daily target while keeping its dishes), plan a meal that is no dish from a photo or a description ("put this in instead of my dinner"), and save such a one-off meal as a dish, adding the ingredients it is missing ("make a dish of it"). Start a new chat in the Claude app for the new tools to appear
 - Initial Expo project setup (SDK ~54.0.29)
 - React Native 0.81.5 with React 19.1.0
 - Core dependencies (expo-sqlite, react-navigation, react-native-svg, async-storage)

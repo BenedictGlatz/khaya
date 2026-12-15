@@ -37,7 +37,7 @@ sequenceDiagram
 ## The MCP tools
 
 Kept small on purpose: every tool is one clear action with a strict input schema, so Claude cannot
-produce a half-broken plan. They live in `server/api/mcp/` and read and write the same records the
+produce a half-broken plan. They live in `server/mcp/` (one module per group, registered in `tools.ts`) and read and write the same records the
 devices sync ([ADR 0016](../adr/0016-sync-records-of-the-web-storage.md)), in the web backend's
 formats, so a change by Claude reaches every device like an edit on another device.
 
@@ -47,15 +47,18 @@ formats, so a change by Claude reaches every device like an edit on another devi
 | `get_targets()` | Daily calorie and macro targets in the goal phase, worked out on the server from the synced profile and latest weigh-in with the app's own `@core/calculations` |
 | `list_dishes()` | Dishes Claude may plan, with per-serving macros and their ingredients |
 | `list_ingredients()` | Ingredients with what 100 g hold, for `add_dish` (and to check before `add_ingredient`) |
-| `get_week_plan(start, days?)` | Meals of 1–31 days (default 7) by slot, with dish names, nutrition, whether eaten, and day totals |
+| `get_week_plan(start, days?)` | Meals of 1–31 days (default 7) by slot, with entry ids, dish names, tuned amounts, one-off meals, nutrition, whether eaten, and day totals |
 | `set_meal(date, slot, dishes[])` | A slot holds exactly these dishes afterwards; a dish already there stays checked off; empty clears |
 | `clear_meal(date, slot?)` | Empty a slot, or the whole day |
+| `tune_meal(date, entryId, ingredients[]?, reset?, servings?)` | Change grams per portion of some ingredients in one planned meal (0 leaves one out, a new one is added); the dish stays as it is ([ADR 0019](../adr/0019-tuned-and-one-off-planned-meals.md)) |
+| `add_one_off_meal(date, slot, name, calories, protein, carbs, fat, servings?, replace?)` | Plan a meal that is no dish, with its values per portion (from a photo or a description); `replace` empties the slot first |
+| `make_dish_from_one_off(date, entryId, ingredients[], name?, servings?)` | Save a planned one-off meal as a dish of stored ingredients and plan the dish in its place |
 | `add_dish(name, servings?, ingredients[])` | Create a dish from existing ingredients; totals computed as the app does |
 | `add_ingredient(name, calories, protein, carbs, fat, gramsPerPackage?, pricePerPackage?)` | Create an ingredient from values per 100 g (a label photo, or looked up); refuses a name that exists |
 | `update_ingredient(id, …?)` | Correct any of an ingredient's name, values, package size and price; every dish using it gets its totals worked out again |
 | `update_dish(id, name?, servings?, ingredients[]?)` | Change a dish; a given ingredient list replaces the old one; totals worked out again |
 | `list_presets()` | Saved week presets: dishes per day and slot, kcal per day and the average, to pick the closest |
-| `save_preset(name, start)` | Save the meals of the week from `start` as a preset, as the app's "save this week" does |
+| `save_preset(name, start)` | Save the meals of the week from `start` as a preset, as the app's "save this week" does, with portions, tuned amounts and one-off meals |
 | `apply_preset(presetId, start)` | Lay a preset over the week from `start`: each preset day replaces that day, the others stay |
 | `delete_preset(presetId)` | Delete a preset on every device; weeks it was applied to keep their meals |
 

@@ -151,12 +151,34 @@ export const dishTotals = (lines: DishIngredient[], ingredients: Map<number, Ing
 export const addDish = async (context: ToolContext, args: ToolArguments): Promise<unknown> => {
     const name = textArgument(args, 'name', MAX_DISH_NAME_LENGTH);
     const servings = numberArgument(args, 'servings', { min: 1, max: MAX_SERVINGS, fallback: 1 });
-    const lines: DishIngredient[] = objectListArgument(args, 'ingredients', MAX_DISH_INGREDIENTS).map(item => ({
+    const dish = await createDish(context, name, servings, dishLinesArgument(args, 'ingredients'));
+    return { id: dish.id, name, servings, totalCalories: Math.round(dish.totalCalories), totalProtein: Math.round(dish.totalProtein) };
+};
+
+/**
+ * A recipe's ingredient lines from a tool argument: [{ ingredientId, grams }], at least one.
+ * @param args - The tool's arguments
+ * @param name - The argument holding the lines
+ * @returns The lines
+ */
+export const dishLinesArgument = (args: ToolArguments, name: string): DishIngredient[] => {
+    const lines: DishIngredient[] = objectListArgument(args, name, MAX_DISH_INGREDIENTS).map(item => ({
         ingredientId: numberArgument(item, 'ingredientId', { min: 1, max: Number.MAX_SAFE_INTEGER }),
         grams: numberArgument(item, 'grams', { min: 0.1, max: MAX_GRAMS }),
     }));
-    if (lines.length === 0) throw new ToolInputError('"ingredients" must name at least one ingredient.');
+    if (lines.length === 0) throw new ToolInputError(`"${name}" must name at least one ingredient.`);
+    return lines;
+};
 
+/**
+ * Saves a new dish made of stored ingredients, its totals worked out from them.
+ * @param context - Who is asking
+ * @param name - The dish's name
+ * @param servings - Portions the recipe yields
+ * @param lines - Its ingredients, grams in the whole recipe
+ * @returns The saved dish
+ */
+export const createDish = async (context: ToolContext, name: string, servings: number, lines: DishIngredient[]): Promise<Dish> => {
     const [ingredients, dishes] = await Promise.all([loadIngredients(context), loadDishes(context)]);
     const ingredientsById = new Map(ingredients.map(ingredient => [ingredient.id, ingredient]));
     const unknown = lines.filter(line => !ingredientsById.has(line.ingredientId)).map(line => line.ingredientId);
@@ -171,7 +193,7 @@ export const addDish = async (context: ToolContext, args: ToolArguments): Promis
     const dish: Dish = { id, name, servings, ingredients: lines, ...dishTotals(lines, ingredientsById), createdAt, updatedAt: createdAt };
 
     await writeParts(context, DATA_KEYS.dishes, new Map([[String(id), dish]]));
-    return { id, name, servings, totalCalories: Math.round(dish.totalCalories), totalProtein: Math.round(dish.totalProtein) };
+    return dish;
 };
 
 /** The most kcal 100 g of anything can hold (pure fat). */

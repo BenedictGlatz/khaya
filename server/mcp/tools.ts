@@ -4,48 +4,15 @@
  * function that runs each.
  */
 import { MAX_PLAN_DAYS, getTargets, getWeekPlan, listDishes, listIngredients } from './readTools';
-import type { ToolArguments } from './toolInput';
-import type { ToolContext } from './userRecords';
+import { MEAL_TOOLS } from './mealTools';
+import { DATE, GRAMS_PER_100G, INGREDIENT_LINES, NO_ARGUMENTS, SLOT, WEEK_START } from './toolSchemas';
+import type { Tool } from './toolSchemas';
 import { deletePreset, updateDish, updateIngredient } from './editTools';
 import { applyPreset, listPresets, savePreset } from './presetTools';
 import { getPlannerWeeks } from './weekTools';
-import {
-    MAX_CALORIES_PER_100G, MAX_DISHES_PER_SLOT, MAX_DISH_INGREDIENTS, addDish, addIngredient, clearMeal, setMeal,
-} from './writeTools';
+import { MAX_CALORIES_PER_100G, MAX_DISHES_PER_SLOT, addDish, addIngredient, clearMeal, setMeal } from './writeTools';
 
-/** One tool as `tools/list` describes it, plus the function that runs it. */
-export interface Tool {
-    name: string;
-    title: string;
-    description: string;
-    inputSchema: Record<string, unknown>;
-    annotations: { readOnlyHint: boolean; destructiveHint?: boolean; idempotentHint?: boolean };
-    run: (context: ToolContext, args: ToolArguments) => Promise<unknown>;
-}
-
-const DATE = { type: 'string', format: 'date', description: 'A calendar date, YYYY-MM-DD.' };
-const SLOT = {
-    type: 'string',
-    pattern: '^(breakfast|lunch|dinner|snack[1-9][0-9]{0,2})$',
-    description: 'breakfast, lunch, dinner, or a numbered snack: snack1, snack2, …',
-};
-const NO_ARGUMENTS = { type: 'object', properties: {}, additionalProperties: false };
-const WEEK_START = { ...DATE, description: 'The first day of the week, YYYY-MM-DD: a start from get_planner_weeks.' };
-const INGREDIENT_LINES = {
-    type: 'array',
-    minItems: 1,
-    maxItems: MAX_DISH_INGREDIENTS,
-    items: {
-        type: 'object',
-        properties: {
-            ingredientId: { type: 'integer', description: 'An ingredient id from list_ingredients.' },
-            grams: { type: 'number', exclusiveMinimum: 0, description: 'Grams in the whole recipe.' },
-        },
-        required: ['ingredientId', 'grams'],
-        additionalProperties: false,
-    },
-};
-const GRAMS_PER_100G = (nutrient: string) => ({ type: 'number', minimum: 0, maximum: 100, description: `Grams of ${nutrient} in 100 g.` });
+export type { Tool } from './toolSchemas';
 
 /** Every tool, in the order `tools/list` returns them. */
 export const TOOLS: readonly Tool[] = [
@@ -163,6 +130,7 @@ export const TOOLS: readonly Tool[] = [
         annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
         run: clearMeal,
     },
+    ...MEAL_TOOLS,
     {
         name: 'add_dish',
         title: 'Add a dish',
@@ -251,8 +219,9 @@ export const TOOLS: readonly Tool[] = [
     {
         name: 'save_preset',
         title: 'Save a week as a preset',
-        description: 'Saves the meals planned in a week under a name, as the app\'s "save this week" does: which dishes '
-            + 'are in which slot of which day (not portions or check-offs). Use the week\'s start from get_planner_weeks.',
+        description: 'Saves the meals planned in a week under a name, as the app\'s "save this week" does: which meals '
+            + 'are in which slot of which day, with their portions, tuned amounts and one-off meals (not check-offs). '
+            + 'Use the week\'s start from get_planner_weeks.',
         inputSchema: {
             type: 'object',
             properties: { name: { type: 'string', minLength: 1, maxLength: 100 }, start: WEEK_START },
@@ -266,8 +235,9 @@ export const TOOLS: readonly Tool[] = [
         name: 'apply_preset',
         title: 'Apply a week preset',
         description: 'Lays a preset over a week, as the app does: every day the preset holds replaces that day\'s '
-            + 'planned meals (one portion of each dish); days the preset leaves empty keep theirs. Adjust single meals '
-            + 'with set_meal afterwards.',
+            + 'planned meals with the preset\'s meals, their portions, tuned amounts and one-off meals; days the preset '
+            + 'leaves empty keep theirs. Adjust single meals with set_meal or tune_meal afterwards, for instance to fit '
+            + 'each day to the daily target.',
         inputSchema: {
             type: 'object',
             properties: { presetId: { type: 'string', description: 'A preset id from list_presets.' }, start: WEEK_START },
