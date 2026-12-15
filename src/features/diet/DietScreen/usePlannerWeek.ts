@@ -8,6 +8,8 @@ import type { PlannerDay } from '@features/diet/plannerWeek';
 export interface PlannerWeek {
     /** The seven days shown. */
     week: PlannerDay[];
+    /** The days of a week near the one shown: -1 the previous, 1 the next. */
+    weekAt: (step: number) => PlannerDay[];
     /** 0 for this week, negative for earlier, positive for later weeks. */
     weekOffset: number;
     /** Index of the selected day within {@link week}. */
@@ -48,6 +50,7 @@ export const usePlannerWeek = (weekStartDay: number): PlannerWeek => {
 
     return {
         week,
+        weekAt: step => buildWeek(weekStartDay, current.weekOffset + step, today),
         weekOffset: current.weekOffset,
         dayIndex: current.dayIndex,
         selectedDate: week[current.dayIndex]?.date ?? toLocalISODate(today),

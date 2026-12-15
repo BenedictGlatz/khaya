@@ -10,16 +10,14 @@ jest.mock('@react-navigation/native', () => ({
 }));
 
 const renderArea = () => render(
-    <WeekSwipeArea onPrevious={jest.fn()} onNext={jest.fn()}>
-        <Text>Mo 14</Text>
-    </WeekSwipeArea>,
+    <WeekSwipeArea onPrevious={jest.fn()} onNext={jest.fn()} weekKey="2026-12-14" renderWeek={step => <Text>{`week ${step}`}</Text>} />,
 );
 
 describe('WeekSwipeArea on the web', () => {
     beforeEach(() => mockSetOptions.mockClear());
 
-    it('shows the date controls it wraps', () => {
-        expect(renderArea().getByText('Mo 14')).toBeTruthy();
+    it('shows the week it is given', () => {
+        expect(renderArea().getByText('week 0')).toBeTruthy();
     });
 
     it('pauses the swipe between tabs while a finger is on it', () => {

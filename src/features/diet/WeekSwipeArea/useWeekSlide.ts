@@ -1,42 +1,55 @@
-import { useCallback, useRef } from 'react';
-import { Animated, Platform } from 'react-native';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { Animated } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 import { WEEK_SLIDE_DURATION_MS } from '@core/constants';
 import { weekSwipeStep } from '@features/diet/weekSwipe';
 
-// The native driver moves the dates off the JS thread; the web has none.
-const USE_NATIVE_DRIVER = Platform.OS !== 'web';
+// Driven from JavaScript on every platform: when the week has turned, the offset
+// must go back to the middle in the very frame the new week is drawn, or the
+// week after it would flash up. The native driver applies a reset a frame later.
+const USE_NATIVE_DRIVER = false;
 
-/** What WeekSwipeArea needs to let the dates follow the finger and slide to the next week. */
+/** What WeekSwipeArea needs to slide the weeks like the pages of the tab pager. */
 export interface WeekSlide {
-    /** The sideways offset of the dates, for their transform. */
+    /** The sideways offset of the row of weeks from the middle, for its transform. */
     offsetX: Animated.Value;
-    /** Measures the area, since a week slides by its whole width. */
+    /** The width of one week, 0 until measured. */
+    width: number;
+    /** Measures the area, since a week is as wide as the area. */
     onLayout: (event: LayoutChangeEvent) => void;
-    /** Moves the dates with the finger. */
+    /** Moves the weeks with the finger. */
     drag: (distanceX: number) => void;
-    /** Ends the swipe: slides to the next or previous week, or back into place. */
+    /** Ends the swipe: slides on to the next or previous week, or back into place. */
     release: (distanceX: number, speedX: number) => void;
 }
 
 /**
- * The week swipe's movement, like the swipe between tabs: the dates follow the
- * finger; on a swipe that counts they slide out, the week turns and the new
- * dates slide in from the other side; otherwise they spring back.
+ * The week swipe's movement, like the swipe between tabs: the previous, current
+ * and next week lie side by side and follow the finger, so the neighbouring week
+ * comes into view while dragging. A swipe that counts slides on until that week
+ * fills the area, then the week turns; otherwise the row springs back.
  * @param onPrevious - Shows the previous week
  * @param onNext - Shows the next week
- * @returns The offset to draw with and the handlers of the swipe
+ * @param weekKey - Names the week shown (e.g. its first date); when it changes, the row is put back in the middle
+ * @returns The offset and width to draw with, and the handlers of the swipe
  */
-export const useWeekSlide = (onPrevious: () => void, onNext: () => void): WeekSlide => {
+export const useWeekSlide = (onPrevious: () => void, onNext: () => void, weekKey: string): WeekSlide => {
     const offsetX = useRef(new Animated.Value(0)).current;
-    const width = useRef(0);
+    const [width, setWidth] = useState(0);
+    const widthRef = useRef(0);
 
     // The gesture handlers are made once; the latest callbacks are read through a ref.
     const latest = useRef({ onPrevious, onNext });
     latest.current = { onPrevious, onNext };
 
+    // The new week is drawn in the middle: put the row back there before it is shown.
+    useLayoutEffect(() => {
+        offsetX.setValue(0);
+    }, [weekKey, offsetX]);
+
     const onLayout = useCallback((event: LayoutChangeEvent) => {
-        width.current = event.nativeEvent.layout.width;
+        widthRef.current = event.nativeEvent.layout.width;
+        setWidth(event.nativeEvent.layout.width);
     }, []);
 
     const drag = useCallback((distanceX: number) => offsetX.setValue(distanceX), [offsetX]);
@@ -50,26 +63,21 @@ export const useWeekSlide = (onPrevious: () => void, onNext: () => void): WeekSl
             return;
         }
         // Not measured yet (as in tests): turn the week without a slide.
-        if (width.current === 0) {
+        if (widthRef.current === 0) {
             offsetX.setValue(0);
             turnWeek();
             return;
         }
 
-        // Next week: the dates leave to the left and the new ones come from the right.
-        const exitX = -step * width.current;
-        const timing = (toValue: number) => Animated.timing(offsetX, {
-            toValue,
+        // Next week lies to the right: the row slides left until it fills the area.
+        Animated.timing(offsetX, {
+            toValue: -step * widthRef.current,
             duration: WEEK_SLIDE_DURATION_MS,
             useNativeDriver: USE_NATIVE_DRIVER,
-        });
-        timing(exitX).start(({ finished }) => {
-            if (!finished) return;
-            turnWeek();
-            offsetX.setValue(-exitX);
-            timing(0).start();
+        }).start(({ finished }) => {
+            if (finished) turnWeek();
         });
     }, [offsetX]);
 
-    return { offsetX, onLayout, drag, release };
+    return { offsetX, width, onLayout, drag, release };
 };

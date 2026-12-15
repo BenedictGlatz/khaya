@@ -11,14 +11,12 @@ interface PlayablePan {
 const lastPan = (): PlayablePan => (GestureHandler as unknown as { __lastGesture: () => PlayablePan }).__lastGesture();
 
 const renderArea = (onPrevious = jest.fn(), onNext = jest.fn()) => render(
-    <WeekSwipeArea onPrevious={onPrevious} onNext={onNext}>
-        <Text>Mo 14</Text>
-    </WeekSwipeArea>,
+    <WeekSwipeArea onPrevious={onPrevious} onNext={onNext} weekKey="2026-12-14" renderWeek={step => <Text>{`week ${step}`}</Text>} />,
 );
 
 describe('WeekSwipeArea on iOS and Android', () => {
-    it('shows the date controls it wraps', () => {
-        expect(renderArea().getByText('Mo 14')).toBeTruthy();
+    it('shows the week it is given', () => {
+        expect(renderArea().getByText('week 0')).toBeTruthy();
     });
 
     it('turns the week by a swipe: left next, right previous, a short slow one nothing', () => {

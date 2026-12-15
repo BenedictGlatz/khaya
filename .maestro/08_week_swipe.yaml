@@ -1,5 +1,5 @@
-# In the planner, a sideways swipe on the date area (month row and day row)
-# turns the week instead of the tab; a swipe below it still changes the tab.
+# In the planner, a sideways swipe on the day row turns the week instead of
+# the tab (the month row above it stays in place); a swipe below it still changes the tab.
 # The "today" hint under the month shows only away from the current week.
 appId: com.fitfuel.mobile
 ---
@@ -10,7 +10,7 @@ appId: com.fitfuel.mobile
     id: "screen-diet"
 - assertNotVisible:
     id: "week-today-hint"
-# Finger to the left on the date area: next week, still the planner.
+# Finger to the left on the day row: next week, still the planner.
 - swipe:
     from:
       id: "week-swipe-area"
@@ -30,7 +30,7 @@ appId: com.fitfuel.mobile
     id: "week-today-hint"
 - assertVisible:
     id: "screen-diet"
-# Below the date area a swipe to the left still opens the next tab.
+# Below the day row a swipe to the left still opens the next tab.
 - swipe:
     start: 85%, 75%
     end: 15%, 75%

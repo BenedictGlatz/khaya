@@ -1,9 +1,10 @@
 import React from 'react';
 import type { ReactElement } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { MS_PER_SECOND, WEEK_SWIPE_START_NATIVE_PX, WEEK_SWIPE_VERTICAL_FAIL_PX } from '@core/constants';
 import { useWeekSlide } from './useWeekSlide';
+import WeekPages from './WeekPages';
 import type { WeekSwipeAreaProps } from './WeekSwipeArea.types';
 
 /**
@@ -12,12 +13,13 @@ import type { WeekSwipeAreaProps } from './WeekSwipeArea.types';
  * native view that takes a sideways move after Android's touch slop; this
  * gesture runs natively too and takes the move a little earlier, so the pager
  * never starts. A move up or down lets go, and taps reach the controls inside.
- * The dates follow the finger and slide to the new week, like the tabs.
+ * Only the day row slides: the neighbouring week comes in beside it under the
+ * finger, like the tabs, while the month row above stays where it is.
  * @param props - Component props, see WeekSwipeAreaProps in WeekSwipeArea.types.ts
  * @returns The area around the date controls
  */
-const WeekSwipeArea = ({ onPrevious, onNext, children }: WeekSwipeAreaProps): ReactElement => {
-    const slide = useWeekSlide(onPrevious, onNext);
+const WeekSwipeArea = ({ onPrevious, onNext, weekKey, renderWeek }: WeekSwipeAreaProps): ReactElement => {
+    const slide = useWeekSlide(onPrevious, onNext, weekKey);
     const swipe = Gesture.Pan()
         .runOnJS(true)
         .activeOffsetX([-WEEK_SWIPE_START_NATIVE_PX, WEEK_SWIPE_START_NATIVE_PX])
@@ -28,15 +30,13 @@ const WeekSwipeArea = ({ onPrevious, onNext, children }: WeekSwipeAreaProps): Re
     return (
         <GestureDetector gesture={swipe}>
             <View testID="week-swipe-area" collapsable={false} style={styles.clip} onLayout={slide.onLayout}>
-                <Animated.View style={{ transform: [{ translateX: slide.offsetX }] }}>
-                    {children}
-                </Animated.View>
+                <WeekPages slide={slide} renderWeek={renderWeek} />
             </View>
         </GestureDetector>
     );
 };
 
-// The dates sliding out of the area are cut off at its edges.
+// The neighbouring weeks lie outside the area and are cut off at its edges.
 const styles = StyleSheet.create({
     clip: { overflow: 'hidden' },
 });
