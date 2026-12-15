@@ -34,10 +34,15 @@ appId: com.fitfuel.mobile
 - assertVisible:
     id: "screen-diet"
 # Below the day row a swipe to the left still opens the next tab.
-- waitForAnimationToEnd
-- swipe:
-    start: 85%, 75%
-    end: 15%, 75%
-    duration: 300
-- assertVisible:
-    id: "screen-cart"
+# A deliberate swipe, tried twice at most: on the Android emulator an injected
+# swipe between tabs now and then snaps back (#195), which this flow is not about.
+- retry:
+    maxRetries: 1
+    commands:
+        - waitForAnimationToEnd
+        - swipe:
+            start: 85%, 75%
+            end: 15%, 75%
+            duration: 800
+        - assertVisible:
+            id: "screen-cart"
