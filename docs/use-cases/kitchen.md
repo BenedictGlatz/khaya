@@ -18,7 +18,7 @@ flowchart LR
         list(["List ingredients and dishes"])
         shopping(["Get the shopping list<br/>from the shopping day on"])
         stock(["Keep track of what is in stock"])
-        promote(["Turn a one-off meal into a dish,<br/>adding missing ingredients<br/>#182"])
+        promote(["Turn a one-off meal into a dish,<br/>adding missing ingredients"])
     end
 
     you --- addIngredient & editIngredient & addDish & editDish & delete & search
@@ -27,13 +27,11 @@ flowchart LR
 
     editIngredient -. includes .-> recalc
     promote -. includes .-> addDish
-
-    classDef planned stroke-dasharray: 5 5
-    class promote planned
 ```
 
 Notes:
 
 - Claude cannot delete ingredients or dishes; that stays in the app.
 - *Turn a one-off meal into a dish* starts from a one-off meal in the planner (see
-  [planning.md](planning.md)).
+  [planning.md](planning.md)). Claude does it with `make_dish_from_one_off`, after adding the
+  missing ingredients with `add_ingredient`; the dish then takes the one-off meal's place.

@@ -102,6 +102,8 @@ Goal: the owner talks to Claude in the Claude app and the meal plan changes. See
 - ✅ More tools (#163): `add_ingredient`, `get_planner_weeks` (weeks from the shopping day),
   `list_presets`, `save_preset`, `apply_preset`.
 - ✅ Corrections (#168): `update_ingredient` (the dishes' totals follow), `update_dish`, `delete_preset`.
+- ✅ Single meals (#182): `tune_meal` (ingredient amounts of one planned meal, also to fit a preset
+  to the target), `add_one_off_meal` (from a photo or a description), `make_dish_from_one_off`.
 - Voice tested (#25).
 
 Done when: "plan next week's dinners from my dishes, around 700 kcal each" in the Claude app results
