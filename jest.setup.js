@@ -158,6 +158,7 @@ jest.mock('./src/core/storage/storage', () => ({
     loadSectionNames: jest.fn(() => Promise.resolve({})),
     saveSectionNames: jest.fn(() => Promise.resolve(true)),
     deleteSection: jest.fn(() => Promise.resolve({})),
+    moveSection: jest.fn(() => Promise.resolve({})),
     saveIngredient: jest.fn(() => Promise.resolve({ success: true, id: 1 })),
     updateIngredient: jest.fn(() => Promise.resolve(true)),
     deleteIngredient: jest.fn(() => Promise.resolve(true)),

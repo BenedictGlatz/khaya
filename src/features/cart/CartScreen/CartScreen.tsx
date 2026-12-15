@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 import { View, Text, StatusBar, ScrollView, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -17,6 +17,9 @@ import { useShoppingCart } from './useShoppingCart';
 import { styles } from './CartScreen.styles';
 import strings from './CartScreen.i18n';
 import { messageAlert } from '@core/utils/confirmAlert';
+import { useDragReorder } from '@shared/useDragReorder';
+import { usePauseTabSwipe } from '@navigation/usePauseTabSwipe';
+import { UNSECTIONED_KEY } from '../shoppingList';
 
 // Bottom padding of the list: room for the bottom nav, or less when the
 // purchase footer already sits above it.
@@ -36,6 +39,27 @@ const CartScreen = (): ReactElement => {
     const [confirmVisible, setConfirmVisible] = useState(false);
     const sectionTitle = useSectionTitle();
     const { reload } = cart;
+
+    // A long press on a numbered section's header picks it up: the list folds to
+    // its headers, and dragging puts the section at another place in the store's
+    // order. Items without a section stay last.
+    const numberedSections = cart.sections.filter(section => section.key !== UNSECTIONED_KEY);
+    const otherSection = cart.sections.find(section => section.key === UNSECTIONED_KEY);
+    const drag = useDragReorder(numberedSections.length, (fromIndex, toIndex) => {
+        const sectionKey = numberedSections[fromIndex]?.key;
+        const targetKey = numberedSections[toIndex]?.key;
+        if (sectionKey === undefined || targetKey === undefined) return;
+        cart.moveSectionTo(sectionKey, targetKey).then(saved => {
+            if (!saved) messageAlert(t('common:error'), t('moveError'));
+        });
+    });
+    const dragging = drag.draggedIndex !== null;
+    // Web: a sideways twitch while dragging must not turn the tab.
+    const tabSwipe = usePauseTabSwipe();
+    useEffect(() => {
+        if (dragging) tabSwipe.pause();
+        else tabSwipe.resume();
+    }, [dragging, tabSwipe]);
 
     useLoadWhenShown(
         useCallback(() => {
@@ -96,6 +120,7 @@ const CartScreen = (): ReactElement => {
                         { paddingBottom: hasCheckedItems ? LIST_PADDING_WITH_FOOTER : LIST_PADDING_WITHOUT_FOOTER },
                     ]}
                     showsVerticalScrollIndicator={false}
+                    scrollEnabled={!dragging}
                 >
                     <CartSummary
                         buyableCount={cart.buyableItems.length}
@@ -103,14 +128,33 @@ const CartScreen = (): ReactElement => {
                         allChecked={cart.allBuyableChecked}
                         onToggleAll={cart.toggleAllChecked}
                     />
-                    {cart.sections.map(section => (
-                        <CartSectionGroup
-                            key={section.key}
-                            section={section}
-                            isChecked={cart.isChecked}
-                            onToggle={cart.toggleChecked}
-                        />
-                    ))}
+                    <View {...drag.panHandlers}>
+                        {drag.order.map(index => {
+                            const section = numberedSections[index];
+                            if (!section) return null;
+                            return (
+                                <CartSectionGroup
+                                    key={section.key}
+                                    section={section}
+                                    isChecked={cart.isChecked}
+                                    onToggle={cart.toggleChecked}
+                                    collapsed={dragging}
+                                    pickedUp={drag.draggedIndex === index}
+                                    onLongPress={() => drag.start(index)}
+                                    onPressOut={drag.release}
+                                    onLayout={drag.rowLayout(index)}
+                                />
+                            );
+                        })}
+                        {otherSection ? (
+                            <CartSectionGroup
+                                section={otherSection}
+                                isChecked={cart.isChecked}
+                                onToggle={cart.toggleChecked}
+                                collapsed={dragging}
+                            />
+                        ) : null}
+                    </View>
                 </ScrollView>
 
                 {hasCheckedItems ? (

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Store sections can be put in the order of your store: on the shopping list, hold a section's heading and drag it up or down (the list folds to its headings meanwhile); in the ingredient form, hold the ≡ of a section and drag it. The sections are numbered anew and every ingredient keeps its section
 - Deleting ingredients that dishes still use now warns first: the confirmation names those dishes and says they will show the ingredient without its name and values
 - A tap on a planned meal in the planner (its name and kcal) opens its dialog, the same as a tap on the portions (1x): change the portions there, and for a dish the grams of its ingredients for this meal only, without changing the dish
 - Claude can change single meals through the Fit Fuel connector: adjust the ingredients of one planned meal ("Bolognese today, but with less pasta"; also to fit a loaded preset to your daily target while keeping its dishes), plan a meal that is no dish from a photo or a description ("put this in instead of my dinner"), and save such a one-off meal as a dish, adding the ingredients it is missing ("make a dish of it"). Start a new chat in the Claude app for the new tools to appear

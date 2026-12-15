@@ -1,0 +1,42 @@
+import { loadAllIngredientsFromDB, loadAppSettingFromDB, saveAppSettingToDB, updateIngredientInDB } from '../database';
+import type { Ingredient } from '../types';
+import { moveSection } from './preferences';
+
+jest.mock('../database', () => ({
+    loadAllIngredientsFromDB: jest.fn(),
+    loadAppSettingFromDB: jest.fn(),
+    saveAppSettingToDB: jest.fn(() => Promise.resolve(true)),
+    updateIngredientInDB: jest.fn(() => Promise.resolve(true)),
+}));
+jest.mock('./ensureDb', () => ({ ensureDbInitialized: jest.fn(() => Promise.resolve()) }));
+
+const ingredient = (id: number, storeSection: string | null): Ingredient => ({
+    id, name: `Item ${id}`, gramsPerPackage: 500, gramsInStock: 0, caloriesPer100g: 100, proteinPer100g: 10,
+    carbsPer100g: 10, fatPer100g: 1, pricePerPackage: 2, pricePerKg: 4, storeSection, createdAt: '', updatedAt: '',
+});
+
+describe('moveSection', () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+        jest.mocked(loadAppSettingFromDB).mockResolvedValue({ 1: 'Produce', 2: 'Bakery', 3: 'Dairy' });
+        jest.mocked(loadAllIngredientsFromDB).mockResolvedValue([
+            ingredient(10, '1'), ingredient(11, '2'), ingredient(12, '3'), ingredient(13, null),
+        ]);
+    });
+
+    it('renumbers the sections and moves the ingredients filed under them along', async () => {
+        // Dairy to the top: Dairy 1, Produce 2, Bakery 3.
+        const names = await moveSection('3', 0);
+        expect(names).toEqual({ 1: 'Dairy', 2: 'Produce', 3: 'Bakery' });
+        expect(saveAppSettingToDB).toHaveBeenCalledWith('section_names', names);
+
+        const moved = jest.mocked(updateIngredientInDB).mock.calls.map(([id, data]) => [id, data.storeSection]);
+        expect(moved).toEqual([[10, '2'], [11, '3'], [12, '1']]);
+    });
+
+    it('writes nothing when the section stays where it is', async () => {
+        expect(await moveSection('2', 1)).toEqual({ 1: 'Produce', 2: 'Bakery', 3: 'Dairy' });
+        expect(saveAppSettingToDB).not.toHaveBeenCalled();
+        expect(updateIngredientInDB).not.toHaveBeenCalled();
+    });
+});

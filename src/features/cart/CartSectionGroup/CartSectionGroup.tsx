@@ -1,6 +1,7 @@
 import React from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
+import type { LayoutChangeEvent } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
 import CartItemRow from '@features/cart/CartItemRow';
@@ -28,35 +29,59 @@ export interface CartSectionGroupProps {
     section: ShoppingSection;
     isChecked: (id: number) => boolean;
     onToggle: (id: number) => void;
+    /** Shows only the header, while the sections are put in another order. */
+    collapsed?: boolean;
+    /** Whether this section is the one being dragged. */
+    pickedUp?: boolean;
+    /** A long press on the header picks the section up; without it the header is not draggable. */
+    onLongPress?: () => void;
+    /** The header let go: ends a drag that never moved. */
+    onPressOut?: () => void;
+    onLayout?: (event: LayoutChangeEvent) => void;
 }
 
 /**
  * One store section of the shopping list: a numbered badge with the section's
- * name, then its rows. Items without a section come last under "Other".
+ * name, then its rows. Items without a section come last under "Other". A long
+ * press on a numbered section's header picks it up, to drag it to another place.
  * @param props - Component props, see {@link CartSectionGroupProps}
  * @returns The section
  */
-const CartSectionGroup = ({ section, isChecked, onToggle }: CartSectionGroupProps): ReactElement => {
+const CartSectionGroup = ({
+    section, isChecked, onToggle, collapsed = false, pickedUp = false, onLongPress, onPressOut, onLayout,
+}: CartSectionGroupProps): ReactElement => {
     const { colors } = useTheme();
     const title = useSectionTitle()(section);
     const isUnsectioned = section.key === UNSECTIONED_KEY;
 
     return (
-        <View style={styles.sectionGroup}>
-            <View style={styles.sectionHeaderRow}>
-                <View style={[styles.sectionBadge, { backgroundColor: colors.primary + '20' }]}>
+        <View style={collapsed ? styles.collapsedGroup : styles.sectionGroup} onLayout={onLayout}>
+            <Pressable
+                style={styles.sectionHeaderRow}
+                onLongPress={onLongPress}
+                onPressOut={onPressOut}
+                disabled={!onLongPress}
+                testID={`cart-section-${section.key}`}
+            >
+                <View
+                    style={[
+                        styles.sectionBadge,
+                        { backgroundColor: colors.primary + '20' },
+                        pickedUp ? [styles.pickedUp, { borderColor: colors.primary }] : null,
+                    ]}
+                >
                     {isUnsectioned ? null : (
-                        <Text style={[styles.sectionBadgeNum, { color: colors.primary }]}>
+                        <Text selectable={false} style={[styles.sectionBadgeNum, { color: colors.primary }]}>
                             {section.key}.
                         </Text>
                     )}
-                    <Text style={[styles.sectionTitle, { color: colors.text }]} numberOfLines={1}>
+                    <Text selectable={false} style={[styles.sectionTitle, { color: colors.text }]} numberOfLines={1}>
                         {title}
                     </Text>
                 </View>
                 <View style={[styles.sectionLine, { backgroundColor: colors.surfaceLight }]} />
-            </View>
-            {section.items.map(item => (
+            </Pressable>
+            {collapsed ? null : section.items.map(item => (
                 <CartItemRow key={item.id} item={item} checked={isChecked(item.id)} onToggle={onToggle} />
             ))}
         </View>
@@ -65,6 +90,8 @@ const CartSectionGroup = ({ section, isChecked, onToggle }: CartSectionGroupProp
 
 const styles = StyleSheet.create({
     sectionGroup: { marginBottom: 20 },
+    collapsedGroup: { marginBottom: 4 },
+    pickedUp: { borderWidth: 2 },
     sectionHeaderRow: {
         flexDirection: 'row',
         alignItems: 'center',

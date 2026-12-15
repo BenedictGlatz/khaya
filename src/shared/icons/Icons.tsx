@@ -89,3 +89,14 @@ export const MinusIcon = ({ color, size = DEFAULT_SIZE, strokeWidth = DEFAULT_ST
         <Path d="M5 12H19" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
     </Svg>
 );
+
+/**
+ * Three lines, for a handle that drags a row to another place.
+ * @param props - Component props, see {@link IconProps}
+ * @returns The icon
+ */
+export const GripIcon = ({ color, size = DEFAULT_SIZE, strokeWidth = DEFAULT_STROKE_WIDTH }: IconProps): ReactElement => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+        <Path d="M5 8H19M5 12H19M5 16H19" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+    </Svg>
+);

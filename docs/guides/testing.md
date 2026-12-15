@@ -178,7 +178,7 @@ How they work:
 What they cover: the bottom bar and tab swipes, Settings, the planner (picking a dish, check-off,
 portions by button and slider, fine-tuning, one-off meals, the week swipe and arrows), presets
 keeping portions, tuning and one-off meals, ingredient → dish → plan, buying from the shopping list
-into the stock, offline use and the sync button, opening again offline through the service worker,
+into the stock, store sections dragged to another place (shopping list and ingredient form), offline use and the sync button, opening again offline through the service worker,
 a backup restored completely in a fresh browser and *Clear All Data*, the weight entry, dark mode
 and the language.
 

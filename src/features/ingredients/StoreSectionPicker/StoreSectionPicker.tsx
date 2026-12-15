@@ -3,10 +3,11 @@ import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
-import { loadSectionNames, saveSectionNames, deleteSection } from '@core/storage';
+import { loadSectionNames, saveSectionNames, deleteSection, moveSection } from '@core/storage';
 import type { SectionNames } from '@core/storage/types';
 import ConfirmModal from '@shared/ConfirmModal';
-import { PlusIcon, TrashIcon } from '@shared/icons';
+import { GripIcon, PlusIcon, TrashIcon } from '@shared/icons';
+import { dragOrder, useDragReorder } from '@shared/useDragReorder';
 import { nextSectionKey, selectionAfterSectionDelete, sortSectionKeys } from '../ingredientForm';
 import strings from './StoreSectionPicker.i18n';
 
@@ -15,12 +16,16 @@ const SELECTED_BADGE_TINT = 'rgba(0,0,0,0.2)';
 const SELECTED_ICON_TINT = 'rgba(0,0,0,0.5)';
 const SELECTED_PLACEHOLDER_TINT = 'rgba(0,0,0,0.4)';
 const DELETE_HIT_SLOP = { top: 20, bottom: 20, left: 20, right: 20 };
+// The handle is meant for dragging, so it picks the section up sooner than a long press elsewhere.
+const DRAG_HANDLE_DELAY_MS = 250;
 
 /** Props of {@link StoreSectionPicker}. */
 export interface StoreSectionPickerProps {
     /** The selected section key, '' for none. */
     selected: string;
     onSelect: (sectionKey: string) => void;
+    /** Told when a section is picked up and put down, so the form can stop scrolling meanwhile. */
+    onDragChange?: (dragging: boolean) => void;
 }
 
 /**
@@ -30,7 +35,7 @@ export interface StoreSectionPickerProps {
  * @param props - Component props, see {@link StoreSectionPickerProps}
  * @returns The section list
  */
-const StoreSectionPicker = ({ selected, onSelect }: StoreSectionPickerProps): ReactElement => {
+const StoreSectionPicker = ({ selected, onSelect, onDragChange }: StoreSectionPickerProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     const [sectionNames, setSectionNames] = useState<SectionNames>({});
@@ -68,10 +73,30 @@ const StoreSectionPicker = ({ selected, onSelect }: StoreSectionPickerProps): Re
         setSectionToDelete(null);
     };
 
+    // A long press picks a section up; dragging it up or down moves it in the
+    // store's order. Storage renumbers the sections and their ingredients, and the
+    // selected section keeps its selection under its new number.
+    const moveTo = async (fromIndex: number, toIndex: number): Promise<void> => {
+        const fromKey = sectionKeys[fromIndex];
+        if (fromKey === undefined) return;
+        const moved = await moveSection(fromKey, toIndex);
+        if (!moved) return;
+        setSectionNames(moved);
+        const selectedIndex = sectionKeys.indexOf(selected);
+        if (selectedIndex !== -1) {
+            onSelect(String(dragOrder(sectionKeys.length, fromIndex, toIndex).indexOf(selectedIndex) + 1));
+        }
+    };
+    const drag = useDragReorder(sectionKeys.length, (fromIndex, toIndex) => { void moveTo(fromIndex, toIndex); });
+    const isDragging = drag.draggedIndex !== null;
+    useEffect(() => {
+        onDragChange?.(isDragging);
+    }, [isDragging, onDragChange]);
+
     const noneSelected = selected === '';
 
     return (
-        <View style={styles.container}>
+        <View style={styles.container} {...drag.panHandlers}>
             <Text style={[styles.title, { color: colors.text }]}>{t('title')}</Text>
             <Text style={[styles.hint, { color: colors.textSecondary }]}>{t('hint')}</Text>
 
@@ -88,14 +113,28 @@ const StoreSectionPicker = ({ selected, onSelect }: StoreSectionPickerProps): Re
                 </Text>
             </TouchableOpacity>
 
-            {sectionKeys.map(key => {
+            {drag.order.map(index => {
+                const key = sectionKeys[index] ?? '';
                 const isSelected = selected === key;
+                const isPickedUp = drag.draggedIndex === index;
                 return (
                     <View
                         key={key}
-                        style={[styles.sectionRow, { backgroundColor: isSelected ? colors.primary : colors.surface }]}
+                        testID={`section-row-${key}`}
+                        onLayout={drag.rowLayout(index)}
+                        style={[
+                            styles.sectionRow,
+                            { backgroundColor: isSelected ? colors.primary : colors.surface },
+                            isPickedUp ? [styles.pickedUp, { borderColor: colors.primary }] : null,
+                        ]}
                     >
-                        <TouchableOpacity style={styles.sectionButton} onPress={() => onSelect(key)} activeOpacity={0.8}>
+                        <TouchableOpacity
+                            style={styles.sectionButton}
+                            onPress={() => onSelect(key)}
+                            onLongPress={() => drag.start(index)}
+                            onPressOut={drag.release}
+                            activeOpacity={0.8}
+                        >
                             <View style={[styles.numberBadge, { backgroundColor: isSelected ? SELECTED_BADGE_TINT : colors.background }]}>
                                 <Text style={[styles.numberText, { color: isSelected ? colors.background : colors.textSecondary }]}>
                                     {key}
@@ -109,6 +148,19 @@ const StoreSectionPicker = ({ selected, onSelect }: StoreSectionPickerProps): Re
                                 placeholderTextColor={isSelected ? SELECTED_PLACEHOLDER_TINT : colors.textSecondary}
                                 onFocus={() => onSelect(key)}
                             />
+                        </TouchableOpacity>
+
+                        {/* The handle to hold and drag; a long press anywhere outside the name does the same. */}
+                        <TouchableOpacity
+                            onLongPress={() => drag.start(index)}
+                            onPressOut={drag.release}
+                            delayLongPress={DRAG_HANDLE_DELAY_MS}
+                            hitSlop={DELETE_HIT_SLOP}
+                            style={styles.gripBtn}
+                            accessibilityLabel={t('moveSection')}
+                            testID={`section-grip-${key}`}
+                        >
+                            <GripIcon color={isSelected ? SELECTED_ICON_TINT : colors.textSecondary} size={18} />
                         </TouchableOpacity>
 
                         {/* A separate touchable, so a tap on the bin never selects the row. */}
@@ -170,6 +222,8 @@ const styles = StyleSheet.create({
     noneLabel: { flex: 1, fontSize: 14, fontWeight: '500', fontStyle: 'italic' },
     sectionNameInput: { flex: 1, fontSize: 14, fontWeight: '500', paddingVertical: 0 },
     deleteBtn: { padding: 6, zIndex: 10 },
+    gripBtn: { padding: 6 },
+    pickedUp: { borderWidth: 2, opacity: 0.9 },
     addSectionBtn: {
         flexDirection: 'row',
         alignItems: 'center',

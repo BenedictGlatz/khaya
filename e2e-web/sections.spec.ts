@@ -1,0 +1,61 @@
+// The store sections put in the order of the store: a long press on a section,
+// then dragging it up or down, in the shopping list and in the ingredient form.
+import { expect, test } from '@playwright/test';
+import { dish, ingredient, longPressDrag, openApp, openTab, settled, stored } from './app';
+import type { StoredIngredient } from './app';
+
+const APPLES = { ...ingredient(1, 'Apples', 50), storeSection: '1' };
+const BREAD = { ...ingredient(2, 'Bread', 250), storeSection: '2' };
+const MILK = { ...ingredient(3, 'Milk', 60), storeSection: '3' };
+const BREAKFAST = dish(100, 'Breakfast', 1,
+    [{ ingredientId: 1, grams: 200 }, { ingredientId: 2, grams: 100 }, { ingredientId: 3, grams: 300 }],
+    [APPLES, BREAD, MILK]);
+const STORE = {
+    ingredients: [APPLES, BREAD, MILK],
+    dishes: [BREAKFAST],
+    sectionNames: { 1: 'Produce', 2: 'Bakery', 3: 'Dairy' },
+    mealsByDayOffset: { 1: { breakfast: [{ entryId: 'e1', dishId: 100, servingsEaten: 1, consumedAt: null }] } },
+};
+
+// The section each ingredient is filed under, by name.
+const sectionsOf = async (page: Parameters<typeof stored>[0]): Promise<Record<string, string | null>> => {
+    const ingredients = (await stored<StoredIngredient[]>(page, '@fit_fuel_ingredients')) ?? [];
+    return Object.fromEntries(ingredients.map(item => [item.name, item.storeSection]));
+};
+
+test('a section dragged up on the shopping list comes first, with its items', async ({ page }) => {
+    await openApp(page, STORE);
+    await openTab(page, 'cart', 'screen-cart');
+    const sections = page.getByTestId(/^cart-section-/);
+    await expect(sections).toHaveCount(3);
+
+    // Dairy, the last section, to the top.
+    await longPressDrag(page, page.getByTestId('cart-section-3'), -300);
+
+    await expect.poll(() => stored(page, '@fit_fuel_setting_section_names'))
+        .toEqual({ 1: 'Dairy', 2: 'Produce', 3: 'Bakery' });
+    expect(await sectionsOf(page)).toEqual({ Apples: '2', Bread: '3', Milk: '1' });
+    // The list unfolds again, Dairy first.
+    await expect(sections.first()).toContainText('Dairy');
+    await expect(page.getByTestId('cart-item-3')).toBeVisible();
+});
+
+test('a section dragged down in the ingredient form moves, and the ingredient keeps it', async ({ page }) => {
+    await openApp(page, STORE);
+    await openTab(page, 'ingredients', 'screen-ingredients');
+    await page.getByTestId('screen-ingredients').getByText('Apples').click({ force: true });
+    const grip = page.getByTestId('section-grip-1');
+    await settled(grip);
+    await grip.scrollIntoViewIfNeeded();
+
+    // Produce, the first section, below Dairy: Bakery 1, Dairy 2, Produce 3.
+    await longPressDrag(page, grip, 300);
+
+    await expect.poll(() => stored(page, '@fit_fuel_setting_section_names'))
+        .toEqual({ 1: 'Bakery', 2: 'Dairy', 3: 'Produce' });
+    expect(await sectionsOf(page)).toEqual({ Apples: '3', Bread: '1', Milk: '2' });
+
+    // Saving the form keeps Apples in Produce, now number 3.
+    await page.getByTestId('ingredient-save').click();
+    await expect.poll(async () => (await sectionsOf(page)).Apples).toBe('3');
+});

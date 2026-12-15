@@ -19,7 +19,8 @@ export interface StoredIngredient {
     pricePerPackage: number;
     pricePerKg: number;
     gramsInStock: number;
-    storeSection: number | null;
+    /** The store section's number, as text ('1', '2', …), or null for none. */
+    storeSection: string | null;
     createdAt: string;
     updatedAt: string;
 }
@@ -54,6 +55,8 @@ export interface SeedData {
     ingredients?: StoredIngredient[];
     dishes?: StoredDish[];
     mealsByDayOffset?: Record<number, Record<string, StoredMeal[]>>;
+    /** The store sections' names, by number. */
+    sectionNames?: Record<string, string>;
 }
 
 /** A profile, so the app opens on Start instead of the welcome screen. */
@@ -136,6 +139,7 @@ export const openApp = async (page: Page, data: SeedData = {}): Promise<void> =>
             plans[key] = day;
         }
         localStorage.setItem('@fit_fuel_meal_plans', JSON.stringify(plans));
+        if (seed.sectionNames) localStorage.setItem('@fit_fuel_setting_section_names', JSON.stringify(seed.sectionNames));
     }, [PROFILE, data] as const);
     await page.goto('/');
     await expect(page.getByTestId('screen-dashboard')).toBeVisible();
@@ -189,27 +193,57 @@ export const swipe = async (page: Page, target: Locator, distance: number, optio
     const bottom = Math.min(box.y + box.height, viewportHeight);
     const y = (top + bottom) / 2;
     const steps = 12;
-    await page.evaluate(([x, touchY]) => {
-        (window as unknown as { e2eTouchTarget: Element | null }).e2eTouchTarget = document.elementFromPoint(x, touchY);
-    }, [startX, y] as const);
+    const send = await fingerAt(page, startX, y);
+    await send('touchstart', startX, y);
+    for (let step = 1; step <= steps; step++) {
+        await send('touchmove', startX + (distance * step) / steps, y);
+        await page.waitForTimeout(16);
+    }
+    await send('touchend', startX + distance, y);
+};
+
+// A finger put down on whatever is at a point: returns a function sending its
+// touch events, all to that element, as a browser does.
+const fingerAt = async (page: Page, x: number, y: number) => {
+    await page.evaluate(([pointX, pointY]) => {
+        (window as unknown as { e2eTouchTarget: Element | null }).e2eTouchTarget = document.elementFromPoint(pointX, pointY);
+    }, [x, y] as const);
     // A plain event carrying the touch lists: WebKit outside iOS has no Touch constructor.
-    const send = (type: string, x: number) => page.evaluate(([eventType, touchX, touchY]) => {
+    return (type: string, touchX: number, touchY: number) => page.evaluate(([eventType, clientX, clientY]) => {
         const element = (window as unknown as { e2eTouchTarget: Element | null }).e2eTouchTarget;
         if (!element) return;
-        const touch = { identifier: 1, target: element, clientX: touchX, clientY: touchY, pageX: touchX, pageY: touchY, screenX: touchX, screenY: touchY, force: 1 };
+        const touch = { identifier: 1, target: element, clientX, clientY, pageX: clientX, pageY: clientY, screenX: clientX, screenY: clientY, force: 1 };
         const touches = eventType === 'touchend' ? [] : [touch];
         const event = new Event(eventType, { bubbles: true, cancelable: true, composed: true });
         Object.defineProperty(event, 'touches', { value: touches });
         Object.defineProperty(event, 'targetTouches', { value: touches });
         Object.defineProperty(event, 'changedTouches', { value: [touch] });
         element.dispatchEvent(event);
-    }, [type, x, y] as const);
-    await send('touchstart', startX);
+    }, [type, touchX, touchY] as const);
+};
+
+/**
+ * Holds a finger on an element until it counts as a long press, then drags it
+ * up or down and lets go, as when moving a row to another place.
+ * @param page - The page
+ * @param target - The element to hold
+ * @param distance - How far to drag, in pixels (negative: up)
+ */
+export const longPressDrag = async (page: Page, target: Locator, distance: number): Promise<void> => {
+    const box = await target.boundingBox();
+    if (!box) throw new Error('The element to hold is not on the screen.');
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    const steps = 12;
+    const send = await fingerAt(page, x, y);
+    await send('touchstart', x, y);
+    // Longer than a long press (500 ms), then a moment for the list to fold up.
+    await page.waitForTimeout(800);
     for (let step = 1; step <= steps; step++) {
-        await send('touchmove', startX + (distance * step) / steps);
-        await page.waitForTimeout(16);
+        await send('touchmove', x, y + (distance * step) / steps);
+        await page.waitForTimeout(30);
     }
-    await send('touchend', startX + distance);
+    await send('touchend', x, y + distance);
 };
 
 /**
