@@ -6,6 +6,8 @@ node_modules/
 # Expo
 .expo/
 dist/
+# the web build the Playwright tests serve (npm run test:web)
+dist-web/
 web-build/
 expo-env.d.ts
 

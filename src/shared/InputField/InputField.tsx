@@ -75,6 +75,8 @@ const InputField = ({
                     multiline={multiline}
                     numberOfLines={numberOfLines}
                     testID={testID}
+                    // The visible label names the field for screen readers too.
+                    accessibilityLabel={label}
                 />
                 {suffix ? <Text numberOfLines={1} style={[styles.suffix, dynamicStyles.suffix]}>{suffix}</Text> : null}
             </View>

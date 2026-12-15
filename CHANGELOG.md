@@ -83,6 +83,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- In Chrome (on a computer or Android), tapping + on the ingredients or dishes no longer shifts the whole screen sideways, half into the neighbouring tab. The browser moved the tab pager to show the button that got the focus; such a move is now undone at once
+- Screen readers (VoiceOver) now name every text field in the forms by its label, e.g. *Ingredient Name* or *Calories*, instead of reading an unnamed field
 - Changing an ingredient in the app now works out the kcal, macros and price of every dish that uses it again at once; before, a dish kept its old values until it was edited itself
 - Swiping the week in the planner works on the day row too (Mo 14, Di 15, …), not only on the month row, and in the Android app, where the tab swipe took the move first
 - Swiping between tabs in the web app turns the page with a normal flick again, also one that slows down before the finger lifts; a slow drag turns it after a third of the screen width, and a flick back cancels the swipe. Before, only very large swings worked

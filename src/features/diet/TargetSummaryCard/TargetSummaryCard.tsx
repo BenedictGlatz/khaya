@@ -21,6 +21,8 @@ export interface TargetSummaryCardProps {
     targets: DailyTargets;
     /** How far off the calorie target still counts as a hit, in kcal. */
     calorieTolerance: number;
+    /** For tests: the card's id; its calorie figure gets `<testID>-calories`. */
+    testID?: string;
 }
 
 /**
@@ -29,7 +31,7 @@ export interface TargetSummaryCardProps {
  * @param props - Component props, see {@link TargetSummaryCardProps}
  * @returns The rendered card
  */
-const TargetSummaryCard = ({ title, icon, totals, targets, calorieTolerance }: TargetSummaryCardProps): ReactElement => {
+const TargetSummaryCard = ({ title, icon, totals, targets, calorieTolerance, testID }: TargetSummaryCardProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     const styles = createStyles(colors);
@@ -44,13 +46,13 @@ const TargetSummaryCard = ({ title, icon, totals, targets, calorieTolerance }: T
     const Icon = icon === 'day' ? TargetIcon : WeekIcon;
 
     return (
-        <View style={styles.card}>
+        <View style={styles.card} testID={testID}>
             <View style={styles.titleRow}>
                 <Icon color={colors.primary} />
                 <Text style={styles.title}>{title}</Text>
             </View>
             <Text style={styles.calories}>
-                <Text style={[styles.bold, calorieStyle]}>{Math.round(totals.calories)}</Text>
+                <Text style={[styles.bold, calorieStyle]} testID={testID ? `${testID}-calories` : undefined}>{Math.round(totals.calories)}</Text>
                 {` / ${targets.calories} ${t('common:kcal')}`}
                 {calorieStatus === 'hit' ? <Text accessibilityLabel={t('targetHit')}> ✅</Text> : null}
             </Text>
