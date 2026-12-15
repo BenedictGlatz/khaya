@@ -50,7 +50,9 @@ Goal: the database can leave the device safely. M4 changes the schema, so this c
   through SQLite, so the WAL needs no checkpoint. ✅ Restore (#58): replaces all data in one
   transaction, ids kept; a backup restores on the kind of platform (native or web) that made it.
   Still to do: try it once on a device (export, *Clear All Data*, restore).
-- Same on web.
+- ~~Same on web.~~ Done: the browser downloads the file and restores it from a file dialog. The
+  "done when" below is tested on every pull request for the web app
+  (`e2e-web/backup.spec.ts`: a backup from one browser restores everything in a fresh one).
 
 Done when: a backup made on one install restores completely on a fresh install.
 
