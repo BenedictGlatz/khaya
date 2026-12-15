@@ -6,7 +6,7 @@
  * one SQL statement, this does by loading a collection and filtering it.
  */
 import { createLogger } from '@core/logger';
-import type { ISODate, MealSlot } from '../types';
+import type { ISODate, MealSlot, MealTuning, OneOffMeal } from '../types';
 
 const logger = createLogger('DatabaseWeb');
 
@@ -36,12 +36,19 @@ export const nextId = (stored: readonly { id: number }[], now: number): number =
     return Math.max(now, highest + 1);
 };
 
-/** A meal plan entry as the web backend stores it. */
+/**
+ * A meal plan entry as the web backend stores it: a dish, or a one-off meal
+ * with no dish (ADR 0019). The format is shared with the sync records and the
+ * MCP server, so fields are only ever added.
+ */
 export interface StoredMealPlanEntry {
     entryId: string;
-    dishId: number;
+    /** Absent for a one-off meal. */
+    dishId?: number;
     servingsEaten?: number;
     consumedAt?: string | null;
+    tuning?: MealTuning;
+    oneOff?: OneOffMeal;
 }
 
 /**

@@ -18,6 +18,23 @@ const logger = createLogger('DatabaseNative');
 
 let db: SQLiteDatabase | null = null;
 
+// The columns of meal_plans. dish_id is empty for a one-off meal, which keeps
+// its name and the nutrition of one portion in the one_off_* columns (ADR 0019).
+const MEAL_PLANS_COLUMNS = `
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    date TEXT NOT NULL,
+    meal_slot TEXT NOT NULL,
+    dish_id INTEGER,
+    servings_eaten REAL DEFAULT 1,
+    consumed_at TEXT,
+    one_off_name TEXT,
+    one_off_calories REAL,
+    one_off_protein REAL,
+    one_off_carbs REAL,
+    one_off_fat REAL,
+    FOREIGN KEY (dish_id) REFERENCES dishes(id)
+`;
+
 /**
  * Initializes the SQLite database, creates all tables and indexes, and runs migrations.
  * @returns The SQLite database instance
@@ -110,14 +127,14 @@ export const initDatabase = async (): Promise<SQLiteDatabase> => {
                 FOREIGN KEY (ingredient_id) REFERENCES ingredients(id)
             );
 
-            CREATE TABLE IF NOT EXISTS meal_plans (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                date TEXT NOT NULL,
-                meal_slot TEXT NOT NULL,
-                dish_id INTEGER NOT NULL,
-                servings_eaten REAL DEFAULT 1,
-                consumed_at TEXT,
-                FOREIGN KEY (dish_id) REFERENCES dishes(id)
+            CREATE TABLE IF NOT EXISTS meal_plans (${MEAL_PLANS_COLUMNS});
+
+            CREATE TABLE IF NOT EXISTS meal_plan_tuning (
+                meal_plan_id INTEGER NOT NULL,
+                ingredient_id INTEGER NOT NULL,
+                grams REAL NOT NULL,
+                PRIMARY KEY (meal_plan_id, ingredient_id),
+                FOREIGN KEY (meal_plan_id) REFERENCES meal_plans(id) ON DELETE CASCADE
             );
 
             CREATE TABLE IF NOT EXISTS week_presets (
@@ -169,6 +186,8 @@ export const initDatabase = async (): Promise<SQLiteDatabase> => {
 /** A row of `PRAGMA table_info(<table>)`; only the column name is used. */
 interface ColumnInfo {
     name: string;
+    /** 1 when the column is NOT NULL. */
+    notnull: number;
 }
 
 const ensureUserProfileSchema = async (database: SQLiteDatabase): Promise<void> => {
@@ -200,6 +219,23 @@ const ensureMealPlanSchema = async (database: SQLiteDatabase): Promise<void> => 
     // Timestamp of the check-off, or NULL while the meal is still only planned.
     if (!columnNames.includes('consumed_at')) {
         await database.execAsync('ALTER TABLE meal_plans ADD COLUMN consumed_at TEXT;');
+    }
+
+    // Databases from before one-off meals require a dish on every row. SQLite
+    // cannot drop NOT NULL from a column, so the table is rebuilt once with the
+    // current columns, keeping every row and its id.
+    const dishColumn = tableInfo.find((column) => column.name === 'dish_id');
+    if (dishColumn?.notnull === 1) {
+        await database.withTransactionAsync(async () => {
+            await database.execAsync(`
+                CREATE TABLE meal_plans_rebuilt (${MEAL_PLANS_COLUMNS});
+                INSERT INTO meal_plans_rebuilt (id, date, meal_slot, dish_id, servings_eaten, consumed_at)
+                    SELECT id, date, meal_slot, dish_id, servings_eaten, consumed_at FROM meal_plans;
+                DROP TABLE meal_plans;
+                ALTER TABLE meal_plans_rebuilt RENAME TO meal_plans;
+                CREATE INDEX IF NOT EXISTS idx_meal_plan_date ON meal_plans(date);
+            `);
+        });
     }
 };
 

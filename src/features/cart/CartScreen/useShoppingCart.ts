@@ -62,14 +62,14 @@ export const useShoppingCart = (): ShoppingCart => {
             const dates = getUpcomingDates(new Date(), CART_DAYS_AHEAD);
             setDateRange(formatDateRange(dates));
 
-            const [plannedDishIds, dishes, ingredients, names] = await Promise.all([
+            const [plannedDishes, dishes, ingredients, names] = await Promise.all([
                 getRawMealPlansForRange(dates[0] ?? '', dates[dates.length - 1] ?? ''),
                 loadAllDishes(),
                 loadAllIngredients(),
                 loadSectionNames(),
             ]);
             setSectionNames(names);
-            setItems(buildShoppingItems(plannedDishIds, dishes, ingredients));
+            setItems(buildShoppingItems(plannedDishes, dishes, ingredients));
             setCheckedIds(new Set());
         } catch (error) {
             logger.error('Cart load error:', error);

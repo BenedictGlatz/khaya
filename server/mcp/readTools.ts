@@ -3,8 +3,8 @@
  * planned meals of some days, and the day's targets. Each reads the records the
  * devices sync and answers with plain JSON for Claude.
  */
-import { dailyTargets, mealEntryNutrition, normalizeProfileSettings } from '@core/calculations';
-import type { Nutrition } from '@core/calculations';
+import { dailyTargets, isTuned, mealEntryNutrition, normalizeProfileSettings, plannedMealNutrition } from '@core/calculations';
+import type { MealTuning, Nutrition, OneOffMeal } from '@core/calculations';
 import type { Dish, Ingredient, UserProfile } from '@core/storage/types';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
 import { dateArgument, numberArgument } from './toolInput';
@@ -100,7 +100,8 @@ export const listIngredients = async (context: ToolContext): Promise<unknown> =>
 
 /**
  * The entries of a stored slot, whatever format it was saved in: current data
- * is a list of entry objects, data from older versions a bare dish id.
+ * is a list of entry objects (a dish, or a one-off meal with no dish, ADR 0019),
+ * data from older versions a bare dish id.
  * @param slot - The stored slot value
  * @returns The entries as objects
  */
@@ -109,9 +110,32 @@ export const slotEntries = (slot: unknown): Record<string, unknown>[] => {
     const entries: Record<string, unknown>[] = [];
     for (const item of items) {
         if (typeof item === 'number') entries.push({ entryId: String(item), dishId: item });
-        else if (isObject(item) && typeof item.dishId === 'number') entries.push(item);
+        else if (isObject(item) && (typeof item.dishId === 'number' || isOneOff(item.oneOff))) entries.push(item);
     }
     return entries;
+};
+
+/**
+ * Whether a stored value is a one-off meal's values.
+ * @param value - The stored `oneOff` field
+ * @returns True for a name with numeric nutrition
+ */
+export const isOneOff = (value: unknown): value is OneOffMeal =>
+    isObject(value) && typeof value.name === 'string'
+    && ['calories', 'protein', 'carbs', 'fat'].every(key => typeof value[key] === 'number');
+
+/**
+ * A stored tuning, if the entry has a usable one: ingredient id → grams per portion.
+ * @param value - The stored `tuning` field
+ * @returns The tuning, or undefined
+ */
+export const tuningOf = (value: unknown): MealTuning | undefined => {
+    if (!isObject(value)) return undefined;
+    const tuning: MealTuning = {};
+    for (const [id, grams] of Object.entries(value)) {
+        if (typeof grams === 'number' && grams >= 0) tuning[id] = grams;
+    }
+    return isTuned(tuning) ? tuning : undefined;
 };
 
 /**
@@ -129,11 +153,13 @@ export const getWeekPlan = async (context: ToolContext, args: ToolArguments): Pr
         dates.push(toLocalISODate(addDays(fromLocalISODate(start), offset)));
     }
 
-    const [plans, dishes] = await Promise.all([
+    const [plans, dishes, ingredients] = await Promise.all([
         readParts(context, DATA_KEYS.mealPlans, { from: dates[0] ?? start, to: dates[dates.length - 1] ?? start }),
         loadDishes(context),
+        loadIngredients(context),
     ]);
     const dishesById = new Map(dishes.map(dish => [dish.id, dish]));
+    const ingredientNames = new Map(ingredients.map(ingredient => [ingredient.id, ingredient.name]));
 
     const days = dates.map(date => {
         const stored = plans.get(date);
@@ -143,18 +169,37 @@ export const getWeekPlan = async (context: ToolContext, args: ToolArguments): Pr
             const entries = slotEntries(slotValue);
             if (entries.length === 0) continue;
             meals[slot] = entries.map(entry => {
-                const dish = dishesById.get(entry.dishId as number);
+                const oneOff = isOneOff(entry.oneOff) ? entry.oneOff : undefined;
+                const dish = oneOff ? undefined : dishesById.get(entry.dishId as number);
+                const tuning = oneOff ? undefined : tuningOf(entry.tuning);
                 const servingsEaten = typeof entry.servingsEaten === 'number' ? entry.servingsEaten : 1;
-                const nutrition = mealEntryNutrition(dish, servingsEaten);
+                const nutrition = plannedMealNutrition({ servingsEaten, tuning, oneOff }, dish, ingredients);
                 total.calories += nutrition.calories;
                 total.protein += nutrition.protein;
                 total.carbs += nutrition.carbs;
                 total.fat += nutrition.fat;
+                if (oneOff) {
+                    return {
+                        entryId: entry.entryId,
+                        oneOff: oneOff.name,
+                        servingsEaten,
+                        eaten: typeof entry.consumedAt === 'string',
+                        ...roundedMacros(nutrition),
+                    };
+                }
                 return {
                     entryId: entry.entryId,
                     dishId: entry.dishId,
                     dish: dish?.name ?? null,
                     servingsEaten,
+                    // Grams in one portion that differ from the dish (0: left out).
+                    ...(tuning ? {
+                        tuning: Object.entries(tuning).map(([id, grams]) => ({
+                            ingredientId: Number(id),
+                            ingredient: ingredientNames.get(Number(id)) ?? null,
+                            gramsPerPortion: grams,
+                        })),
+                    } : {}),
                     eaten: typeof entry.consumedAt === 'string',
                     ...roundedMacros(nutrition),
                 };

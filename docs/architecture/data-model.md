@@ -17,7 +17,9 @@ erDiagram
     user_profile ||--o{ user_activities : "has"
     dishes ||--o{ dish_ingredients : "made of"
     ingredients ||--o{ dish_ingredients : "used in"
-    dishes ||--o{ meal_plans : "planned as"
+    dishes |o--o{ meal_plans : "planned as"
+    meal_plans ||--o{ meal_plan_tuning : "tuned by"
+    ingredients ||--o{ meal_plan_tuning : "tuned in"
     week_presets ||--o{ week_preset_days : "contains"
     dishes ||--o{ week_preset_days : "planned as"
 
@@ -54,9 +56,16 @@ erDiagram
         int id PK
         text date
         text meal_slot
-        int dish_id FK
+        int dish_id FK "null for a one-off meal"
         real servings_eaten
         text consumed_at "null until checked off"
+        text one_off_name "one_off_* : a meal without a dish"
+        real one_off_calories "per portion, like protein, carbs, fat"
+    }
+    meal_plan_tuning {
+        int meal_plan_id PK
+        int ingredient_id PK
+        real grams "per portion; 0 leaves it out"
     }
     week_presets {
         text id PK
@@ -70,6 +79,12 @@ erDiagram
         int dish_id "no FK constraint"
     }
 ```
+
+A planned meal is a dish and its portions, a dish with some amounts of its own (`meal_plan_tuning`:
+less pasta in today's Bolognese), or a one-off meal with no dish, only a name and nutrition
+([ADR 0019](../adr/0019-tuned-and-one-off-planned-meals.md)). Untuned lines follow later changes to
+the dish. On the web and in the cloud the same is an entry's optional `tuning` (ingredient id →
+grams per portion) and `oneOff` (`{ name, calories, protein, carbs, fat }`, no `dishId`).
 
 Tables with no relations: `weight_history`, `daily_data`, `dynamic_slots` (keyed by date) and
 `app_settings` (key-value).

@@ -3,7 +3,8 @@
  * the coming days need, how many packages that is after the stock, what it
  * costs, and how the list is grouped by store section.
  */
-import type { Dish, Ingredient, ISODate, SectionNames, StockUpdate } from '@core/storage/types';
+import { plannedMealShoppingLines } from '@core/calculations';
+import type { Dish, Ingredient, ISODate, PlannedDishUse, SectionNames, StockUpdate } from '@core/storage/types';
 import { toLocalISODate } from '@core/utils/dates';
 
 /** How many days ahead, today included, the cart plans for. */
@@ -79,22 +80,23 @@ export const formatDateRange = (dates: readonly ISODate[]): string => {
  * Each planned dish contributes its whole recipe. Grams are summed per
  * ingredient, the stock is subtracted, and what is missing is rounded up to
  * whole packages. Ingredients that are deleted, or dishes that are, are skipped.
- * @param plannedDishIds - One dish id per planned meal; a dish planned twice appears twice
+ * A tuned dish counts with its tuned amounts (ADR 0019).
+ * @param plannedDishes - One item per planned dish, with its tuning; a dish planned twice appears twice
  * @param dishes - All dishes
  * @param ingredients - All ingredients
  * @returns One item per ingredient used, in order of first use
  */
 export const buildShoppingItems = (
-    plannedDishIds: readonly number[],
+    plannedDishes: readonly PlannedDishUse[],
     dishes: readonly Dish[],
     ingredients: readonly Ingredient[],
 ): ShoppingItem[] => {
     // Total grams per ingredient id, over every planned dish.
     const gramsByIngredient = new Map<number, number>();
-    for (const dishId of plannedDishIds) {
-        const dish = dishes.find(candidate => candidate.id === dishId);
+    for (const planned of plannedDishes) {
+        const dish = dishes.find(candidate => candidate.id === planned.dishId);
         if (!dish) continue;
-        for (const { ingredientId, grams } of dish.ingredients) {
+        for (const { ingredientId, grams } of plannedMealShoppingLines(planned, dish)) {
             gramsByIngredient.set(ingredientId, (gramsByIngredient.get(ingredientId) ?? 0) + grams);
         }
     }

@@ -93,7 +93,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **674 tests across 108 suites, all passing.** A drop in that count means a test file
+Test baseline: **701 tests across 112 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -186,7 +186,7 @@ the same API over key-value blobs. A query that is one line of SQL on native can
 load-and-filter on web.
 
 The 13 tables: `user_profile`, `user_activities`, `weight_history`, `daily_data`, `ingredients`,
-`dishes`, `dish_ingredients`, `meal_plans`, `week_presets`, `week_preset_days`, `dynamic_slots`,
+`dishes`, `dish_ingredients`, `meal_plans`, `meal_plan_tuning`, `week_presets`, `week_preset_days`, `dynamic_slots`,
 `app_settings`, plus indexes. Schema changes go in the `CREATE TABLE IF NOT EXISTS` block, and
 column additions to existing tables go through an `ensure*Schema()` migration helper (see
 `ensureUserProfileSchema` / `ensureIngredientSchema`) which reads `PRAGMA table_info` and adds what
@@ -239,7 +239,8 @@ and work things out exactly as the app does; never a module that reaches React N
 or the DOM. `wrangler.toml` binds the D1 database and the Access
 settings. A test or helper inside `functions/` would become a route, so none goes there. Server tests that need
 the SQL itself to run use `sqliteD1.test-helper.ts`, a real in-memory SQLite (Node's `node:sqlite`)
-behind D1's interface; `fakeD1.test-helper.ts` only records the statements.
+behind D1's interface; `fakeD1.test-helper.ts` only records the statements. The native backend's tests do the same with
+`src/core/storage/native/sqliteExpo.test-helper.ts`, a real in-memory SQLite behind expo-sqlite's methods.
 
 A folder whose name ends in `Screen` is a navigator route; anything else is a component. A
 component used by two or more features belongs in `shared/`; one used by a single feature lives

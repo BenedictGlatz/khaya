@@ -1,11 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { normalizeServings, sumNutrition } from '@core/calculations';
+import { isTuned, normalizeServings, sumNutrition } from '@core/calculations';
 import { createLogger } from '@core/logger';
 import { STORAGE_KEYS, slotItems } from './keys';
 import type { StoredMealPlanEntry, StoredMealPlans } from './keys';
 import { getMealPlanForDateFromDB } from './mealPlans';
 import type {
-    DayNutrition, DayNutritionEntry, ISODate, Ingredient, MealSlot, StockUpdate, ToggleConsumedResult,
+    DayNutrition, DayNutritionEntry, ISODate, Ingredient, MealSlot, MealTuning, PlannedDishUse, StockUpdate,
+    ToggleConsumedResult,
 } from '../types';
 
 const logger = createLogger('WebDB:cart');
@@ -13,30 +14,33 @@ const logger = createLogger('WebDB:cart');
 // ==================== SHOPPING CART HELPERS ====================
 
 /**
- * Get raw meal plan dish IDs for a date range (no dish join).
+ * The dishes planned in a date range, with their tuning, for the shopping list.
+ * One-off meals have no dish and are left out.
  * @param startDate - Start date (YYYY-MM-DD), inclusive
  * @param endDate - End date (YYYY-MM-DD), inclusive
- * @returns Array of dish ID values
+ * @returns One item per planned dish; a dish planned twice appears twice
  */
-export const getRawMealPlansForRangeFromDB = async (startDate: ISODate, endDate: ISODate): Promise<number[]> => {
+export const getRawMealPlansForRangeFromDB = async (startDate: ISODate, endDate: ISODate): Promise<PlannedDishUse[]> => {
     try {
         const json = await AsyncStorage.getItem(STORAGE_KEYS.MEAL_PLANS);
         if (!json) return [];
 
         const plans = JSON.parse(json) as StoredMealPlans;
-        const dishIds: number[] = [];
+        const planned: PlannedDishUse[] = [];
 
         for (const [date, dayPlan] of Object.entries(plans)) {
-            if (date >= startDate && date <= endDate) {
-                for (const entries of Object.values(dayPlan)) {
-                    for (const entry of slotItems(entries)) {
-                        const dishId = typeof entry === 'object' ? entry.dishId : entry;
-                        if (dishId != null) dishIds.push(dishId);
+            if (date < startDate || date > endDate) continue;
+            for (const entries of Object.values(dayPlan)) {
+                for (const entry of slotItems(entries)) {
+                    if (typeof entry === 'number') {
+                        planned.push({ dishId: entry });
+                    } else if (typeof entry.dishId === 'number' && !entry.oneOff) {
+                        planned.push(isTuned(entry.tuning) ? { dishId: entry.dishId, tuning: entry.tuning } : { dishId: entry.dishId });
                     }
                 }
             }
         }
-        return dishIds;
+        return planned;
     } catch (error) {
         logger.error('Error getting raw meal plans for range:', error);
         return [];
@@ -132,6 +136,27 @@ export const updateMealServingsInDB = async (entryId: string, servingsEaten: num
         });
     } catch (error) {
         logger.error('Error updating meal servings:', error);
+        return false;
+    }
+};
+
+/**
+ * Sets the grams per portion in which a planned dish differs from its dish,
+ * or clears them so it is the dish again.
+ * @param entryId - The stored entry identifier
+ * @param tuning - Ingredient id → grams per portion, or null to clear
+ * @returns True if updated successfully, false on error
+ */
+export const setMealTuningInDB = async (entryId: string, tuning: MealTuning | null): Promise<boolean> => {
+    try {
+        return await updateMealPlanEntry((entry) => {
+            if (entry.entryId !== entryId) return false;
+            if (isTuned(tuning)) entry.tuning = tuning;
+            else delete entry.tuning;
+            return true;
+        });
+    } catch (error) {
+        logger.error('Error setting meal tuning:', error);
         return false;
     }
 };

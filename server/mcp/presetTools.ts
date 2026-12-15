@@ -112,7 +112,10 @@ export const savePreset = async (context: ToolContext, args: ToolArguments): Pro
         const stored = plans.get(date);
         const slots: Record<string, number[]> = {};
         for (const [slot, value] of Object.entries(isObject(stored) ? stored : {})) {
-            const dishIds = slotEntries(value).map(entry => entry.dishId as number);
+            // One-off meals have no dish to keep in a preset.
+            const dishIds = slotEntries(value)
+                .map(entry => entry.dishId)
+                .filter((dishId): dishId is number => typeof dishId === 'number');
             if (dishIds.length > 0) slots[slot] = dishIds;
         }
         if (Object.keys(slots).length > 0) days[String(dayIndex)] = slots;

@@ -103,7 +103,8 @@ export const getWeekMealDataFromDB = async (dates: ISODate[]): Promise<WeekPrese
             for (const [slot, entries] of Object.entries(dayPlan)) {
                 const dishIds = slotItems(entries)
                     .map(e => (typeof e === 'object' ? e.dishId : e))
-                    .filter(Boolean);
+                    // One-off meals have no dish to keep in a preset.
+                    .filter((dishId): dishId is number => typeof dishId === 'number' && dishId > 0);
                 if (dishIds.length > 0) {
                     slots[slot] = dishIds;
                 }

@@ -1,36 +1,57 @@
 import { getDatabase, resetDatabaseConnection } from './connection';
 import { createLogger } from '@core/logger';
-import type { ISODate, StockUpdate } from '../types';
+import type { ISODate, MealTuning, PlannedDishUse, StockUpdate } from '../types';
 
 const logger = createLogger('DB:cart');
 
 // ==================== SHOPPING CART HELPERS ====================
 
 /**
- * Get raw meal plan dish IDs for a date range (no dish join).
+ * The dishes planned in a date range, with their tuning, read from the database.
+ * One-off meals have no dish and are left out.
  * @param startDate - Start date (YYYY-MM-DD), inclusive
  * @param endDate - End date (YYYY-MM-DD), inclusive
- * @returns Array of dish ID values
+ * @returns One item per planned dish
  */
-export const getRawMealPlansForRangeFromDB = async (startDate: ISODate, endDate: ISODate): Promise<number[]> => {
+const readPlannedDishes = async (startDate: ISODate, endDate: ISODate): Promise<PlannedDishUse[]> => {
+    const database = await getDatabase();
+    const rows = await database.getAllAsync<{ id: number; dish_id: number }>(
+        'SELECT id, dish_id FROM meal_plans WHERE date >= ? AND date <= ? AND dish_id IS NOT NULL',
+        [startDate, endDate],
+    );
+    const tuningRows = await database.getAllAsync<{ meal_plan_id: number; ingredient_id: number; grams: number }>(
+        `SELECT t.meal_plan_id, t.ingredient_id, t.grams FROM meal_plan_tuning t
+         JOIN meal_plans mp ON mp.id = t.meal_plan_id
+         WHERE mp.date >= ? AND mp.date <= ?`,
+        [startDate, endDate],
+    );
+    const tunings = new Map<number, MealTuning>();
+    for (const row of tuningRows) {
+        const tuning = tunings.get(row.meal_plan_id) ?? {};
+        tuning[String(row.ingredient_id)] = row.grams;
+        tunings.set(row.meal_plan_id, tuning);
+    }
+    return rows.map(row => {
+        const tuning = tunings.get(row.id);
+        return tuning ? { dishId: row.dish_id, tuning } : { dishId: row.dish_id };
+    });
+};
+
+/**
+ * The dishes planned in a date range, with their tuning, for the shopping list.
+ * @param startDate - Start date (YYYY-MM-DD), inclusive
+ * @param endDate - End date (YYYY-MM-DD), inclusive
+ * @returns One item per planned dish; a dish planned twice appears twice
+ */
+export const getRawMealPlansForRangeFromDB = async (startDate: ISODate, endDate: ISODate): Promise<PlannedDishUse[]> => {
     try {
-        const database = await getDatabase();
-        const rows = await database.getAllAsync<{ dish_id: number | null }>(
-            'SELECT dish_id FROM meal_plans WHERE date >= ? AND date <= ?',
-            [startDate, endDate],
-        );
-        return rows.map(row => row.dish_id).filter((id): id is number => id != null);
+        return await readPlannedDishes(startDate, endDate);
     } catch (error) {
         logger.error('Error getting raw meal plans for range:', error);
         // Retry once with a fresh connection (handles stale NativeStatement handles)
         try {
             resetDatabaseConnection();
-            const database = await getDatabase();
-            const rows = await database.getAllAsync<{ dish_id: number | null }>(
-                'SELECT dish_id FROM meal_plans WHERE date >= ? AND date <= ?',
-                [startDate, endDate],
-            );
-            return rows.map(row => row.dish_id).filter((id): id is number => id != null);
+            return await readPlannedDishes(startDate, endDate);
         } catch (retryError) {
             logger.error('Retry also failed for getRawMealPlansForRange:', retryError);
             return [];

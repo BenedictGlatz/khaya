@@ -1,28 +1,13 @@
-import { mealEntryNutrition, normalizeServings, sumNutrition } from '@core/calculations';
+import { isTuned, normalizeServings, sumNutrition } from '@core/calculations';
 import { getDatabase } from './connection';
+import { loadPlannedMeals } from './plannedMealRows';
 import { createLogger } from '@core/logger';
 import type {
-    DayMealPlan, DayNutrition, DayNutritionEntry, ISODate, MealSlot, ToggleConsumedResult, WeekMealPlan,
+    DayMealPlan, DayNutrition, DayNutritionEntry, ISODate, MealSlot, MealTuning, OneOffMeal, ToggleConsumedResult,
+    WeekMealPlan,
 } from '../types';
 
 const logger = createLogger('DB:mealPlans');
-
-/** A `meal_plans` row joined with the dish's totals, as the queries below select it. */
-interface MealPlanJoinRow {
-    id: number;
-    date: string;
-    meal_slot: string;
-    dish_id: number;
-    servings_eaten: number | null;
-    consumed_at: string | null;
-    dish_name: string;
-    servings: number;
-    total_calories: number;
-    total_protein: number;
-    total_carbs: number;
-    total_fat: number;
-    total_price: number;
-}
 
 // ==================== MEAL PLANS ====================
 
@@ -55,6 +40,35 @@ export const saveMealPlanItemToDB = async (
 };
 
 /**
+ * Adds a one-off meal, one without a dish, to a meal slot for a given date.
+ * @param date - The date string (YYYY-MM-DD)
+ * @param mealSlot - The meal slot identifier
+ * @param meal - Its name and the nutrition of one portion
+ * @param [servingsEaten] - Portions this entry represents
+ * @returns True if saved successfully, false on error
+ */
+export const saveOneOffMealToDB = async (
+    date: ISODate,
+    mealSlot: MealSlot,
+    meal: OneOffMeal,
+    servingsEaten = 1,
+): Promise<boolean> => {
+    try {
+        const database = await getDatabase();
+        await database.runAsync(
+            `INSERT INTO meal_plans (date, meal_slot, dish_id, servings_eaten,
+                one_off_name, one_off_calories, one_off_protein, one_off_carbs, one_off_fat)
+             VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?)`,
+            [date, mealSlot, normalizeServings(servingsEaten), meal.name, meal.calories, meal.protein, meal.carbs, meal.fat],
+        );
+        return true;
+    } catch (error) {
+        logger.error('Error saving one-off meal:', error);
+        return false;
+    }
+};
+
+/**
  * Loads the meal plan for a specific date, grouped by meal slot.
  * @param date - The date string (YYYY-MM-DD)
  * @returns Object mapping meal slots to arrays of dish entries
@@ -62,31 +76,9 @@ export const saveMealPlanItemToDB = async (
 export const getMealPlanForDateFromDB = async (date: ISODate): Promise<DayMealPlan> => {
     try {
         const database = await getDatabase();
-        const rows = await database.getAllAsync<MealPlanJoinRow>(`
-            SELECT mp.id, mp.date, mp.meal_slot, mp.dish_id,
-                   mp.servings_eaten, mp.consumed_at, d.name as dish_name,
-                   d.total_calories, d.total_protein, d.total_carbs, d.total_fat,
-                   d.total_price, d.servings
-            FROM meal_plans mp
-            JOIN dishes d ON mp.dish_id = d.id
-            WHERE mp.date = ?
-        `, [date]);
-
-        // Group dishes by slot into arrays
         const mealPlan: DayMealPlan = {};
-        for (const row of rows) {
-            // Nutrition is reported for the portions this entry represents,
-            // never for the whole recipe.
-            const nutrition = mealEntryNutrition(row, row.servings_eaten);
-            (mealPlan[row.meal_slot] ??= []).push({
-                entryId: row.id.toString(), // Use row id as unique entry identifier
-                dishId: row.dish_id,
-                dishName: row.dish_name,
-                ...nutrition,
-                servings: row.servings,
-                servingsEaten: normalizeServings(row.servings_eaten),
-                consumedAt: row.consumed_at || null,
-            });
+        for (const { mealSlot, entry } of await loadPlannedMeals(database, 'mp.date = ?', [date])) {
+            (mealPlan[mealSlot] ??= []).push(entry);
         }
         return mealPlan;
     } catch (error) {
@@ -104,30 +96,12 @@ export const getMealPlanForDateFromDB = async (date: ISODate): Promise<DayMealPl
 export const getMealPlanForWeekFromDB = async (startDate: ISODate, endDate: ISODate): Promise<WeekMealPlan> => {
     try {
         const database = await getDatabase();
-        const rows = await database.getAllAsync<MealPlanJoinRow>(`
-            SELECT mp.id, mp.date, mp.meal_slot, mp.dish_id,
-                   mp.servings_eaten, mp.consumed_at, d.name as dish_name,
-                   d.total_calories, d.total_protein, d.total_carbs, d.total_fat,
-                   d.total_price, d.servings
-            FROM meal_plans mp
-            JOIN dishes d ON mp.dish_id = d.id
-            WHERE mp.date >= ? AND mp.date <= ?
-            ORDER BY mp.date
-        `, [startDate, endDate]);
-
-        // Group dishes by date and slot into arrays
         const weekPlan: WeekMealPlan = {};
-        for (const row of rows) {
-            const day = (weekPlan[row.date] ??= {});
-            const weekNutrition = mealEntryNutrition(row, row.servings_eaten);
-            (day[row.meal_slot] ??= []).push({
-                entryId: row.id.toString(),
-                dishId: row.dish_id,
-                dishName: row.dish_name,
-                servingsEaten: normalizeServings(row.servings_eaten),
-                consumedAt: row.consumed_at || null,
-                ...weekNutrition,
-            });
+        const meals = await loadPlannedMeals(database, 'mp.date >= ? AND mp.date <= ?', [startDate, endDate]);
+        for (const { date, mealSlot, entry } of meals) {
+            // The week view does not report the recipe's portion count.
+            const { servings: _servings, ...weekEntry } = entry;
+            ((weekPlan[date] ??= {})[mealSlot] ??= []).push(weekEntry);
         }
         return weekPlan;
     } catch (error) {
@@ -152,16 +126,17 @@ export const deleteMealPlanItemFromDB = async (
         const database = await getDatabase();
         if (entryId !== null) {
             // Delete specific entry by its unique row id
-            await database.runAsync(
-                'DELETE FROM meal_plans WHERE id = ?',
-                [parseInt(entryId, 10)],
-            );
+            const id = parseInt(entryId, 10);
+            await database.runAsync('DELETE FROM meal_plan_tuning WHERE meal_plan_id = ?', [id]);
+            await database.runAsync('DELETE FROM meal_plans WHERE id = ?', [id]);
         } else {
             // Delete entire slot (backward compatibility)
+            // Foreign keys are not enforced, so the tuned amounts go first, by hand.
             await database.runAsync(
-                'DELETE FROM meal_plans WHERE date = ? AND meal_slot = ?',
+                'DELETE FROM meal_plan_tuning WHERE meal_plan_id IN (SELECT id FROM meal_plans WHERE date = ? AND meal_slot = ?)',
                 [date, mealSlot],
             );
+            await database.runAsync('DELETE FROM meal_plans WHERE date = ? AND meal_slot = ?', [date, mealSlot]);
         }
         return true;
     } catch (error) {
@@ -218,6 +193,34 @@ export const updateMealServingsInDB = async (entryId: string, servingsEaten: num
 };
 
 /**
+ * Sets the grams per portion in which a planned dish differs from its dish,
+ * or clears them so it is the dish again.
+ * @param entryId - The meal_plans row id
+ * @param tuning - Ingredient id → grams per portion, or null to clear
+ * @returns True if updated successfully, false on error
+ */
+export const setMealTuningInDB = async (entryId: string, tuning: MealTuning | null): Promise<boolean> => {
+    try {
+        const database = await getDatabase();
+        const id = parseInt(entryId, 10);
+        await database.withTransactionAsync(async () => {
+            await database.runAsync('DELETE FROM meal_plan_tuning WHERE meal_plan_id = ?', [id]);
+            if (!isTuned(tuning)) return;
+            for (const [ingredientId, grams] of Object.entries(tuning)) {
+                await database.runAsync(
+                    'INSERT INTO meal_plan_tuning (meal_plan_id, ingredient_id, grams) VALUES (?, ?, ?)',
+                    [id, Number(ingredientId), grams],
+                );
+            }
+        });
+        return true;
+    } catch (error) {
+        logger.error('Error setting meal tuning:', error);
+        return false;
+    }
+};
+
+/**
  * Totals a day's planned and actually-eaten nutrition.
  * @param date - The date string (YYYY-MM-DD)
  * @returns Planned and consumed totals plus the day's entries
@@ -225,23 +228,18 @@ export const updateMealServingsInDB = async (entryId: string, servingsEaten: num
 export const getDayNutritionFromDB = async (date: ISODate): Promise<DayNutrition> => {
     try {
         const database = await getDatabase();
-        const rows = await database.getAllAsync<Omit<MealPlanJoinRow, 'date' | 'dish_id'>>(`
-            SELECT mp.id, mp.meal_slot, mp.servings_eaten, mp.consumed_at,
-                   d.name as dish_name, d.servings,
-                   d.total_calories, d.total_protein, d.total_carbs, d.total_fat, d.total_price
-            FROM meal_plans mp
-            JOIN dishes d ON mp.dish_id = d.id
-            WHERE mp.date = ?
-            ORDER BY mp.id
-        `, [date]);
-
-        const entries: DayNutritionEntry[] = rows.map((row) => ({
-            entryId: row.id.toString(),
-            mealSlot: row.meal_slot,
-            dishName: row.dish_name,
-            servingsEaten: normalizeServings(row.servings_eaten),
-            consumedAt: row.consumed_at || null,
-            ...mealEntryNutrition(row, row.servings_eaten),
+        const meals = await loadPlannedMeals(database, 'mp.date = ?', [date]);
+        const entries: DayNutritionEntry[] = meals.map(({ mealSlot, entry }) => ({
+            entryId: entry.entryId,
+            mealSlot,
+            dishName: entry.dishName,
+            servingsEaten: entry.servingsEaten,
+            consumedAt: entry.consumedAt,
+            calories: entry.calories,
+            protein: entry.protein,
+            carbs: entry.carbs,
+            fat: entry.fat,
+            price: entry.price,
         }));
 
         return {
