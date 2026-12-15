@@ -1,0 +1,47 @@
+# End-to-end tests of the web app, the app the iPhone uses (ADR 0012, ADR 0020):
+# builds it, serves it and drives it with Playwright in an iPhone-sized window,
+# in Chromium and WebKit. Not part of the required `ci` check, which stays fast;
+# a red run here still means the web app broke and is fixed, not ignored.
+name: Web end-to-end
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web-e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Install the browsers
+        run: npx playwright install --with-deps chromium webkit
+      - name: Build the web app and run the tests
+        run: npm run test:web
+      - name: Keep the report of a failed run
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: web-e2e-report
+          path: |
+            reports/web-e2e
+            reports/web-e2e-results
+          retention-days: 14

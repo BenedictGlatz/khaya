@@ -51,6 +51,11 @@ npm run test:e2e
 npm run test:e2e:flows                       # skip the build, reuse the installed app
 npm run test:e2e:report                      # also writes reports/e2e-report.html
 
+# End-to-end of the web app (Playwright, tests in e2e-web/, ADR 0020): builds dist-web/ and drives
+# it as an iPhone in Chromium and WebKit. Once: npx playwright install chromium webkit
+npm run test:web
+npm run test:web:run                         # skip the build
+
 # Lint (.js, .jsx, .ts, .tsx under src/)
 npm run lint
 npm run lint:fix
@@ -72,9 +77,9 @@ types live in the signature. There, destructured parameters need no `@param prop
 component documents its props once, on its exported `<Name>Props` interface, and its JSDoc says
 `@param props - Component props, see {@link NameProps}`.
 
-`npm run lint` covers `src/`, `server/`, `functions/` and the entry files `App.tsx` and `index.ts`. The config files
-(`babel.config.js`, `metro.config.js`, `jest.setup*.js`) and the plain-Node tool script
-`scripts/e2e.js` are the only JavaScript left, and are not linted.
+`npm run lint` covers `src/`, `server/`, `functions/`, `e2e-web/` and the entry files `App.tsx`, `index.ts` and `playwright.config.ts`. The config files
+(`babel.config.js`, `metro.config.js`, `jest.setup*.js`) and the plain-Node tool scripts
+`scripts/e2e.js` and `scripts/serve-web.js` are the only JavaScript left, and are not linted.
 
 **The lint is clean, and `npm run lint` keeps it so:** it runs with `--max-warnings 0`, so a single
 warning fails it, the pre-push hook and CI. A warning that is genuinely wrong for one spot is
@@ -93,7 +98,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **738 tests across 116 suites, all passing.** A drop in that count means a test file
+Test baseline: **741 tests across 117 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -415,6 +420,8 @@ real database without failing loudly.
 
 Maestro covers what Jest structurally cannot — real navigation and native rendering. Flows are
 `.maestro/*.yaml`; `npm run test:e2e` starts the emulator and installs the app itself.
+Playwright does the same for the web app (`e2e-web/*.spec.ts`, `npm run test:web`), and runs in
+its own GitHub workflow on every pull request; Jest never collects those files.
 
 ## Current phase
 

@@ -39,7 +39,7 @@ const DishPickerModal = ({ visible, slotLabel, dishes, onSelect, onOneOff, onClo
     return (
         <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
             <View style={styles.overlay}>
-                <View style={styles.sheet}>
+                <View style={styles.sheet} testID="dish-picker">
                     <View style={styles.header}>
                         <Text style={styles.title}>{t('selectDishFor', { slot: slotLabel })}</Text>
                         <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel={t('common:close')}>
@@ -62,7 +62,7 @@ const DishPickerModal = ({ visible, slotLabel, dishes, onSelect, onOneOff, onClo
                             keyExtractor={dish => String(dish.id)}
                             showsVerticalScrollIndicator={false}
                             renderItem={({ item: dish }) => (
-                                <TouchableOpacity style={styles.item} onPress={() => onSelect(dish)} accessibilityRole="button">
+                                <TouchableOpacity style={styles.item} onPress={() => onSelect(dish)} accessibilityRole="button" testID={`picker-dish-${dish.id}`}>
                                     <View style={styles.icon}>
                                         <FoodIcon color={colors.primary} />
                                     </View>

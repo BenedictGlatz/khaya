@@ -110,6 +110,8 @@
                 "src/**/*.tsx",
                 "server/**/*.ts",
                 "functions/**/*.ts",
+                "e2e-web/**/*.ts",
+                "playwright.config.ts",
                 "App.tsx",
                 "index.ts"
             ],
@@ -156,7 +158,8 @@
                 "src/**/*.test.ts",
                 "src/**/*.test.tsx",
                 "server/**/*.test.ts",
-                "server/**/*.test-helper.ts"
+                "server/**/*.test-helper.ts",
+                "e2e-web/**/*.spec.ts"
             ],
             "rules": {
                 "jsdoc/require-jsdoc": "off",

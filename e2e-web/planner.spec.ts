@@ -1,0 +1,151 @@
+// The meal planner as on the iPhone: planning, portions, fine-tuning, one-off
+// meals, checking off, and turning the week with a swipe.
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { BOLOGNESE, MINCE, PASTA, SAUCE, dayKey, openApp, openTab, settled, stored, swipe } from './app';
+import type { StoredMeal } from './app';
+
+type MealPlans = Record<string, Record<string, StoredMeal[]>>;
+
+const KITCHEN = { ingredients: [PASTA, SAUCE, MINCE], dishes: [BOLOGNESE] };
+// One Bolognese for lunch today: 3650 kcal for 4, so 913 kcal a portion.
+const LUNCH_TODAY = { ...KITCHEN, mealsByDayOffset: { 0: { lunch: [{ entryId: 'e1', dishId: 100, servingsEaten: 1, consumedAt: null }] } } };
+
+const todaysMeals = async (page: Page): Promise<Record<string, StoredMeal[]>> => {
+    const plans = await stored<MealPlans>(page, '@fit_fuel_meal_plans');
+    return plans?.[await dayKey(page, 0)] ?? {};
+};
+
+const dayCalories = (page: Page) => page.getByTestId('planner-day-calories');
+
+test('a dish chosen in the picker is planned, and the day total follows', async ({ page }) => {
+    await openApp(page, KITCHEN);
+    await openTab(page, 'planner', 'screen-diet');
+    await expect(dayCalories(page)).toHaveText('0');
+
+    // The first slot is breakfast.
+    await page.getByTestId('slot-add-dish').first().click();
+    await expect(page.getByTestId('dish-picker')).toBeVisible();
+    await page.getByTestId('picker-dish-100').click();
+
+    await expect(page.getByTestId('screen-diet').getByText('Bolognese')).toBeVisible();
+    await expect(dayCalories(page)).toHaveText('913');
+    expect((await todaysMeals(page)).breakfast).toEqual([expect.objectContaining({ dishId: 100, servingsEaten: 1 })]);
+});
+
+test('a meal is checked off as eaten, and Start counts it', async ({ page }) => {
+    await openApp(page, LUNCH_TODAY);
+    await openTab(page, 'planner', 'screen-diet');
+    // On the web a real switch lies over the box, so the iPhone gives a haptic tick: the finger hits it.
+    await page.getByTestId('screen-diet').getByRole('switch', { name: 'Not eaten' }).click();
+    await expect(page.getByTestId('screen-diet').getByRole('checkbox', { name: 'Eaten' })).toBeVisible();
+    expect((await todaysMeals(page)).lunch?.[0]?.consumedAt).toEqual(expect.any(String));
+
+    await openTab(page, 'home', 'screen-dashboard');
+    await expect(page.getByTestId('screen-dashboard').getByText('All meals checked off. Nice work.')).toBeVisible();
+});
+
+test('the portion dialog sets the portions in steps of 0.1', async ({ page }) => {
+    await openApp(page, LUNCH_TODAY);
+    await openTab(page, 'planner', 'screen-diet');
+    await page.getByTestId('portion-badge').click();
+    await settled(page.getByTestId('portion-slider'));
+    await expect(page.getByTestId('portion-value')).toHaveText('1x');
+
+    await page.getByLabel('0.1 portions more').click();
+    await page.getByLabel('0.1 portions more').click();
+    await expect(page.getByTestId('portion-value')).toHaveText('1.2x');
+    await page.getByText('Save', { exact: true }).click();
+
+    await expect(page.getByTestId('portion-badge')).toHaveText('1.2x');
+    // 912.5 kcal × 1.2
+    await expect(dayCalories(page)).toHaveText('1095');
+    expect((await todaysMeals(page)).lunch?.[0]?.servingsEaten).toBe(1.2);
+});
+
+test('dragging the portion slider to the right gives more portions', async ({ page }) => {
+    await openApp(page, LUNCH_TODAY);
+    await openTab(page, 'planner', 'screen-diet');
+    await page.getByTestId('portion-badge').click();
+    await settled(page.getByTestId('portion-slider'));
+    await swipe(page, page.getByTestId('portion-slider'), 120, { from: 0.3 });
+    await expect(page.getByTestId('portion-value')).not.toHaveText('1x');
+    const portions = parseFloat(await page.getByTestId('portion-value').innerText());
+    expect(portions).toBeGreaterThan(1);
+});
+
+test('one meal is fine-tuned without changing the dish, and the shopping list follows', async ({ page }) => {
+    await openApp(page, LUNCH_TODAY);
+    await openTab(page, 'planner', 'screen-diet');
+    await page.getByTestId('portion-badge').click();
+    await settled(page.getByTestId('tuning-grams-1'));
+
+    // 80 g pasta instead of 125 g, and no mince.
+    await page.getByTestId('tuning-grams-1').fill('80');
+    await page.getByLabel('Leave out Mince').click();
+    await expect(page.getByText('changed').first()).toBeVisible();
+    await page.getByText('Save', { exact: true }).click();
+
+    await expect(page.getByTestId('meal-tuned')).toBeVisible();
+    // 80 g pasta (280 kcal) + 200 g sauce (100 kcal).
+    await expect(dayCalories(page)).toHaveText('380');
+    expect((await todaysMeals(page)).lunch?.[0]?.tuning).toEqual({ 1: 80, 3: 0 });
+    const dishes = await stored<{ ingredients: unknown }[]>(page, '@fit_fuel_dishes');
+    expect(dishes?.[0]?.ingredients).toEqual(BOLOGNESE.ingredients);
+
+    // The recipe makes 4 portions, each with 80 g pasta now.
+    await openTab(page, 'cart', 'screen-cart');
+    const cart = page.getByTestId('screen-cart');
+    await expect(cart.getByText('Need: 320g')).toBeVisible();
+    await expect(cart.getByText('Mince')).toHaveCount(0);
+
+    // "As in the dish" undoes it.
+    await openTab(page, 'planner', 'screen-diet');
+    await page.getByTestId('portion-badge').click();
+    await page.getByText('As in the dish').click();
+    await page.getByText('Save', { exact: true }).click();
+    await expect(page.getByTestId('meal-tuned')).toHaveCount(0);
+    await expect(dayCalories(page)).toHaveText('913');
+});
+
+test('a one-off meal counts towards the day but not the shopping list', async ({ page }) => {
+    await openApp(page, KITCHEN);
+    await openTab(page, 'planner', 'screen-diet');
+    await page.getByTestId('slot-add-dish').nth(2).click();
+    await page.getByTestId('picker-one-off').click();
+    await settled(page.getByTestId('one-off-name'));
+    await page.getByTestId('one-off-name').fill('Döner at the station');
+    await page.getByTestId('one-off-calories').fill('750');
+    await page.getByTestId('one-off-save').click();
+
+    await expect(page.getByTestId('screen-diet').getByText('Döner at the station')).toBeVisible();
+    await expect(page.getByTestId('meal-oneOff')).toBeVisible();
+    await expect(dayCalories(page)).toHaveText('750');
+    expect((await todaysMeals(page)).dinner?.[0]?.oneOff).toMatchObject({ name: 'Döner at the station', calories: 750 });
+
+    await openTab(page, 'cart', 'screen-cart');
+    await expect(page.getByTestId('screen-cart').getByText('Nothing to buy!')).toBeVisible();
+});
+
+test('a swipe on the row of days turns the week, the arrows too', async ({ page }) => {
+    await openApp(page);
+    await openTab(page, 'planner', 'screen-diet');
+    const days = page.getByTestId('week-page-current');
+    const thisWeek = await days.textContent() ?? '';
+
+    await swipe(page, page.getByTestId('week-swipe-area'), -200, { from: 0.8 });
+    await expect(days).not.toHaveText(thisWeek);
+    const nextWeek = await days.textContent() ?? '';
+
+    await swipe(page, page.getByTestId('week-swipe-area'), 200, { from: 0.2 });
+    await expect(days).toHaveText(thisWeek);
+
+    await page.getByLabel('Next week').click();
+    await expect(days).toHaveText(nextWeek);
+    await page.getByLabel('Previous week').click();
+    await expect(days).toHaveText(thisWeek);
+
+    // A short drag springs back.
+    await swipe(page, page.getByTestId('week-swipe-area'), -25, { from: 0.5 });
+    await expect(days).toHaveText(thisWeek);
+});

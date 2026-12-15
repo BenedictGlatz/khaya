@@ -12,6 +12,7 @@ import { orderTabIds } from '@shared/BottomNav/tabOrder';
 import { loadTabOrder } from '@core/storage';
 import { useTheme } from '@theme/ThemeContext';
 import PagerTabBar from './PagerTabBar';
+import useNoClippedScroll from './useNoClippedScroll';
 import type { TabParamList } from './types';
 
 const Tab = createMaterialTopTabNavigator<TabParamList>();
@@ -44,6 +45,8 @@ const renderTabScreen = (tabId: TabId): ReactElement => {
 const TabsNavigator = (): ReactElement => {
     const { colors } = useTheme();
     const [order, setOrder] = useState<TabId[] | null>(null);
+    // Web: the browser must not shift the pager sideways when something gets the focus.
+    useNoClippedScroll();
 
     // The pages must follow the bar's saved order, so wait for it.
     useEffect(() => {

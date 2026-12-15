@@ -11,10 +11,13 @@ flowchart TB
         S["Static checks<br/>lint · type check"]
     end
     subgraph manual["You start these"]
-        E["End-to-end (Maestro)<br/>taps through the real app<br/>minutes"]
+        E["End-to-end (Maestro)<br/>taps through the Android app<br/>minutes"]
         H["Hands-on smoke test<br/>web, Android or iPhone<br/>10 minutes"]
     end
-    auto --> manual
+    subgraph web["Automatic: on every pull request"]
+        W["End-to-end web (Playwright)<br/>the iPhone's web app, Chromium + WebKit<br/>about a minute"]
+    end
+    auto --> web --> manual
 ```
 
 | Layer | Command | Runs where | Catches |
@@ -22,7 +25,8 @@ flowchart TB
 | Static checks | `npm run lint`, `npm run typecheck` | hook + CI | typos, wrong types, broken hook rules |
 | Unit + component | `npm test` | hook + CI | wrong numbers, components that break |
 | All three at once | `npm run check` | you | everything above |
-| End-to-end | `npm run test:e2e` | you, on an emulator | navigation and native rendering |
+| End-to-end, web | `npm run test:web` | you + the `Web end-to-end` workflow | swipes, taps, layout and storage in the browser the iPhone uses |
+| End-to-end, Android | `npm run test:e2e` | you, on an emulator | navigation and native rendering |
 | Smoke test | the checklist below | you, on a device | anything a user would notice |
 
 ## 1. Automatic tests (Jest)
@@ -119,7 +123,41 @@ about two minutes; the very first one, which downloads Gradle and every library,
 Expo Go cannot be used here: Maestro launches the app by its id (`com.fitfuel.mobile`), and inside
 Expo Go the app has Expo Go's id, not its own.
 
-## 3. Trying the app by hand
+## 3. End-to-end tests of the web app (Playwright)
+
+The web app is the iPhone's app (ADR 0012), so it has its own end-to-end tests
+([ADR 0020](../adr/0020-web-app-end-to-end-tests-with-playwright.md)). They live in `e2e-web/`,
+one `*.spec.ts` per area, with the shared helpers in `e2e-web/app.ts`.
+
+```bash
+npx playwright install chromium webkit   # once: the two browser engines
+npm run test:web                         # build the web app into dist-web/, then run every test
+npm run test:web:run                     # run again without building (only tests changed)
+npx playwright test e2e-web/planner.spec.ts --project iphone-webkit   # one file, one engine
+npx playwright show-report reports/web-e2e                            # the last run's report
+```
+
+How they work:
+
+- `playwright.config.ts` serves `dist-web/` with `scripts/serve-web.js` (port 8790), and runs every
+  test twice: as an iPhone 13 in Chromium and in WebKit, with touch, in English.
+- The server has no `/api/*`, so the app behaves as when the cloud cannot be reached.
+- `openApp(page, data)` writes a profile and the test's ingredients, dishes and meals (by days from
+  today) into localStorage before the app loads, and `stored(page, key)` reads back what the app
+  saved. `openTab` waits until the tab has slid in, `settled` until a dialog has, and `swipe`
+  drags a finger across an element with touch events.
+- Elements are found by `testID` (`page.getByTestId`), by role and accessible name, or by English
+  text.
+- A failed test leaves a screenshot and a trace in `reports/web-e2e-results/`; on GitHub the
+  workflow keeps them as the `web-e2e-report` artifact.
+
+What they cover: the bottom bar and tab swipes, Settings, the planner (picking a dish, check-off,
+portions by button and slider, fine-tuning, one-off meals, the week swipe and arrows), presets
+keeping portions, tuning and one-off meals, ingredient → dish → plan, buying from the shopping list
+into the stock, offline use and the sync button, opening again offline through the service worker,
+the weight entry, dark mode and the language.
+
+## 4. Trying the app by hand
 
 ### Fastest: in the browser
 

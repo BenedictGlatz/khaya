@@ -124,6 +124,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }: AddD
                             onChangeText={text => updateGrams(index, text)}
                             keyboardType="numeric"
                             style={styles.gramsField}
+                            testID={`dish-line-grams-${line.ingredientId}`}
                         />
                     </View>
                     <Text style={[styles.gramLabel, { color: colors.textSecondary }]}>{t('gram')}</Text>

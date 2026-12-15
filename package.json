@@ -12,9 +12,11 @@
     "test:e2e": "node scripts/e2e.js",
     "test:e2e:report": "node scripts/e2e.js --report",
     "test:e2e:flows": "node scripts/e2e.js --no-build",
-    "lint": "eslint src/ server/ functions/ App.tsx index.ts --ext .ts,.tsx --max-warnings 0",
-    "lint:fix": "eslint src/ server/ functions/ App.tsx index.ts --ext .ts,.tsx --fix",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p server",
+    "test:web": "expo export --platform web --output-dir dist-web && playwright test",
+    "test:web:run": "playwright test",
+    "lint": "eslint src/ server/ functions/ e2e-web/ App.tsx index.ts playwright.config.ts --ext .ts,.tsx --max-warnings 0",
+    "lint:fix": "eslint src/ server/ functions/ e2e-web/ App.tsx index.ts playwright.config.ts --ext .ts,.tsx --fix",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p server && tsc --noEmit -p e2e-web",
     "check": "npm run lint && npm run typecheck && npm test",
     "prepare": "git config core.hooksPath .githooks || exit 0",
     "postinstall": "patch-package"
@@ -83,6 +85,7 @@
   "private": true,
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261210.1",
+    "@playwright/test": "1.66.0",
     "@testing-library/jest-native": "^5.4.3",
     "@testing-library/react-native": "^13.3.3",
     "@types/jest": "^29.5.14",

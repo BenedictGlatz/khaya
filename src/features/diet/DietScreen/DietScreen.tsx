@@ -126,8 +126,8 @@ const DietScreen = (): ReactElement => {
                     />
 
                     <View style={styles.targetRow}>
-                        <TargetSummaryCard title={t('dailyGoal')} icon="day" totals={sumDay(day.plan)} targets={targets} calorieTolerance={calorieTolerance} />
-                        <TargetSummaryCard title={t('weeklyAvg')} icon="week" totals={weekAverage} targets={targets} calorieTolerance={calorieTolerance} />
+                        <TargetSummaryCard title={t('dailyGoal')} icon="day" totals={sumDay(day.plan)} targets={targets} calorieTolerance={calorieTolerance} testID="planner-day" />
+                        <TargetSummaryCard title={t('weeklyAvg')} icon="week" totals={weekAverage} targets={targets} calorieTolerance={calorieTolerance} testID="planner-week" />
                     </View>
                 </View>
 
