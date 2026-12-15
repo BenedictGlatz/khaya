@@ -1,10 +1,11 @@
 import React, { useRef } from 'react';
 import type { ReactElement } from 'react';
-import { Animated, PanResponder, StyleSheet, View } from 'react-native';
+import { PanResponder, StyleSheet, View } from 'react-native';
 import type { PanResponderGestureState } from 'react-native';
 import { WEEK_SWIPE_START_PX } from '@core/constants';
 import { usePauseTabSwipe } from '@navigation/usePauseTabSwipe';
 import { useWeekSlide } from './useWeekSlide';
+import WeekPages from './WeekPages';
 import type { WeekSwipeAreaProps } from './WeekSwipeArea.types';
 
 // A move that is more sideways than up or down, and far enough to be meant.
@@ -16,14 +17,14 @@ const isSidewaysSwipe = (gesture: PanResponderGestureState): boolean =>
  * (left: next, right: previous) instead of the tab. The web's tab pager is a
  * pan responder too, the outer one, so it would take any sideways move first:
  * while a finger is on the area, its swiping pauses. Taps on the controls inside work as before; a swipe
- * that starts on one turns the week without pressing it. The dates follow the
- * finger and slide to the new week, like the tabs.
+ * that starts on one turns the week without pressing it. Only the day row
+ * slides: the neighbouring week comes in beside it under the finger, like the tabs.
  * @param props - Component props, see WeekSwipeAreaProps in WeekSwipeArea.types.ts
  * @returns The area around the date controls
  */
-const WeekSwipeArea = ({ onPrevious, onNext, children }: WeekSwipeAreaProps): ReactElement => {
+const WeekSwipeArea = ({ onPrevious, onNext, weekKey, renderWeek }: WeekSwipeAreaProps): ReactElement => {
     const tabSwipe = usePauseTabSwipe();
-    const slide = useWeekSlide(onPrevious, onNext);
+    const slide = useWeekSlide(onPrevious, onNext, weekKey);
 
     // The responder is made once; the latest callbacks are read through a ref.
     const latest = useRef({ slide, resumeTabSwipe: tabSwipe.resume });
@@ -53,14 +54,12 @@ const WeekSwipeArea = ({ onPrevious, onNext, children }: WeekSwipeAreaProps): Re
             style={styles.clip}
             {...swipe.panHandlers}
         >
-            <Animated.View style={{ transform: [{ translateX: slide.offsetX }] }}>
-                {children}
-            </Animated.View>
+            <WeekPages slide={slide} renderWeek={renderWeek} />
         </View>
     );
 };
 
-// The dates sliding out of the area are cut off at its edges.
+// The neighbouring weeks lie outside the area and are cut off at its edges.
 const styles = StyleSheet.create({
     clip: { overflow: 'hidden' },
 });

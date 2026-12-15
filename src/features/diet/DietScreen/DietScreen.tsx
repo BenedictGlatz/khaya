@@ -99,18 +99,28 @@ const DietScreen = (): ReactElement => {
                         </TouchableOpacity>
                     </View>
 
-                    <WeekSwipeArea onPrevious={plannerWeek.previousWeek} onNext={plannerWeek.nextWeek}>
-                        <WeekNavigator
-                            title={weekTitle}
-                            isAwayFromToday={plannerWeek.weekOffset !== 0}
-                            onPrevious={plannerWeek.previousWeek}
-                            onNext={plannerWeek.nextWeek}
-                            onToday={plannerWeek.goToToday}
-                            onOpenCalendar={() => setOpenDialog('calendar')}
-                        />
+                    {/* The month row stays; only the day row below it slides from week to week. */}
+                    <WeekNavigator
+                        title={weekTitle}
+                        isAwayFromToday={plannerWeek.weekOffset !== 0}
+                        onPrevious={plannerWeek.previousWeek}
+                        onNext={plannerWeek.nextWeek}
+                        onToday={plannerWeek.goToToday}
+                        onOpenCalendar={() => setOpenDialog('calendar')}
+                    />
 
-                        <DayTabs week={week} selectedIndex={plannerWeek.dayIndex} onSelect={plannerWeek.selectDay} />
-                    </WeekSwipeArea>
+                    <WeekSwipeArea
+                        onPrevious={plannerWeek.previousWeek}
+                        onNext={plannerWeek.nextWeek}
+                        weekKey={firstDay?.date ?? ''}
+                        renderWeek={step => (
+                            <DayTabs
+                                week={step === 0 ? week : plannerWeek.weekAt(step)}
+                                selectedIndex={plannerWeek.dayIndex}
+                                onSelect={plannerWeek.selectDay}
+                            />
+                        )}
+                    />
 
                     <View style={styles.targetRow}>
                         <TargetSummaryCard title={t('dailyGoal')} icon="day" totals={sumDay(day.plan)} targets={targets} calorieTolerance={calorieTolerance} />

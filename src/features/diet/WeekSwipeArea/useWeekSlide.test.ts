@@ -9,8 +9,6 @@ const layout = { nativeEvent: { layout: { x: 0, y: 0, width: WIDTH, height: 80 }
 // The current number behind an Animated.Value.
 const valueOf = (value: unknown): number => (value as { __getValue: () => number }).__getValue();
 
-// The slide itself runs on the native driver here, so these tests follow the
-// week turning; the positions in between are checked in the browser and by Maestro.
 describe('useWeekSlide', () => {
     beforeEach(() => jest.useFakeTimers());
     afterEach(() => jest.useRealTimers());
@@ -18,31 +16,49 @@ describe('useWeekSlide', () => {
     const setUp = () => {
         const onPrevious = jest.fn();
         const onNext = jest.fn();
-        const { result } = renderHook(() => useWeekSlide(onPrevious, onNext));
+        const { result, rerender } = renderHook(
+            ({ weekKey }: { weekKey: string }) => useWeekSlide(onPrevious, onNext, weekKey),
+            { initialProps: { weekKey: '2026-12-14' } },
+        );
         act(() => result.current.onLayout(layout));
-        return { result, onPrevious, onNext };
+        return { result, rerender, onPrevious, onNext };
     };
 
-    it('moves the dates with the finger', () => {
+    it('measures the width of a week', () => {
+        expect(setUp().result.current.width).toBe(WIDTH);
+    });
+
+    it('moves the weeks with the finger', () => {
         const { result } = setUp();
         act(() => result.current.drag(-60));
         expect(valueOf(result.current.offsetX)).toBe(-60);
     });
 
-    it('slides out, turns to the next week and slides the new one in', () => {
+    it('slides on until the next week fills the area, then turns to it', () => {
         const { result, onNext, onPrevious } = setUp();
+        act(() => result.current.drag(-120));
         act(() => result.current.release(-120, -0.5));
         expect(onNext).not.toHaveBeenCalled();
 
         act(() => jest.advanceTimersByTime(WEEK_SLIDE_DURATION_MS * 3));
+        expect(valueOf(result.current.offsetX)).toBe(-WIDTH);
         expect(onNext).toHaveBeenCalledTimes(1);
         expect(onPrevious).not.toHaveBeenCalled();
+    });
+
+    it('puts the row back in the middle once the new week is shown', () => {
+        const { result, rerender } = setUp();
+        act(() => result.current.release(-120, -0.5));
+        act(() => jest.advanceTimersByTime(WEEK_SLIDE_DURATION_MS * 3));
+        rerender({ weekKey: '2026-12-21' });
+        expect(valueOf(result.current.offsetX)).toBe(0);
     });
 
     it('turns to the previous week on a swipe to the right', () => {
         const { result, onPrevious } = setUp();
         act(() => result.current.release(120, 0));
         act(() => jest.advanceTimersByTime(WEEK_SLIDE_DURATION_MS * 3));
+        expect(valueOf(result.current.offsetX)).toBe(WIDTH);
         expect(onPrevious).toHaveBeenCalledTimes(1);
     });
 
@@ -51,6 +67,7 @@ describe('useWeekSlide', () => {
         act(() => result.current.drag(-20));
         act(() => result.current.release(-20, -0.1));
         act(() => jest.advanceTimersByTime(WEEK_SLIDE_DURATION_MS * 10));
+        expect(valueOf(result.current.offsetX)).toBeCloseTo(0);
         expect(onNext).not.toHaveBeenCalled();
         expect(onPrevious).not.toHaveBeenCalled();
     });
