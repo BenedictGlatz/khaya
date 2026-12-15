@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
-import { loadAllIngredients, deleteIngredient, saveIngredient, updateIngredient, loadSectionNames } from '@core/storage';
+import { loadAllDishes, loadAllIngredients, deleteIngredient, saveIngredient, updateIngredient, loadSectionNames } from '@core/storage';
 import type { Ingredient, IngredientInput, SectionNames } from '@core/storage/types';
 import { confirmAlert, messageAlert } from '@core/utils/confirmAlert';
 import AddIngredientModal from '@features/ingredients/AddIngredientModal';
@@ -17,6 +17,7 @@ import { useSelection } from '@shared/useSelection';
 import HapticPressOverlay, { pressBelowOverlay } from '@shared/HapticPressOverlay';
 import { tapFeedback } from '@core/haptics';
 import strings from './IngredientsScreen.i18n';
+import { dishesUsing, namedDishes } from '@features/ingredients/ingredientUse';
 import { FLOATING_BUTTON_BOTTOM, FLOATING_BUTTON_CLEARANCE, TOP_FADE_HEIGHT } from '@core/constants';
 import SearchField from '@shared/SearchField';
 import { matchesSearch } from '@core/utils/search';
@@ -85,12 +86,24 @@ const IngredientsScreen = (): ReactElement => {
         closeModal();
     };
 
+    // The confirmation text: the question, plus a warning naming the dishes that
+    // still use the chosen ingredients, since those would lose them.
+    const deleteMessage = async (ids: number[]): Promise<string> => {
+        const question = t('deleteSelectedConfirm', { count: ids.length });
+        const using = dishesUsing(ids, await loadAllDishes().catch(() => []));
+        if (using.length === 0) return question;
+        const { names, more } = namedDishes(using);
+        const listed = more > 0 ? t('andMore', { names, count: more }) : names;
+        return `${question}\n\n${t('usedInDishes', { names: listed })}`;
+    };
+
     // Deletes the chosen ingredients after asking once for all of them.
     // confirmAlert, not Alert.alert with buttons: those buttons do nothing on web.
-    const handleDeleteSelected = (): void => {
+    const handleDeleteSelected = async (): Promise<void> => {
         const ids = [...selection.selectedIds];
         const count = ids.length;
-        confirmAlert(t('deleteTitle', { count }), t('deleteSelectedConfirm', { count }), async () => {
+        const message = await deleteMessage(ids);
+        confirmAlert(t('deleteTitle', { count }), message, async () => {
             let failures = 0;
             for (const id of ids) {
                 const deleted = await deleteIngredient(id);

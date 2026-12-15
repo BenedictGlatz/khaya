@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, fireEvent, waitFor, act } from '@testing-library/react-native';
-import { loadAllIngredients, deleteIngredient } from '@core/storage';
-import type { Ingredient } from '@core/storage/types';
+import { loadAllDishes, loadAllIngredients, deleteIngredient } from '@core/storage';
+import type { Dish, Ingredient } from '@core/storage/types';
 import { confirmAlert } from '@core/utils/confirmAlert';
 import { tapFeedback } from '@core/haptics';
 import IngredientsScreen from './IngredientsScreen';
@@ -29,6 +29,25 @@ describe('IngredientsScreen', () => {
 
     afterEach(() => {
         jest.mocked(loadAllIngredients).mockResolvedValue([]);
+        jest.mocked(loadAllDishes).mockResolvedValue([]);
+    });
+
+    it('warns before deleting an ingredient that a dish still uses, naming the dish', async () => {
+        jest.mocked(confirmAlert).mockClear();
+        jest.mocked(loadAllIngredients).mockResolvedValue([ingredient(7, 'Oats'), ingredient(8, 'Rice')]);
+        const porridge: Dish = {
+            id: 50, name: 'Porridge', servings: 1, ingredients: [{ ingredientId: 7, grams: 80 }],
+            totalCalories: 0, totalProtein: 0, totalCarbs: 0, totalFat: 0, totalPrice: 0, createdAt: '', updatedAt: '',
+        };
+        jest.mocked(loadAllDishes).mockResolvedValue([porridge]);
+        const { findByText, getByTestId } = renderScreen();
+
+        fireEvent(await findByText('Oats'), 'longPress');
+        fireEvent.press(getByTestId('ingredients-selection-delete'));
+        await waitFor(() => expect(confirmAlert).toHaveBeenCalledTimes(1));
+        const message = jest.mocked(confirmAlert).mock.calls[0]?.[1];
+        expect(message).toContain('IngredientsScreen:deleteSelectedConfirm');
+        expect(message).toContain('IngredientsScreen:usedInDishes');
     });
 
     it('shows the empty state without ingredients', async () => {
@@ -73,9 +92,10 @@ describe('IngredientsScreen', () => {
         expect(getByTestId('ingredient-check-8').props.accessibilityState).toEqual({ checked: false });
 
         fireEvent.press(getByTestId('ingredients-selection-delete'));
-        expect(confirmAlert).toHaveBeenCalledWith(
+        // No dish uses them: the plain question, without a warning.
+        await waitFor(() => expect(confirmAlert).toHaveBeenCalledWith(
             'IngredientsScreen:deleteTitle', 'IngredientsScreen:deleteSelectedConfirm', expect.any(Function),
-        );
+        ));
         await waitFor(() => expect(deleteIngredient).toHaveBeenCalledTimes(2));
         expect(deleteIngredient).toHaveBeenCalledWith(7);
         expect(deleteIngredient).toHaveBeenCalledWith(9);

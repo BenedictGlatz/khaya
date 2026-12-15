@@ -17,6 +17,8 @@ export default defineTranslations('IngredientsScreen', {
         errorSave: 'Failed to save ingredient',
         errorUpdate: 'Failed to update ingredient',
         errorDelete: 'Failed to delete ingredient',
+        usedInDishes: 'Still used in: {{names}}. These dishes will then show the ingredient without its name and values, and their totals may be wrong.',
+        andMore: '{{names}} and {{count}} more',
     },
     de: {
         noMatches: 'Nichts passt zu „{{search}}“',
@@ -33,5 +35,7 @@ export default defineTranslations('IngredientsScreen', {
         errorSave: 'Zutat konnte nicht gespeichert werden',
         errorUpdate: 'Zutat konnte nicht aktualisiert werden',
         errorDelete: 'Zutat konnte nicht gelöscht werden',
+        usedInDishes: 'Noch verwendet in: {{names}}. Diese Gerichte zeigen die Zutat dann ohne Namen und Werte, und ihre Summen können falsch sein.',
+        andMore: '{{names}} und {{count}} weiteren',
     },
 });
