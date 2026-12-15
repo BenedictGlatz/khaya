@@ -104,7 +104,8 @@ export const getWeekMealDataFromDB = async (dates: ISODate[]): Promise<WeekPrese
         const result: WeekPresetDays = {};
         for (const [dayIndex, dateStr] of dates.entries()) {
             const rows = await database.getAllAsync<{ meal_slot: string; dish_id: number }>(
-                'SELECT meal_slot, dish_id FROM meal_plans WHERE date = ?',
+                // One-off meals have no dish to keep in a preset.
+                'SELECT meal_slot, dish_id FROM meal_plans WHERE date = ? AND dish_id IS NOT NULL',
                 [dateStr],
             );
             if (rows.length > 0) {

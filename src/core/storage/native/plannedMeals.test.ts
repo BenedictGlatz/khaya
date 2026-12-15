@@ -1,0 +1,108 @@
+// Tuned and one-off planned meals on the native backend (ADR 0019), against a
+// real in-memory SQLite, including the one-time rebuild of meal_plans.
+import { sqliteExpo } from './sqliteExpo.test-helper';
+import type { ExpoLikeDatabase } from './sqliteExpo.test-helper';
+import type * as Connection from './connection';
+import type * as MealPlans from './mealPlans';
+import type * as Cart from './cart';
+
+let mockDatabase: ExpoLikeDatabase;
+jest.mock('expo-sqlite', () => ({ openDatabaseAsync: jest.fn(async () => mockDatabase) }));
+
+// Loaded per test, after the database for it exists.
+const load = () => ({
+    connection: jest.requireActual<typeof Connection>('./connection'),
+    mealPlans: jest.requireActual<typeof MealPlans>('./mealPlans'),
+    cart: jest.requireActual<typeof Cart>('./cart'),
+});
+
+const DATE = '2026-03-02';
+const PASTA = 1;
+const SAUCE = 2;
+const doener = { name: 'Döner', calories: 700, protein: 35, carbs: 60, fat: 30 };
+
+// Bolognese for 4: 500 g pasta (350 kcal per 100 g), 800 g sauce (50 kcal per 100 g).
+const seedBolognese = (): void => {
+    mockDatabase.sqlite.exec(`
+        INSERT INTO ingredients (id, name, calories_per_100g, protein_per_100g, carbs_per_100g, fat_per_100g,
+            grams_per_package, price_per_package, price_per_kg, grams_in_stock, created_at, updated_at)
+        VALUES (1, 'Pasta', 350, 12, 70, 2, 500, 1, 2, 0, '', ''), (2, 'Sauce', 50, 2, 8, 1, 500, 2, 4, 0, '', '');
+        INSERT INTO dishes (id, name, servings, total_calories, total_protein, total_carbs, total_fat, total_price, created_at, updated_at)
+        VALUES (7, 'Bolognese', 4, 2150, 76, 414, 18, 4.2, '', '');
+        INSERT INTO dish_ingredients (dish_id, ingredient_id, grams) VALUES (7, 1, 500), (7, 2, 800);
+    `);
+};
+
+beforeEach(() => {
+    jest.resetModules();
+    mockDatabase = sqliteExpo();
+});
+
+describe('native planned meals', () => {
+    it('works out a tuned dish from its own grams per portion, and clears it again', async () => {
+        const { connection, mealPlans } = load();
+        await connection.getDatabase();
+        seedBolognese();
+        await mealPlans.saveMealPlanItemToDB(DATE, 'lunch', 7);
+        const entryId = (await mealPlans.getMealPlanForDateFromDB(DATE)).lunch?.[0]?.entryId ?? '';
+
+        expect(await mealPlans.setMealTuningInDB(entryId, { [PASTA]: 80 })).toBe(true);
+        const tuned = (await mealPlans.getMealPlanForDateFromDB(DATE)).lunch?.[0];
+        expect(tuned).toMatchObject({ dishId: 7, dishName: 'Bolognese', tuning: { [PASTA]: 80 } });
+        // 80 g pasta (280 kcal) + 200 g sauce (100 kcal).
+        expect(tuned?.calories).toBeCloseTo(380);
+
+        await mealPlans.setMealTuningInDB(entryId, null);
+        const plain = (await mealPlans.getMealPlanForDateFromDB(DATE)).lunch?.[0];
+        expect(plain?.tuning).toBeUndefined();
+        expect(plain?.calories).toBeCloseTo(537.5);
+    });
+
+    it('plans a one-off meal without a dish, kept out of the shopping list', async () => {
+        const { connection, mealPlans, cart } = load();
+        await connection.getDatabase();
+        seedBolognese();
+        expect(await mealPlans.saveOneOffMealToDB(DATE, 'lunch', doener, 0.5)).toBe(true);
+        await mealPlans.saveMealPlanItemToDB(DATE, 'dinner', 7);
+
+        const plan = await mealPlans.getMealPlanForDateFromDB(DATE);
+        expect(plan.lunch?.[0]).toMatchObject({ dishId: null, dishName: 'Döner', servingsEaten: 0.5, calories: 350, oneOff: doener });
+        expect((await mealPlans.getDayNutritionFromDB(DATE)).planned.calories).toBeCloseTo(350 + 537.5);
+        expect((await mealPlans.getMealPlanForWeekFromDB(DATE, DATE))[DATE]?.lunch?.[0]?.calories).toBe(350);
+        expect(await cart.getRawMealPlansForRangeFromDB(DATE, DATE)).toEqual([{ dishId: 7 }]);
+    });
+
+    it('hands the shopping list the tuning, and removes it with the meal', async () => {
+        const { connection, mealPlans, cart } = load();
+        await connection.getDatabase();
+        seedBolognese();
+        await mealPlans.saveMealPlanItemToDB(DATE, 'lunch', 7);
+        const entryId = (await mealPlans.getMealPlanForDateFromDB(DATE)).lunch?.[0]?.entryId ?? '';
+        await mealPlans.setMealTuningInDB(entryId, { [SAUCE]: 0 });
+        expect(await cart.getRawMealPlansForRangeFromDB(DATE, DATE)).toEqual([{ dishId: 7, tuning: { [SAUCE]: 0 } }]);
+
+        await mealPlans.deleteMealPlanItemFromDB(DATE, 'lunch', entryId);
+        expect(mockDatabase.sqlite.prepare('SELECT COUNT(*) AS n FROM meal_plan_tuning').get()).toEqual({ n: 0 });
+    });
+
+    it('rebuilds an old meal_plans table once, keeping its rows and ids', async () => {
+        // The table as versions before one-off meals created it.
+        mockDatabase.sqlite.exec(`
+            CREATE TABLE meal_plans (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, meal_slot TEXT NOT NULL,
+                dish_id INTEGER NOT NULL, servings_eaten REAL DEFAULT 1, consumed_at TEXT,
+                FOREIGN KEY (dish_id) REFERENCES dishes(id)
+            );
+            INSERT INTO meal_plans (id, date, meal_slot, dish_id, servings_eaten) VALUES (41, '${DATE}', 'lunch', 7, 2);
+        `);
+        const { connection, mealPlans } = load();
+        await connection.getDatabase();
+        seedBolognese();
+
+        const columns = mockDatabase.sqlite.prepare('PRAGMA table_info(meal_plans)').all() as { name: string; notnull: number }[];
+        expect(columns.find(column => column.name === 'dish_id')?.notnull).toBe(0);
+        expect(columns.map(column => column.name)).toContain('one_off_name');
+        expect((await mealPlans.getMealPlanForDateFromDB(DATE)).lunch?.[0]).toMatchObject({ entryId: '41', dishId: 7, servingsEaten: 2 });
+        expect(await mealPlans.saveOneOffMealToDB(DATE, 'dinner', doener)).toBe(true);
+    });
+});

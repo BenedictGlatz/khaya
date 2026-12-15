@@ -7,7 +7,9 @@
  * checker prove it. Everything above the storage layer sees only these types,
  * never SQLite rows; the M4 sync layer and the M5 MCP server reuse them.
  */
-import type { ActivityHours, Nutrition, ProfileSettings, RawProfileSettings } from '@core/calculations';
+import type { ActivityHours, MealTuning, Nutrition, OneOffMeal, ProfileSettings, RawProfileSettings } from '@core/calculations';
+
+export type { MealTuning, OneOffMeal } from '@core/calculations';
 
 /** A calendar date as 'YYYY-MM-DD'. */
 export type ISODate = string;
@@ -153,10 +155,16 @@ export interface DishInput {
 /** A dish planned into a slot on a day, with the nutrition of the portions eaten. */
 export interface MealPlanEntry extends Nutrition {
     entryId: string;
-    dishId: number;
+    /** The planned dish, or null for a one-off meal. */
+    dishId: number | null;
+    /** The dish's name, or the one-off meal's. */
     dishName: string;
-    /** Portions the whole recipe yields. */
+    /** Portions the whole recipe yields (1 for a one-off meal). */
     servings: number;
+    /** Grams per portion that differ from the dish (ADR 0019); absent when untouched. */
+    tuning?: MealTuning;
+    /** The meal's own values when it has no dish (ADR 0019). */
+    oneOff?: OneOffMeal;
     /** Portions this entry represents; may be fractional. */
     servingsEaten: number;
     /** When the meal was checked off, or null while it is only planned. */
@@ -171,6 +179,12 @@ export type WeekMealPlanEntry = Omit<MealPlanEntry, 'servings'>;
 
 /** Several days' plans: date → slot → entries. */
 export type WeekMealPlan = Record<ISODate, Record<MealSlot, WeekMealPlanEntry[]>>;
+
+/** A planned dish as the shopping list needs it: which dish, and its tuning if any. */
+export interface PlannedDishUse {
+    dishId: number;
+    tuning?: MealTuning;
+}
 
 /** An entry in a day's nutrition summary. */
 export type DayNutritionEntry = Pick<MealPlanEntry, 'entryId' | 'dishName' | 'servingsEaten' | 'consumedAt'>
@@ -284,9 +298,11 @@ export interface StorageBackend {
     deleteMealPlanItemFromDB: (date: ISODate, mealSlot: MealSlot, entryId?: string | null) => Promise<boolean>;
     toggleMealConsumedInDB: (entryId: string) => Promise<ToggleConsumedResult>;
     updateMealServingsInDB: (entryId: string, servingsEaten: number) => Promise<boolean>;
+    setMealTuningInDB: (entryId: string, tuning: MealTuning | null) => Promise<boolean>;
+    saveOneOffMealToDB: (date: ISODate, mealSlot: MealSlot, meal: OneOffMeal, servingsEaten?: number) => Promise<boolean>;
     getDayNutritionFromDB: (date: ISODate) => Promise<DayNutrition>;
 
-    getRawMealPlansForRangeFromDB: (startDate: ISODate, endDate: ISODate) => Promise<number[]>;
+    getRawMealPlansForRangeFromDB: (startDate: ISODate, endDate: ISODate) => Promise<PlannedDishUse[]>;
     bulkUpdateIngredientStockInDB: (updates: StockUpdate[]) => Promise<boolean>;
 
     saveWeekPresetToDB: (preset: WeekPresetInput) => Promise<SaveResult<string>>;

@@ -24,6 +24,7 @@ after the conversation that produced it is gone.
 | [0016](0016-sync-records-of-the-web-storage.md) | The sync moves records of the web app's stored entries, found by comparing with the last synced state | Accepted |
 | [0017](0017-claude-signs-in-through-github-oauth.md) | Claude's connector signs in through GitHub, and an account with synced data may use it | Accepted |
 | [0018](0018-patch-dependencies-with-patch-package.md) | A bug in a dependency is fixed with a patch-package patch | Accepted |
+| [0019](0019-tuned-and-one-off-planned-meals.md) | A planned meal may tune its dish's amounts per portion, or be a one-off without a dish | Accepted |
 
 ## Writing one
 

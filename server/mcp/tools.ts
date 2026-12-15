@@ -94,7 +94,9 @@ export const TOOLS: readonly Tool[] = [
         name: 'get_week_plan',
         title: 'Planned meals',
         description: 'The meals planned for some days in a row, by slot, each with its portions, nutrition and whether '
-            + 'it was eaten, plus each day\'s totals.',
+            + 'it was eaten, plus each day\'s totals. A dish with `tuning` was adjusted for that meal: those ingredients '
+            + 'have their own grams per portion (0: left out), the rest is as in the dish. A meal with `oneOff` has no dish, '
+            + 'only its name and nutrition.',
         inputSchema: {
             type: 'object',
             properties: {
@@ -120,8 +122,9 @@ export const TOOLS: readonly Tool[] = [
     {
         name: 'set_meal',
         title: 'Plan a meal',
-        description: 'Sets what one meal slot of a day holds: exactly the dishes given, replacing what was planned '
-            + 'there. A dish that was already planned there keeps whether it was eaten. An empty list clears the slot.',
+        description: 'Sets the dishes one meal slot of a day holds: exactly the dishes given, replacing the dishes '
+            + 'planned there. A dish that was already planned there keeps whether it was eaten and its tuning. One-off '
+            + 'meals in the slot stay. An empty list removes the slot\'s dishes.',
         inputSchema: {
             type: 'object',
             properties: {

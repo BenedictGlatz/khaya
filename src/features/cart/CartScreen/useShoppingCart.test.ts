@@ -21,7 +21,7 @@ const porridge: Dish = {
 
 describe('useShoppingCart', () => {
     beforeEach(() => {
-        jest.mocked(getRawMealPlansForRange).mockResolvedValue([5]);
+        jest.mocked(getRawMealPlansForRange).mockResolvedValue([{ dishId: 5 }]);
         jest.mocked(loadAllDishes).mockResolvedValue([porridge]);
         jest.mocked(loadAllIngredients).mockResolvedValue([oats, salt]);
         jest.mocked(loadSectionNames).mockResolvedValue({ 1: 'Cereals' });

@@ -80,7 +80,7 @@ describe('web meal plans', () => {
         await saveMealPlanItemToDB('2026-03-09', 'lunch', 7);
         const week = await getMealPlanForWeekFromDB('2026-03-02', '2026-03-08');
         expect(Object.keys(week)).toEqual([]);
-        expect(await getRawMealPlansForRangeFromDB('2026-03-01', '2026-03-31')).toEqual([7, 7]);
+        expect(await getRawMealPlansForRangeFromDB('2026-03-01', '2026-03-31')).toEqual([{ dishId: 7 }, { dishId: 7 }]);
     });
 });
 

@@ -9,6 +9,7 @@ const logger = createLogger('DB:maintenance');
 // Every table holding user data, children before the tables they point to,
 // so no foreign key is ever left dangling while the rows go.
 const USER_DATA_TABLES = [
+    'meal_plan_tuning',
     'meal_plans',
     'dish_ingredients',
     'dishes',

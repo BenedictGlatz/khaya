@@ -58,6 +58,8 @@ describe('dates', () => {
 });
 
 describe('buildShoppingItems', () => {
+    // Planned dishes without tuning, by id.
+    const planned = (...dishIds: number[]) => dishIds.map(dishId => ({ dishId }));
     const rice = ingredient({ id: 1, name: 'Rice', gramsPerPackage: 1000, pricePerPackage: 3 });
     const chicken = ingredient({ id: 2, name: 'Chicken', gramsPerPackage: 500, gramsInStock: 200, pricePerPackage: 6 });
     const dishes = [
@@ -66,13 +68,13 @@ describe('buildShoppingItems', () => {
     ];
 
     it('sums grams over every planned dish, counting a dish planned twice twice', () => {
-        const items = buildShoppingItems([10, 10, 11], dishes, [rice, chicken]);
+        const items = buildShoppingItems(planned(10, 10, 11), dishes, [rice, chicken]);
         const riceItem = items.find(item => item.id === 1);
         expect(riceItem?.totalGrams).toBe(300 + 300 + 800);
     });
 
     it('subtracts the stock and rounds up to whole packages', () => {
-        const items = buildShoppingItems([10, 10], dishes, [rice, chicken]);
+        const items = buildShoppingItems(planned(10, 10), dishes, [rice, chicken]);
         const chickenItem = items.find(item => item.id === 2);
         // 800 g needed, 200 g in stock -> 600 g missing -> 2 packages of 500 g at 6 €
         expect(chickenItem).toMatchObject({ neededGrams: 600, packagesToBuy: 2, estimatedCost: 12 });
@@ -80,12 +82,19 @@ describe('buildShoppingItems', () => {
 
     it('buys nothing when the stock covers the need', () => {
         const stocked = { ...rice, gramsInStock: 5000 };
-        const items = buildShoppingItems([11], dishes, [stocked]);
+        const items = buildShoppingItems(planned(11), dishes, [stocked]);
         expect(items[0]).toMatchObject({ neededGrams: 0, packagesToBuy: 0, estimatedCost: 0 });
     });
 
+    it('counts a tuned dish with its tuned amounts, scaled to the recipe', () => {
+        // Dish 10 serves 1 here (see dish()), so 150 g rice a portion is 150 g in all.
+        const items = buildShoppingItems([{ dishId: 10, tuning: { '1': 150 } }], dishes, [rice, chicken]);
+        expect(items.find(item => item.id === 1)?.totalGrams).toBe(150);
+        expect(items.find(item => item.id === 2)?.totalGrams).toBe(400);
+    });
+
     it('skips deleted dishes and deleted ingredients', () => {
-        const items = buildShoppingItems([10, 99], dishes, [rice]);
+        const items = buildShoppingItems(planned(10, 99), dishes, [rice]);
         expect(items.map(item => item.id)).toEqual([1]);
     });
 });

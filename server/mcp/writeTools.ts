@@ -45,9 +45,10 @@ export const newEntryId = (now: number): string =>
 
 /**
  * set_meal: a slot of a day holds exactly the given dishes afterwards. A dish
- * that was already there keeps its entry, and so whether it was eaten.
+ * that was already there keeps its entry, and so whether it was eaten and its
+ * tuning. One-off meals in the slot stay.
  * @param context - Who is asking
- * @param args - `date`, `slot` and `dishes` ([{ dishId, servings? }]; empty clears the slot)
+ * @param args - `date`, `slot` and `dishes` ([{ dishId, servings? }]; empty removes the slot's dishes)
  * @returns What the slot holds now
  */
 export const setMeal = async (context: ToolContext, args: ToolArguments): Promise<unknown> => {
@@ -69,7 +70,10 @@ export const setMeal = async (context: ToolContext, args: ToolArguments): Promis
     const plans = await readParts(context, DATA_KEYS.mealPlans, { from: date, to: date });
     const storedDay = plans.get(date);
     const day: Record<string, unknown> = isObject(storedDay) ? { ...storedDay } : {};
-    const previous = slotEntries(day[slot]);
+    const stored = slotEntries(day[slot]);
+    // set_meal sets the slot's dishes; one-off meals in it stay (ADR 0019).
+    const oneOffs = stored.filter(entry => typeof entry.dishId !== 'number');
+    const previous = stored.filter(entry => typeof entry.dishId === 'number');
 
     // Reuse an entry of the same dish once each, so a planned meal stays checked off.
     const now = context.now();
@@ -83,10 +87,11 @@ export const setMeal = async (context: ToolContext, args: ToolArguments): Promis
         return { entryId: newEntryId(now + item.index), dishId: item.dishId, servingsEaten: item.servingsEaten, consumedAt: null };
     });
 
-    if (entries.length > 0) day[slot] = entries;
+    const slotEntriesAfter = [...entries, ...oneOffs];
+    if (slotEntriesAfter.length > 0) day[slot] = slotEntriesAfter;
     else delete day[slot];
     await writeParts(context, DATA_KEYS.mealPlans, new Map([[date, Object.keys(day).length > 0 ? day : null]]));
-    return { date, slot, entries };
+    return { date, slot, entries: slotEntriesAfter };
 };
 
 /**

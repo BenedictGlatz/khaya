@@ -32,7 +32,7 @@ describe('CartScreen', () => {
     });
 
     it('lists what the plan needs and buys the ticked items', async () => {
-        jest.mocked(getRawMealPlansForRange).mockResolvedValue([9]);
+        jest.mocked(getRawMealPlansForRange).mockResolvedValue([{ dishId: 9 }]);
         jest.mocked(loadAllDishes).mockResolvedValue([riceBowl]);
         jest.mocked(loadAllIngredients).mockResolvedValue([rice]);
 
@@ -47,7 +47,7 @@ describe('CartScreen', () => {
     });
 
     it('shares what is left to buy as text', async () => {
-        jest.mocked(getRawMealPlansForRange).mockResolvedValue([9]);
+        jest.mocked(getRawMealPlansForRange).mockResolvedValue([{ dishId: 9 }]);
         jest.mocked(loadAllDishes).mockResolvedValue([riceBowl]);
         jest.mocked(loadAllIngredients).mockResolvedValue([rice]);
 

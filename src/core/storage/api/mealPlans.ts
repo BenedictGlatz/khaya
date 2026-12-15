@@ -6,12 +6,15 @@ import {
     getMealPlanForWeekFromDB,
     getRawMealPlansForRangeFromDB,
     saveMealPlanItemToDB,
+    saveOneOffMealToDB,
+    setMealTuningInDB,
     toggleMealConsumedInDB,
     updateMealServingsInDB,
 } from '../database';
 import { ensureDbInitialized } from './ensureDb';
 import type {
-    DayMealPlan, DayNutrition, ISODate, MealSlot, StockUpdate, ToggleConsumedResult, WeekMealPlan,
+    DayMealPlan, DayNutrition, ISODate, MealSlot, MealTuning, OneOffMeal, PlannedDishUse, StockUpdate,
+    ToggleConsumedResult, WeekMealPlan,
 } from '../types';
 
 // ==================== MEAL PLANS ====================
@@ -53,6 +56,36 @@ export const toggleMealConsumed = async (entryId: string): Promise<ToggleConsume
 export const updateMealServings = async (entryId: string, servingsEaten: number): Promise<boolean> => {
     await ensureDbInitialized();
     return updateMealServingsInDB(entryId, servingsEaten);
+};
+
+/**
+ * Set the grams per portion in which a planned dish differs from its dish
+ * (ADR 0019), or clear them so it is the plain dish again.
+ * @param entryId - Meal plan entry identifier
+ * @param tuning - Ingredient id → grams in one portion, or null to clear
+ * @returns True if updated successfully
+ */
+export const setMealTuning = async (entryId: string, tuning: MealTuning | null): Promise<boolean> => {
+    await ensureDbInitialized();
+    return setMealTuningInDB(entryId, tuning);
+};
+
+/**
+ * Plan a one-off meal, one without a dish (ADR 0019).
+ * @param date - Date in 'YYYY-MM-DD' format
+ * @param mealSlot - Meal slot identifier
+ * @param meal - Its name and the nutrition of one portion
+ * @param [servingsEaten] - Portions this entry represents
+ * @returns True if saved successfully
+ */
+export const saveOneOffMeal = async (
+    date: ISODate,
+    mealSlot: MealSlot,
+    meal: OneOffMeal,
+    servingsEaten = 1,
+): Promise<boolean> => {
+    await ensureDbInitialized();
+    return saveOneOffMealToDB(date, mealSlot, meal, servingsEaten);
 };
 
 /**
@@ -106,9 +139,9 @@ export const deleteMealPlanItem = async (
  * Get raw meal plan data for a date range.
  * @param startDate - Range start date in 'YYYY-MM-DD' format
  * @param endDate - Range end date in 'YYYY-MM-DD' format
- * @returns Dish ids of every planned entry in the range, one per entry
+ * @returns Every planned dish in the range with its tuning, one per entry; one-off meals are left out
  */
-export const getRawMealPlansForRange = async (startDate: ISODate, endDate: ISODate): Promise<number[]> => {
+export const getRawMealPlansForRange = async (startDate: ISODate, endDate: ISODate): Promise<PlannedDishUse[]> => {
     await ensureDbInitialized();
     return getRawMealPlansForRangeFromDB(startDate, endDate);
 };

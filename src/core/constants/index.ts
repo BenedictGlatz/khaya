@@ -24,6 +24,12 @@ export const DEFAULT_MACRO_SPLIT = Object.freeze({
 /** Portions eaten by a planned meal entry when the user has not said otherwise. */
 export const DEFAULT_SERVINGS_EATEN = 1;
 
+/** Grams in a kilogram; ingredient prices are per kilogram. */
+export const GRAMS_PER_KG = 1000;
+
+/** Ingredient nutrition is given per this many grams. */
+export const GRAMS_PER_100G = 100;
+
 /**
  * Order meals are eaten in. Slots outside this list (the numbered snacks) sort
  * after it, so "the next meal" follows the day rather than insertion order.
