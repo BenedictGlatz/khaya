@@ -5,6 +5,7 @@ import {
     getRawMealPlansForRange,
     bulkUpdateIngredientStock,
     loadSectionNames,
+    moveSection,
 } from '@core/storage';
 import type { SectionNames } from '@core/storage/types';
 import { createLogger } from '@core/logger';
@@ -42,6 +43,8 @@ export interface ShoppingCart {
     reload: () => Promise<void>;
     /** Adds the ticked packages to the stock and reloads; false if saving failed. */
     purchaseChecked: () => Promise<boolean>;
+    /** Moves a store section to where another one is now, keeping the ticks; false if saving failed. */
+    moveSectionTo: (sectionKey: string, targetKey: string) => Promise<boolean>;
 }
 
 /**
@@ -56,8 +59,10 @@ export const useShoppingCart = (): ShoppingCart => {
     const [dateRange, setDateRange] = useState('');
     const [loading, setLoading] = useState(true);
 
-    const reload = useCallback(async (): Promise<void> => {
-        setLoading(true);
+    // Loads the list. A reload on showing the screen starts without ticks; one
+    // after moving a section keeps them, as the same items are still to buy.
+    const load = useCallback(async (keepTicks: boolean): Promise<void> => {
+        if (!keepTicks) setLoading(true);
         try {
             const dates = getUpcomingDates(new Date(), CART_DAYS_AHEAD);
             setDateRange(formatDateRange(dates));
@@ -70,13 +75,14 @@ export const useShoppingCart = (): ShoppingCart => {
             ]);
             setSectionNames(names);
             setItems(buildShoppingItems(plannedDishes, dishes, ingredients));
-            setCheckedIds(new Set());
+            if (!keepTicks) setCheckedIds(new Set());
         } catch (error) {
             logger.error('Cart load error:', error);
         } finally {
             setLoading(false);
         }
     }, []);
+    const reload = useCallback(() => load(false), [load]);
 
     const sections = useMemo(() => groupBySection(items, sectionNames), [items, sectionNames]);
     const buyableItems = items.filter(item => item.packagesToBuy > 0);
@@ -112,6 +118,16 @@ export const useShoppingCart = (): ShoppingCart => {
         return saved;
     };
 
+    // The target's place among all sections, not only those on the list: moving a
+    // section there puts it before the target when moving up and after it when moving down.
+    const moveSectionTo = async (sectionKey: string, targetKey: string): Promise<boolean> => {
+        const allKeys = Object.keys(sectionNames).sort((a, b) => Number(a) - Number(b));
+        const moved = await moveSection(sectionKey, allKeys.indexOf(targetKey));
+        if (!moved) return false;
+        await load(true);
+        return true;
+    };
+
     return {
         loading,
         dateRange,
@@ -127,5 +143,6 @@ export const useShoppingCart = (): ShoppingCart => {
         toggleAllChecked,
         reload,
         purchaseChecked,
+        moveSectionTo,
     };
 };

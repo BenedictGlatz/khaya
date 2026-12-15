@@ -37,6 +37,8 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
     const { t } = useTranslations(strings);
     const initialForm = (): IngredientFormValues => (initialData ? toFormValues(initialData) : EMPTY_INGREDIENT_FORM);
     const [form, setForm] = useState<IngredientFormValues>(initialForm);
+    // While a store section is dragged to another place, the form must not scroll under the finger.
+    const [draggingSection, setDraggingSection] = useState(false);
 
     // Each time the modal opens or switches to another ingredient, fill the form
     // from it, or empty it. Done while rendering, as React recommends for state
@@ -85,7 +87,12 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                         </TouchableOpacity>
                     </View>
 
-                    <ScrollView style={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+                    <ScrollView
+                        style={styles.content}
+                        showsVerticalScrollIndicator={false}
+                        keyboardShouldPersistTaps="handled"
+                        scrollEnabled={!draggingSection}
+                    >
                         <View style={styles.section}>
                             <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('basicInformation')}</Text>
                             <InputField
@@ -178,6 +185,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                         <StoreSectionPicker
                             selected={form.storeSection}
                             onSelect={storeSection => setForm(previous => ({ ...previous, storeSection }))}
+                            onDragChange={setDraggingSection}
                         />
                     </ScrollView>
 

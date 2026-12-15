@@ -16,6 +16,7 @@ export default defineTranslations('CartScreen', {
         copiedTitle: 'Copied',
         copiedMessage: 'The shopping list is on the clipboard, ready to paste.',
         shareError: 'The shopping list could not be shared.',
+        moveError: 'The section could not be moved.',
     },
     de: {
         title: 'Einkaufsliste',
@@ -31,5 +32,6 @@ export default defineTranslations('CartScreen', {
         copiedTitle: 'Kopiert',
         copiedMessage: 'Die Einkaufsliste ist in der Zwischenablage und kann eingefügt werden.',
         shareError: 'Die Einkaufsliste konnte nicht geteilt werden.',
+        moveError: 'Die Abteilung konnte nicht verschoben werden.',
     },
 });

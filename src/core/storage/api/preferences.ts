@@ -7,6 +7,7 @@ import {
 import { ensureDbInitialized } from './ensureDb';
 import { createLogger } from '@core/logger';
 import type { SectionNames } from '../types';
+import { moveSectionKey } from './sectionOrder';
 
 const logger = createLogger('Storage:preferences');
 
@@ -96,6 +97,32 @@ export const deleteSection = async (deletedKey: string): Promise<SectionNames | 
         return newNames;
     } catch (error) {
         logger.error('Error deleting section:', error);
+        return null;
+    }
+};
+
+/**
+ * Moves a store section to another place in the order. Sections are shown by
+ * number, so the sections are numbered 1, 2, 3, … in their new order, and every
+ * ingredient filed under a renumbered section follows it.
+ * @param fromKey - The number of the section to move
+ * @param toIndex - Its new place, counted from 0
+ * @returns The renumbered section names, or null if the operation failed
+ */
+export const moveSection = async (fromKey: string, toIndex: number): Promise<SectionNames | null> => {
+    try {
+        const { names, renumbered } = moveSectionKey(await loadSectionNames(), fromKey, toIndex);
+        if (renumbered.size === 0) return names;
+        await saveSectionNames(names);
+
+        await ensureDbInitialized();
+        for (const ingredient of await loadAllIngredientsFromDB()) {
+            const newKey = ingredient.storeSection ? renumbered.get(ingredient.storeSection) : undefined;
+            if (newKey) await updateIngredientInDB(ingredient.id, { ...ingredient, storeSection: newKey });
+        }
+        return names;
+    } catch (error) {
+        logger.error('Error moving section:', error);
         return null;
     }
 };

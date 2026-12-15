@@ -5,6 +5,7 @@ import {
     getRawMealPlansForRange,
     bulkUpdateIngredientStock,
     loadSectionNames,
+    moveSection,
 } from '@core/storage';
 import type { Dish, Ingredient } from '@core/storage/types';
 import { useShoppingCart } from './useShoppingCart';
@@ -85,6 +86,19 @@ describe('useShoppingCart', () => {
         });
 
         expect(saved).toBe(false);
+        expect(result.current.isChecked(1)).toBe(true);
+    });
+    it('moves a section to where another one is, keeping the ticks', async () => {
+        jest.mocked(loadSectionNames).mockResolvedValue({ 1: 'Cereals', 2: 'Spices', 3: 'Dairy' });
+        jest.mocked(moveSection).mockResolvedValue({ 1: 'Dairy', 2: 'Cereals', 3: 'Spices' });
+        const { result } = await loadedCart();
+        act(() => result.current.toggleChecked(1));
+
+        // Dairy (3) to where Cereals (1) is: the first place.
+        await act(async () => {
+            expect(await result.current.moveSectionTo('3', '1')).toBe(true);
+        });
+        expect(moveSection).toHaveBeenCalledWith('3', 0);
         expect(result.current.isChecked(1)).toBe(true);
     });
 });
