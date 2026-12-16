@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude can read your weight history through the Fit Fuel connector ("am I losing fast enough in my cut?"): the weigh-ins, monthly averages and how many kg per week the weight moved over the last four weeks, including this morning's weigh-in from Apple Health even before the app took it in. Start a new chat in the Claude app for the new tool to appear
 - Claude can check off your meals through the Fit Fuel connector ("I had my breakfast", "I skipped lunch"), as the checkbox in the planner does; eaten meals count on Start as usual. Start a new chat in the Claude app for the new tool to appear
 - Claude can read your shopping list through the Fit Fuel connector ("what do I need to buy this week?"): the same list as the cart, by store section in your store's order, with packages and prices, minus what you have in stock; also for other days ("for next week"). Start a new chat in the Claude app for the new tool to appear
 - Claude can delete dishes through the Fit Fuel connector, one or several at once. If a dish is still planned from today on or is in a week preset, Claude says where and asks first; on your word it takes those meals out too. Past days stay as they were. Start a new chat in the Claude app for the new tool to appear
