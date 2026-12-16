@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import { useTranslations } from '@i18n/useTranslations';
-import { clearAllData, importAllData, loadUserProfile } from '@core/storage';
+import { clearAllData, importAllData, loadUserProfile, resetData } from '@core/storage';
+import type { DataReset } from '@core/storage/types';
 import { exportBackup, parseBackupFile, pickBackupFile } from '@core/backup';
 import type { BackupProblem } from '@core/backup';
 import { createLogger } from '@core/logger';
@@ -21,7 +22,16 @@ export interface DataActions {
     restoreData: () => Promise<void>;
     /** Deletes everything, after a confirmation. */
     clearData: () => void;
+    /** Deletes one part of the data and what is built on it, after a confirmation. */
+    resetPart: (part: DataReset) => void;
 }
+
+// The title and confirmation text of each reset.
+const RESET_TEXTS = {
+    planner: { title: 'resetPlanner', message: 'resetPlannerMessage' },
+    dishes: { title: 'resetDishes', message: 'resetDishesMessage' },
+    ingredients: { title: 'resetIngredients', message: 'resetIngredientsMessage' },
+} as const satisfies Record<DataReset, { title: string; message: string }>;
 
 // The message for each reason a picked file cannot be restored.
 const PROBLEM_MESSAGES = {
@@ -32,10 +42,11 @@ const PROBLEM_MESSAGES = {
 } as const satisfies Record<BackupProblem, string>;
 
 /**
- * Sample data, export, restore and clear for the settings screen. Restore and
- * clear end by starting the app over, so no screen shows data that is gone.
+ * Sample data, export, restore, the resets and clear for the settings screen.
+ * Restore and clear end by starting the app over, so no screen shows data that
+ * is gone; a reset leaves the profile, and the tab screens load afresh when shown.
  * @param navigation - The settings screen's navigation, to start over from
- * @returns The four actions
+ * @returns The actions
  */
 export const useDataActions = (navigation: RootScreenProps<'Settings'>['navigation']): DataActions => {
     const { t } = useTranslations(strings);
@@ -109,5 +120,21 @@ export const useDataActions = (navigation: RootScreenProps<'Settings'>['navigati
         });
     };
 
-    return { seedSampleData, exportData, restoreData, clearData };
+    const resetPart = (part: DataReset): void => {
+        const { title, message } = RESET_TEXTS[part];
+        // Once this device syncs with an account, the deletion reaches the account too.
+        const synced = getSyncSnapshot().user !== null;
+        const fullMessage = synced ? `${t(message)} ${t('resetSyncedNote')}` : t(message);
+        confirmAlert(t(title), fullMessage, async () => {
+            const reset = await resetData(part);
+            if (!reset) {
+                messageAlert(t(title), t('resetFailed'));
+                return;
+            }
+            void syncNow();
+            messageAlert(t(title), t('resetDone'));
+        });
+    };
+
+    return { seedSampleData, exportData, restoreData, clearData, resetPart };
 };

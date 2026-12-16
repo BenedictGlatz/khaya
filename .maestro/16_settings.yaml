@@ -5,6 +5,8 @@ appId: com.fitfuel.mobile
 - runFlow: subflows/open_with_profile.yaml
 - tapOn:
     id: "dashboard-settings"
+- tapOn:
+    id: "settings-open-general"
 - scrollUntilVisible:
     element:
       id: "settings-dark-mode"
@@ -13,14 +15,14 @@ appId: com.fitfuel.mobile
 - tapOn:
     id: "settings-dark-mode"
 - assertVisible:
-    id: "screen-settings"
+    id: "screen-settings-general"
 
 - scrollUntilVisible:
     element:
       id: "language-de"
 - tapOn:
     id: "language-de"
-- assertVisible: "Einstellungen"
+- assertVisible: "Allgemein"
 - tapOn:
     id: "language-en"
-- assertVisible: "Settings"
+- assertVisible: "General"

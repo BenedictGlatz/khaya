@@ -1,5 +1,6 @@
 // Backup and restore on the web (M3): a backup file made in one browser brings
-// everything back in another, fresh one, and Clear All Data starts over.
+// everything back in another, fresh one, Clear All Data starts over, and the
+// resets in Settings → Reset data delete one part with what is built on it.
 import { readFile } from 'node:fs/promises';
 import { devices, expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
@@ -15,16 +16,31 @@ const PLANNED = {
 };
 
 /**
- * Opens Settings and scrolls the given button into view.
+ * Opens a page of Settings and scrolls the given button into view.
  * @param page - The page
+ * @param settingsPage - The settings page holding the button
  * @param testId - The button's test id
  * @returns The button
  */
-const settingsButton = async (page: Page, testId: string): Promise<Locator> => {
+const settingsButton = async (page: Page, settingsPage: 'data' | 'reset', testId: string): Promise<Locator> => {
     await page.getByTestId('dashboard-settings').click();
+    await page.getByTestId(`settings-open-${settingsPage}`).click();
     const button = page.getByTestId(testId);
     await button.scrollIntoViewIfNeeded();
     return button;
+};
+
+/**
+ * Leaves the reset page of Settings through its own bar for a tab. The settings
+ * menu below it has a bar too, so the tab is looked up on the page in front.
+ * @param page - The page
+ * @param tab - The tab's name, as in its test id
+ * @param screen - The test id of the tab's screen
+ */
+const leaveResetPageTo = async (page: Page, tab: string, screen: string): Promise<void> => {
+    await page.getByTestId('screen-settings-reset').getByTestId(`tab-${tab}`).click();
+    const target = page.getByTestId(screen);
+    await expect.poll(async () => Math.round((await target.boundingBox())?.x ?? -1)).toBe(0);
 };
 
 const snapshot = async (page: Page): Promise<Record<string, unknown>> => {
@@ -39,7 +55,7 @@ test('a backup restores everything in a fresh browser', async ({ page, browser }
 
     // Export: the browser downloads the backup file.
     const download = page.waitForEvent('download');
-    await (await settingsButton(page, 'settings-export-data')).click();
+    await (await settingsButton(page, 'data', 'settings-export-data')).click();
     const file = await (await download).path();
     const backup = JSON.parse(await readFile(file, 'utf8')) as { app?: string };
     expect(backup).toBeTruthy();
@@ -54,7 +70,7 @@ test('a backup restores everything in a fresh browser', async ({ page, browser }
     // Restore: pick the file, confirm, and the app starts over with the backup's data.
     freshPage.on('dialog', dialog => void dialog.accept());
     const chooser = freshPage.waitForEvent('filechooser');
-    await (await settingsButton(freshPage, 'settings-restore-data')).click();
+    await (await settingsButton(freshPage, 'data', 'settings-restore-data')).click();
     await (await chooser).setFiles(file);
     await expect(freshPage.getByTestId('screen-dashboard')).toBeVisible();
     await expect.poll(() => snapshot(freshPage)).toEqual(before);
@@ -69,10 +85,36 @@ test('a backup restores everything in a fresh browser', async ({ page, browser }
 test('Clear All Data deletes everything and starts at the welcome screen', async ({ page }) => {
     await openApp(page, PLANNED);
     page.on('dialog', dialog => void dialog.accept());
-    await (await settingsButton(page, 'settings-clear-all-data')).click();
+    await (await settingsButton(page, 'reset', 'settings-clear-all-data')).click();
 
     await expect(page.getByTestId('screen-welcome')).toBeVisible();
     expect(await stored(page, '@fit_fuel_user_profile')).toBeNull();
     const dishes = await stored<unknown[]>(page, '@fit_fuel_dishes');
     expect(dishes ?? []).toEqual([]);
+});
+
+test('resetting the dishes deletes them with the planner, and keeps the ingredients', async ({ page }) => {
+    await openApp(page, PLANNED);
+    page.on('dialog', dialog => void dialog.accept());
+    await (await settingsButton(page, 'reset', 'settings-reset-dishes')).click();
+
+    await expect.poll(() => stored(page, '@fit_fuel_dishes')).toBeNull();
+    expect(await stored(page, '@fit_fuel_meal_plans')).toBeNull();
+    expect(await stored<unknown[]>(page, '@fit_fuel_ingredients')).toHaveLength(3);
+    expect(await stored(page, '@fit_fuel_user_profile')).not.toBeNull();
+
+    // The dishes tab shows the empty list right away.
+    await leaveResetPageTo(page, 'dishes', 'screen-dishes');
+    await expect(page.getByTestId('screen-dishes').getByText('Bolognese')).toHaveCount(0);
+});
+
+test('emptying the planner keeps the dishes', async ({ page }) => {
+    await openApp(page, PLANNED);
+    page.on('dialog', dialog => void dialog.accept());
+    await (await settingsButton(page, 'reset', 'settings-reset-planner')).click();
+
+    await expect.poll(() => stored(page, '@fit_fuel_meal_plans')).toBeNull();
+    expect(await stored<unknown[]>(page, '@fit_fuel_dishes')).toHaveLength(1);
+    await leaveResetPageTo(page, 'planner', 'screen-diet');
+    await expect(page.getByTestId('portion-badge')).toHaveCount(0);
 });

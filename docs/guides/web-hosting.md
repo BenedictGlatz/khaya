@@ -117,8 +117,8 @@ The scale app writes the weight to Apple Health; an iOS Shortcut sends it on to 
    - Save. The endpoint itself refuses every request without a valid import key.
    Check: `curl -i -X POST https://fit-fuel-mobile.pages.dev/api/shortcut/weight` answers `401`
    (not `302`).
-2. **Create the key** (each user). In the web app: **Settings → Apple Health → Create key for the
-   Shortcut**. Keep the page open; the key is shown only now.
+2. **Create the key** (each user). In the web app: **Settings → Cloud & Apple Health → Create key
+   for the Shortcut**. Keep the page open; the key is shown only now.
 3. **Build the Shortcut** (each user, on the iPhone). Shortcuts app (English names, German in brackets):
    1. **+** → name it `Gewicht an Fit Fuel`.
    2. **Wait** (Warten) 5 seconds: some scale apps write to Health a few seconds late.
@@ -192,7 +192,7 @@ still lets them in. Delete their data from D1 as well (`sync_records`, `sync_cou
   again (once a month) needs a network.
 
 - **The data lives in this browser, on this device**, not on Cloudflare (until sync, M4). Clearing
-  Safari's website data deletes it. Use **Settings → Export Data** now and then; *Restore Data*
+  Safari's website data deletes it. Use **Settings → Data & backup → Export Data** now and then; *Restore Data*
   brings it back. A backup from the web restores only on the web.
 - iOS may delete website data of sites not opened for several weeks; using the app regularly, or
   having it on the home screen, avoids that.

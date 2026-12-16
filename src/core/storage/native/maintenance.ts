@@ -1,6 +1,6 @@
 import { getDatabase } from './connection';
 import { createLogger } from '@core/logger';
-import type { BackupContents, BackupRow, DataEntryChanges, DatabaseStats } from '../types';
+import type { BackupContents, BackupRow, DataEntryChanges, DataReset, DatabaseStats } from '../types';
 
 const logger = createLogger('DB:maintenance');
 
@@ -44,6 +44,36 @@ export const clearAllDataFromDB = async (): Promise<boolean> => {
         return true;
     } catch (error) {
         logger.error('Error clearing data:', error);
+        return false;
+    }
+};
+
+// The tables each reset empties, children before the tables they point to.
+// A reset takes along what is built on its part (see DataReset).
+const PLANNER_TABLES = ['meal_plan_tuning', 'meal_plans', 'dynamic_slots'];
+const DISH_TABLES = [...PLANNER_TABLES, 'week_preset_days', 'week_presets', 'dish_ingredients', 'dishes'];
+const RESET_TABLES: Record<DataReset, readonly string[]> = {
+    planner: PLANNER_TABLES,
+    dishes: DISH_TABLES,
+    ingredients: [...DISH_TABLES, 'ingredients'],
+};
+
+/**
+ * Deletes one part of the data and what is built on it, in one transaction.
+ * @param part - Which part to reset
+ * @returns True if reset, false on error
+ */
+export const resetDataInDB = async (part: DataReset): Promise<boolean> => {
+    try {
+        const database = await getDatabase();
+        await database.withTransactionAsync(async () => {
+            for (const table of RESET_TABLES[part]) {
+                await database.execAsync(`DELETE FROM ${table};`);
+            }
+        });
+        return true;
+    } catch (error) {
+        logger.error('Error resetting data:', error);
         return false;
     }
 };

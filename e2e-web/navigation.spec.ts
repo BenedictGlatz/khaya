@@ -33,7 +33,7 @@ test('settings open from the gear on Start and lead back', async ({ page }) => {
     await openApp(page);
     await page.getByTestId('dashboard-settings').click();
     await expect(page.getByTestId('screen-settings')).toBeVisible();
-    await page.getByLabel('Back').click();
+    await page.getByLabel('Back', { exact: true }).click();
     await expect(page.getByTestId('screen-dashboard')).toBeVisible();
 });
 

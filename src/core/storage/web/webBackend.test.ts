@@ -12,7 +12,7 @@ import {
 import { getDayNutritionFromDB, getRawMealPlansForRangeFromDB, toggleMealConsumedInDB } from './cart';
 import { getMonthlyWeightAverages, getLatestWeightFromDB, saveWeightEntryToDB } from './weight';
 import { getWeekMealDataFromDB, loadAllWeekPresetsFromDB, saveWeekPresetToDB } from './presets';
-import { applyDataEntriesToDB, clearAllDataFromDB, exportAllDataFromDB, importAllDataToDB } from './maintenance';
+import { applyDataEntriesToDB, clearAllDataFromDB, exportAllDataFromDB, importAllDataToDB, resetDataInDB } from './maintenance';
 import { loadAllIngredientsFromDB, saveIngredientToDB, updateIngredientInDB } from './ingredients';
 import { loadAllDishesFromDB, refreshDishTotalsForIngredientInDB, saveDishToDB } from './dishes';
 import type { Dish, IngredientInput } from '../types';
@@ -149,6 +149,42 @@ describe('web clear all data', () => {
         expect(await clearAllDataFromDB()).toBe(true);
         const remaining = [...(await AsyncStorage.getAllKeys())].sort();
         expect(remaining).toEqual(['@app_language', '@app_theme', '@fit_fuel_migration_complete']);
+    });
+});
+
+describe('web reset of one part', () => {
+    // Every kind of entry, so each reset shows what it takes along and what it leaves.
+    const fillEverything = () => AsyncStorage.multiSet([
+        [STORAGE_KEYS.USER_PROFILE, '{}'],
+        [STORAGE_KEYS.INGREDIENTS, '[]'],
+        [STORAGE_KEYS.MEAL_PLANS, '{}'],
+        [STORAGE_KEYS.WEEK_PRESETS, '[]'],
+        [`@fit_fuel_dynamic_slots_${DATE}`, '["snack1"]'],
+        ['@fit_fuel_setting_section_names', '{}'],
+    ]);
+    const remaining = async () => [...(await AsyncStorage.getAllKeys())].sort();
+
+    it('empties the planner, keeping dishes, presets and ingredients', async () => {
+        await fillEverything();
+        expect(await resetDataInDB('planner')).toBe(true);
+        expect(await remaining()).toEqual([
+            STORAGE_KEYS.DISHES, STORAGE_KEYS.INGREDIENTS, '@fit_fuel_setting_section_names',
+            STORAGE_KEYS.USER_PROFILE, STORAGE_KEYS.WEEK_PRESETS,
+        ].sort());
+    });
+
+    it('removes the dishes with the planner and the presets, keeping the ingredients', async () => {
+        await fillEverything();
+        expect(await resetDataInDB('dishes')).toBe(true);
+        expect(await remaining()).toEqual([
+            STORAGE_KEYS.INGREDIENTS, '@fit_fuel_setting_section_names', STORAGE_KEYS.USER_PROFILE,
+        ].sort());
+    });
+
+    it('removes the ingredients with everything built on them, keeping profile and settings', async () => {
+        await fillEverything();
+        expect(await resetDataInDB('ingredients')).toBe(true);
+        expect(await remaining()).toEqual(['@fit_fuel_setting_section_names', STORAGE_KEYS.USER_PROFILE].sort());
     });
 });
 

@@ -5,6 +5,8 @@ appId: com.fitfuel.mobile
 ---
 - tapOn:
     id: "dashboard-settings"
+- tapOn:
+    id: "settings-open-data"
 - scrollUntilVisible:
     element:
       id: "settings-seed"

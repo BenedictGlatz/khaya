@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createLogger } from '@core/logger';
 import { STORAGE_KEYS } from './keys';
-import type { BackupContents, DataEntryChanges, DatabaseStats } from '../types';
+import type { BackupContents, DataEntryChanges, DataReset, DatabaseStats } from '../types';
 
 const logger = createLogger('WebDB:maintenance');
 
@@ -30,6 +30,34 @@ export const clearAllDataFromDB = async (): Promise<boolean> => {
         return true;
     } catch (error) {
         logger.error('Error clearing data:', error);
+        return false;
+    }
+};
+
+// The snack slots added to a day are stored per day, under this prefix and the date.
+const DYNAMIC_SLOTS_PREFIX = '@fit_fuel_dynamic_slots_';
+
+// The entries each reset removes besides the per-day snack slots, which every
+// reset removes. A reset takes along what is built on its part (see DataReset).
+const DISH_KEYS = [STORAGE_KEYS.MEAL_PLANS, STORAGE_KEYS.DISHES, STORAGE_KEYS.WEEK_PRESETS];
+const RESET_KEYS: Record<DataReset, readonly string[]> = {
+    planner: [STORAGE_KEYS.MEAL_PLANS],
+    dishes: DISH_KEYS,
+    ingredients: [...DISH_KEYS, STORAGE_KEYS.INGREDIENTS],
+};
+
+/**
+ * Deletes one part of the data and what is built on it.
+ * @param part - Which part to reset
+ * @returns True if reset, false on error
+ */
+export const resetDataInDB = async (part: DataReset): Promise<boolean> => {
+    try {
+        const slotKeys = (await listDataKeys()).filter(key => key.startsWith(DYNAMIC_SLOTS_PREFIX));
+        await AsyncStorage.multiRemove([...RESET_KEYS[part], ...slotKeys]);
+        return true;
+    } catch (error) {
+        logger.error('Error resetting data:', error);
         return false;
     }
 };

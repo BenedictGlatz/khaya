@@ -240,6 +240,15 @@ export interface DatabaseStats {
     platform: string;
 }
 
+/**
+ * A part of the data that Settings can reset on its own. Each takes along
+ * what is built on it, so nothing is left pointing at deleted data:
+ * - `planner`: every planned meal and the added snack slots;
+ * - `dishes`: the dishes, and with them the planner and the week presets;
+ * - `ingredients`: the ingredients, and with them everything `dishes` removes.
+ */
+export type DataReset = 'planner' | 'dishes' | 'ingredients';
+
 /** One table row exactly as SQLite returns it: column name → value. */
 export type BackupRow = Record<string, unknown>;
 
@@ -279,6 +288,7 @@ export interface StorageBackend {
     loadAllDailyDataFromDB: () => Promise<Record<ISODate, DailyData>>;
 
     clearAllDataFromDB: () => Promise<boolean>;
+    resetDataInDB: (part: DataReset) => Promise<boolean>;
     exportAllDataFromDB: () => Promise<BackupContents | null>;
     importAllDataToDB: (contents: BackupContents) => Promise<boolean>;
     applyDataEntriesToDB: (changes: DataEntryChanges) => Promise<boolean>;

@@ -14,7 +14,7 @@ import { createSettingsStyles } from '@features/settings/settingsStyles';
 import strings from './CloudSyncSection.i18n';
 
 /**
- * Settings → Cloud sync, in the web app: whether everything is saved in the
+ * Settings → Cloud & Apple Health → Cloud sync, in the web app: whether everything is saved in the
  * account, how many changes still wait (ADR 0013, point 6), a sign-in that ran
  * out, and a button to sync now.
  * @returns The section

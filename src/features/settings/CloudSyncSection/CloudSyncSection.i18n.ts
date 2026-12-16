@@ -1,6 +1,6 @@
 import { defineTranslations } from '@i18n/defineTranslations';
 
-/** Texts of Settings → Cloud sync. */
+/** Texts of Settings → Cloud & Apple Health → Cloud sync. */
 export default defineTranslations('CloudSyncSection', {
     en: {
         title: 'CLOUD SYNC',
