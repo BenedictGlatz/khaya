@@ -5,6 +5,7 @@
  */
 import { MAX_PLAN_DAYS, getTargets, getWeekPlan, listDishes, listIngredients } from './readTools';
 import { MEAL_TOOLS } from './mealTools';
+import { checkMeal } from './checkTools';
 import { MAX_DELETED_DISHES, deleteDishes } from './dishTools';
 import { SECTION_TOOLS } from './sectionTools';
 import { MAX_SHOPPING_DAYS, getShoppingList } from './shoppingTools';
@@ -315,6 +316,26 @@ export const TOOLS: readonly Tool[] = [
         },
         annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
         run: deletePreset,
+    },
+    {
+        name: 'check_meal',
+        title: 'Check off a meal as eaten',
+        description: 'Marks planned meals as eaten, as the checkbox in the planner does ("I had my breakfast"), or with '
+            + 'eaten false as not eaten again. Give the meal\'s entryId from get_week_plan, or a slot to check off every '
+            + 'meal in it. Eaten meals count towards the day\'s eaten kcal on Start. Use the user\'s date.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                date: DATE,
+                entryId: { type: 'string', minLength: 1, maxLength: 64, description: 'A meal\'s entryId from get_week_plan.' },
+                slot: { ...SLOT, description: 'Instead of entryId: every meal planned in this slot.' },
+                eaten: { type: 'boolean', default: true, description: 'false marks the meals as not eaten.' },
+            },
+            required: ['date'],
+            additionalProperties: false,
+        },
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+        run: checkMeal,
     },
     ...SECTION_TOOLS,
     {

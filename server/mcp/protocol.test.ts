@@ -119,7 +119,7 @@ describe('/api/mcp', () => {
             'get_targets', 'get_planner_weeks', 'list_dishes', 'list_ingredients', 'get_week_plan', 'list_presets',
             'set_meal', 'clear_meal', 'tune_meal', 'add_one_off_meal', 'make_dish_from_one_off', 'add_dish', 'update_dish', 'delete_dishes', 'add_ingredient', 'update_ingredient',
             'delete_ingredients',
-            'save_preset', 'apply_preset', 'delete_preset', 'list_store_sections', 'set_ingredient_sections', 'update_store_sections',
+            'save_preset', 'apply_preset', 'delete_preset', 'check_meal', 'list_store_sections', 'set_ingredient_sections', 'update_store_sections',
             'get_shopping_list',
         ]);
         expect(init.result?.instructions).toEqual(expect.stringContaining('get_planner_weeks'));
