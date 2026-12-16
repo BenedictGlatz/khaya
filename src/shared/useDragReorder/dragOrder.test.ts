@@ -1,4 +1,4 @@
-import { dragOrder, nearestPlace } from './dragOrder';
+import { dragOrder, nearestPlace, roomShift } from './dragOrder';
 
 describe('nearestPlace', () => {
     // Four rows, 50 px apart.
@@ -26,5 +26,20 @@ describe('dragOrder', () => {
         expect(dragOrder(4, 0, 2)).toEqual([1, 2, 0, 3]);
         expect(dragOrder(4, 3, 0)).toEqual([3, 0, 1, 2]);
         expect(dragOrder(4, 1, 1)).toEqual([0, 1, 2, 3]);
+    });
+});
+
+describe('roomShift', () => {
+    const centers = [25, 75, 125, 175];
+
+    it('moves the rows the dragged one passed by one place, towards where it came from', () => {
+        // Row 0 dragged down to place 2: rows 1 and 2 move up.
+        expect([0, 1, 2, 3].map(row => roomShift(row, 0, 2, centers))).toEqual([0, -50, -50, 0]);
+        // Row 3 dragged up to place 1: rows 1 and 2 move down.
+        expect([0, 1, 2, 3].map(row => roomShift(row, 3, 1, centers))).toEqual([0, 50, 50, 0]);
+    });
+
+    it('moves nothing while the dragged row is still at its place', () => {
+        expect([0, 1, 2, 3].map(row => roomShift(row, 2, 2, centers))).toEqual([0, 0, 0, 0]);
     });
 });

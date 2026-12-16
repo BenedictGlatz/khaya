@@ -8,6 +8,7 @@ import {
     moveSection,
 } from '@core/storage';
 import type { SectionNames } from '@core/storage/types';
+import { moveSectionKey } from '@core/storage/api/sectionOrder';
 import { createLogger } from '@core/logger';
 import {
     CART_DAYS_AHEAD,
@@ -43,7 +44,7 @@ export interface ShoppingCart {
     reload: () => Promise<void>;
     /** Adds the ticked packages to the stock and reloads; false if saving failed. */
     purchaseChecked: () => Promise<boolean>;
-    /** Moves a store section to where another one is now, keeping the ticks; false if saving failed. */
+    /** Moves a store section to where another one is now: shown at once, then saved; false if saving failed. */
     moveSectionTo: (sectionKey: string, targetKey: string) => Promise<boolean>;
 }
 
@@ -120,11 +121,22 @@ export const useShoppingCart = (): ShoppingCart => {
 
     // The target's place among all sections, not only those on the list: moving a
     // section there puts it before the target when moving up and after it when moving down.
+    // The list shows the new order at once, in the same update as the drag ends;
+    // storage then renumbers the sections and their ingredients the same way.
     const moveSectionTo = async (sectionKey: string, targetKey: string): Promise<boolean> => {
         const allKeys = Object.keys(sectionNames).sort((a, b) => Number(a) - Number(b));
-        const moved = await moveSection(sectionKey, allKeys.indexOf(targetKey));
-        if (!moved) return false;
-        await load(true);
+        const toIndex = allKeys.indexOf(targetKey);
+        const { names, renumbered } = moveSectionKey(sectionNames, sectionKey, toIndex);
+        setSectionNames(names);
+        setItems(previous => previous.map(item => {
+            const newKey = item.storeSection ? renumbered.get(item.storeSection) : undefined;
+            return newKey ? { ...item, storeSection: newKey } : item;
+        }));
+        const moved = await moveSection(sectionKey, toIndex);
+        if (!moved) {
+            await load(true);
+            return false;
+        }
         return true;
     };
 

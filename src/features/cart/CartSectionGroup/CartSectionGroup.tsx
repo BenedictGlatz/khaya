@@ -1,6 +1,6 @@
 import React from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { Animated, View, Text, StyleSheet, Pressable } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
@@ -8,6 +8,7 @@ import CartItemRow from '@features/cart/CartItemRow';
 import { UNSECTIONED_KEY } from '../shoppingList';
 import type { ShoppingSection } from '../shoppingList';
 import strings from './CartSectionGroup.i18n';
+import { LONG_PRESS_MS } from '@core/constants';
 
 /**
  * The title a store section is shown with: its own name, "Section 3" without
@@ -38,6 +39,8 @@ export interface CartSectionGroupProps {
     /** The header let go: ends a drag that never moved. */
     onPressOut?: () => void;
     onLayout?: (event: LayoutChangeEvent) => void;
+    /** Moves the section while sections are dragged: under the finger, or aside to make room. */
+    motion?: { transform: { translateY: Animated.Value }[]; zIndex: number };
 }
 
 /**
@@ -48,18 +51,19 @@ export interface CartSectionGroupProps {
  * @returns The section
  */
 const CartSectionGroup = ({
-    section, isChecked, onToggle, collapsed = false, pickedUp = false, onLongPress, onPressOut, onLayout,
+    section, isChecked, onToggle, collapsed = false, pickedUp = false, onLongPress, onPressOut, onLayout, motion,
 }: CartSectionGroupProps): ReactElement => {
     const { colors } = useTheme();
     const title = useSectionTitle()(section);
     const isUnsectioned = section.key === UNSECTIONED_KEY;
 
     return (
-        <View style={collapsed ? styles.collapsedGroup : styles.sectionGroup} onLayout={onLayout}>
+        <Animated.View style={[collapsed ? styles.collapsedGroup : styles.sectionGroup, motion]} onLayout={onLayout}>
             <Pressable
                 style={styles.sectionHeaderRow}
                 onLongPress={onLongPress}
                 onPressOut={onPressOut}
+                delayLongPress={LONG_PRESS_MS}
                 disabled={!onLongPress}
                 testID={`cart-section-${section.key}`}
             >
@@ -67,7 +71,8 @@ const CartSectionGroup = ({
                     style={[
                         styles.sectionBadge,
                         { backgroundColor: colors.primary + '20' },
-                        pickedUp ? [styles.pickedUp, { borderColor: colors.primary }] : null,
+                        // Held: solid, so the sections it passes do not show through.
+                        pickedUp ? [styles.pickedUp, { borderColor: colors.primary, backgroundColor: colors.surface, shadowColor: colors.text }] : null,
                     ]}
                 >
                     {isUnsectioned ? null : (
@@ -84,14 +89,14 @@ const CartSectionGroup = ({
             {collapsed ? null : section.items.map(item => (
                 <CartItemRow key={item.id} item={item} checked={isChecked(item.id)} onToggle={onToggle} />
             ))}
-        </View>
+        </Animated.View>
     );
 };
 
 const styles = StyleSheet.create({
     sectionGroup: { marginBottom: 20 },
     collapsedGroup: { marginBottom: 4 },
-    pickedUp: { borderWidth: 2 },
+    pickedUp: { borderWidth: 2, shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 8 },
     sectionHeaderRow: {
         flexDirection: 'row',
         alignItems: 'center',

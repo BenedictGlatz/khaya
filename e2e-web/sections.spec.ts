@@ -29,8 +29,8 @@ test('a section dragged up on the shopping list comes first, with its items', as
     const sections = page.getByTestId(/^cart-section-/);
     await expect(sections).toHaveCount(3);
 
-    // Dairy, the last section, to the top.
-    await longPressDrag(page, page.getByTestId('cart-section-3'), -300);
+    // Dairy, the last section, to the top. The page must not scroll meanwhile.
+    expect(await longPressDrag(page, page.getByTestId('cart-section-3'), -300)).toBe(true);
 
     await expect.poll(() => stored(page, '@fit_fuel_setting_section_names'))
         .toEqual({ 1: 'Dairy', 2: 'Produce', 3: 'Bakery' });
@@ -40,20 +40,33 @@ test('a section dragged up on the shopping list comes first, with its items', as
     await expect(page.getByTestId('cart-item-3')).toBeVisible();
 });
 
-test('a section dragged down in the ingredient form moves, and the ingredient keeps it', async ({ page }) => {
+test('a section held by its name follows the finger in the ingredient form, and the ingredient keeps it', async ({ page }) => {
     await openApp(page, STORE);
     await openTab(page, 'ingredients', 'screen-ingredients');
     await page.getByTestId('screen-ingredients').getByText('Apples').click({ force: true });
-    const grip = page.getByTestId('section-grip-1');
-    await settled(grip);
-    await grip.scrollIntoViewIfNeeded();
+    const produce = page.getByTestId('section-row-1');
+    await settled(produce);
+    await produce.scrollIntoViewIfNeeded();
+    const before = await produce.boundingBox();
 
-    // Produce, the first section, below Dairy: Bakery 1, Dairy 2, Produce 3.
-    await longPressDrag(page, grip, 300);
+    // Produce, the first section, held by its name and dragged below Dairy: Bakery 1, Dairy 2, Produce 3.
+    // Halfway, the tile is under the finger, half the way down; the page does not scroll.
+    const movesCancelled = await longPressDrag(page, page.getByTestId('section-name-1'), 300, async () => {
+        const midway = await produce.boundingBox();
+        expect((midway?.y ?? 0) - (before?.y ?? 0)).toBeGreaterThan(100);
+    });
+    expect(movesCancelled).toBe(true);
 
     await expect.poll(() => stored(page, '@fit_fuel_setting_section_names'))
         .toEqual({ 1: 'Bakery', 2: 'Dairy', 3: 'Produce' });
     expect(await sectionsOf(page)).toEqual({ Apples: '3', Bread: '1', Milk: '2' });
+
+    // A tap on a name opens it for typing (and picks that section, Apples' own here).
+    await page.getByTestId('section-name-3').click();
+    await expect(page.getByTestId('section-name-input-3')).toBeFocused();
+    await page.getByTestId('section-name-input-3').fill('Fruit & veg');
+    await expect.poll(() => stored(page, '@fit_fuel_setting_section_names'))
+        .toEqual({ 1: 'Bakery', 2: 'Dairy', 3: 'Fruit & veg' });
 
     // Saving the form keeps Apples in Produce, now number 3.
     await page.getByTestId('ingredient-save').click();

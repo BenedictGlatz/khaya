@@ -209,16 +209,17 @@ const fingerAt = async (page: Page, x: number, y: number) => {
         (window as unknown as { e2eTouchTarget: Element | null }).e2eTouchTarget = document.elementFromPoint(pointX, pointY);
     }, [x, y] as const);
     // A plain event carrying the touch lists: WebKit outside iOS has no Touch constructor.
+    // Returns whether the page let the browser handle the event (false: cancelled, no scrolling).
     return (type: string, touchX: number, touchY: number) => page.evaluate(([eventType, clientX, clientY]) => {
         const element = (window as unknown as { e2eTouchTarget: Element | null }).e2eTouchTarget;
-        if (!element) return;
+        if (!element) return true;
         const touch = { identifier: 1, target: element, clientX, clientY, pageX: clientX, pageY: clientY, screenX: clientX, screenY: clientY, force: 1 };
         const touches = eventType === 'touchend' ? [] : [touch];
         const event = new Event(eventType, { bubbles: true, cancelable: true, composed: true });
         Object.defineProperty(event, 'touches', { value: touches });
         Object.defineProperty(event, 'targetTouches', { value: touches });
         Object.defineProperty(event, 'changedTouches', { value: [touch] });
-        element.dispatchEvent(event);
+        return element.dispatchEvent(event);
     }, [type, touchX, touchY] as const);
 };
 
@@ -228,8 +229,12 @@ const fingerAt = async (page: Page, x: number, y: number) => {
  * @param page - The page
  * @param target - The element to hold
  * @param distance - How far to drag, in pixels (negative: up)
+ * @param midway - Runs halfway through the drag, with the finger still down
+ * @returns Whether the page cancelled every finger move, so the browser could not scroll
  */
-export const longPressDrag = async (page: Page, target: Locator, distance: number): Promise<void> => {
+export const longPressDrag = async (
+    page: Page, target: Locator, distance: number, midway?: () => Promise<void>,
+): Promise<boolean> => {
     const box = await target.boundingBox();
     if (!box) throw new Error('The element to hold is not on the screen.');
     const x = box.x + box.width / 2;
@@ -239,11 +244,15 @@ export const longPressDrag = async (page: Page, target: Locator, distance: numbe
     await send('touchstart', x, y);
     // Longer than a long press (500 ms), then a moment for the list to fold up.
     await page.waitForTimeout(800);
+    let movesCancelled = true;
     for (let step = 1; step <= steps; step++) {
-        await send('touchmove', x, y + (distance * step) / steps);
+        const handledByBrowser = await send('touchmove', x, y + (distance * step) / steps);
+        if (handledByBrowser) movesCancelled = false;
         await page.waitForTimeout(30);
+        if (step === steps / 2 && midway) await midway();
     }
     await send('touchend', x, y + distance);
+    return movesCancelled;
 };
 
 /**

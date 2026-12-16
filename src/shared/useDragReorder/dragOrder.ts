@@ -33,3 +33,19 @@ export const dragOrder = (count: number, draggedIndex: number | null, place: num
     order.splice(Math.min(place, order.length), 0, draggedIndex);
     return order;
 };
+
+/**
+ * How far a row that is not dragged moves to make room: one place up when the
+ * dragged row passed it going down, one place down when it passed it going up.
+ * @param row - The row's place in the list
+ * @param startPlace - The place the dragged row came from
+ * @param place - The place the dragged row is at now
+ * @param centers - The centre of each place, top to bottom
+ * @returns The distance to move the row by (negative: up)
+ */
+export const roomShift = (row: number, startPlace: number, place: number, centers: readonly number[]): number => {
+    const here = centers[row] ?? 0;
+    if (startPlace < row && row <= place) return (centers[row - 1] ?? here) - here;
+    if (place <= row && row < startPlace) return (centers[row + 1] ?? here) - here;
+    return 0;
+};
