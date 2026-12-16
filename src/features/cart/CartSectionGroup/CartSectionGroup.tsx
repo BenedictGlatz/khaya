@@ -8,7 +8,7 @@ import CartItemRow from '@features/cart/CartItemRow';
 import { UNSECTIONED_KEY } from '../shoppingList';
 import type { ShoppingSection } from '../shoppingList';
 import strings from './CartSectionGroup.i18n';
-import { LONG_PRESS_MS } from '@core/constants';
+import { DRAG_LONG_PRESS_MS } from '@core/constants';
 
 /**
  * The title a store section is shown with: its own name, "Section 3" without
@@ -38,6 +38,8 @@ export interface CartSectionGroupProps {
     onLongPress?: () => void;
     /** The header let go: ends a drag that never moved. */
     onPressOut?: () => void;
+    /** The header touched: ends a text selection, so a long press is not the browser's. */
+    onPressIn?: () => void;
     onLayout?: (event: LayoutChangeEvent) => void;
     /** Moves the section while sections are dragged: under the finger, or aside to make room. */
     motion?: { transform: { translateY: Animated.Value }[]; zIndex: number };
@@ -51,7 +53,7 @@ export interface CartSectionGroupProps {
  * @returns The section
  */
 const CartSectionGroup = ({
-    section, isChecked, onToggle, collapsed = false, pickedUp = false, onLongPress, onPressOut, onLayout, motion,
+    section, isChecked, onToggle, collapsed = false, pickedUp = false, onLongPress, onPressOut, onPressIn, onLayout, motion,
 }: CartSectionGroupProps): ReactElement => {
     const { colors } = useTheme();
     const title = useSectionTitle()(section);
@@ -63,7 +65,8 @@ const CartSectionGroup = ({
                 style={styles.sectionHeaderRow}
                 onLongPress={onLongPress}
                 onPressOut={onPressOut}
-                delayLongPress={LONG_PRESS_MS}
+                onPressIn={onPressIn}
+                delayLongPress={DRAG_LONG_PRESS_MS}
                 disabled={!onLongPress}
                 testID={`cart-section-${section.key}`}
             >

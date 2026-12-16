@@ -139,6 +139,7 @@ const CartScreen = (): ReactElement => {
                                 pickedUp={drag.draggedIndex === index}
                                 onLongPress={() => drag.start(index)}
                                 onPressOut={drag.release}
+                                onPressIn={drag.pressIn}
                                 onLayout={drag.rowLayout(index)}
                                 motion={drag.rowMotion(index)}
                             />

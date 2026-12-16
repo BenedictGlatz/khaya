@@ -9,7 +9,7 @@ import ConfirmModal from '@shared/ConfirmModal';
 import { GripIcon, PlusIcon, TrashIcon } from '@shared/icons';
 import { useDragReorder } from '@shared/useDragReorder';
 import { moveSectionKey } from '@core/storage/api/sectionOrder';
-import { LONG_PRESS_MS } from '@core/constants';
+import { DRAG_LONG_PRESS_MS } from '@core/constants';
 import { nextSectionKey, selectionAfterSectionDelete, sortSectionKeys } from '../ingredientForm';
 import strings from './StoreSectionPicker.i18n';
 
@@ -140,8 +140,9 @@ const StoreSectionPicker = ({ selected, onSelect, onDragChange }: StoreSectionPi
                             style={styles.sectionButton}
                             onPress={() => onSelect(key)}
                             onLongPress={() => pickUp(index)}
+                            onPressIn={drag.pressIn}
                             onPressOut={drag.release}
-                            delayLongPress={LONG_PRESS_MS}
+                            delayLongPress={DRAG_LONG_PRESS_MS}
                         >
                             <View style={[styles.numberBadge, { backgroundColor: isSelected ? SELECTED_BADGE_TINT : colors.background }]}>
                                 <Text selectable={false} style={[styles.numberText, { color: isSelected ? colors.background : colors.textSecondary }]}>
@@ -170,8 +171,9 @@ const StoreSectionPicker = ({ selected, onSelect, onDragChange }: StoreSectionPi
                                         setEditingKey(key);
                                     }}
                                     onLongPress={() => pickUp(index)}
+                                    onPressIn={drag.pressIn}
                                     onPressOut={drag.release}
-                                    delayLongPress={LONG_PRESS_MS}
+                                    delayLongPress={DRAG_LONG_PRESS_MS}
                                     accessibilityRole="button"
                                     accessibilityLabel={t('renameSection')}
                                     testID={`section-name-${key}`}

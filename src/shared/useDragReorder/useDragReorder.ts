@@ -3,6 +3,7 @@ import { Animated, PanResponder } from 'react-native';
 import type { GestureResponderHandlers, LayoutChangeEvent } from 'react-native';
 import { nearestPlace, roomShift } from './dragOrder';
 import { setPageScrollBlocked } from './pageScroll';
+import { clearTextSelection, releaseTextFocus } from './textFocus';
 
 /** What {@link useDragReorder} hands the list. */
 export interface DragReorder {
@@ -14,6 +15,8 @@ export interface DragReorder {
     cancel: () => void;
     /** Call from the row's onPressOut: a finger lifted without moving puts the row back. */
     release: () => void;
+    /** Call from the row's onPressIn: ends a text selection, so a long press is not the browser's. */
+    pressIn: () => void;
     /** Spread on the view around the rows: it follows the finger while a row is held. */
     panHandlers: GestureResponderHandlers;
     /** The onLayout of a row, by its index in the list. */
@@ -74,6 +77,8 @@ export const useDragReorder = (count: number, onMove: (fromIndex: number, toInde
 
     const start = (index: number): void => {
         drag.current = { index, place: index, centers: [] };
+        // Typing and selecting end: the held row has the finger now.
+        releaseTextFocus();
         setPageScrollBlocked(true);
         setDraggedIndex(index);
     };
@@ -122,6 +127,7 @@ export const useDragReorder = (count: number, onMove: (fromIndex: number, toInde
                 if (drag.current !== null && !following.current) finish(false);
             }, 0);
         },
+        pressIn: clearTextSelection,
         panHandlers: responder.panHandlers,
         rowLayout: index => event => {
             const { y, height } = event.nativeEvent.layout;
