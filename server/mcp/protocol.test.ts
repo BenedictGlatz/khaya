@@ -123,7 +123,14 @@ describe('/api/mcp', () => {
             'get_shopping_list',
         ]);
         expect(init.result?.instructions).toEqual(expect.stringContaining('get_planner_weeks'));
+        expect(init.result?.instructions).toEqual(expect.stringContaining('weeks start on Monday'));
         expect(init.result?.instructions).toEqual(expect.stringContaining('no planning notes yet'));
+    });
+
+    it('tells Claude the week start set in the app, so "this week" follows it (#239)', async () => {
+        await pushRecords(env.DB, ME, [{ ...stored('@fit_fuel_user_profile', '', { ...profile, settings: { weekStartDay: 6 } }), updatedAt: 2000 }]);
+        const init = await rpc('initialize', { protocolVersion: '2025-06-18' });
+        expect(init.result?.instructions).toEqual(expect.stringContaining('"this week" is the Saturday-to-Friday week'));
     });
 
     it('hands the user\'s planning notes over with the instructions, like an extra system prompt', async () => {

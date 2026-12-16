@@ -103,7 +103,7 @@ export const TOOLS: readonly Tool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                start: { ...DATE, description: 'The first day, YYYY-MM-DD; for a week, its start from get_planner_weeks.' },
+                start: { ...DATE, description: 'The first day, YYYY-MM-DD; for a week, its start from get_planner_weeks (the user\'s shopping day, not necessarily Monday).' },
                 days: { type: 'integer', minimum: 1, maximum: MAX_PLAN_DAYS, default: 7, description: 'How many days.' },
             },
             required: ['start'],
@@ -415,8 +415,8 @@ export const TOOLS: readonly Tool[] = [
         description: 'What to buy for the meals planned in a range of days, worked out as the app\'s shopping list does: '
             + 'the grams the planned dishes need (tuned meals with their tuned amounts; one-off meals add nothing), '
             + 'minus what is in stock, in whole packages with their price, grouped by store section in the store\'s '
-            + 'order (section null: none set). By default the 7 days from today, as in the app; use get_planner_weeks '
-            + 'for "next week" from the shopping day.',
+            + 'order (section null: none set). By default the 7 days from today, as in the app. For "this week" or '
+            + '"next week" give the week\'s start from get_planner_weeks: weeks start on the user\'s shopping day.',
         inputSchema: {
             type: 'object',
             properties: {

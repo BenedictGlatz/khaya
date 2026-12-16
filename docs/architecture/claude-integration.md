@@ -43,7 +43,7 @@ formats, so a change by Claude reaches every device like an edit on another devi
 
 | Tool | Does |
 |---|---|
-| `get_planner_weeks(today?)` | The weekday the user's weeks start on (their shopping day) and the days of this and next week; Claude calls it before "next week" |
+| `get_planner_weeks(today?)` | The weekday the user's weeks start on (their shopping day) and the days of this and next week; the start day also comes with the instructions at `initialize`, so Claude never takes "this week" as Monday to Sunday by default |
 | `get_targets()` | Daily calorie and macro targets in the goal phase, worked out on the server from the synced profile and latest weigh-in with the app's own `@core/calculations` |
 | `list_dishes()` | Dishes Claude may plan, with per-serving macros and their ingredients, and how the user plans each: `usualSlots` (how often in breakfast, lunch, dinner, snack over the last 8 weeks and next 2) and `lastPlanned` |
 | `list_ingredients()` | Ingredients with what 100 g hold, for `add_dish` (and to check before `add_ingredient`) |

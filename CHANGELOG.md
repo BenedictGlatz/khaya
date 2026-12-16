@@ -98,6 +98,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Claude takes "this week" and "next week" from the week start set in the app (Settings → General), not Monday to Sunday: it now hears the user's start day at the beginning of every chat instead of having to ask for it. Start a new chat in the Claude app for it to apply
 - A store section held while its name was open for typing now follows the finger: the name field closed at once and took the touch with it, so the section stayed put. The field now closes when you let go
 - The cloud sync no longer risks losing most of a list (ingredients, dishes, presets) when two of its items share an id, as older versions could give them: such a list was synced as a whole, and a change another device made to one item at the same time left only that item. Every item now syncs on its own
 - The web app no longer zooms: not into a text field you tap to type in (which iOS did with small text), nor on a double tap or a two-finger pinch

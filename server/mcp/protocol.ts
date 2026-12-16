@@ -16,6 +16,7 @@ import { ToolInputError } from './toolInput';
 import type { ToolArguments } from './toolInput';
 import { TOOLS } from './tools';
 import { loadPlanningNotes, notesInstructions } from './notesTools';
+import { loadWeekStartDay, weekStartInstructions } from './weekTools';
 import type { ToolContext } from './userRecords';
 
 /** The protocol versions this server speaks, newest first. */
@@ -34,12 +35,18 @@ const INTERNAL_ERROR = -32603;
 
 const INSTRUCTIONS = 'Fit Fuel is the user\'s meal planner. Plan with the user\'s own dishes (list_dishes) and aim at '
     + 'their daily targets (get_targets). Days are YYYY-MM-DD; slots are breakfast, lunch, dinner and snack1, '
-    + 'snack2, …. The user\'s weeks start on their shopping day: before working with "this week" or "next week", '
-    + 'call get_planner_weeks. New foods (from a label photo or looked up) are saved with add_ingredient, values per '
+    + 'snack2, …. New foods (from a label photo or looked up) are saved with add_ingredient, values per '
     + '100 g; update_ingredient and update_dish correct what is saved, and the dishes\' nutrition follows. Whole '
     + 'weeks can be saved as presets (save_preset), laid over a week (list_presets, apply_preset) and deleted '
     + '(delete_preset). '
     + 'Changes appear on every device of the user within seconds.';
+
+// The parts of the instructions that depend on the user: which day their weeks
+// start on (#239) and their own planning notes, like an extra system prompt (#233).
+const userInstructions = async (context: ToolContext): Promise<string> => {
+    const [weekStartDay, notes] = await Promise.all([loadWeekStartDay(context), loadPlanningNotes(context)]);
+    return weekStartInstructions(weekStartDay) + notesInstructions(notes);
+};
 
 type RequestId = string | number;
 
@@ -112,8 +119,7 @@ const answer = async (context: ToolContext, message: RpcMessage, id: RequestId):
                 protocolVersion: supported ? asked : LATEST_PROTOCOL_VERSION,
                 capabilities: { tools: { listChanged: false } },
                 serverInfo: { name: 'fit-fuel', title: 'Fit Fuel', version: SERVER_VERSION },
-                // The user's own planning notes come with the instructions, like an extra system prompt (#233).
-                instructions: INSTRUCTIONS + notesInstructions(await loadPlanningNotes(context)),
+                instructions: INSTRUCTIONS + await userInstructions(context),
             });
         }
         case 'ping':

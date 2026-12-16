@@ -43,6 +43,22 @@ export const plannerWeekStart = (date: string, weekStartDay: number): string => 
     return toLocalISODate(addDays(day, -daysSinceStart));
 };
 
+/**
+ * The sentence of the MCP instructions that tells Claude which day the user's
+ * weeks start on, so "this week" is never taken as Monday to Sunday unless the
+ * user's weeks start on Monday (#239). Claude gets it at the start of every chat
+ * and so need not remember to call get_planner_weeks first.
+ * @param weekStartDay - The weekday weeks start on, 0 = Sunday
+ * @returns The sentence, beginning with a space
+ */
+export const weekStartInstructions = (weekStartDay: number): string => {
+    const firstDay = WEEKDAY_NAMES[WEEKDAY_KEYS[weekStartDay] ?? 'mon'];
+    const lastDay = WEEKDAY_NAMES[WEEKDAY_KEYS[(weekStartDay + DAYS_PER_WEEK - 1) % DAYS_PER_WEEK] ?? 'sun'];
+    return ` The user's weeks start on ${firstDay}, their shopping day, as set in the app: "this week" is the `
+        + `${firstDay}-to-${lastDay} week that holds today and "next week" the one after, also for the shopping list `
+        + 'and presets. get_planner_weeks gives their exact dates.';
+};
+
 // A week as Claude reads it: its first and last day.
 const weekFrom = (start: string): { start: string; end: string } =>
     ({ start, end: toLocalISODate(addDays(fromLocalISODate(start), DAYS_PER_WEEK - 1)) });

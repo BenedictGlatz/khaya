@@ -9,7 +9,7 @@ import { applyPreset, listPresets, savePreset } from './presetTools';
 import { ToolInputError } from './toolInput';
 import { DATA_KEYS, readList, readParts } from './userRecords';
 import type { ToolContext } from './userRecords';
-import { getPlannerWeeks, plannerWeekStart } from './weekTools';
+import { getPlannerWeeks, plannerWeekStart, weekStartInstructions } from './weekTools';
 import { addIngredient } from './writeTools';
 
 const ME = 'me@example.org';
@@ -60,6 +60,15 @@ describe('get_planner_weeks', () => {
             weekStartsOn: 'Monday', thisWeek: { start: '2026-12-14', end: '2026-12-20' },
         });
         await expect(getPlannerWeeks(context, { today: '17.12.2026' })).rejects.toThrow(ToolInputError);
+    });
+});
+
+describe('week start in the instructions', () => {
+    it('names the user\'s first and last weekday, so "this week" is not taken as Monday to Sunday', () => {
+        expect(weekStartInstructions(6)).toContain('weeks start on Saturday');
+        expect(weekStartInstructions(6)).toContain('Saturday-to-Friday week');
+        expect(weekStartInstructions(0)).toContain('Sunday-to-Saturday week');
+        expect(weekStartInstructions(1)).toContain('Monday-to-Sunday week');
     });
 });
 
