@@ -36,3 +36,13 @@ test('settings open from the gear on Start and lead back', async ({ page }) => {
     await page.getByLabel('Back').click();
     await expect(page.getByTestId('screen-dashboard')).toBeVisible();
 });
+
+// Zooming got in the way while editing text: iOS zoomed in on every focused field.
+test('the app does not zoom, also not into a focused text field', async ({ page }) => {
+    await openApp(page);
+    const viewport = await page.locator('meta[name="viewport"]').getAttribute('content');
+    expect(viewport).toContain('maximum-scale=1');
+    expect(viewport).toContain('user-scalable=no');
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).touchAction))
+        .toBe('manipulation');
+});
