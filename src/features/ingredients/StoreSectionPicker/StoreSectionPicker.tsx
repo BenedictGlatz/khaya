@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Animated, View, Text, StyleSheet, TouchableOpacity, TextInput, Pressable } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
@@ -90,11 +90,26 @@ const StoreSectionPicker = ({ selected, onSelect, onDragChange }: StoreSectionPi
         void moveSection(fromKey, toIndex);
     };
     const drag = useDragReorder(sectionKeys.length, moveTo);
+    // Picking a section up blurs an open name field (#211). The field must stay
+    // mounted while the finger holds the section: it is the element under the
+    // finger, and the touch moves of a removed element reach nothing, so the
+    // section would not follow (#231). It closes when the finger lets go.
+    const pickingUp = useRef(false);
     const pickUp = (index: number): void => {
-        setEditingKey(null);
+        pickingUp.current = true;
         drag.start(index);
+        pickingUp.current = false;
+    };
+    const endEditing = (): void => {
+        if (!pickingUp.current) setEditingKey(null);
     };
     const isDragging = drag.draggedIndex !== null;
+    // When a drag ends, a name field kept open for it closes (adjusted while rendering, not in an effect).
+    const [wasDragging, setWasDragging] = useState(false);
+    if (wasDragging !== isDragging) {
+        setWasDragging(isDragging);
+        if (!isDragging) setEditingKey(null);
+    }
     useEffect(() => {
         onDragChange?.(isDragging);
     }, [isDragging, onDragChange]);
@@ -156,8 +171,9 @@ const StoreSectionPicker = ({ selected, onSelect, onDragChange }: StoreSectionPi
                                     onChangeText={name => renameSection(key, name)}
                                     placeholder={placeholderFor(key)}
                                     placeholderTextColor={isSelected ? SELECTED_PLACEHOLDER_TINT : colors.textSecondary}
-                                    onBlur={() => setEditingKey(null)}
+                                    onBlur={endEditing}
                                     onSubmitEditing={() => setEditingKey(null)}
+                                    editable={!isPickedUp}
                                     returnKeyType="done"
                                     autoFocus
                                     testID={`section-name-input-${key}`}
