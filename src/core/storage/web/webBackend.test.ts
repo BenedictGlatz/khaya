@@ -181,10 +181,10 @@ describe('web reset of one part', () => {
         ].sort());
     });
 
-    it('removes the ingredients with everything built on them, keeping profile and settings', async () => {
+    it('removes the ingredients with everything built on them and the store sections, keeping the profile', async () => {
         await fillEverything();
         expect(await resetDataInDB('ingredients')).toBe(true);
-        expect(await remaining()).toEqual(['@fit_fuel_setting_section_names', STORAGE_KEYS.USER_PROFILE].sort());
+        expect(await remaining()).toEqual([STORAGE_KEYS.USER_PROFILE]);
     });
 });
 

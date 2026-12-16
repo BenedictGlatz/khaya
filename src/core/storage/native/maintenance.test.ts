@@ -17,7 +17,7 @@ const load = () => ({
 
 const COUNTED_TABLES = [
     'ingredients', 'dishes', 'dish_ingredients', 'meal_plans', 'meal_plan_tuning',
-    'week_presets', 'week_preset_days', 'dynamic_slots', 'user_profile',
+    'week_presets', 'week_preset_days', 'dynamic_slots', 'user_profile', 'app_settings',
 ] as const;
 
 // One row in every table a reset may touch, and a profile that none touches.
@@ -30,6 +30,7 @@ const fillEverything = (): void => {
         VALUES (7, 'Pasta', 4, 1750, 60, 350, 10, 1, '', '');
         INSERT INTO dish_ingredients (dish_id, ingredient_id, grams) VALUES (7, 1, 500);
         INSERT INTO user_profile (id, name) VALUES (1, 'Kim');
+        INSERT INTO app_settings (key, value) VALUES ('section_names', '{"1":"Bakery"}'), ('week_start', '1');
     `);
 };
 
@@ -66,21 +67,21 @@ describe('native reset of one part', () => {
     it('empties the planner, keeping dishes, presets and ingredients', async () => {
         expect(await resetAfterFilling('planner')).toEqual({
             ingredients: 1, dishes: 1, dish_ingredients: 1, meal_plans: 0, meal_plan_tuning: 0,
-            week_presets: 1, week_preset_days: 1, dynamic_slots: 0, user_profile: 1,
+            week_presets: 1, week_preset_days: 1, dynamic_slots: 0, user_profile: 1, app_settings: 2,
         });
     });
 
     it('removes the dishes with the planner and the presets, keeping the ingredients', async () => {
         expect(await resetAfterFilling('dishes')).toEqual({
             ingredients: 1, dishes: 0, dish_ingredients: 0, meal_plans: 0, meal_plan_tuning: 0,
-            week_presets: 0, week_preset_days: 0, dynamic_slots: 0, user_profile: 1,
+            week_presets: 0, week_preset_days: 0, dynamic_slots: 0, user_profile: 1, app_settings: 2,
         });
     });
 
-    it('removes the ingredients with everything built on them, keeping the profile', async () => {
+    it('removes the ingredients with everything built on them and the store sections, keeping the profile and other settings', async () => {
         expect(await resetAfterFilling('ingredients')).toEqual({
             ingredients: 0, dishes: 0, dish_ingredients: 0, meal_plans: 0, meal_plan_tuning: 0,
-            week_presets: 0, week_preset_days: 0, dynamic_slots: 0, user_profile: 1,
+            week_presets: 0, week_preset_days: 0, dynamic_slots: 0, user_profile: 1, app_settings: 1,
         });
     });
 });

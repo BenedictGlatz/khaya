@@ -245,7 +245,8 @@ export interface DatabaseStats {
  * what is built on it, so nothing is left pointing at deleted data:
  * - `planner`: every planned meal and the added snack slots;
  * - `dishes`: the dishes, and with them the planner and the week presets;
- * - `ingredients`: the ingredients, and with them everything `dishes` removes.
+ * - `ingredients`: the ingredients and the store section names, and with them
+ *   everything `dishes` removes.
  */
 export type DataReset = 'planner' | 'dishes' | 'ingredients';
 

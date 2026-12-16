@@ -37,13 +37,17 @@ export const clearAllDataFromDB = async (): Promise<boolean> => {
 // The snack slots added to a day are stored per day, under this prefix and the date.
 const DYNAMIC_SLOTS_PREFIX = '@fit_fuel_dynamic_slots_';
 
+// The app setting holding the store section names.
+const SECTION_NAMES_KEY = '@fit_fuel_setting_section_names';
+
 // The entries each reset removes besides the per-day snack slots, which every
 // reset removes. A reset takes along what is built on its part (see DataReset).
 const DISH_KEYS = [STORAGE_KEYS.MEAL_PLANS, STORAGE_KEYS.DISHES, STORAGE_KEYS.WEEK_PRESETS];
 const RESET_KEYS: Record<DataReset, readonly string[]> = {
     planner: [STORAGE_KEYS.MEAL_PLANS],
     dishes: DISH_KEYS,
-    ingredients: [...DISH_KEYS, STORAGE_KEYS.INGREDIENTS],
+    // Store sections only sort ingredients, so they go with them (#237).
+    ingredients: [...DISH_KEYS, STORAGE_KEYS.INGREDIENTS, SECTION_NAMES_KEY],
 };
 
 /**
