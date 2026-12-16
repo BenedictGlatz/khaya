@@ -52,6 +52,8 @@ export const clearAllDataFromDB = async (): Promise<boolean> => {
 // A reset takes along what is built on its part (see DataReset).
 const PLANNER_TABLES = ['meal_plan_tuning', 'meal_plans', 'dynamic_slots'];
 const DISH_TABLES = [...PLANNER_TABLES, 'week_preset_days', 'week_presets', 'dish_ingredients', 'dishes'];
+// The app setting holding the store section names.
+const SECTION_NAMES_SETTING = 'section_names';
 const RESET_TABLES: Record<DataReset, readonly string[]> = {
     planner: PLANNER_TABLES,
     dishes: DISH_TABLES,
@@ -69,6 +71,10 @@ export const resetDataInDB = async (part: DataReset): Promise<boolean> => {
         await database.withTransactionAsync(async () => {
             for (const table of RESET_TABLES[part]) {
                 await database.execAsync(`DELETE FROM ${table};`);
+            }
+            // Store sections only sort ingredients, so they go with them (#237).
+            if (part === 'ingredients') {
+                await database.runAsync('DELETE FROM app_settings WHERE key = ?', [SECTION_NAMES_SETTING]);
             }
         });
         return true;
