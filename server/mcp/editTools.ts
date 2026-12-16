@@ -1,6 +1,6 @@
 /**
  * The MCP tools that correct what the user saved: an ingredient's values, a
- * dish's recipe, and deleting a week preset. A dish's totals are always worked
+ * dish's recipe, deleting ingredients no dish uses, and deleting a week preset. A dish's totals are always worked
  * out again from its ingredients, and changing an ingredient does that for
  * every dish using it, so the planner shows the corrected kcal at once.
  */
@@ -17,6 +17,8 @@ import {
 
 const MAX_ID = Number.MAX_SAFE_INTEGER;
 const MAX_PRESET_ID_LENGTH = 100;
+/** The most ingredients one delete_ingredients call removes. */
+export const MAX_DELETED_INGREDIENTS = 200;
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -88,6 +90,47 @@ export const updateIngredient = async (context: ToolContext, args: ToolArguments
         per100g: { calories: updated.caloriesPer100g, protein: updated.proteinPer100g, carbs: updated.carbsPer100g, fat: updated.fatPer100g },
         dishesRecalculated: changedDishes.map(dish => dish.name),
     };
+};
+
+/**
+ * delete_ingredients: removes ingredients on every device. All or nothing: an
+ * unknown id, or an ingredient a dish still uses, stops the whole call, and the
+ * answer names those dishes, so Claude changes them first (update_dish) and no
+ * dish is left pointing at an ingredient that is gone.
+ * @param context - Who is asking
+ * @param args - `ids`, the ingredient ids to delete
+ * @returns The names of the deleted ingredients
+ */
+export const deleteIngredients = async (context: ToolContext, args: ToolArguments): Promise<unknown> => {
+    const value = args.ids;
+    const isIdList = Array.isArray(value) && value.length > 0 && value.length <= MAX_DELETED_INGREDIENTS
+        && value.every(id => Number.isInteger(id) && (id as number) >= 1 && (id as number) <= MAX_ID);
+    if (!isIdList) throw new ToolInputError(`"ids" must be a list of 1 to ${MAX_DELETED_INGREDIENTS} ingredient ids.`);
+    const ids = new Set(value as number[]);
+
+    const [ingredients, dishes] = await Promise.all([loadIngredients(context), loadDishes(context)]);
+    const byId = new Map(ingredients.map(ingredient => [ingredient.id, ingredient]));
+    const unknown = [...ids].filter(id => !byId.has(id));
+    if (unknown.length > 0) {
+        throw new ToolInputError(`No ingredient has the id ${unknown.join(', ')}. list_ingredients shows the ingredients there are.`);
+    }
+
+    // For every ingredient a dish still uses: which dishes.
+    const usedIn: string[] = [];
+    for (const id of ids) {
+        const dishNames = dishes
+            .filter(dish => Array.isArray(dish.ingredients) && dish.ingredients.some(line => line.ingredientId === id))
+            .map(dish => `${dish.name} (id ${dish.id})`);
+        if (dishNames.length > 0) usedIn.push(`${byId.get(id)?.name ?? id} is used by ${dishNames.join(', ')}`);
+    }
+    if (usedIn.length > 0) {
+        throw new ToolInputError(`Nothing was deleted: ${usedIn.join('; ')}. `
+            + 'Take it out of those dishes with update_dish (or ask the user), then delete it.');
+    }
+
+    // Removed records: every device drops the ingredients on its next pull.
+    await writeParts(context, DATA_KEYS.ingredients, new Map([...ids].map(id => [String(id), null])));
+    return { deleted: [...ids].map(id => byId.get(id)?.name) };
 };
 
 /**

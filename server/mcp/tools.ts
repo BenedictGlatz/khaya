@@ -8,7 +8,7 @@ import { MEAL_TOOLS } from './mealTools';
 import { SECTION_TOOLS } from './sectionTools';
 import { DATE, GRAMS_PER_100G, INGREDIENT_LINES, NO_ARGUMENTS, SLOT, WEEK_START } from './toolSchemas';
 import type { Tool } from './toolSchemas';
-import { deletePreset, updateDish, updateIngredient } from './editTools';
+import { MAX_DELETED_INGREDIENTS, deleteIngredients, deletePreset, updateDish, updateIngredient } from './editTools';
 import { applyPreset, listPresets, savePreset } from './presetTools';
 import { getPlannerWeeks } from './weekTools';
 import { MAX_CALORIES_PER_100G, MAX_DISHES_PER_SLOT, addDish, addIngredient, clearMeal, setMeal } from './writeTools';
@@ -216,6 +216,30 @@ export const TOOLS: readonly Tool[] = [
         },
         annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
         run: updateIngredient,
+    },
+    {
+        name: 'delete_ingredients',
+        title: 'Delete ingredients',
+        description: 'Deletes saved ingredients on every device, for instance duplicates or ones the user no longer buys. '
+            + 'An ingredient a dish still uses is not deleted: then nothing is deleted and the answer names those dishes; '
+            + 'take it out of them with update_dish first (or swap in another ingredient), after asking the user. '
+            + 'Confirm with the user which ingredients to delete before calling this.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                ids: {
+                    type: 'array',
+                    items: { type: 'integer', minimum: 1 },
+                    minItems: 1,
+                    maxItems: MAX_DELETED_INGREDIENTS,
+                    description: 'Ingredient ids from list_ingredients.',
+                },
+            },
+            required: ['ids'],
+            additionalProperties: false,
+        },
+        annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
+        run: deleteIngredients,
     },
     {
         name: 'save_preset',

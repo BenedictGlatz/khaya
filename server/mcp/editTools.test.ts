@@ -5,7 +5,7 @@ import { sqliteD1 } from '../sqliteD1.test-helper';
 import { ensureSchema } from '../schema';
 import { pushRecords } from '../sync';
 import type { SyncRecordIn } from '../sync';
-import { deletePreset, updateDish, updateIngredient } from './editTools';
+import { deleteIngredients, deletePreset, updateDish, updateIngredient } from './editTools';
 import { ToolInputError } from './toolInput';
 import { DATA_KEYS, readList, readParts } from './userRecords';
 import type { ToolContext } from './userRecords';
@@ -77,6 +77,31 @@ describe('update_dish', () => {
         expect(await storedDish(10)).toMatchObject({ name: 'Skyr bowl', ingredients: [{ ingredientId: 1, grams: 300 }], totalCalories: 210 });
         await expect(updateDish(context, { id: 10, ingredients: [{ ingredientId: 7, grams: 1 }] })).rejects.toThrow('No ingredient has the id 7');
         await expect(updateDish(context, { id: 99 })).rejects.toThrow('No dish has the id 99');
+    });
+});
+
+describe('delete_ingredients', () => {
+    it('deletes ingredients no dish uses, on every device', async () => {
+        await pushRecords(context.db, ME, [
+            stored(DATA_KEYS.ingredients, '3', { ...skyr, id: 3, name: 'Old skyr' }),
+            stored(DATA_KEYS.ingredients, '4', { ...oats, id: 4, name: 'Spare oats' }),
+        ]);
+        expect(await deleteIngredients(context, { ids: [3, 4] })).toEqual({ deleted: ['Old skyr', 'Spare oats'] });
+        const names = ((await readList(context, DATA_KEYS.ingredients)) as { name: string }[]).map(item => item.name);
+        expect(names).toEqual(['Skyr', 'Oats']);
+    });
+
+    it('deletes nothing while a dish uses one of them, and names the dishes', async () => {
+        await pushRecords(context.db, ME, [stored(DATA_KEYS.ingredients, '3', { ...skyr, id: 3, name: 'Old skyr' })]);
+        await expect(deleteIngredients(context, { ids: [3, 2] }))
+            .rejects.toThrow('Nothing was deleted: Oats is used by Skyr bowl (id 10), Porridge (id 11)');
+        expect(await readList(context, DATA_KEYS.ingredients)).toHaveLength(3);
+    });
+
+    it('refuses an unknown id or an empty list', async () => {
+        await expect(deleteIngredients(context, { ids: [99] })).rejects.toThrow('No ingredient has the id 99');
+        await expect(deleteIngredients(context, { ids: [] })).rejects.toThrow(ToolInputError);
+        await expect(deleteIngredients(context, { ids: ['1'] })).rejects.toThrow(ToolInputError);
     });
 });
 

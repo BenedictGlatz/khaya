@@ -60,6 +60,7 @@ formats, so a change by Claude reaches every device like an edit on another devi
 | `list_presets()` | Saved week presets: dishes per day and slot, kcal per day and the average, to pick the closest |
 | `save_preset(name, start)` | Save the meals of the week from `start` as a preset, as the app's "save this week" does, with portions, tuned amounts and one-off meals |
 | `apply_preset(presetId, start)` | Lay a preset over the week from `start`: each preset day replaces that day, the others stay |
+| `delete_ingredients(ids)` | Delete ingredients on every device; none at all while a dish still uses one, and the answer names those dishes |
 | `delete_preset(presetId)` | Delete a preset on every device; weeks it was applied to keep their meals |
 | `list_store_sections()` | The store sections in the shopping list's order, each with its ingredients, and the ingredients in none |
 | `set_ingredient_sections(assignments)` | File ingredients under sections (`section: 0` for none) |
