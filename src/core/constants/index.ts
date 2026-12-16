@@ -126,3 +126,12 @@ export const MS_PER_SECOND = 1000;
 
 /** How long the planner's dates take to slide out, and the new week's to slide in (ms). */
 export const WEEK_SLIDE_DURATION_MS = 180;
+
+/**
+ * The longest the notes for Claude may be (Settings → Claude). Claude gets them
+ * with every connection, so they stay short enough not to crowd out the rest.
+ */
+export const MAX_CLAUDE_NOTES_LENGTH = 2000;
+
+/** How long after the last keystroke the notes for Claude are saved, in ms. */
+export const CLAUDE_NOTES_SAVE_DELAY_MS = 800;

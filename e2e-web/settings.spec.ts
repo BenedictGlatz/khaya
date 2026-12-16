@@ -53,3 +53,18 @@ test('switching to German changes the texts, and back', async ({ page }) => {
     await general.getByText('English', { exact: true }).click();
     await expect(general.getByText('General', { exact: true })).toBeVisible();
 });
+
+test('notes for Claude are saved as typed and kept', async ({ page }) => {
+    await openApp(page);
+    await page.getByTestId('dashboard-settings').click();
+    await page.getByTestId('settings-open-claude').click();
+    const notes = page.getByTestId('claude-notes');
+    await notes.fill('Mornings muesli. Dinner warm.');
+    await expect(page.getByTestId('claude-notes-state')).toHaveText('Saved');
+    await expect.poll(() => stored(page, '@fit_fuel_setting_claude_notes')).toBe('Mornings muesli. Dinner warm.');
+
+    await page.reload();
+    await page.getByTestId('dashboard-settings').click();
+    await page.getByTestId('settings-open-claude').click();
+    await expect(page.getByTestId('claude-notes')).toHaveValue('Mornings muesli. Dinner warm.');
+});

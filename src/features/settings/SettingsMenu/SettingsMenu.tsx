@@ -14,8 +14,8 @@ import strings from './SettingsMenu.i18n';
 export interface SettingsMenuProps {
     /** Opens one page of the settings. */
     onOpen: (page: SettingsPage) => void;
-    /** Whether to list the cloud page, which only the web app has. */
-    showCloud: boolean;
+    /** Whether to list the cloud and Claude pages, which only the web app has. */
+    showWebPages: boolean;
     /** Whether the cloud sync needs attention, shown as a dot on its row. */
     cloudAttention: SyncAttention;
     /** The app version to show below the list. */
@@ -23,7 +23,8 @@ export interface SettingsMenuProps {
 }
 
 // The pages in the order the menu lists them. Resetting comes last, apart from the rest.
-const EVERYDAY_PAGES: SettingsPage[] = ['general', 'goals', 'cloud', 'data'];
+const EVERYDAY_PAGES: SettingsPage[] = ['general', 'goals', 'cloud', 'claude', 'data'];
+const WEB_PAGES: ReadonlySet<SettingsPage> = new Set(['cloud', 'claude']);
 
 /**
  * The first view of Settings: one row per page, each with what it holds and
@@ -31,12 +32,12 @@ const EVERYDAY_PAGES: SettingsPage[] = ['general', 'goals', 'cloud', 'data'];
  * @param props - Component props, see {@link SettingsMenuProps}
  * @returns The rendered menu
  */
-const SettingsMenu = ({ onOpen, showCloud, cloudAttention, version }: SettingsMenuProps): ReactElement => {
+const SettingsMenu = ({ onOpen, showWebPages, cloudAttention, version }: SettingsMenuProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     const styles = createStyles(colors);
 
-    const pages = EVERYDAY_PAGES.filter(page => page !== 'cloud' || showCloud);
+    const pages = EVERYDAY_PAGES.filter(page => showWebPages || !WEB_PAGES.has(page));
 
     // One row: the page's title, what it holds, and an arrow. Rows after the
     // first in a card get a line above them.

@@ -8,6 +8,8 @@ import { MEAL_TOOLS } from './mealTools';
 import { checkMeal } from './checkTools';
 import { getWeightHistory } from './weightTools';
 import { setPhase } from './phaseTools';
+import { getPlanningNotes, updatePlanningNotes } from './notesTools';
+import { MAX_CLAUDE_NOTES_LENGTH } from '@core/constants';
 import { MAX_DELETED_DISHES, deleteDishes } from './dishTools';
 import { SECTION_TOOLS } from './sectionTools';
 import { MAX_SHOPPING_DAYS, getShoppingList } from './shoppingTools';
@@ -22,6 +24,31 @@ export type { Tool } from './toolSchemas';
 
 /** Every tool, in the order `tools/list` returns them. */
 export const TOOLS: readonly Tool[] = [
+    {
+        name: 'get_planning_notes',
+        title: 'Read the planning notes',
+        description: 'The user\'s planning notes, written in the app (Settings → Claude): how they like to eat, e.g. '
+            + 'muesli in the morning, bread at lunch, a warm dinner. Read them before planning or suggesting meals, and '
+            + 'follow them.',
+        inputSchema: NO_ARGUMENTS,
+        annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+        run: getPlanningNotes,
+    },
+    {
+        name: 'update_planning_notes',
+        title: 'Change the planning notes',
+        description: 'Replaces the user\'s planning notes with a new text, when the user asks you to remember a lasting '
+            + 'preference ("remember: dinner warm") or to change one. Read them first with get_planning_notes and keep '
+            + 'what still holds, in the user\'s own style; the user sees and edits them in the app.',
+        inputSchema: {
+            type: 'object',
+            properties: { notes: { type: 'string', maxLength: MAX_CLAUDE_NOTES_LENGTH, description: 'The whole new text.' } },
+            required: ['notes'],
+            additionalProperties: false,
+        },
+        annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
+        run: updatePlanningNotes,
+    },
     {
         name: 'get_targets',
         title: 'Daily targets',

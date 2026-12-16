@@ -1,6 +1,6 @@
 import { loadAllIngredientsFromDB, loadAppSettingFromDB, saveAppSettingToDB, updateIngredientInDB } from '../database';
 import type { Ingredient } from '../types';
-import { moveSection } from './preferences';
+import { loadClaudeNotes, moveSection, saveClaudeNotes } from './preferences';
 
 jest.mock('../database', () => ({
     loadAllIngredientsFromDB: jest.fn(),
@@ -38,5 +38,23 @@ describe('moveSection', () => {
         expect(await moveSection('2', 1)).toEqual({ 1: 'Produce', 2: 'Bakery', 3: 'Dairy' });
         expect(saveAppSettingToDB).not.toHaveBeenCalled();
         expect(updateIngredientInDB).not.toHaveBeenCalled();
+    });
+});
+
+describe('notes for Claude', () => {
+    beforeEach(() => jest.clearAllMocks());
+
+    it('are stored as an app setting of their own', async () => {
+        expect(await saveClaudeNotes('Dinner warm')).toBe(true);
+        expect(saveAppSettingToDB).toHaveBeenCalledWith('claude_notes', 'Dinner warm');
+    });
+
+    it('read back as text, and as empty text when none or something else is stored', async () => {
+        jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce('Dinner warm');
+        expect(await loadClaudeNotes()).toBe('Dinner warm');
+        jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce(null);
+        expect(await loadClaudeNotes()).toBe('');
+        jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce({ not: 'text' });
+        expect(await loadClaudeNotes()).toBe('');
     });
 });

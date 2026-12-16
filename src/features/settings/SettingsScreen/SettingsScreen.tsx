@@ -21,18 +21,19 @@ import DataSettings from '@features/settings/DataSettings';
 import ResetSettings from '@features/settings/ResetSettings';
 import HealthImportSection from '@features/settings/HealthImportSection';
 import CloudSyncSection from '@features/settings/CloudSyncSection';
+import ClaudeNotes from '@features/settings/ClaudeNotes';
 import type { SettingsPage } from '@features/settings/settingsPages';
 import { useSettings } from './useSettings';
 import { useDataActions } from './useDataActions';
 import strings from './SettingsScreen.i18n';
 import { TOP_FADE_HEIGHT } from '@core/constants';
 
-// The cloud sync and the weight import run through the web app's server, so only the web app has that page.
-const HAS_CLOUD = Platform.OS === 'web';
+// The cloud sync, the weight import and Claude work on the web app's account, so only the web app has those pages.
+const HAS_WEB_PAGES = Platform.OS === 'web';
 
 /**
  * Settings. Without a page it shows the menu of pages; with one (the route's
- * `page` param) that page: general, profile and goals, cloud (web only), data
+ * `page` param) that page: general, profile and goals, cloud and Claude (web only), data
  * and backup, or resetting data. A page opens as the same route again, so the
  * back arrow, Android's back button and the swipe back return to the menu.
  * @param props - Screen props from the navigator
@@ -70,6 +71,8 @@ const SettingsScreen = ({ navigation, route }: RootScreenProps<'Settings'>): Rea
                         <HealthImportSection origin={window.location.origin} />
                     </View>
                 );
+            case 'claude':
+                return <ClaudeNotes />;
             case 'data':
                 return <DataSettings actions={dataActions} />;
             case 'reset':
@@ -78,7 +81,7 @@ const SettingsScreen = ({ navigation, route }: RootScreenProps<'Settings'>): Rea
                 return (
                     <SettingsMenu
                         onOpen={openPage}
-                        showCloud={HAS_CLOUD}
+                        showWebPages={HAS_WEB_PAGES}
                         cloudAttention={attention}
                         version={versionLabel(process.env.EXPO_PUBLIC_BUILD_ID)}
                     />
