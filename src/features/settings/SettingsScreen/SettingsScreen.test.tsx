@@ -1,13 +1,14 @@
 import React from 'react';
 import { Alert } from 'react-native';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
-import { clearAllData, exportAllData, importAllData, loadUserProfile, saveUserProfile } from '@core/storage';
+import { clearAllData, exportAllData, importAllData, loadUserProfile, resetData, saveUserProfile } from '@core/storage';
 import type { UserProfile } from '@core/storage/types';
 import { shareBackupFile } from '@core/backup/shareBackupFile';
 import { pickBackupFile } from '@core/backup/pickBackupFile';
 import { prepareBackup } from '@core/backup/backupFile';
 import { APP_VERSION } from '@core/constants/appVersion';
 import type { RootScreenProps } from '@navigation/types';
+import type { SettingsPage } from '@features/settings/settingsPages';
 import { ThemeProvider } from '@theme/ThemeContext';
 import SettingsScreen from './SettingsScreen';
 
@@ -19,10 +20,12 @@ jest.mock('@core/utils/seedDatabase', () => ({
     seedDatabase: jest.fn(() => Promise.resolve({ success: true, ingredientsAdded: 3, dishesAdded: 2 })),
 }));
 
-const navigation = { navigate: jest.fn(), goBack: jest.fn(), reset: jest.fn() };
+const navigation = { navigate: jest.fn(), push: jest.fn(), goBack: jest.fn(), reset: jest.fn() };
 
-const renderScreen = () => {
-    const props = { navigation, route: { key: 'Settings', name: 'Settings' } } as unknown as RootScreenProps<'Settings'>;
+// Without a page: the settings menu; with one: that page.
+const renderScreen = (page?: SettingsPage) => {
+    const route = { key: 'Settings', name: 'Settings', params: page ? { page } : undefined };
+    const props = { navigation, route } as unknown as RootScreenProps<'Settings'>;
     return render(<ThemeProvider><SettingsScreen {...props} /></ThemeProvider>);
 };
 
@@ -30,6 +33,8 @@ describe('SettingsScreen', () => {
     afterEach(() => {
         jest.restoreAllMocks();
         navigation.navigate.mockClear();
+        navigation.push.mockClear();
+        jest.mocked(resetData).mockClear();
         navigation.goBack.mockClear();
         navigation.reset.mockClear();
         jest.mocked(clearAllData).mockClear();
@@ -43,21 +48,40 @@ describe('SettingsScreen', () => {
         return buttons?.find(button => button.style === style)?.onPress?.();
     };
 
-    it('shows the version from app.json', async () => {
+    it('shows the version from app.json under the menu', async () => {
         const { findByText } = renderScreen();
-        expect(await findByText(APP_VERSION)).toBeTruthy();
+        expect(await findByText(new RegExp(APP_VERSION.replace(/\./g, '\\.')))).toBeTruthy();
         await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
     });
 
+    it('lists the pages and opens each as the settings route with its page', async () => {
+        const { getByTestId, queryByTestId, getByText } = renderScreen();
+        await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
+        expect(getByText('SettingsScreen:header')).toBeTruthy();
+        // The cloud page needs the web app's server, so the phone app does not list it.
+        expect(queryByTestId('settings-open-cloud')).toBeNull();
+        for (const page of ['general', 'goals', 'data', 'reset'] as const) {
+            fireEvent.press(getByTestId(`settings-open-${page}`));
+            expect(navigation.push).toHaveBeenLastCalledWith('Settings', { page });
+        }
+    });
+
+    it('titles a page with its name from the menu', async () => {
+        const { getByText, getByTestId } = renderScreen('general');
+        await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
+        expect(getByTestId('screen-settings-general')).toBeTruthy();
+        expect(getByText('SettingsMenu:general')).toBeTruthy();
+    });
+
     it('asks for a complete profile while there is no TDEE, and hides the preview', async () => {
-        const { findAllByText, queryByText } = renderScreen();
+        const { findAllByText, queryByText } = renderScreen('goals');
         expect(await findAllByText('PhaseCard:completeProfile')).toHaveLength(2);
         expect(queryByText('CaloriePreview:title')).toBeNull();
     });
 
     it('stores the chosen week start day', async () => {
         jest.mocked(saveUserProfile).mockClear();
-        const { getByText } = renderScreen();
+        const { getByText } = renderScreen('general');
         await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
         fireEvent.press(getByText('WeekStartPicker:fri'));
         await waitFor(() => expect(saveUserProfile).toHaveBeenCalledWith(
@@ -66,16 +90,16 @@ describe('SettingsScreen', () => {
     });
 
     it('opens the profile and goes back', async () => {
-        const { getByText, getByLabelText } = renderScreen();
+        const { getByText, getByLabelText } = renderScreen('goals');
         await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
-        fireEvent.press(getByText('SettingsScreen:editProfile'));
+        fireEvent.press(getByText('GoalSettings:editProfile'));
         expect(navigation.navigate).toHaveBeenCalledWith('ProfileSetup');
         fireEvent.press(getByLabelText('SettingsScreen:back'));
         expect(navigation.goBack).toHaveBeenCalled();
     });
 
     it('exports everything as a backup file and offers it for sharing', async () => {
-        const { getByTestId } = renderScreen();
+        const { getByTestId } = renderScreen('data');
         await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
         fireEvent.press(getByTestId('settings-export-data'));
         await waitFor(() => expect(shareBackupFile).toHaveBeenCalledWith(
@@ -89,7 +113,7 @@ describe('SettingsScreen', () => {
         // The screen logs the failure; keep that out of the test output.
         jest.spyOn(console, 'error').mockImplementation(() => undefined);
         const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
-        const { getByTestId } = renderScreen();
+        const { getByTestId } = renderScreen('data');
         await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
         fireEvent.press(getByTestId('settings-export-data'));
         await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('SettingsScreen:exportData', 'SettingsScreen:exportDataFailed'));
@@ -99,7 +123,7 @@ describe('SettingsScreen', () => {
         const backup = prepareBackup({ platform: 'native', tables: { dishes: [{ id: 7 }] } }, new Date(), '1.0.0');
         jest.mocked(pickBackupFile).mockResolvedValueOnce(backup.json);
         const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
-        const { getByTestId } = renderScreen();
+        const { getByTestId } = renderScreen('data');
         await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
         // After the restore, the profile from the backup is there.
         jest.mocked(loadUserProfile).mockResolvedValueOnce({ name: 'Alex' } as UserProfile);
@@ -114,7 +138,7 @@ describe('SettingsScreen', () => {
 
     it('does nothing when no file is picked', async () => {
         const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
-        const { getByTestId } = renderScreen();
+        const { getByTestId } = renderScreen('data');
         await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
         fireEvent.press(getByTestId('settings-restore-data'));
         await waitFor(() => expect(pickBackupFile).toHaveBeenCalled());
@@ -125,7 +149,7 @@ describe('SettingsScreen', () => {
     it('says so when the picked file is not a backup', async () => {
         jest.mocked(pickBackupFile).mockResolvedValueOnce('{"some":"thing"}');
         const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
-        const { getByTestId } = renderScreen();
+        const { getByTestId } = renderScreen('data');
         await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
         fireEvent.press(getByTestId('settings-restore-data'));
         await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('SettingsScreen:restoreData', 'SettingsScreen:restoreNotABackup'));
@@ -134,7 +158,7 @@ describe('SettingsScreen', () => {
 
     it('clears all data after confirmation and starts over on the welcome screen', async () => {
         const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
-        const { getByTestId } = renderScreen();
+        const { getByTestId } = renderScreen('reset');
         await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
         fireEvent.press(getByTestId('settings-clear-all-data'));
         expect(alertSpy).toHaveBeenCalledWith('SettingsScreen:clearAllData', 'SettingsScreen:clearAllDataMessage', expect.any(Array));
@@ -145,7 +169,7 @@ describe('SettingsScreen', () => {
 
     it('keeps everything when the confirmation is cancelled', async () => {
         const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
-        const { getByTestId } = renderScreen();
+        const { getByTestId } = renderScreen('reset');
         await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
         fireEvent.press(getByTestId('settings-clear-all-data'));
         await pressDialogButton(alertSpy, 'cancel');
@@ -156,7 +180,7 @@ describe('SettingsScreen', () => {
     it('stays and says so when clearing fails', async () => {
         jest.mocked(clearAllData).mockResolvedValueOnce(false);
         const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
-        const { getByTestId } = renderScreen();
+        const { getByTestId } = renderScreen('reset');
         await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
         fireEvent.press(getByTestId('settings-clear-all-data'));
         await pressDialogButton(alertSpy, 'destructive');
@@ -166,9 +190,49 @@ describe('SettingsScreen', () => {
 
     it('reports what seeding added', async () => {
         const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
-        const { getByText } = renderScreen();
+        const { getByText } = renderScreen('data');
         await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
-        fireEvent.press(getByText('SettingsScreen:seedSampleData'));
+        fireEvent.press(getByText('DataSettings:seedSampleData'));
         await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('SettingsScreen:seedSampleData', 'SettingsScreen:seedSuccess'));
+    });
+
+    it('resets the dishes after confirmation and says it is done, staying in Settings', async () => {
+        const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+        const { getByTestId } = renderScreen('reset');
+        await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
+        fireEvent.press(getByTestId('settings-reset-dishes'));
+        expect(alertSpy).toHaveBeenCalledWith('SettingsScreen:resetDishes', 'SettingsScreen:resetDishesMessage', expect.any(Array));
+        await pressDialogButton(alertSpy, 'destructive');
+        expect(resetData).toHaveBeenCalledWith('dishes');
+        expect(alertSpy).toHaveBeenLastCalledWith('SettingsScreen:resetDishes', 'SettingsScreen:resetDone');
+        expect(navigation.reset).not.toHaveBeenCalled();
+    });
+
+    it('offers to empty the planner and to reset the ingredients, each asking first', async () => {
+        const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+        const { getByTestId } = renderScreen('reset');
+        await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
+        fireEvent.press(getByTestId('settings-reset-planner'));
+        expect(alertSpy).toHaveBeenLastCalledWith('SettingsScreen:resetPlanner', 'SettingsScreen:resetPlannerMessage', expect.any(Array));
+        fireEvent.press(getByTestId('settings-reset-ingredients'));
+        expect(alertSpy).toHaveBeenLastCalledWith(
+            'SettingsScreen:resetIngredients', 'SettingsScreen:resetIngredientsMessage', expect.any(Array),
+        );
+        expect(resetData).not.toHaveBeenCalled();
+    });
+
+    it('keeps everything when a reset is cancelled, and says so when one fails', async () => {
+        const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+        const { getByTestId } = renderScreen('reset');
+        await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
+        fireEvent.press(getByTestId('settings-reset-planner'));
+        await pressDialogButton(alertSpy, 'cancel');
+        expect(resetData).not.toHaveBeenCalled();
+
+        alertSpy.mockClear();
+        jest.mocked(resetData).mockResolvedValueOnce(false);
+        fireEvent.press(getByTestId('settings-reset-planner'));
+        await pressDialogButton(alertSpy, 'destructive');
+        expect(alertSpy).toHaveBeenLastCalledWith('SettingsScreen:resetPlanner', 'SettingsScreen:resetFailed');
     });
 });

@@ -1,6 +1,7 @@
 import type { CompositeScreenProps, NavigatorScreenParams } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { MaterialTopTabScreenProps } from '@react-navigation/material-top-tabs';
+import type { SettingsPage } from '@features/settings/settingsPages';
 
 /**
  * The five screens of the bottom bar. They live side by side in one pager
@@ -23,7 +24,8 @@ export type RootStackParamList = {
     Welcome: undefined;
     ProfileSetup: undefined;
     Tabs: NavigatorScreenParams<TabParamList> | undefined;
-    Settings: undefined;
+    /** Without a page: the settings menu; with one: that page of it. */
+    Settings: { page?: SettingsPage } | undefined;
 };
 
 /** The name of one of the tab screens. */

@@ -179,7 +179,7 @@ What they cover: the bottom bar and tab swipes, Settings, the planner (picking a
 portions by button and slider, fine-tuning, one-off meals, the week swipe and arrows), presets
 keeping portions, tuning and one-off meals, ingredient → dish → plan, buying from the shopping list
 into the stock, store sections dragged to another place (shopping list and ingredient form), offline use and the sync button, opening again offline through the service worker,
-a backup restored completely in a fresh browser and *Clear All Data*, the weight entry, dark mode
+a backup restored completely in a fresh browser, *Clear All Data* and the resets of the dishes and the planner, the weight entry, dark mode
 and the language.
 
 ## 4. Trying the app by hand
@@ -246,6 +246,10 @@ fresh install (web: clear site data; emulator: uninstall the app) so onboarding 
 - [ ] Checking items off works.
 
 **Settings**
+- [ ] The menu opens each page (General, Profile & goals, Cloud & Apple Health on the web, Data &
+      backup, Reset data), and Back returns to the menu.
+- [ ] Reset data: each reset asks first, and afterwards the tabs show what it left (emptying the
+      planner keeps the dishes; resetting dishes keeps the ingredients).
 - [ ] Dark/light switch changes every screen.
 - [ ] Switching EN/DE changes every visible text (no raw keys like `diet.title`).
 - [ ] Changing the goal phase changes the calorie target on the dashboard.

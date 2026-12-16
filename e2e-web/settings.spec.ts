@@ -20,7 +20,8 @@ test('a logged weight shows on Start and is kept', async ({ page }) => {
 test('dark mode can be switched off and on', async ({ page }) => {
     await openApp(page);
     await page.getByTestId('dashboard-settings').click();
-    const settings = page.getByTestId('screen-settings');
+    await page.getByTestId('settings-open-general').click();
+    const settings = page.getByTestId('screen-settings-general');
     await expect(settings).toBeVisible();
     const background = () => settings.evaluate(element => getComputedStyle(element).backgroundColor);
     const dark = await background();
@@ -34,14 +35,21 @@ test('dark mode can be switched off and on', async ({ page }) => {
 test('switching to German changes the texts, and back', async ({ page }) => {
     await openApp(page);
     await page.getByTestId('dashboard-settings').click();
-    const settings = page.getByTestId('screen-settings');
-    await settings.getByText('Deutsch', { exact: true }).click();
-    await expect(settings.getByText('Einstellungen', { exact: true })).toBeVisible();
+    await page.getByTestId('settings-open-general').click();
+    const general = page.getByTestId('screen-settings-general');
+    await general.getByText('Deutsch', { exact: true }).click();
+    await expect(general.getByText('Allgemein', { exact: true })).toBeVisible();
 
-    await settings.getByLabel('Zurück').click();
+    // Back to the menu, now in German, and on to Start.
+    await general.getByLabel('Zurück', { exact: true }).click();
+    const menu = page.getByTestId('screen-settings');
+    await expect(menu.getByText('Einstellungen', { exact: true })).toBeVisible();
+    await expect(menu.getByText('Daten zurücksetzen', { exact: true })).toBeVisible();
+    await menu.getByLabel('Zurück', { exact: true }).click();
     await expect(page.getByTestId('tab-home')).toContainText('Start');
 
     await page.getByTestId('dashboard-settings').click();
-    await settings.getByText('English', { exact: true }).click();
-    await expect(settings.getByText('Settings', { exact: true })).toBeVisible();
+    await page.getByTestId('settings-open-general').click();
+    await general.getByText('English', { exact: true }).click();
+    await expect(general.getByText('General', { exact: true })).toBeVisible();
 });

@@ -19,7 +19,7 @@ export interface HealthImportSectionProps {
 type Field = 'address' | 'key';
 
 /**
- * Settings → Apple Health, in the web app: creates the key the iOS Shortcut
+ * Settings → Cloud & Apple Health → Apple Health, in the web app: creates the key the iOS Shortcut
  * sends the weight with, and shows it once together with the address to send to.
  * @param props - Component props, see {@link HealthImportSectionProps}
  * @returns The section

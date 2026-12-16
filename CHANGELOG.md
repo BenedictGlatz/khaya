@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Reset single parts of your data in Settings → Reset data: *Empty the planner* removes every planned meal (dishes, ingredients and presets stay), *Reset dishes* deletes the dishes with the planner and the week presets made of them (ingredients stay), *Reset ingredients* deletes the ingredients with everything made of them; profile, weights and store section names stay. Each asks first, and in the web app it reaches your account too. *Clear All Data* moved there as well
 - Claude can look after your store sections through the Fit Fuel connector: sort ingredients into sections ("put my ingredients in the right sections"), and rename, add, reorder or remove sections ("my store has the dairy right after the bakery"). Start a new chat in the Claude app for the new tools to appear
 - Store sections can be put in the order of your store: hold a section (its heading on the shopping list, its whole tile in the ingredient form) and drag it up or down. It follows the finger while the others slide aside, and the page does not scroll meanwhile; the shopping list folds to its headings during the drag. The sections are numbered anew and every ingredient keeps its section. In the ingredient form a tap on a section's name renames it
 - Deleting ingredients that dishes still use now warns first: the confirmation names those dishes and says they will show the ingredient without its name and values
@@ -56,6 +57,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Settings are tidied into pages: the first view lists *General* (dark mode, language, week start, notifications), *Profile & goals*, *Cloud & Apple Health* (web app), *Data & backup* and, set apart, *Reset data*, each with what it holds; a tap opens its page and Back returns to the list. The version is shown below the list, and the cloud row carries the same dot as the gear on Start when the sync needs attention
 - When making a dish, a tap on an ingredient's grams selects the 100 g a new line starts with, so typing the amount replaces it instead of adding to it
 - The planner's weekly average adds up all seven days of the planner week (from the start day in the settings, e.g. the shopping day) and divides by 7; a day with nothing planned counts as 0. Before, it averaged only the days with something planned
 - Groundwork for the cloud sync (M4): the web app's data can be read and written as single records (one per ingredient, dish, preset, day of the meal plan, …), ADR 0016. Nothing visible changes yet

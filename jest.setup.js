@@ -180,6 +180,7 @@ jest.mock('./src/core/storage/storage', () => ({
     setMealTuning: jest.fn(() => Promise.resolve(true)),
     saveOneOffMeal: jest.fn(() => Promise.resolve(true)),
     clearAllData: jest.fn(() => Promise.resolve(true)),
+    resetData: jest.fn(() => Promise.resolve(true)),
     exportAllData: jest.fn(() => Promise.resolve({ platform: 'web', entries: {} })),
     applyDataEntries: jest.fn(() => Promise.resolve(true)),
     importAllData: jest.fn(() => Promise.resolve(true)),

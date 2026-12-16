@@ -10,6 +10,8 @@ appId: com.fitfuel.mobile
 # Seed the sample ingredients and dishes from the settings.
 - tapOn:
     id: "dashboard-settings"
+- tapOn:
+    id: "settings-open-data"
 - scrollUntilVisible:
     element:
       id: "settings-seed"

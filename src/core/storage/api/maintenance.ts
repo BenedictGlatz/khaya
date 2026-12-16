@@ -1,12 +1,13 @@
 import {
     clearAllDataFromDB,
+    resetDataInDB,
     exportAllDataFromDB,
     importAllDataToDB,
     applyDataEntriesToDB,
     getDatabaseStats,
 } from '../database';
 import { ensureDbInitialized } from './ensureDb';
-import type { BackupContents, DataEntryChanges, DatabaseStats } from '../types';
+import type { BackupContents, DataEntryChanges, DataReset, DatabaseStats } from '../types';
 
 // ==================== UTILITY ====================
 
@@ -17,6 +18,16 @@ import type { BackupContents, DataEntryChanges, DatabaseStats } from '../types';
 export const clearAllData = async (): Promise<boolean> => {
     await ensureDbInitialized();
     return clearAllDataFromDB();
+};
+
+/**
+ * Delete one part of the data, and what is built on it (see {@link DataReset}).
+ * @param part - Which part to reset
+ * @returns True if reset, false on error
+ */
+export const resetData = async (part: DataReset): Promise<boolean> => {
+    await ensureDbInitialized();
+    return resetDataInDB(part);
 };
 
 /**
