@@ -116,9 +116,24 @@ Goal: the owner talks to Claude in the Claude app and the meal plan changes. See
 - ✅ Single meals (#182): `tune_meal` (ingredient amounts of one planned meal, also to fit a preset
   to the target), `add_one_off_meal` (from a photo or a description), `make_dish_from_one_off`.
 - ✅ Voice tested (#25): voice mode in the Claude app works with the connector.
+- ⏳ Meal prep (#241): on the cooking day, how many portions and grams to cook for the prepped days; in the app and for Claude.
+- ⏳ Hitting the targets (#242): Claude's plans give every day at least the protein target and kcal within ±50 of the target.
 
 Done when: "plan next week's dinners from my dishes, around 700 kcal each" in the Claude app results
 in a correct plan in Fit Fuel after a refresh.
+
+## M8 — Design refresh ⏳
+
+Comes before the paused M6 and M7, though numbered after them.
+
+Goal: a fresher, friendlier look, inspired by modern nutrition trackers such as Yazio, but Fit
+Fuel's own: no copied layouts, icons, colours or brand elements.
+
+- ⏳ Design refresh (#243): mock-ups of Start and the planner first, then a design ADR (colours,
+  radii, spacing, type), then screen by screen.
+
+Done when: the owner is happy with the new look on the iPhone web app and Android, in light and
+dark mode.
 
 ## M6 — Signed builds, $99/year ⏸
 
