@@ -17,8 +17,8 @@ import {
     getUpcomingDates,
     groupBySection,
     stockAfterPurchase,
-} from '../shoppingList';
-import type { ShoppingItem, ShoppingSection } from '../shoppingList';
+} from '@core/calculations';
+import type { ShoppingItem, ShoppingSection } from '@core/calculations';
 
 const logger = createLogger('useShoppingCart');
 

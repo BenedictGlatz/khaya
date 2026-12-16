@@ -106,6 +106,7 @@ Goal: the owner talks to Claude in the Claude app and the meal plan changes. See
 - ✅ Corrections (#168): `update_ingredient` (the dishes' totals follow), `update_dish`, `delete_preset`.
 - ✅ Store sections (#207): `list_store_sections`, `set_ingredient_sections`, `update_store_sections`.
 - ✅ Deleting ingredients (#217): `delete_ingredients`, refused while a dish uses one.
+- ✅ Shopping list (#220): `get_shopping_list`, with the cart's own arithmetic (moved to `@core/calculations`).
 - ✅ Deleting dishes (#219): `delete_dishes`, refused while planned or in a preset unless told to take those meals out.
 - ✅ Single meals (#182): `tune_meal` (ingredient amounts of one planned meal, also to fit a preset
   to the target), `add_one_off_meal` (from a photo or a description), `make_dish_from_one_off`.

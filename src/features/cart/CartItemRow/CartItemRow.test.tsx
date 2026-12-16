@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import CartItemRow from './CartItemRow';
 import { ThemeProvider } from '@theme/ThemeContext';
-import type { ShoppingItem } from '../shoppingList';
+import type { ShoppingItem } from '@core/calculations';
 
 const renderWithTheme = (ui: ReactElement) => render(<ThemeProvider>{ui}</ThemeProvider>);
 

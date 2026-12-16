@@ -1,5 +1,5 @@
 import { shoppingListText } from './shoppingListText';
-import type { ShoppingItem, ShoppingSection } from './shoppingList';
+import type { ShoppingItem, ShoppingSection } from '@core/calculations';
 
 const item = (name: string, packagesToBuy: number): ShoppingItem => ({
     id: name.length, name, totalGrams: 0, gramsInStock: 0, neededGrams: 0, gramsPerPackage: 500,

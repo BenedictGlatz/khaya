@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
-import type { ShoppingItem } from '../shoppingList';
+import type { ShoppingItem } from '@core/calculations';
 import { PackageIcon } from '../CartIcons';
 import { CheckIcon } from '@shared/icons';
 import strings from './CartItemRow.i18n';

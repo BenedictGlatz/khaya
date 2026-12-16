@@ -7,6 +7,7 @@ import { MAX_PLAN_DAYS, getTargets, getWeekPlan, listDishes, listIngredients } f
 import { MEAL_TOOLS } from './mealTools';
 import { MAX_DELETED_DISHES, deleteDishes } from './dishTools';
 import { SECTION_TOOLS } from './sectionTools';
+import { MAX_SHOPPING_DAYS, getShoppingList } from './shoppingTools';
 import { DATE, GRAMS_PER_100G, INGREDIENT_LINES, NO_ARGUMENTS, SLOT, WEEK_START } from './toolSchemas';
 import type { Tool } from './toolSchemas';
 import { MAX_DELETED_INGREDIENTS, deleteIngredients, deletePreset, updateDish, updateIngredient } from './editTools';
@@ -316,4 +317,24 @@ export const TOOLS: readonly Tool[] = [
         run: deletePreset,
     },
     ...SECTION_TOOLS,
+    {
+        name: 'get_shopping_list',
+        title: 'Read the shopping list',
+        description: 'What to buy for the meals planned in a range of days, worked out as the app\'s shopping list does: '
+            + 'the grams the planned dishes need (tuned meals with their tuned amounts; one-off meals add nothing), '
+            + 'minus what is in stock, in whole packages with their price, grouped by store section in the store\'s '
+            + 'order (section null: none set). By default the 7 days from today, as in the app; use get_planner_weeks '
+            + 'for "next week" from the shopping day.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                from: { ...DATE, description: 'The first day (YYYY-MM-DD). Default: today.' },
+                days: { type: 'integer', minimum: 1, maximum: MAX_SHOPPING_DAYS, description: 'How many days. Default 7.' },
+                today: { ...DATE, description: "The user's date (YYYY-MM-DD), if known; else the server's." },
+            },
+            additionalProperties: false,
+        },
+        annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+        run: getShoppingList,
+    },
 ];

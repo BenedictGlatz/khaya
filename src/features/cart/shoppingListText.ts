@@ -2,7 +2,7 @@
  * The shopping list as plain text, for sending to someone or pasting into a
  * notes app. Free of React; the screen passes in the translated words.
  */
-import type { ShoppingSection } from './shoppingList';
+import type { ShoppingSection } from '@core/calculations';
 
 /**
  * Writes what is left to buy as text: a heading, then each store section with
