@@ -35,6 +35,10 @@ const MAP_KEYS: ReadonlySet<DataKey> = new Set([
 // Between key and part in a record id; a character no key or part contains.
 const ID_SEPARATOR = '\u001f';
 
+// Between an item's id and its count in the part of a second item with the same
+// id: the second item with id 5 is part '5~2'. Ids the app makes never hold it.
+const DUPLICATE_MARK = '~';
+
 /**
  * The id of one record, unique across all entries.
  * @param key - The entry's key
@@ -74,7 +78,10 @@ const itemId = (item: unknown): string | null => {
 /**
  * Splits one stored entry into its records. A list or map that is not what it
  * should be (unreadable, or items without ids) stays one whole record, so
- * nothing is ever lost by splitting.
+ * nothing is ever lost by splitting. Items sharing an id (older versions could
+ * give two items one id) each keep a record of their own, the later ones under
+ * '<id>~2', '<id>~3', …: kept whole, such a list would lose another device's
+ * change to one of its items, since item records win over a whole one (#224).
  * @param key - The entry's key
  * @param text - The entry's stored text
  * @returns Part → the record's text
@@ -88,8 +95,10 @@ export const splitEntry = (key: DataKey, text: string): Map<RecordPart, string> 
         const parts = new Map<RecordPart, string>();
         for (const item of list) {
             const id = itemId(item);
-            if (id === null || parts.has(id)) return whole;
-            parts.set(id, JSON.stringify(item));
+            if (id === null) return whole;
+            let part = id;
+            for (let count = 2; parts.has(part); count++) part = `${id}${DUPLICATE_MARK}${count}`;
+            parts.set(part, JSON.stringify(item));
         }
         return parts;
     }
@@ -109,7 +118,7 @@ export const splitEntry = (key: DataKey, text: string): Map<RecordPart, string> 
 
 // Numbers in numeric order, then texts in text order: for ids made from the
 // time of creation this is the order the items were added in.
-const compareIds = (a: string, b: string): number => {
+const compareBaseIds = (a: string, b: string): number => {
     const numberA = Number(a);
     const numberB = Number(b);
     const aIsNumber = a !== '' && Number.isFinite(numberA);
@@ -117,6 +126,20 @@ const compareIds = (a: string, b: string): number => {
     if (aIsNumber && bIsNumber) return numberA - numberB;
     if (aIsNumber !== bIsNumber) return aIsNumber ? -1 : 1;
     return a < b ? -1 : a > b ? 1 : 0;
+};
+
+// A part's item id, and which item with that id it is (1 for the first).
+const readPart = (part: string): { id: string; count: number } => {
+    const at = part.lastIndexOf(DUPLICATE_MARK);
+    const count = at < 0 ? NaN : Number(part.slice(at + 1));
+    return Number.isInteger(count) && count >= 2 ? { id: part.slice(0, at), count } : { id: part, count: 1 };
+};
+
+// By item id, and items sharing an id in the order they were stored.
+const compareIds = (a: string, b: string): number => {
+    const partA = readPart(a);
+    const partB = readPart(b);
+    return compareBaseIds(partA.id, partB.id) || partA.count - partB.count;
 };
 
 /**

@@ -43,10 +43,24 @@ describe('splitEntry and joinEntry', () => {
 
     it('keeps a list whole that it cannot split safely', () => {
         expect(splitEntry(INGREDIENTS, 'not json').get(WHOLE_ENTRY)).toBe('not json');
-        const duplicate = JSON.stringify([{ id: 1 }, { id: 1 }]);
-        expect(splitEntry(INGREDIENTS, duplicate).get(WHOLE_ENTRY)).toBe(duplicate);
         const noIds = JSON.stringify([{ name: 'x' }]);
         expect(splitEntry(INGREDIENTS, noIds).get(WHOLE_ENTRY)).toBe(noIds);
+    });
+
+    it('gives items sharing an id records of their own, and joins them back in order', () => {
+        const list = JSON.stringify([{ id: 1, name: 'a' }, { id: 2, name: 'b' }, { id: 1, name: 'c' }, { id: 1, name: 'd' }]);
+        const parts = splitEntry(INGREDIENTS, list);
+        expect([...parts.keys()]).toEqual(['1', '2', '1~2', '1~3']);
+        expect(JSON.parse(joinEntry(INGREDIENTS, parts) ?? '').map((item: { name: string }) => item.name)).toEqual(['a', 'c', 'd', 'b']);
+    });
+
+    it('keeps the whole list when another device changes one item of a list with a shared id (#224)', () => {
+        const list = JSON.stringify([{ id: 1, name: 'a' }, { id: 1, name: 'c' }, { id: 2, name: 'b' }]);
+        const parts = new Map(splitEntry(INGREDIENTS, list));
+        // Another device renamed item 2; its record replaces this one's.
+        parts.set('2', JSON.stringify({ id: 2, name: 'B' }));
+        expect(JSON.parse(joinEntry(INGREDIENTS, parts) ?? '').map((item: { name: string }) => item.name)).toEqual(['a', 'c', 'B']);
+        expect(parts.has(WHOLE_ENTRY)).toBe(false);
     });
 
     it('removes an entry with no records left', () => {
