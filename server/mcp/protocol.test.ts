@@ -143,7 +143,8 @@ describe('/api/mcp', () => {
 
     it('lists dishes per portion, with their ingredients', async () => {
         const { value } = await call('list_dishes');
-        expect(value).toEqual({
+        // The planning habits each dish also carries are checked in slotHabits.test.ts.
+        expect(value).toMatchObject({
             dishes: [
                 {
                     id: 10, name: 'Porridge', servings: 2,
