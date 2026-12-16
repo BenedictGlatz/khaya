@@ -6,6 +6,7 @@
 import { MAX_PLAN_DAYS, getTargets, getWeekPlan, listDishes, listIngredients } from './readTools';
 import { MEAL_TOOLS } from './mealTools';
 import { checkMeal } from './checkTools';
+import { getWeightHistory } from './weightTools';
 import { MAX_DELETED_DISHES, deleteDishes } from './dishTools';
 import { SECTION_TOOLS } from './sectionTools';
 import { MAX_SHOPPING_DAYS, getShoppingList } from './shoppingTools';
@@ -336,6 +337,26 @@ export const TOOLS: readonly Tool[] = [
         },
         annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
         run: checkMeal,
+    },
+    {
+        name: 'get_weight_history',
+        title: 'Read the weight history',
+        description: 'The user\'s weigh-ins in a range of days (default: the last 90), oldest first, with the latest one, '
+            + 'monthly averages and the trend: kg per week over the last 4 weeks before the latest weigh-in, from a '
+            + 'straight line through them (negative: losing; null with too few weigh-ins). Includes weigh-ins from '
+            + 'Apple Health the app has not taken in yet. Compare the trend with the phase from get_targets, e.g. a cut '
+            + 'usually aims at about 0.5 to 1 % of the body weight per week.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                from: { ...DATE, description: 'The first day (YYYY-MM-DD). Default: 90 days before "to".' },
+                to: { ...DATE, description: 'The last day (YYYY-MM-DD). Default: today.' },
+                today: { ...DATE, description: "The user's date (YYYY-MM-DD), if known; else the server's." },
+            },
+            additionalProperties: false,
+        },
+        annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+        run: getWeightHistory,
     },
     ...SECTION_TOOLS,
     {

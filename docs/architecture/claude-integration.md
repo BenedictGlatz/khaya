@@ -68,6 +68,7 @@ formats, so a change by Claude reaches every device like an edit on another devi
 | `update_store_sections(sections)` | The whole list of sections in the store's order: rename, add, reorder, remove; ingredients follow their section's new number, those of a removed one end up in none |
 | `get_shopping_list(from?, days?, today?)` | What to buy for the planned meals of some days (default: the 7 from today, as the cart), worked out with the cart's own arithmetic: packages, price, by store section; and what the stock covers |
 | `check_meal(date, entryId \| slot, eaten?)` | Check a planned meal off as eaten (or not eaten again), one by its entryId or every meal of a slot, as the planner's checkbox does |
+| `get_weight_history(from?, to?, today?)` | The weigh-ins of a range (default the last 90 days), with Apple Health ones the app has not taken in yet; the latest, monthly averages and the trend in kg per week over the last 4 weeks |
 
 ## Sync between app and cloud
 
