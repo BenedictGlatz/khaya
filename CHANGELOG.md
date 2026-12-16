@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude can delete dishes through the Fit Fuel connector, one or several at once. If a dish is still planned from today on or is in a week preset, Claude says where and asks first; on your word it takes those meals out too. Past days stay as they were. Start a new chat in the Claude app for the new tool to appear
 - Claude can delete ingredients through the Fit Fuel connector ("delete the duplicate skyr"), one or several at once. An ingredient a dish still uses stays: Claude hears which dishes use it and can take it out of them first, so no dish ends up with an ingredient that is gone. Start a new chat in the Claude app for the new tool to appear
 - Reset single parts of your data in Settings → Reset data: *Empty the planner* removes every planned meal (dishes, ingredients and presets stay), *Reset dishes* deletes the dishes with the planner and the week presets made of them (ingredients stay), *Reset ingredients* deletes the ingredients with everything made of them; profile, weights and store section names stay. Each asks first, and in the web app it reaches your account too. *Clear All Data* moved there as well
 - Claude can look after your store sections through the Fit Fuel connector: sort ingredients into sections ("put my ingredients in the right sections"), and rename, add, reorder or remove sections ("my store has the dairy right after the bakery"). Start a new chat in the Claude app for the new tools to appear

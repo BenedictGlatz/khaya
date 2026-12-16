@@ -5,6 +5,7 @@
  */
 import { MAX_PLAN_DAYS, getTargets, getWeekPlan, listDishes, listIngredients } from './readTools';
 import { MEAL_TOOLS } from './mealTools';
+import { MAX_DELETED_DISHES, deleteDishes } from './dishTools';
 import { SECTION_TOOLS } from './sectionTools';
 import { DATE, GRAMS_PER_100G, INGREDIENT_LINES, NO_ARGUMENTS, SLOT, WEEK_START } from './toolSchemas';
 import type { Tool } from './toolSchemas';
@@ -169,6 +170,35 @@ export const TOOLS: readonly Tool[] = [
         },
         annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
         run: updateDish,
+    },
+    {
+        name: 'delete_dishes',
+        title: 'Delete dishes',
+        description: 'Deletes saved dishes on every device. Confirm with the user which dishes to delete first. If a dish '
+            + 'is planned from today on or is in a week preset, nothing is deleted and the answer names those days and '
+            + 'presets; after asking the user, plan something else there or call again with removeFromPlans true, '
+            + 'which takes those meals out of the planner and the presets too. Past days stay as they were.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                ids: {
+                    type: 'array',
+                    items: { type: 'integer', minimum: 1 },
+                    minItems: 1,
+                    maxItems: MAX_DELETED_DISHES,
+                    description: 'Dish ids from list_dishes.',
+                },
+                removeFromPlans: {
+                    type: 'boolean',
+                    description: 'Also take the dishes out of the planner from today on and out of the presets. Default false.',
+                },
+                today: { ...DATE, description: "The user's date (YYYY-MM-DD), if known; else the server's." },
+            },
+            required: ['ids'],
+            additionalProperties: false,
+        },
+        annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
+        run: deleteDishes,
     },
     {
         name: 'add_ingredient',

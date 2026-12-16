@@ -106,9 +106,10 @@ Goal: the owner talks to Claude in the Claude app and the meal plan changes. See
 - ✅ Corrections (#168): `update_ingredient` (the dishes' totals follow), `update_dish`, `delete_preset`.
 - ✅ Store sections (#207): `list_store_sections`, `set_ingredient_sections`, `update_store_sections`.
 - ✅ Deleting ingredients (#217): `delete_ingredients`, refused while a dish uses one.
+- ✅ Deleting dishes (#219): `delete_dishes`, refused while planned or in a preset unless told to take those meals out.
 - ✅ Single meals (#182): `tune_meal` (ingredient amounts of one planned meal, also to fit a preset
   to the target), `add_one_off_meal` (from a photo or a description), `make_dish_from_one_off`.
-- Voice tested (#25).
+- ✅ Voice tested (#25): voice mode in the Claude app works with the connector.
 
 Done when: "plan next week's dinners from my dishes, around 700 kcal each" in the Claude app results
 in a correct plan in Fit Fuel after a refresh.
