@@ -96,6 +96,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The cloud sync no longer risks losing most of a list (ingredients, dishes, presets) when two of its items share an id, as older versions could give them: such a list was synced as a whole, and a change another device made to one item at the same time left only that item. Every item now syncs on its own
 - The web app no longer zooms: not into a text field you tap to type in (which iOS did with small text), nor on a double tap or a two-finger pinch
 - A long press on a store section picks it up also while some text is selected on the page or a section's name is open for typing: before, the iPhone showed its magnifier instead and the section stayed put. The hold that starts the drag is a little shorter now too
 - The planner stays on the day you chose when a sync brings new data, instead of jumping back to today

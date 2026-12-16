@@ -24,7 +24,10 @@ migration of all 12 tables on both backends. Three facts make that the wrong cut
    presets) are split one record per item, by its `id`; map entries (weight history, daily data,
    meal plans) one record per key, mostly a date; every other entry (profile, settings, snack slots
    per day) is one whole record. `src/core/sync/records.ts` splits and joins. An entry that cannot be
-   split safely stays whole, so nothing is lost.
+   split safely (unreadable, or items without an id) stays whole, so nothing is lost. Items that
+   share an id (older versions could give two items one id) each keep a record, the later ones as
+   `<id>~2`, `<id>~3`: a list kept whole would lose another device's change to one of its items,
+   since item records win over a whole one (#224).
 2. **Ids stay as they are.** Web ids are the time of creation in milliseconds (`nextId`), presets add
    a random suffix: two devices would have to create an item in the same millisecond to collide. The
    references between dishes, ingredients and meal plans therefore keep working unchanged. No UUIDs.
