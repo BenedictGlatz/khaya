@@ -19,7 +19,7 @@ import strings from './CartScreen.i18n';
 import { messageAlert } from '@core/utils/confirmAlert';
 import { useDragReorder } from '@shared/useDragReorder';
 import { usePauseTabSwipe } from '@navigation/usePauseTabSwipe';
-import { UNSECTIONED_KEY } from '../shoppingList';
+import { UNSECTIONED_KEY } from '@core/calculations';
 
 // Bottom padding of the list: room for the bottom nav, or less when the
 // purchase footer already sits above it.

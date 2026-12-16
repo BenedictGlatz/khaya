@@ -5,8 +5,8 @@ import type { LayoutChangeEvent } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
 import CartItemRow from '@features/cart/CartItemRow';
-import { UNSECTIONED_KEY } from '../shoppingList';
-import type { ShoppingSection } from '../shoppingList';
+import { UNSECTIONED_KEY } from '@core/calculations';
+import type { ShoppingSection } from '@core/calculations';
 import strings from './CartSectionGroup.i18n';
 import { DRAG_LONG_PRESS_MS } from '@core/constants';
 

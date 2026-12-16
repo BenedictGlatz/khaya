@@ -1,9 +1,10 @@
 /**
  * The cart's arithmetic, free of React: which ingredients the planned meals of
  * the coming days need, how many packages that is after the stock, what it
- * costs, and how the list is grouped by store section.
+ * costs, and how the list is grouped by store section. In `@core` so that the
+ * MCP server works the list out for Claude exactly as the cart does (#220).
  */
-import { plannedMealShoppingLines } from '@core/calculations';
+import { plannedMealShoppingLines } from './plannedMeal';
 import type { Dish, Ingredient, ISODate, PlannedDishUse, SectionNames, StockUpdate } from '@core/storage/types';
 import { toLocalISODate } from '@core/utils/dates';
 

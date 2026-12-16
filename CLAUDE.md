@@ -98,7 +98,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **799 tests across 127 suites, all passing.** A drop in that count means a test file
+Test baseline: **802 tests across 128 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -341,7 +341,7 @@ tests the
 
   No file breaks it any more (down from 12). A file that outgrows it needs real extraction, not a
   mechanical split. The pattern the cart and the meal planner follow (see `features/cart/` and
-  `features/diet/`): pure arithmetic in a React-free module with unit tests (`shoppingList.ts`,
+  `features/diet/`): pure arithmetic in a React-free module with unit tests (`shoppingList.ts`, now in `@core/calculations` so the MCP server shares it,
   `plannerTotals.ts`), state and storage calls in a hook next to the screen (`useShoppingCart.ts`,
   `useDayPlan.ts`, tested with `renderHook`), each visual part its own component folder with its
   own `<Name>.i18n.ts`, and SVG icons only that feature draws in one `<Feature>Icons.tsx`;
