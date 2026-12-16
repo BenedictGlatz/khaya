@@ -11,6 +11,7 @@ import { dateArgument, numberArgument } from './toolInput';
 import type { ToolArguments } from './toolInput';
 import { DATA_KEYS, WHOLE_ENTRY, readList, readParts } from './userRecords';
 import type { ToolContext } from './userRecords';
+import { loadDishHabits } from './slotHabits';
 
 /** How many days `get_week_plan` returns at most. */
 export const MAX_PLAN_DAYS = 31;
@@ -60,7 +61,10 @@ export const loadIngredients = async (context: ToolContext): Promise<Ingredient[
  * @returns The dishes for Claude
  */
 export const listDishes = async (context: ToolContext): Promise<unknown> => {
-    const [dishes, ingredients] = await Promise.all([loadDishes(context), loadIngredients(context)]);
+    const today = toLocalISODate(new Date(context.now()));
+    const [dishes, ingredients, habits] = await Promise.all([
+        loadDishes(context), loadIngredients(context), loadDishHabits(context, today),
+    ]);
     const ingredientNames = new Map(ingredients.map(ingredient => [ingredient.id, ingredient.name]));
     return {
         dishes: dishes.map(dish => ({
@@ -73,6 +77,9 @@ export const listDishes = async (context: ToolContext): Promise<unknown> => {
                 name: ingredientNames.get(line.ingredientId) ?? null,
                 grams: line.grams,
             })),
+            // How the user plans it: in which meals how often, and when last (#234). Null: not planned lately.
+            usualSlots: habits.get(dish.id)?.usualSlots ?? null,
+            lastPlanned: habits.get(dish.id)?.lastPlanned ?? null,
         })),
     };
 };

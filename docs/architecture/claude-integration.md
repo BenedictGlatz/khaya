@@ -45,7 +45,7 @@ formats, so a change by Claude reaches every device like an edit on another devi
 |---|---|
 | `get_planner_weeks(today?)` | The weekday the user's weeks start on (their shopping day) and the days of this and next week; Claude calls it before "next week" |
 | `get_targets()` | Daily calorie and macro targets in the goal phase, worked out on the server from the synced profile and latest weigh-in with the app's own `@core/calculations` |
-| `list_dishes()` | Dishes Claude may plan, with per-serving macros and their ingredients |
+| `list_dishes()` | Dishes Claude may plan, with per-serving macros and their ingredients, and how the user plans each: `usualSlots` (how often in breakfast, lunch, dinner, snack over the last 8 weeks and next 2) and `lastPlanned` |
 | `list_ingredients()` | Ingredients with what 100 g hold, for `add_dish` (and to check before `add_ingredient`) |
 | `get_week_plan(start, days?)` | Meals of 1–31 days (default 7) by slot, with entry ids, dish names, tuned amounts, one-off meals, nutrition, whether eaten, and day totals |
 | `set_meal(date, slot, dishes[])` | A slot holds exactly these dishes afterwards; a dish already there stays checked off; empty clears |
