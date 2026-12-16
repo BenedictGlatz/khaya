@@ -7,8 +7,10 @@
       viewport-fit=cover lets the page draw under the iPhone status bar and home indicator,
       and makes env(safe-area-inset-*) report real values, which the screens' safe-area
       padding (react-native-safe-area-context) relies on.
+      maximum-scale=1 and user-scalable=no keep the app from zooming: without them iOS zooms in
+      whenever a text field with small text is focused, which gets in the way while typing.
     -->
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, shrink-to-fit=no, viewport-fit=cover" />
     <!--
       Opened from the iPhone home screen the page runs as a standalone web app. Without
       these tags iOS paints a white status bar above the dark app; black-translucent lets
@@ -35,6 +37,10 @@
         /* Dark like the app's default theme, so nothing white flashes while it loads */
         background-color: #0f0f0f;
       }
+      /* No zoom on a double tap; taps still count at once */
+      html {
+        touch-action: manipulation;
+      }
       /* These styles disable body scrolling if you are using <ScrollView> */
       body {
         overflow: hidden;
@@ -55,6 +61,14 @@
     <!-- The root element for your Expo app. -->
     <div id="root"></div>
     <script>
+      // Safari on the iPhone ignores user-scalable=no for a two-finger pinch; cancelling its
+      // gesture events (which only Safari sends) keeps the app from zooming that way too.
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (type) {
+        document.addEventListener(type, function (event) {
+          event.preventDefault();
+        });
+      });
+
       // Keeps the app on the device so it starts offline (public/sw.js). Browsers
       // without service workers simply load it from the network as before.
       if ('serviceWorker' in navigator) {
