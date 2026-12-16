@@ -215,7 +215,7 @@ export const getWeekPlan = async (context: ToolContext, args: ToolArguments): Pr
  * @param context - Who is asking
  * @returns The weight in kg, or null when there is none
  */
-const latestWeight = async (context: ToolContext): Promise<number | null> => {
+export const latestWeight = async (context: ToolContext): Promise<number | null> => {
     const history = await readParts(context, DATA_KEYS.weightHistory);
     const latestDate = [...history.keys()].filter(date => date !== WHOLE_ENTRY).sort().pop();
     const latest = latestDate ? history.get(latestDate) : undefined;

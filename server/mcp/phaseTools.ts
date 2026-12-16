@@ -1,0 +1,84 @@
+/**
+ * set_phase: Claude switches the goal phase (bulk, cut, maintenance) and sets
+ * its dates (#223), as the phase picker on Start does. The phase and its
+ * dates live in the profile's settings, so the profile record is written back
+ * whole; the answer gives the daily target before and after.
+ */
+import { dailyTargets, normalizeGoalPhase, normalizeProfileSettings } from '@core/calculations';
+import type { GoalPhase } from '@core/calculations';
+import type { UserProfile } from '@core/storage/types';
+import { toLocalISODate } from '@core/utils/dates';
+import { latestWeight } from './readTools';
+import { ToolInputError, optionalDateArgument } from './toolInput';
+import type { ToolArguments } from './toolInput';
+import { DATA_KEYS, WHOLE_ENTRY, readParts, writeParts } from './userRecords';
+import type { ToolContext } from './userRecords';
+
+const PHASES: readonly GoalPhase[] = ['bulk', 'cut', 'maintenance'];
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+    typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/**
+ * A calendar date as the app stores a phase date: a moment of that day. Noon
+ * UTC falls on the same calendar day in every time zone from UTC-11 to UTC+11,
+ * so the app reads the day back as given wherever the user is.
+ * @param date - The day, YYYY-MM-DD
+ * @returns The stored form
+ */
+export const phaseDateToStore = (date: string): string => `${date}T12:00:00.000Z`;
+
+// A stored phase date as a calendar day, or null when there is none.
+const storedDay = (stored: unknown): string | null => {
+    if (typeof stored !== 'string') return null;
+    const moment = new Date(stored);
+    return Number.isNaN(moment.getTime()) ? null : toLocalISODate(moment);
+};
+
+/**
+ * set_phase: switches the goal phase and, if given, its first and last day;
+ * dates left out stay as they are, as when the phase is switched in the app.
+ * @param context - Who is asking
+ * @param args - `phase`, and optional `start` and `end` (YYYY-MM-DD)
+ * @returns The phase, its dates and the daily calorie target before and after
+ */
+export const setPhase = async (context: ToolContext, args: ToolArguments): Promise<unknown> => {
+    if (typeof args.phase !== 'string' || !PHASES.includes(args.phase as GoalPhase)) {
+        throw new ToolInputError(`"phase" must be one of ${PHASES.join(', ')}.`);
+    }
+    const phase = normalizeGoalPhase(args.phase);
+    const start = optionalDateArgument(args, 'start');
+    const end = optionalDateArgument(args, 'end');
+
+    const [profileParts, weighedIn] = await Promise.all([readParts(context, DATA_KEYS.profile), latestWeight(context)]);
+    const stored = profileParts.get(WHOLE_ENTRY);
+    if (!isObject(stored)) throw new ToolInputError('There is no profile yet. The user sets it up in the app first.');
+    const profile = stored as unknown as UserProfile;
+    const settings = normalizeProfileSettings(profile.settings);
+
+    const startDay = start ?? storedDay(settings.phaseStartDate);
+    const endDay = end ?? storedDay(settings.phaseEndDate);
+    if (startDay && endDay && endDay < startDay) throw new ToolInputError('The phase cannot end before it starts.');
+
+    const updated: UserProfile = {
+        ...profile,
+        settings: {
+            ...settings,
+            goalPhase: phase,
+            ...(start ? { phaseStartDate: phaseDateToStore(start) } : {}),
+            ...(end ? { phaseEndDate: phaseDateToStore(end) } : {}),
+        },
+        updatedAt: new Date(context.now()).toISOString(),
+    };
+    await writeParts(context, DATA_KEYS.profile, new Map([[WHOLE_ENTRY, updated]]));
+
+    const weight = weighedIn ?? profile.weight ?? null;
+    return {
+        phase,
+        previousPhase: settings.goalPhase,
+        start: startDay,
+        end: endDay,
+        dailyCaloriesBefore: dailyTargets(profile, weight, settings.goalPhase).calories,
+        dailyCaloriesAfter: dailyTargets(updated, weight, phase).calories,
+    };
+};

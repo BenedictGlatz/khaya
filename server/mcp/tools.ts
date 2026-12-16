@@ -7,6 +7,7 @@ import { MAX_PLAN_DAYS, getTargets, getWeekPlan, listDishes, listIngredients } f
 import { MEAL_TOOLS } from './mealTools';
 import { checkMeal } from './checkTools';
 import { getWeightHistory } from './weightTools';
+import { setPhase } from './phaseTools';
 import { MAX_DELETED_DISHES, deleteDishes } from './dishTools';
 import { SECTION_TOOLS } from './sectionTools';
 import { MAX_SHOPPING_DAYS, getShoppingList } from './shoppingTools';
@@ -357,6 +358,25 @@ export const TOOLS: readonly Tool[] = [
         },
         annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
         run: getWeightHistory,
+    },
+    {
+        name: 'set_phase',
+        title: 'Switch the goal phase',
+        description: 'Switches the goal phase between bulk, cut and maintenance, as the phase picker on Start does, and '
+            + 'optionally sets its first and last day; dates left out stay. The daily targets follow at once; the answer '
+            + 'gives the daily kcal before and after. Ask the user before switching, and say what the target becomes.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                phase: { type: 'string', enum: ['bulk', 'cut', 'maintenance'] },
+                start: { ...DATE, description: 'The phase\'s first day (YYYY-MM-DD).' },
+                end: { ...DATE, description: 'The phase\'s last day (YYYY-MM-DD).' },
+            },
+            required: ['phase'],
+            additionalProperties: false,
+        },
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+        run: setPhase,
     },
     ...SECTION_TOOLS,
     {

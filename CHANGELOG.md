@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude can switch your goal phase through the Fit Fuel connector ("start a cut on Monday until the end of March"): bulk, cut or maintenance with its dates, as the phase picker on Start; it tells you the daily target before and after. Start a new chat in the Claude app for the new tool to appear
 - Claude can read your weight history through the Fit Fuel connector ("am I losing fast enough in my cut?"): the weigh-ins, monthly averages and how many kg per week the weight moved over the last four weeks, including this morning's weigh-in from Apple Health even before the app took it in. Start a new chat in the Claude app for the new tool to appear
 - Claude can check off your meals through the Fit Fuel connector ("I had my breakfast", "I skipped lunch"), as the checkbox in the planner does; eaten meals count on Start as usual. Start a new chat in the Claude app for the new tool to appear
 - Claude can read your shopping list through the Fit Fuel connector ("what do I need to buy this week?"): the same list as the cart, by store section in your store's order, with packages and prices, minus what you have in stock; also for other days ("for next week"). Start a new chat in the Claude app for the new tool to appear
