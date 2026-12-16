@@ -67,6 +67,7 @@ formats, so a change by Claude reaches every device like an edit on another devi
 | `set_ingredient_sections(assignments)` | File ingredients under sections (`section: 0` for none) |
 | `update_store_sections(sections)` | The whole list of sections in the store's order: rename, add, reorder, remove; ingredients follow their section's new number, those of a removed one end up in none |
 | `get_shopping_list(from?, days?, today?)` | What to buy for the planned meals of some days (default: the 7 from today, as the cart), worked out with the cart's own arithmetic: packages, price, by store section; and what the stock covers |
+| `check_meal(date, entryId \| slot, eaten?)` | Check a planned meal off as eaten (or not eaten again), one by its entryId or every meal of a slot, as the planner's checkbox does |
 
 ## Sync between app and cloud
 
