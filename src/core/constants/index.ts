@@ -54,6 +54,12 @@ export const FLOATING_BUTTON_BOTTOM = 20;
 /** How long, in milliseconds, a finger must rest on a list item for a long press. */
 export const LONG_PRESS_MS = 500;
 
+/**
+ * How long, in milliseconds, a finger must rest on a row to pick it up for dragging: a little
+ * shorter than a long press, so it comes before the iPhone's own text magnifier.
+ */
+export const DRAG_LONG_PRESS_MS = 350;
+
 /** How far, in points, a finger may drift during a long press before it counts as scrolling. */
 export const LONG_PRESS_MOVE_TOLERANCE = 10;
 

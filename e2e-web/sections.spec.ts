@@ -72,3 +72,30 @@ test('a section held by its name follows the finger in the ingredient form, and 
     await page.getByTestId('ingredient-save').click();
     await expect.poll(async () => (await sectionsOf(page)).Apples).toBe('3');
 });
+
+test('a section is picked up even while its name is open for typing or text is selected', async ({ page }) => {
+    await openApp(page, STORE);
+    await openTab(page, 'ingredients', 'screen-ingredients');
+    await page.getByTestId('screen-ingredients').getByText('Apples').click({ force: true });
+    const produceName = page.getByTestId('section-name-1');
+    await settled(produceName);
+    await produceName.scrollIntoViewIfNeeded();
+
+    // Some text selected on the page, as when copying something.
+    await page.evaluate(() => {
+        const range = document.createRange();
+        range.selectNodeContents(document.body);
+        window.getSelection()?.addRange(range);
+    });
+    // And Produce's name open for typing, by a tap.
+    await produceName.click();
+    const input = page.getByTestId('section-name-input-1');
+    await expect(input).toBeFocused();
+
+    // A long press on the field picks the section up rather than staying in the text.
+    expect(await longPressDrag(page, input, 300)).toBe(true);
+    await expect.poll(() => stored(page, '@fit_fuel_setting_section_names'))
+        .toEqual({ 1: 'Bakery', 2: 'Dairy', 3: 'Produce' });
+    await expect(page.getByTestId('section-name-input-1')).toHaveCount(0);
+    expect(await page.evaluate(() => window.getSelection()?.toString() ?? '')).toBe('');
+});
