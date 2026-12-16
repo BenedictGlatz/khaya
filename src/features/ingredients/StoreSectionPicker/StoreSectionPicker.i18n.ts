@@ -4,7 +4,8 @@ import { defineTranslations } from '@i18n/defineTranslations';
 export default defineTranslations('StoreSectionPicker', {
     en: {
         title: 'Store Section',
-        hint: 'Pick a section and give it a name — names are shared across all ingredients. Hold ≡ and drag to change the order in the store',
+        hint: 'Tap a section to pick it, tap its name to rename it (names are shared across all ingredients). Hold a section and drag it to change the order in the store',
+        renameSection: 'Rename section',
         moveSection: 'Move section',
         none: 'None',
         addSection: 'Add Section',
@@ -14,7 +15,8 @@ export default defineTranslations('StoreSectionPicker', {
     },
     de: {
         title: 'Abteilung im Laden',
-        hint: 'Wähle eine Abteilung und gib ihr einen Namen — Namen werden für alle Zutaten geteilt. Halte ≡ und ziehe, um die Reihenfolge im Laden zu ändern',
+        hint: 'Tippe auf eine Abteilung, um sie zu wählen, und auf ihren Namen, um ihn zu ändern (Namen gelten für alle Zutaten). Halte eine Abteilung gedrückt und ziehe sie, um die Reihenfolge im Laden zu ändern',
+        renameSection: 'Abteilung umbenennen',
         moveSection: 'Abteilung verschieben',
         none: 'Keine',
         addSection: 'Abteilung hinzufügen',

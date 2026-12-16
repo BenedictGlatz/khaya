@@ -18,30 +18,45 @@ describe('StoreSectionPicker', () => {
 
     it('lists the saved sections and selects one on tap', async () => {
         const onSelect = jest.fn();
-        const { findByDisplayValue, getByText } = renderWithTheme(<StoreSectionPicker selected="" onSelect={onSelect} />);
-        expect(await findByDisplayValue('Dairy')).toBeTruthy();
+        const { findByText, getByText } = renderWithTheme(<StoreSectionPicker selected="" onSelect={onSelect} />);
+        expect(await findByText('Dairy')).toBeTruthy();
         fireEvent.press(getByText('2'));
         expect(onSelect).toHaveBeenCalledWith('2');
     });
 
     it('selects none', async () => {
         const onSelect = jest.fn();
-        const { findByDisplayValue, getByText } = renderWithTheme(<StoreSectionPicker selected="2" onSelect={onSelect} />);
-        await findByDisplayValue('Dairy');
+        const { findByText, getByText } = renderWithTheme(<StoreSectionPicker selected="2" onSelect={onSelect} />);
+        await findByText('Dairy');
         fireEvent.press(getByText('StoreSectionPicker:none'));
         expect(onSelect).toHaveBeenCalledWith('');
     });
 
-    it('saves a renamed section', async () => {
-        const { findByDisplayValue } = renderWithTheme(<StoreSectionPicker selected="" onSelect={jest.fn()} />);
-        fireEvent.changeText(await findByDisplayValue('Dairy'), 'Milk & cheese');
+    it('opens a name for typing on a tap, selecting its section, and saves the new name', async () => {
+        const onSelect = jest.fn();
+        const { findByText, getByTestId, queryByTestId } = renderWithTheme(<StoreSectionPicker selected="" onSelect={onSelect} />);
+        // The names are plain text until tapped.
+        expect(queryByTestId('section-name-input-2')).toBeNull();
+        fireEvent.press(await findByText('Dairy'));
+        expect(onSelect).toHaveBeenCalledWith('2');
+
+        fireEvent.changeText(getByTestId('section-name-input-2'), 'Milk & cheese');
         expect(saveSectionNames).toHaveBeenCalledWith({ 1: 'Produce', 2: 'Milk & cheese', 3: 'Frozen' });
+        // Done typing: plain text again.
+        fireEvent(getByTestId('section-name-input-2'), 'blur');
+        expect(queryByTestId('section-name-input-2')).toBeNull();
+    });
+
+    it('picks a section up on a long press of its name, without opening it for typing', async () => {
+        const { findByText, queryByTestId } = renderWithTheme(<StoreSectionPicker selected="" onSelect={jest.fn()} />);
+        fireEvent(await findByText('Dairy'), 'longPress');
+        expect(queryByTestId('section-name-input-2')).toBeNull();
     });
 
     it('adds a section numbered above the highest and selects it', async () => {
         const onSelect = jest.fn();
-        const { findByDisplayValue, getByText } = renderWithTheme(<StoreSectionPicker selected="" onSelect={onSelect} />);
-        await findByDisplayValue('Dairy');
+        const { findByText, getByText } = renderWithTheme(<StoreSectionPicker selected="" onSelect={onSelect} />);
+        await findByText('Dairy');
         fireEvent.press(getByText('StoreSectionPicker:addSection'));
         await waitFor(() => expect(onSelect).toHaveBeenCalledWith('4'));
         expect(saveSectionNames).toHaveBeenCalledWith(expect.objectContaining({ 4: 'StoreSectionPicker:sectionPlaceholder' }));
@@ -50,10 +65,10 @@ describe('StoreSectionPicker', () => {
     it('deletes a section after confirmation and moves the selection down', async () => {
         jest.mocked(deleteSection).mockResolvedValue({ 1: 'Produce', 2: 'Frozen' });
         const onSelect = jest.fn();
-        const { findByDisplayValue, getAllByLabelText, getByText } = renderWithTheme(
+        const { findByText, getAllByLabelText, getByText } = renderWithTheme(
             <StoreSectionPicker selected="3" onSelect={onSelect} />,
         );
-        await findByDisplayValue('Dairy');
+        await findByText('Dairy');
         // The bins, in section order: the second belongs to section 2.
         fireEvent.press(getAllByLabelText('StoreSectionPicker:deleteSection')[1]!);
         fireEvent.press(getByText('common:confirm'));

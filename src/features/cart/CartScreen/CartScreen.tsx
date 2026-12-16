@@ -129,23 +129,20 @@ const CartScreen = (): ReactElement => {
                         onToggleAll={cart.toggleAllChecked}
                     />
                     <View {...drag.panHandlers}>
-                        {drag.order.map(index => {
-                            const section = numberedSections[index];
-                            if (!section) return null;
-                            return (
-                                <CartSectionGroup
-                                    key={section.key}
-                                    section={section}
-                                    isChecked={cart.isChecked}
-                                    onToggle={cart.toggleChecked}
-                                    collapsed={dragging}
-                                    pickedUp={drag.draggedIndex === index}
-                                    onLongPress={() => drag.start(index)}
-                                    onPressOut={drag.release}
-                                    onLayout={drag.rowLayout(index)}
-                                />
-                            );
-                        })}
+                        {numberedSections.map((section, index) => (
+                            <CartSectionGroup
+                                key={section.key}
+                                section={section}
+                                isChecked={cart.isChecked}
+                                onToggle={cart.toggleChecked}
+                                collapsed={dragging}
+                                pickedUp={drag.draggedIndex === index}
+                                onLongPress={() => drag.start(index)}
+                                onPressOut={drag.release}
+                                onLayout={drag.rowLayout(index)}
+                                motion={drag.rowMotion(index)}
+                            />
+                        ))}
                         {otherSection ? (
                             <CartSectionGroup
                                 section={otherSection}

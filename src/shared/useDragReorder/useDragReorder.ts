@@ -1,73 +1,82 @@
 import { useRef, useState } from 'react';
-import { PanResponder } from 'react-native';
+import { Animated, PanResponder } from 'react-native';
 import type { GestureResponderHandlers, LayoutChangeEvent } from 'react-native';
-import { dragOrder, nearestPlace } from './dragOrder';
+import { nearestPlace, roomShift } from './dragOrder';
+import { setPageScrollBlocked } from './pageScroll';
 
 /** What {@link useDragReorder} hands the list. */
 export interface DragReorder {
-    /** The row being dragged, as its index in the list it was given, or null. */
+    /** The row being held, as its index in the list, or null. */
     draggedIndex: number | null;
-    /** The rows' indexes in the order to show them: the list's own order, or the order mid-drag. */
-    order: number[];
-    /** Starts dragging a row; call it from the row's long press. */
+    /** Picks a row up; call it from the row's long press. Scrolling stops from here on. */
     start: (index: number) => void;
-    /** Ends a drag without moving anything. */
+    /** Puts the row back without moving anything. */
     cancel: () => void;
-    /** Call from the row's onPressOut: a finger lifted without moving ends the drag. */
+    /** Call from the row's onPressOut: a finger lifted without moving puts the row back. */
     release: () => void;
-    /** Spread on the view around the rows: it follows the finger while a row is dragged. */
+    /** Spread on the view around the rows: it follows the finger while a row is held. */
     panHandlers: GestureResponderHandlers;
     /** The onLayout of a row, by its index in the list. */
     rowLayout: (index: number) => (event: LayoutChangeEvent) => void;
+    /** The style that moves a row: under the finger when held, aside when making room. Use on an Animated.View. */
+    rowMotion: (index: number) => { transform: { translateY: Animated.Value }[]; zIndex: number };
 }
 
+// How long a row takes to slide aside for the held one.
+const MAKE_ROOM_MS = 150;
+
 /**
- * Reordering a list by dragging: a long press picks a row up, moving the
- * finger up or down slides it past its neighbours, and letting go reports the
- * move once. Rows should be about the same height: each place in the list is
- * where a row was when the finger began to move, so a list may change its look
- * after the long press (the shopping list folds its sections up) before that.
+ * Reordering a list by dragging, as on a phone's home screen: a long press
+ * picks a row up, it follows the finger, the rows it passes slide aside, and
+ * letting go reports the move once. The list should then show its new order at
+ * once (in the same update), since every row moves back to its own place then.
+ * Each place is where a row was when the finger began to move, so a list may
+ * change its look after the long press (the shopping list folds up) before that.
  * @param count - How many rows the list has
  * @param onMove - Called on letting go with the row's index and its new place, when it moved
- * @returns The order to show, the dragged row and the handlers
+ * @returns The held row and the handlers and styles for the rows
  */
 export const useDragReorder = (count: number, onMove: (fromIndex: number, toIndex: number) => void): DragReorder => {
     const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
-    const [place, setPlace] = useState(0);
 
     // Refs for the responder below, which is created once.
     const layouts = useRef<{ y: number; height: number }[]>([]);
-    const drag = useRef<{ index: number; startPlace: number; place: number; centers: number[] } | null>(null);
+    const offsets = useRef<Animated.Value[]>([]);
+    const shifts = useRef<number[]>([]);
+    const drag = useRef<{ index: number; place: number; centers: number[] } | null>(null);
     // Whether the finger has moved since the long press, so this view follows it.
     const following = useRef(false);
     const onMoveRef = useRef(onMove);
     onMoveRef.current = onMove;
+    const countRef = useRef(count);
+    countRef.current = count;
+
+    const offsetOf = (index: number): Animated.Value => {
+        let offset = offsets.current[index];
+        if (!offset) {
+            offset = new Animated.Value(0);
+            offsets.current[index] = offset;
+        }
+        return offset;
+    };
 
     const finish = (report: boolean): void => {
         const current = drag.current;
         drag.current = null;
         following.current = false;
+        setPageScrollBlocked(false);
+        // Every row back to its own place, in the same update as the list's new order.
+        for (const offset of offsets.current) offset?.setValue(0);
+        shifts.current = [];
         setDraggedIndex(null);
-        if (report && current && current.place !== current.startPlace) onMoveRef.current(current.index, current.place);
+        if (report && current && current.place !== current.index) onMoveRef.current(current.index, current.place);
     };
 
     const start = (index: number): void => {
-        drag.current = { index, startPlace: index, place: index, centers: [] };
-        setPlace(index);
+        drag.current = { index, place: index, centers: [] };
+        setPageScrollBlocked(true);
         setDraggedIndex(index);
     };
-
-    // The rows' centres when the finger begins to move are the places the row can be dropped at.
-    const measurePlaces = (): number[] => {
-        const centers = [];
-        for (let row = 0; row < count; row++) {
-            const layout = layouts.current[row];
-            centers.push(layout ? layout.y + layout.height / 2 : 0);
-        }
-        return centers;
-    };
-    const measurePlacesRef = useRef(measurePlaces);
-    measurePlacesRef.current = measurePlaces;
 
     const responder = useRef(PanResponder.create({
         // Takes the move from the pressed row once a row is picked up, and keeps it.
@@ -75,15 +84,27 @@ export const useDragReorder = (count: number, onMove: (fromIndex: number, toInde
         onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: () => {
             following.current = true;
-            if (drag.current) drag.current.centers = measurePlacesRef.current();
+            const current = drag.current;
+            if (!current) return;
+            // The rows' centres now are the places the row can be dropped at.
+            current.centers = [];
+            for (let row = 0; row < countRef.current; row++) {
+                const layout = layouts.current[row];
+                current.centers.push(layout ? layout.y + layout.height / 2 : 0);
+            }
         },
         onPanResponderMove: (_event, gesture) => {
             const current = drag.current;
             if (!current) return;
-            const nearest = nearestPlace(current.centers, current.startPlace, gesture.dy);
-            if (nearest !== current.place) {
-                current.place = nearest;
-                setPlace(nearest);
+            offsetOf(current.index).setValue(gesture.dy);
+            current.place = nearestPlace(current.centers, current.index, gesture.dy);
+            // The rows between the start and the finger slide aside.
+            for (let row = 0; row < current.centers.length; row++) {
+                if (row === current.index) continue;
+                const shift = roomShift(row, current.index, current.place, current.centers);
+                if ((shifts.current[row] ?? 0) === shift) continue;
+                shifts.current[row] = shift;
+                Animated.timing(offsetOf(row), { toValue: shift, duration: MAKE_ROOM_MS, useNativeDriver: false }).start();
             }
         },
         onPanResponderRelease: () => finish(true),
@@ -92,11 +113,10 @@ export const useDragReorder = (count: number, onMove: (fromIndex: number, toInde
 
     return {
         draggedIndex,
-        order: dragOrder(count, draggedIndex, place),
         start,
         cancel: () => finish(false),
         // The pressed row lets go both when the finger lifts and when this view takes
-        // the move over; only the first ends the drag. Checked after the handover.
+        // the move over; only the first puts the row back. Checked after the handover.
         release: () => {
             setTimeout(() => {
                 if (drag.current !== null && !following.current) finish(false);
@@ -108,5 +128,10 @@ export const useDragReorder = (count: number, onMove: (fromIndex: number, toInde
             // Not once the finger moves: then the rows move, and the places must stay put.
             if (!following.current) layouts.current[index] = { y, height };
         },
+        rowMotion: index => ({
+            transform: [{ translateY: offsetOf(index) }],
+            // The held row above the others it passes.
+            zIndex: draggedIndex === index ? 1 : 0,
+        }),
     };
 };
