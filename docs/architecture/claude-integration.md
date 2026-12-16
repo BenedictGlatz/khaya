@@ -69,6 +69,7 @@ formats, so a change by Claude reaches every device like an edit on another devi
 | `get_shopping_list(from?, days?, today?)` | What to buy for the planned meals of some days (default: the 7 from today, as the cart), worked out with the cart's own arithmetic: packages, price, by store section; and what the stock covers |
 | `check_meal(date, entryId \| slot, eaten?)` | Check a planned meal off as eaten (or not eaten again), one by its entryId or every meal of a slot, as the planner's checkbox does |
 | `get_weight_history(from?, to?, today?)` | The weigh-ins of a range (default the last 90 days), with Apple Health ones the app has not taken in yet; the latest, monthly averages and the trend in kg per week over the last 4 weeks |
+| `set_phase(phase, start?, end?)` | Switch between bulk, cut and maintenance and set the phase's dates (left out: they stay), as the phase picker on Start; returns the daily kcal before and after |
 
 ## Sync between app and cloud
 

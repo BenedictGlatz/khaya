@@ -1,0 +1,75 @@
+/**
+ * @jest-environment node
+ */
+// Claude switches the goal phase and its dates (#223), as the phase picker on Start does.
+import { dailyTargets, normalizeProfileSettings } from '@core/calculations';
+import type { UserProfile } from '@core/storage/types';
+import { toLocalISODate } from '@core/utils/dates';
+import { sqliteD1 } from '../sqliteD1.test-helper';
+import { ensureSchema } from '../schema';
+import { pushRecords } from '../sync';
+import type { SyncRecordIn } from '../sync';
+import { phaseDateToStore, setPhase } from './phaseTools';
+import { ToolInputError } from './toolInput';
+import { DATA_KEYS, WHOLE_ENTRY, readParts } from './userRecords';
+import type { ToolContext } from './userRecords';
+
+const ME = 'me@example.org';
+const NOW = Date.parse('2026-12-16T12:00:00Z');
+
+const profile = {
+    name: 'Me', birthday: '1996-01-01', gender: 'M', height: 180, weight: 80, kcalAdjustment: 0,
+    activities: { sleep: 8, sitLie: 2, sit: 8, sitWalk: 3, walkStand: 2, stressful: 1 },
+    settings: { goalPhase: 'maintenance', weekStartDay: 5, phaseStartDate: '2026-10-01T12:00:00.000Z', phaseEndDate: '2026-12-31T12:00:00.000Z' },
+};
+const stored = (key: string, part: string, value: unknown): SyncRecordIn =>
+    ({ key, part, value: JSON.stringify(value), updatedAt: 1000 });
+
+let context: ToolContext;
+
+const caloriesIn = (phase: 'bulk' | 'cut' | 'maintenance'): number =>
+    dailyTargets({ ...profile, settings: normalizeProfileSettings(profile.settings) } as unknown as UserProfile, 81, phase).calories;
+
+const storedSettings = async (): Promise<Record<string, unknown>> =>
+    ((await readParts(context, DATA_KEYS.profile)).get(WHOLE_ENTRY) as { settings: Record<string, unknown> }).settings;
+
+beforeEach(async () => {
+    const db = sqliteD1();
+    await ensureSchema(db);
+    context = { db, user: ME, now: () => NOW };
+    await pushRecords(db, ME, [
+        stored(DATA_KEYS.profile, WHOLE_ENTRY, profile),
+        stored(DATA_KEYS.weightHistory, '2026-12-15', { weight: 81, timestamp: '2026-12-15T07:00:00.000Z' }),
+    ]);
+});
+
+describe('phaseDateToStore', () => {
+    it('stores a day that reads back as the same day', () => {
+        expect(toLocalISODate(new Date(phaseDateToStore('2027-01-04')))).toBe('2027-01-04');
+    });
+});
+
+describe('set_phase', () => {
+    it('switches the phase with new dates, keeps the other settings, and gives the target before and after', async () => {
+        expect(await setPhase(context, { phase: 'cut', start: '2027-01-04', end: '2027-03-28' })).toEqual({
+            phase: 'cut', previousPhase: 'maintenance', start: '2027-01-04', end: '2027-03-28',
+            dailyCaloriesBefore: caloriesIn('maintenance'), dailyCaloriesAfter: caloriesIn('cut'),
+        });
+        expect(caloriesIn('cut')).toBeLessThan(caloriesIn('maintenance'));
+        expect(await storedSettings()).toMatchObject({
+            goalPhase: 'cut', weekStartDay: 5, phaseStartDate: '2027-01-04T12:00:00.000Z', phaseEndDate: '2027-03-28T12:00:00.000Z',
+        });
+    });
+
+    it('keeps the stored dates when none are given', async () => {
+        expect(await setPhase(context, { phase: 'bulk' })).toMatchObject({ start: '2026-10-01', end: '2026-12-31' });
+        expect(await storedSettings()).toMatchObject({ goalPhase: 'bulk', phaseStartDate: profile.settings.phaseStartDate });
+    });
+
+    it('refuses an unknown phase, an end before the start, or a missing profile', async () => {
+        await expect(setPhase(context, { phase: 'shred' })).rejects.toThrow(ToolInputError);
+        await expect(setPhase(context, { phase: 'cut', end: '2026-09-01' })).rejects.toThrow('cannot end before it starts');
+        await pushRecords(context.db, ME, [{ key: DATA_KEYS.profile, part: WHOLE_ENTRY, value: null, updatedAt: NOW + 1 }]);
+        await expect(setPhase(context, { phase: 'cut' })).rejects.toThrow('no profile yet');
+    });
+});
