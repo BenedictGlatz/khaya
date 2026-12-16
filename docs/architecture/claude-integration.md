@@ -70,6 +70,7 @@ formats, so a change by Claude reaches every device like an edit on another devi
 | `check_meal(date, entryId \| slot, eaten?)` | Check a planned meal off as eaten (or not eaten again), one by its entryId or every meal of a slot, as the planner's checkbox does |
 | `get_weight_history(from?, to?, today?)` | The weigh-ins of a range (default the last 90 days), with Apple Health ones the app has not taken in yet; the latest, monthly averages and the trend in kg per week over the last 4 weeks |
 | `set_phase(phase, start?, end?)` | Switch between bulk, cut and maintenance and set the phase's dates (left out: they stay), as the phase picker on Start; returns the daily kcal before and after |
+| `get_planning_notes()`, `update_planning_notes(notes)` | The user's planning notes from Settings → Claude (app setting `claude_notes`); they also come with the instructions at `initialize`, like an extra system prompt |
 
 ## Sync between app and cloud
 

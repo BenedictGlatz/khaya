@@ -106,6 +106,7 @@ Goal: the owner talks to Claude in the Claude app and the meal plan changes. See
 - ✅ Corrections (#168): `update_ingredient` (the dishes' totals follow), `update_dish`, `delete_preset`.
 - ✅ Store sections (#207): `list_store_sections`, `set_ingredient_sections`, `update_store_sections`.
 - ✅ Deleting ingredients (#217): `delete_ingredients`, refused while a dish uses one.
+- ✅ Planning notes (#233): Settings → Claude, handed to Claude with the instructions; `get_planning_notes`, `update_planning_notes`.
 - ✅ Goal phase (#223): `set_phase`, with the daily kcal before and after.
 - ✅ Weight history (#222): `get_weight_history`, with the trend in kg per week.
 - ✅ Check-off (#221): `check_meal`, one meal or a whole slot.

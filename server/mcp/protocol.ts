@@ -15,6 +15,7 @@ import { signedInUser } from '../sync';
 import { ToolInputError } from './toolInput';
 import type { ToolArguments } from './toolInput';
 import { TOOLS } from './tools';
+import { loadPlanningNotes, notesInstructions } from './notesTools';
 import type { ToolContext } from './userRecords';
 
 /** The protocol versions this server speaks, newest first. */
@@ -111,7 +112,8 @@ const answer = async (context: ToolContext, message: RpcMessage, id: RequestId):
                 protocolVersion: supported ? asked : LATEST_PROTOCOL_VERSION,
                 capabilities: { tools: { listChanged: false } },
                 serverInfo: { name: 'fit-fuel', title: 'Fit Fuel', version: SERVER_VERSION },
-                instructions: INSTRUCTIONS,
+                // The user's own planning notes come with the instructions, like an extra system prompt (#233).
+                instructions: INSTRUCTIONS + notesInstructions(await loadPlanningNotes(context)),
             });
         }
         case 'ping':

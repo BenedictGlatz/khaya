@@ -116,13 +116,20 @@ describe('/api/mcp', () => {
 
         const { result } = await rpc('tools/list');
         expect((result?.tools as { name: string }[]).map(tool => tool.name)).toEqual([
-            'get_targets', 'get_planner_weeks', 'list_dishes', 'list_ingredients', 'get_week_plan', 'list_presets',
+            'get_planning_notes', 'update_planning_notes', 'get_targets', 'get_planner_weeks', 'list_dishes', 'list_ingredients', 'get_week_plan', 'list_presets',
             'set_meal', 'clear_meal', 'tune_meal', 'add_one_off_meal', 'make_dish_from_one_off', 'add_dish', 'update_dish', 'delete_dishes', 'add_ingredient', 'update_ingredient',
             'delete_ingredients',
             'save_preset', 'apply_preset', 'delete_preset', 'check_meal', 'get_weight_history', 'set_phase', 'list_store_sections', 'set_ingredient_sections', 'update_store_sections',
             'get_shopping_list',
         ]);
         expect(init.result?.instructions).toEqual(expect.stringContaining('get_planner_weeks'));
+        expect(init.result?.instructions).toEqual(expect.stringContaining('no planning notes yet'));
+    });
+
+    it('hands the user\'s planning notes over with the instructions, like an extra system prompt', async () => {
+        await call('update_planning_notes', { notes: 'Dinner warm, weekdays quick.' });
+        const init = await rpc('initialize', { protocolVersion: '2025-06-18' });
+        expect(init.result?.instructions).toEqual(expect.stringMatching(/Follow them[\s\S]*Dinner warm, weekdays quick\.$/));
     });
 
     it('answers malformed messages and unknown names with JSON-RPC errors', async () => {

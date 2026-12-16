@@ -15,6 +15,41 @@ const logger = createLogger('Storage:preferences');
 
 const TAB_ORDER_SETTING_KEY = 'tab_order';
 
+// ==================== NOTES FOR CLAUDE ====================
+
+// Synced as '@fit_fuel_setting_claude_notes' on the web; the MCP server reads the same record.
+const CLAUDE_NOTES_SETTING_KEY = 'claude_notes';
+
+/**
+ * Load the user's notes for Claude: planning preferences in their own words.
+ * @returns The notes, or an empty text when there are none
+ */
+export const loadClaudeNotes = async (): Promise<string> => {
+    try {
+        await ensureDbInitialized();
+        const stored = await loadAppSettingFromDB<unknown>(CLAUDE_NOTES_SETTING_KEY);
+        return typeof stored === 'string' ? stored : '';
+    } catch (error) {
+        logger.error('Error loading the notes for Claude:', error);
+        return '';
+    }
+};
+
+/**
+ * Save the user's notes for Claude.
+ * @param notes - The notes, as typed
+ * @returns Success status
+ */
+export const saveClaudeNotes = async (notes: string): Promise<boolean> => {
+    try {
+        await ensureDbInitialized();
+        return await saveAppSettingToDB(CLAUDE_NOTES_SETTING_KEY, notes);
+    } catch (error) {
+        logger.error('Error saving the notes for Claude:', error);
+        return false;
+    }
+};
+
 // ==================== SECTION NAMES ====================
 
 const SECTION_NAMES_SETTING_KEY = 'section_names';
