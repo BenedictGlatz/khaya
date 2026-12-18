@@ -24,7 +24,8 @@ import PresetMenuModal from '@features/diet/PresetMenuModal';
 import { MoreIcon } from '@features/diet/DietIcons';
 import { PlusIcon } from '@shared/icons';
 import { isMainMealSlot, toPlannerSlot } from '@features/diet/mealSlots';
-import { sumDay } from '@features/diet/plannerTotals';
+import { eatenState, sumDay } from '@features/diet/plannerTotals';
+import EatenCheckbox from '@features/diet/EatenCheckbox';
 import { usePlannerProfile } from './usePlannerProfile';
 import { usePlannerWeek } from './usePlannerWeek';
 import { useDayPlan } from './useDayPlan';
@@ -59,7 +60,7 @@ const DietScreen = (): ReactElement => {
     const plannerWeek = usePlannerWeek(weekStartDay);
     const { week, selectedDate } = plannerWeek;
     const day = useDayPlan(selectedDate);
-    const weekAverage = useWeekAverage(week.map(weekDay => weekDay.date), day.plan);
+    const weekTotals = useWeekAverage(week.map(weekDay => weekDay.date), day.plan);
 
     const slotLabel = (slot: MealSlot): string => {
         if (isMainMealSlot(slot)) return t(slot);
@@ -82,6 +83,31 @@ const DietScreen = (): ReactElement => {
     };
 
     const slots = [...MEAL_SLOT_ORDER, ...day.snackKeys].map(toPlannerSlot);
+
+    // The day's and the week's check boxes tick all their meals off, or all back
+    // when every one is ticked already (#245). The day's acts at once; the week's
+    // asks first, since it overrides the ticks set one by one.
+    const dayState = eatenState(Object.values(day.plan).flat());
+    const weekState = eatenState(weekTotals.meals);
+    const handleWeekCheck = (): void => {
+        const entryIds = weekTotals.meals.map(meal => meal.entryId);
+        const open = weekTotals.meals.filter(meal => !meal.consumedAt).length;
+        if (weekState === 'all') {
+            confirmAlert(t('untickWeekTitle'), t('untickWeekMessage', { count: entryIds.length }), () => {
+                void day.setMealsEaten(entryIds, false);
+            }, t('untickWeekConfirm'));
+        } else {
+            confirmAlert(t('tickWeekTitle'), t('tickWeekMessage', { count: entryIds.length, open }), () => {
+                void day.setMealsEaten(entryIds, true);
+            }, t('tickWeekConfirm'));
+        }
+    };
+    const dayCheckbox = dayState === 'empty' ? null : (
+        <EatenCheckbox state={dayState} label={dayState === 'all' ? t('untickDay') : t('tickDay')} onToggle={() => { void day.setDayEaten(dayState !== 'all'); }} testID="planner-day-check" />
+    );
+    const weekCheckbox = weekState === 'empty' ? null : (
+        <EatenCheckbox state={weekState} label={weekState === 'all' ? t('untickWeekTitle') : t('tickWeekTitle')} onToggle={handleWeekCheck} testID="planner-week-check" />
+    );
 
     return (
         <SafeAreaView testID="screen-diet" edges={TAB_SCREEN_EDGES} style={styles.container}>
@@ -126,8 +152,8 @@ const DietScreen = (): ReactElement => {
                     />
 
                     <View style={styles.targetRow}>
-                        <TargetSummaryCard title={t('dailyGoal')} icon="day" totals={sumDay(day.plan)} targets={targets} calorieTolerance={calorieTolerance} testID="planner-day" />
-                        <TargetSummaryCard title={t('weeklyAvg')} icon="week" totals={weekAverage} targets={targets} calorieTolerance={calorieTolerance} testID="planner-week" />
+                        <TargetSummaryCard title={t('dailyGoal')} icon="day" totals={sumDay(day.plan)} targets={targets} calorieTolerance={calorieTolerance} checkbox={dayCheckbox} testID="planner-day" />
+                        <TargetSummaryCard title={t('weeklyGoal')} icon="week" totals={weekTotals.average} targets={targets} calorieTolerance={calorieTolerance} checkbox={weekCheckbox} testID="planner-week" />
                     </View>
                 </View>
 

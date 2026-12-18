@@ -30,6 +30,10 @@ export interface DayPlan {
     removeMeal: (slot: MealSlot, entryId: string) => Promise<void>;
     /** Ticks a meal off, or unticks it; the stock of its ingredients follows. */
     toggleEaten: (meal: MealPlanEntry) => Promise<void>;
+    /** Ticks every meal of the day off (true) or unticks them all (false). */
+    setDayEaten: (eaten: boolean) => Promise<void>;
+    /** Ticks or unticks the given meals, wherever they are, then reloads the day. */
+    setMealsEaten: (entryIds: readonly string[], eaten: boolean) => Promise<void>;
     /** Stores what the portion dialog set: the portions, and the tuning (null: as in the dish). */
     saveMeal: (meal: MealPlanEntry, servings: number, tuning: MealTuning | null) => Promise<void>;
     /** Plans a meal without a dish in a slot. */
@@ -100,6 +104,17 @@ export const useDayPlan = (date: ISODate): DayPlan => {
         await reload();
     };
 
+    const setMealsEaten = async (entryIds: readonly string[], eaten: boolean): Promise<void> => {
+        tapFeedback();
+        await setMealsConsumed(entryIds, eaten);
+        await reload();
+    };
+
+    const setDayEaten = (eaten: boolean): Promise<void> => {
+        const entryIds = Object.values(plan).flatMap(entries => entries.map(entry => entry.entryId));
+        return setMealsEaten(entryIds, eaten);
+    };
+
     const saveMeal = async (meal: MealPlanEntry, servings: number, tuning: MealTuning | null): Promise<void> => {
         if (servings !== meal.servingsEaten) await updateMealServings(meal.entryId, servings);
         // Only a dish can be tuned, and only a change is written.
@@ -125,5 +140,5 @@ export const useDayPlan = (date: ISODate): DayPlan => {
         setPlan(await getMealPlanForDate(date));
     };
 
-    return { plan, snackKeys, reload, addDish, removeMeal, toggleEaten, saveMeal, addOneOff, addSnack, deleteSnack };
+    return { plan, snackKeys, reload, addDish, removeMeal, toggleEaten, setDayEaten, setMealsEaten, saveMeal, addOneOff, addSnack, deleteSnack };
 };

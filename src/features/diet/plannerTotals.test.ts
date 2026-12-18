@@ -1,5 +1,5 @@
 import type { DayMealPlan, MealPlanEntry } from '@core/storage/types';
-import { averageWeekDay, sumDay, targetStatus } from './plannerTotals';
+import { averageWeekDay, eatenState, sumDay, targetStatus } from './plannerTotals';
 
 const meal = (calories: number, protein: number): MealPlanEntry => ({
     entryId: String(calories), dishId: 1, dishName: 'Dish', servings: 1, servingsEaten: 1, consumedAt: null,
@@ -40,5 +40,17 @@ describe('targetStatus', () => {
     it('tells under from over', () => {
         expect(targetStatus(1800, 2000, 100)).toBe('under');
         expect(targetStatus(2200, 2000, 100)).toBe('over');
+    });
+});
+
+describe('eatenState', () => {
+    const ticked = { consumedAt: '2026-12-18T12:00:00.000Z' };
+    const open = { consumedAt: null };
+
+    it('says whether none, some or all meals are ticked off, and when there are none', () => {
+        expect(eatenState([])).toBe('empty');
+        expect(eatenState([open, open])).toBe('none');
+        expect(eatenState([ticked, open])).toBe('some');
+        expect(eatenState([ticked, ticked])).toBe('all');
     });
 });

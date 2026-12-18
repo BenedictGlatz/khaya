@@ -45,6 +45,29 @@ test('a meal is checked off as eaten, and Start counts it', async ({ page }) => 
     await expect(page.getByTestId('screen-dashboard').getByText('All meals checked off. Nice work.')).toBeVisible();
 });
 
+test('the week is ticked off in one go after asking, and the stock gives up what the meals used', async ({ page }) => {
+    // 1 kg pasta in stock; lunch and dinner today are both a Bolognese (500 g pasta each).
+    const pasta = { ...PASTA, gramsInStock: 1200 };
+    const meal = (entryId: string) => ({ entryId, dishId: 100, servingsEaten: 1, consumedAt: null });
+    await openApp(page, { ingredients: [pasta, SAUCE, MINCE], dishes: [BOLOGNESE], mealsByDayOffset: { 0: { lunch: [meal('e1')], dinner: [meal('e2')] } } });
+    await openTab(page, 'planner', 'screen-diet');
+
+    let question = '';
+    page.on('dialog', dialog => {
+        question = dialog.message();
+        void dialog.accept();
+    });
+    await page.getByTestId('screen-diet').getByRole('switch', { name: 'Tick off the week' }).click();
+    // Every meal is ticked now, so the box offers to untick the week.
+    await expect(page.getByTestId('screen-diet').getByRole('checkbox', { name: 'Untick the week' })).toBeVisible();
+    expect(question).toContain('All 2 meals of this week will be ticked off as eaten (2 of them still open)');
+
+    const meals = await todaysMeals(page);
+    expect([meals.lunch?.[0]?.consumedAt, meals.dinner?.[0]?.consumedAt]).toEqual([expect.any(String), expect.any(String)]);
+    const ingredients = await stored<{ id: number; gramsInStock: number }[]>(page, '@fit_fuel_ingredients');
+    expect(ingredients?.find(item => item.id === PASTA.id)?.gramsInStock).toBe(200);
+});
+
 test('the portion dialog sets the portions in steps of 0.1', async ({ page }) => {
     await openApp(page, LUNCH_TODAY);
     await openTab(page, 'planner', 'screen-diet');
