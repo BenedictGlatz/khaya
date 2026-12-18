@@ -25,6 +25,8 @@ export type PhaseTexts = Record<AdjustablePhase, string>;
 export interface SettingsState {
     notifications: boolean;
     weekStartDay: number;
+    /** Start counts the planned meals as eaten (#245). */
+    startCountsPlanned: boolean;
     /** The percents last stored; the preview and resting sliders use these. */
     phasePercents: PerPhase<number>;
     percentTexts: PhaseTexts;
@@ -33,6 +35,7 @@ export interface SettingsState {
     tdee: number | null;
     setNotifications: (enabled: boolean) => void;
     setWeekStartDay: (day: number) => void;
+    setStartCountsPlanned: (enabled: boolean) => void;
     setPercentText: (phase: AdjustablePhase, text: string) => void;
     commitPercent: (phase: AdjustablePhase, input: number | string) => Promise<void>;
     setRangeText: (phase: AdjustablePhase, text: string) => void;
@@ -67,6 +70,7 @@ const saveSettingsChange = async (change: SettingsChange): Promise<ProfileSettin
 export const useSettings = (): SettingsState => {
     const [notifications, setNotificationsState] = useState(true);
     const [weekStartDay, setWeekStartDayState] = useState(DEFAULT_WEEK_START_DAY);
+    const [startCountsPlanned, setStartCountsPlannedState] = useState(false);
     const [phasePercents, setPhasePercents] = useState<PerPhase<number>>(DEFAULT_PHASE_PERCENTS);
     const [percentTexts, setPercentTexts] = useState<PhaseTexts>(toPhaseTexts(DEFAULT_PHASE_PERCENTS));
     const [rangeTexts, setRangeTexts] = useState<PhaseTexts>(toPhaseTexts(DEFAULT_RANGE_LIMITERS));
@@ -86,6 +90,7 @@ export const useSettings = (): SettingsState => {
             setLatestWeight(weight);
             setNotificationsState(settings.notifications);
             setWeekStartDayState(settings.weekStartDay);
+            setStartCountsPlannedState(settings.startCountsPlanned);
             setPhasePercents(settings.phasePercents);
             setPercentTexts(toPhaseTexts(settings.phasePercents));
             setRangeTexts(toPhaseTexts(settings.rangeLimiters));
@@ -104,6 +109,11 @@ export const useSettings = (): SettingsState => {
     const setWeekStartDay = (day: number): void => {
         setWeekStartDayState(day);
         void saveSettingsChange({ weekStartDay: day });
+    };
+
+    const setStartCountsPlanned = (enabled: boolean): void => {
+        setStartCountsPlannedState(enabled);
+        void saveSettingsChange({ startCountsPlanned: enabled });
     };
 
     const setPercentText = (phase: AdjustablePhase, text: string): void => {
@@ -133,12 +143,14 @@ export const useSettings = (): SettingsState => {
     return {
         notifications,
         weekStartDay,
+        startCountsPlanned,
         phasePercents,
         percentTexts,
         rangeTexts,
         tdee: userTdee(profile, latestWeight),
         setNotifications,
         setWeekStartDay,
+        setStartCountsPlanned,
         setPercentText,
         commitPercent,
         setRangeText,

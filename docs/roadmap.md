@@ -118,7 +118,7 @@ Goal: the owner talks to Claude in the Claude app and the meal plan changes. See
 - ✅ Voice tested (#25): voice mode in the Claude app works with the connector.
 - ⏳ Meal prep (#241): on the cooking day, how many portions and grams to cook for the prepped days; in the app and for Claude.
 - ✅ Hitting the targets (#242): the rule (protein at least the target, kcal within ±50) in the instructions, `check_plan_targets`, and a `targetCheck` in `get_week_plan` and every meal-changing tool's answer.
-- ⏳ Day and week check-off (#245): tick a whole day or week in the planner, and eaten meals take from the stock.
+- ✅ Day and week check-off (#245): tick a whole day or week in the planner (and through `check_meal`), eaten meals take from the stock (ADR 0021), and Start can count the plan as eaten.
 
 Done when: "plan next week's dinners from my dishes, around 700 kcal each" in the Claude app results
 in a correct plan in Fit Fuel after a refresh.

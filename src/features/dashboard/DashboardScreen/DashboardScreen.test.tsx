@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
-import { loadUserProfile, getLatestWeight } from '@core/storage';
+import { loadUserProfile, getDayNutrition, getLatestWeight } from '@core/storage';
 import { normalizeProfileSettings } from '@core/calculations';
 import type { RootScreenProps } from '@navigation/types';
 import { ThemeProvider } from '@theme/ThemeContext';
@@ -44,6 +44,30 @@ describe('DashboardScreen', () => {
         });
         const { findByText } = renderScreen();
         expect(await findByText('Lukas')).toBeTruthy();
+    });
+
+    it('counts the ticked meals as eaten, or the whole plan when the user chose so (#245)', async () => {
+        const profile = {
+            name: 'Lukas', weight: 80, height: 180, birthday: '1995-05-15', gender: 'M' as const,
+            kcalAdjustment: 0, gymCost: 0, settings: normalizeProfileSettings(null),
+            activities: { sleep: 8, sitLie: 0, sit: 9, sitWalk: 3, walkStand: 2, stressful: 2 },
+        };
+        const totals = (calories: number) => ({ calories, protein: 10, carbs: 10, fat: 10, price: 0 });
+        jest.mocked(getDayNutrition).mockResolvedValue({ date: '2026-12-18', entries: [], planned: totals(2345), consumed: totals(678) });
+
+        jest.mocked(loadUserProfile).mockResolvedValue(profile);
+        const ticked = renderScreen();
+        // Both Start cards show what counts as eaten.
+        expect(await ticked.findAllByText('678')).toHaveLength(2);
+        expect(ticked.queryByTestId('today-counts-planned')).toBeNull();
+        ticked.unmount();
+
+        jest.mocked(loadUserProfile).mockResolvedValue({ ...profile, settings: normalizeProfileSettings({ startCountsPlanned: true }) });
+        const planned = renderScreen();
+        expect(await planned.findByTestId('today-counts-planned')).toBeTruthy();
+        // The ring formats with the device's thousands separator, the Today card without one.
+        expect(planned.queryAllByText(/^2\D?345$/)).toHaveLength(2);
+        expect(planned.queryAllByText('678')).toHaveLength(0);
     });
 
     it('opens the settings', async () => {

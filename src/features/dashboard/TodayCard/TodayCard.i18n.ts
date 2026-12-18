@@ -8,6 +8,7 @@ export default defineTranslations('TodayCard', {
         allDone: 'All meals checked off. Nice work.',
         nothingPlanned: 'Nothing planned for today yet.',
         markEaten: 'Mark {{meal}} as eaten',
+        countedAsPlanned: 'As planned',
     },
     de: {
         title: 'Heute',
@@ -15,5 +16,6 @@ export default defineTranslations('TodayCard', {
         allDone: 'Alle Mahlzeiten abgehakt. Gut gemacht.',
         nothingPlanned: 'Für heute ist noch nichts geplant.',
         markEaten: '{{meal}} als gegessen markieren',
+        countedAsPlanned: 'Nach Plan',
     },
 });

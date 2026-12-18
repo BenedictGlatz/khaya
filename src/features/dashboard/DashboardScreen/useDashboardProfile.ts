@@ -17,6 +17,8 @@ export interface DashboardProfile {
     phase: GoalPhase;
     range: PhaseRange;
     targets: DailyTargets;
+    /** Start counts the day's planned meals as eaten, not only the ticked ones (Settings → General, #245). */
+    countsPlanned: boolean;
     /** The daily calorie target another phase would give, with the same profile and weight. */
     caloriesFor: (phase: GoalPhase) => number;
     /** Re-reads the profile and the latest weigh-in. */
@@ -92,6 +94,7 @@ export const useDashboardProfile = (): DashboardProfile => {
         phase,
         range,
         targets: dailyTargets(profile, weight, phase),
+        countsPlanned: profile?.settings.startCountsPlanned === true,
         caloriesFor: (other: GoalPhase) => dailyTargets(profile, weight, other).calories,
         reload,
         setPhase,

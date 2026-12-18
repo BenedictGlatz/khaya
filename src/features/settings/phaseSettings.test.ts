@@ -85,12 +85,15 @@ describe('toEditableSettings', () => {
         const settings = toEditableSettings(null);
         expect(settings.notifications).toBe(true);
         expect(settings.weekStartDay).toBe(DEFAULT_WEEK_START_DAY);
+        expect(settings.startCountsPlanned).toBe(false);
         expect(settings.phasePercents.cut).toBe(-15);
     });
 
     it('keeps stored values and rejects an impossible week day', () => {
         expect(toEditableSettings({ notifications: false, weekStartDay: 0 })).toMatchObject({ notifications: false, weekStartDay: 0 });
         expect(toEditableSettings({ weekStartDay: 9 }).weekStartDay).toBe(DEFAULT_WEEK_START_DAY);
+        expect(toEditableSettings({ startCountsPlanned: true }).startCountsPlanned).toBe(true);
+        expect(toEditableSettings({ startCountsPlanned: 'yes' }).startCountsPlanned).toBe(false);
     });
 });
 

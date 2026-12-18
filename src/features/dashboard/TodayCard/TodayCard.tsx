@@ -18,8 +18,10 @@ type Styles = ReturnType<typeof createStyles>;
 export interface TodayCardProps {
     /** The next meal not yet checked off, if any. */
     nextMeal: DayNutritionEntry | null;
-    /** Calories and macros eaten so far. */
+    /** Calories and macros eaten so far, or planned when `countsPlanned`. */
     consumed: Nutrition;
+    /** The figures are the day's plan, counted as eaten (Settings → General, #245). */
+    countsPlanned?: boolean;
     /** The day's calorie and macro targets. */
     targets: DailyTargets;
     /** Whether the day has any planned meals. */
@@ -65,6 +67,7 @@ const NutrientStat = ({ label, value, target, unit, color, styles }: NutrientSta
 const TodayCard = ({
     nextMeal,
     consumed,
+    countsPlanned = false,
     targets,
     hasPlan = true,
     isLoading = false,
@@ -126,6 +129,7 @@ const TodayCard = ({
             <Text style={styles.sectionLabel}>{t('nextMeal')}</Text>
             {renderNextMeal()}
 
+            {countsPlanned ? <Text style={styles.sectionLabel} testID="today-counts-planned">{t('countedAsPlanned')}</Text> : null}
             <View style={styles.statsRow}>
                 {stats.map(({ key, ...stat }) => <NutrientStat key={key} {...stat} styles={styles} />)}
             </View>
