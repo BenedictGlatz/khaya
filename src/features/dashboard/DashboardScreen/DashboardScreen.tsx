@@ -11,7 +11,6 @@ import { toLocalISODate } from '@core/utils/dates';
 import type { RootScreenProps } from '@navigation/types';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import PhaseIndicator from '@features/dashboard/PhaseIndicator';
-import CompactCalorieMacros from '@features/dashboard/CompactCalorieMacros';
 import WeightHistory from '@features/dashboard/WeightHistory';
 import TodayCard, { useTodayNutrition } from '@features/dashboard/TodayCard';
 import { SettingsIcon } from '@features/dashboard/DashboardIcons';
@@ -116,14 +115,6 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                     hasPlan={todayNutrition.entries.length > 0}
                     isLoading={todayNutrition.isLoading}
                     onToggleMeal={entryId => { void todayNutrition.toggleEntry(entryId); }}
-                />
-
-                <CompactCalorieMacros
-                    caloriesConsumed={Math.round(eaten.calories)}
-                    caloriesTarget={dashboard.targets.calories}
-                    protein={Math.round(eaten.protein)}
-                    carbs={Math.round(eaten.carbs)}
-                    fat={Math.round(eaten.fat)}
                 />
 
                 <WeightHistory initialWeight={dashboard.weight ?? 0} />

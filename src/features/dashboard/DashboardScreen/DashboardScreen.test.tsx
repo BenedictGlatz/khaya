@@ -57,16 +57,15 @@ describe('DashboardScreen', () => {
 
         jest.mocked(loadUserProfile).mockResolvedValue(profile);
         const ticked = renderScreen();
-        // Both Start cards show what counts as eaten.
-        expect(await ticked.findAllByText('678')).toHaveLength(2);
+        // The Today card shows what counts as eaten.
+        expect(await ticked.findByText('678')).toBeTruthy();
         expect(ticked.queryByTestId('today-counts-planned')).toBeNull();
         ticked.unmount();
 
         jest.mocked(loadUserProfile).mockResolvedValue({ ...profile, settings: normalizeProfileSettings({ startCountsPlanned: true }) });
         const planned = renderScreen();
         expect(await planned.findByTestId('today-counts-planned')).toBeTruthy();
-        // The ring formats with the device's thousands separator, the Today card without one.
-        expect(planned.queryAllByText(/^2\D?345$/)).toHaveLength(2);
+        expect(planned.getByText('2345')).toBeTruthy();
         expect(planned.queryAllByText('678')).toHaveLength(0);
     });
 
