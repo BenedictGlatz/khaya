@@ -11,6 +11,7 @@ import { checkDayAgainstTargets, dailyTargets, normalizeProfileSettings } from '
 import type { DailyTargets, DayTargetCheck, GoalPhase } from '@core/calculations';
 import { PLAN_CALORIE_TOLERANCE } from '@core/constants';
 import type { UserProfile } from '@core/storage/types';
+import { mealPrepsIn } from './mealPrepTools';
 import { MAX_PLAN_DAYS, getWeekPlan, latestWeight } from './readTools';
 import { dateArgument, numberArgument } from './toolInput';
 import type { ToolArguments } from './toolInput';
@@ -98,13 +99,19 @@ const checkedDays = (context: ToolContext, start: string, days: number): Promise
     checkedPlan(context, { start, days });
 
 /**
- * get_week_plan with each planned day's `targetCheck`.
+ * get_week_plan with each planned day's `targetCheck`, and the meal preps covering its days.
  * @param context - Who is asking
  * @param args - As get_week_plan takes them
  * @returns The days for Claude
  */
-export const getCheckedWeekPlan = async (context: ToolContext, args: ToolArguments): Promise<unknown> =>
-    ({ days: await checkedPlan(context, args) });
+export const getCheckedWeekPlan = async (context: ToolContext, args: ToolArguments): Promise<unknown> => {
+    const days = await checkedPlan(context, args);
+    const first = days[0]?.date;
+    const last = days[days.length - 1]?.date;
+    // The meal preps that cover any of these days, with what to cook (#241).
+    const mealPreps = first && last ? await mealPrepsIn(context, first, last) : [];
+    return { days, mealPreps };
+};
 
 /**
  * check_plan_targets: which planned days of a range meet the rule, and how

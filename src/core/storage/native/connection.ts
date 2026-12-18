@@ -32,6 +32,7 @@ const MEAL_PLANS_COLUMNS = `
     one_off_protein REAL,
     one_off_carbs REAL,
     one_off_fat REAL,
+    freshly_cooked INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (dish_id) REFERENCES dishes(id)
 `;
 
@@ -226,6 +227,10 @@ const ensureMealPlanSchema = async (database: SQLiteDatabase): Promise<void> => 
     // Timestamp of the check-off, or NULL while the meal is still only planned.
     if (!columnNames.includes('consumed_at')) {
         await database.execAsync('ALTER TABLE meal_plans ADD COLUMN consumed_at TEXT;');
+    }
+    // 1 when the meal is cooked on its own day, not from the day before's meal prep (ADR 0023).
+    if (!columnNames.includes('freshly_cooked')) {
+        await database.execAsync('ALTER TABLE meal_plans ADD COLUMN freshly_cooked INTEGER NOT NULL DEFAULT 0;');
     }
 
     // Databases from before one-off meals require a dish on every row. SQLite

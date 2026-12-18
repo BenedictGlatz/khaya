@@ -49,6 +49,8 @@ export interface StoredMealPlanEntry {
     consumedAt?: string | null;
     tuning?: MealTuning;
     oneOff?: OneOffMeal;
+    /** Cooked on its own day, not from the day before's meal prep (ADR 0023). */
+    freshlyCooked?: true;
 }
 
 /**

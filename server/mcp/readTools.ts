@@ -208,6 +208,8 @@ export const getWeekPlan = async (context: ToolContext, args: ToolArguments): Pr
                         })),
                     } : {}),
                     eaten: typeof entry.consumedAt === 'string',
+                    // Cooked on its own day, not from the day before's meal prep (ADR 0023).
+                    ...(entry.freshlyCooked === true ? { freshlyCooked: true } : {}),
                     ...roundedMacros(nutrition),
                 };
             });

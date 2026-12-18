@@ -171,6 +171,8 @@ export interface MealPlanEntry extends Nutrition {
     servingsEaten: number;
     /** When the meal was checked off, or null while it is only planned. */
     consumedAt: ISODateTime | null;
+    /** Cooked on its own day, not taken from a meal prep of the day before (ADR 0023); absent otherwise. */
+    freshlyCooked?: true;
 }
 
 /** One day's plan: slot → entries. */
@@ -315,6 +317,7 @@ export interface StorageBackend {
     setMealsConsumedInDB: (entryIds: readonly string[], consumed: boolean) => Promise<ConsumedChangeResult>;
     updateMealServingsInDB: (entryId: string, servingsEaten: number) => Promise<boolean>;
     setMealTuningInDB: (entryId: string, tuning: MealTuning | null) => Promise<boolean>;
+    setMealFreshlyCookedInDB: (entryId: string, freshlyCooked: boolean) => Promise<boolean>;
     saveOneOffMealToDB: (date: ISODate, mealSlot: MealSlot, meal: OneOffMeal, servingsEaten?: number) => Promise<boolean>;
     getDayNutritionFromDB: (date: ISODate) => Promise<DayNutrition>;
 

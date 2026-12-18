@@ -166,6 +166,27 @@ export const setMealTuningInDB = async (entryId: string, tuning: MealTuning | nu
 };
 
 /**
+ * Marks a planned meal as cooked on its own day, or takes it from the day
+ * before's meal prep again (ADR 0023).
+ * @param entryId - The stored entry identifier
+ * @param freshlyCooked - True when it is cooked fresh that day
+ * @returns True if updated successfully, false on error
+ */
+export const setMealFreshlyCookedInDB = async (entryId: string, freshlyCooked: boolean): Promise<boolean> => {
+    try {
+        return await updateMealPlanEntry((entry) => {
+            if (entry.entryId !== entryId) return false;
+            if (freshlyCooked) entry.freshlyCooked = true;
+            else delete entry.freshlyCooked;
+            return true;
+        });
+    } catch (error) {
+        logger.error('Error marking a meal cooked fresh:', error);
+        return false;
+    }
+};
+
+/**
  * Totals a day's planned and actually-eaten nutrition.
  * @param date - The date string (YYYY-MM-DD)
  * @returns Planned and consumed totals plus the day's entries

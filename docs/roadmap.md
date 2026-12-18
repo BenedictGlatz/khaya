@@ -116,7 +116,7 @@ Goal: the owner talks to Claude in the Claude app and the meal plan changes. See
 - ✅ Single meals (#182): `tune_meal` (ingredient amounts of one planned meal, also to fit a preset
   to the target), `add_one_off_meal` (from a photo or a description), `make_dish_from_one_off`.
 - ✅ Voice tested (#25): voice mode in the Claude app works with the connector.
-- ⏳ Meal prep (#241): on the cooking day, how many portions and grams to cook for the prepped days; in the app and for Claude.
+- ✅ Meal prep (#241): the same dish in the same slot on following days is cooked once, on the first day; the planner and Claude say how many portions and grams to cook, a meal can be marked as cooked fresh, and the shopping list buys the planned portions (ADR 0022, ADR 0023).
 - ✅ Hitting the targets (#242): the rule (protein at least the target, kcal within ±50) in the instructions, `check_plan_targets`, and a `targetCheck` in `get_week_plan` and every meal-changing tool's answer.
 - ✅ Day and week check-off (#245): tick a whole day or week in the planner (and through `check_meal`), eaten meals take from the stock (ADR 0021), and Start can count the plan as eaten.
 

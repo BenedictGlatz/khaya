@@ -15,6 +15,7 @@ interface MealPlanJoinRow {
     dish_id: number | null;
     servings_eaten: number | null;
     consumed_at: string | null;
+    freshly_cooked: number | null;
     one_off_name: string | null;
     one_off_calories: number | null;
     one_off_protein: number | null;
@@ -107,7 +108,7 @@ const oneOffOf = (row: MealPlanJoinRow): OneOffMeal | undefined => {
  */
 export const loadPlannedMeals = async (database: SQLiteDatabase, where: string, params: string[]): Promise<PlannedMealRow[]> => {
     const rows = await database.getAllAsync<MealPlanJoinRow>(`
-        SELECT mp.id, mp.date, mp.meal_slot, mp.dish_id, mp.servings_eaten, mp.consumed_at,
+        SELECT mp.id, mp.date, mp.meal_slot, mp.dish_id, mp.servings_eaten, mp.consumed_at, mp.freshly_cooked,
                mp.one_off_name, mp.one_off_calories, mp.one_off_protein, mp.one_off_carbs, mp.one_off_fat,
                d.name as dish_name, d.servings,
                d.total_calories, d.total_protein, d.total_carbs, d.total_fat, d.total_price
@@ -172,6 +173,7 @@ export const loadPlannedMeals = async (database: SQLiteDatabase, where: string, 
                 servingsEaten,
                 consumedAt,
                 ...(tuning ? { tuning } : {}),
+                ...(row.freshly_cooked === 1 ? { freshlyCooked: true as const } : {}),
             },
         });
     }

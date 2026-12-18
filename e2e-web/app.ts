@@ -48,6 +48,7 @@ export interface StoredMeal {
     consumedAt: string | null;
     tuning?: Record<string, number>;
     oneOff?: { name: string; calories: number; protein: number; carbs: number; fat: number };
+    freshlyCooked?: true;
 }
 
 /** What a test starts the app with. Meals are keyed by days from today (0 = today). */

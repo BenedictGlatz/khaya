@@ -43,7 +43,8 @@ const INSTRUCTIONS = 'Fit Fuel is the user\'s meal planner. Plan with the user\'
     + 'snack2, …. New foods (from a label photo or looked up) are saved with add_ingredient, values per '
     + '100 g; update_ingredient and update_dish correct what is saved, and the dishes\' nutrition follows. Whole '
     + 'weeks can be saved as presets (save_preset), laid over a week (list_presets, apply_preset) and deleted '
-    + '(delete_preset). '
+    + '(delete_preset). For a meal prep, plan the same dish in the same slot on following days: it counts as cooked '
+    + 'once on the first day, and get_week_plan\'s mealPreps say how much to cook (set_meal_prep marks a meal cooked fresh). '
     + 'Changes appear on every device of the user within seconds.';
 
 // The parts of the instructions that depend on the user: which day their weeks
