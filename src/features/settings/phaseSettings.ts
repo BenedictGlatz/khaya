@@ -35,6 +35,8 @@ export interface EditableSettings {
     notifications: boolean;
     /** 0 = Sunday … 6 = Saturday, as `Date.getDay()`. */
     weekStartDay: number;
+    /** Start counts the day's planned meals as eaten, not only the ticked ones (#245). */
+    startCountsPlanned: boolean;
     phasePercents: PerPhase<number>;
     rangeLimiters: PerPhase<number>;
 }
@@ -43,6 +45,7 @@ export interface EditableSettings {
 export interface SettingsChange {
     notifications?: boolean;
     weekStartDay?: number;
+    startCountsPlanned?: boolean;
     phasePercents?: Partial<PerPhase<number>>;
     rangeLimiters?: Partial<PerPhase<number>>;
 }
@@ -57,6 +60,7 @@ export const toEditableSettings = (settings: RawProfileSettings | null | undefin
     return {
         notifications: typeof normalized.notifications === 'boolean' ? normalized.notifications : true,
         weekStartDay: toWeekStartDay(normalized.weekStartDay),
+        startCountsPlanned: normalized.startCountsPlanned === true,
         phasePercents: normalized.phasePercents,
         rangeLimiters: normalized.rangeLimiters,
     };

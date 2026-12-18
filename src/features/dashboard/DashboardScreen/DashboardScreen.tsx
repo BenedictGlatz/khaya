@@ -45,7 +45,10 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
     // The local calendar day the screen opened on.
     const [today] = useState(() => toLocalISODate(new Date()));
     const todayNutrition = useTodayNutrition(today);
-    const { reload: reloadToday, consumed } = todayNutrition;
+    const { reload: reloadToday } = todayNutrition;
+    // What Start counts as eaten: the ticked meals, or the whole plan when the
+    // user ticks only at the end of the week (Settings → General, #245).
+    const eaten = dashboard.countsPlanned ? todayNutrition.planned : todayNutrition.consumed;
 
     useLoadWhenShown(
         useCallback(() => {
@@ -107,7 +110,8 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
 
                 <TodayCard
                     nextMeal={todayNutrition.nextMeal}
-                    consumed={consumed}
+                    consumed={eaten}
+                    countsPlanned={dashboard.countsPlanned}
                     targets={dashboard.targets}
                     hasPlan={todayNutrition.entries.length > 0}
                     isLoading={todayNutrition.isLoading}
@@ -115,11 +119,11 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                 />
 
                 <CompactCalorieMacros
-                    caloriesConsumed={Math.round(consumed.calories)}
+                    caloriesConsumed={Math.round(eaten.calories)}
                     caloriesTarget={dashboard.targets.calories}
-                    protein={Math.round(consumed.protein)}
-                    carbs={Math.round(consumed.carbs)}
-                    fat={Math.round(consumed.fat)}
+                    protein={Math.round(eaten.protein)}
+                    carbs={Math.round(eaten.carbs)}
+                    fat={Math.round(eaten.fat)}
                 />
 
                 <WeightHistory initialWeight={dashboard.weight ?? 0} />

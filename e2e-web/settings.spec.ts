@@ -32,6 +32,19 @@ test('dark mode can be switched off and on', async ({ page }) => {
     await expect.poll(background).toBe(dark);
 });
 
+test('with "count the plan as eaten" on, Start shows the day as planned', async ({ page }) => {
+    await openApp(page);
+    await page.getByTestId('dashboard-settings').click();
+    await page.getByTestId('settings-open-general').click();
+    const general = page.getByTestId('screen-settings-general');
+    await general.getByRole('switch', { name: 'Count the plan as eaten' }).click();
+    await expect.poll(async () => (await stored<{ settings: Record<string, unknown> }>(page, '@fit_fuel_user_profile'))?.settings.startCountsPlanned).toBe(true);
+
+    await general.getByLabel('Back', { exact: true }).click();
+    await page.getByTestId('screen-settings').getByLabel('Back', { exact: true }).click();
+    await expect(page.getByTestId('today-counts-planned')).toHaveText('As planned');
+});
+
 test('switching to German changes the texts, and back', async ({ page }) => {
     await openApp(page);
     await page.getByTestId('dashboard-settings').click();

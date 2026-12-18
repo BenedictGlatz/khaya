@@ -18,7 +18,7 @@ export interface GeneralSettingsProps {
 
 /**
  * The general settings page: dark mode, language, the planner's first day of
- * the week, and notifications.
+ * the week and what Start counts as eaten, and notifications.
  * @param props - Component props, see {@link GeneralSettingsProps}
  * @returns The rendered page
  */
@@ -48,6 +48,13 @@ const GeneralSettings = ({ settings }: GeneralSettingsProps): ReactElement => {
             <View style={shared.section}>
                 <Text style={shared.sectionTitle}>{t('planner')}</Text>
                 <WeekStartPicker value={settings.weekStartDay} onChange={settings.setWeekStartDay} />
+                <SettingToggleRow
+                    label={t('startCountsPlanned')}
+                    testID="settings-start-counts-planned"
+                    description={t('startCountsPlannedDescription')}
+                    value={settings.startCountsPlanned}
+                    onValueChange={settings.setStartCountsPlanned}
+                />
             </View>
 
             <View style={shared.section}>
