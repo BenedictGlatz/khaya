@@ -24,7 +24,7 @@ into cooks changes what to cook when, never what to buy.
    `@core/calculations/mealPrep.ts`), used by the planner and the MCP server. The planner reads two
    weeks either side of the shown day, so a prep cooked before the week or lasting past it is found.
 4. **The planner shows it under the meal**: on the cooking day "cook N portions for Sat–Mon", with
-   the grams of each ingredient on a tap; on the days after, the day it was cooked and *Cook fresh*;
+   the grams of each ingredient on a tap; on the days after, the day it was cooked and *Prepare fresh*;
    on a meal cooked fresh, a way back to the prep. Claude reads the preps in `get_week_plan`
    (`mealPreps`) and sets the mark with `set_meal_prep`.
 
