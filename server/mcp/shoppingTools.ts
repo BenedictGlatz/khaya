@@ -5,7 +5,7 @@
  * rounded up to whole packages, priced, and grouped by store section in the
  * store's order. One-off meals have no ingredients and add nothing.
  */
-import { CART_DAYS_AHEAD, buildShoppingItems, groupBySection, isTuned, UNSECTIONED_KEY } from '@core/calculations';
+import { CART_DAYS_AHEAD, buildShoppingItems, groupBySection, toPlannedDishPortions, UNSECTIONED_KEY } from '@core/calculations';
 import type { PlannedDishUse } from '@core/storage/types';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
 import { loadDishes, loadIngredients, slotEntries } from './readTools';
@@ -38,8 +38,7 @@ const plannedDishUses = (days: Map<string, unknown>): PlannedDishUse[] => {
         for (const slot of Object.values(day)) {
             for (const entry of slotEntries(slot)) {
                 if (typeof entry.dishId !== 'number' || entry.oneOff) continue;
-                const tuning = entry.tuning as PlannedDishUse['tuning'];
-                planned.push(isTuned(tuning) ? { dishId: entry.dishId, tuning } : { dishId: entry.dishId });
+                planned.push(toPlannedDishPortions(entry.dishId, entry.servingsEaten, entry.tuning as PlannedDishUse['tuning']));
             }
         }
     }

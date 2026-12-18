@@ -1,4 +1,4 @@
-import { isTuned, normalizeServings, sumNutrition } from '@core/calculations';
+import { isTuned, normalizeServings, sumNutrition, toPlannedDishPortions } from '@core/calculations';
 import { getDatabase } from './connection';
 import { loadPlannedMeals } from './plannedMealRows';
 import { createLogger } from '@core/logger';
@@ -162,8 +162,8 @@ export const setMealsConsumedInDB = async (entryIds: readonly string[], consumed
         const changed: PlannedDishUse[] = [];
         await database.withTransactionAsync(async () => {
             for (const entryId of entryIds) {
-                const row = await database.getFirstAsync<{ consumed_at: string | null; dish_id: number | null }>(
-                    'SELECT consumed_at, dish_id FROM meal_plans WHERE id = ?',
+                const row = await database.getFirstAsync<{ consumed_at: string | null; dish_id: number | null; servings_eaten: number }>(
+                    'SELECT consumed_at, dish_id, servings_eaten FROM meal_plans WHERE id = ?',
                     [entryId],
                 );
                 if (!row || Boolean(row.consumed_at) === consumed) continue;
@@ -177,7 +177,7 @@ export const setMealsConsumedInDB = async (entryIds: readonly string[], consumed
                 );
                 const tuning: MealTuning = {};
                 for (const tuned of tuningRows) tuning[String(tuned.ingredient_id)] = tuned.grams;
-                changed.push(isTuned(tuning) ? { dishId: row.dish_id, tuning } : { dishId: row.dish_id });
+                changed.push(toPlannedDishPortions(row.dish_id, row.servings_eaten, tuning));
             }
         });
         return changed;

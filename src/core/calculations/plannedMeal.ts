@@ -151,18 +151,42 @@ export const plannedMealNutrition = (
 };
 
 /**
- * What a planned meal puts on the shopping list. Like before tuning, a planned
- * dish stands for cooking its whole recipe; a tuned one with its tuned amounts
- * scaled up to the recipe's portions. A one-off meal needs no shopping.
- * @param meal - The planned meal's tuning and one-off values
+ * What a planned meal puts on the shopping list: the ingredients of the
+ * portions it stands for (ADR 0022). Two portions of a recipe that yields
+ * four buy half the recipe; a tuned meal buys its tuned amounts per portion.
+ * A one-off meal needs no shopping.
+ * @param meal - The planned meal's portions, tuning and one-off values
  * @param dish - Its dish, or undefined for a one-off or a deleted dish
  * @returns The lines to buy for it
  */
 export const plannedMealShoppingLines = (meal: PlannedMealContent, dish: PlannedDish | null | undefined): IngredientLine[] => {
     if (meal.oneOff || !dish) return [];
-    if (!isTuned(meal.tuning)) return dish.ingredients.map(line => ({ ingredientId: line.ingredientId, grams: line.grams }));
-    const portions = normalizeServings(dish.servings);
-    return tunedPortionLines(dish, meal.tuning).map(line => ({ ingredientId: line.ingredientId, grams: line.grams * portions }));
+    const portionsPlanned = normalizeServings(meal.servingsEaten);
+    return tunedPortionLines(dish, meal.tuning).map(line => ({ ingredientId: line.ingredientId, grams: line.grams * portionsPlanned }));
+};
+
+/** A planned dish as the shopping list and the stock need it. */
+export interface PlannedDishPortions {
+    dishId: number;
+    /** Portions planned; absent means one. */
+    servingsEaten?: number;
+    tuning?: MealTuning;
+}
+
+/**
+ * A planned dish for the shopping list and the stock, leaving out what is
+ * the default (one portion, no tuning) so stored and compared values stay short.
+ * @param dishId - The planned dish
+ * @param servingsEaten - Portions planned, as stored (may be missing)
+ * @param tuning - The meal's tuning, as stored (may be missing)
+ * @returns The planned dish
+ */
+export const toPlannedDishPortions = (dishId: number, servingsEaten: unknown, tuning: MealTuning | null | undefined): PlannedDishPortions => {
+    const planned: PlannedDishPortions = { dishId };
+    const portions = normalizeServings(servingsEaten);
+    if (portions !== 1) planned.servingsEaten = portions;
+    if (isTuned(tuning)) planned.tuning = tuning;
+    return planned;
 };
 
 /**

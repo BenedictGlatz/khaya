@@ -8,7 +8,7 @@
  * never SQLite rows; the M4 sync layer and the M5 MCP server reuse them.
  */
 import type {
-    ActivityHours, MealTuning, Nutrition, OneOffMeal, PresetMeal, ProfileSettings, RawProfileSettings,
+    ActivityHours, MealTuning, Nutrition, OneOffMeal, PlannedDishPortions, PresetMeal, ProfileSettings, RawProfileSettings,
 } from '@core/calculations';
 
 export type { MealTuning, OneOffMeal, PresetMeal, PresetMealDetails } from '@core/calculations';
@@ -182,11 +182,8 @@ export type WeekMealPlanEntry = Omit<MealPlanEntry, 'servings'>;
 /** Several days' plans: date → slot → entries. */
 export type WeekMealPlan = Record<ISODate, Record<MealSlot, WeekMealPlanEntry[]>>;
 
-/** A planned dish as the shopping list needs it: which dish, and its tuning if any. */
-export interface PlannedDishUse {
-    dishId: number;
-    tuning?: MealTuning;
-}
+/** A planned dish as the shopping list and the stock need it: which dish, its portions and its tuning. */
+export type PlannedDishUse = PlannedDishPortions;
 
 /** An entry in a day's nutrition summary. */
 export type DayNutritionEntry = Pick<MealPlanEntry, 'entryId' | 'dishName' | 'servingsEaten' | 'consumedAt'>

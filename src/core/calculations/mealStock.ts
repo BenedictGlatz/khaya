@@ -1,7 +1,7 @@
 /**
  * How eating planned meals changes the ingredients' stock (#245). A planned
  * dish takes from the stock exactly what the shopping list buys for it (its
- * whole recipe, tuned amounts scaled up: `plannedMealShoppingLines`), so
+ * planned portions, tuned ones with their tuned amounts: `plannedMealShoppingLines`), so
  * buying and eating balance out. One-off meals take nothing. Unticking a meal
  * puts its amounts back. Free of storage, so the app and the MCP server share it.
  */

@@ -1,5 +1,6 @@
 import { getDatabase, resetDatabaseConnection } from './connection';
 import { createLogger } from '@core/logger';
+import { toPlannedDishPortions } from '@core/calculations';
 import type { ISODate, MealTuning, PlannedDishUse, StockUpdate } from '../types';
 
 const logger = createLogger('DB:cart');
@@ -7,7 +8,7 @@ const logger = createLogger('DB:cart');
 // ==================== SHOPPING CART HELPERS ====================
 
 /**
- * The dishes planned in a date range, with their tuning, read from the database.
+ * The dishes planned in a date range, with their portions and tuning, read from the database.
  * One-off meals have no dish and are left out.
  * @param startDate - Start date (YYYY-MM-DD), inclusive
  * @param endDate - End date (YYYY-MM-DD), inclusive
@@ -15,8 +16,8 @@ const logger = createLogger('DB:cart');
  */
 const readPlannedDishes = async (startDate: ISODate, endDate: ISODate): Promise<PlannedDishUse[]> => {
     const database = await getDatabase();
-    const rows = await database.getAllAsync<{ id: number; dish_id: number }>(
-        'SELECT id, dish_id FROM meal_plans WHERE date >= ? AND date <= ? AND dish_id IS NOT NULL',
+    const rows = await database.getAllAsync<{ id: number; dish_id: number; servings_eaten: number }>(
+        'SELECT id, dish_id, servings_eaten FROM meal_plans WHERE date >= ? AND date <= ? AND dish_id IS NOT NULL',
         [startDate, endDate],
     );
     const tuningRows = await database.getAllAsync<{ meal_plan_id: number; ingredient_id: number; grams: number }>(
@@ -31,10 +32,7 @@ const readPlannedDishes = async (startDate: ISODate, endDate: ISODate): Promise<
         tuning[String(row.ingredient_id)] = row.grams;
         tunings.set(row.meal_plan_id, tuning);
     }
-    return rows.map(row => {
-        const tuning = tunings.get(row.id);
-        return tuning ? { dishId: row.dish_id, tuning } : { dishId: row.dish_id };
-    });
+    return rows.map(row => toPlannedDishPortions(row.dish_id, row.servings_eaten, tunings.get(row.id)));
 };
 
 /**

@@ -76,10 +76,14 @@ describe('tuned planned dishes on the web', () => {
         expect(plain?.calories).toBeCloseTo(537.5);
     });
 
-    it('hands the shopping list the tuning', async () => {
+    it('hands the shopping list the portions and the tuning', async () => {
+        await saveMealPlanItemToDB(DATE, 'dinner', bolognese.id, 2);
         await saveMealPlanItemToDB(DATE, 'lunch', bolognese.id);
         await setMealTuningInDB((await firstLunch())?.entryId ?? '', { [PASTA]: 80 });
-        expect(await getRawMealPlansForRangeFromDB(DATE, DATE)).toEqual([{ dishId: 7, tuning: { [PASTA]: 80 } }]);
+        expect(await getRawMealPlansForRangeFromDB(DATE, DATE)).toEqual(expect.arrayContaining([
+            { dishId: 7, tuning: { [PASTA]: 80 } },
+            { dishId: 7, servingsEaten: 2 },
+        ]));
     });
 });
 
