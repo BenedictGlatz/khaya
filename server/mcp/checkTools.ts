@@ -7,7 +7,7 @@
  * (`stockAfterMeals`): ticking takes out what the shopping list buys for a
  * meal, unticking puts it back.
  */
-import { isTuned, stockAfterMeals } from '@core/calculations';
+import { stockAfterMeals, toPlannedDishPortions } from '@core/calculations';
 import type { PlannedDishUse } from '@core/storage/types';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
 import { isOneOff, loadDishes, loadIngredients, slotEntries, tuningOf } from './readTools';
@@ -86,8 +86,7 @@ export const checkMeal = async (context: ToolContext, args: ToolArguments): Prom
                 if (wasEaten === eaten) return entry;
                 changed = true;
                 if (!oneOff && typeof entry.dishId === 'number') {
-                    const tuning = tuningOf(entry.tuning);
-                    changedDishes.push(isTuned(tuning) ? { dishId: entry.dishId, tuning } : { dishId: entry.dishId });
+                    changedDishes.push(toPlannedDishPortions(entry.dishId, entry.servingsEaten, tuningOf(entry.tuning)));
                 }
                 return { ...entry, consumedAt: eaten ? checkedAt : null };
             });

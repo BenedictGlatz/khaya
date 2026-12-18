@@ -97,14 +97,14 @@ describe('native planned meals', () => {
         expect(await cart.getRawMealPlansForRangeFromDB(DATE, DATE)).toEqual([{ dishId: 7 }]);
     });
 
-    it('hands the shopping list the tuning, and removes it with the meal', async () => {
+    it('hands the shopping list the portions and the tuning, and removes the tuning with the meal', async () => {
         const { connection, mealPlans, cart } = load();
         await connection.getDatabase();
         seedBolognese();
-        await mealPlans.saveMealPlanItemToDB(DATE, 'lunch', 7);
+        await mealPlans.saveMealPlanItemToDB(DATE, 'lunch', 7, 2);
         const entryId = (await mealPlans.getMealPlanForDateFromDB(DATE)).lunch?.[0]?.entryId ?? '';
         await mealPlans.setMealTuningInDB(entryId, { [SAUCE]: 0 });
-        expect(await cart.getRawMealPlansForRangeFromDB(DATE, DATE)).toEqual([{ dishId: 7, tuning: { [SAUCE]: 0 } }]);
+        expect(await cart.getRawMealPlansForRangeFromDB(DATE, DATE)).toEqual([{ dishId: 7, servingsEaten: 2, tuning: { [SAUCE]: 0 } }]);
 
         await mealPlans.deleteMealPlanItemFromDB(DATE, 'lunch', entryId);
         expect(mockDatabase.sqlite.prepare('SELECT COUNT(*) AS n FROM meal_plan_tuning').get()).toEqual({ n: 0 });

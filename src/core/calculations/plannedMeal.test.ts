@@ -1,5 +1,5 @@
 import {
-    fromPresetMeal, isTuned, linesNutrition, plannedMealNutrition, plannedMealShoppingLines, toPresetMeal, tunedPortionLines,
+    fromPresetMeal, isTuned, linesNutrition, plannedMealNutrition, plannedMealShoppingLines, toPlannedDishPortions, toPresetMeal, tunedPortionLines,
 } from './plannedMeal';
 import type { IngredientValues, PlannedDish } from './plannedMeal';
 
@@ -91,15 +91,30 @@ describe('plannedMealNutrition', () => {
     });
 });
 
-describe('plannedMealShoppingLines', () => {
-    it('is the whole recipe for a plain dish', () => {
-        expect(plannedMealShoppingLines({}, bolognese)).toEqual(bolognese.ingredients);
+describe('toPlannedDishPortions', () => {
+    it('leaves out one portion and an empty tuning', () => {
+        expect(toPlannedDishPortions(7, 1, {})).toEqual({ dishId: 7 });
+        expect(toPlannedDishPortions(7, undefined, undefined)).toEqual({ dishId: 7 });
     });
 
-    it('scales the tuned portion back up to the recipe', () => {
-        expect(plannedMealShoppingLines({ tuning: { [PASTA]: 80 } }, bolognese)).toEqual([
-            { ingredientId: PASTA, grams: 320 },
-            { ingredientId: SAUCE, grams: 800 },
+    it('keeps other portions and a tuning', () => {
+        expect(toPlannedDishPortions(7, 2.5, { [PASTA]: 80 })).toEqual({ dishId: 7, servingsEaten: 2.5, tuning: { [PASTA]: 80 } });
+    });
+});
+
+describe('plannedMealShoppingLines', () => {
+    it('is the planned portions of the recipe, not the whole recipe', () => {
+        expect(plannedMealShoppingLines({}, bolognese)).toEqual([
+            { ingredientId: PASTA, grams: 125 },
+            { ingredientId: SAUCE, grams: 200 },
+        ]);
+        expect(plannedMealShoppingLines({ servingsEaten: 4 }, bolognese)).toEqual(bolognese.ingredients);
+    });
+
+    it('buys the tuned amounts per planned portion', () => {
+        expect(plannedMealShoppingLines({ servingsEaten: 2, tuning: { [PASTA]: 80 } }, bolognese)).toEqual([
+            { ingredientId: PASTA, grams: 160 },
+            { ingredientId: SAUCE, grams: 400 },
         ]);
     });
 

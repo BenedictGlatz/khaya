@@ -78,7 +78,7 @@ export const formatDateRange = (dates: readonly ISODate[]): string => {
 /**
  * Builds the shopping list from the dishes planned in a date range.
  *
- * Each planned dish contributes its whole recipe. Grams are summed per
+ * Each planned dish contributes its planned portions (ADR 0022). Grams are summed per
  * ingredient, the stock is subtracted, and what is missing is rounded up to
  * whole packages. Ingredients that are deleted, or dishes that are, are skipped.
  * A tuned dish counts with its tuned amounts (ADR 0019).

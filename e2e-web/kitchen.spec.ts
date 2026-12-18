@@ -49,11 +49,11 @@ test('a new ingredient becomes a dish that can be planned', async ({ page }) => 
 });
 
 test('items bought on the shopping list go into the stock', async ({ page }) => {
-    // Two Bolognese meals this week: the whole recipe is bought once per meal.
+    // All four portions of a Bolognese this week: the whole recipe is bought, 500 g pasta.
     await openApp(page, {
         ingredients: [PASTA, SAUCE, MINCE],
         dishes: [BOLOGNESE],
-        mealsByDayOffset: { 0: { lunch: [{ entryId: 'e1', dishId: 100, servingsEaten: 1, consumedAt: null }] } },
+        mealsByDayOffset: { 0: { lunch: [{ entryId: 'e1', dishId: 100, servingsEaten: 4, consumedAt: null }] } },
     });
     await openTab(page, 'cart', 'screen-cart');
     const cart = page.getByTestId('screen-cart');

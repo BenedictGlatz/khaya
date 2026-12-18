@@ -27,6 +27,7 @@ after the conversation that produced it is gone.
 | [0019](0019-tuned-and-one-off-planned-meals.md) | A planned meal may tune its dish's amounts per portion, or be a one-off without a dish | Accepted |
 | [0020](0020-web-app-end-to-end-tests-with-playwright.md) | The web app has end-to-end tests of its own, with Playwright | Accepted |
 | [0021](0021-eaten-meals-take-from-the-stock.md) | Ticking a meal off takes from the stock what the shopping list buys for it | Accepted |
+| [0022](0022-a-planned-meal-buys-its-portions.md) | A planned meal buys its portions, not its whole recipe | Accepted |
 
 ## Writing one
 

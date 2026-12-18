@@ -46,7 +46,7 @@ test('a meal is checked off as eaten, and Start counts it', async ({ page }) => 
 });
 
 test('the week is ticked off in one go after asking, and the stock gives up what the meals used', async ({ page }) => {
-    // 1 kg pasta in stock; lunch and dinner today are both a Bolognese (500 g pasta each).
+    // 1.2 kg pasta in stock; lunch and dinner today are each one portion of a Bolognese for 4 (125 g pasta each).
     const pasta = { ...PASTA, gramsInStock: 1200 };
     const meal = (entryId: string) => ({ entryId, dishId: 100, servingsEaten: 1, consumedAt: null });
     await openApp(page, { ingredients: [pasta, SAUCE, MINCE], dishes: [BOLOGNESE], mealsByDayOffset: { 0: { lunch: [meal('e1')], dinner: [meal('e2')] } } });
@@ -65,7 +65,7 @@ test('the week is ticked off in one go after asking, and the stock gives up what
     const meals = await todaysMeals(page);
     expect([meals.lunch?.[0]?.consumedAt, meals.dinner?.[0]?.consumedAt]).toEqual([expect.any(String), expect.any(String)]);
     const ingredients = await stored<{ id: number; gramsInStock: number }[]>(page, '@fit_fuel_ingredients');
-    expect(ingredients?.find(item => item.id === PASTA.id)?.gramsInStock).toBe(200);
+    expect(ingredients?.find(item => item.id === PASTA.id)?.gramsInStock).toBe(950);
 });
 
 test('the portion dialog sets the portions in steps of 0.1', async ({ page }) => {
@@ -117,10 +117,10 @@ test('one meal is fine-tuned without changing the dish, and the shopping list fo
     const dishes = await stored<{ ingredients: unknown }[]>(page, '@fit_fuel_dishes');
     expect(dishes?.[0]?.ingredients).toEqual(BOLOGNESE.ingredients);
 
-    // The recipe makes 4 portions, each with 80 g pasta now.
+    // The one planned portion buys its 80 g pasta.
     await openTab(page, 'cart', 'screen-cart');
     const cart = page.getByTestId('screen-cart');
-    await expect(cart.getByText('Need: 320g')).toBeVisible();
+    await expect(cart.getByText('Need: 80g')).toBeVisible();
     await expect(cart.getByText('Mince')).toHaveCount(0);
 
     // "As in the dish" undoes it.

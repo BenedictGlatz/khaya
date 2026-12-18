@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { isTuned, normalizeServings, sumNutrition } from '@core/calculations';
+import { isTuned, normalizeServings, sumNutrition, toPlannedDishPortions } from '@core/calculations';
 import { createLogger } from '@core/logger';
 import { STORAGE_KEYS, slotItems } from './keys';
 import type { StoredMealPlanEntry, StoredMealPlans } from './keys';
@@ -35,7 +35,7 @@ export const getRawMealPlansForRangeFromDB = async (startDate: ISODate, endDate:
                     if (typeof entry === 'number') {
                         planned.push({ dishId: entry });
                     } else if (typeof entry.dishId === 'number' && !entry.oneOff) {
-                        planned.push(isTuned(entry.tuning) ? { dishId: entry.dishId, tuning: entry.tuning } : { dishId: entry.dishId });
+                        planned.push(toPlannedDishPortions(entry.dishId, entry.servingsEaten, entry.tuning));
                     }
                 }
             }
@@ -114,7 +114,7 @@ export const setMealsConsumedInDB = async (entryIds: readonly string[], consumed
             if (!wanted.has(entry.entryId) || Boolean(entry.consumedAt) === consumed) return false;
             entry.consumedAt = consumedAt;
             if (typeof entry.dishId === 'number' && !entry.oneOff) {
-                changed.push(isTuned(entry.tuning) ? { dishId: entry.dishId, tuning: entry.tuning } : { dishId: entry.dishId });
+                changed.push(toPlannedDishPortions(entry.dishId, entry.servingsEaten, entry.tuning));
             }
             return true;
         });

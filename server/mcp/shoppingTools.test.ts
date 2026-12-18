@@ -39,9 +39,9 @@ beforeEach(async () => {
             id: 7, name: 'Pasta', servings: 2, totalCalories: 1000, totalProtein: 40, totalCarbs: 150, totalFat: 20, totalPrice: 3,
             ingredients: [{ ingredientId: 1, grams: 400 }, { ingredientId: 2, grams: 300 }, { ingredientId: 3, grams: 50 }],
         }),
-        // Today: the plain pot and a one-off meal; in two days the pot with only 100 g pasta (tuned per portion: 50 g).
-        stored(DATA_KEYS.mealPlans, TODAY, { lunch: [{ entryId: 'a', dishId: 7 }, { entryId: 'b', oneOff: doener }] }),
-        stored(DATA_KEYS.mealPlans, '2026-12-18', { dinner: [{ entryId: 'c', dishId: 7, tuning: { 1: 50 } }] }),
+        // Today: both portions of the pot and a one-off meal; in two days both portions with only 50 g pasta each.
+        stored(DATA_KEYS.mealPlans, TODAY, { lunch: [{ entryId: 'a', dishId: 7, servingsEaten: 2 }, { entryId: 'b', oneOff: doener }] }),
+        stored(DATA_KEYS.mealPlans, '2026-12-18', { dinner: [{ entryId: 'c', dishId: 7, servingsEaten: 2, tuning: { 1: 50 } }] }),
         // Outside the default week.
         stored(DATA_KEYS.mealPlans, '2026-12-30', { dinner: [7] }),
     ]);
@@ -72,9 +72,19 @@ describe('get_shopping_list', () => {
     it('takes another range of days, and refuses a range that is too long', async () => {
         const result = await getShoppingList(context, { from: '2026-12-30', days: 1 }) as { to: string; totalCost: number };
         expect(result.to).toBe('2026-12-30');
-        // Pasta 400 g (1 package) and sauce 300 g (1 package).
+        // One portion: pasta 200 g (1 package) and sauce 150 g (1 package).
         expect(result.totalCost).toBe(4.49);
         await expect(getShoppingList(context, { days: 60 })).rejects.toThrow(ToolInputError);
+    });
+
+    it('buys one recipe for a two-portion dish planned with one portion on two days (#241)', async () => {
+        await pushRecords(context.db, ME, [
+            stored(DATA_KEYS.mealPlans, '2027-01-02', { dinner: [{ entryId: 'x', dishId: 7, servingsEaten: 1 }] }),
+            stored(DATA_KEYS.mealPlans, '2027-01-03', { dinner: [{ entryId: 'y', dishId: 7, servingsEaten: 1 }] }),
+        ]);
+        const result = await getShoppingList(context, { from: '2027-01-02', days: 2 }) as { sections: { items: { name: string; gramsPlanned: number }[] }[] };
+        const planned = result.sections.flatMap(section => section.items).map(item => [item.name, item.gramsPlanned]);
+        expect(planned).toEqual([['Pasta', 400], ['Sauce', 300]]);
     });
 
     it('is empty when nothing is planned', async () => {

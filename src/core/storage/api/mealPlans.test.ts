@@ -25,14 +25,14 @@ beforeEach(() => {
 
 describe('setMealsConsumed', () => {
     it('takes what the ticked meals use from the stock, never below 0', async () => {
-        jest.mocked(setMealsConsumedInDB).mockResolvedValue([{ dishId: 7 }]);
+        jest.mocked(setMealsConsumedInDB).mockResolvedValue([{ dishId: 7, servingsEaten: 4 }]);
         expect(await setMealsConsumed(['e1', 'e2'], true)).toBe(true);
         expect(setMealsConsumedInDB).toHaveBeenCalledWith(['e1', 'e2'], true);
         expect(bulkUpdateIngredientStockInDB).toHaveBeenCalledWith([{ id: 1, gramsInStock: 500 }, { id: 2, gramsInStock: 0 }]);
     });
 
     it('puts the amounts back when meals are unticked', async () => {
-        jest.mocked(setMealsConsumedInDB).mockResolvedValue([{ dishId: 7 }]);
+        jest.mocked(setMealsConsumedInDB).mockResolvedValue([{ dishId: 7, servingsEaten: 4 }]);
         expect(await setMealsConsumed(['e1'], false)).toBe(true);
         expect(bulkUpdateIngredientStockInDB).toHaveBeenCalledWith([{ id: 1, gramsInStock: 1500 }, { id: 2, gramsInStock: 1100 }]);
     });
