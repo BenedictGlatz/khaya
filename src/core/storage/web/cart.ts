@@ -5,8 +5,8 @@ import { STORAGE_KEYS, slotItems } from './keys';
 import type { StoredMealPlanEntry, StoredMealPlans } from './keys';
 import { getMealPlanForDateFromDB } from './mealPlans';
 import type {
-    DayNutrition, DayNutritionEntry, ISODate, Ingredient, MealSlot, MealTuning, PlannedDishUse, StockUpdate,
-    ToggleConsumedResult,
+    ConsumedChangeResult, DayNutrition, DayNutritionEntry, ISODate, Ingredient, MealSlot, MealTuning, PlannedDishUse,
+    StockUpdate,
 } from '../types';
 
 const logger = createLogger('WebDB:cart');
@@ -99,24 +99,28 @@ const updateMealPlanEntry = async (
 };
 
 /**
- * Marks a planned meal entry as eaten, or clears the mark if it was already set.
- * @param entryId - The stored entry identifier
- * @returns New consumedAt timestamp, null if cleared, false on error
+ * Ticks planned meals off as eaten, or unticks them, in one save. Entries
+ * already in that state stay as they are.
+ * @param entryIds - The stored entry identifiers
+ * @param consumed - True to tick off, false to untick
+ * @returns The dishes of the entries whose tick changed (one-off meals left out), false on error
  */
-export const toggleMealConsumedInDB = async (entryId: string): Promise<ToggleConsumedResult> => {
+export const setMealsConsumedInDB = async (entryIds: readonly string[], consumed: boolean): Promise<ConsumedChangeResult> => {
     try {
-        let result: ToggleConsumedResult = false;
-        const matched = await updateMealPlanEntry((entry) => {
-            if (entry.entryId !== entryId) return false;
-            // Toggle: an entry that carries a timestamp goes back to merely planned.
-            const next = entry.consumedAt ? null : new Date().toISOString();
-            entry.consumedAt = next;
-            result = next;
+        const wanted = new Set(entryIds);
+        const consumedAt = consumed ? new Date().toISOString() : null;
+        const changed: PlannedDishUse[] = [];
+        await updateMealPlanEntry((entry) => {
+            if (!wanted.has(entry.entryId) || Boolean(entry.consumedAt) === consumed) return false;
+            entry.consumedAt = consumedAt;
+            if (typeof entry.dishId === 'number' && !entry.oneOff) {
+                changed.push(isTuned(entry.tuning) ? { dishId: entry.dishId, tuning: entry.tuning } : { dishId: entry.dishId });
+            }
             return true;
         });
-        return matched ? result : false;
+        return changed;
     } catch (error) {
-        logger.error('Error toggling meal consumption:', error);
+        logger.error('Error setting meals consumed:', error);
         return false;
     }
 };

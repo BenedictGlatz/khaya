@@ -3,8 +3,8 @@ import { getDatabase } from './connection';
 import { loadPlannedMeals } from './plannedMealRows';
 import { createLogger } from '@core/logger';
 import type {
-    DayMealPlan, DayNutrition, DayNutritionEntry, ISODate, MealSlot, MealTuning, OneOffMeal, ToggleConsumedResult,
-    WeekMealPlan,
+    ConsumedChangeResult, DayMealPlan, DayNutrition, DayNutritionEntry, ISODate, MealSlot, MealTuning, OneOffMeal,
+    PlannedDishUse, WeekMealPlan,
 } from '../types';
 
 const logger = createLogger('DB:mealPlans');
@@ -149,28 +149,40 @@ export const deleteMealPlanItemFromDB = async (
 };
 
 /**
- * Marks a planned meal entry as eaten, or clears the mark if it was already set.
- * @param entryId - The meal_plans row id
- * @returns New consumed_at timestamp, null if cleared, false on error
+ * Ticks planned meals off as eaten, or unticks them, in one transaction.
+ * Entries already in that state stay as they are.
+ * @param entryIds - The meal_plans row ids
+ * @param consumed - True to tick off, false to untick
+ * @returns The dishes of the entries whose tick changed (one-off meals left out), false on error
  */
-export const toggleMealConsumedInDB = async (entryId: string): Promise<ToggleConsumedResult> => {
+export const setMealsConsumedInDB = async (entryIds: readonly string[], consumed: boolean): Promise<ConsumedChangeResult> => {
     try {
         const database = await getDatabase();
-        const row = await database.getFirstAsync<{ consumed_at: string | null }>(
-            'SELECT consumed_at FROM meal_plans WHERE id = ?',
-            [entryId],
-        );
-        if (!row) return false;
+        const consumedAt = consumed ? new Date().toISOString() : null;
+        const changed: PlannedDishUse[] = [];
+        await database.withTransactionAsync(async () => {
+            for (const entryId of entryIds) {
+                const row = await database.getFirstAsync<{ consumed_at: string | null; dish_id: number | null }>(
+                    'SELECT consumed_at, dish_id FROM meal_plans WHERE id = ?',
+                    [entryId],
+                );
+                if (!row || Boolean(row.consumed_at) === consumed) continue;
+                await database.runAsync('UPDATE meal_plans SET consumed_at = ? WHERE id = ?', [consumedAt, entryId]);
+                if (row.dish_id === null) continue;
 
-        // Toggle: an entry that carries a timestamp goes back to merely planned.
-        const nextValue = row.consumed_at ? null : new Date().toISOString();
-        await database.runAsync(
-            'UPDATE meal_plans SET consumed_at = ? WHERE id = ?',
-            [nextValue, entryId],
-        );
-        return nextValue;
+                // The meal's tuning, so the stock follows its tuned amounts.
+                const tuningRows = await database.getAllAsync<{ ingredient_id: number; grams: number }>(
+                    'SELECT ingredient_id, grams FROM meal_plan_tuning WHERE meal_plan_id = ?',
+                    [entryId],
+                );
+                const tuning: MealTuning = {};
+                for (const tuned of tuningRows) tuning[String(tuned.ingredient_id)] = tuned.grams;
+                changed.push(isTuned(tuning) ? { dishId: row.dish_id, tuning } : { dishId: row.dish_id });
+            }
+        });
+        return changed;
     } catch (error) {
-        logger.error('Error toggling meal consumption:', error);
+        logger.error('Error setting meals consumed:', error);
         return false;
     }
 };

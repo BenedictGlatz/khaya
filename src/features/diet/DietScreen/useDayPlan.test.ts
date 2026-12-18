@@ -7,7 +7,7 @@ import {
     saveMealPlanItem,
     saveOneOffMeal,
     setMealTuning,
-    toggleMealConsumed,
+    setMealsConsumed,
     updateMealServings,
 } from '@core/storage';
 import * as Haptics from 'expo-haptics';
@@ -56,11 +56,11 @@ describe('useDayPlan', () => {
         await waitFor(() => expect(loadDynamicSlots).toHaveBeenCalled());
 
         await act(async () => {
-            await result.current.toggleEaten('e1');
+            await result.current.toggleEaten(meal('e1', 1));
         });
 
         expect(Haptics.selectionAsync).toHaveBeenCalledTimes(1);
-        expect(toggleMealConsumed).toHaveBeenCalledWith('e1');
+        expect(setMealsConsumed).toHaveBeenCalledWith(['e1'], true);
     });
 
     it('stores the portions chosen on the slider, and no tuning that did not change', async () => {

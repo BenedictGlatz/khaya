@@ -201,8 +201,11 @@ export interface DayNutrition {
     consumed: Nutrition;
 }
 
-/** Result of toggling a check-off: the new timestamp, null when cleared, false on error. */
-export type ToggleConsumedResult = ISODateTime | null | false;
+/**
+ * Result of ticking meals off or unticking them: the dishes of the entries whose
+ * tick changed (so their ingredients' stock can follow), or false on error.
+ */
+export type ConsumedChangeResult = PlannedDishUse[] | false;
 
 // ==================== WEEK PRESETS ====================
 
@@ -312,7 +315,7 @@ export interface StorageBackend {
     getMealPlanForDateFromDB: (date: ISODate) => Promise<DayMealPlan>;
     getMealPlanForWeekFromDB: (startDate: ISODate, endDate: ISODate) => Promise<WeekMealPlan>;
     deleteMealPlanItemFromDB: (date: ISODate, mealSlot: MealSlot, entryId?: string | null) => Promise<boolean>;
-    toggleMealConsumedInDB: (entryId: string) => Promise<ToggleConsumedResult>;
+    setMealsConsumedInDB: (entryIds: readonly string[], consumed: boolean) => Promise<ConsumedChangeResult>;
     updateMealServingsInDB: (entryId: string, servingsEaten: number) => Promise<boolean>;
     setMealTuningInDB: (entryId: string, tuning: MealTuning | null) => Promise<boolean>;
     saveOneOffMealToDB: (date: ISODate, mealSlot: MealSlot, meal: OneOffMeal, servingsEaten?: number) => Promise<boolean>;

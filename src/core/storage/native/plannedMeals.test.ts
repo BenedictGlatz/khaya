@@ -40,6 +40,29 @@ beforeEach(() => {
     mockDatabase = sqliteExpo();
 });
 
+describe('native check-off', () => {
+    it('ticks meals off and back, reporting the dishes whose tick changed with their tuning', async () => {
+        const { connection, mealPlans } = load();
+        await connection.getDatabase();
+        seedBolognese();
+        await mealPlans.saveMealPlanItemToDB(DATE, 'lunch', 7, 1, { [String(PASTA)]: 100 });
+        await mealPlans.saveOneOffMealToDB(DATE, 'dinner', doener);
+        const plan = await mealPlans.getMealPlanForDateFromDB(DATE);
+        const ids = [plan.lunch?.[0]?.entryId ?? '', plan.dinner?.[0]?.entryId ?? ''];
+
+        expect(await mealPlans.setMealsConsumedInDB(ids, true)).toEqual([{ dishId: 7, tuning: { [String(PASTA)]: 100 } }]);
+        const ticked = await mealPlans.getMealPlanForDateFromDB(DATE);
+        expect(typeof ticked.lunch?.[0]?.consumedAt).toBe('string');
+        expect(typeof ticked.dinner?.[0]?.consumedAt).toBe('string');
+
+        // Already ticked: nothing changes, so no stock is taken twice.
+        expect(await mealPlans.setMealsConsumedInDB(ids, true)).toEqual([]);
+        expect(await mealPlans.setMealsConsumedInDB([ids[1] ?? ''], false)).toEqual([]);
+        expect(await mealPlans.setMealsConsumedInDB(ids, false)).toEqual([{ dishId: 7, tuning: { [String(PASTA)]: 100 } }]);
+        expect((await mealPlans.getMealPlanForDateFromDB(DATE)).lunch?.[0]?.consumedAt).toBeNull();
+    });
+});
+
 describe('native planned meals', () => {
     it('works out a tuned dish from its own grams per portion, and clears it again', async () => {
         const { connection, mealPlans } = load();

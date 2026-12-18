@@ -140,7 +140,7 @@ const DietScreen = (): ReactElement => {
                             meals={day.plan[slot.key] ?? []}
                             onAddDish={() => setPickingFor(slot.key)}
                             onDelete={slot.snackNumber !== null ? () => handleDeleteSnack(slot.key) : undefined}
-                            onToggleEaten={meal => { void day.toggleEaten(meal.entryId); }}
+                            onToggleEaten={meal => { void day.toggleEaten(meal); }}
                             onEditServings={setPortionsFor}
                             onRemoveMeal={meal => { void day.removeMeal(slot.key, meal.entryId); }}
                         />
