@@ -116,7 +116,7 @@ describe('/api/mcp', () => {
 
         const { result } = await rpc('tools/list');
         expect((result?.tools as { name: string }[]).map(tool => tool.name)).toEqual([
-            'get_planning_notes', 'update_planning_notes', 'get_targets', 'get_planner_weeks', 'list_dishes', 'list_ingredients', 'get_week_plan', 'list_presets',
+            'get_planning_notes', 'update_planning_notes', 'get_targets', 'check_plan_targets', 'get_planner_weeks', 'list_dishes', 'list_ingredients', 'get_week_plan', 'list_presets',
             'set_meal', 'clear_meal', 'tune_meal', 'add_one_off_meal', 'make_dish_from_one_off', 'add_dish', 'update_dish', 'delete_dishes', 'add_ingredient', 'update_ingredient',
             'delete_ingredients',
             'save_preset', 'apply_preset', 'delete_preset', 'check_meal', 'get_weight_history', 'set_phase', 'list_store_sections', 'set_ingredient_sections', 'update_store_sections',
@@ -124,6 +124,7 @@ describe('/api/mcp', () => {
         ]);
         expect(init.result?.instructions).toEqual(expect.stringContaining('get_planner_weeks'));
         expect(init.result?.instructions).toEqual(expect.stringContaining('weeks start on Monday'));
+        expect(init.result?.instructions).toEqual(expect.stringContaining('protein at least the target, and kcal within 50'));
         expect(init.result?.instructions).toEqual(expect.stringContaining('no planning notes yet'));
     });
 
@@ -167,20 +168,22 @@ describe('/api/mcp', () => {
 
     it('works out the targets as the app does, from the latest weigh-in', async () => {
         const { value } = await call('get_targets');
-        expect(value).toMatchObject({ goalPhase: 'cut', weight: 81, calorieTolerance: 100, profileComplete: true });
+        expect(value).toMatchObject({ goalPhase: 'cut', weight: 81, calorieTolerance: 50, plannerCalorieTolerance: 100, profileComplete: true });
         const expected = dailyTargets({ ...profile, settings: normalizeProfileSettings(profile.settings) } as UserProfile, 81, 'cut');
         expect(expected.calories).not.toBe(FALLBACK_TARGETS.calories);
         expect(value).toMatchObject(expected);
     });
 
-    it('returns the planned days with their nutrition and check-offs', async () => {
+    it('returns the planned days with their nutrition, check-offs and how a planned day stands against the targets', async () => {
         const { value } = await call('get_week_plan', { start: '2026-12-14', days: 2 });
+        const { value: targets } = await call('get_targets') as { value: { calories: number; protein: number } };
         expect(value).toEqual({
             days: [
                 {
                     date: '2026-12-14',
                     meals: { breakfast: [{ entryId: 'e1', dishId: 10, dish: 'Porridge', servingsEaten: 1, eaten: true, calories: 500, protein: 20, carbs: 70, fat: 15 }] },
                     total: { calories: 500, protein: 20, carbs: 70, fat: 15 },
+                    targetCheck: { caloriesOffBy: 500 - targets.calories, proteinMissing: targets.protein - 20, meetsTargets: false },
                 },
                 { date: '2026-12-15', meals: {}, total: { calories: 0, protein: 0, carbs: 0, fat: 0 } },
             ],

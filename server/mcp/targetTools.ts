@@ -1,0 +1,197 @@
+/**
+ * The rule Claude plans by (#242): every planned day reaches at least the
+ * protein target and comes within PLAN_CALORIE_TOLERANCE kcal of the calorie
+ * target. The targets are worked out as the app does; the check is
+ * `checkDayAgainstTargets` from `@core/calculations`. Claude sees how each
+ * day stands in get_week_plan, in check_plan_targets, and in the answer of
+ * every tool that changes a day's meals, so it can fix a day before it says
+ * the plan is done.
+ */
+import { checkDayAgainstTargets, dailyTargets, normalizeProfileSettings } from '@core/calculations';
+import type { DailyTargets, DayTargetCheck, GoalPhase } from '@core/calculations';
+import { PLAN_CALORIE_TOLERANCE } from '@core/constants';
+import type { UserProfile } from '@core/storage/types';
+import { MAX_PLAN_DAYS, getWeekPlan, latestWeight } from './readTools';
+import { dateArgument, numberArgument } from './toolInput';
+import type { ToolArguments } from './toolInput';
+import { NO_ARGUMENTS } from './toolSchemas';
+import type { Tool } from './toolSchemas';
+import { DATA_KEYS, WHOLE_ENTRY, readParts } from './userRecords';
+import type { ToolContext } from './userRecords';
+
+const DAYS_PER_WEEK = 7;
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+    typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** The user's targets and what they rest on. */
+export interface UserTargets {
+    goalPhase: GoalPhase;
+    targets: DailyTargets;
+    /** The kcal the app's planner still colours as on target (Settings, per phase). */
+    plannerCalorieTolerance: number;
+    weight: number | null;
+    /** False: profile, weight or height is missing, so these are the app's fallback targets. */
+    profileComplete: boolean;
+}
+
+/**
+ * The day's targets in the user's goal phase, worked out exactly as the app does.
+ * @param context - Who is asking
+ * @returns The targets
+ */
+export const loadTargets = async (context: ToolContext): Promise<UserTargets> => {
+    const [profileParts, weighedIn] = await Promise.all([readParts(context, DATA_KEYS.profile), latestWeight(context)]);
+    const stored = profileParts.get(WHOLE_ENTRY);
+    const profile = isObject(stored) ? (stored as unknown as UserProfile) : null;
+    const settings = normalizeProfileSettings(profile?.settings);
+    const weight = weighedIn ?? profile?.weight ?? null;
+    return {
+        goalPhase: settings.goalPhase,
+        targets: dailyTargets(profile, weight, settings.goalPhase),
+        plannerCalorieTolerance: settings.rangeLimiters[settings.goalPhase],
+        weight,
+        profileComplete: Boolean(profile && weight && profile.height),
+    };
+};
+
+/**
+ * get_targets: the day's targets, and the rule Claude plans by.
+ * @param context - Who is asking
+ * @returns The targets for Claude
+ */
+export const getTargets = async (context: ToolContext): Promise<unknown> => {
+    const { goalPhase, targets, plannerCalorieTolerance, weight, profileComplete } = await loadTargets(context);
+    return {
+        goalPhase,
+        ...targets,
+        calorieTolerance: PLAN_CALORIE_TOLERANCE,
+        plannerCalorieTolerance,
+        weight,
+        profileComplete,
+    };
+};
+
+// A day of get_week_plan, as far as the check needs it.
+interface PlanDay {
+    date: string;
+    meals: Record<string, unknown[]>;
+    total: { calories: number; protein: number };
+    targetCheck?: DayTargetCheck;
+}
+
+const hasMeals = (day: PlanDay): boolean => Object.keys(day.meals).length > 0;
+
+// The days of get_week_plan, each day with meals checked against the targets.
+const checkedPlan = async (context: ToolContext, args: ToolArguments): Promise<PlanDay[]> => {
+    const [plan, { targets }] = await Promise.all([
+        getWeekPlan(context, args) as Promise<{ days: PlanDay[] }>,
+        loadTargets(context),
+    ]);
+    for (const day of plan.days) {
+        if (hasMeals(day)) day.targetCheck = checkDayAgainstTargets(day.total, targets, PLAN_CALORIE_TOLERANCE);
+    }
+    return plan.days;
+};
+
+const checkedDays = (context: ToolContext, start: string, days: number): Promise<PlanDay[]> =>
+    checkedPlan(context, { start, days });
+
+/**
+ * get_week_plan with each planned day's `targetCheck`.
+ * @param context - Who is asking
+ * @param args - As get_week_plan takes them
+ * @returns The days for Claude
+ */
+export const getCheckedWeekPlan = async (context: ToolContext, args: ToolArguments): Promise<unknown> =>
+    ({ days: await checkedPlan(context, args) });
+
+/**
+ * check_plan_targets: which planned days of a range meet the rule, and how
+ * far off the others are.
+ * @param context - Who is asking
+ * @param args - `start` (YYYY-MM-DD) and `days` (1–31, default 7)
+ * @returns The check for Claude
+ */
+export const checkPlanTargets = async (context: ToolContext, args: ToolArguments): Promise<unknown> => {
+    const start = dateArgument(args, 'start');
+    const days = Math.round(numberArgument(args, 'days', { min: 1, max: MAX_PLAN_DAYS, fallback: DAYS_PER_WEEK }));
+    const [checked, { targets }] = await Promise.all([checkedDays(context, start, days), loadTargets(context)]);
+
+    const planned = checked.filter(hasMeals);
+    const failingDays = planned.filter(day => !day.targetCheck?.meetsTargets).map(day => day.date);
+    return {
+        rule: { calories: targets.calories, calorieTolerance: PLAN_CALORIE_TOLERANCE, proteinAtLeast: targets.protein },
+        days: planned.map(day => ({ date: day.date, calories: day.total.calories, protein: day.total.protein, ...day.targetCheck })),
+        emptyDays: checked.filter(day => !hasMeals(day)).map(day => day.date),
+        failingDays,
+        allPlannedDaysMeetTargets: failingDays.length === 0,
+    };
+};
+
+// The tools that change a day's meals, and which days they change: their `date`,
+// or for apply_preset the week from its `start`.
+const CHANGED_DAYS: Record<string, (args: ToolArguments) => { start: string; days: number }> = {
+    set_meal: args => ({ start: dateArgument(args, 'date'), days: 1 }),
+    clear_meal: args => ({ start: dateArgument(args, 'date'), days: 1 }),
+    tune_meal: args => ({ start: dateArgument(args, 'date'), days: 1 }),
+    add_one_off_meal: args => ({ start: dateArgument(args, 'date'), days: 1 }),
+    make_dish_from_one_off: args => ({ start: dateArgument(args, 'date'), days: 1 }),
+    apply_preset: args => ({ start: dateArgument(args, 'start'), days: DAYS_PER_WEEK }),
+};
+
+/**
+ * The tools with the target check added where it helps Claude: get_week_plan
+ * checks each planned day, and every tool that changes a day's meals answers
+ * with how the changed days now stand (`targetCheck`).
+ * @param tools - The tools as defined
+ * @returns The same tools, some of them running with the check
+ */
+export const withTargetChecks = (tools: readonly Tool[]): Tool[] => tools.map(tool => {
+    if (tool.name === 'get_week_plan') return { ...tool, run: getCheckedWeekPlan };
+    const changedDays = CHANGED_DAYS[tool.name];
+    if (!changedDays) return tool;
+    const run = async (context: ToolContext, args: ToolArguments): Promise<unknown> => {
+        const result = await tool.run(context, args);
+        if (!isObject(result)) return result;
+        const { start, days } = changedDays(args);
+        const checked = await checkedDays(context, start, days);
+        const targetCheck = checked.filter(hasMeals).map(day => ({ date: day.date, calories: day.total.calories, protein: day.total.protein, ...day.targetCheck }));
+        return { ...result, targetCheck };
+    };
+    return { ...tool, run };
+});
+
+/** The target tools, in the order `tools/list` returns them. */
+export const TARGET_TOOLS: readonly Tool[] = [
+    {
+        name: 'get_targets',
+        title: 'Daily targets',
+        description: 'The user\'s daily calorie target (kcal) and protein, carb and fat targets (g) in their current goal '
+            + 'phase (bulk, cut or maintenance). Plan every day to reach at least the protein target and to come within '
+            + '`calorieTolerance` kcal of the calorie target, either way. `plannerCalorieTolerance` is only how the app '
+            + 'colours a day.',
+        inputSchema: NO_ARGUMENTS,
+        annotations: { readOnlyHint: true },
+        run: getTargets,
+    },
+    {
+        name: 'check_plan_targets',
+        title: 'Check the plan against the targets',
+        description: 'Checks every planned day of a range against the rule: protein at least the target, kcal within '
+            + `${PLAN_CALORIE_TOLERANCE} of the target. For each planned day its kcal and protein, how many kcal it is off `
+            + '(negative: too little) and how many grams of protein are missing; the failing days; the days with no meals. '
+            + 'Call it before saying a plan is done, and fix each failing day.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                start: { type: 'string', format: 'date', description: 'The first day, YYYY-MM-DD; for a week, its start from get_planner_weeks.' },
+                days: { type: 'integer', minimum: 1, maximum: MAX_PLAN_DAYS, default: DAYS_PER_WEEK, description: 'How many days.' },
+            },
+            required: ['start'],
+            additionalProperties: false,
+        },
+        annotations: { readOnlyHint: true },
+        run: checkPlanTargets,
+    },
+];

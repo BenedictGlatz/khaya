@@ -135,3 +135,6 @@ export const MAX_CLAUDE_NOTES_LENGTH = 2000;
 
 /** How long after the last keystroke the notes for Claude are saved, in ms. */
 export const CLAUDE_NOTES_SAVE_DELAY_MS = 800;
+
+/** How many kcal a day Claude's plan may be off the calorie target, either way (#242). */
+export const PLAN_CALORIE_TOLERANCE = 50;

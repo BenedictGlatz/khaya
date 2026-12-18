@@ -1,0 +1,96 @@
+/**
+ * @jest-environment node
+ */
+// The rule Claude plans by (#242): protein at least the target, kcal within 50 of it.
+import { FALLBACK_TARGETS } from '@core/calculations';
+import { sqliteD1 } from '../sqliteD1.test-helper';
+import { ensureSchema } from '../schema';
+import { pushRecords } from '../sync';
+import type { SyncRecordIn } from '../sync';
+import { checkPlanTargets, getTargets } from './targetTools';
+import { TOOLS } from './tools';
+import { DATA_KEYS } from './userRecords';
+import type { ToolContext } from './userRecords';
+
+const ME = 'me@example.org';
+const NOW = 1_800_000_000_000;
+// Without a weight the app's fallback targets apply: 2500 kcal, 140 g protein.
+const TARGETS = FALLBACK_TARGETS;
+
+const stored = (key: string, part: string, value: unknown): SyncRecordIn =>
+    ({ key, part, value: JSON.stringify(value), updatedAt: 1000 });
+
+// A day holding one one-off dinner with these amounts.
+const dayOf = (calories: number, protein: number): Record<string, unknown> => ({
+    dinner: [{ entryId: `e${calories}`, oneOff: { name: 'Meal', calories, protein, carbs: 0, fat: 0 }, servingsEaten: 1, consumedAt: null }],
+});
+
+const run = (name: string, args: Record<string, unknown>): Promise<unknown> => {
+    const tool = TOOLS.find(candidate => candidate.name === name);
+    if (!tool) throw new Error(`No tool ${name}`);
+    return tool.run(context, args);
+};
+
+let context: ToolContext;
+
+// 21 Dec meets the rule, 22 Dec is short on both, 23 Dec is empty.
+beforeEach(async () => {
+    const db = sqliteD1();
+    await ensureSchema(db);
+    context = { db, user: ME, now: () => NOW };
+    await pushRecords(db, ME, [
+        stored(DATA_KEYS.profile, '', { name: 'Me', settings: { goalPhase: 'cut' } }),
+        stored(DATA_KEYS.mealPlans, '2026-12-21', dayOf(TARGETS.calories - 20, TARGETS.protein + 5)),
+        stored(DATA_KEYS.mealPlans, '2026-12-22', dayOf(TARGETS.calories - 300, TARGETS.protein - 20)),
+    ]);
+});
+
+describe('get_targets', () => {
+    it('gives Claude its tolerance of 50 kcal, apart from how the app colours a day', async () => {
+        expect(await getTargets(context)).toMatchObject({
+            calories: TARGETS.calories, protein: TARGETS.protein, calorieTolerance: 50, plannerCalorieTolerance: 100,
+        });
+    });
+});
+
+describe('check_plan_targets', () => {
+    it('lists the failing days with how far off they are, and the empty days apart', async () => {
+        expect(await checkPlanTargets(context, { start: '2026-12-21', days: 3 })).toEqual({
+            rule: { calories: TARGETS.calories, calorieTolerance: 50, proteinAtLeast: TARGETS.protein },
+            days: [
+                { date: '2026-12-21', calories: TARGETS.calories - 20, protein: TARGETS.protein + 5, caloriesOffBy: -20, proteinMissing: 0, meetsTargets: true },
+                { date: '2026-12-22', calories: TARGETS.calories - 300, protein: TARGETS.protein - 20, caloriesOffBy: -300, proteinMissing: 20, meetsTargets: false },
+            ],
+            emptyDays: ['2026-12-23'],
+            failingDays: ['2026-12-22'],
+            allPlannedDaysMeetTargets: false,
+        });
+    });
+});
+
+describe('the target check in other tools', () => {
+    it('get_week_plan checks each planned day, and leaves empty days unchecked', async () => {
+        const plan = await run('get_week_plan', { start: '2026-12-21', days: 3 }) as { days: Record<string, unknown>[] };
+        expect(plan.days.map(day => day.targetCheck)).toEqual([
+            { caloriesOffBy: -20, proteinMissing: 0, meetsTargets: true },
+            { caloriesOffBy: -300, proteinMissing: 20, meetsTargets: false },
+            undefined,
+        ]);
+    });
+
+    it('a meal-changing tool answers with how the changed day now stands', async () => {
+        const result = await run('add_one_off_meal', {
+            date: '2026-12-22', slot: 'snack1', name: 'Shake', calories: 290, protein: 25, carbs: 10, fat: 5,
+        }) as { name: string; targetCheck: unknown };
+        expect(result.name).toBe('Shake');
+        expect(result.targetCheck).toEqual([{
+            date: '2026-12-22', calories: TARGETS.calories - 10, protein: TARGETS.protein + 5,
+            caloriesOffBy: -10, proteinMissing: 0, meetsTargets: true,
+        }]);
+    });
+
+    it('a day cleared of every meal is no longer checked', async () => {
+        const result = await run('clear_meal', { date: '2026-12-21' }) as { targetCheck: unknown[] };
+        expect(result.targetCheck).toEqual([]);
+    });
+});

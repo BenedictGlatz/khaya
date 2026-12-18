@@ -44,7 +44,8 @@ formats, so a change by Claude reaches every device like an edit on another devi
 | Tool | Does |
 |---|---|
 | `get_planner_weeks(today?)` | The weekday the user's weeks start on (their shopping day) and the days of this and next week; the start day also comes with the instructions at `initialize`, so Claude never takes "this week" as Monday to Sunday by default |
-| `get_targets()` | Daily calorie and macro targets in the goal phase, worked out on the server from the synced profile and latest weigh-in with the app's own `@core/calculations` |
+| `get_targets()` | Daily calorie and macro targets in the goal phase, worked out on the server from the synced profile and latest weigh-in with the app's own `@core/calculations`; `calorieTolerance` is the plan rule's ±50 kcal (`PLAN_CALORIE_TOLERANCE`), `plannerCalorieTolerance` the app's colouring |
+| `check_plan_targets(start, days?)` | The plan rule (#242): every planned day has at least the protein target and kcal within ±50 of the target (`checkDayAgainstTargets`); lists each day's gap, the failing and the empty days. `get_week_plan` and every meal-changing tool (`set_meal`, `clear_meal`, `tune_meal`, `add_one_off_meal`, `make_dish_from_one_off`, `apply_preset`) answer with a `targetCheck` of the days they show or changed (`withTargetChecks` in `targetTools.ts`) |
 | `list_dishes()` | Dishes Claude may plan, with per-serving macros and their ingredients, and how the user plans each: `usualSlots` (how often in breakfast, lunch, dinner, snack over the last 8 weeks and next 2) and `lastPlanned` |
 | `list_ingredients()` | Ingredients with what 100 g hold, for `add_dish` (and to check before `add_ingredient`) |
 | `get_week_plan(start, days?)` | Meals of 1–31 days (default 7) by slot, with entry ids, dish names, tuned amounts, one-off meals, nutrition, whether eaten, and day totals |
