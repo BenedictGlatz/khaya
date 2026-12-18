@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Tick off a whole day or week in the planner: a check box left of *Daily Goal* ticks every meal of the day at once (or unticks them when all are ticked), and one at the week's card, now called *Weekly Goal*, does the same for the whole planner week after asking, since it overrides the meals ticked one by one. A minus shows when only some are ticked. For planning once and sticking to it, and going through the week at its end
 - Eaten meals take their ingredients from the stock: ticking a planned dish off (in the planner, on Start or through Claude) lowers each ingredient's stock by what the shopping list buys for that meal, and unticking puts it back, so the cart accounts for what you already ate. One-off meals take nothing, and the stock never goes below 0
 - Claude can tick off a whole day or week at once ("the week went as planned"), and the stock follows. Start a new chat in the Claude app for it to apply
 - Claude plans to hit your targets: every planned day gets at least your protein target and comes within 50 kcal of your calorie target, either way. Claude sees after every change how far each day is off, checks the whole plan before it calls it done, and fixes the days that miss with portions, ingredient amounts or other dishes; if a day cannot be fitted with your dishes, it says which and by how much. The planner's own colours keep following the tolerance in Settings → Profile & goals. Start a new chat in the Claude app for it to apply

@@ -74,3 +74,21 @@ export const targetStatus = (current: number, target: number, tolerance: number)
     return current > target ? 'over' : 'under';
 };
 
+/** How many of some meals are ticked off: none, some, all, or there are no meals. */
+export type EatenState = 'empty' | 'none' | 'some' | 'all';
+
+/**
+ * Whether none, some or all of some planned meals are ticked off, for the day's
+ * and the week's check box (#245).
+ * @param meals - The meals, each with its check-off time or null
+ * @returns 'empty' without meals, else how many are ticked
+ */
+export const eatenState = (meals: readonly { consumedAt: string | null }[]): EatenState => {
+    if (meals.length === 0) return 'empty';
+    let ticked = 0;
+    for (const meal of meals) {
+        if (meal.consumedAt) ticked += 1;
+    }
+    if (ticked === 0) return 'none';
+    return ticked === meals.length ? 'all' : 'some';
+};
