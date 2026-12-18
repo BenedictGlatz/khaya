@@ -9,6 +9,7 @@ import {
     saveOneOffMeal,
     setMealTuning,
     setMealsConsumed,
+    setMealFreshlyCooked,
     updateMealServings,
 } from '@core/storage';
 import type { DayMealPlan, ISODate, MealPlanEntry, MealSlot, MealTuning, OneOffMeal } from '@core/storage/types';
@@ -36,6 +37,8 @@ export interface DayPlan {
     setMealsEaten: (entryIds: readonly string[], eaten: boolean) => Promise<void>;
     /** Stores what the portion dialog set: the portions, and the tuning (null: as in the dish). */
     saveMeal: (meal: MealPlanEntry, servings: number, tuning: MealTuning | null) => Promise<void>;
+    /** Marks a meal as cooked on its own day, or takes it from the day before's meal prep again (#241). */
+    setFreshlyCooked: (meal: MealPlanEntry, freshlyCooked: boolean) => Promise<void>;
     /** Plans a meal without a dish in a slot. */
     addOneOff: (slot: MealSlot, meal: OneOffMeal) => Promise<void>;
     addSnack: () => void;
@@ -123,6 +126,11 @@ export const useDayPlan = (date: ISODate): DayPlan => {
         await reload();
     };
 
+    const setFreshlyCooked = async (meal: MealPlanEntry, freshlyCooked: boolean): Promise<void> => {
+        await setMealFreshlyCooked(meal.entryId, freshlyCooked);
+        await reload();
+    };
+
     const addOneOff = async (slot: MealSlot, meal: OneOffMeal): Promise<void> => {
         await saveOneOffMeal(date, slot, meal);
         await reload();
@@ -140,5 +148,5 @@ export const useDayPlan = (date: ISODate): DayPlan => {
         setPlan(await getMealPlanForDate(date));
     };
 
-    return { plan, snackKeys, reload, addDish, removeMeal, toggleEaten, setDayEaten, setMealsEaten, saveMeal, addOneOff, addSnack, deleteSnack };
+    return { plan, snackKeys, reload, addDish, removeMeal, toggleEaten, setDayEaten, setMealsEaten, saveMeal, setFreshlyCooked, addOneOff, addSnack, deleteSnack };
 };

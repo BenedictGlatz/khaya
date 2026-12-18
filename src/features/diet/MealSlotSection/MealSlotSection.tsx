@@ -4,10 +4,12 @@ import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
-import type { MealPlanEntry } from '@core/storage/types';
+import type { Ingredient, MealPlanEntry } from '@core/storage/types';
+import type { MealPrepRole } from '@core/calculations';
 import { useTranslations } from '@i18n/useTranslations';
 import { PlusIcon, TrashIcon } from '@shared/icons';
 import PlannedMealRow from '@features/diet/PlannedMealRow';
+import MealPrepNote from '@features/diet/MealPrepNote';
 import strings from './MealSlotSection.i18n';
 
 // Alpha suffix for the tinted add button.
@@ -26,6 +28,12 @@ export interface MealSlotSectionProps {
     onToggleEaten: (meal: MealPlanEntry) => void;
     onEditServings: (meal: MealPlanEntry) => void;
     onRemoveMeal: (meal: MealPlanEntry) => void;
+    /** What each meal is in a meal prep (#241), by entry id; meals outside one are absent. */
+    prepRoles?: ReadonlyMap<string, MealPrepRole>;
+    /** All ingredients, for the amounts a meal prep cooks. */
+    ingredients?: readonly Ingredient[];
+    /** Marks a meal as cooked fresh, or takes it from the meal prep again. */
+    onSetFreshlyCooked?: (meal: MealPlanEntry, freshlyCooked: boolean) => void;
 }
 
 /**
@@ -43,6 +51,9 @@ const MealSlotSection = ({
     onToggleEaten,
     onEditServings,
     onRemoveMeal,
+    prepRoles,
+    ingredients = [],
+    onSetFreshlyCooked,
 }: MealSlotSectionProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
@@ -79,16 +90,27 @@ const MealSlotSection = ({
             </View>
 
             {meals.length > 0 ? (
-                meals.map(meal => (
-                    <PlannedMealRow
-                        key={meal.entryId}
-                        meal={meal}
-                        color={color}
-                        onToggleEaten={() => onToggleEaten(meal)}
-                        onEditServings={() => onEditServings(meal)}
-                        onRemove={() => onRemoveMeal(meal)}
-                    />
-                ))
+                meals.map(meal => {
+                    const prepRole = prepRoles?.get(meal.entryId);
+                    return (
+                        <View key={meal.entryId}>
+                            <PlannedMealRow
+                                meal={meal}
+                                color={color}
+                                onToggleEaten={() => onToggleEaten(meal)}
+                                onEditServings={() => onEditServings(meal)}
+                                onRemove={() => onRemoveMeal(meal)}
+                            />
+                            {prepRole && onSetFreshlyCooked ? (
+                                <MealPrepNote
+                                    role={prepRole}
+                                    ingredients={ingredients}
+                                    onSetFreshlyCooked={freshlyCooked => onSetFreshlyCooked(meal, freshlyCooked)}
+                                />
+                            ) : null}
+                        </View>
+                    );
+                })
             ) : (
                 <Text style={styles.empty}>{t('noMealsAdded')}</Text>
             )}

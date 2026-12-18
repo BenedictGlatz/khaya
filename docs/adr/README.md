@@ -28,6 +28,7 @@ after the conversation that produced it is gone.
 | [0020](0020-web-app-end-to-end-tests-with-playwright.md) | The web app has end-to-end tests of its own, with Playwright | Accepted |
 | [0021](0021-eaten-meals-take-from-the-stock.md) | Ticking a meal off takes from the stock what the shopping list buys for it | Accepted |
 | [0022](0022-a-planned-meal-buys-its-portions.md) | A planned meal buys its portions, not its whole recipe | Accepted |
+| [0023](0023-meal-preps-found-from-the-plan.md) | Meal preps are found in the plan, with a mark for meals cooked fresh | Accepted |
 
 ## Writing one
 

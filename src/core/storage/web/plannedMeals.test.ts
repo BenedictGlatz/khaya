@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { STORAGE_KEYS } from './keys';
 import type { StoredMealPlans } from './keys';
 import { getMealPlanForDateFromDB, getMealPlanForWeekFromDB, saveMealPlanItemToDB, saveOneOffMealToDB } from './mealPlans';
-import { getDayNutritionFromDB, getRawMealPlansForRangeFromDB, setMealTuningInDB } from './cart';
+import { getDayNutritionFromDB, getRawMealPlansForRangeFromDB, setMealFreshlyCookedInDB, setMealTuningInDB } from './cart';
 import { getWeekMealDataFromDB, loadAllWeekPresetsFromDB, saveWeekPresetToDB } from './presets';
 import type { Dish, Ingredient } from '../types';
 
@@ -52,6 +52,20 @@ beforeEach(async () => {
 });
 
 const firstLunch = async () => (await getMealPlanForDateFromDB(DATE)).lunch?.[0];
+
+describe('meals cooked fresh on the web', () => {
+    it('marks a meal cooked fresh and takes the mark off again', async () => {
+        await saveMealPlanItemToDB(DATE, 'lunch', bolognese.id);
+        const entryId = (await firstLunch())?.entryId ?? '';
+        expect(await setMealFreshlyCookedInDB(entryId, true)).toBe(true);
+        expect((await firstLunch())?.freshlyCooked).toBe(true);
+        expect((await getMealPlanForWeekFromDB(DATE, DATE))[DATE]?.lunch?.[0]?.freshlyCooked).toBe(true);
+        await setMealFreshlyCookedInDB(entryId, false);
+        expect((await firstLunch())?.freshlyCooked).toBeUndefined();
+        const stored = JSON.parse((await AsyncStorage.getItem(STORAGE_KEYS.MEAL_PLANS)) ?? '{}') as StoredMealPlans;
+        expect(JSON.stringify(stored)).not.toContain('freshlyCooked');
+    });
+});
 
 describe('tuned planned dishes on the web', () => {
     it('works out a tuned dish from its own grams per portion', async () => {

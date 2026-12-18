@@ -30,6 +30,7 @@ import { usePlannerProfile } from './usePlannerProfile';
 import { usePlannerWeek } from './usePlannerWeek';
 import { useDayPlan } from './useDayPlan';
 import { useWeekAverage } from './useWeekAverage';
+import { useMealPreps } from './useMealPreps';
 import strings from './DietScreen.i18n';
 
 // Alpha suffixes for the tinted presets button.
@@ -61,6 +62,7 @@ const DietScreen = (): ReactElement => {
     const { week, selectedDate } = plannerWeek;
     const day = useDayPlan(selectedDate);
     const weekTotals = useWeekAverage(week.map(weekDay => weekDay.date), day.plan);
+    const prepRoles = useMealPreps(selectedDate, dishes, day.plan);
 
     const slotLabel = (slot: MealSlot): string => {
         if (isMainMealSlot(slot)) return t(slot);
@@ -169,6 +171,9 @@ const DietScreen = (): ReactElement => {
                             onToggleEaten={meal => { void day.toggleEaten(meal); }}
                             onEditServings={setPortionsFor}
                             onRemoveMeal={meal => { void day.removeMeal(slot.key, meal.entryId); }}
+                            prepRoles={prepRoles}
+                            ingredients={ingredients}
+                            onSetFreshlyCooked={(meal, freshlyCooked) => { void day.setFreshlyCooked(meal, freshlyCooked); }}
                         />
                     ))}
                     <View style={styles.floatingButtonClearance} />

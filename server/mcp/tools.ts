@@ -6,6 +6,7 @@
 import { MAX_PLAN_DAYS, getWeekPlan, listDishes, listIngredients } from './readTools';
 import { MEAL_TOOLS } from './mealTools';
 import { CHECK_TOOLS } from './checkTools';
+import { MEAL_PREP_TOOLS } from './mealPrepTools';
 import { getWeightHistory } from './weightTools';
 import { setPhase } from './phaseTools';
 import { getPlanningNotes, updatePlanningNotes } from './notesTools';
@@ -95,7 +96,7 @@ export const TOOLS: readonly Tool[] = withTargetChecks([
         description: 'The meals planned for some days in a row, by slot, each with its portions, nutrition and whether '
             + 'it was eaten, plus each day\'s totals. A dish with `tuning` was adjusted for that meal: those ingredients '
             + 'have their own grams per portion (0: left out), the rest is as in the dish. A meal with `oneOff` has no dish, '
-            + 'only its name and nutrition.',
+            + 'only its name and nutrition. mealPreps: dishes cooked once for several days, with what to cook on cookOn.',
         inputSchema: {
             type: 'object',
             properties: {
@@ -346,6 +347,7 @@ export const TOOLS: readonly Tool[] = withTargetChecks([
         run: deletePreset,
     },
     ...CHECK_TOOLS,
+    ...MEAL_PREP_TOOLS,
     {
         name: 'get_weight_history',
         title: 'Read the weight history',

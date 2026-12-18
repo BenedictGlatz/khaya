@@ -8,6 +8,7 @@ import {
     saveMealPlanItemToDB,
     saveOneOffMealToDB,
     setMealTuningInDB,
+    setMealFreshlyCookedInDB,
     loadAllDishesFromDB,
     loadAllIngredientsFromDB,
     setMealsConsumedInDB,
@@ -82,6 +83,18 @@ export const updateMealServings = async (entryId: string, servingsEaten: number)
 export const setMealTuning = async (entryId: string, tuning: MealTuning | null): Promise<boolean> => {
     await ensureDbInitialized();
     return setMealTuningInDB(entryId, tuning);
+};
+
+/**
+ * Mark a planned meal as cooked on its own day, or take it from the meal prep
+ * of the day before again (ADR 0023).
+ * @param entryId - Meal plan entry identifier
+ * @param freshlyCooked - True when it is cooked fresh that day
+ * @returns True if updated successfully
+ */
+export const setMealFreshlyCooked = async (entryId: string, freshlyCooked: boolean): Promise<boolean> => {
+    await ensureDbInitialized();
+    return setMealFreshlyCookedInDB(entryId, freshlyCooked);
 };
 
 /**

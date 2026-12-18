@@ -97,6 +97,19 @@ describe('native planned meals', () => {
         expect(await cart.getRawMealPlansForRangeFromDB(DATE, DATE)).toEqual([{ dishId: 7 }]);
     });
 
+    it('marks a meal cooked fresh and takes the mark off again', async () => {
+        const { connection, mealPlans } = load();
+        await connection.getDatabase();
+        seedBolognese();
+        await mealPlans.saveMealPlanItemToDB(DATE, 'lunch', 7);
+        const entryId = (await mealPlans.getMealPlanForDateFromDB(DATE)).lunch?.[0]?.entryId ?? '';
+        expect(await mealPlans.setMealFreshlyCookedInDB(entryId, true)).toBe(true);
+        expect((await mealPlans.getMealPlanForDateFromDB(DATE)).lunch?.[0]?.freshlyCooked).toBe(true);
+        expect((await mealPlans.getMealPlanForWeekFromDB(DATE, DATE))[DATE]?.lunch?.[0]?.freshlyCooked).toBe(true);
+        await mealPlans.setMealFreshlyCookedInDB(entryId, false);
+        expect((await mealPlans.getMealPlanForDateFromDB(DATE)).lunch?.[0]?.freshlyCooked).toBeUndefined();
+    });
+
     it('hands the shopping list the portions and the tuning, and removes the tuning with the meal', async () => {
         const { connection, mealPlans, cart } = load();
         await connection.getDatabase();

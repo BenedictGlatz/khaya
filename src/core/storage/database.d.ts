@@ -43,6 +43,7 @@ export declare const deleteMealPlanItemFromDB: StorageBackend['deleteMealPlanIte
 export declare const setMealsConsumedInDB: StorageBackend['setMealsConsumedInDB'];
 export declare const updateMealServingsInDB: StorageBackend['updateMealServingsInDB'];
 export declare const setMealTuningInDB: StorageBackend['setMealTuningInDB'];
+export declare const setMealFreshlyCookedInDB: StorageBackend['setMealFreshlyCookedInDB'];
 export declare const saveOneOffMealToDB: StorageBackend['saveOneOffMealToDB'];
 export declare const getDayNutritionFromDB: StorageBackend['getDayNutritionFromDB'];
 export declare const getRawMealPlansForRangeFromDB: StorageBackend['getRawMealPlansForRangeFromDB'];
