@@ -71,6 +71,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Start shows today's calories and macros once: the calorie ring under the *Today* card repeated what the card already shows with targets and bars, and is gone (#243)
 - Settings are tidied into pages: the first view lists *General* (dark mode, language, week start, notifications), *Profile & goals*, *Cloud & Apple Health* (web app), *Data & backup* and, set apart, *Reset data*, each with what it holds; a tap opens its page and Back returns to the list. The version is shown below the list, and the cloud row carries the same dot as the gear on Start when the sync needs attention
 - When making a dish, a tap on an ingredient's grams selects the 100 g a new line starts with, so typing the amount replaces it instead of adding to it
 - The planner's weekly average adds up all seven days of the planner week (from the start day in the settings, e.g. the shopping day) and divides by 7; a day with nothing planned counts as 0. Before, it averaged only the days with something planned

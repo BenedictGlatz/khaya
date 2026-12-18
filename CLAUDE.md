@@ -215,7 +215,7 @@ src/
                 useLoadWhenShown/ useSelection/ useSheetInsets/ useAppResume/
                 icons/                                               -> @shared
   features/                                                          -> @features
-    dashboard/  DashboardScreen/ TodayCard/ CompactCalorieMacros/ PhaseIndicator/
+    dashboard/  DashboardScreen/ TodayCard/ PhaseIndicator/
                 PhasePickerModal/ WeightHistory/ WeightChart/
                 WeightInputModal/
     diet/       DietScreen/ WeekNavigator/ DayTabs/ TargetSummaryCard/ MealSlotSection/
