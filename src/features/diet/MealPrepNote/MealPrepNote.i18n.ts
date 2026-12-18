@@ -3,23 +3,23 @@ import { defineTranslations } from '@i18n/defineTranslations';
 /** Texts of the meal prep note under a planned meal. */
 export default defineTranslations('MealPrepNote', {
     en: {
-        cook: 'Meal prep: cook {{portions}} portions for {{days}}',
+        cook: 'Meal prep: prepare {{portions}} portions for {{days}}',
         prepped: 'Meal prep from {{day}}',
-        fresh: 'Cooked fresh today',
-        cookFresh: 'Cook fresh',
+        fresh: 'Prepared fresh today',
+        cookFresh: 'Prepare fresh',
         takeFromPrep: 'Take from {{day}}',
-        showAmounts: 'Show the amounts to cook',
-        hideAmounts: 'Hide the amounts to cook',
+        showAmounts: 'Show the amounts to prepare',
+        hideAmounts: 'Hide the amounts to prepare',
         grams: '{{grams}} g',
     },
     de: {
-        cook: 'Meal Prep: {{portions}} Portionen kochen für {{days}}',
+        cook: 'Meal Prep: {{portions}} Portionen zubereiten für {{days}}',
         prepped: 'Meal Prep vom {{day}}',
-        fresh: 'Heute frisch gekocht',
-        cookFresh: 'Frisch kochen',
+        fresh: 'Heute frisch zubereitet',
+        cookFresh: 'Frisch zubereiten',
         takeFromPrep: 'Vom {{day}} nehmen',
-        showAmounts: 'Kochmengen zeigen',
-        hideAmounts: 'Kochmengen ausblenden',
+        showAmounts: 'Mengen zeigen',
+        hideAmounts: 'Mengen ausblenden',
         grams: '{{grams}} g',
     },
 });

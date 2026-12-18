@@ -13,7 +13,7 @@ test('the cooking day says how many portions to cook and the grams of each ingre
     await openTab(page, 'planner', 'screen-diet');
 
     const note = page.getByTestId('meal-prep-cook');
-    await expect(note).toContainText('Meal prep: cook 2 portions for');
+    await expect(note).toContainText('Meal prep: prepare 2 portions for');
     await page.getByTestId('meal-prep-toggle').click();
     const amounts = page.getByTestId('meal-prep-amounts');
     await expect(amounts).toContainText('Pasta');
@@ -28,7 +28,7 @@ test('a meal eaten from yesterday\'s prep can be cooked fresh, and taken from th
 
     await expect(page.getByTestId('meal-prep-prepped')).toContainText('Meal prep from');
     await page.getByTestId('meal-prep-cook-fresh').click();
-    await expect(page.getByTestId('meal-prep-fresh')).toContainText('Cooked fresh today');
+    await expect(page.getByTestId('meal-prep-fresh')).toContainText('Prepared fresh today');
     const today = await dayKey(page, 0);
     const todaysDinner = async (): Promise<StoredMeal | undefined> =>
         (await stored<Record<string, Record<string, StoredMeal[]>>>(page, '@fit_fuel_meal_plans'))?.[today]?.dinner?.[0];
