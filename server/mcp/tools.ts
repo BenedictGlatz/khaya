@@ -3,16 +3,17 @@
  * Claude reads to choose one, the arguments they take (JSON Schema), and the
  * function that runs each.
  */
-import { MAX_PLAN_DAYS, getTargets, getWeekPlan, listDishes, listIngredients } from './readTools';
+import { MAX_PLAN_DAYS, getWeekPlan, listDishes, listIngredients } from './readTools';
 import { MEAL_TOOLS } from './mealTools';
-import { checkMeal } from './checkTools';
+import { CHECK_TOOLS } from './checkTools';
 import { getWeightHistory } from './weightTools';
 import { setPhase } from './phaseTools';
 import { getPlanningNotes, updatePlanningNotes } from './notesTools';
 import { MAX_CLAUDE_NOTES_LENGTH } from '@core/constants';
 import { MAX_DELETED_DISHES, deleteDishes } from './dishTools';
 import { SECTION_TOOLS } from './sectionTools';
-import { MAX_SHOPPING_DAYS, getShoppingList } from './shoppingTools';
+import { SHOPPING_TOOLS } from './shoppingTools';
+import { TARGET_TOOLS, withTargetChecks } from './targetTools';
 import { DATE, GRAMS_PER_100G, INGREDIENT_LINES, NO_ARGUMENTS, SLOT, WEEK_START } from './toolSchemas';
 import type { Tool } from './toolSchemas';
 import { MAX_DELETED_INGREDIENTS, deleteIngredients, deletePreset, updateDish, updateIngredient } from './editTools';
@@ -22,8 +23,11 @@ import { MAX_CALORIES_PER_100G, MAX_DISHES_PER_SLOT, addDish, addIngredient, cle
 
 export type { Tool } from './toolSchemas';
 
-/** Every tool, in the order `tools/list` returns them. */
-export const TOOLS: readonly Tool[] = [
+/**
+ * Every tool, in the order `tools/list` returns them; the meal-changing ones
+ * answer with how the changed days stand against the targets (#242).
+ */
+export const TOOLS: readonly Tool[] = withTargetChecks([
     {
         name: 'get_planning_notes',
         title: 'Read the planning notes',
@@ -49,15 +53,7 @@ export const TOOLS: readonly Tool[] = [
         annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
         run: updatePlanningNotes,
     },
-    {
-        name: 'get_targets',
-        title: 'Daily targets',
-        description: 'The user\'s daily calorie target (kcal) and protein, carb and fat targets (g) in their current goal '
-            + 'phase (bulk, cut or maintenance), and how many kcal off the target still count as on target.',
-        inputSchema: NO_ARGUMENTS,
-        annotations: { readOnlyHint: true },
-        run: getTargets,
-    },
+    ...TARGET_TOOLS,
     {
         name: 'get_planner_weeks',
         title: 'Planner weeks',
@@ -349,26 +345,7 @@ export const TOOLS: readonly Tool[] = [
         annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
         run: deletePreset,
     },
-    {
-        name: 'check_meal',
-        title: 'Check off a meal as eaten',
-        description: 'Marks planned meals as eaten, as the checkbox in the planner does ("I had my breakfast"), or with '
-            + 'eaten false as not eaten again. Give the meal\'s entryId from get_week_plan, or a slot to check off every '
-            + 'meal in it. Eaten meals count towards the day\'s eaten kcal on Start. Use the user\'s date.',
-        inputSchema: {
-            type: 'object',
-            properties: {
-                date: DATE,
-                entryId: { type: 'string', minLength: 1, maxLength: 64, description: 'A meal\'s entryId from get_week_plan.' },
-                slot: { ...SLOT, description: 'Instead of entryId: every meal planned in this slot.' },
-                eaten: { type: 'boolean', default: true, description: 'false marks the meals as not eaten.' },
-            },
-            required: ['date'],
-            additionalProperties: false,
-        },
-        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
-        run: checkMeal,
-    },
+    ...CHECK_TOOLS,
     {
         name: 'get_weight_history',
         title: 'Read the weight history',
@@ -409,24 +386,5 @@ export const TOOLS: readonly Tool[] = [
         run: setPhase,
     },
     ...SECTION_TOOLS,
-    {
-        name: 'get_shopping_list',
-        title: 'Read the shopping list',
-        description: 'What to buy for the meals planned in a range of days, worked out as the app\'s shopping list does: '
-            + 'the grams the planned dishes need (tuned meals with their tuned amounts; one-off meals add nothing), '
-            + 'minus what is in stock, in whole packages with their price, grouped by store section in the store\'s '
-            + 'order (section null: none set). By default the 7 days from today, as in the app. For "this week" or '
-            + '"next week" give the week\'s start from get_planner_weeks: weeks start on the user\'s shopping day.',
-        inputSchema: {
-            type: 'object',
-            properties: {
-                from: { ...DATE, description: 'The first day (YYYY-MM-DD). Default: today.' },
-                days: { type: 'integer', minimum: 1, maximum: MAX_SHOPPING_DAYS, description: 'How many days. Default 7.' },
-                today: { ...DATE, description: "The user's date (YYYY-MM-DD), if known; else the server's." },
-            },
-            additionalProperties: false,
-        },
-        annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
-        run: getShoppingList,
-    },
-];
+    ...SHOPPING_TOOLS,
+]);

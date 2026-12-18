@@ -1,11 +1,11 @@
 /**
  * The MCP tools that only read: the dishes and ingredients to plan with, the
- * planned meals of some days, and the day's targets. Each reads the records the
+ * planned meals of some days. The targets are in targetTools.ts. Each reads the records the
  * devices sync and answers with plain JSON for Claude.
  */
-import { dailyTargets, isTuned, mealEntryNutrition, normalizeProfileSettings, plannedMealNutrition } from '@core/calculations';
+import { isTuned, mealEntryNutrition, plannedMealNutrition } from '@core/calculations';
 import type { MealTuning, Nutrition, OneOffMeal } from '@core/calculations';
-import type { Dish, Ingredient, UserProfile } from '@core/storage/types';
+import type { Dish, Ingredient } from '@core/storage/types';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
 import { dateArgument, numberArgument } from './toolInput';
 import type { ToolArguments } from './toolInput';
@@ -228,27 +228,4 @@ export const latestWeight = async (context: ToolContext): Promise<number | null>
     const latest = latestDate ? history.get(latestDate) : undefined;
     const weight = isObject(latest) ? Number(latest.weight) : NaN;
     return Number.isFinite(weight) && weight > 0 ? weight : null;
-};
-
-/**
- * get_targets: the day's calorie and macro targets in the user's goal phase,
- * worked out exactly as the app does.
- * @param context - Who is asking
- * @returns The targets for Claude
- */
-export const getTargets = async (context: ToolContext): Promise<unknown> => {
-    const [profileParts, weighedIn] = await Promise.all([readParts(context, DATA_KEYS.profile), latestWeight(context)]);
-    const stored = profileParts.get(WHOLE_ENTRY);
-    const profile = isObject(stored) ? (stored as unknown as UserProfile) : null;
-    const settings = normalizeProfileSettings(profile?.settings);
-    const weight = weighedIn ?? profile?.weight ?? null;
-    const targets = dailyTargets(profile, weight, settings.goalPhase);
-    return {
-        goalPhase: settings.goalPhase,
-        ...targets,
-        calorieTolerance: settings.rangeLimiters[settings.goalPhase],
-        weight,
-        // False: profile, weight or height is missing, so these are the app's fallback targets.
-        profileComplete: Boolean(profile && weight && profile.height),
-    };
 };

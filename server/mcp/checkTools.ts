@@ -8,6 +8,8 @@ import { ToolInputError, dateArgument, optionalSlotArgument, textArgument } from
 import type { ToolArguments } from './toolInput';
 import { DATA_KEYS, readParts, writeParts } from './userRecords';
 import type { ToolContext } from './userRecords';
+import { DATE, SLOT } from './toolSchemas';
+import type { Tool } from './toolSchemas';
 
 // Entry ids are made by the app and are short; anything longer is no entry id.
 const MAX_ENTRY_ID_LENGTH = 64;
@@ -67,3 +69,27 @@ export const checkMeal = async (context: ToolContext, args: ToolArguments): Prom
     if (anyChanged) await writeParts(context, DATA_KEYS.mealPlans, new Map([[date, day]]));
     return { date, meals };
 };
+
+/** The check-off tool, as `tools/list` returns it. */
+export const CHECK_TOOLS: readonly Tool[] = [
+    {
+        name: 'check_meal',
+        title: 'Check off a meal as eaten',
+        description: 'Marks planned meals as eaten, as the checkbox in the planner does ("I had my breakfast"), or with '
+            + 'eaten false as not eaten again. Give the meal\'s entryId from get_week_plan, or a slot to check off every '
+            + 'meal in it. Eaten meals count towards the day\'s eaten kcal on Start. Use the user\'s date.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                date: DATE,
+                entryId: { type: 'string', minLength: 1, maxLength: 64, description: 'A meal\'s entryId from get_week_plan.' },
+                slot: { ...SLOT, description: 'Instead of entryId: every meal planned in this slot.' },
+                eaten: { type: 'boolean', default: true, description: 'false marks the meals as not eaten.' },
+            },
+            required: ['date'],
+            additionalProperties: false,
+        },
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+        run: checkMeal,
+    },
+];

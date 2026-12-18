@@ -14,6 +14,8 @@ import { numberArgument, optionalDateArgument } from './toolInput';
 import type { ToolArguments } from './toolInput';
 import { DATA_KEYS, readParts } from './userRecords';
 import type { ToolContext } from './userRecords';
+import { DATE } from './toolSchemas';
+import type { Tool } from './toolSchemas';
 
 /** The most days one shopping list covers. */
 export const MAX_SHOPPING_DAYS = 28;
@@ -89,3 +91,27 @@ export const getShoppingList = async (context: ToolContext, args: ToolArguments)
         coveredByStock: items.filter(item => item.packagesToBuy === 0).map(item => item.name),
     };
 };
+
+/** The shopping list tool, as `tools/list` returns it. */
+export const SHOPPING_TOOLS: readonly Tool[] = [
+    {
+        name: 'get_shopping_list',
+        title: 'Read the shopping list',
+        description: 'What to buy for the meals planned in a range of days, worked out as the app\'s shopping list does: '
+            + 'the grams the planned dishes need (tuned meals with their tuned amounts; one-off meals add nothing), '
+            + 'minus what is in stock, in whole packages with their price, grouped by store section in the store\'s '
+            + 'order (section null: none set). By default the 7 days from today, as in the app. For "this week" or '
+            + '"next week" give the week\'s start from get_planner_weeks: weeks start on the user\'s shopping day.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                from: { ...DATE, description: 'The first day (YYYY-MM-DD). Default: today.' },
+                days: { type: 'integer', minimum: 1, maximum: MAX_SHOPPING_DAYS, description: 'How many days. Default 7.' },
+                today: { ...DATE, description: "The user's date (YYYY-MM-DD), if known; else the server's." },
+            },
+            additionalProperties: false,
+        },
+        annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+        run: getShoppingList,
+    },
+];

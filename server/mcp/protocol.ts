@@ -5,6 +5,7 @@
  * is refused. Claude signs in with an OAuth token (ADR 0017, `server/oauth/`);
  * the Access login works too, while the route is not yet let past Access.
  */
+import { PLAN_CALORIE_TOLERANCE } from '@core/constants';
 import type { KeyFetcher } from '../accessAuth';
 import type { ServerEnv } from '../env';
 import { HTTP, json, notConfigured } from '../http';
@@ -34,7 +35,11 @@ const INVALID_PARAMS = -32602;
 const INTERNAL_ERROR = -32603;
 
 const INSTRUCTIONS = 'Fit Fuel is the user\'s meal planner. Plan with the user\'s own dishes (list_dishes) and aim at '
-    + 'their daily targets (get_targets). Days are YYYY-MM-DD; slots are breakfast, lunch, dinner and snack1, '
+    + 'their daily targets (get_targets). The rule for every planned day: protein at least the target, and kcal within '
+    + `${PLAN_CALORIE_TOLERANCE} of the target, either way. The tools that change meals answer with \`targetCheck\` for the `
+    + 'changed days; before you say a plan is done, call check_plan_targets for its days and fix every failing day with '
+    + 'portions (set_meal), ingredient amounts (tune_meal) or another dish. If a day cannot be fitted with the user\'s '
+    + 'dishes, say which day and by how much. Days are YYYY-MM-DD; slots are breakfast, lunch, dinner and snack1, '
     + 'snack2, …. New foods (from a label photo or looked up) are saved with add_ingredient, values per '
     + '100 g; update_ingredient and update_dish correct what is saved, and the dishes\' nutrition follows. Whole '
     + 'weeks can be saved as presets (save_preset), laid over a week (list_presets, apply_preset) and deleted '
