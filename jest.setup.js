@@ -177,7 +177,7 @@ jest.mock('./src/core/storage/storage', () => ({
         planned: { calories: 0, protein: 0, carbs: 0, fat: 0, price: 0 },
         consumed: { calories: 0, protein: 0, carbs: 0, fat: 0, price: 0 },
     })),
-    toggleMealConsumed: jest.fn(() => Promise.resolve(null)),
+    setMealsConsumed: jest.fn(() => Promise.resolve(true)),
     updateMealServings: jest.fn(() => Promise.resolve(true)),
     setMealTuning: jest.fn(() => Promise.resolve(true)),
     saveOneOffMeal: jest.fn(() => Promise.resolve(true)),

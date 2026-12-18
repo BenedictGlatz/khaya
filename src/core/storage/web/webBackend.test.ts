@@ -8,8 +8,9 @@ import {
     getMealPlanForDateFromDB,
     getMealPlanForWeekFromDB,
     saveMealPlanItemToDB,
+    saveOneOffMealToDB,
 } from './mealPlans';
-import { getDayNutritionFromDB, getRawMealPlansForRangeFromDB, toggleMealConsumedInDB } from './cart';
+import { getDayNutritionFromDB, getRawMealPlansForRangeFromDB, setMealsConsumedInDB } from './cart';
 import { getMonthlyWeightAverages, getLatestWeightFromDB, saveWeightEntryToDB } from './weight';
 import { getWeekMealDataFromDB, loadAllWeekPresetsFromDB, saveWeekPresetToDB } from './presets';
 import { applyDataEntriesToDB, clearAllDataFromDB, exportAllDataFromDB, importAllDataToDB, resetDataInDB } from './maintenance';
@@ -85,20 +86,32 @@ describe('web meal plans', () => {
 });
 
 describe('web check-off and day nutrition', () => {
-    it('toggles consumedAt and counts only checked-off meals as consumed', async () => {
+    it('ticks meals off and back, counting only ticked meals as consumed', async () => {
         await saveMealPlanItemToDB(DATE, 'lunch', 7, 1);
         await saveMealPlanItemToDB(DATE, 'dinner', 7, 1);
         const entryId = (await getMealPlanForDateFromDB(DATE)).lunch?.[0]?.entryId ?? '';
 
-        const stamped = await toggleMealConsumedInDB(entryId);
-        expect(typeof stamped).toBe('string');
+        expect(await setMealsConsumedInDB([entryId], true)).toEqual([{ dishId: 7 }]);
+        expect(typeof (await getMealPlanForDateFromDB(DATE)).lunch?.[0]?.consumedAt).toBe('string');
 
         const day = await getDayNutritionFromDB(DATE);
         expect(day.planned.calories).toBe(1000);
         expect(day.consumed.calories).toBe(500);
 
-        expect(await toggleMealConsumedInDB(entryId)).toBeNull();
-        expect(await toggleMealConsumedInDB('does-not-exist')).toBe(false);
+        // Already ticked: nothing changes, so no stock is taken twice.
+        expect(await setMealsConsumedInDB([entryId, 'does-not-exist'], true)).toEqual([]);
+        expect(await setMealsConsumedInDB([entryId], false)).toEqual([{ dishId: 7 }]);
+        expect((await getMealPlanForDateFromDB(DATE)).lunch?.[0]?.consumedAt).toBeNull();
+    });
+
+    it('ticks a whole day in one go, reporting dishes with their tuning and leaving one-off meals out', async () => {
+        await saveMealPlanItemToDB(DATE, 'lunch', 7, 1, { '1': 100 });
+        await saveOneOffMealToDB(DATE, 'dinner', { name: 'Döner', calories: 700, protein: 35, carbs: 60, fat: 30 });
+        const plan = await getMealPlanForDateFromDB(DATE);
+        const ids = [plan.lunch?.[0]?.entryId ?? '', plan.dinner?.[0]?.entryId ?? ''];
+
+        expect(await setMealsConsumedInDB(ids, true)).toEqual([{ dishId: 7, tuning: { '1': 100 } }]);
+        expect((await getDayNutritionFromDB(DATE)).entries.every(entry => entry.consumedAt)).toBe(true);
     });
 });
 

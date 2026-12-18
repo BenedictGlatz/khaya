@@ -8,13 +8,15 @@ import {
     saveMealPlanItemToDB,
     saveOneOffMealToDB,
     setMealTuningInDB,
-    toggleMealConsumedInDB,
+    loadAllDishesFromDB,
+    loadAllIngredientsFromDB,
+    setMealsConsumedInDB,
     updateMealServingsInDB,
 } from '../database';
+import { stockAfterMeals } from '@core/calculations';
 import { ensureDbInitialized } from './ensureDb';
 import type {
-    DayMealPlan, DayNutrition, ISODate, MealSlot, MealTuning, OneOffMeal, PlannedDishUse, StockUpdate,
-    ToggleConsumedResult, WeekMealPlan,
+    DayMealPlan, DayNutrition, ISODate, MealSlot, MealTuning, OneOffMeal, PlannedDishUse, StockUpdate, WeekMealPlan,
 } from '../types';
 
 // ==================== MEAL PLANS ====================
@@ -40,13 +42,23 @@ export const saveMealPlanItem = async (
 };
 
 /**
- * Mark a planned meal as eaten, or undo that mark.
- * @param entryId - Meal plan entry identifier
- * @returns New consumedAt timestamp, null if cleared, false on error
+ * Tick planned meals off as eaten, or untick them (#245). Their ingredients'
+ * stock follows: ticking takes out what the shopping list buys for each meal,
+ * unticking puts it back (`stockAfterMeals`). Meals already in that state are
+ * left alone, so their stock is not taken twice.
+ * @param entryIds - Meal plan entry identifiers
+ * @param consumed - True to tick off, false to untick
+ * @returns False if the ticks or the stock could not be saved
  */
-export const toggleMealConsumed = async (entryId: string): Promise<ToggleConsumedResult> => {
+export const setMealsConsumed = async (entryIds: readonly string[], consumed: boolean): Promise<boolean> => {
     await ensureDbInitialized();
-    return toggleMealConsumedInDB(entryId);
+    const changed = await setMealsConsumedInDB(entryIds, consumed);
+    if (changed === false) return false;
+    if (changed.length === 0) return true;
+
+    const [dishes, ingredients] = await Promise.all([loadAllDishesFromDB(), loadAllIngredientsFromDB()]);
+    const updates = stockAfterMeals(changed, dishes, ingredients, consumed);
+    return updates.length === 0 || bulkUpdateIngredientStockInDB(updates);
 };
 
 /**

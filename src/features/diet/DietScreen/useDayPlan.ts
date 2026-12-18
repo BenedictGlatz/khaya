@@ -8,7 +8,7 @@ import {
     saveMealPlanItem,
     saveOneOffMeal,
     setMealTuning,
-    toggleMealConsumed,
+    setMealsConsumed,
     updateMealServings,
 } from '@core/storage';
 import type { DayMealPlan, ISODate, MealPlanEntry, MealSlot, MealTuning, OneOffMeal } from '@core/storage/types';
@@ -28,7 +28,8 @@ export interface DayPlan {
     reload: () => Promise<void>;
     addDish: (slot: MealSlot, dishId: number) => Promise<void>;
     removeMeal: (slot: MealSlot, entryId: string) => Promise<void>;
-    toggleEaten: (entryId: string) => Promise<void>;
+    /** Ticks a meal off, or unticks it; the stock of its ingredients follows. */
+    toggleEaten: (meal: MealPlanEntry) => Promise<void>;
     /** Stores what the portion dialog set: the portions, and the tuning (null: as in the dish). */
     saveMeal: (meal: MealPlanEntry, servings: number, tuning: MealTuning | null) => Promise<void>;
     /** Plans a meal without a dish in a slot. */
@@ -92,10 +93,10 @@ export const useDayPlan = (date: ISODate): DayPlan => {
         await reload();
     };
 
-    const toggleEaten = async (entryId: string): Promise<void> => {
+    const toggleEaten = async (meal: MealPlanEntry): Promise<void> => {
         // Felt right away, before the storage round trip.
         tapFeedback();
-        await toggleMealConsumed(entryId);
+        await setMealsConsumed([meal.entryId], !meal.consumedAt);
         await reload();
     };
 

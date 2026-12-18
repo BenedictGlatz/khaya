@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { getDayNutrition, toggleMealConsumed } from '@core/storage';
+import { getDayNutrition, setMealsConsumed } from '@core/storage';
 import type { DayNutritionEntry, ISODate } from '@core/storage/types';
 import type { Nutrition } from '@core/calculations';
 import { MEAL_SLOT_ORDER } from '@core/constants';
@@ -75,15 +75,18 @@ export const useTodayNutrition = (date: ISODate): TodayNutrition => {
     const toggleEntry = useCallback(async (entryId: string): Promise<void> => {
         // Felt right away, before the storage round trip.
         tapFeedback();
-        const result = await toggleMealConsumed(entryId);
-        if (result === false) {
+        const entry = entries.find(candidate => candidate.entryId === entryId);
+        if (!entry) return;
+        // Ticks it off or unticks it; the stock of its ingredients follows (#245).
+        const saved = await setMealsConsumed([entryId], !entry.consumedAt);
+        if (!saved) {
             logger.warn('Could not toggle meal entry', entryId);
             return;
         }
         // Re-read rather than patching state, so the totals stay derived from
         // one source instead of being recomputed in two places.
         await reload();
-    }, [reload]);
+    }, [entries, reload]);
 
     return {
         entries: sortByMealOrder(entries),

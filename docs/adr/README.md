@@ -26,6 +26,7 @@ after the conversation that produced it is gone.
 | [0018](0018-patch-dependencies-with-patch-package.md) | A bug in a dependency is fixed with a patch-package patch | Accepted |
 | [0019](0019-tuned-and-one-off-planned-meals.md) | A planned meal may tune its dish's amounts per portion, or be a one-off without a dish | Accepted |
 | [0020](0020-web-app-end-to-end-tests-with-playwright.md) | The web app has end-to-end tests of its own, with Playwright | Accepted |
+| [0021](0021-eaten-meals-take-from-the-stock.md) | Ticking a meal off takes from the stock what the shopping list buys for it | Accepted |
 
 ## Writing one
 
