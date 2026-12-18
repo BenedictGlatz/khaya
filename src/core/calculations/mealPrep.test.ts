@@ -28,6 +28,13 @@ describe('findMealPreps', () => {
         expect(prep?.lines).toEqual([{ ingredientId: RICE, grams: 350 }, { ingredientId: TOFU, grams: 700 }]);
     });
 
+    it('leaves out a recipe of one portion, which is made fresh each time', () => {
+        const muesli: PrepDish = { ...chili, servings: 1 };
+        expect(findMealPreps([meal('2026-12-19'), meal('2026-12-20')], [muesli])).toEqual([]);
+        const marked = meal('2026-12-20', { freshlyCooked: true });
+        expect(mealPrepRoles([meal('2026-12-19'), marked], [muesli]).size).toBe(0);
+    });
+
     it('crosses a month end', () => {
         expect(findMealPreps([meal('2026-12-31'), meal('2027-01-01')], [chili])[0]?.dates).toEqual(['2026-12-31', '2027-01-01']);
     });

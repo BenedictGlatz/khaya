@@ -16,7 +16,9 @@ into cooks changes what to cook when, never what to buy.
 
 1. **A meal prep is found in the plan**: the same dish in the same slot on days that follow each
    other is one cook, on the first of those days, covering every planned portion of those meals
-   (each with its own tuning). One-off meals are never prepped. A run of one day is no prep.
+   (each with its own tuning). One-off meals are never prepped. A run of one day is no prep. Only a
+   recipe of more than one portion is prepped: a muesli or a shake of one portion is made each time,
+   however often it is planned, so it gets no note.
 2. **A meal can be marked as cooked fresh** (`freshlyCooked` on the planned meal: a field of the web
    entry, synced with it, and a `freshly_cooked` column on native). It is not eaten from the day
    before's prep; a new cook starts there. Clearing the mark puts it back into the prep.

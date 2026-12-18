@@ -131,7 +131,7 @@ export const MEAL_PREP_TOOLS: readonly Tool[] = [
     {
         name: 'set_meal_prep',
         title: 'Cook a meal fresh, or from a meal prep',
-        description: 'The same dish in the same slot on following days counts as a meal prep: cooked once on the first '
+        description: 'The same dish (of a recipe of more than one portion) in the same slot on following days counts as a meal prep: cooked once on the first '
             + 'day, for all those days (get_week_plan lists them under mealPreps with the portions and grams to cook). '
             + 'When the user cooks a meal fresh on its own day instead, mark it with freshlyCooked true: a new cook starts '
             + 'there. freshlyCooked false takes it from the day before\'s prep again. The shopping list does not change '

@@ -7,6 +7,8 @@
  * cooked once, on the first of those days, unless a meal is marked as cooked
  * fresh on its own day, which starts a new cook there. What is cooked is
  * exactly the planned portions (ADR 0022), each meal with its own tuning.
+ * Only a recipe that makes more than one portion is cooked ahead: a muesli or
+ * a shake of one portion is made fresh each time, however often it is planned.
  */
 import { plannedMealShoppingLines } from './plannedMeal';
 import type { IngredientLine, MealTuning, OneOffMeal, PlannedDish } from './plannedMeal';
@@ -62,6 +64,13 @@ export type MealPrepRole =
 
 // The calendar day after a date.
 const nextDate = (date: string): string => toLocalISODate(addDays(fromLocalISODate(date), 1));
+
+/**
+ * Whether a dish can be meal prepped: its recipe makes more than one portion.
+ * @param dish - The dish, or undefined for a deleted one
+ * @returns True for a recipe of several portions
+ */
+const isBatchRecipe = (dish: PrepDish | undefined): dish is PrepDish => dish !== undefined && dish.servings > 1;
 
 /** A run of meals of one dish and slot, as it is being built. */
 interface OpenRun {
@@ -119,7 +128,7 @@ const summedLines = (meals: readonly PrepMeal[], dish: PrepDish): IngredientLine
  * The meal preps among planned meals: runs of the same dish in the same slot
  * over two or more following days, each cooked on its first day.
  * @param meals - Planned meals of some days, in any order
- * @param dishes - All dishes; meals of a deleted dish are left out
+ * @param dishes - All dishes; meals of a deleted dish or of a one-portion recipe are left out
  * @returns The preps, by cooking day
  */
 export const findMealPreps = (meals: readonly PrepMeal[], dishes: readonly PrepDish[]): MealPrep[] => {
@@ -129,7 +138,7 @@ export const findMealPreps = (meals: readonly PrepMeal[], dishes: readonly PrepD
         const first = run[0];
         const dish = first && first.dishId !== null ? dishesById.get(first.dishId) : undefined;
         const dates = [...new Set(run.map(meal => meal.date))];
-        if (!first || !dish || dates.length < 2) continue;
+        if (!first || !isBatchRecipe(dish) || dates.length < 2) continue;
 
         let portions = 0;
         for (const meal of run) portions += normalizeServings(meal.servingsEaten);
@@ -154,6 +163,7 @@ export const findMealPreps = (meals: readonly PrepMeal[], dishes: readonly PrepD
  * @returns Entry id → its role; meals outside any prep and not marked fresh are absent
  */
 export const mealPrepRoles = (meals: readonly PrepMeal[], dishes: readonly PrepDish[]): Map<string, MealPrepRole> => {
+    const dishesById = new Map(dishes.map(dish => [dish.id, dish]));
     const roles = new Map<string, MealPrepRole>();
     for (const prep of findMealPreps(meals, dishes)) {
         const entriesOnCookDay = new Set(
@@ -166,7 +176,7 @@ export const mealPrepRoles = (meals: readonly PrepMeal[], dishes: readonly PrepD
 
     // A meal marked fresh whose slot had the same dish the day before: it could be undone.
     for (const meal of meals) {
-        if (!meal.freshlyCooked || meal.dishId === null) continue;
+        if (!meal.freshlyCooked || meal.dishId === null || !isBatchRecipe(dishesById.get(meal.dishId))) continue;
         const previousDate = toLocalISODate(addDays(fromLocalISODate(meal.date), -1));
         const before = meals.some(other => other.date === previousDate && other.slot === meal.slot && other.dishId === meal.dishId);
         if (!before) continue;
