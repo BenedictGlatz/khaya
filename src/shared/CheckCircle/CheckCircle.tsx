@@ -19,9 +19,10 @@ export type CheckCircleSize = keyof typeof SIZES;
 export interface CheckCircleProps {
     /** Ticked; `'mixed'` when only some of what it stands for is. */
     checked: boolean | 'mixed';
-    onToggle: () => void;
-    /** What a screen reader announces, already translated. */
-    label: string;
+    /** Left out, the circle only shows the state: a row around it takes the tap. */
+    onToggle?: () => void;
+    /** What a screen reader announces, already translated; needed with `onToggle`. */
+    label?: string;
     size?: CheckCircleSize;
     testID?: string;
 }
@@ -43,6 +44,16 @@ const CheckCircle = ({ checked, onToggle, label, size = 'medium', testID }: Chec
     const slop = Math.max(0, (MIN_TOUCH_TARGET - diameter) / 2);
     const iconSize = Math.round(diameter * 0.5);
 
+    const circle = (
+        <View style={[styles.circle, isChecked ? styles.filled : null, isMixed ? styles.mixed : null]} testID={onToggle ? undefined : testID}>
+            {isChecked ? <CheckIcon color={colors.onPrimary} size={iconSize} strokeWidth={3} /> : null}
+            {isMixed ? <MinusIcon color={colors.primaryText} size={iconSize} strokeWidth={3} /> : null}
+            {/* Web only: a real switch under the finger, for the iPhone's haptic tick */}
+            {onToggle ? <HapticSwitch checked={isChecked} onToggle={onToggle} label={label ?? ''} /> : null}
+        </View>
+    );
+    if (!onToggle) return circle;
+
     return (
         <TouchableOpacity
             onPress={onToggle}
@@ -53,12 +64,7 @@ const CheckCircle = ({ checked, onToggle, label, size = 'medium', testID }: Chec
             accessibilityLabel={label}
             testID={testID}
         >
-            <View style={[styles.circle, isChecked ? styles.filled : null, isMixed ? styles.mixed : null]}>
-                {isChecked ? <CheckIcon color={colors.onPrimary} size={iconSize} strokeWidth={3} /> : null}
-                {isMixed ? <MinusIcon color={colors.primaryText} size={iconSize} strokeWidth={3} /> : null}
-                {/* Web only: a real switch under the finger, for the iPhone's haptic tick */}
-                <HapticSwitch checked={isChecked} onToggle={onToggle} label={label} />
-            </View>
+            {circle}
         </TouchableOpacity>
     );
 };

@@ -29,15 +29,16 @@ test('a section dragged up on the shopping list comes first, with its items', as
     const sections = page.getByTestId(/^cart-section-/);
     await expect(sections).toHaveCount(3);
 
-    // Dairy, the last section, to the top. The page must not scroll meanwhile.
-    expect(await longPressDrag(page, page.getByTestId('cart-section-3'), -300)).toBe(true);
+    // Bakery, the second section, to the top. The page must not scroll meanwhile.
+    // (Dairy, the last, starts under the tab bar on this small screen.)
+    expect(await longPressDrag(page, page.getByTestId('cart-section-2'), -250)).toBe(true);
 
     await expect.poll(() => stored(page, '@fit_fuel_setting_section_names'))
-        .toEqual({ 1: 'Dairy', 2: 'Produce', 3: 'Bakery' });
-    expect(await sectionsOf(page)).toEqual({ Apples: '2', Bread: '3', Milk: '1' });
-    // The list unfolds again, Dairy first.
-    await expect(sections.first()).toContainText('Dairy');
-    await expect(page.getByTestId('cart-item-3')).toBeVisible();
+        .toEqual({ 1: 'Bakery', 2: 'Produce', 3: 'Dairy' });
+    expect(await sectionsOf(page)).toEqual({ Apples: '2', Bread: '1', Milk: '3' });
+    // The list unfolds again, Bakery first.
+    await expect(sections.first()).toContainText('Bakery');
+    await expect(page.getByTestId('cart-item-2')).toBeVisible();
 });
 
 test('a section held by its name follows the finger in the ingredient form, and the ingredient keeps it', async ({ page }) => {

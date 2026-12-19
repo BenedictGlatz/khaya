@@ -5,14 +5,12 @@ export default defineTranslations('CartSummary', {
     en: {
         itemsToBuy: 'Items to buy',
         alreadyInStock: 'Already in stock',
-        count: '{{count}} selected',
-        selectAll: 'Select All',
-        deselectAll: 'Deselect All',
+        selectAll: 'Select all',
+        deselectAll: 'Deselect all',
     },
     de: {
         itemsToBuy: 'Zu kaufende Artikel',
         alreadyInStock: 'Bereits auf Lager',
-        count: '{{count}} ausgewählt',
         selectAll: 'Alle auswählen',
         deselectAll: 'Alle abwählen',
     },

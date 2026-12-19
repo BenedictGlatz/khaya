@@ -9,6 +9,8 @@ import { UNSECTIONED_KEY } from '@core/calculations';
 import type { ShoppingSection } from '@core/calculations';
 import strings from './CartSectionGroup.i18n';
 import { DRAG_LONG_PRESS_MS } from '@core/constants';
+import { TEXT } from '@theme/typography';
+import { LIST_ITEM_GAP, SMALL_EDGE_WIDTH } from '@theme/surfaces';
 
 /**
  * The title a store section is shown with: its own name, "Section 3" without
@@ -73,7 +75,7 @@ const CartSectionGroup = ({
                 <View
                     style={[
                         styles.sectionBadge,
-                        { backgroundColor: colors.primary + '20' },
+                        { backgroundColor: colors.primarySoft },
                         // Held: solid, so the sections it passes do not show through.
                         pickedUp ? [styles.pickedUp, { borderColor: colors.primary, backgroundColor: colors.surface, shadowColor: colors.text }] : null,
                     ]}
@@ -87,19 +89,24 @@ const CartSectionGroup = ({
                         {title}
                     </Text>
                 </View>
-                <View style={[styles.sectionLine, { backgroundColor: colors.surfaceLight }]} />
+                <View style={[styles.sectionLine, { backgroundColor: colors.line }]} />
             </Pressable>
-            {collapsed ? null : section.items.map(item => (
-                <CartItemRow key={item.id} item={item} checked={isChecked(item.id)} onToggle={onToggle} />
-            ))}
+            {collapsed ? null : (
+                <View style={styles.rows}>
+                    {section.items.map(item => (
+                        <CartItemRow key={item.id} item={item} checked={isChecked(item.id)} onToggle={onToggle} />
+                    ))}
+                </View>
+            )}
         </Animated.View>
     );
 };
 
 const styles = StyleSheet.create({
-    sectionGroup: { marginBottom: 20 },
+    sectionGroup: { marginBottom: 22 },
     collapsedGroup: { marginBottom: 4 },
-    pickedUp: { borderWidth: 2, shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 8 },
+    rows: { gap: LIST_ITEM_GAP },
+    pickedUp: { borderWidth: SMALL_EDGE_WIDTH, shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 8 },
     sectionHeaderRow: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -109,13 +116,15 @@ const styles = StyleSheet.create({
     sectionBadge: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingHorizontal: 12,
-        paddingVertical: 5,
+        paddingHorizontal: 14,
+        paddingVertical: 6,
         borderRadius: 20,
+        borderWidth: SMALL_EDGE_WIDTH,
+        borderColor: 'transparent',
         gap: 6,
     },
-    sectionBadgeNum: { fontSize: 13, fontWeight: '800' },
-    sectionTitle: { fontSize: 14, fontWeight: '600' },
+    sectionBadgeNum: { ...TEXT.link },
+    sectionTitle: { ...TEXT.link },
     sectionLine: { flex: 1, height: 1 },
 });
 
