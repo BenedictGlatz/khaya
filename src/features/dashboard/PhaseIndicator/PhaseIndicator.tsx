@@ -8,13 +8,14 @@ import { useTheme } from '@theme/ThemeContext';
 import { PHASE_COLORS } from '@theme/colors';
 import type { ThemeColors } from '@theme/colors';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
-import { CARD_PADDING, MIN_TOUCH_TARGET, cardSurface } from '@theme/surfaces';
+import { MIN_TOUCH_TARGET } from '@theme/surfaces';
 import type { GoalPhase } from '@core/calculations';
 import { formatDayMonthYear } from '@core/utils/dates';
 import { useTranslations } from '@i18n/useTranslations';
 import { ChevronDownIcon } from '@features/dashboard/DashboardIcons';
 import DatePickerModal from '@shared/DatePickerModal';
 import SectionHeader from '@shared/SectionHeader';
+import Card from '@shared/Card';
 import PhasePickerModal from '@features/dashboard/PhasePickerModal';
 import Chameleon, { CHAMELEON_FOOT, CHAMELEON_VIEW } from '@features/dashboard/Chameleon';
 import { isPhaseRunning, phaseDay } from '@features/dashboard/phaseDates';
@@ -57,9 +58,9 @@ type OpenDialog = 'phase' | 'start' | 'end' | null;
  * @returns The rendered card
  */
 const PhaseIndicator = ({ phase, range, onPhaseChange, caloriesFor, onStartDateChange, onEndDateChange }: PhaseIndicatorProps): ReactElement => {
-    const { colors, isDarkMode } = useTheme();
+    const { colors } = useTheme();
     const { t } = useTranslations(strings);
-    const styles = createStyles(colors, isDarkMode);
+    const styles = createStyles(colors);
     const [openDialog, setOpenDialog] = useState<OpenDialog>(null);
     const [branchWidth, setBranchWidth] = useState(0);
     const close = (): void => setOpenDialog(null);
@@ -105,7 +106,7 @@ const PhaseIndicator = ({ phase, range, onPhaseChange, caloriesFor, onStartDateC
         <View>
             <SectionHeader title={t('title')} actionLabel={t('change')} onAction={() => setOpenDialog('phase')} actionTestID="phase-change" />
 
-            <View style={styles.card}>
+            <Card style={styles.card}>
                 <View style={styles.topRow}>
                     <TouchableOpacity
                         style={styles.phaseSelector}
@@ -202,7 +203,7 @@ const PhaseIndicator = ({ phase, range, onPhaseChange, caloriesFor, onStartDateC
                         <Text style={styles.dateText}>{formatDayMonthYear(range.end, '.')}</Text>
                     </TouchableOpacity>
                 </View>
-            </View>
+            </Card>
 
             <PhasePickerModal
                 visible={openDialog === 'phase'}
@@ -230,11 +231,9 @@ const PhaseIndicator = ({ phase, range, onPhaseChange, caloriesFor, onStartDateC
     );
 };
 
-const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
     card: {
-        ...cardSurface(colors, isDarkMode),
         paddingVertical: 16,
-        paddingHorizontal: CARD_PADDING,
         gap: 2,
     },
     topRow: {

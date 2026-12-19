@@ -5,9 +5,11 @@ import { View, Text, StyleSheet, TouchableOpacity, useWindowDimensions } from 'r
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
-import { CARD_EDGE_WIDTH, CARD_PADDING, PAGE_PADDING, cardSurface } from '@theme/surfaces';
+import { CARD_EDGE_WIDTH, CARD_PADDING, PAGE_PADDING } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
 import SectionHeader from '@shared/SectionHeader';
+import Card from '@shared/Card';
+import SegmentedControl from '@shared/SegmentedControl';
 import WeightChart from '@features/dashboard/WeightChart';
 import WeightInputModal from '@features/dashboard/WeightInputModal';
 import type { WeightView } from '@features/dashboard/weightChartData';
@@ -16,10 +18,6 @@ import strings from './WeightHistory.i18n';
 
 // The chart spans the screen minus the page's padding and the card's padding and rim.
 const CHART_HORIZONTAL_INSET = 2 * (PAGE_PADDING + CARD_PADDING + CARD_EDGE_WIDTH);
-// The month/year switch, from the design.
-const SWITCH_HEIGHT = 38;
-const SWITCH_PADDING = 3;
-
 const VIEWS: WeightView[] = ['month', 'year'];
 
 /** Props of {@link WeightHistory}. */
@@ -36,9 +34,9 @@ export interface WeightHistoryProps {
  * @returns The rendered weight section
  */
 const WeightHistory = ({ initialWeight = 0 }: WeightHistoryProps): ReactElement => {
-    const { colors, isDarkMode } = useTheme();
+    const { colors } = useTheme();
     const { t } = useTranslations(strings);
-    const styles = createStyles(colors, isDarkMode);
+    const styles = createStyles(colors);
     const { width: screenWidth } = useWindowDimensions();
     const [isLogging, setIsLogging] = useState(false);
     const { view, setView, points, currentWeight, todayWeight, saveEntry } = useWeightHistory(initialWeight);
@@ -47,7 +45,7 @@ const WeightHistory = ({ initialWeight = 0 }: WeightHistoryProps): ReactElement 
         <View>
             <SectionHeader title={t('title')} actionLabel={t('log')} onAction={() => setIsLogging(true)} actionTestID="weight-log" />
 
-            <View style={styles.card}>
+            <Card style={styles.card}>
                 <View style={styles.topRow}>
                     <TouchableOpacity onPress={() => setIsLogging(true)} activeOpacity={0.7} accessibilityRole="button" testID="weight-card">
                         <Text style={styles.weightValue}>
@@ -57,26 +55,15 @@ const WeightHistory = ({ initialWeight = 0 }: WeightHistoryProps): ReactElement 
                         <Text style={styles.weightLabel}>{t('currentWeight')}</Text>
                     </TouchableOpacity>
 
-                    <View style={styles.switch}>
-                        {VIEWS.map(option => {
-                            const isSelected = view === option;
-                            return (
-                                <TouchableOpacity
-                                    key={option}
-                                    style={[styles.switchButton, isSelected ? styles.switchButtonSelected : null]}
-                                    onPress={() => setView(option)}
-                                    accessibilityRole="button"
-                                    accessibilityState={{ selected: isSelected }}
-                                >
-                                    <Text style={[styles.switchText, isSelected ? styles.switchTextSelected : null]}>{t(option)}</Text>
-                                </TouchableOpacity>
-                            );
-                        })}
-                    </View>
+                    <SegmentedControl
+                        options={VIEWS.map(option => ({ value: option, label: t(option) }))}
+                        selected={view}
+                        onSelect={setView}
+                    />
                 </View>
 
                 <WeightChart points={points} view={view} width={screenWidth - CHART_HORIZONTAL_INSET} />
-            </View>
+            </Card>
 
             <WeightInputModal
                 visible={isLogging}
@@ -88,10 +75,8 @@ const WeightHistory = ({ initialWeight = 0 }: WeightHistoryProps): ReactElement 
     );
 };
 
-const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
     card: {
-        ...cardSurface(colors, isDarkMode),
-        padding: CARD_PADDING,
         gap: 12,
     },
     topRow: {
@@ -111,32 +96,6 @@ const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.cr
     weightLabel: {
         ...TEXT.label,
         color: colors.textMuted,
-    },
-    // Month or year, on a raised strip; the chosen one filled with the accent.
-    switch: {
-        flexDirection: 'row',
-        padding: SWITCH_PADDING,
-        borderRadius: (SWITCH_HEIGHT + 2 * SWITCH_PADDING) / 2,
-        backgroundColor: colors.surfaceLight,
-        borderWidth: 1,
-        borderColor: colors.line,
-    },
-    switchButton: {
-        height: SWITCH_HEIGHT,
-        paddingHorizontal: 14,
-        borderRadius: SWITCH_HEIGHT / 2,
-        justifyContent: 'center',
-    },
-    switchButtonSelected: {
-        backgroundColor: colors.primary,
-    },
-    switchText: {
-        fontFamily: FONT_FAMILY.body800,
-        fontSize: 14,
-        color: colors.textSecondary,
-    },
-    switchTextSelected: {
-        color: colors.onPrimary,
     },
 });
 

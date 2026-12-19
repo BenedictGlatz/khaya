@@ -1,0 +1,95 @@
+/* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
+import React from 'react';
+import type { ReactElement } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useTheme } from '@theme/ThemeContext';
+import type { ThemeColors } from '@theme/colors';
+import { FONT_FAMILY } from '@theme/typography';
+
+// Sizes from the design: a raised strip holding the options, the chosen one filled.
+const OPTION_HEIGHT = 38;
+const STRIP_PADDING = 3;
+
+/** One choice of a {@link SegmentedControl}. */
+export interface SegmentOption<Value extends string> {
+    value: Value;
+    label: string;
+    testID?: string;
+}
+
+/** Props of {@link SegmentedControl}. */
+export interface SegmentedControlProps<Value extends string> {
+    options: readonly SegmentOption<Value>[];
+    selected: Value;
+    onSelect: (value: Value) => void;
+    /** Stretch over the whole width, each option an equal share. */
+    stretch?: boolean;
+}
+
+/**
+ * A switch between a few options (#243): month or year, and the like. The
+ * chosen option is filled with the accent.
+ * @param props - Component props, see {@link SegmentedControlProps}
+ * @returns The switch
+ */
+const SegmentedControl = <Value extends string>({ options, selected, onSelect, stretch = false }: SegmentedControlProps<Value>): ReactElement => {
+    const { colors } = useTheme();
+    const styles = createStyles(colors);
+    return (
+        <View style={[styles.strip, stretch ? styles.stripStretch : null]} accessibilityRole="tablist">
+            {options.map(option => {
+                const isSelected = option.value === selected;
+                return (
+                    <TouchableOpacity
+                        key={option.value}
+                        style={[styles.option, stretch ? styles.optionStretch : null, isSelected ? styles.optionSelected : null]}
+                        onPress={() => onSelect(option.value)}
+                        accessibilityRole="tab"
+                        accessibilityState={{ selected: isSelected }}
+                        testID={option.testID}
+                    >
+                        <Text style={[styles.text, isSelected ? styles.textSelected : null]} numberOfLines={1}>{option.label}</Text>
+                    </TouchableOpacity>
+                );
+            })}
+        </View>
+    );
+};
+
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
+    strip: {
+        flexDirection: 'row',
+        alignSelf: 'flex-start',
+        padding: STRIP_PADDING,
+        borderRadius: (OPTION_HEIGHT + 2 * STRIP_PADDING) / 2,
+        backgroundColor: colors.surfaceLight,
+        borderWidth: 1,
+        borderColor: colors.line,
+    },
+    stripStretch: {
+        alignSelf: 'stretch',
+    },
+    option: {
+        height: OPTION_HEIGHT,
+        paddingHorizontal: 14,
+        borderRadius: OPTION_HEIGHT / 2,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    optionStretch: {
+        flex: 1,
+    },
+    optionSelected: {
+        backgroundColor: colors.primary,
+    },
+    text: {
+        fontFamily: FONT_FAMILY.body800,
+        fontSize: 14,
+        color: colors.textSecondary,
+    },
+    textSelected: {
+        color: colors.onPrimary,
+    },
+});
+
+export default SegmentedControl;

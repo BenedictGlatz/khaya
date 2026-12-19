@@ -1,13 +1,12 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React, { useCallback, useState } from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StyleSheet, ScrollView, StatusBar, TouchableOpacity, RefreshControl } from 'react-native';
+import { View, StyleSheet, ScrollView, StatusBar, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
-import { FONT_FAMILY, TEXT } from '@theme/typography';
-import { MIN_TOUCH_TARGET, PAGE_PADDING, SECTION_GAP, smallSurface } from '@theme/surfaces';
+import { PAGE_PADDING, SECTION_GAP } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
 import { toLocalISODate } from '@core/utils/dates';
 import type { RootScreenProps } from '@navigation/types';
@@ -23,6 +22,8 @@ import strings from './DashboardScreen.i18n';
 import { TOP_FADE_HEIGHT } from '@core/constants';
 import { syncAttention } from '@core/sync';
 import { useSyncSnapshot } from '@shared/useSyncSnapshot';
+import ScreenHeader from '@shared/ScreenHeader';
+import IconButton from '@shared/IconButton';
 
 /**
  * The home screen: a greeting, the goal phase, today's meals and what has been
@@ -75,30 +76,21 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                 showsVerticalScrollIndicator={false}
                 refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.primaryText} />}
             >
-                <View style={styles.header}>
-                    <View>
-                        <Text style={styles.greeting}>{t(greetingKey(new Date().getHours()))},</Text>
-                        <Text style={styles.userName}>{dashboard.profile?.name || t('fallbackName')}</Text>
-                    </View>
-                    <View style={styles.headerButtons}>
-                        <SyncButton />
-                        <TouchableOpacity
-                            style={styles.settingsButton}
-                            onPress={() => navigation.navigate('Settings')}
-                            accessibilityRole="button"
-                            accessibilityLabel={settingsLabel}
-                            testID="dashboard-settings"
-                        >
-                            <SettingsIcon color={colors.textSecondary} />
-                            {attention === 'none' ? null : (
-                                <View
-                                    testID={`dashboard-sync-dot-${attention}`}
-                                    style={[styles.syncDot, { backgroundColor: attention === 'action' ? colors.error : colors.warning }]}
-                                />
-                            )}
-                        </TouchableOpacity>
-                    </View>
-                </View>
+                <ScreenHeader
+                    eyebrow={`${t(greetingKey(new Date().getHours()))},`}
+                    title={dashboard.profile?.name || t('fallbackName')}
+                >
+                    <SyncButton />
+                    <IconButton onPress={() => navigation.navigate('Settings')} accessibilityLabel={settingsLabel} testID="dashboard-settings">
+                        <SettingsIcon color={colors.textSecondary} />
+                        {attention === 'none' ? null : (
+                            <View
+                                testID={`dashboard-sync-dot-${attention}`}
+                                style={[styles.syncDot, { backgroundColor: attention === 'action' ? colors.error : colors.warning }]}
+                            />
+                        )}
+                    </IconButton>
+                </ScreenHeader>
 
                 <PhaseIndicator
                     phase={dashboard.phase}
@@ -143,35 +135,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         paddingTop: 16,
         paddingBottom: 20,
         gap: SECTION_GAP,
-    },
-    header: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-    },
-    greeting: {
-        fontFamily: FONT_FAMILY.body700,
-        fontSize: 15,
-        color: colors.textSecondary,
-    },
-    userName: {
-        ...TEXT.pageTitle,
-        color: colors.text,
-        marginTop: 2,
-    },
-    // Sync now, then the settings gear, side by side on the right.
-    headerButtons: {
-        flexDirection: 'row',
-        gap: 8,
-    },
-    // A round button with a thin rim, like the sync button beside it.
-    settingsButton: {
-        ...smallSurface(colors),
-        width: MIN_TOUCH_TARGET,
-        height: MIN_TOUCH_TARGET,
-        borderRadius: MIN_TOUCH_TARGET / 2,
-        alignItems: 'center',
-        justifyContent: 'center',
     },
     // Top right on the gear's button, ringed in the button's colour so it stands apart.
     syncDot: {
