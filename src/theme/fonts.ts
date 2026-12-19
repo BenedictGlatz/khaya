@@ -1,12 +1,14 @@
 // The font files the app loads before its first screen (#243, ADR 0024).
-// Each weight is imported on its own, so only these files are bundled and not
-// the whole family with its italics.
-import { Fredoka_600SemiBold } from '@expo-google-fonts/fredoka/600SemiBold';
-import { Fredoka_700Bold } from '@expo-google-fonts/fredoka/700Bold';
-import { Nunito_400Regular } from '@expo-google-fonts/nunito/400Regular';
-import { Nunito_600SemiBold } from '@expo-google-fonts/nunito/600SemiBold';
-import { Nunito_700Bold } from '@expo-google-fonts/nunito/700Bold';
-import { Nunito_800ExtraBold } from '@expo-google-fonts/nunito/800ExtraBold';
+// They are copies of the Google Fonts files (SIL Open Font License, see assets/fonts/OFL-*.txt)
+// kept in the repository rather than imported from @expo-google-fonts: the web export would put
+// them under assets/node_modules/, and Cloudflare Pages does not upload folders of that name, so
+// the web app fell back to the system font.
+import Fredoka_600SemiBold from '../../assets/fonts/Fredoka_600SemiBold.ttf';
+import Fredoka_700Bold from '../../assets/fonts/Fredoka_700Bold.ttf';
+import Nunito_400Regular from '../../assets/fonts/Nunito_400Regular.ttf';
+import Nunito_600SemiBold from '../../assets/fonts/Nunito_600SemiBold.ttf';
+import Nunito_700Bold from '../../assets/fonts/Nunito_700Bold.ttf';
+import Nunito_800ExtraBold from '../../assets/fonts/Nunito_800ExtraBold.ttf';
 import { FONT_FAMILY } from './typography';
 
 /** Family name → font file, for `useFonts`. The names are those of {@link FONT_FAMILY}. */
