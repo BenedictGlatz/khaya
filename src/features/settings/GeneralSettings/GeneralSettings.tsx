@@ -25,7 +25,7 @@ export interface GeneralSettingsProps {
 const GeneralSettings = ({ settings }: GeneralSettingsProps): ReactElement => {
     const { colors, isDarkMode, setDarkMode } = useTheme();
     const { t } = useTranslations(strings);
-    const shared = createSettingsStyles(colors);
+    const shared = createSettingsStyles(colors, isDarkMode);
 
     return (
         <View>

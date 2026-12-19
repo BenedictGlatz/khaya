@@ -31,9 +31,9 @@ export interface GoalSettingsProps {
  * @returns The rendered page
  */
 const GoalSettings = ({ settings, onEditProfile }: GoalSettingsProps): ReactElement => {
-    const { colors } = useTheme();
+    const { colors, isDarkMode } = useTheme();
     const { t } = useTranslations(strings);
-    const shared = createSettingsStyles(colors);
+    const shared = createSettingsStyles(colors, isDarkMode);
 
     return (
         <View>

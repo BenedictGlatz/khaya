@@ -20,9 +20,9 @@ export interface DataSettingsProps {
  * @returns The rendered page
  */
 const DataSettings = ({ actions }: DataSettingsProps): ReactElement => {
-    const { colors } = useTheme();
+    const { colors, isDarkMode } = useTheme();
     const { t } = useTranslations(strings);
-    const shared = createSettingsStyles(colors);
+    const shared = createSettingsStyles(colors, isDarkMode);
 
     return (
         <View>

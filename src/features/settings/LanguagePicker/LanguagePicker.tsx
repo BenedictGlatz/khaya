@@ -22,9 +22,9 @@ const chooseLanguage = async (language: SupportedLanguage): Promise<void> => {
  * @returns The rendered picker
  */
 const LanguagePicker = (): ReactElement => {
-    const { colors } = useTheme();
+    const { colors, isDarkMode } = useTheme();
     const { t, language: currentLanguage } = useTranslations(strings);
-    const shared = createSettingsStyles(colors);
+    const shared = createSettingsStyles(colors, isDarkMode);
     const styles = createStyles(colors);
 
     return (

@@ -9,6 +9,8 @@ import type { SyncAttention } from '@core/sync';
 import { ChevronIcon } from '@features/settings/SettingsIcons';
 import type { SettingsPage } from '@features/settings/settingsPages';
 import strings from './SettingsMenu.i18n';
+import { TEXT } from '@theme/typography';
+import { cardSurface } from '@theme/surfaces';
 
 /** Props of {@link SettingsMenu}. */
 export interface SettingsMenuProps {
@@ -33,9 +35,9 @@ const WEB_PAGES: ReadonlySet<SettingsPage> = new Set(['cloud', 'claude']);
  * @returns The rendered menu
  */
 const SettingsMenu = ({ onOpen, showWebPages, cloudAttention, version }: SettingsMenuProps): ReactElement => {
-    const { colors } = useTheme();
+    const { colors, isDarkMode } = useTheme();
     const { t } = useTranslations(strings);
-    const styles = createStyles(colors);
+    const styles = createStyles(colors, isDarkMode);
 
     const pages = EVERYDAY_PAGES.filter(page => showWebPages || !WEB_PAGES.has(page));
 
@@ -72,31 +74,28 @@ const SettingsMenu = ({ onOpen, showWebPages, cloudAttention, version }: Setting
     );
 };
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
+const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.create({
     card: {
-        backgroundColor: colors.surface,
-        borderRadius: 12,
-        marginBottom: 24,
-        overflow: 'hidden',
+        ...cardSurface(colors, isDarkMode),
+        marginBottom: 22,
     },
     row: {
         flexDirection: 'row',
         alignItems: 'center',
         paddingVertical: 14,
-        paddingHorizontal: 16,
-        minHeight: 64,
+        paddingHorizontal: 18,
+        minHeight: 68,
     },
     rowDivider: {
-        borderTopWidth: StyleSheet.hairlineWidth,
-        borderTopColor: colors.surfaceLight,
+        borderTopWidth: 1,
+        borderTopColor: colors.line,
     },
     rowText: {
         flex: 1,
         marginRight: 12,
     },
     rowTitle: {
-        fontSize: 16,
-        fontWeight: '500',
+        ...TEXT.listItem,
         color: colors.text,
         marginBottom: 2,
     },
@@ -104,7 +103,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         color: colors.error,
     },
     rowHint: {
-        fontSize: 13,
+        ...TEXT.label,
         color: colors.textSecondary,
     },
     dot: {
@@ -114,8 +113,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         marginRight: 8,
     },
     version: {
+        ...TEXT.label,
         textAlign: 'center',
-        fontSize: 13,
         color: colors.textSecondary,
     },
 });

@@ -4,6 +4,7 @@ import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
+import { TEXT } from '@theme/typography';
 import { useTranslations } from '@i18n/useTranslations';
 import type { DataReset } from '@core/storage/types';
 import { createSettingsStyles } from '@features/settings/settingsStyles';
@@ -31,9 +32,9 @@ const RESET_KEYS = {
  * @returns The rendered page
  */
 const ResetSettings = ({ actions }: ResetSettingsProps): ReactElement => {
-    const { colors } = useTheme();
+    const { colors, isDarkMode } = useTheme();
     const { t } = useTranslations(strings);
-    const shared = createSettingsStyles(colors);
+    const shared = createSettingsStyles(colors, isDarkMode);
     const styles = createStyles(colors);
 
     return (
@@ -81,8 +82,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         marginTop: 16,
     },
     clearAllText: {
+        ...TEXT.button,
         color: colors.error,
-        fontWeight: '700',
     },
     description: {
         marginBottom: 16,
