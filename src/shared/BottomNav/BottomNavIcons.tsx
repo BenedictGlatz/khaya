@@ -1,49 +1,45 @@
 /**
- * The five tab icons of the bottom navigation, drawn as SVG paths. Kept apart
- * from BottomNav so its file holds only the behaviour.
+ * The five tab icons of the bottom navigation, drawn as SVG paths in the
+ * rounded line style of the design refresh (#243). Kept apart from BottomNav
+ * so its file holds only the behaviour.
  */
 import React from 'react';
 import type { ReactElement } from 'react';
-import Svg, { Path, Circle, Line, Rect } from 'react-native-svg';
+import Svg, { Path, Circle, Rect } from 'react-native-svg';
 
 /** Props every tab icon takes. */
 export interface TabIconProps {
-    /** Whether the tab is the current one; icons may draw themselves filled. */
-    active: boolean;
     color: string;
+    /** Width and height in points; the current tab's icon is drawn a little larger. */
+    size?: number;
+    strokeWidth?: number;
 }
 
+const DEFAULT_SIZE = 24;
+const DEFAULT_STROKE = 2;
+
 /**
- * Planner tab: a calendar grid.
+ * Planner tab: a calendar.
  * @param props - Icon props, see {@link TabIconProps}
  * @returns The icon
  */
-export const PlannerIcon = ({ color }: TabIconProps): ReactElement => (
-    <Svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-        <Rect x="3" y="3" width="18" height="18" rx="2" stroke={color} strokeWidth="2" fill="none" />
-        <Line x1="3" y1="9" x2="21" y2="9" stroke={color} strokeWidth="2" />
-        <Line x1="3" y1="15" x2="21" y2="15" stroke={color} strokeWidth="2" />
-        <Line x1="9" y1="3" x2="9" y2="21" stroke={color} strokeWidth="2" />
-        <Line x1="15" y1="3" x2="15" y2="21" stroke={color} strokeWidth="2" />
+export const PlannerIcon = ({ color, size = DEFAULT_SIZE, strokeWidth = DEFAULT_STROKE }: TabIconProps): ReactElement => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+        <Rect x="3" y="5" width="18" height="16" rx="3" />
+        <Path d="M8 3v4M16 3v4M3 10h18" />
     </Svg>
 );
 
 /**
- * Cart tab: a shopping cart whose wheels fill in when active.
+ * Cart tab: a shopping cart.
  * @param props - Icon props, see {@link TabIconProps}
  * @returns The icon
  */
-export const CartIcon = ({ active, color }: TabIconProps): ReactElement => (
-    <Svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-        <Path
-            d="M1 1H5L5.4 3M5.4 3H23L19 13H7M5.4 3L7 13M7 13L5 17H19"
-            stroke={color}
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-        />
-        <Circle cx="8" cy="21" r="2" stroke={color} strokeWidth="2" fill={active ? color : 'none'} />
-        <Circle cx="18" cy="21" r="2" stroke={color} strokeWidth="2" fill={active ? color : 'none'} />
+export const CartIcon = ({ color, size = DEFAULT_SIZE, strokeWidth = DEFAULT_STROKE }: TabIconProps): ReactElement => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+        <Path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.5L21 7H6" />
+        <Circle cx="9.5" cy="20" r="1.4" />
+        <Circle cx="17.5" cy="20" r="1.4" />
     </Svg>
 );
 
@@ -52,59 +48,32 @@ export const CartIcon = ({ active, color }: TabIconProps): ReactElement => (
  * @param props - Icon props, see {@link TabIconProps}
  * @returns The icon
  */
-export const HomeIcon = ({ color }: TabIconProps): ReactElement => (
-    <Svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-        <Path
-            d="M3 9L12 2L21 9V20C21 20.5304 20.7893 21.0391 20.4142 21.4142C20.0391 21.7893 19.5304 22 19 22H5C4.46957 22 3.96086 21.7893 3.58579 21.4142C3.21071 21.0391 3 20.5304 3 20V9Z"
-            stroke={color}
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-        />
-        <Path
-            d="M9 22V12H15V22"
-            stroke={color}
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-        />
+export const HomeIcon = ({ color, size = DEFAULT_SIZE, strokeWidth = DEFAULT_STROKE }: TabIconProps): ReactElement => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+        <Path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
     </Svg>
 );
 
 /**
- * Dishes tab: a plate with crossed cutlery.
+ * Dishes tab: a steaming bowl.
  * @param props - Icon props, see {@link TabIconProps}
  * @returns The icon
  */
-export const DishesIcon = ({ color }: TabIconProps): ReactElement => (
-    <Svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-        <Circle cx="12" cy="12" r="9" stroke={color} strokeWidth="2" fill="none" />
-        <Path d="M9 9L15 15" stroke={color} strokeWidth="2" strokeLinecap="round" />
-        <Path d="M15 9L9 15" stroke={color} strokeWidth="2" strokeLinecap="round" />
+export const DishesIcon = ({ color, size = DEFAULT_SIZE, strokeWidth = DEFAULT_STROKE }: TabIconProps): ReactElement => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+        <Path d="M4 11h16v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" />
+        <Path d="M2 11h20M9 7.5c0-1 1-1.5 1-2.5M14 7.5c0-1 1-1.5 1-2.5" />
     </Svg>
 );
 
 /**
- * Ingredients tab: a banana.
+ * Ingredients tab: a leaf.
  * @param props - Icon props, see {@link TabIconProps}
  * @returns The icon
  */
-export const IngredientsIcon = ({ color }: TabIconProps): ReactElement => (
-    <Svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-        <Path
-            d="M4 14C4 14 5 7 10 5C15 3 20 4 21 6C22 8 20 10 18 11C16 12 10 14 8 18C6 22 4 14 4 14Z"
-            stroke={color}
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-        />
-        <Path
-            d="M10 5C10 5 11 3 13 3"
-            stroke={color}
-            strokeWidth="2"
-            strokeLinecap="round"
-        />
+export const IngredientsIcon = ({ color, size = DEFAULT_SIZE, strokeWidth = DEFAULT_STROKE }: TabIconProps): ReactElement => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+        <Path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z" />
+        <Path d="M2 21c0-3 1.9-5.4 5.1-6" />
     </Svg>
 );

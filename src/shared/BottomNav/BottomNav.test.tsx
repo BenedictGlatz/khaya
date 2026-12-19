@@ -16,9 +16,17 @@ describe('BottomNav', () => {
     });
 
     it('shows all five tabs in the default order', async () => {
-        const { getAllByText } = renderWithTheme(<BottomNav />);
-        const labels = getAllByText(/^BottomNav:/).map(node => node.props.children);
+        const { getAllByRole } = renderWithTheme(<BottomNav />);
+        const labels = getAllByRole('tab').map(node => node.props.accessibilityLabel);
         expect(labels).toEqual(['planner', 'cart', 'home', 'dishes', 'ingredients'].map(label));
+        await waitFor(() => expect(loadTabOrder).toHaveBeenCalled());
+    });
+
+    it('shows the current tab as its icon only, its name for screen readers', async () => {
+        const { getByTestId, queryByText } = renderWithTheme(<BottomNav activeTab="cart" />);
+        expect(queryByText(label('cart'))).toBeNull();
+        expect(queryByText(label('home'))).toBeTruthy();
+        expect(getByTestId('tab-cart').props.accessibilityState).toEqual({ selected: true });
         await waitFor(() => expect(loadTabOrder).toHaveBeenCalled());
     });
 
@@ -40,9 +48,9 @@ describe('BottomNav', () => {
 
     it('restores a saved order and appends tabs the saved order lacks', async () => {
         jest.mocked(loadTabOrder).mockResolvedValue(['home', 'cart', 'unknown-tab']);
-        const { getAllByText } = renderWithTheme(<BottomNav />);
+        const { getAllByRole } = renderWithTheme(<BottomNav />);
         await waitFor(() => {
-            const labels = getAllByText(/^BottomNav:/).map(node => node.props.children);
+            const labels = getAllByRole('tab').map(node => node.props.accessibilityLabel);
             expect(labels).toEqual(['home', 'cart', 'planner', 'dishes', 'ingredients'].map(label));
         });
     });
