@@ -1,6 +1,7 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import { StyleSheet } from 'react-native';
 import type { ThemeColors } from '@theme/colors';
+import { FONT_FAMILY, TEXT } from '@theme/typography';
 
 // Alpha suffix for the tinted border of the name fields.
 const INPUT_BORDER_ALPHA = '40';
@@ -13,12 +14,12 @@ const INPUT_BORDER_ALPHA = '40';
  */
 export const createPresetStyles = (colors: ThemeColors) => StyleSheet.create({
     title: {
-        fontSize: 20,
-        fontWeight: '700',
+        ...TEXT.cardTitle,
         marginBottom: 16,
         color: colors.text,
     },
     subtitle: {
+        fontFamily: FONT_FAMILY.body600,
         fontSize: 14,
         marginBottom: 16,
         lineHeight: 20,
@@ -28,6 +29,7 @@ export const createPresetStyles = (colors: ThemeColors) => StyleSheet.create({
         borderWidth: 1,
         borderRadius: 12,
         padding: 14,
+        fontFamily: FONT_FAMILY.body600,
         fontSize: 15,
         marginBottom: 16,
         backgroundColor: colors.surface,
@@ -48,7 +50,7 @@ export const createPresetStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     primaryButtonText: {
         fontSize: 15,
-        fontWeight: '700',
+        fontFamily: FONT_FAMILY.body800,
         color: colors.onPrimary,
     },
     emptyState: {
@@ -56,6 +58,7 @@ export const createPresetStyles = (colors: ThemeColors) => StyleSheet.create({
         alignItems: 'center',
     },
     emptyText: {
+        fontFamily: FONT_FAMILY.body600,
         fontSize: 14,
         textAlign: 'center',
         lineHeight: 22,

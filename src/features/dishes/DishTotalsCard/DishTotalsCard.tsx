@@ -5,6 +5,7 @@ import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
 import type { Nutrition } from '@core/calculations';
 import strings from './DishTotalsCard.i18n';
+import { FONT_FAMILY } from '@theme/typography';
 
 /** Props of {@link DishTotalsCard}. */
 export interface DishTotalsCardProps {
@@ -58,7 +59,7 @@ const styles = StyleSheet.create({
     },
     totalsTitle: {
         fontSize: 16,
-        fontWeight: '600',
+        fontFamily: FONT_FAMILY.body700,
         marginBottom: 12,
     },
     totalsRow: {
@@ -71,16 +72,17 @@ const styles = StyleSheet.create({
     },
     totalValue: {
         fontSize: 18,
-        fontWeight: '600',
+        fontFamily: FONT_FAMILY.body700,
     },
     totalLabel: {
+        fontFamily: FONT_FAMILY.body600,
         fontSize: 12,
         marginTop: 2,
     },
     priceTotal: {
         textAlign: 'center',
         fontSize: 14,
-        fontWeight: '600',
+        fontFamily: FONT_FAMILY.body700,
     },
 });
 

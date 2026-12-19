@@ -4,6 +4,7 @@ import { StyleSheet, View, ActivityIndicator, Text } from 'react-native';
 import { darkTheme } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
 import strings from './StartupScreen.i18n';
+import { FONT_FAMILY } from '@theme/typography';
 
 /** Props of {@link StartupScreen}. */
 export interface StartupScreenProps {
@@ -44,10 +45,12 @@ const styles = StyleSheet.create({
     },
     loadingText: {
         marginTop: 16,
+        fontFamily: FONT_FAMILY.body600,
         fontSize: 16,
         color: darkTheme.primary,
     },
     errorText: {
+        fontFamily: FONT_FAMILY.body600,
         fontSize: 16,
         textAlign: 'center',
         padding: 20,

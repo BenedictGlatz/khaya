@@ -10,6 +10,7 @@ import { CloseIcon, PlusIcon } from '@shared/icons';
 import { formatGrams, parseAmount } from '@features/diet/mealTuning';
 import type { TuningRow } from '@features/diet/mealTuning';
 import strings from './MealTuningList.i18n';
+import { FONT_FAMILY } from '@theme/typography';
 
 const HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 };
 
@@ -102,12 +103,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     title: {
         fontSize: 14,
-        fontWeight: '600',
+        fontFamily: FONT_FAMILY.body700,
         color: colors.textSecondary,
     },
     reset: {
         fontSize: 13,
-        fontWeight: '600',
+        fontFamily: FONT_FAMILY.body700,
         color: colors.primaryText,
     },
     row: {
@@ -120,6 +121,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         marginRight: 8,
     },
     name: {
+        fontFamily: FONT_FAMILY.body600,
         fontSize: 15,
         color: colors.text,
     },
@@ -128,6 +130,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         textDecorationLine: 'line-through',
     },
     changed: {
+        fontFamily: FONT_FAMILY.body600,
         fontSize: 11,
         color: colors.primaryText,
     },
@@ -138,6 +141,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         borderRadius: 8,
         borderWidth: 1,
         borderColor: colors.surfaceLight,
+        fontFamily: FONT_FAMILY.body600,
         fontSize: 15,
         textAlign: 'right',
         color: colors.text,
@@ -149,6 +153,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     unit: {
         width: 16,
         marginLeft: 4,
+        fontFamily: FONT_FAMILY.body600,
         fontSize: 14,
         color: colors.textSecondary,
     },

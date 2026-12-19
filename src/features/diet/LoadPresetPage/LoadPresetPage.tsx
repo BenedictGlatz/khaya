@@ -11,6 +11,7 @@ import PresetPageHeader from '@features/diet/PresetPageHeader';
 import { createPresetStyles } from '@features/diet/presetStyles';
 import { presetSize } from '@features/diet/presetDraft';
 import strings from './LoadPresetPage.i18n';
+import { FONT_FAMILY } from '@theme/typography';
 
 /** Props of {@link LoadPresetPage}. */
 export interface LoadPresetPageProps {
@@ -87,10 +88,11 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     name: {
         fontSize: 15,
-        fontWeight: '600',
+        fontFamily: FONT_FAMILY.body700,
         color: colors.text,
     },
     meta: {
+        fontFamily: FONT_FAMILY.body600,
         fontSize: 12,
         marginTop: 2,
         color: colors.textSecondary,

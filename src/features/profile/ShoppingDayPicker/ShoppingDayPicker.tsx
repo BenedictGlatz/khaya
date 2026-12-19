@@ -6,6 +6,7 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
 import strings from './ShoppingDayPicker.i18n';
+import { FONT_FAMILY } from '@theme/typography';
 
 // The buttons in display order, Monday first; values as `Date.getDay()` numbers them.
 const DAYS = [
@@ -66,11 +67,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     label: {
         fontSize: 14,
-        fontWeight: '500',
+        fontFamily: FONT_FAMILY.body600,
         color: colors.textSecondary,
         marginBottom: 4,
     },
     hint: {
+        fontFamily: FONT_FAMILY.body600,
         fontSize: 12,
         color: colors.textSecondary,
     },
@@ -95,11 +97,11 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     dayButtonText: {
         fontSize: 14,
         color: colors.textSecondary,
-        fontWeight: '500',
+        fontFamily: FONT_FAMILY.body600,
     },
     dayButtonTextActive: {
         color: colors.onPrimary,
-        fontWeight: '600',
+        fontFamily: FONT_FAMILY.body700,
     },
 });
 

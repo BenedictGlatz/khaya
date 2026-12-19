@@ -8,6 +8,7 @@ import { BIRTHDAY_PICKER_START_AGE, BIRTHDAY_YEARS_SPAN } from '@core/constants'
 import DatePickerModal from '@shared/DatePickerModal';
 import { birthdayYears } from '@shared/DatePickerModal/datePickerParts';
 import strings from './BirthdayField.i18n';
+import { FONT_FAMILY } from '@theme/typography';
 
 /** Props of {@link BirthdayField}. */
 export interface BirthdayFieldProps {
@@ -71,7 +72,7 @@ const styles = StyleSheet.create({
     },
     label: {
         fontSize: 14,
-        fontWeight: '500',
+        fontFamily: FONT_FAMILY.body600,
         marginBottom: 8,
     },
     field: {
@@ -81,6 +82,7 @@ const styles = StyleSheet.create({
         paddingVertical: 14,
     },
     value: {
+        fontFamily: FONT_FAMILY.body600,
         fontSize: 16,
     },
 });

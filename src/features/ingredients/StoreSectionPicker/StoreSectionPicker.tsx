@@ -11,6 +11,7 @@ import { useDragReorder } from '@shared/useDragReorder';
 import { moveSectionKey } from '@core/storage/api/sectionOrder';
 import { DRAG_LONG_PRESS_MS } from '@core/constants';
 import { nextSectionKey, selectionAfterSectionDelete, sortSectionKeys } from '../ingredientForm';
+import { FONT_FAMILY, TEXT } from '@theme/typography';
 import strings from './StoreSectionPicker.i18n';
 
 // Badge and bin on a selected (primary-filled) row: a darkened tint of the fill.
@@ -239,8 +240,8 @@ const StoreSectionPicker = ({ selected, onSelect, onDragChange }: StoreSectionPi
 
 const styles = StyleSheet.create({
     container: { marginTop: 24, marginBottom: 32 },
-    title: { fontSize: 16, fontWeight: '600', marginBottom: 4 },
-    hint: { fontSize: 12, marginBottom: 12 },
+    title: { ...TEXT.section, marginBottom: 4 },
+    hint: { fontFamily: FONT_FAMILY.body600, fontSize: 12, marginBottom: 12 },
     sectionRow: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -259,10 +260,10 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         flexShrink: 0,
     },
-    numberText: { fontSize: 13, fontWeight: '700' },
-    noneLabel: { flex: 1, fontSize: 14, fontWeight: '500', fontStyle: 'italic' },
+    numberText: { fontFamily: FONT_FAMILY.body800, fontSize: 13 },
+    noneLabel: { flex: 1, fontFamily: FONT_FAMILY.body600, fontSize: 14, fontStyle: 'italic' },
     sectionNameButton: { flex: 1, paddingVertical: 4 },
-    sectionName: { fontSize: 14, fontWeight: '500' },
+    sectionName: { fontFamily: FONT_FAMILY.body700, fontSize: 14 },
     sectionNameInput: { flex: 1, paddingVertical: 4 },
     deleteBtn: { padding: 6, zIndex: 10 },
     pickedUp: { borderWidth: 2, shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 8 },
@@ -277,7 +278,7 @@ const styles = StyleSheet.create({
         borderWidth: 1.5,
         borderStyle: 'dashed',
     },
-    addSectionText: { fontSize: 14, fontWeight: '600' },
+    addSectionText: { fontFamily: FONT_FAMILY.body700, fontSize: 14 },
 });
 
 export default StoreSectionPicker;
