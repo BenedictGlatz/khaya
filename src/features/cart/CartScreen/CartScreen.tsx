@@ -1,11 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StatusBar, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, StatusBar, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
 import ConfirmModal from '@shared/ConfirmModal';
+import ScreenHeader from '@shared/ScreenHeader';
+import IconButton from '@shared/IconButton';
+import Button from '@shared/Button';
 import CartSummary from '@features/cart/CartSummary';
 import CartSectionGroup, { useSectionTitle } from '@features/cart/CartSectionGroup';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
@@ -24,7 +27,7 @@ import { UNSECTIONED_KEY } from '@core/calculations';
 // Bottom padding of the list: room for the bottom nav, or less when the
 // purchase footer already sits above it.
 const LIST_PADDING_WITH_FOOTER = 16;
-const LIST_PADDING_WITHOUT_FOOTER = 80;
+const LIST_PADDING_WITHOUT_FOOTER = 40;
 
 /**
  * Shopping cart: what the meals planned for the next seven days need, minus
@@ -156,7 +159,7 @@ const CartScreen = (): ReactElement => {
                 </ScrollView>
 
                 {hasCheckedItems ? (
-                    <View style={[styles.footer, { backgroundColor: colors.background }]}>
+                    <View style={[styles.footer, { backgroundColor: colors.background, borderTopColor: colors.line }]}>
                         <View>
                             <Text style={[styles.footerLabel, { color: colors.textSecondary }]}>
                                 {t('selected', { count: cart.checkedItems.length })}
@@ -165,17 +168,13 @@ const CartScreen = (): ReactElement => {
                                 {t('total', { amount: cart.totalCheckedCost.toFixed(2) })}
                             </Text>
                         </View>
-                        <TouchableOpacity
-                            style={[styles.confirmButton, { backgroundColor: colors.primary }]}
+                        <Button
+                            compact
+                            title={t('confirmPurchase')}
+                            icon={<CheckIcon color={colors.onPrimary} size={18} strokeWidth={2.5} />}
                             onPress={() => setConfirmVisible(true)}
                             testID="cart-confirm"
-                            activeOpacity={0.8}
-                        >
-                            <CheckIcon color={colors.onPrimary} size={18} strokeWidth={2.5} />
-                            <Text style={[styles.confirmButtonText, { color: colors.onPrimary }]}>
-                                {t('confirmPurchase')}
-                            </Text>
-                        </TouchableOpacity>
+                        />
                     </View>
                 ) : null}
             </>
@@ -190,22 +189,13 @@ const CartScreen = (): ReactElement => {
             />
 
             <View style={styles.header}>
-                <Text style={[styles.headerTitle, { color: colors.text }]}>{t('title')}</Text>
-                {cart.dateRange ? (
-                    <Text style={[styles.headerSubtitle, { color: colors.textSecondary }]}>{cart.dateRange}</Text>
-                ) : null}
-                {cart.buyableItems.length > 0 ? (
-                    <TouchableOpacity
-                        testID="cart-share"
-                        style={styles.shareButton}
-                        onPress={handleShare}
-                        accessibilityRole="button"
-                        accessibilityLabel={t('share')}
-                        hitSlop={8}
-                    >
-                        <ShareIcon color={colors.text} />
-                    </TouchableOpacity>
-                ) : null}
+                <ScreenHeader title={t('title')} subtitle={cart.dateRange || undefined}>
+                    {cart.buyableItems.length > 0 ? (
+                        <IconButton testID="cart-share" onPress={handleShare} accessibilityLabel={t('share')}>
+                            <ShareIcon color={colors.text} />
+                        </IconButton>
+                    ) : null}
+                </ScreenHeader>
             </View>
 
             {renderContent()}

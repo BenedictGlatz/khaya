@@ -1,11 +1,18 @@
+/* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React from 'react';
-import type { ReactElement } from 'react';
-import { TouchableOpacity, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import type { ReactElement, ReactNode } from 'react';
+import { TouchableOpacity, Text, StyleSheet, ActivityIndicator, View } from 'react-native';
 import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
+import type { ThemeColors } from '@theme/colors';
+import { TEXT } from '@theme/typography';
+import { MIN_TOUCH_TARGET, SMALL_EDGE_WIDTH, smallSurface } from '@theme/surfaces';
 
 /** The look of a button: filled, on a surface, or outlined. */
 export type ButtonVariant = 'primary' | 'secondary' | 'outline';
+
+// Height of a normal button; a compact one is the minimum touch target.
+const BUTTON_HEIGHT = 54;
 
 /** Props of {@link Button}. */
 export interface ButtonProps {
@@ -17,6 +24,10 @@ export interface ButtonProps {
     disabled?: boolean;
     /** Shows a spinner instead of the title and ignores presses. */
     loading?: boolean;
+    /** A smaller button, for a footer or next to other content. */
+    compact?: boolean;
+    /** An icon before the title, drawn in the title's colour by the caller. */
+    icon?: ReactNode;
     /** Extra styles for the button itself. */
     style?: StyleProp<ViewStyle>;
     /** Extra styles for the title. */
@@ -26,7 +37,8 @@ export interface ButtonProps {
 }
 
 /**
- * Themed button component with primary, secondary, and outline variants.
+ * The button of the design refresh (#243): a round-cornered pill, filled with
+ * the accent (primary), on a small surface (secondary) or outlined.
  * @param props - Component props, see {@link ButtonProps}
  * @returns Rendered button
  */
@@ -36,37 +48,31 @@ const Button = ({
     variant = 'primary',
     disabled = false,
     loading = false,
+    compact = false,
+    icon,
     style,
     textStyle,
     testID,
 }: ButtonProps): ReactElement => {
     const { colors } = useTheme();
+    const styles = createStyles(colors);
 
-    const dynamicStyles = {
-        primaryButton: { backgroundColor: colors.primary },
-        secondaryButton: { backgroundColor: colors.surface, borderColor: colors.surfaceLight },
-        outlineButton: { borderColor: colors.primary },
-        disabledButton: { backgroundColor: colors.surfaceLight },
-        primaryText: { color: colors.background },
-        secondaryText: { color: colors.text },
-        outlineText: { color: colors.primaryText },
-        disabledText: { color: colors.textMuted },
-    };
     const buttonStyles = [
         styles.button,
-        variant === 'primary' && dynamicStyles.primaryButton,
-        variant === 'secondary' && [styles.secondaryButton, dynamicStyles.secondaryButton],
-        variant === 'outline' && [styles.outlineButton, dynamicStyles.outlineButton],
-        disabled && dynamicStyles.disabledButton,
+        compact ? styles.compact : null,
+        variant === 'primary' ? styles.primaryButton : null,
+        variant === 'secondary' ? styles.secondaryButton : null,
+        variant === 'outline' ? styles.outlineButton : null,
+        disabled ? styles.disabledButton : null,
         style,
     ];
 
     const textStyles = [
         styles.text,
-        variant === 'primary' && dynamicStyles.primaryText,
-        variant === 'secondary' && dynamicStyles.secondaryText,
-        variant === 'outline' && dynamicStyles.outlineText,
-        disabled && dynamicStyles.disabledText,
+        variant === 'primary' ? styles.primaryText : null,
+        variant === 'secondary' ? styles.secondaryText : null,
+        variant === 'outline' ? styles.outlineText : null,
+        disabled ? styles.disabledText : null,
         textStyle,
     ];
 
@@ -76,37 +82,53 @@ const Button = ({
             onPress={onPress}
             disabled={disabled || loading}
             activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: disabled || loading, busy: loading }}
             testID={testID}
         >
             {loading ? (
-                <ActivityIndicator color={variant === 'primary' ? colors.background : colors.primary} />
+                <ActivityIndicator color={variant === 'primary' ? colors.onPrimary : colors.primaryText} />
             ) : (
-                <Text style={textStyles}>{title}</Text>
+                <View style={styles.content}>
+                    {icon}
+                    <Text style={textStyles}>{title}</Text>
+                </View>
             )}
         </TouchableOpacity>
     );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
     button: {
-        paddingVertical: 16,
-        paddingHorizontal: 32,
-        borderRadius: 12,
+        minHeight: BUTTON_HEIGHT,
+        paddingHorizontal: 28,
+        borderRadius: BUTTON_HEIGHT / 2,
         alignItems: 'center',
         justifyContent: 'center',
-        minHeight: 56,
     },
-    secondaryButton: {
-        borderWidth: 1,
+    compact: {
+        minHeight: MIN_TOUCH_TARGET,
+        paddingHorizontal: 18,
+        borderRadius: MIN_TOUCH_TARGET / 2,
     },
+    content: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+    },
+    primaryButton: { backgroundColor: colors.primary },
+    secondaryButton: { ...smallSurface(colors) },
     outlineButton: {
         backgroundColor: 'transparent',
-        borderWidth: 2,
+        borderWidth: SMALL_EDGE_WIDTH,
+        borderColor: colors.primary,
     },
-    text: {
-        fontSize: 16,
-        fontWeight: '600',
-    },
+    disabledButton: { backgroundColor: colors.surfaceLight, borderColor: colors.surfaceLight },
+    text: { ...TEXT.button },
+    primaryText: { color: colors.onPrimary },
+    secondaryText: { color: colors.text },
+    outlineText: { color: colors.primaryText },
+    disabledText: { color: colors.textMuted },
 });
 
 export default Button;

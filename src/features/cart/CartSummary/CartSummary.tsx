@@ -1,9 +1,14 @@
+/* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React from 'react';
 import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
+import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
-import { CheckIcon } from '@shared/icons';
+import Card from '@shared/Card';
+import CheckCircle from '@shared/CheckCircle';
+import { TEXT } from '@theme/typography';
+import { MIN_TOUCH_TARGET } from '@theme/surfaces';
 import strings from './CartSummary.i18n';
 
 /** Props of {@link CartSummary}. */
@@ -23,85 +28,59 @@ export interface CartSummaryProps {
 const CartSummary = ({ buyableCount, inStockCount, allChecked, onToggleAll }: CartSummaryProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
+    const styles = createStyles(colors);
 
     return (
-        <View style={[styles.summaryBar, { backgroundColor: colors.surface }]}>
-            <View style={styles.summaryTop}>
+        <Card style={styles.card}>
+            <View style={styles.figures}>
                 <View>
-                    <Text style={[styles.summaryLabel, { color: colors.textSecondary }]}>{t('itemsToBuy')}</Text>
-                    <Text style={[styles.summaryValue, { color: colors.text }]}>
-                        {t('count', { count: buyableCount })}
-                    </Text>
+                    <Text style={styles.label}>{t('itemsToBuy')}</Text>
+                    <Text style={styles.value}>{buyableCount}</Text>
                 </View>
-                <View style={styles.summaryRight}>
-                    <Text style={[styles.summaryLabel, { color: colors.textSecondary }]}>{t('alreadyInStock')}</Text>
-                    <Text style={[styles.summaryValue, { color: colors.success }]}>
-                        {t('count', { count: inStockCount })}
-                    </Text>
+                <View style={styles.right}>
+                    <Text style={styles.label}>{t('alreadyInStock')}</Text>
+                    <Text style={[styles.value, styles.inStock]}>{inStockCount}</Text>
                 </View>
             </View>
             {buyableCount > 0 ? (
                 <TouchableOpacity
-                    style={[
-                        styles.selectAllButton,
-                        { backgroundColor: colors.primary + '18', borderColor: colors.primary + '40' },
-                    ]}
+                    style={styles.selectAll}
                     onPress={onToggleAll}
                     activeOpacity={0.7}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: allChecked }}
+                    testID="cart-select-all"
                 >
-                    <View style={[
-                        styles.selectAllCheckbox,
-                        {
-                            borderColor: allChecked ? colors.primary : colors.textMuted,
-                            backgroundColor: allChecked ? colors.primary : 'transparent',
-                        },
-                    ]}>
-                        {allChecked ? <CheckIcon color={colors.onPrimary} size={18} strokeWidth={2.5} /> : null}
-                    </View>
-                    <Text style={[styles.selectAllText, { color: colors.text }]}>
+                    <CheckCircle checked={allChecked} size="small" />
+                    <Text style={styles.selectAllText}>
                         {allChecked ? t('deselectAll') : t('selectAll')}
                     </Text>
                 </TouchableOpacity>
             ) : null}
-        </View>
+        </Card>
     );
 };
 
-const styles = StyleSheet.create({
-    summaryBar: {
-        padding: 16,
-        borderRadius: 14,
-        marginBottom: 16,
-    },
-    summaryTop: {
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
+    card: { gap: 14 },
+    figures: {
         flexDirection: 'row',
         justifyContent: 'space-between',
     },
-    summaryRight: { alignItems: 'flex-end' },
-    summaryLabel: { fontSize: 12, marginBottom: 2 },
-    summaryValue: { fontSize: 18, fontWeight: '700' },
-    selectAllButton: {
+    right: { alignItems: 'flex-end' },
+    label: { ...TEXT.label, color: colors.textSecondary },
+    value: { ...TEXT.cardTitle, color: colors.text },
+    inStock: { color: colors.success },
+    selectAll: {
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'center',
-        marginTop: 14,
-        paddingVertical: 10,
-        borderRadius: 10,
-        borderWidth: 1,
-        gap: 8,
+        gap: 10,
+        minHeight: MIN_TOUCH_TARGET,
+        paddingTop: 12,
+        borderTopWidth: 1,
+        borderTopColor: colors.line,
     },
-    selectAllCheckbox: {
-        width: 22,
-        height: 22,
-        borderRadius: 6,
-        borderWidth: 2,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    selectAllText: {
-        fontSize: 14,
-        fontWeight: '600',
-    },
+    selectAllText: { ...TEXT.link, color: colors.text },
 });
 
 export default CartSummary;

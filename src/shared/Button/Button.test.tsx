@@ -1,5 +1,6 @@
 import React from 'react';
 import type { ReactElement } from 'react';
+import { Text } from 'react-native';
 import { render, fireEvent } from '@testing-library/react-native';
 import Button from './Button';
 import { ThemeProvider } from '@theme/ThemeContext';
@@ -34,5 +35,13 @@ describe('Button', () => {
     it('renders with variant="outline"', () => {
         const { getByText } = renderWithTheme(<Button title="Outline" onPress={() => {}} variant="outline" />);
         expect(getByText('Outline')).toBeTruthy();
+    });
+
+    it('shows an icon before the title', () => {
+        const { getByTestId, getByText } = renderWithTheme(
+            <Button title="Buy" onPress={() => {}} compact icon={<Text testID="icon">+</Text>} />,
+        );
+        expect(getByTestId('icon')).toBeTruthy();
+        expect(getByText('Buy')).toBeTruthy();
     });
 });

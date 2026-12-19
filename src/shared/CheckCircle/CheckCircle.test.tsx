@@ -20,4 +20,10 @@ describe('CheckCircle', () => {
             unmount();
         }
     });
+
+    it('only shows the state when it cannot be tapped itself', () => {
+        const { queryByRole, getByTestId } = render(<ThemeProvider><CheckCircle checked testID="circle" /></ThemeProvider>);
+        expect(queryByRole('checkbox')).toBeNull();
+        expect(getByTestId('circle')).toBeTruthy();
+    });
 });

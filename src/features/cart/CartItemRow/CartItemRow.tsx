@@ -1,16 +1,18 @@
 import React from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
 import type { ShoppingItem } from '@core/calculations';
 import { PackageIcon } from '../CartIcons';
-import { CheckIcon } from '@shared/icons';
+import Card from '@shared/Card';
+import CheckCircle from '@shared/CheckCircle';
+import { TEXT } from '@theme/typography';
 import strings from './CartItemRow.i18n';
 
 // Faded look of a ticked row, and the stronger fade of a row the stock already covers.
 const CHECKED_OPACITY = 0.55;
-const IN_STOCK_OPACITY = 0.4;
+const IN_STOCK_OPACITY = 0.45;
 
 /** Props of {@link CartItemRow}. */
 export interface CartItemRowProps {
@@ -31,38 +33,11 @@ const CartItemRow = ({ item, checked, onToggle }: CartItemRowProps): ReactElemen
     const { t } = useTranslations(strings);
     const coveredByStock = item.packagesToBuy === 0;
 
-    // A covered row shows a green tick; a ticked row a filled primary box.
-    let checkboxBorder = colors.textMuted;
-    let checkboxFill = 'transparent';
-    if (coveredByStock) {
-        checkboxBorder = colors.success;
-        checkboxFill = colors.success + '30';
-    }
-    if (checked) {
-        checkboxBorder = colors.primary;
-        checkboxFill = colors.primary;
-    }
-
-    return (
-        <TouchableOpacity
-            style={[
-                styles.itemCard,
-                { backgroundColor: colors.surface },
-                checked && { opacity: CHECKED_OPACITY },
-                coveredByStock && { opacity: IN_STOCK_OPACITY },
-            ]}
-            onPress={() => onToggle(item.id)}
-            activeOpacity={0.7}
-            disabled={coveredByStock}
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: checked || coveredByStock, disabled: coveredByStock }}
-            testID={`cart-item-${item.id}`}
-        >
-            <View style={[styles.checkbox, { borderColor: checkboxBorder, backgroundColor: checkboxFill }]}>
-                {checked || coveredByStock ? (
-                    <CheckIcon color={coveredByStock ? colors.success : colors.onPrimary} size={18} strokeWidth={2.5} />
-                ) : null}
-            </View>
+    // The whole row is the checkbox; the circle only shows its state. A row the
+    // stock covers shows a tick too, faded, and cannot be tapped.
+    const content = (
+        <>
+            <CheckCircle checked={checked || coveredByStock} size="small" />
 
             <View style={styles.itemInfo}>
                 <Text
@@ -102,43 +77,49 @@ const CartItemRow = ({ item, checked, onToggle }: CartItemRowProps): ReactElemen
                     </>
                 )}
             </View>
-        </TouchableOpacity>
+        </>
+    );
+
+    let fade = null;
+    if (checked) fade = styles.checked;
+    if (coveredByStock) fade = styles.inStock;
+
+    return (
+        <Card
+            compact
+            style={[styles.row, fade]}
+            onPress={coveredByStock ? undefined : () => onToggle(item.id)}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: checked || coveredByStock, disabled: coveredByStock }}
+            testID={`cart-item-${item.id}`}
+        >
+            {content}
+        </Card>
     );
 };
 
 const styles = StyleSheet.create({
-    itemCard: {
+    row: {
         flexDirection: 'row',
         alignItems: 'center',
-        padding: 14,
-        borderRadius: 12,
-        marginBottom: 8,
         gap: 12,
     },
-
-    // Checkbox
-    checkbox: {
-        width: 26,
-        height: 26,
-        borderRadius: 8,
-        borderWidth: 2,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
+    checked: { opacity: CHECKED_OPACITY },
+    inStock: { opacity: IN_STOCK_OPACITY },
 
     // Item info
     itemInfo: { flex: 1 },
-    itemName: { fontSize: 15, fontWeight: '600' },
+    itemName: { ...TEXT.link },
     strikethrough: { textDecorationLine: 'line-through' },
     itemDetails: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 2 },
-    itemDetailText: { fontSize: 12 },
+    itemDetailText: { ...TEXT.label },
 
     // Package info
     packageInfo: { alignItems: 'flex-end', minWidth: 90 },
     packageRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    packageCount: { fontSize: 13, fontWeight: '600' },
-    itemPrice: { fontSize: 14, fontWeight: '700', marginTop: 2 },
-    inStockLabel: { fontSize: 13, fontWeight: '600' },
+    packageCount: { ...TEXT.label },
+    itemPrice: { ...TEXT.link, marginTop: 2 },
+    inStockLabel: { ...TEXT.label },
 });
 
 export default CartItemRow;
