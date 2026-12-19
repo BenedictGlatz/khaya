@@ -1,4 +1,4 @@
-import { cardSurface, navBarSurface, smallSurface, CARD_EDGE_WIDTH, NAV_BAR_HEIGHT, SMALL_EDGE_WIDTH } from './surfaces';
+import { cardSurface, listItemSurface, navBarSurface, smallSurface, CARD_EDGE_WIDTH, LIST_ITEM_RADIUS, NAV_BAR_HEIGHT, SMALL_EDGE_WIDTH } from './surfaces';
 import { darkTheme, lightTheme } from './colors';
 
 describe('cardSurface', () => {
@@ -31,5 +31,17 @@ describe('navBarSurface', () => {
             expect(style.borderWidth).toBeUndefined();
             expect(style.shadowOffset?.height).toBeLessThan(0);
         }
+    });
+});
+
+describe('listItemSurface', () => {
+    it('is a smaller card with a thin rim in dark mode', () => {
+        expect(listItemSurface(darkTheme, true)).toMatchObject({ borderRadius: LIST_ITEM_RADIUS, borderWidth: SMALL_EDGE_WIDTH, borderColor: darkTheme.edge });
+    });
+
+    it('keeps the card shadow and no rim in light mode', () => {
+        const style = listItemSurface(lightTheme, false);
+        expect(style.borderWidth).toBeUndefined();
+        expect(style.shadowOpacity).toBeGreaterThan(0);
     });
 });

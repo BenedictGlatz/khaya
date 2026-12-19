@@ -5,13 +5,17 @@ import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'rea
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
-import { CARD_PADDING, cardSurface, smallSurface } from '@theme/surfaces';
+import { smallSurface } from '@theme/surfaces';
 import type { Nutrition, DailyTargets } from '@core/calculations';
 import type { DayNutritionEntry } from '@core/storage/types';
 import { useTranslations } from '@i18n/useTranslations';
 import { CheckIcon } from '@shared/icons';
 import HapticSwitch from '@shared/HapticSwitch';
 import SectionHeader from '@shared/SectionHeader';
+import Card from '@shared/Card';
+import Tag from '@shared/Tag';
+import ProgressBar from '@shared/ProgressBar';
+import MacroBars from '@shared/MacroBars';
 import MealArt, { mealArtKindOf } from '@features/dashboard/MealArt';
 import { calorieBar, calorieStatus } from './todayCalories';
 import strings from './TodayCard.i18n';
@@ -21,8 +25,6 @@ const MEAL_FRAME_SIZE = 64;
 const MEAL_ART_SIZE = 44;
 const CHECK_SIZE = 48;
 const CHECK_BORDER = 3;
-const CALORIE_BAR_HEIGHT = 12;
-const MACRO_BAR_HEIGHT = 6;
 
 /** Props of {@link TodayCard}. */
 export interface TodayCardProps {
@@ -63,9 +65,9 @@ const TodayCard = ({
     onToggleMeal,
     onOpenPlanner,
 }: TodayCardProps): ReactElement => {
-    const { colors, isDarkMode } = useTheme();
+    const { colors } = useTheme();
     const { t, language } = useTranslations(strings);
-    const styles = createStyles(colors, isDarkMode);
+    const styles = createStyles(colors);
     const number = (value: number): string => Math.round(value).toLocaleString(language);
 
     const slotName = (slot: string): string => {
@@ -119,23 +121,13 @@ const TodayCard = ({
     const bar = calorieBar(consumed.calories, targets.calories, calorieTolerance);
     const statusText = status.kind === 'onTarget' ? t('onTarget') : t(status.kind, { kcal: number(status.kcal) });
 
-    const macros = [
-        { key: 'protein', label: t('common:protein'), value: consumed.protein, target: targets.protein, color: colors.protein },
-        { key: 'carbs', label: t('carbsShort'), value: consumed.carbs, target: targets.carbs, color: colors.carbs },
-        { key: 'fat', label: t('common:fat'), value: consumed.fat, target: targets.fat, color: colors.fat },
-    ];
-
     return (
         <View style={styles.section}>
             <SectionHeader title={t('title')} actionLabel={t('toPlanner')} onAction={onOpenPlanner} actionTestID="today-to-planner">
-                {countsPlanned ? (
-                    <View style={styles.tag}>
-                        <Text style={styles.tagText} testID="today-counts-planned">{t('countedAsPlanned')}</Text>
-                    </View>
-                ) : null}
+                {countsPlanned ? <Tag label={t('countedAsPlanned')} testID="today-counts-planned" /> : null}
             </SectionHeader>
 
-            <View style={styles.card}>
+            <Card style={styles.card}>
                 {renderNextMeal()}
                 <View style={styles.divider} />
 
@@ -145,55 +137,21 @@ const TodayCard = ({
                         <Text style={styles.calorieTarget}>{t('ofTarget', { target: number(targets.calories) })}</Text>
                         <Text style={[styles.status, status.kind === 'over' ? styles.statusOver : null]} testID="today-calorie-status">{statusText}</Text>
                     </View>
-                    <View style={styles.calorieTrack}>
-                        <View style={[styles.calorieFill, { width: `${bar.filled * 100}%` }]} />
-                        {bar.over > 0 ? <View style={[styles.calorieOver, { width: `${bar.over * 100}%` }]} /> : null}
-                    </View>
+                    <ProgressBar progress={bar.filled} over={bar.over} size="thick" />
                 </View>
 
-                <View style={styles.macroRow}>
-                    {macros.map(macro => {
-                        // A target of zero would make the ratio meaningless, so show an empty bar.
-                        const ratio = macro.target > 0 ? Math.min(macro.value / macro.target, 1) : 0;
-                        return (
-                            <View key={macro.key} style={styles.macro}>
-                                <Text style={styles.macroLabel}>{macro.label}</Text>
-                                <Text style={styles.macroValue}>
-                                    {number(macro.value)}<Text style={styles.macroTarget}> / {number(macro.target)} g</Text>
-                                </Text>
-                                <View style={styles.macroTrack}>
-                                    <View style={[styles.macroFill, { width: `${ratio * 100}%`, backgroundColor: macro.color }]} />
-                                </View>
-                            </View>
-                        );
-                    })}
-                </View>
-            </View>
+                <MacroBars values={consumed} targets={targets} />
+            </Card>
         </View>
     );
 };
 
-const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
     section: {
         gap: 0,
     },
     card: {
-        ...cardSurface(colors, isDarkMode),
-        padding: CARD_PADDING,
         gap: 18,
-    },
-    tag: {
-        height: 28,
-        paddingHorizontal: 10,
-        borderRadius: 14,
-        justifyContent: 'center',
-        backgroundColor: colors.surfaceLight,
-        borderWidth: 1,
-        borderColor: colors.line,
-    },
-    tagText: {
-        ...TEXT.label,
-        color: colors.textSecondary,
     },
     mealRow: {
         flexDirection: 'row',
@@ -268,54 +226,6 @@ const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.cr
     },
     statusOver: {
         color: colors.warning,
-    },
-    calorieTrack: {
-        flexDirection: 'row',
-        gap: 2,
-        height: CALORIE_BAR_HEIGHT,
-        borderRadius: CALORIE_BAR_HEIGHT / 2,
-        overflow: 'hidden',
-        backgroundColor: colors.track,
-    },
-    calorieFill: {
-        height: '100%',
-        borderRadius: CALORIE_BAR_HEIGHT / 2,
-        backgroundColor: colors.primary,
-    },
-    calorieOver: {
-        height: '100%',
-        borderRadius: CALORIE_BAR_HEIGHT / 2,
-        backgroundColor: colors.warning,
-    },
-    macroRow: {
-        flexDirection: 'row',
-        gap: 14,
-    },
-    macro: {
-        flex: 1,
-        gap: 6,
-    },
-    macroLabel: {
-        ...TEXT.label,
-        color: colors.textSecondary,
-    },
-    macroValue: {
-        ...TEXT.link,
-        color: colors.text,
-    },
-    macroTarget: {
-        fontFamily: FONT_FAMILY.body700,
-        color: colors.textMuted,
-    },
-    macroTrack: {
-        height: MACRO_BAR_HEIGHT,
-        borderRadius: MACRO_BAR_HEIGHT / 2,
-        overflow: 'hidden',
-        backgroundColor: colors.track,
-    },
-    macroFill: {
-        height: '100%',
-        borderRadius: MACRO_BAR_HEIGHT / 2,
     },
 });
 

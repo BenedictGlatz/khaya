@@ -98,7 +98,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **924 tests across 150 suites, all passing.** A drop in that count means a test file
+Test baseline: **938 tests across 157 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -212,7 +212,8 @@ src/
                 constants/ utils/                                    -> @core
   shared/       Button/ InputField/ ConfirmModal/ DatePickerModal/ BottomNav/ TopFade/
                 HapticSwitch/ HapticPressOverlay/ SearchField/ SelectionBar/ SelectionCheckbox/
-                SectionHeader/ useLoadWhenShown/ useSelection/ useSheetInsets/ useAppResume/
+                SectionHeader/ ScreenHeader/ Card/ IconButton/ Tag/ ProgressBar/ MacroBars/
+                SegmentedControl/ useLoadWhenShown/ useSelection/ useSheetInsets/ useAppResume/
                 icons/                                               -> @shared
   features/                                                          -> @features
     dashboard/  DashboardScreen/ TodayCard/ PhaseIndicator/
@@ -301,6 +302,11 @@ as text or a line on a card is `colors.primaryText`. Type and shapes of the desi
 the colours ([ADR 0024](docs/adr/0024-design-tokens-from-the-redesign.md)): `TEXT` styles in
 `typography.ts` (Fredoka and Nunito, set by `fontFamily`, never `fontWeight`) and `cardSurface()` in
 `surfaces.ts`.
+
+Pages are built from the redesign's shared parts, not restyled by hand: `ScreenHeader` (title, buttons
+on the right as `IconButton`s), `SectionHeader` (a section's name and its link), `Card` (a section;
+`compact` for a list row), `Tag`, `ProgressBar`, `MacroBars`, `SegmentedControl`, and the floating
+`BottomNav`. A look two screens share becomes a part in `@shared` first.
 
 `src/i18n/i18n.ts` initialises i18next with `en` and `de` synchronously, starting in the device
 language; an explicit choice saved in the settings is applied right after, and `App.tsx` waits for

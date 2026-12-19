@@ -20,7 +20,6 @@ export default defineTranslations('TodayCard', {
         left: '{{kcal}} left',
         onTarget: 'On target',
         over: '{{kcal}} kcal too many',
-        carbsShort: 'Carbs',
     },
     de: {
         title: 'Heute',
@@ -40,6 +39,5 @@ export default defineTranslations('TodayCard', {
         left: '{{kcal}} übrig',
         onTarget: 'Im Ziel',
         over: '{{kcal}} kcal zu viel',
-        carbsShort: 'Kohlenhydr.',
     },
 });

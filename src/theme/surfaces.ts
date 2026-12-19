@@ -87,3 +87,25 @@ export const navBarSurface = (colors: ThemeColors, isDarkMode: boolean): ViewSty
     shadowRadius: isDarkMode ? 12 : 10,
     elevation: 8,
 });
+
+/** Corner radius of a list row: an ingredient, a dish, an item to buy. */
+export const LIST_ITEM_RADIUS = 22;
+
+/** Inner padding of a list row. */
+export const LIST_ITEM_PADDING = 14;
+
+/** Gap between two rows of a list. */
+export const LIST_ITEM_GAP = 10;
+
+/**
+ * The look of a list row: a smaller card, so a long list does not turn into a
+ * stack of thick frames. A thin rim in dark mode, the card's soft shadow in light mode.
+ * @param colors - The theme's colours
+ * @param isDarkMode - Whether the dark theme is on
+ * @returns Style to spread into the row's container
+ */
+export const listItemSurface = (colors: ThemeColors, isDarkMode: boolean): ViewStyle => {
+    const card = cardSurface(colors, isDarkMode);
+    if (isDarkMode) return { ...card, borderRadius: LIST_ITEM_RADIUS, borderWidth: SMALL_EDGE_WIDTH };
+    return { ...card, borderRadius: LIST_ITEM_RADIUS };
+};
