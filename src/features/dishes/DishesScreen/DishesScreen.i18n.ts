@@ -5,6 +5,7 @@ export default defineTranslations('DishesScreen', {
     en: {
         noMatches: 'Nothing matches “{{search}}”',
         title: 'Dishes',
+        add: 'Add dish',
         empty: 'No dishes yet. Tap + to create one!',
         deleteTitle_one: 'Delete dish',
         deleteTitle_other: 'Delete dishes',
@@ -20,6 +21,7 @@ export default defineTranslations('DishesScreen', {
     de: {
         noMatches: 'Nichts passt zu „{{search}}“',
         title: 'Gerichte',
+        add: 'Gericht hinzufügen',
         empty: 'Noch keine Gerichte. Tippe auf + um eins zu erstellen!',
         deleteTitle_one: 'Gericht löschen',
         deleteTitle_other: 'Gerichte löschen',

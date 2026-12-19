@@ -5,6 +5,7 @@ export default defineTranslations('IngredientsScreen', {
     en: {
         noMatches: 'Nothing matches “{{search}}”',
         title: 'Ingredients',
+        add: 'Add ingredient',
         empty: 'No ingredients yet. Tap + to add one!',
         stock: 'Stock: {{grams}}g',
         perPkg: '{{grams}}g/pkg',
@@ -23,6 +24,7 @@ export default defineTranslations('IngredientsScreen', {
     de: {
         noMatches: 'Nichts passt zu „{{search}}“',
         title: 'Zutaten',
+        add: 'Zutat hinzufügen',
         empty: 'Noch keine Zutaten. Tippe auf + um welche hinzuzufügen!',
         stock: 'Bestand: {{grams}}g',
         perPkg: '{{grams}}g/Pkg',

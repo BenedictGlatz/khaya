@@ -18,12 +18,14 @@ export interface SelectionCheckboxProps {
     testID?: string;
 }
 
-const BOX_SIZE = 22;
-const MINUS_SIZE = 16;
+// As the small CheckCircle, so the two read as one family; red, since chosen items are about to go.
+const BOX_SIZE = 26;
+const BORDER_WIDTH = 3;
+const MINUS_SIZE = 14;
 const MINUS_STROKE = 3;
 
 /**
- * The round-cornered box left of a list item while several items are being
+ * The round box left of a list item while several items are being
  * chosen: empty when the item is not chosen, filled with a minus when it is,
  * since chosen items are about to be removed; outlined with a minus when only
  * part of a group is chosen. Tapping is up to the list row.
@@ -53,8 +55,8 @@ const styles = StyleSheet.create({
     box: {
         width: BOX_SIZE,
         height: BOX_SIZE,
-        borderRadius: 6,
-        borderWidth: 2,
+        borderRadius: BOX_SIZE / 2,
+        borderWidth: BORDER_WIDTH,
         alignItems: 'center',
         justifyContent: 'center',
         marginRight: 12,
