@@ -71,6 +71,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Every dialog in the new design: logging a weight, picking a phase or a date, the calendar, portions, a one-off meal, the week presets, confirming and the first sync all open as the same rounded card with rounded buttons. Logging a weight picks *Today* or *Other date* on a switch, and a focused text field shows it on its rounded rim instead of a square outline on the web
 - Settings in the new design: a big title with a round back button, the menu as one rounded card, every setting a rounded row, and the app's fonts throughout, also on the cloud, Apple Health and Claude pages. Number fields in *Profile & goals* are compact again on the web, and a switched-on switch shows a light thumb instead of a teal one
 - The dish and ingredient forms and the pickers in the new design: a big title with a round close button, rounded input fields, the ingredients of a dish as rounded rows with *Add* as a link above them, and rounded rows in the dish and ingredient pickers. Input fields look the same everywhere, also in the profile setup
 - Dishes and ingredients in the new design: a big title, a rounded search field with a magnifier, every dish or ingredient a rounded row with its calories or price per kilo on the right (an ingredient's store section as a small tag), the round + button, and round selection boxes while choosing several to delete

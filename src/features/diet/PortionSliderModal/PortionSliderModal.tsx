@@ -1,7 +1,7 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
-import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
@@ -16,6 +16,10 @@ import MealTuningList from '@features/diet/MealTuningList';
 import { formatPortion, sliderMaxFor, snapPortion } from '@features/diet/portionMath';
 import { tuningRows, withRowGrams } from '@features/diet/mealTuning';
 import strings from './PortionSliderModal.i18n';
+import Dialog from '@shared/Dialog';
+import Button from '@shared/Button';
+import IconButton from '@shared/IconButton';
+import { FONT_FAMILY, TEXT } from '@theme/typography';
 
 /** Props of {@link PortionSliderModal}. */
 export interface PortionSliderModalProps {
@@ -70,80 +74,52 @@ const PortionSliderModal = ({ meal, dish, ingredients, onClose, onSave }: Portio
     const protein = Math.round(nutrition.protein);
 
     return (
-        <Modal visible={meal !== null} transparent animationType="fade" onRequestClose={onClose}>
-            <TouchableWithoutFeedback onPress={onClose}>
-                <View style={styles.overlay}>
-                    <TouchableWithoutFeedback>
-                        <View style={styles.dialog}>
-                            <Text style={styles.title}>{t('title')}</Text>
-                            <Text style={styles.dishName} numberOfLines={2}>{meal?.dishName ?? ''}</Text>
+        <Dialog visible={meal !== null} onClose={onClose}>
+            <Text style={styles.title}>{t('title')}</Text>
+            <Text style={styles.dishName} numberOfLines={2}>{meal?.dishName ?? ''}</Text>
 
-                            {/* The number between one-step buttons; the slider below gets the dialog's full width. */}
-                            <View style={styles.valueRow}>
-                                <TouchableOpacity style={styles.stepButton} onPress={() => step(-1)} accessibilityRole="button" accessibilityLabel={t('fewer')}>
-                                    <MinusIcon color={colors.text} size={18} />
-                                </TouchableOpacity>
-                                <Text style={styles.portions} testID="portion-value">{formatPortion(portions, i18n.language)}x</Text>
-                                <TouchableOpacity style={styles.stepButton} onPress={() => step(1)} accessibilityRole="button" accessibilityLabel={t('more')}>
-                                    <PlusIcon color={colors.text} size={18} />
-                                </TouchableOpacity>
-                            </View>
-                            <Text style={styles.nutrition}>{t('kcalProtein', { calories, protein })}</Text>
+            {/* The number between one-step buttons; the slider below gets the dialog's full width. */}
+            <View style={styles.valueRow}>
+                <IconButton onPress={() => step(-1)} accessibilityLabel={t('fewer')}>
+                    <MinusIcon color={colors.text} size={18} />
+                </IconButton>
+                <Text style={styles.portions} testID="portion-value">{formatPortion(portions, i18n.language)}x</Text>
+                <IconButton onPress={() => step(1)} accessibilityLabel={t('more')}>
+                    <PlusIcon color={colors.text} size={18} />
+                </IconButton>
+            </View>
+            <Text style={styles.nutrition}>{t('kcalProtein', { calories, protein })}</Text>
 
-                            <View style={styles.slider}>
-                                <PortionSlider value={portions} max={max} onChange={setPortions} label={t('slider')} />
-                            </View>
+            <View style={styles.slider}>
+                <PortionSlider value={portions} max={max} onChange={setPortions} label={t('slider')} />
+            </View>
 
-                            {canTune ? (
-                                <ScrollView style={styles.tuning} keyboardShouldPersistTaps="handled">
-                                    <MealTuningList
-                                        rows={tuningRows(dish, tuning, ingredients)}
-                                        onChangeGrams={(row, grams) => setTuning(current => withRowGrams(current, row, grams))}
-                                        onReset={() => setTuning({})}
-                                    />
-                                </ScrollView>
-                            ) : null}
+            {canTune ? (
+                <ScrollView style={styles.tuning} keyboardShouldPersistTaps="handled">
+                    <MealTuningList
+                        rows={tuningRows(dish, tuning, ingredients)}
+                        onChangeGrams={(row, grams) => setTuning(current => withRowGrams(current, row, grams))}
+                        onReset={() => setTuning({})}
+                    />
+                </ScrollView>
+            ) : null}
 
-                            <View style={styles.buttons}>
-                                <TouchableOpacity style={[styles.button, styles.cancelButton]} onPress={onClose} accessibilityRole="button">
-                                    <Text style={styles.cancelText}>{t('common:cancel')}</Text>
-                                </TouchableOpacity>
-                                <TouchableOpacity style={[styles.button, styles.saveButton]} onPress={() => onSave(portions, isTuned(tuning) ? tuning : null)} accessibilityRole="button">
-                                    <Text style={styles.saveText}>{t('common:save')}</Text>
-                                </TouchableOpacity>
-                            </View>
-                        </View>
-                    </TouchableWithoutFeedback>
-                </View>
-            </TouchableWithoutFeedback>
-        </Modal>
+            <View style={styles.buttons}>
+                <Button compact variant="secondary" title={t('common:cancel')} onPress={onClose} style={styles.button} />
+                <Button compact title={t('common:save')} onPress={() => onSave(portions, isTuned(tuning) ? tuning : null)} style={styles.button} />
+            </View>
+        </Dialog>
     );
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
-    overlay: {
-        flex: 1,
-        backgroundColor: colors.overlay,
-        justifyContent: 'center',
-        alignItems: 'center',
-        padding: 20,
-    },
-    dialog: {
-        width: '100%',
-        maxWidth: 400,
-        borderRadius: 20,
-        padding: 24,
-        backgroundColor: colors.surface,
-    },
     title: {
-        fontSize: 14,
-        fontWeight: '500',
+        ...TEXT.label,
         textAlign: 'center',
         color: colors.textSecondary,
     },
     dishName: {
-        fontSize: 18,
-        fontWeight: '600',
+        ...TEXT.cardTitle,
         textAlign: 'center',
         marginTop: 4,
         color: colors.text,
@@ -156,14 +132,15 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         marginTop: 16,
     },
     portions: {
-        minWidth: 110,
+        fontFamily: FONT_FAMILY.display700,
         fontSize: 44,
-        fontWeight: 'bold',
+        lineHeight: 50,
+        minWidth: 110,
         textAlign: 'center',
         color: colors.primaryText,
     },
     nutrition: {
-        fontSize: 14,
+        ...TEXT.secondary,
         textAlign: 'center',
         marginBottom: 16,
         color: colors.textSecondary,
@@ -175,40 +152,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         maxHeight: 260,
         marginBottom: 20,
     },
-    stepButton: {
-        width: 36,
-        height: 36,
-        borderRadius: 18,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: colors.surfaceLight,
-    },
     buttons: {
         flexDirection: 'row',
-        gap: 12,
+        gap: 10,
     },
     button: {
         flex: 1,
-        paddingVertical: 14,
-        borderRadius: 12,
-        alignItems: 'center',
-    },
-    cancelButton: {
-        borderWidth: 1,
-        borderColor: colors.surfaceLight,
-    },
-    saveButton: {
-        backgroundColor: colors.primary,
-    },
-    cancelText: {
-        fontSize: 16,
-        fontWeight: '600',
-        color: colors.textSecondary,
-    },
-    saveText: {
-        fontSize: 16,
-        fontWeight: '600',
-        color: colors.onPrimary,
     },
 });
 

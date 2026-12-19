@@ -1,7 +1,7 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
-import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
@@ -10,6 +10,9 @@ import { createLogger } from '@core/logger';
 import { replaceDeviceDataWithAccount } from '@core/sync';
 import { useSyncSnapshot } from '@shared/useSyncSnapshot';
 import strings from './FirstSyncPrompt.i18n';
+import Dialog from '@shared/Dialog';
+import Button from '@shared/Button';
+import { TEXT } from '@theme/typography';
 
 const logger = createLogger('FirstSyncPrompt');
 
@@ -50,89 +53,40 @@ const FirstSyncPrompt = (): ReactElement | null => {
     };
 
     return (
-        <Modal visible transparent animationType="fade" onRequestClose={() => setDismissed(true)}>
-            <View style={styles.overlay}>
-                <View style={styles.dialog} testID="first-sync-prompt">
-                    <Text style={styles.title}>{t('title')}</Text>
-                    <Text style={styles.message}>{t('message', { user: user ?? '' })}</Text>
-
-                    <TouchableOpacity
-                        testID="first-sync-backup"
-                        style={[styles.button, styles.secondaryButton]}
-                        onPress={() => { void handleBackup(); }}
-                    >
-                        <Text style={styles.secondaryText}>
-                            {backup === 'saved' ? t('backupSaved') : backup === 'failed' ? t('backupFailed') : t('backup')}
-                        </Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                        testID="first-sync-replace"
-                        style={[styles.button, styles.primaryButton]}
-                        onPress={() => { void handleReplace(); }}
-                        disabled={busy}
-                    >
-                        <Text style={styles.primaryText}>{t('replace')}</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity testID="first-sync-later" style={styles.button} onPress={() => setDismissed(true)}>
-                        <Text style={styles.laterText}>{t('later')}</Text>
-                    </TouchableOpacity>
-                </View>
+        // Answered with a button only: a tap beside it must not count as a decision.
+        <Dialog visible onClose={() => setDismissed(true)} title={t('title')} dismissOnBackdrop={false}>
+            <View style={styles.content} testID="first-sync-prompt">
+                <Text style={styles.message}>{t('message', { user: user ?? '' })}</Text>
+                <Button
+                    compact
+                    variant="secondary"
+                    testID="first-sync-backup"
+                    title={backup === 'saved' ? t('backupSaved') : backup === 'failed' ? t('backupFailed') : t('backup')}
+                    onPress={() => { void handleBackup(); }}
+                />
+                <Button
+                    compact
+                    testID="first-sync-replace"
+                    title={t('replace')}
+                    onPress={() => { void handleReplace(); }}
+                    disabled={busy}
+                />
+                <Button compact variant="ghost" testID="first-sync-later" title={t('later')} onPress={() => setDismissed(true)} />
             </View>
-        </Modal>
+        </Dialog>
     );
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
-    overlay: {
-        flex: 1,
-        backgroundColor: 'rgba(0,0,0,0.5)',
-        justifyContent: 'center',
-        alignItems: 'center',
-        padding: 20,
-    },
-    dialog: {
-        width: '100%',
-        maxWidth: 400,
-        borderRadius: 16,
-        padding: 24,
-        backgroundColor: colors.surface,
+    content: {
         gap: 10,
     },
-    title: {
-        fontSize: 18,
-        fontWeight: '700',
-        color: colors.text,
-    },
     message: {
+        ...TEXT.secondary,
         fontSize: 15,
         lineHeight: 22,
         color: colors.textSecondary,
         marginBottom: 8,
-    },
-    button: {
-        paddingVertical: 12,
-        borderRadius: 10,
-        alignItems: 'center',
-    },
-    secondaryButton: {
-        backgroundColor: colors.background,
-    },
-    primaryButton: {
-        backgroundColor: colors.primary,
-    },
-    secondaryText: {
-        fontSize: 15,
-        fontWeight: '600',
-        color: colors.text,
-    },
-    primaryText: {
-        fontSize: 15,
-        fontWeight: '700',
-        color: colors.onPrimary,
-    },
-    laterText: {
-        fontSize: 15,
-        color: colors.textSecondary,
     },
 });
 

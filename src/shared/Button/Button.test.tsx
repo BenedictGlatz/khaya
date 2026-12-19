@@ -37,6 +37,11 @@ describe('Button', () => {
         expect(getByText('Outline')).toBeTruthy();
     });
 
+    it('renders with variant="ghost"', () => {
+        const { getByText } = renderWithTheme(<Button title="Later" onPress={() => {}} variant="ghost" />);
+        expect(getByText('Later')).toBeTruthy();
+    });
+
     it('shows an icon before the title', () => {
         const { getByTestId, getByText } = renderWithTheme(
             <Button title="Buy" onPress={() => {}} compact icon={<Text testID="icon">+</Text>} />,

@@ -1,7 +1,7 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React, { useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
-import { Modal, View, StyleSheet, TouchableOpacity, TouchableWithoutFeedback } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import type { WeekPreset, WeekPresetDays } from '@core/storage/types';
@@ -16,6 +16,8 @@ import PresetConfirmOverlay from '@features/diet/PresetConfirmOverlay';
 import type { PresetDialog } from '@features/diet/PresetConfirmOverlay/PresetConfirmOverlay';
 import { usePresetMenu } from './usePresetMenu';
 import strings from './PresetMenuModal.i18n';
+import Dialog from '@shared/Dialog';
+import IconButton from '@shared/IconButton';
 
 /** The dialog's pages. */
 type PresetPage = 'menu' | 'save' | 'load' | 'create';
@@ -117,77 +119,51 @@ const PresetMenuModal = ({ visible, week, onClose, onPresetLoaded }: PresetMenuM
     const backToMenu = (): void => setPage('menu');
 
     return (
-        <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-            <TouchableWithoutFeedback onPress={onClose}>
-                <View style={styles.backdrop}>
-                    {/* Swallows taps on the dialog itself, so only the backdrop closes it. */}
-                    <TouchableWithoutFeedback onPress={() => undefined}>
-                        <View style={styles.container}>
-                            <TouchableOpacity
-                                style={styles.closeButton}
-                                onPress={onClose}
-                                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                                accessibilityRole="button"
-                                accessibilityLabel={t('common:close')}
-                            >
-                                <CloseIcon color={colors.textMuted} />
-                            </TouchableOpacity>
+        <Dialog visible={visible} onClose={onClose} style={styles.container}>
+            <View style={styles.closeButton}>
+                <IconButton onPress={onClose} accessibilityLabel={t('common:close')}>
+                    <CloseIcon color={colors.text} size={20} />
+                </IconButton>
+            </View>
 
-                            {page === 'menu' && (
-                                <PresetMenuHome
-                                    presetCount={menu.presets.length}
-                                    onSaveWeek={() => setPage('save')}
-                                    onLoad={() => setPage('load')}
-                                    onCreate={() => setPage('create')}
-                                />
-                            )}
-                            {page === 'save' && <SavePresetPage isBusy={menu.isBusy} onBack={backToMenu} onSave={name => void handleSaveWeek(name)} />}
-                            {page === 'load' && <LoadPresetPage presets={menu.presets} onBack={backToMenu} onLoad={handleLoad} onDelete={handleDelete} />}
-                            {page === 'create' && (
-                                <CreatePresetPage
-                                    week={week}
-                                    dishes={menu.dishes}
-                                    isBusy={menu.isBusy}
-                                    onBack={backToMenu}
-                                    onSave={(name, days) => void handleSaveDraft(name, days)}
-                                />
-                            )}
+            {page === 'menu' && (
+                <PresetMenuHome
+                    presetCount={menu.presets.length}
+                    onSaveWeek={() => setPage('save')}
+                    onLoad={() => setPage('load')}
+                    onCreate={() => setPage('create')}
+                />
+            )}
+            {page === 'save' && <SavePresetPage isBusy={menu.isBusy} onBack={backToMenu} onSave={name => void handleSaveWeek(name)} />}
+            {page === 'load' && <LoadPresetPage presets={menu.presets} onBack={backToMenu} onLoad={handleLoad} onDelete={handleDelete} />}
+            {page === 'create' && (
+                <CreatePresetPage
+                    week={week}
+                    dishes={menu.dishes}
+                    isBusy={menu.isBusy}
+                    onBack={backToMenu}
+                    onSave={(name, days) => void handleSaveDraft(name, days)}
+                />
+            )}
 
-                            {dialog && <PresetConfirmOverlay dialog={dialog} onDismiss={() => setDialog(null)} />}
-                        </View>
-                    </TouchableWithoutFeedback>
-                </View>
-            </TouchableWithoutFeedback>
-        </Modal>
+            {dialog && <PresetConfirmOverlay dialog={dialog} onDismiss={() => setDialog(null)} />}
+        </Dialog>
     );
 };
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
-    backdrop: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        padding: 16,
-        backgroundColor: colors.overlay,
-    },
+// Room above the pages for the close button in the corner.
+const CLOSE_BUTTON_ROOM = 60;
+
+const createStyles = (_colors: ThemeColors) => StyleSheet.create({
     container: {
-        width: '100%',
         maxWidth: 420,
-        borderRadius: 20,
-        padding: 20,
-        paddingTop: 44,
-        elevation: 10,
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 8,
-        backgroundColor: colors.background,
+        paddingTop: CLOSE_BUTTON_ROOM,
     },
     closeButton: {
         position: 'absolute',
-        top: 14,
-        right: 14,
+        top: 12,
+        right: 12,
         zIndex: 10,
-        padding: 4,
     },
 });
 

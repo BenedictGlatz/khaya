@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
 import type { KeyboardTypeOptions, StyleProp, TextStyle, ViewStyle } from 'react-native';
@@ -34,6 +34,8 @@ export interface InputFieldProps {
     testID?: string;
     /** Selects the whole text when the field gets the focus, so typing replaces it. */
     selectTextOnFocus?: boolean;
+    /** Takes the focus when it appears, for the one field of a dialog. */
+    autoFocus?: boolean;
 }
 
 /**
@@ -56,13 +58,17 @@ const InputField = ({
     error,
     testID,
     selectTextOnFocus = false,
+    autoFocus = false,
 }: InputFieldProps): ReactElement => {
     const { colors } = useTheme();
+    // The focused field shows it on its rounded rim, in place of the browser's square outline.
+    const [focused, setFocused] = useState(false);
 
     const dynamicStyles = {
         label: { color: colors.textSecondary },
         inputContainer: { backgroundColor: colors.surface, borderColor: colors.edge },
         input: { color: colors.text },
+        inputFocused: { borderColor: colors.primary },
         inputError: { borderColor: colors.error },
         suffix: { color: colors.textSecondary },
         errorText: { color: colors.error },
@@ -71,7 +77,14 @@ const InputField = ({
     return (
         <View style={[styles.container, style]}>
             {label ? <Text style={[styles.label, dynamicStyles.label]}>{label}</Text> : null}
-            <View style={[styles.inputContainer, dynamicStyles.inputContainer, error ? dynamicStyles.inputError : null]}>
+            <View
+                style={[
+                    styles.inputContainer,
+                    dynamicStyles.inputContainer,
+                    focused ? dynamicStyles.inputFocused : null,
+                    error ? dynamicStyles.inputError : null,
+                ]}
+            >
                 <TextInput
                     style={[styles.input, dynamicStyles.input, inputStyle, multiline && styles.multilineInput]}
                     value={value}
@@ -84,6 +97,9 @@ const InputField = ({
                     numberOfLines={numberOfLines}
                     testID={testID}
                     selectTextOnFocus={selectTextOnFocus}
+                    autoFocus={autoFocus}
+                    onFocus={() => setFocused(true)}
+                    onBlur={() => setFocused(false)}
                     // The visible label names the field for screen readers too.
                     accessibilityLabel={label}
                 />
@@ -116,6 +132,10 @@ const styles = StyleSheet.create({
         flex: 1,
         minWidth: 0,
         paddingVertical: 13,
+        // Web: no square focus outline inside the rounded box (a solid one of width 0; the
+        // browser's own style, auto, ignores the width); the rim shows the focus.
+        outlineStyle: 'solid',
+        outlineWidth: 0,
     },
     multilineInput: {
         minHeight: 100,

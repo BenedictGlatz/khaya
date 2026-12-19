@@ -5,7 +5,7 @@ export default defineTranslations('WeightInputModal', {
     en: {
         title: 'Log Weight',
         date: 'Date',
-        today: 'Today ({{date}})',
+        today: 'Today',
         otherDate: 'Other Date',
         dateFormat: 'Date (DD.MM.YYYY)',
         weight: 'Weight (kg)',
@@ -15,7 +15,7 @@ export default defineTranslations('WeightInputModal', {
     de: {
         title: 'Gewicht eintragen',
         date: 'Datum',
-        today: 'Heute ({{date}})',
+        today: 'Heute',
         otherDate: 'Anderes Datum',
         dateFormat: 'Datum (TT.MM.JJJJ)',
         weight: 'Gewicht (kg)',

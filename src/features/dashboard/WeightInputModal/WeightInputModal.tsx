@@ -1,7 +1,7 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StyleSheet, Modal, TouchableOpacity, TextInput, TouchableWithoutFeedback } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import type { ISODate } from '@core/storage/types';
@@ -9,6 +9,11 @@ import { formatDayMonthYear, toLocalISODate } from '@core/utils/dates';
 import { useTranslations } from '@i18n/useTranslations';
 import { parseDisplayDate, parseWeight } from '@features/dashboard/weightEntry';
 import strings from './WeightInputModal.i18n';
+import Dialog from '@shared/Dialog';
+import Button from '@shared/Button';
+import InputField from '@shared/InputField';
+import SegmentedControl from '@shared/SegmentedControl';
+import { TEXT } from '@theme/typography';
 
 /** Whether the weigh-in is for today or a date the user types. */
 type DateMode = 'today' | 'custom';
@@ -77,179 +82,69 @@ const WeightInputModal = ({ visible, todayWeight = null, onClose, onSave }: Weig
         handleClose();
     };
 
-    const dateModes: { mode: DateMode; label: string }[] = [
-        { mode: 'today', label: t('today', { date: formatDayMonthYear(new Date()) }) },
-        { mode: 'custom', label: t('otherDate') },
+    const dateModes: { value: DateMode; label: string }[] = [
+        { value: 'today', label: t('today') },
+        { value: 'custom', label: t('otherDate') },
     ];
 
     return (
-        <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>
-            <TouchableWithoutFeedback onPress={handleClose}>
-                <View style={styles.overlay}>
-                    <TouchableWithoutFeedback>
-                        <View style={styles.dialog}>
-                            <Text style={styles.title}>{t('title')}</Text>
+        <Dialog visible={visible} onClose={handleClose} title={t('title')} avoidKeyboard>
+            <Text style={styles.label}>{t('date')}</Text>
+            <View style={styles.dateModes}>
+                <SegmentedControl options={dateModes} selected={dateMode} onSelect={setDateMode} stretch />
+            </View>
 
-                            <Text style={styles.label}>{t('date')}</Text>
-                            <View style={styles.row}>
-                                {dateModes.map(({ mode, label }) => {
-                                    const isSelected = dateMode === mode;
-                                    return (
-                                        <TouchableOpacity
-                                            key={mode}
-                                            style={[styles.dateButton, isSelected ? styles.dateButtonSelected : null]}
-                                            onPress={() => setDateMode(mode)}
-                                            accessibilityRole="button"
-                                            accessibilityState={{ selected: isSelected }}
-                                        >
-                                            <Text style={[styles.dateButtonText, isSelected ? styles.dateButtonTextSelected : null]}>{label}</Text>
-                                        </TouchableOpacity>
-                                    );
-                                })}
-                            </View>
+            {dateMode === 'custom' ? (
+                <InputField
+                    label={t('dateFormat')}
+                    value={dateText}
+                    onChangeText={setDateText}
+                    placeholder={formatDayMonthYear(new Date())}
+                />
+            ) : null}
 
-                            {dateMode === 'custom' ? (
-                                <View style={styles.field}>
-                                    <Text style={styles.label}>{t('dateFormat')}</Text>
-                                    <TextInput
-                                        style={styles.input}
-                                        value={dateText}
-                                        onChangeText={setDateText}
-                                        placeholder={formatDayMonthYear(new Date())}
-                                        placeholderTextColor={colors.textSecondary}
-                                        accessibilityLabel={t('dateFormat')}
-                                    />
-                                </View>
-                            ) : null}
+            <InputField
+                label={t('weight')}
+                value={weightText}
+                onChangeText={setWeightText}
+                placeholder="75.0"
+                keyboardType="decimal-pad"
+                testID="weight-input"
+                autoFocus
+            />
 
-                            <View style={styles.field}>
-                                <Text style={styles.label}>{t('weight')}</Text>
-                                <TextInput
-                                    style={styles.input}
-                                    value={weightText}
-                                    onChangeText={setWeightText}
-                                    placeholder="75.0"
-                                    placeholderTextColor={colors.textSecondary}
-                                    keyboardType="decimal-pad"
-                                    testID="weight-input"
-                                    autoFocus
-                                    accessibilityLabel={t('weight')}
-                                />
-                            </View>
+            {problem ? <Text style={styles.problem} accessibilityRole="alert">{t(problem)}</Text> : null}
 
-                            {problem ? <Text style={styles.problem} accessibilityRole="alert">{t(problem)}</Text> : null}
-
-                            <View style={[styles.row, styles.buttons]}>
-                                <TouchableOpacity style={[styles.button, styles.cancelButton]} onPress={handleClose}>
-                                    <Text style={styles.cancelText}>{t('common:cancel')}</Text>
-                                </TouchableOpacity>
-                                <TouchableOpacity style={[styles.button, styles.saveButton]} onPress={handleSave} testID="weight-save">
-                                    <Text style={styles.saveText}>{t('common:save')}</Text>
-                                </TouchableOpacity>
-                            </View>
-                        </View>
-                    </TouchableWithoutFeedback>
-                </View>
-            </TouchableWithoutFeedback>
-        </Modal>
+            <View style={styles.buttons}>
+                <Button compact variant="secondary" title={t('common:cancel')} onPress={handleClose} style={styles.button} />
+                <Button compact title={t('common:save')} onPress={handleSave} testID="weight-save" style={styles.button} />
+            </View>
+        </Dialog>
     );
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
-    overlay: {
-        flex: 1,
-        backgroundColor: colors.overlay,
-        justifyContent: 'center',
-        alignItems: 'center',
-        padding: 20,
-    },
-    dialog: {
-        width: '100%',
-        maxWidth: 400,
-        borderRadius: 20,
-        padding: 24,
-        backgroundColor: colors.surface,
-    },
-    title: {
-        fontSize: 22,
-        fontWeight: 'bold',
-        textAlign: 'center',
-        marginBottom: 24,
-        color: colors.text,
-    },
     label: {
-        fontSize: 14,
-        fontWeight: '500',
-        marginBottom: 8,
+        ...TEXT.label,
+        marginBottom: 6,
+        marginLeft: 4,
         color: colors.textSecondary,
     },
-    row: {
-        flexDirection: 'row',
-        gap: 12,
+    dateModes: {
         marginBottom: 16,
-    },
-    dateButton: {
-        flex: 1,
-        paddingVertical: 12,
-        paddingHorizontal: 16,
-        borderRadius: 12,
-        alignItems: 'center',
-        backgroundColor: colors.surfaceLight,
-    },
-    dateButtonSelected: {
-        backgroundColor: colors.primary,
-    },
-    dateButtonText: {
-        fontSize: 13,
-        fontWeight: '500',
-        color: colors.textSecondary,
-    },
-    dateButtonTextSelected: {
-        color: colors.onPrimary,
-    },
-    field: {
-        marginBottom: 16,
-    },
-    input: {
-        borderRadius: 12,
-        padding: 14,
-        fontSize: 16,
-        borderWidth: 1,
-        backgroundColor: colors.surfaceLight,
-        borderColor: colors.surfaceLight,
-        color: colors.text,
     },
     problem: {
-        fontSize: 13,
+        ...TEXT.label,
         color: colors.error,
         marginBottom: 12,
     },
     buttons: {
-        marginTop: 8,
-        marginBottom: 0,
+        flexDirection: 'row',
+        gap: 10,
+        marginTop: 4,
     },
     button: {
         flex: 1,
-        paddingVertical: 14,
-        borderRadius: 12,
-        alignItems: 'center',
-    },
-    cancelButton: {
-        borderWidth: 1,
-        borderColor: colors.surfaceLight,
-    },
-    saveButton: {
-        backgroundColor: colors.primary,
-    },
-    cancelText: {
-        fontSize: 16,
-        fontWeight: '600',
-        color: colors.textSecondary,
-    },
-    saveText: {
-        fontSize: 16,
-        fontWeight: '600',
-        color: colors.onPrimary,
     },
 });
 
