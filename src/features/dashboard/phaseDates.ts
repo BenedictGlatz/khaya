@@ -1,7 +1,7 @@
 /**
  * The goal phase's date range: its defaults and how far through it today is.
  */
-import { addDays, toLocalISODate } from '@core/utils/dates';
+import { addDays, daysBetween, toLocalISODate } from '@core/utils/dates';
 
 /** A new phase runs twelve weeks unless the user picks other dates. */
 export const DEFAULT_PHASE_LENGTH_DAYS = 84;
@@ -35,19 +35,6 @@ export const readStoredDate = (stored: unknown, fallback: Date): Date => {
 };
 
 /**
- * How far through the phase a moment is.
- * @param range - The phase's start and end
- * @param now - The moment to measure
- * @returns 0 before the start, 1 after the end; 0 for an empty or reversed range
- */
-export const phaseProgress = (range: PhaseRange, now: Date): number => {
-    const total = range.end.getTime() - range.start.getTime();
-    if (total <= 0) return 0;
-    const elapsed = now.getTime() - range.start.getTime();
-    return Math.max(0, Math.min(1, elapsed / total));
-};
-
-/**
  * Whether a phase still runs on a day: until and including its end date.
  * Compared as calendar days, so the end day itself still counts.
  * @param range - The phase's start and end
@@ -56,3 +43,30 @@ export const phaseProgress = (range: PhaseRange, now: Date): number => {
  */
 export const isPhaseRunning = (range: PhaseRange, today: Date): boolean =>
     toLocalISODate(today) <= toLocalISODate(range.end);
+
+/** Where today lies in a phase, counted in calendar days. */
+export interface PhaseDay {
+    /** Today's day of the phase, 1 on the start day; 0 before the start. */
+    day: number;
+    /** How many days the phase has, start and end day included; at least 1. */
+    total: number;
+    /** Whether the end day is reached: the goal of the phase. */
+    done: boolean;
+    /** How far along the phase is, 0 on the first day and 1 on the last. */
+    progress: number;
+}
+
+/**
+ * Today's day of the phase, for "Day 18 of 84" and the chameleon on the branch.
+ * After the end day it stays on the last day.
+ * @param range - The phase's start and end
+ * @param today - The day to place
+ * @returns The day, the number of days, whether the end is reached, and the progress
+ */
+export const phaseDay = (range: PhaseRange, today: Date): PhaseDay => {
+    const total = Math.max(1, daysBetween(range.start, range.end) + 1);
+    const sinceStart = daysBetween(range.start, today);
+    const day = Math.min(total, Math.max(0, sinceStart + 1));
+    const progress = total === 1 ? 1 : Math.max(0, day - 1) / (total - 1);
+    return { day, total, done: day >= total, progress };
+};

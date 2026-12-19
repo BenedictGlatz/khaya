@@ -36,6 +36,10 @@ export interface ThemeColors {
     carbs: string;
     fat: string;
     overlay: string;
+    /** The branch the chameleon walks along on the goal-phase card. */
+    branch: string;
+    /** The leaves on that branch. */
+    leaf: string;
 }
 
 /** Dark theme color palette, the default. */
@@ -66,6 +70,9 @@ export const darkTheme: ThemeColors = {
     fat: '#8DB7FF',
 
     overlay: 'rgba(0, 0, 0, 0.55)',
+
+    branch: '#7A5E47',
+    leaf: '#7FA372',
 };
 
 /** Light theme color palette. */
@@ -96,6 +103,9 @@ export const lightTheme: ThemeColors = {
     fat: '#2D63C8',
 
     overlay: 'rgba(28, 26, 22, 0.35)',
+
+    branch: '#A88466',
+    leaf: '#6E9A62',
 };
 
 // Deliberately no default export. A frozen `colors = darkTheme` used to be
