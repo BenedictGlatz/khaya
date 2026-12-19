@@ -8,8 +8,8 @@ import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
 import { MIN_TOUCH_TARGET, SMALL_EDGE_WIDTH, smallSurface } from '@theme/surfaces';
 
-/** The look of a button: filled, on a surface, or outlined. */
-export type ButtonVariant = 'primary' | 'secondary' | 'outline';
+/** The look of a button: filled, on a surface, outlined, or only its text (a way out: Later). */
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost';
 
 // Height of a normal button; a compact one is the minimum touch target.
 const BUTTON_HEIGHT = 54;
@@ -63,6 +63,7 @@ const Button = ({
         variant === 'primary' ? styles.primaryButton : null,
         variant === 'secondary' ? styles.secondaryButton : null,
         variant === 'outline' ? styles.outlineButton : null,
+        variant === 'ghost' ? styles.ghostButton : null,
         disabled ? styles.disabledButton : null,
         style,
     ];
@@ -72,6 +73,7 @@ const Button = ({
         variant === 'primary' ? styles.primaryText : null,
         variant === 'secondary' ? styles.secondaryText : null,
         variant === 'outline' ? styles.outlineText : null,
+        variant === 'ghost' ? styles.ghostText : null,
         disabled ? styles.disabledText : null,
         textStyle,
     ];
@@ -123,11 +125,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         borderWidth: SMALL_EDGE_WIDTH,
         borderColor: colors.primary,
     },
+    ghostButton: { backgroundColor: 'transparent' },
     disabledButton: { backgroundColor: colors.surfaceLight, borderColor: colors.surfaceLight },
     text: { ...TEXT.button },
     primaryText: { color: colors.onPrimary },
     secondaryText: { color: colors.text },
     outlineText: { color: colors.primaryText },
+    ghostText: { color: colors.textSecondary },
     disabledText: { color: colors.textMuted },
 });
 

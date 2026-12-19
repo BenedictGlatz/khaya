@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
@@ -29,9 +29,11 @@ export interface SearchFieldProps {
 const SearchField = ({ value, onChangeText, testID }: SearchFieldProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
+    // The focused field shows it on its rounded rim, in place of the browser's square outline.
+    const [focused, setFocused] = useState(false);
 
     return (
-        <View style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.edge }]}>
+        <View style={[styles.box, { backgroundColor: colors.surface, borderColor: focused ? colors.primary : colors.edge }]}>
             <SearchIcon color={colors.textMuted} />
             <TextInput
                 testID={testID}
@@ -44,6 +46,8 @@ const SearchField = ({ value, onChangeText, testID }: SearchFieldProps): ReactEl
                 autoCapitalize="none"
                 returnKeyType="search"
                 clearButtonMode="never"
+                onFocus={() => setFocused(true)}
+                onBlur={() => setFocused(false)}
             />
             {value ? (
                 <TouchableOpacity onPress={() => onChangeText('')} hitSlop={CLEAR_HIT_SLOP} accessibilityRole="button" accessibilityLabel={t('clear')}>
@@ -70,6 +74,10 @@ const styles = StyleSheet.create({
         ...TEXT.link,
         flex: 1,
         paddingVertical: 10,
+        // Web: no square focus outline inside the rounded box (a solid one of width 0; the
+        // browser's own style, auto, ignores the width); the rim shows the focus.
+        outlineStyle: 'solid',
+        outlineWidth: 0,
     },
 });
 

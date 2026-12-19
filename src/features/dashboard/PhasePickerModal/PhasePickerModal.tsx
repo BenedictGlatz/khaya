@@ -1,13 +1,16 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Modal } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import type { GoalPhase } from '@core/calculations';
+import Dialog from '@shared/Dialog';
+import { TEXT } from '@theme/typography';
+import { LIST_ITEM_GAP, LIST_ITEM_PADDING, LIST_ITEM_RADIUS, SMALL_EDGE_WIDTH } from '@theme/surfaces';
 
-// Alpha suffix for the tinted background of the current phase.
-const SELECTED_TINT_ALPHA = '20';
+// Narrower than a dialog with text: three short names.
+const PICKER_MAX_WIDTH = 320;
 
 /** One phase the picker offers. */
 export interface PhaseOption {
@@ -37,66 +40,47 @@ const PhasePickerModal = ({ visible, title, options, selected, onSelect, onClose
     const styles = createStyles(colors);
 
     return (
-        <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-            <TouchableOpacity style={styles.overlay} activeOpacity={1} onPress={onClose}>
-                <View style={styles.content}>
-                    <Text style={styles.title}>{title}</Text>
-                    {options.map(option => {
-                        const isSelected = option.id === selected;
-                        return (
-                            <TouchableOpacity
-                                key={option.id}
-                                style={[styles.option, isSelected ? styles.optionSelected : null]}
-                                onPress={() => onSelect(option.id)}
-                                testID={`phase-option-${option.id}`}
-                                accessibilityRole="button"
-                                accessibilityState={{ selected: isSelected }}
-                            >
-                                <View style={[styles.dot, { backgroundColor: option.color }]} />
-                                <Text style={[styles.optionText, isSelected ? styles.optionTextSelected : null]}>{option.label}</Text>
-                            </TouchableOpacity>
-                        );
-                    })}
-                </View>
-            </TouchableOpacity>
-        </Modal>
+        <Dialog visible={visible} onClose={onClose} title={title} style={styles.dialog}>
+            <View style={styles.options}>
+                {options.map(option => {
+                    const isSelected = option.id === selected;
+                    return (
+                        <TouchableOpacity
+                            key={option.id}
+                            style={[styles.option, isSelected ? styles.optionSelected : null]}
+                            onPress={() => onSelect(option.id)}
+                            testID={`phase-option-${option.id}`}
+                            accessibilityRole="button"
+                            accessibilityState={{ selected: isSelected }}
+                        >
+                            <View style={[styles.dot, { backgroundColor: option.color }]} />
+                            <Text style={[styles.optionText, isSelected ? styles.optionTextSelected : null]}>{option.label}</Text>
+                        </TouchableOpacity>
+                    );
+                })}
+            </View>
+        </Dialog>
     );
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
-    overlay: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        padding: 40,
-        backgroundColor: colors.overlay,
+    dialog: {
+        maxWidth: PICKER_MAX_WIDTH,
     },
-    content: {
-        borderRadius: 16,
-        padding: 20,
-        width: '100%',
-        maxWidth: 300,
-        backgroundColor: colors.background,
-    },
-    title: {
-        fontSize: 18,
-        fontWeight: '600',
-        marginBottom: 16,
-        textAlign: 'center',
-        color: colors.text,
+    options: {
+        gap: LIST_ITEM_GAP,
     },
     option: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingVertical: 14,
-        paddingHorizontal: 16,
-        borderRadius: 10,
-        marginBottom: 8,
-        backgroundColor: colors.surface,
+        padding: LIST_ITEM_PADDING,
+        borderRadius: LIST_ITEM_RADIUS,
+        borderWidth: SMALL_EDGE_WIDTH,
+        borderColor: colors.edge,
+        backgroundColor: colors.surfaceLight,
     },
     optionSelected: {
-        backgroundColor: colors.primary + SELECTED_TINT_ALPHA,
-        borderWidth: 1,
+        backgroundColor: colors.primarySoft,
         borderColor: colors.primary,
     },
     dot: {
@@ -106,11 +90,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         marginRight: 12,
     },
     optionText: {
-        fontSize: 16,
+        ...TEXT.link,
         color: colors.text,
     },
     optionTextSelected: {
-        fontWeight: '600',
         color: colors.primaryText,
     },
 });

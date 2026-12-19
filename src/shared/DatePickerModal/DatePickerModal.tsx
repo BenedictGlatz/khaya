@@ -1,7 +1,7 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React, { useRef, useState } from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Modal, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
@@ -10,9 +10,13 @@ import { MONTH_KEYS, daysInMonth } from '@core/utils/dates';
 import { pickerYears, setDatePart } from './datePickerParts';
 import type { DatePart } from './datePickerParts';
 import strings from './DatePickerModal.i18n';
+import Dialog from '@shared/Dialog';
+import Button from '@shared/Button';
+import { FONT_FAMILY, TEXT } from '@theme/typography';
+import { SMALL_EDGE_WIDTH } from '@theme/surfaces';
 
-// Alpha suffix for the tinted background of the selected entry.
-const SELECTED_TINT_ALPHA = '30';
+// Three narrow columns: narrower than a dialog with text.
+const PICKER_MAX_WIDTH = 360;
 
 type Styles = ReturnType<typeof createStyles>;
 
@@ -112,52 +116,24 @@ const DatePickerModal = ({ visible, title, selectedDate, onConfirm, onClose, yea
     };
 
     return (
-        <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-            <TouchableOpacity style={styles.overlay} activeOpacity={1} onPress={onClose}>
-                <View style={styles.content} onStartShouldSetResponder={() => true}>
-                    <Text style={styles.title}>{title}</Text>
+        <Dialog visible={visible} onClose={onClose} title={title} style={styles.dialog}>
+            <View style={styles.columns}>
+                <PickerColumn label={t('day')} options={dayOptions} selected={draft.getDate()} onSelect={change('day')} styles={styles} />
+                <PickerColumn label={t('month')} options={monthOptions} selected={draft.getMonth()} onSelect={change('month')} styles={styles} />
+                <PickerColumn label={t('year')} options={yearOptions} selected={draft.getFullYear()} onSelect={change('year')} styles={styles} />
+            </View>
 
-                    <View style={styles.columns}>
-                        <PickerColumn label={t('day')} options={dayOptions} selected={draft.getDate()} onSelect={change('day')} styles={styles} />
-                        <PickerColumn label={t('month')} options={monthOptions} selected={draft.getMonth()} onSelect={change('month')} styles={styles} />
-                        <PickerColumn label={t('year')} options={yearOptions} selected={draft.getFullYear()} onSelect={change('year')} styles={styles} />
-                    </View>
-
-                    <View style={styles.buttons}>
-                        <TouchableOpacity style={[styles.button, styles.cancelButton]} onPress={onClose}>
-                            <Text style={styles.cancelText}>{t('common:cancel')}</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity testID="date-picker-confirm" style={[styles.button, styles.confirmButton]} onPress={handleConfirm}>
-                            <Text style={styles.confirmText}>{t('common:confirm')}</Text>
-                        </TouchableOpacity>
-                    </View>
-                </View>
-            </TouchableOpacity>
-        </Modal>
+            <View style={styles.buttons}>
+                <Button compact variant="secondary" title={t('common:cancel')} onPress={onClose} style={styles.button} />
+                <Button compact title={t('common:confirm')} onPress={handleConfirm} testID="date-picker-confirm" style={styles.button} />
+            </View>
+        </Dialog>
     );
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
-    overlay: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        padding: 20,
-        backgroundColor: colors.overlay,
-    },
-    content: {
-        borderRadius: 16,
-        padding: 20,
-        width: '100%',
-        maxWidth: 340,
-        backgroundColor: colors.background,
-    },
-    title: {
-        fontSize: 18,
-        fontWeight: '600',
-        marginBottom: 20,
-        textAlign: 'center',
-        color: colors.text,
+    dialog: {
+        maxWidth: PICKER_MAX_WIDTH,
     },
     columns: {
         flexDirection: 'row',
@@ -169,15 +145,17 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         marginHorizontal: 4,
     },
     columnLabel: {
-        fontSize: 12,
+        ...TEXT.label,
         textAlign: 'center',
         marginBottom: 8,
         color: colors.textSecondary,
     },
     scroll: {
         height: 150,
-        borderRadius: 8,
-        backgroundColor: colors.surface,
+        borderRadius: 16,
+        borderWidth: SMALL_EDGE_WIDTH,
+        borderColor: colors.edge,
+        backgroundColor: colors.surfaceLight,
     },
     item: {
         paddingVertical: 10,
@@ -185,40 +163,23 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         alignItems: 'center',
     },
     itemSelected: {
-        backgroundColor: colors.primary + SELECTED_TINT_ALPHA,
+        backgroundColor: colors.primarySoft,
     },
     itemText: {
-        fontSize: 14,
+        fontFamily: FONT_FAMILY.body600,
+        fontSize: 15,
         color: colors.text,
     },
     itemTextSelected: {
+        fontFamily: FONT_FAMILY.body800,
         color: colors.primaryText,
-        fontWeight: '600',
     },
     buttons: {
         flexDirection: 'row',
-        gap: 16,
+        gap: 10,
     },
     button: {
         flex: 1,
-        paddingVertical: 14,
-        borderRadius: 10,
-        alignItems: 'center',
-    },
-    cancelButton: {
-        backgroundColor: colors.surface,
-    },
-    confirmButton: {
-        backgroundColor: colors.primary,
-    },
-    cancelText: {
-        fontSize: 16,
-        color: colors.textSecondary,
-    },
-    confirmText: {
-        fontSize: 16,
-        fontWeight: '600',
-        color: colors.onPrimary,
     },
 });
 

@@ -10,6 +10,7 @@ import { MONTH_KEYS, WEEKDAY_KEYS, daysInMonth, toLocalISODate } from '@core/uti
 import { useTranslations } from '@i18n/useTranslations';
 import { ChevronLeftIcon, ChevronRightIcon } from '@features/diet/DietIcons';
 import strings from './MonthCalendar.i18n';
+import { FONT_FAMILY, TEXT } from '@theme/typography';
 
 // Seven columns across a full-width grid.
 const DAY_CELL_WIDTH = '14.28%';
@@ -140,8 +141,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         padding: 8,
     },
     monthText: {
-        fontSize: 18,
-        fontWeight: '600',
+        ...TEXT.cardTitle,
         color: colors.text,
     },
     row: {
@@ -151,8 +151,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     weekdayLabel: {
         width: DAY_CELL_WIDTH,
         textAlign: 'center',
-        fontSize: 13,
-        fontWeight: '500',
+        ...TEXT.label,
         paddingVertical: 4,
         marginBottom: 4,
         color: colors.textSecondary,
@@ -168,22 +167,23 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         borderRadius: 20,
     },
     dayCellToday: {
-        borderWidth: 1,
+        borderWidth: 2,
         borderColor: colors.primary,
         borderRadius: 20,
     },
     dayText: {
+        fontFamily: FONT_FAMILY.body700,
         fontSize: 16,
         lineHeight: 20,
         color: colors.text,
     },
     dayTextSelected: {
+        fontFamily: FONT_FAMILY.body800,
         color: colors.onPrimary,
-        fontWeight: 'bold',
     },
     dayTextToday: {
+        fontFamily: FONT_FAMILY.body800,
         color: colors.primaryText,
-        fontWeight: '600',
     },
 });
 

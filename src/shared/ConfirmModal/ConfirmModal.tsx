@@ -1,9 +1,14 @@
+/* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React from 'react';
 import type { ReactElement } from 'react';
-import { Modal, View, Text, StyleSheet, TouchableOpacity, TouchableWithoutFeedback } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
+import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
 import common from '@i18n/common.i18n';
+import Dialog from '@shared/Dialog';
+import Button from '@shared/Button';
+import { TEXT } from '@theme/typography';
 
 /** Props of {@link ConfirmModal}. */
 export interface ConfirmModalProps {
@@ -21,8 +26,9 @@ export interface ConfirmModalProps {
 }
 
 /**
- * Themed confirmation modal with customizable title, message, and action buttons.
- * It has no texts of its own, only the shared `common` words for its default labels.
+ * A question to confirm, on the shared {@link Dialog}: title, message, and a
+ * cancel and a confirm button. It has no texts of its own, only the shared
+ * `common` words for its default labels.
  * @param props - Component props, see {@link ConfirmModalProps}
  * @returns Rendered confirm modal
  */
@@ -37,92 +43,31 @@ const ConfirmModal = ({
 }: ConfirmModalProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(common);
+    const styles = createStyles(colors);
 
     return (
-        <Modal
-            visible={visible}
-            transparent={true}
-            animationType="fade"
-            onRequestClose={onCancel}
-        >
-            <TouchableWithoutFeedback onPress={onCancel}>
-                <View style={styles.overlay}>
-                    <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
-                        <View style={[styles.modalContainer, { backgroundColor: colors.surface }]}>
-                            <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
-                            <Text style={[styles.message, { color: colors.textSecondary }]}>{message}</Text>
-
-                            <View style={styles.buttonsRow}>
-                                <TouchableOpacity
-                                    style={[styles.button, { backgroundColor: colors.background }]}
-                                    onPress={onCancel}
-                                >
-                                    <Text style={[styles.buttonText, { color: colors.text }]}>{cancelText || t('common:cancel')}</Text>
-                                </TouchableOpacity>
-
-                                <TouchableOpacity
-                                    style={[styles.button, { backgroundColor: colors.primary }]}
-                                    onPress={onConfirm}
-                                    testID="confirm-modal-confirm"
-                                >
-                                    <Text style={[styles.buttonText, styles.confirmButtonText]}>{confirmText || t('common:confirm')}</Text>
-                                </TouchableOpacity>
-                            </View>
-                        </View>
-                    </TouchableWithoutFeedback>
-                </View>
-            </TouchableWithoutFeedback>
-        </Modal>
+        <Dialog visible={visible} onClose={onCancel} title={title}>
+            <Text style={styles.message}>{message}</Text>
+            <View style={styles.buttonsRow}>
+                <Button compact variant="secondary" title={cancelText || t('common:cancel')} onPress={onCancel} />
+                <Button compact title={confirmText || t('common:confirm')} onPress={onConfirm} testID="confirm-modal-confirm" />
+            </View>
+        </Dialog>
     );
 };
 
-const styles = StyleSheet.create({
-    overlay: {
-        flex: 1,
-        backgroundColor: 'rgba(0,0,0,0.5)',
-        justifyContent: 'center',
-        alignItems: 'center',
-        padding: 20,
-    },
-    modalContainer: {
-        width: '100%',
-        maxWidth: 400,
-        borderRadius: 16,
-        padding: 24,
-        elevation: 5,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.25,
-        shadowRadius: 4,
-    },
-    title: {
-        fontSize: 18,
-        fontWeight: '700',
-        marginBottom: 12,
-    },
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
     message: {
+        ...TEXT.secondary,
         fontSize: 15,
         lineHeight: 22,
-        marginBottom: 24,
+        color: colors.textSecondary,
+        marginBottom: 22,
     },
     buttonsRow: {
         flexDirection: 'row',
         justifyContent: 'flex-end',
-        gap: 12,
-    },
-    button: {
-        paddingVertical: 10,
-        paddingHorizontal: 16,
-        borderRadius: 8,
-        minWidth: 80,
-        alignItems: 'center',
-    },
-    buttonText: {
-        fontSize: 15,
-        fontWeight: '600',
-    },
-    confirmButtonText: {
-        color: '#0F0F0F',
+        gap: 10,
     },
 });
 
