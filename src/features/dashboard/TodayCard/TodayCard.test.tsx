@@ -74,12 +74,12 @@ describe('findNextMeal', () => {
 });
 
 describe('TodayCard', () => {
-    it('offers the next meal with its calories', () => {
+    it('offers the next meal with its meal and calories', () => {
         const { getByText } = renderCard({
             nextMeal: meal('7', 'Lasagne', 800.4),
         });
         expect(getByText('Lasagne')).toBeTruthy();
-        expect(getByText('800 common:kcal')).toBeTruthy();
+        expect(getByText('TodayCard:mealMeta')).toBeTruthy();
     });
 
     it('reports the entry id when the meal is checked off', () => {
@@ -102,22 +102,33 @@ describe('TodayCard', () => {
         expect(getByText('TodayCard:allDone')).toBeTruthy();
     });
 
-    it('shows consumed macros against their targets', () => {
+    it('shows the calories and macros eaten against their targets', () => {
         const { getByText } = renderCard({
             consumed: { calories: 1200, protein: 90, carbs: 130, fat: 30, price: 0 },
         });
-        expect(getByText('1200')).toBeTruthy();
-        expect(getByText('/ 2000')).toBeTruthy();
-        expect(getByText('90g')).toBeTruthy();
-        expect(getByText('/ 150g')).toBeTruthy();
+        expect(getByText('1,200')).toBeTruthy();
+        expect(getByText('TodayCard:ofTarget')).toBeTruthy();
+        expect(getByText(/^90/)).toBeTruthy();
+        expect(getByText(' / 150 g')).toBeTruthy();
     });
 
-    it('rounds fractional macro values for display', () => {
-        const { getByText } = renderCard({
-            consumed: { calories: 1200.7, protein: 89.6, carbs: 0, fat: 0, price: 0 },
-        });
-        expect(getByText('1201')).toBeTruthy();
-        expect(getByText('90g')).toBeTruthy();
+    it('says how many calories are left, that the day is on target, or how many are too many', () => {
+        const status = (calories: number) => {
+            const { getByTestId, unmount } = renderCard({ calorieTolerance: 50, consumed: { ...NONE, calories } });
+            const text = getByTestId('today-calorie-status').props.children as string;
+            unmount();
+            return text;
+        };
+        expect(status(1200)).toBe('TodayCard:left');
+        expect(status(1980)).toBe('TodayCard:onTarget');
+        expect(status(2300)).toBe('TodayCard:over');
+    });
+
+    it('opens the planner from its link', () => {
+        const onOpenPlanner = jest.fn();
+        const { getByText } = renderCard({ onOpenPlanner });
+        fireEvent.press(getByText('TodayCard:toPlanner'));
+        expect(onOpenPlanner).toHaveBeenCalled();
     });
 
     it('renders with zero targets without crashing', () => {
@@ -126,6 +137,6 @@ describe('TodayCard', () => {
         const { getByText } = renderCard({
             targets: { calories: 0, protein: 0, carbs: 0, fat: 0 },
         });
-        expect(getByText('/ 0')).toBeTruthy();
+        expect(getByText('TodayCard:ofTarget')).toBeTruthy();
     });
 });

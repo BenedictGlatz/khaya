@@ -6,6 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
+import { FONT_FAMILY, TEXT } from '@theme/typography';
+import { MIN_TOUCH_TARGET, PAGE_PADDING, SECTION_GAP, smallSurface } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
 import { toLocalISODate } from '@core/utils/dates';
 import type { RootScreenProps } from '@navigation/types';
@@ -112,6 +114,8 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                     consumed={eaten}
                     countsPlanned={dashboard.countsPlanned}
                     targets={dashboard.targets}
+                    calorieTolerance={dashboard.calorieTolerance}
+                    onOpenPlanner={() => navigation.navigate('Diet')}
                     hasPlan={todayNutrition.entries.length > 0}
                     isLoading={todayNutrition.isLoading}
                     onToggleMeal={entryId => { void todayNutrition.toggleEntry(entryId); }}
@@ -135,23 +139,23 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         flex: 1,
     },
     scrollContent: {
-        paddingHorizontal: 20,
+        paddingHorizontal: PAGE_PADDING,
         paddingTop: 16,
         paddingBottom: 20,
+        gap: SECTION_GAP,
     },
     header: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 12,
     },
     greeting: {
-        fontSize: 14,
+        fontFamily: FONT_FAMILY.body700,
+        fontSize: 15,
         color: colors.textSecondary,
     },
     userName: {
-        fontSize: 24,
-        fontWeight: 'bold',
+        ...TEXT.pageTitle,
         color: colors.text,
         marginTop: 2,
     },
@@ -160,21 +164,25 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         flexDirection: 'row',
         gap: 8,
     },
+    // A round button with a thin rim, like the sync button beside it.
     settingsButton: {
-        padding: 10,
-        backgroundColor: colors.surface,
-        borderRadius: 12,
+        ...smallSurface(colors),
+        width: MIN_TOUCH_TARGET,
+        height: MIN_TOUCH_TARGET,
+        borderRadius: MIN_TOUCH_TARGET / 2,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     // Top right on the gear's button, ringed in the button's colour so it stands apart.
     syncDot: {
         position: 'absolute',
-        top: 5,
-        right: 5,
+        top: 4,
+        right: 4,
         width: 10,
         height: 10,
         borderRadius: 5,
         borderWidth: 2,
-        borderColor: colors.surface,
+        borderColor: colors.surfaceLight,
     },
 });
 

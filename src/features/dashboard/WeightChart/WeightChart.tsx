@@ -2,29 +2,31 @@
 import React from 'react';
 import type { ReactElement } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import Svg, { Path, Defs, LinearGradient, Stop, Line, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Path, Line, Text as SvgText } from 'react-native-svg';
 import { useTheme } from '@theme/ThemeContext';
-import { ACCENT_GRADIENT } from '@theme/colors';
 import type { ThemeColors } from '@theme/colors';
+import { FONT_FAMILY, TEXT } from '@theme/typography';
 import { formatDayMonthYear, fromLocalISODate } from '@core/utils/dates';
 import { useTranslations } from '@i18n/useTranslations';
-import { chartGeometry, monthKeyOf } from '@features/dashboard/weightChartData';
+import { CHART_PADDING, chartGeometry, monthKeyOf } from '@features/dashboard/weightChartData';
 import type { ChartPoint, WeightView } from '@features/dashboard/weightChartData';
 import strings from './WeightChart.i18n';
 
-/** Height of the chart in points. */
-export const CHART_HEIGHT = 180;
+/** Height of the chart in points, the date labels included. */
+export const CHART_HEIGHT = 150;
 
+// Sizes from the design (#243): a thick, round trend line and a ring for today.
+const LINE_WIDTH = 5.5;
+const AREA_OPACITY = 0.16;
+const END_RING_RADIUS = 9;
+const END_HOLE_RADIUS = 4.5;
+const GRID_WIDTH = 1.5;
+const GRID_DASH = '2 6';
 const AXIS_FONT_SIZE = 11;
-const AXIS_FONT_FAMILY = "-apple-system, 'Helvetica Neue', sans-serif";
-// The y-axis title sits this far from the left edge, turned on its side.
-const Y_TITLE_X = 8;
-// Distances of the x-axis labels and title from the bottom edge.
-const X_LABELS_FROM_BOTTOM = 20;
-const X_TITLE_FROM_BOTTOM = 4;
-// The tick labels sit this far left of the plot, and this far below their grid line's centre.
-const Y_LABEL_GAP = 5;
+// The weight labels start this far from the right edge; the date labels sit this far below the plot.
+const Y_LABEL_FROM_RIGHT = 22;
 const Y_LABEL_BASELINE_SHIFT = 4;
+const X_LABEL_BELOW_PLOT = 18;
 
 /** Props of {@link WeightChart}. */
 export interface WeightChartProps {
@@ -36,8 +38,9 @@ export interface WeightChartProps {
 }
 
 /**
- * The weight line chart, with a hint while there is no data and a single big
- * number while there is just one weigh-in.
+ * The weight trend: a soft curve of where the weight is heading, not every
+ * weigh-in, with a ring for the latest. A hint while there is no data, and a
+ * single big number while there is just one weigh-in.
  * @param props - Component props, see {@link WeightChartProps}
  * @returns The rendered chart
  */
@@ -65,75 +68,48 @@ const WeightChart = ({ points, view, width }: WeightChartProps): ReactElement =>
         );
     }
 
-    // Day number with a dot in the month view, the month's short name in the year view.
+    // Day and month in the month view, the month's short name in the year view.
     const labelOf = (point: ChartPoint): string =>
-        view === 'year' ? t(`common:month_${monthKeyOf(point.date)}`) : `${point.date.slice(8, 10)}.`;
-    const { linePath, areaPath, yTicks, xTicks, padding } = chartGeometry(points, view, { width, height: CHART_HEIGHT }, labelOf);
-    const plotMiddleY = (padding.top + CHART_HEIGHT - padding.bottom) / 2;
-    const axisText = { fontSize: AXIS_FONT_SIZE, fill: colors.textSecondary, fontFamily: AXIS_FONT_FAMILY };
+        view === 'year' ? t(`common:month_${monthKeyOf(point.date)}`) : `${point.date.slice(8, 10)}.${point.date.slice(5, 7)}.`;
+    const { linePath, areaPath, yTicks, xTicks, end, plotBottom } = chartGeometry(points, { width, height: CHART_HEIGHT }, labelOf);
+    const axisText = { fontSize: AXIS_FONT_SIZE, fill: colors.textMuted, fontFamily: FONT_FAMILY.body700 };
+    const plotRight = width - CHART_PADDING.right;
 
     return (
         <Svg width={width} height={CHART_HEIGHT}>
-            <Defs>
-                <LinearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
-                    <Stop offset="0" stopColor={ACCENT_GRADIENT.purple} stopOpacity="0.6" />
-                    <Stop offset="0.5" stopColor={ACCENT_GRADIENT.blue} stopOpacity="0.3" />
-                    <Stop offset="1" stopColor={ACCENT_GRADIENT.cyan} stopOpacity="0.1" />
-                </LinearGradient>
-            </Defs>
-
             {yTicks.map(tick => (
                 <Line
                     key={`grid-${tick.label}`}
-                    x1={padding.left}
+                    x1={0}
                     y1={tick.position}
-                    x2={width - padding.right}
+                    x2={plotRight}
                     y2={tick.position}
-                    stroke={colors.surfaceLight}
-                    strokeWidth="1"
-                    strokeDasharray="4,4"
+                    stroke={colors.line}
+                    strokeWidth={GRID_WIDTH}
+                    strokeDasharray={GRID_DASH}
+                    strokeLinecap="round"
                 />
             ))}
-
-            <Path d={areaPath} fill="url(#areaGradient)" />
-            <Path d={linePath} stroke={ACCENT_GRADIENT.purple} strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-
-            <SvgText
-                {...axisText}
-                x={Y_TITLE_X}
-                y={plotMiddleY}
-                textAnchor="middle"
-                transform={`rotate(-90, ${Y_TITLE_X}, ${plotMiddleY})`}
-            >
-                {t('common:kg')}
-            </SvgText>
-
             {yTicks.map(tick => (
-                <SvgText
-                    key={`y-${tick.label}`}
-                    {...axisText}
-                    x={padding.left - Y_LABEL_GAP}
-                    y={tick.position + Y_LABEL_BASELINE_SHIFT}
-                    textAnchor="end"
-                >
+                <SvgText key={`y-${tick.label}`} {...axisText} x={width - Y_LABEL_FROM_RIGHT} y={tick.position + Y_LABEL_BASELINE_SHIFT}>
                     {tick.label}
                 </SvgText>
             ))}
 
-            {xTicks.map(tick => (
-                <SvgText key={`x-${tick.position}`} {...axisText} x={tick.position} y={CHART_HEIGHT - X_LABELS_FROM_BOTTOM} textAnchor="middle">
-                    {tick.label}
-                </SvgText>
-            ))}
+            <Path d={areaPath} fill={colors.primary} fillOpacity={AREA_OPACITY} />
+            <Path d={linePath} stroke={colors.primary} strokeWidth={LINE_WIDTH} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <Circle cx={end.x} cy={end.y} r={END_RING_RADIUS} fill={colors.primary} />
+            <Circle cx={end.x} cy={end.y} r={END_HOLE_RADIUS} fill={colors.surface} />
 
-            <SvgText
-                {...axisText}
-                x={padding.left + (width - padding.left - padding.right) / 2}
-                y={CHART_HEIGHT - X_TITLE_FROM_BOTTOM}
-                textAnchor="middle"
-            >
-                {view === 'year' ? t('chartMonth') : t('chartDay')}
-            </SvgText>
+            {xTicks.map((tick, index) => {
+                // The outer labels lean inwards, so they are not cut off at the edges.
+                const anchor = index === 0 ? 'start' : index === xTicks.length - 1 ? 'end' : 'middle';
+                return (
+                    <SvgText key={`x-${tick.position}`} {...axisText} x={tick.position} y={plotBottom + X_LABEL_BELOW_PLOT} textAnchor={anchor}>
+                        {tick.label}
+                    </SvgText>
+                );
+            })}
         </Svg>
     );
 };
@@ -146,15 +122,16 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         padding: 20,
     },
     noData: {
+        ...TEXT.secondary,
         color: colors.textSecondary,
         textAlign: 'center',
     },
     singleWeight: {
+        ...TEXT.cardNumber,
         color: colors.text,
-        fontSize: 24,
-        fontWeight: 'bold',
     },
     singleDate: {
+        ...TEXT.secondary,
         color: colors.textSecondary,
         marginTop: 8,
     },

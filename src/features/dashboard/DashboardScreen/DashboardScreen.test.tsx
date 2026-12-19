@@ -65,7 +65,7 @@ describe('DashboardScreen', () => {
         jest.mocked(loadUserProfile).mockResolvedValue({ ...profile, settings: normalizeProfileSettings({ startCountsPlanned: true }) });
         const planned = renderScreen();
         expect(await planned.findByTestId('today-counts-planned')).toBeTruthy();
-        expect(planned.getByText('2345')).toBeTruthy();
+        expect(planned.getByText(/^2\D?345$/)).toBeTruthy();
         expect(planned.queryAllByText('678')).toHaveLength(0);
     });
 

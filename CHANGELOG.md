@@ -71,6 +71,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Start in the new design: the greeting with your name large, the Today card with a picture of the
+  next meal, a round tick, today's calories large with what is left (or over) and a bar, and the
+  weight card with a smooth trend curve ending in a ring instead of points. Section headings carry
+  their link ("To the planner", "Log") (#243)
 - New colours, first step of the design refresh: a warmer, neutral dark mode with more contrast (lighter secondary text, cards that stand off the page) and a cream light mode, with a softer lime accent. The app now loads two rounded typefaces, Fredoka and Nunito, which the redesigned screens use from the next steps on (#243)
 - Start shows today's calories and macros once: the calorie ring under the *Today* card repeated what the card already shows with targets and bars, and is gone (#243)
 - Settings are tidied into pages: the first view lists *General* (dark mode, language, week start, notifications), *Profile & goals*, *Cloud & Apple Health* (web app), *Data & backup* and, set apart, *Reset data*, each with what it holds; a tap opens its page and Back returns to the list. The version is shown below the list, and the cloud row carries the same dot as the gear on Start when the sync needs attention

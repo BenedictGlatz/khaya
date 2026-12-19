@@ -4,6 +4,7 @@ import type { ReactElement } from 'react';
 import { Animated, Easing, Platform, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
+import { MIN_TOUCH_TARGET, smallSurface } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
 import { SYNC_SPIN_DURATION_MS } from '@core/constants';
 import { getSyncSnapshot, syncNow } from '@core/sync';
@@ -76,11 +77,14 @@ const SyncButton = (): ReactElement | null => {
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
-    // The same square as the settings gear next to it.
+    // The same round button as the settings gear next to it.
     button: {
-        padding: 10,
-        backgroundColor: colors.surface,
-        borderRadius: 12,
+        ...smallSurface(colors),
+        width: MIN_TOUCH_TARGET,
+        height: MIN_TOUCH_TARGET,
+        borderRadius: MIN_TOUCH_TARGET / 2,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
 });
 
