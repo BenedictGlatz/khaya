@@ -1,5 +1,5 @@
 import { toLocalISODate } from '@core/utils/dates';
-import { defaultPhaseRange, phaseProgress, readStoredDate, isPhaseRunning } from './phaseDates';
+import { defaultPhaseRange, phaseDay, readStoredDate, isPhaseRunning } from './phaseDates';
 
 describe('defaultPhaseRange', () => {
     it('starts today and runs twelve weeks', () => {
@@ -23,21 +23,26 @@ describe('readStoredDate', () => {
     });
 });
 
-describe('phaseProgress', () => {
-    const range = { start: new Date(2026, 0, 1), end: new Date(2026, 0, 11) };
+describe('phaseDay', () => {
+    const range = { start: new Date(2026, 0, 1), end: new Date(2026, 0, 10) };
 
-    it('measures how far through the range a moment is', () => {
-        expect(phaseProgress(range, new Date(2026, 0, 6))).toBeCloseTo(0.5);
+    it('counts the start day as day 1, of all days including the end day', () => {
+        expect(phaseDay(range, new Date(2026, 0, 1, 18))).toEqual({ day: 1, total: 10, done: false, progress: 0 });
+        expect(phaseDay(range, new Date(2026, 0, 4)).day).toBe(4);
     });
 
-    it('stays between 0 and 1', () => {
-        expect(phaseProgress(range, new Date(2025, 11, 1))).toBe(0);
-        expect(phaseProgress(range, new Date(2026, 5, 1))).toBe(1);
+    it('is done on the end day and stays there after it', () => {
+        expect(phaseDay(range, new Date(2026, 0, 10))).toEqual({ day: 10, total: 10, done: true, progress: 1 });
+        expect(phaseDay(range, new Date(2026, 1, 1)).day).toBe(10);
     });
 
-    it('is 0 for an empty or reversed range instead of NaN', () => {
-        expect(phaseProgress({ start: range.end, end: range.start }, new Date(2026, 0, 6))).toBe(0);
-        expect(phaseProgress({ start: range.start, end: range.start }, new Date(2026, 0, 6))).toBe(0);
+    it('is day 0 before the start', () => {
+        expect(phaseDay(range, new Date(2025, 11, 30))).toEqual({ day: 0, total: 10, done: false, progress: 0 });
+    });
+
+    it('treats a reversed or one-day range as one day', () => {
+        expect(phaseDay({ start: range.end, end: range.start }, range.end).total).toBe(1);
+        expect(phaseDay({ start: range.start, end: range.start }, range.start)).toEqual({ day: 1, total: 1, done: true, progress: 1 });
     });
 });
 
