@@ -41,6 +41,10 @@ export default function HapticSwitch({ checked, onToggle, label }: HapticSwitchP
             right: OVERHANG,
             bottom: OVERHANG,
             left: OVERHANG,
+            // An input is a replaced element: the four insets alone leave it at its own small
+            // size in WebKit, so it is stretched over the parent explicitly.
+            width: `calc(100% + ${-2 * OVERHANG}px)`,
+            height: `calc(100% + ${-2 * OVERHANG}px)`,
             margin: 0,
             opacity: NEAR_INVISIBLE,
             cursor: 'pointer',

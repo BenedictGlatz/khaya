@@ -1,11 +1,13 @@
 /**
  * The weight chart's data and drawing arithmetic, free of React and SVG:
- * which weigh-ins a view shows, the latest change, and the paths and axis
- * ticks for a given chart size.
+ * which weigh-ins a view shows, the latest change, and the trend curve and
+ * axis ticks for a given chart size.
  */
 import type { ISODate, WeightHistory } from '@core/storage/types';
 import { MONTH_KEYS, daysBetween, fromLocalISODate } from '@core/utils/dates';
 import type { MonthKey } from '@core/utils/dates';
+import { smoothWeights, trendCurve } from './weightTrend';
+import type { TrendPoint } from './weightTrend';
 
 /** The chart shows the last month day by day, or the last year month by month. */
 export type WeightView = 'month' | 'year';
@@ -15,16 +17,16 @@ export const MONTH_VIEW_DAYS = 30;
 /** The year view shows at most this many months. */
 export const YEAR_VIEW_MONTHS = 12;
 
-// Room the axes need around the plot, in points.
-const PADDING = { left: 48, right: 10, top: 10, bottom: 38 } as const;
+/** Room around the plot, in points: the weight labels sit on the right, the dates below. */
+export const CHART_PADDING = { left: 10, right: 34, top: 14, bottom: 26 } as const;
 // Space above and below the highest and lowest weight, in kg.
-const WEIGHT_MARGIN_KG = 1;
-// Horizontal grid lines, counted as gaps between them.
-const Y_TICK_INTERVALS = 5;
-// The month view labels at most this many days.
-const MAX_DAY_LABELS = 8;
-// The year view labels every other month once more than this many are shown.
-const MAX_MONTH_LABELS_UNTHINNED = 6;
+const WEIGHT_MARGIN_KG = 0.35;
+// Grid steps tried in turn, in kg; the first that gives at most this many lines wins.
+const GRID_STEPS_KG = [0.5, 1, 2, 5, 10] as const;
+const MAX_GRID_LINES = 4;
+// Up to this many weigh-ins each gets a date label; more get this many, spread out.
+const MAX_LABELLED_POINTS = 6;
+const SPREAD_LABELS = 5;
 
 /** One weigh-in as the chart draws it. */
 export interface ChartPoint {
@@ -40,13 +42,18 @@ export interface AxisTick {
 
 /** Everything needed to draw the chart. */
 export interface ChartGeometry {
+    /** The trend curve. */
     linePath: string;
+    /** The area under the curve, down to the bottom of the plot. */
     areaPath: string;
     /** Grid lines with their weight labels; `position` is the y coordinate. */
     yTicks: AxisTick[];
     /** Date labels; `position` is the x coordinate. */
     xTicks: AxisTick[];
-    padding: typeof PADDING;
+    /** Where the curve ends: today's weigh-in, drawn as a ring. */
+    end: { x: number; y: number };
+    /** The y coordinate of the plot's bottom edge. */
+    plotBottom: number;
 }
 
 // Every weigh-in, oldest first.
@@ -109,67 +116,79 @@ export const latestWeight = (history: WeightHistory): number | null => {
  */
 export const monthKeyOf = (date: ISODate): MonthKey => MONTH_KEYS[fromLocalISODate(date).getMonth()] ?? 'jan';
 
-// Which points get an x-axis label.
-const labelledIndexes = (count: number, view: WeightView): number[] => {
-    const indexes: number[] = [];
-    if (view === 'year') {
-        for (let index = 0; index < count; index += 1) {
-            if (count <= MAX_MONTH_LABELS_UNTHINNED || index % 2 === 0) indexes.push(index);
+// Which points get a date label: each of a few, otherwise five spread from the first to the last.
+const labelledIndexes = (count: number): number[] => {
+    if (count <= MAX_LABELLED_POINTS) return Array.from({ length: count }, (_, index) => index);
+    const indexes = new Set<number>();
+    for (let slot = 0; slot < SPREAD_LABELS; slot += 1) {
+        indexes.add(Math.round((slot / (SPREAD_LABELS - 1)) * (count - 1)));
+    }
+    return [...indexes];
+};
+
+// The grid lines between two weights: whole steps of the first size that gives few enough lines.
+const gridWeights = (from: number, to: number): number[] => {
+    for (const step of GRID_STEPS_KG) {
+        const weights: number[] = [];
+        for (let weight = Math.ceil(from / step) * step; weight <= to; weight += step) {
+            weights.push(Math.round(weight * 10) / 10);
         }
-        return indexes;
+        if (weights.length <= MAX_GRID_LINES) return weights;
     }
-    const step = Math.ceil(count / MAX_DAY_LABELS);
-    for (let index = 0; index < count; index += step) {
-        indexes.push(index);
-    }
-    return indexes;
+    return [];
 };
 
 /**
- * Lays out the chart: the line, the filled area under it, and the axis ticks.
- * @param points - At least two points, oldest first
- * @param view - Month or year, which decides how the x axis is labelled
+ * Lays out the chart: the trend curve, the area under it, the grid and the
+ * date labels. The weigh-ins sit by their dates, so a gap of three days is
+ * three times as wide as one of a day.
+ * @param points - At least two points on different days, oldest first
  * @param size - Chart width and height in points
  * @param size.width - Chart width
  * @param size.height - Chart height
- * @param labelOf - Turns a point into its x-axis label
- * @returns The paths and ticks
+ * @param labelOf - Turns a point into its date label
+ * @returns The paths, ticks and the end of the curve
  */
 export const chartGeometry = (
     points: ChartPoint[],
-    view: WeightView,
     size: { width: number; height: number },
     labelOf: (point: ChartPoint) => string,
 ): ChartGeometry => {
+    const firstDate = fromLocalISODate(points[0]?.date ?? '');
+    const trendPoints: TrendPoint[] = points.map(point => ({ x: daysBetween(firstDate, fromLocalISODate(point.date)), y: point.weight }));
     const weights = points.map(point => point.weight);
-    const minWeight = Math.floor(Math.min(...weights) - WEIGHT_MARGIN_KG);
-    const maxWeight = Math.ceil(Math.max(...weights) + WEIGHT_MARGIN_KG);
-    const weightRange = maxWeight - minWeight || 1;
+    const low = Math.min(...weights);
+    const high = Math.max(...weights);
+    const minWeight = low - WEIGHT_MARGIN_KG;
+    const maxWeight = high + WEIGHT_MARGIN_KG;
+    const lastX = trendPoints[trendPoints.length - 1]?.x || 1;
 
-    const plotWidth = size.width - PADDING.left - PADDING.right;
-    const plotHeight = size.height - PADDING.top - PADDING.bottom;
-    const baseline = size.height - PADDING.bottom;
-    const lastIndex = Math.max(points.length - 1, 1);
+    const plotRight = size.width - CHART_PADDING.right;
+    const plotBottom = size.height - CHART_PADDING.bottom;
+    const xOf = (days: number): number => CHART_PADDING.left + (days / lastX) * (plotRight - CHART_PADDING.left);
+    const yOf = (weight: number): number => CHART_PADDING.top + ((maxWeight - weight) / (maxWeight - minWeight)) * (plotBottom - CHART_PADDING.top);
+    const round = (value: number): string => value.toFixed(1);
 
-    const xOf = (index: number): number => PADDING.left + (index / lastIndex) * plotWidth;
-    const yOf = (weight: number): number => PADDING.top + plotHeight - ((weight - minWeight) / weightRange) * plotHeight;
+    const curve = trendCurve(smoothWeights(trendPoints), low, high);
+    const linePath = curve.map((point, index) => `${index === 0 ? 'M' : 'L'} ${round(xOf(point.x))} ${round(yOf(point.y))}`).join(' ');
+    const firstCurvePoint = curve[0];
+    const lastCurvePoint = curve[curve.length - 1];
+    const areaPath = firstCurvePoint && lastCurvePoint
+        ? `${linePath} L ${round(xOf(lastCurvePoint.x))} ${plotBottom} L ${round(xOf(firstCurvePoint.x))} ${plotBottom} Z`
+        : '';
 
-    // The line runs through every point; the area closes it down to the baseline.
-    const segments = points.map((point, index) => `${xOf(index)} ${yOf(point.weight)}`);
-    const linePath = `M ${segments.join(' L ')}`;
-    const areaPath = `M ${xOf(0)} ${baseline} L ${segments.join(' L ')} L ${xOf(points.length - 1)} ${baseline} Z`;
-
-    const yTicks: AxisTick[] = [];
-    for (let step = 0; step <= Y_TICK_INTERVALS; step += 1) {
-        const weight = minWeight + (weightRange / Y_TICK_INTERVALS) * step;
-        yTicks.push({ label: weight.toFixed(1), position: yOf(weight) });
-    }
+    const yTicks = gridWeights(minWeight, maxWeight).map(weight => ({
+        label: Number.isInteger(weight) ? String(weight) : weight.toFixed(1),
+        position: yOf(weight),
+    }));
 
     const xTicks: AxisTick[] = [];
-    for (const index of labelledIndexes(points.length, view)) {
+    for (const index of labelledIndexes(points.length)) {
         const point = points[index];
-        if (point) xTicks.push({ label: labelOf(point), position: xOf(index) });
+        const trendPoint = trendPoints[index];
+        if (point && trendPoint) xTicks.push({ label: labelOf(point), position: xOf(trendPoint.x) });
     }
 
-    return { linePath, areaPath, yTicks, xTicks, padding: PADDING };
+    const end = lastCurvePoint ? { x: xOf(lastCurvePoint.x), y: yOf(lastCurvePoint.y) } : { x: plotRight, y: plotBottom };
+    return { linePath, areaPath, yTicks, xTicks, end, plotBottom };
 };

@@ -42,7 +42,7 @@ test('a meal is checked off as eaten, and Start counts it', async ({ page }) => 
     expect((await todaysMeals(page)).lunch?.[0]?.consumedAt).toEqual(expect.any(String));
 
     await openTab(page, 'home', 'screen-dashboard');
-    await expect(page.getByTestId('screen-dashboard').getByText('All meals checked off. Nice work.')).toBeVisible();
+    await expect(page.getByTestId('screen-dashboard').getByText('All meals checked off.')).toBeVisible();
 });
 
 test('the week is ticked off in one go after asking, and the stock gives up what the meals used', async ({ page }) => {

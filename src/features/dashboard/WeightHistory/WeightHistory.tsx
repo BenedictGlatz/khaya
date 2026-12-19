@@ -4,15 +4,22 @@ import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
+import { FONT_FAMILY, TEXT } from '@theme/typography';
+import { CARD_EDGE_WIDTH, CARD_PADDING, PAGE_PADDING, cardSurface } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
+import SectionHeader from '@shared/SectionHeader';
 import WeightChart from '@features/dashboard/WeightChart';
 import WeightInputModal from '@features/dashboard/WeightInputModal';
 import type { WeightView } from '@features/dashboard/weightChartData';
 import { useWeightHistory } from './useWeightHistory';
 import strings from './WeightHistory.i18n';
 
-// The chart spans the screen minus the screen's and the card's side padding.
-const CHART_HORIZONTAL_INSET = 48;
+// The chart spans the screen minus the page's padding and the card's padding and rim.
+const CHART_HORIZONTAL_INSET = 2 * (PAGE_PADDING + CARD_PADDING + CARD_EDGE_WIDTH);
+// The month/year switch, from the design.
+const SWITCH_HEIGHT = 38;
+const SWITCH_PADDING = 3;
+
 const VIEWS: WeightView[] = ['month', 'year'];
 
 /** Props of {@link WeightHistory}. */
@@ -22,63 +29,52 @@ export interface WeightHistoryProps {
 }
 
 /**
- * The current weight with its latest change, a month/year toggle and the
- * weight chart. Tapping the weight opens the dialog to log a new one.
+ * The weight section on Start (#243): the current weight, a month/year switch
+ * and the weight trend. The current weight and the section's link open the
+ * dialog to log a new one.
  * @param props - Component props, see {@link WeightHistoryProps}
  * @returns The rendered weight section
  */
 const WeightHistory = ({ initialWeight = 0 }: WeightHistoryProps): ReactElement => {
-    const { colors } = useTheme();
+    const { colors, isDarkMode } = useTheme();
     const { t } = useTranslations(strings);
-    const styles = createStyles(colors);
+    const styles = createStyles(colors, isDarkMode);
     const { width: screenWidth } = useWindowDimensions();
     const [isLogging, setIsLogging] = useState(false);
-    const { view, setView, points, currentWeight, change, todayWeight, saveEntry } = useWeightHistory(initialWeight);
-
-    // Losing weight shows green, gaining red.
-    const trendColor = change < 0 ? colors.success : colors.error;
+    const { view, setView, points, currentWeight, todayWeight, saveEntry } = useWeightHistory(initialWeight);
 
     return (
-        <View style={styles.container}>
-            <TouchableOpacity style={styles.weightCard} onPress={() => setIsLogging(true)} activeOpacity={0.7} accessibilityRole="button" testID="weight-card">
-                <View>
-                    <Text style={styles.weightLabel}>{t('currentWeight')}</Text>
-                    <View style={styles.weightRow}>
+        <View>
+            <SectionHeader title={t('title')} actionLabel={t('log')} onAction={() => setIsLogging(true)} actionTestID="weight-log" />
+
+            <View style={styles.card}>
+                <View style={styles.topRow}>
+                    <TouchableOpacity onPress={() => setIsLogging(true)} activeOpacity={0.7} accessibilityRole="button" testID="weight-card">
                         <Text style={styles.weightValue}>
-                            {currentWeight > 0 ? t('weightKg', { weight: currentWeight }) : t('noWeight')}
+                            {currentWeight > 0 ? String(currentWeight) : t('noWeight')}
+                            <Text style={styles.weightUnit}> {t('common:kg')}</Text>
                         </Text>
-                        {change !== 0 ? (
-                            <View style={styles.trend}>
-                                <Text style={[styles.trendIcon, { color: trendColor }]}>{change < 0 ? '↘' : '↗'}</Text>
-                                <Text style={[styles.trendValue, { color: trendColor }]}>{change > 0 ? '+' : ''}{change}</Text>
-                            </View>
-                        ) : null}
+                        <Text style={styles.weightLabel}>{t('currentWeight')}</Text>
+                    </TouchableOpacity>
+
+                    <View style={styles.switch}>
+                        {VIEWS.map(option => {
+                            const isSelected = view === option;
+                            return (
+                                <TouchableOpacity
+                                    key={option}
+                                    style={[styles.switchButton, isSelected ? styles.switchButtonSelected : null]}
+                                    onPress={() => setView(option)}
+                                    accessibilityRole="button"
+                                    accessibilityState={{ selected: isSelected }}
+                                >
+                                    <Text style={[styles.switchText, isSelected ? styles.switchTextSelected : null]}>{t(option)}</Text>
+                                </TouchableOpacity>
+                            );
+                        })}
                     </View>
                 </View>
-                <Text style={styles.chevron}>›</Text>
-            </TouchableOpacity>
 
-            <View style={styles.toggleRow}>
-                <View style={styles.toggle}>
-                    <View style={[styles.toggleIndicator, view === 'year' ? styles.toggleIndicatorRight : null]} />
-                    {VIEWS.map(option => {
-                        const isSelected = view === option;
-                        return (
-                            <TouchableOpacity
-                                key={option}
-                                style={styles.toggleButton}
-                                onPress={() => setView(option)}
-                                accessibilityRole="button"
-                                accessibilityState={{ selected: isSelected }}
-                            >
-                                <Text style={[styles.toggleText, isSelected ? styles.toggleTextSelected : null]}>{t(option)}</Text>
-                            </TouchableOpacity>
-                        );
-                    })}
-                </View>
-            </View>
-
-            <View style={styles.chartCard}>
                 <WeightChart points={points} view={view} width={screenWidth - CHART_HORIZONTAL_INSET} />
             </View>
 
@@ -92,94 +88,55 @@ const WeightHistory = ({ initialWeight = 0 }: WeightHistoryProps): ReactElement 
     );
 };
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
-    container: {
-        marginTop: 16,
+const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.create({
+    card: {
+        ...cardSurface(colors, isDarkMode),
+        padding: CARD_PADDING,
+        gap: 12,
     },
-    weightCard: {
+    topRow: {
         flexDirection: 'row',
+        alignItems: 'center',
         justifyContent: 'space-between',
-        alignItems: 'center',
-        borderRadius: 16,
-        padding: 16,
-        marginBottom: 16,
-        backgroundColor: colors.surface,
-    },
-    weightLabel: {
-        fontSize: 13,
-        marginBottom: 4,
-        color: colors.textSecondary,
-    },
-    weightRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
     },
     weightValue: {
-        fontSize: 28,
-        fontWeight: 'bold',
+        ...TEXT.cardNumber,
         color: colors.text,
     },
-    trend: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginLeft: 12,
-    },
-    trendIcon: {
-        fontSize: 16,
-    },
-    trendValue: {
-        fontSize: 16,
-        fontWeight: '600',
-        marginLeft: 2,
-    },
-    chevron: {
-        fontSize: 28,
+    weightUnit: {
+        fontFamily: FONT_FAMILY.display600,
+        fontSize: 18,
         color: colors.textSecondary,
     },
-    toggleRow: {
-        alignItems: 'center',
-        marginBottom: 16,
+    weightLabel: {
+        ...TEXT.label,
+        color: colors.textMuted,
     },
-    toggle: {
+    // Month or year, on a raised strip; the chosen one filled with the accent.
+    switch: {
         flexDirection: 'row',
-        borderRadius: 20,
-        padding: 4,
-        position: 'relative',
-        backgroundColor: colors.surface,
-    },
-    toggleIndicator: {
-        position: 'absolute',
-        top: 4,
-        bottom: 4,
-        left: 4,
-        right: '50%',
-        borderRadius: 16,
+        padding: SWITCH_PADDING,
+        borderRadius: (SWITCH_HEIGHT + 2 * SWITCH_PADDING) / 2,
         backgroundColor: colors.surfaceLight,
+        borderWidth: 1,
+        borderColor: colors.line,
     },
-    toggleIndicatorRight: {
-        left: '50%',
-        right: 4,
+    switchButton: {
+        height: SWITCH_HEIGHT,
+        paddingHorizontal: 14,
+        borderRadius: SWITCH_HEIGHT / 2,
+        justifyContent: 'center',
     },
-    toggleButton: {
-        flex: 1,
-        alignItems: 'center',
-        zIndex: 1,
+    switchButtonSelected: {
+        backgroundColor: colors.primary,
     },
-    toggleText: {
-        paddingVertical: 10,
-        paddingHorizontal: 28,
+    switchText: {
+        fontFamily: FONT_FAMILY.body800,
         fontSize: 14,
         color: colors.textSecondary,
     },
-    toggleTextSelected: {
-        color: colors.text,
-        fontWeight: '600',
-    },
-    chartCard: {
-        borderRadius: 16,
-        padding: 12,
-        paddingTop: 16,
-        backgroundColor: colors.surface,
+    switchTextSelected: {
+        color: colors.onPrimary,
     },
 });
 

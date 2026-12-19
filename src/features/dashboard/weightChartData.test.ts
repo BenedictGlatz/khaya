@@ -57,28 +57,37 @@ describe('monthKeyOf', () => {
 
 describe('chartGeometry', () => {
     const points = [
-        { date: '2026-12-01', weight: 80 },
-        { date: '2026-12-05', weight: 81 },
-        { date: '2026-12-10', weight: 79 },
+        { date: '2026-12-13', weight: 95 },
+        { date: '2026-12-14', weight: 97.2 },
+        { date: '2026-12-16', weight: 97 },
+        { date: '2026-12-18', weight: 95.6 },
     ];
-    const geometry = chartGeometry(points, 'month', { width: 300, height: 180 }, point => point.date.slice(8));
+    const geometry = chartGeometry(points, { width: 320, height: 150 }, point => point.date.slice(8));
 
-    it('draws the line from the left padding to the right edge', () => {
-        expect(geometry.linePath.startsWith('M 48 ')).toBe(true);
-        expect(geometry.linePath.split(' L ')).toHaveLength(3);
-        expect(geometry.linePath.endsWith('290 ' + geometry.linePath.split(' ').pop())).toBe(true);
+    it('draws the curve from the left edge to the right of the plot', () => {
+        expect(geometry.linePath.startsWith('M 10.0 ')).toBe(true);
+        expect(geometry.end.x).toBeCloseTo(320 - 34);
     });
 
-    it('closes the area down to the baseline', () => {
-        expect(geometry.areaPath.startsWith('M 48 142 L')).toBe(true);
-        expect(geometry.areaPath.endsWith('L 290 142 Z')).toBe(true);
+    it('closes the area down to the bottom of the plot', () => {
+        expect(geometry.plotBottom).toBe(124);
+        expect(geometry.areaPath.endsWith('L 286.0 124 L 10.0 124 Z')).toBe(true);
     });
 
-    it('spans the weights with a kilogram to spare on six grid lines', () => {
-        expect(geometry.yTicks.map(tick => tick.label)).toEqual(['78.0', '78.8', '79.6', '80.4', '81.2', '82.0']);
+    it('sets the weigh-ins by their dates, not one after the other', () => {
+        // 14.12. is one day after the first, 16.12. three: three times as far along.
+        const [first, second, third] = geometry.xTicks;
+        if (!first || !second || !third) throw new Error('labels missing');
+        expect(third.position - first.position).toBeCloseTo(3 * (second.position - first.position));
     });
 
-    it('labels the points it has room for', () => {
-        expect(geometry.xTicks.map(tick => tick.label)).toEqual(['01', '05', '10']);
+    it('draws a grid line per whole kilo between the weights', () => {
+        expect(geometry.yTicks.map(tick => tick.label)).toEqual(['95', '96', '97']);
+    });
+
+    it('labels each of a few weigh-ins, and five of many', () => {
+        expect(geometry.xTicks.map(tick => tick.label)).toEqual(['13', '14', '16', '18']);
+        const many = Array.from({ length: 30 }, (_, day) => ({ date: `2026-11-${String(day + 1).padStart(2, '0')}`, weight: 96 + (day % 3) / 10 }));
+        expect(chartGeometry(many, { width: 320, height: 150 }, point => point.date).xTicks).toHaveLength(5);
     });
 });

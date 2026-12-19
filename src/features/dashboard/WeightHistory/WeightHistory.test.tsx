@@ -18,11 +18,11 @@ describe('WeightHistory', () => {
 
     it('shows the fallback weight and a hint while there are no weigh-ins', async () => {
         const { findByText, getByText } = renderSection(81);
-        expect(await findByText('WeightHistory:weightKg')).toBeTruthy();
+        expect(await findByText(/^81/)).toBeTruthy();
         expect(getByText('WeightChart:noData')).toBeTruthy();
     });
 
-    it('shows the latest weigh-in with its change', async () => {
+    it('shows the latest weigh-in', async () => {
         const today = new Date();
         const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
         jest.mocked(loadWeightHistory).mockResolvedValue({
@@ -30,7 +30,7 @@ describe('WeightHistory', () => {
             [toLocalISODate(today)]: { weight: 80, timestamp: '' },
         });
         const { findByText } = renderSection();
-        expect(await findByText('-0.5')).toBeTruthy();
+        expect(await findByText(/^80/)).toBeTruthy();
     });
 
     it('logs a weight for today through the dialog', async () => {
@@ -47,7 +47,7 @@ describe('WeightHistory', () => {
             [toLocalISODate(new Date())]: { weight: 98.3, timestamp: '' },
         });
         const { findByText, getByText, getByLabelText } = renderSection();
-        await findByText('WeightHistory:weightKg');
+        await findByText(/^98.3/);
         fireEvent.press(getByText('WeightHistory:currentWeight'));
         expect(getByLabelText('WeightInputModal:weight').props.value).toBe('98.3');
     });
@@ -74,6 +74,13 @@ describe('WeightHistory', () => {
             jest.useRealTimers();
             spy.mockRestore();
         }
-        expect(await findByText('WeightHistory:weightKg')).toBeTruthy();
+        expect(await findByText(/^98.3/)).toBeTruthy();
+    });
+
+    it('opens the dialog from the section link too', async () => {
+        const { getByText, getByLabelText } = renderSection();
+        await waitFor(() => expect(loadWeightHistory).toHaveBeenCalled());
+        fireEvent.press(getByText('WeightHistory:log'));
+        expect(getByLabelText('WeightInputModal:weight')).toBeTruthy();
     });
 });
