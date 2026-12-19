@@ -8,6 +8,8 @@ import HapticPressOverlay, { pressBelowOverlay } from '@shared/HapticPressOverla
 import SelectionCheckbox from '@shared/SelectionCheckbox';
 import type { SelectionState } from '@shared/useSelection';
 import { FLOATING_BUTTON_BOTTOM } from '@core/constants';
+import { TEXT } from '@theme/typography';
+import { PAGE_PADDING, SMALL_EDGE_WIDTH } from '@theme/surfaces';
 import strings from './SelectionBar.i18n';
 
 /** Props of {@link SelectionBar}. */
@@ -48,7 +50,7 @@ const SelectionBar = ({ count, allState, onCancel, onToggleAll, onDelete, testID
 
     return (
         <>
-            <View style={[styles.bar, { backgroundColor: colors.surface, borderColor: colors.surfaceLight }]}>
+            <View style={[styles.bar, { backgroundColor: colors.surface, borderColor: colors.edge }]}>
                 <TouchableOpacity
                     testID={`${testIDPrefix}-cancel`}
                     onPress={onCancel}
@@ -99,7 +101,7 @@ const SelectionBar = ({ count, allState, onCancel, onToggleAll, onDelete, testID
 
 // The round button matches the + button it replaces.
 const ROUND_BUTTON_SIZE = 56;
-const SIDE_MARGIN = 20;
+const SIDE_MARGIN = PAGE_PADDING;
 const GAP_TO_BUTTON = 12;
 
 const styles = StyleSheet.create({
@@ -114,24 +116,22 @@ const styles = StyleSheet.create({
         gap: 14,
         paddingHorizontal: 16,
         borderRadius: ROUND_BUTTON_SIZE / 2,
-        borderWidth: 1,
+        borderWidth: SMALL_EDGE_WIDTH,
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.3,
         shadowRadius: 8,
         elevation: 8,
     },
     count: {
+        ...TEXT.button,
         flex: 1,
-        fontSize: 16,
-        fontWeight: '600',
     },
     allButton: {
         flexDirection: 'row',
         alignItems: 'center',
     },
     allText: {
-        fontSize: 15,
-        fontWeight: '600',
+        ...TEXT.link,
     },
     disabled: {
         opacity: 0.4,

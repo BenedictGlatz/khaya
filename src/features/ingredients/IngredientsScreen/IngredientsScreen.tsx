@@ -1,6 +1,7 @@
+/* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React, { useState, useCallback } from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StyleSheet, StatusBar, TouchableOpacity, FlatList } from 'react-native';
+import { View, Text, StyleSheet, StatusBar, FlatList } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { useTheme } from '@theme/ThemeContext';
@@ -10,15 +11,19 @@ import type { Ingredient, IngredientInput, SectionNames } from '@core/storage/ty
 import { confirmAlert, messageAlert } from '@core/utils/confirmAlert';
 import AddIngredientModal from '@features/ingredients/AddIngredientModal';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
-import { PlusIcon } from '@shared/icons';
 import SelectionBar from '@shared/SelectionBar';
-import SelectionCheckbox from '@shared/SelectionCheckbox';
+import SelectableRow from '@shared/SelectableRow';
+import ScreenHeader from '@shared/ScreenHeader';
+import FloatingAddButton from '@shared/FloatingAddButton';
+import Tag from '@shared/Tag';
 import { useSelection } from '@shared/useSelection';
-import HapticPressOverlay, { pressBelowOverlay } from '@shared/HapticPressOverlay';
 import { tapFeedback } from '@core/haptics';
+import type { ThemeColors } from '@theme/colors';
+import { TEXT } from '@theme/typography';
+import { LIST_ITEM_GAP, PAGE_PADDING } from '@theme/surfaces';
 import strings from './IngredientsScreen.i18n';
 import { dishesUsing, namedDishes } from '@features/ingredients/ingredientUse';
-import { FLOATING_BUTTON_BOTTOM, FLOATING_BUTTON_CLEARANCE, TOP_FADE_HEIGHT } from '@core/constants';
+import { FLOATING_BUTTON_CLEARANCE, TOP_FADE_HEIGHT } from '@core/constants';
 import SearchField from '@shared/SearchField';
 import { matchesSearch } from '@core/utils/search';
 
@@ -33,6 +38,7 @@ const byName = (a: Ingredient, b: Ingredient): number => a.name.localeCompare(b.
  */
 const IngredientsScreen = (): ReactElement => {
     const { colors, isDarkMode } = useTheme();
+    const styles = createStyles(colors);
     const { t } = useTranslations(strings);
     const [ingredients, setIngredients] = useState<Ingredient[]>([]);
     const [search, setSearch] = useState('');
@@ -129,48 +135,28 @@ const IngredientsScreen = (): ReactElement => {
         const handlePress = (): void => (selection.selecting ? choose(item.id) : openModal(item));
         const handleLongPress = (): void => choose(item.id);
         return (
-            <TouchableOpacity
+            <SelectableRow
                 testID={`ingredient-row-${item.id}`}
-                style={[styles.ingredientItem, { backgroundColor: colors.surface }]}
-                // On the web the overlay below handles both and lets swipes through to the pager.
-                onPress={pressBelowOverlay(handlePress)}
-                onLongPress={pressBelowOverlay(handleLongPress)}
+                checkTestID={`ingredient-check-${item.id}`}
+                selecting={selection.selecting}
+                checked={checked}
+                onPress={handlePress}
+                onLongPress={handleLongPress}
+                label={item.name}
             >
-                {selection.selecting ? <SelectionCheckbox checked={checked} testID={`ingredient-check-${item.id}`} /> : null}
-                <View style={styles.ingredientInfo}>
-                    <View style={styles.ingredientHeader}>
-                        <Text style={[styles.ingredientName, { color: colors.text }]}>{item.name}</Text>
-                        {section ? (
-                            <View style={[styles.sectionBadge, { backgroundColor: colors.background }]}>
-                                <Text style={[styles.sectionBadgeNum, { color: colors.primaryText }]}>{section}</Text>
-                                <Text style={[styles.sectionBadgeText, { color: colors.textSecondary }]} numberOfLines={1}>
-                                    {sectionNames[section] || t('section', { num: section })}
-                                </Text>
-                            </View>
-                        ) : null}
-                    </View>
-                    <View style={styles.ingredientDetails}>
-                        <Text style={[styles.detailText, { color: colors.textSecondary }]}>
-                            {t('stock', { grams: item.gramsInStock })}
-                        </Text>
-                        <Text style={[styles.detailText, { color: colors.textSecondary }]}> | </Text>
-                        <Text style={[styles.detailText, { color: colors.textSecondary }]}>
-                            {t('perPkg', { grams: item.gramsPerPackage })}
-                        </Text>
-                        <Text style={[styles.detailText, { color: colors.textSecondary }]}> | </Text>
-                        <Text style={[styles.detailText, { color: colors.primaryText }]}>
-                            {t('pricePerKg', { price: item.pricePerKg.toFixed(2) })}
-                        </Text>
-                    </View>
+                <View style={styles.ingredientHeader}>
+                    <Text style={styles.ingredientName} numberOfLines={2}>{item.name}</Text>
+                    <Text style={styles.price}>{t('pricePerKg', { price: item.pricePerKg.toFixed(2) })}</Text>
                 </View>
-                <HapticPressOverlay
-                    checked={checked}
-                    tapTicks={selection.selecting}
-                    onPress={handlePress}
-                    onLongPress={handleLongPress}
-                    label={item.name}
-                />
-            </TouchableOpacity>
+                <View style={styles.ingredientDetails}>
+                    <Text style={styles.detailText}>
+                        {t('stock', { grams: item.gramsInStock })} • {t('perPkg', { grams: item.gramsPerPackage })}
+                    </Text>
+                    {section ? (
+                        <Tag label={`${section}. ${sectionNames[section] || t('section', { num: section })}`} />
+                    ) : null}
+                </View>
+            </SelectableRow>
         );
     };
 
@@ -183,7 +169,7 @@ const IngredientsScreen = (): ReactElement => {
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
             <View style={styles.header}>
-                <Text style={[styles.headerTitle, { color: colors.text }]}>{t('title')}</Text>
+                <ScreenHeader title={t('title')} />
             </View>
 
             {ingredients.length > 0 ? <SearchField value={search} onChangeText={setSearch} testID="ingredients-search" /> : null}
@@ -195,7 +181,7 @@ const IngredientsScreen = (): ReactElement => {
                 contentContainerStyle={styles.listContent}
                 ListEmptyComponent={
                     <View style={styles.emptyContainer}>
-                        <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
+                        <Text style={styles.emptyText}>
                             {search ? t('noMatches', { search }) : t('empty')}
                         </Text>
                     </View>
@@ -215,14 +201,7 @@ const IngredientsScreen = (): ReactElement => {
                     testIDPrefix="ingredients-selection"
                 />
             ) : (
-                <TouchableOpacity
-                    testID="ingredients-add"
-                    style={[styles.fab, { backgroundColor: colors.primary }]}
-                    onPress={() => openModal(null)}
-                    activeOpacity={0.8}
-                >
-                    <PlusIcon color={colors.onPrimary} size={28} strokeWidth={2.5} />
-                </TouchableOpacity>
+                <FloatingAddButton testID="ingredients-add" onPress={() => openModal(null)} accessibilityLabel={t('add')} />
             )}
 
             <AddIngredientModal
@@ -237,72 +216,49 @@ const IngredientsScreen = (): ReactElement => {
     );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
     // Starts the screen below the fade under the status bar (TopFade).
     container: {
         flex: 1,
         paddingTop: TOP_FADE_HEIGHT,
     },
     header: {
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingHorizontal: 20,
-        paddingVertical: 16,
-    },
-    headerTitle: {
-        fontSize: 20,
-        fontWeight: '600',
+        paddingHorizontal: PAGE_PADDING,
+        paddingTop: 16,
+        paddingBottom: 16,
     },
     listContent: {
-        padding: 16,
+        paddingHorizontal: PAGE_PADDING,
+        paddingTop: 4,
         paddingBottom: FLOATING_BUTTON_CLEARANCE,
-    },
-    ingredientItem: {
-        // A long press chooses the item; in a browser it must not select the text as well.
-        userSelect: 'none',
-        flexDirection: 'row',
-        alignItems: 'center',
-        padding: 16,
-        borderRadius: 12,
-        marginBottom: 12,
-    },
-    ingredientInfo: {
-        flex: 1,
+        gap: LIST_ITEM_GAP,
     },
     ingredientHeader: {
         flexDirection: 'row',
-        alignItems: 'center',
+        alignItems: 'flex-start',
         justifyContent: 'space-between',
+        gap: 10,
         marginBottom: 4,
     },
     ingredientName: {
-        fontSize: 16,
-        fontWeight: '600',
+        ...TEXT.listItem,
+        color: colors.text,
         flexShrink: 1,
     },
-    sectionBadge: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: 8,
-        paddingVertical: 3,
-        borderRadius: 10,
-        gap: 4,
-        marginLeft: 8,
-    },
-    sectionBadgeNum: {
-        fontSize: 12,
-        fontWeight: '700',
-    },
-    sectionBadgeText: {
-        fontSize: 12,
-        maxWidth: 100,
+    price: {
+        ...TEXT.link,
+        color: colors.primaryText,
     },
     ingredientDetails: {
         flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'space-between',
+        flexWrap: 'wrap',
+        gap: 8,
     },
     detailText: {
-        fontSize: 14,
+        ...TEXT.secondary,
+        color: colors.textSecondary,
     },
     emptyContainer: {
         flex: 1,
@@ -311,23 +267,9 @@ const styles = StyleSheet.create({
         paddingTop: 60,
     },
     emptyText: {
-        fontSize: 16,
-        fontStyle: 'italic',
+        ...TEXT.secondary,
+        color: colors.textSecondary,
         textAlign: 'center',
-    },
-    fab: {
-        position: 'absolute',
-        right: 20,
-        bottom: FLOATING_BUTTON_BOTTOM,
-        width: 56,
-        height: 56,
-        borderRadius: 28,
-        alignItems: 'center',
-        justifyContent: 'center',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 8,
-        elevation: 8,
     },
 });
 

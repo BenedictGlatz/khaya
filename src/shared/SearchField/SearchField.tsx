@@ -4,6 +4,9 @@ import { StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
 import { CloseIcon } from '@shared/icons';
+import { TEXT } from '@theme/typography';
+import { MIN_TOUCH_TARGET, PAGE_PADDING, SMALL_EDGE_WIDTH } from '@theme/surfaces';
+import { SearchIcon } from './SearchIcon';
 import strings from './SearchField.i18n';
 
 const CLEAR_HIT_SLOP = { top: 10, bottom: 10, left: 10, right: 10 };
@@ -28,7 +31,8 @@ const SearchField = ({ value, onChangeText, testID }: SearchFieldProps): ReactEl
     const { t } = useTranslations(strings);
 
     return (
-        <View style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.surfaceLight }]}>
+        <View style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.edge }]}>
+            <SearchIcon color={colors.textMuted} />
             <TextInput
                 testID={testID}
                 style={[styles.input, { color: colors.text }]}
@@ -54,15 +58,17 @@ const styles = StyleSheet.create({
     box: {
         flexDirection: 'row',
         alignItems: 'center',
-        borderRadius: 12,
-        borderWidth: 1,
-        paddingHorizontal: 14,
-        marginHorizontal: 20,
-        marginBottom: 12,
+        minHeight: MIN_TOUCH_TARGET + 4,
+        borderRadius: (MIN_TOUCH_TARGET + 4) / 2,
+        borderWidth: SMALL_EDGE_WIDTH,
+        paddingHorizontal: 16,
+        gap: 10,
+        marginHorizontal: PAGE_PADDING,
+        marginBottom: 14,
     },
     input: {
+        ...TEXT.link,
         flex: 1,
-        fontSize: 16,
         paddingVertical: 10,
     },
 });
