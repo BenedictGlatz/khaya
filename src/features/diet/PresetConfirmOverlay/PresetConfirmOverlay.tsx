@@ -6,6 +6,7 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
 import common from '@i18n/common.i18n';
+import { FONT_FAMILY } from '@theme/typography';
 
 // Alpha suffix for the cancel button's faint border.
 const CANCEL_BORDER_ALPHA = '40';
@@ -91,11 +92,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     title: {
         fontSize: 18,
-        fontWeight: '700',
+        fontFamily: FONT_FAMILY.body800,
         marginBottom: 8,
         color: colors.text,
     },
     message: {
+        fontFamily: FONT_FAMILY.body600,
         fontSize: 14,
         lineHeight: 20,
         marginBottom: 20,
@@ -126,7 +128,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     buttonText: {
         fontSize: 14,
-        fontWeight: '600',
+        fontFamily: FONT_FAMILY.body700,
         color: colors.onPrimary,
     },
     cancelText: {

@@ -10,6 +10,7 @@ import { createSettingsStyles } from '@features/settings/settingsStyles';
 import { PHASE_PERCENT_LIMITS, phaseCalories, sliderPercent } from '@features/settings/phaseSettings';
 import type { AdjustablePhase } from '@features/settings/phaseSettings';
 import strings from './PhaseCard.i18n';
+import { FONT_FAMILY } from '@theme/typography';
 
 // Longest text the number fields take: "-50" plus a spare digit, as before.
 const NUMBER_FIELD_MAX_LENGTH = 4;
@@ -166,6 +167,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         paddingTop: 12,
     },
     rangeLabel: {
+        fontFamily: FONT_FAMILY.body600,
         fontSize: 14,
     },
 });

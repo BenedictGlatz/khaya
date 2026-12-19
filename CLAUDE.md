@@ -302,7 +302,7 @@ cannot see the theme.
 Text and icons drawn on a `primary` fill use `colors.onPrimary`, not a hard-coded `#0F0F0F`; the accent
 as text or a line on a card is `colors.primaryText`. Type and shapes of the design refresh live next to
 the colours ([ADR 0024](docs/adr/0024-design-tokens-from-the-redesign.md)): `TEXT` styles in
-`typography.ts` (Fredoka and Nunito, set by `fontFamily`, never `fontWeight`) and `cardSurface()` in
+`typography.ts` (Fredoka and Nunito, set by `fontFamily`, never `fontWeight`; a `no-restricted-syntax` lint rule refuses `fontWeight`) and `cardSurface()` in
 `surfaces.ts`.
 
 Pages are built from the redesign's shared parts, not restyled by hand: `ScreenHeader` (title, buttons

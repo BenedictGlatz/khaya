@@ -11,6 +11,7 @@ import { useTranslations } from '@i18n/useTranslations';
 import type { RootScreenProps } from '@navigation/types';
 import strings from './WelcomeScreen.i18n';
 import { TOP_FADE_HEIGHT } from '@core/constants';
+import { FONT_FAMILY } from '@theme/typography';
 
 // Leaf/sprout mark shown above the app name, in the theme's colors.
 const Logo = ({ colors }: { colors: ThemeColors }): ReactElement => (
@@ -115,17 +116,18 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     title: {
         fontSize: 40,
-        fontWeight: 'bold',
+        fontFamily: FONT_FAMILY.display700,
         color: colors.text,
         lineHeight: 48,
     },
     taglineTitle: {
         fontSize: 24,
-        fontWeight: '600',
+        fontFamily: FONT_FAMILY.display600,
         color: colors.primaryText,
         lineHeight: 32,
     },
     taglineSubtitle: {
+        fontFamily: FONT_FAMILY.body600,
         fontSize: 14,
         color: colors.textSecondary,
         marginTop: 12,

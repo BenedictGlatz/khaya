@@ -10,6 +10,7 @@ import { LoadIcon, PlusCircleIcon, SaveIcon } from '@features/diet/DietIcons';
 import type { DietIconProps } from '@features/diet/DietIcons';
 import { createPresetStyles } from '@features/diet/presetStyles';
 import strings from './PresetMenuHome.i18n';
+import { FONT_FAMILY } from '@theme/typography';
 
 // Alpha suffix for the tinted square behind each entry's icon.
 const ICON_TINT_ALPHA = '20';
@@ -87,10 +88,11 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     entryTitle: {
         fontSize: 15,
-        fontWeight: '600',
+        fontFamily: FONT_FAMILY.body700,
         color: colors.text,
     },
     entrySubtitle: {
+        fontFamily: FONT_FAMILY.body600,
         fontSize: 12,
         marginTop: 2,
         color: colors.textSecondary,

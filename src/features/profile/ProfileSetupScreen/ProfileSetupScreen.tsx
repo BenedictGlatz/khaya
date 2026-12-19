@@ -19,6 +19,7 @@ import strings from './ProfileSetupScreen.i18n';
 import { messageAlert } from '@core/utils/confirmAlert';
 import { TOP_FADE_HEIGHT } from '@core/constants';
 import BirthdayField from '@features/profile/BirthdayField';
+import { FONT_FAMILY } from '@theme/typography';
 
 const GENDERS: FormGender[] = ['M', 'F'];
 
@@ -171,11 +172,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     title: {
         fontSize: 32,
-        fontWeight: 'bold',
+        fontFamily: FONT_FAMILY.body800,
         color: colors.text,
         marginBottom: 8,
     },
     subtitle: {
+        fontFamily: FONT_FAMILY.body600,
         fontSize: 16,
         color: colors.textSecondary,
     },
@@ -184,7 +186,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     sectionTitle: {
         fontSize: 20,
-        fontWeight: '600',
+        fontFamily: FONT_FAMILY.body700,
         color: colors.primaryText,
         marginBottom: 8,
     },
@@ -193,7 +195,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     label: {
         fontSize: 14,
-        fontWeight: '500',
+        fontFamily: FONT_FAMILY.body600,
         color: colors.textSecondary,
         marginBottom: 8,
     },
@@ -217,7 +219,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     genderButtonText: {
         fontSize: 14,
-        fontWeight: '500',
+        fontFamily: FONT_FAMILY.body600,
         color: colors.textSecondary,
     },
     genderButtonTextActive: {

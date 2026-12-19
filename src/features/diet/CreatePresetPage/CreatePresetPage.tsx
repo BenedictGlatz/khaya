@@ -15,6 +15,7 @@ import type { PlannerDay } from '@features/diet/plannerWeek';
 import { toPlannerSlot } from '@features/diet/mealSlots';
 import { EMPTY_DRAFT, addDraftDish, addDraftSnack, draftSlots, removeDraftDish, removeDraftSnack } from '@features/diet/presetDraft';
 import strings from './CreatePresetPage.i18n';
+import { FONT_FAMILY } from '@theme/typography';
 
 // Alpha suffix for the dashed border of the add-snack button.
 const ADD_SNACK_BORDER_ALPHA = '40';
@@ -163,7 +164,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     tabText: {
         fontSize: 13,
-        fontWeight: '600',
+        fontFamily: FONT_FAMILY.body700,
         color: colors.textSecondary,
     },
     tabTextActive: {
@@ -191,7 +192,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     addSnackText: {
         fontSize: 13,
-        fontWeight: '600',
+        fontFamily: FONT_FAMILY.body700,
         color: colors.primaryText,
     },
     saveButton: {

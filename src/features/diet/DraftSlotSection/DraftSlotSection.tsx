@@ -9,6 +9,7 @@ import { useTranslations } from '@i18n/useTranslations';
 import { FoodIcon } from '@features/diet/DietIcons';
 import { CloseIcon, TrashIcon } from '@shared/icons';
 import strings from '@features/diet/CreatePresetPage/CreatePresetPage.i18n';
+import { FONT_FAMILY } from '@theme/typography';
 
 // Alpha suffixes for the tinted buttons and the picker's border.
 const BUTTON_TINT_ALPHA = '20';
@@ -125,7 +126,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     label: {
         fontSize: 12,
-        fontWeight: '700',
+        fontFamily: FONT_FAMILY.body800,
         letterSpacing: 0.5,
         color: colors.textSecondary,
     },
@@ -147,7 +148,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     addText: {
         fontSize: 12,
-        fontWeight: '600',
+        fontFamily: FONT_FAMILY.body700,
         color: colors.primaryText,
     },
     dish: {
@@ -162,13 +163,14 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     dishName: {
         flex: 1,
         fontSize: 14,
-        fontWeight: '500',
+        fontFamily: FONT_FAMILY.body600,
         color: colors.text,
     },
     removeButton: {
         padding: 4,
     },
     empty: {
+        fontFamily: FONT_FAMILY.body600,
         fontSize: 12,
         fontStyle: 'italic',
         paddingVertical: 6,
@@ -196,10 +198,11 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     pickerName: {
         fontSize: 14,
-        fontWeight: '500',
+        fontFamily: FONT_FAMILY.body600,
         color: colors.text,
     },
     pickerMeta: {
+        fontFamily: FONT_FAMILY.body600,
         fontSize: 12,
         color: colors.textSecondary,
     },
