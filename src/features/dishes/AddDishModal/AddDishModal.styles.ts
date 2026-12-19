@@ -1,5 +1,7 @@
 // Styles for AddDishModal. The ingredient picker and the totals card carry their own.
 import { StyleSheet } from 'react-native';
+import { FONT_FAMILY, TEXT } from '@theme/typography';
+import { LIST_ITEM_GAP, PAGE_PADDING } from '@theme/surfaces';
 
 export const styles = StyleSheet.create({
     keyboardAvoider: {
@@ -8,68 +10,31 @@ export const styles = StyleSheet.create({
     container: {
         flex: 1,
     },
-    header: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        paddingHorizontal: 20,
-        paddingVertical: 16,
-        borderBottomWidth: 1,
-        borderBottomColor: 'rgba(255,255,255,0.1)',
-    },
-    title: {
-        fontSize: 20,
-        fontWeight: '600',
-    },
-    closeButton: {
-        padding: 8,
-    },
     content: {
         flex: 1,
-        paddingHorizontal: 20,
+        paddingHorizontal: PAGE_PADDING,
     },
     section: {
-        marginTop: 24,
+        marginTop: 12,
     },
-    sectionHeader: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 16,
-    },
-    sectionTitle: {
-        fontSize: 16,
-        fontWeight: '600',
-    },
-    addButton: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: 12,
-        paddingVertical: 8,
-        borderRadius: 8,
-        gap: 4,
-    },
-    addButtonText: {
-        fontWeight: '600',
-        fontSize: 14,
+    // Room between a section's heading and its first row.
+    sectionGap: {
+        height: 12,
     },
     ingredientRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        padding: 12,
-        borderRadius: 8,
-        marginBottom: 8,
+        marginBottom: LIST_ITEM_GAP,
     },
     ingredientInfo: {
         flex: 1,
         flexShrink: 1,
     },
     ingredientName: {
-        fontSize: 14,
-        fontWeight: '500',
+        ...TEXT.link,
     },
     ingredientMacros: {
-        fontSize: 12,
+        ...TEXT.axis,
         marginTop: 2,
     },
     gramsInputContainer: {
@@ -82,8 +47,8 @@ export const styles = StyleSheet.create({
         width: 80,
     },
     gramLabel: {
+        fontFamily: FONT_FAMILY.body600,
         fontSize: 14,
-        fontWeight: '500',
         marginLeft: 8,
     },
     gramsField: {
@@ -93,12 +58,13 @@ export const styles = StyleSheet.create({
         padding: 8,
     },
     emptyText: {
+        ...TEXT.secondary,
         textAlign: 'center',
-        fontStyle: 'italic',
         paddingVertical: 20,
     },
     footer: {
-        padding: 20,
+        paddingHorizontal: PAGE_PADDING,
+        paddingTop: 12,
         paddingBottom: 32,
     },
 });

@@ -1,10 +1,13 @@
 import React from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Pressable, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
 import type { Ingredient } from '@core/storage/types';
-import { CloseIcon } from '@shared/icons';
+import SheetHeader from '@shared/SheetHeader';
+import Card from '@shared/Card';
+import { TEXT } from '@theme/typography';
+import { CARD_RADIUS, LIST_ITEM_GAP, PAGE_PADDING } from '@theme/surfaces';
 import strings from './IngredientPicker.i18n';
 
 /** Props of {@link IngredientPicker}. */
@@ -28,27 +31,18 @@ const IngredientPicker = ({ ingredients, onPick, onClose }: IngredientPickerProp
         <View style={styles.pickerOverlay}>
             <Pressable style={styles.pickerBackdrop} onPress={onClose} />
             <View style={[styles.pickerContainer, { backgroundColor: colors.background }]}>
-                <View style={styles.pickerHeader}>
-                    <Text style={[styles.pickerTitle, { color: colors.text }]}>{t('title')}</Text>
-                    <TouchableOpacity onPress={onClose}>
-                        <CloseIcon color={colors.text} />
-                    </TouchableOpacity>
-                </View>
+                <SheetHeader title={t('title')} onClose={onClose} />
                 {ingredients.length === 0 ? (
                     <Text style={[styles.emptyPickerText, { color: colors.textSecondary }]}>{t('empty')}</Text>
                 ) : (
                     <ScrollView contentContainerStyle={styles.pickerList}>
                         {ingredients.map(ingredient => (
-                            <Pressable
-                                key={ingredient.id}
-                                style={[styles.pickerItem, { backgroundColor: colors.surface }]}
-                                onPress={() => onPick(ingredient)}
-                            >
+                            <Card compact key={ingredient.id} onPress={() => onPick(ingredient)}>
                                 <Text style={[styles.pickerItemText, { color: colors.text }]}>{ingredient.name}</Text>
                                 <Text style={[styles.pickerItemDetail, { color: colors.textSecondary }]}>
                                     {t('kcalPer100g', { kcal: ingredient.caloriesPer100g })}
                                 </Text>
-                            </Pressable>
+                            </Card>
                         ))}
                     </ScrollView>
                 )}
@@ -77,42 +71,26 @@ const styles = StyleSheet.create({
     },
     pickerContainer: {
         maxHeight: '70%',
-        borderTopLeftRadius: 20,
-        borderTopRightRadius: 20,
+        borderTopLeftRadius: CARD_RADIUS,
+        borderTopRightRadius: CARD_RADIUS,
         paddingBottom: 32,
     },
-    pickerHeader: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        padding: 16,
-        borderBottomWidth: 1,
-        borderBottomColor: 'rgba(255,255,255,0.1)',
-    },
-    pickerTitle: {
-        fontSize: 18,
-        fontWeight: '600',
-    },
     pickerList: {
-        padding: 16,
-    },
-    pickerItem: {
-        padding: 16,
-        borderRadius: 8,
-        marginBottom: 8,
+        paddingHorizontal: PAGE_PADDING,
+        paddingTop: 4,
+        gap: LIST_ITEM_GAP,
     },
     pickerItemText: {
-        fontSize: 16,
-        fontWeight: '500',
+        ...TEXT.link,
     },
     pickerItemDetail: {
-        fontSize: 13,
+        ...TEXT.label,
         marginTop: 2,
     },
     emptyPickerText: {
+        ...TEXT.secondary,
         textAlign: 'center',
         padding: 32,
-        fontStyle: 'italic',
     },
 });
 

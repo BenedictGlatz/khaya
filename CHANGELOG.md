@@ -71,6 +71,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The dish and ingredient forms and the pickers in the new design: a big title with a round close button, rounded input fields, the ingredients of a dish as rounded rows with *Add* as a link above them, and rounded rows in the dish and ingredient pickers. Input fields look the same everywhere, also in the profile setup
 - Dishes and ingredients in the new design: a big title, a rounded search field with a magnifier, every dish or ingredient a rounded row with its calories or price per kilo on the right (an ingredient's store section as a small tag), the round + button, and round selection boxes while choosing several to delete
 - The shopping cart in the new design: a big title with the dates and a round share button, the summary as a card with *Select all* as a round tick, every item a rounded row with a round tick, and *Confirm purchase* as a round accent button. Buttons across the app (*Save*, *Get started*) take the same rounded look
 - The planner in the new design: a large title with round buttons, the chosen day as a filled pill (today with a dot), the day and week goals as cards with a calorie bar and coloured macros, each meal as its own card with a round tick, and the meal names as section headings with an "Add" link; an empty meal is a card that adds a dish when tapped (#243)

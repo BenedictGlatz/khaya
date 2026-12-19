@@ -98,7 +98,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **945 tests across 160 suites, all passing.** A drop in that count means a test file
+Test baseline: **947 tests across 161 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -213,7 +213,8 @@ src/
   shared/       Button/ InputField/ ConfirmModal/ DatePickerModal/ BottomNav/ TopFade/
                 HapticSwitch/ HapticPressOverlay/ SearchField/ SelectionBar/ SelectionCheckbox/
                 SectionHeader/ ScreenHeader/ Card/ IconButton/ Tag/ ProgressBar/ MacroBars/
-                SegmentedControl/ CheckCircle/ FloatingAddButton/ SelectableRow/ useLoadWhenShown/ useSelection/
+                SegmentedControl/ CheckCircle/ FloatingAddButton/ SelectableRow/ SheetHeader/
+                useLoadWhenShown/ useSelection/
                 useSheetInsets/ useAppResume/
                 icons/                                               -> @shared
   features/                                                          -> @features
@@ -309,7 +310,8 @@ on the right as `IconButton`s), `SectionHeader` (a section's name and its link),
 `compact` for a list row), `Tag`, `ProgressBar`, `MacroBars`, `SegmentedControl`, `CheckCircle` (the
 round tick; without `onToggle` it only shows the state, for a row that takes the tap itself), `Button`
 (`compact`, with an `icon`), `FloatingAddButton`, `SelectableRow` (a list row that opens on a tap and is
-chosen on a long press, as the dishes and ingredients), `SearchField`, and the floating `BottomNav`. A look two screens share becomes a part in `@shared` first.
+chosen on a long press, as the dishes and ingredients), `SearchField`, `InputField`, `SheetHeader` (the
+title and round close button of a sheet or dialog), and the floating `BottomNav`. A look two screens share becomes a part in `@shared` first.
 
 `src/i18n/i18n.ts` initialises i18next with `en` and `de` synchronously, starting in the device
 language; an explicit choice saved in the settings is applied right after, and `App.tsx` waits for

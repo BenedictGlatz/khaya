@@ -4,7 +4,6 @@ import {
     Modal,
     View,
     Text,
-    TouchableOpacity,
     Pressable,
     ScrollView,
     KeyboardAvoidingView,
@@ -18,7 +17,10 @@ import InputField from '@shared/InputField';
 import Button from '@shared/Button';
 import IngredientPicker from '@features/dishes/IngredientPicker';
 import DishTotalsCard from '@features/dishes/DishTotalsCard';
-import { CloseIcon, PlusIcon, TrashIcon } from '@shared/icons';
+import { TrashIcon } from '@shared/icons';
+import SheetHeader from '@shared/SheetHeader';
+import SectionHeader from '@shared/SectionHeader';
+import Card from '@shared/Card';
 import useSheetInsets from '@shared/useSheetInsets';
 import { draftTotals, lineNutrition, parseGrams, toDishInput, toDraftIngredient, toDraftIngredients } from '../dishDraft';
 import type { DraftIngredient } from '../dishDraft';
@@ -105,7 +107,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }: AddD
     const renderLine = (line: DraftIngredient, index: number): ReactElement => {
         const nutrition = lineNutrition(line);
         return (
-            <View key={line.ingredientId} style={[styles.ingredientRow, { backgroundColor: colors.surfaceLight }]}>
+            <Card compact key={line.ingredientId} style={styles.ingredientRow}>
                 <View style={styles.ingredientInfo}>
                     <Text style={[styles.ingredientName, { color: colors.text }]}>{line.ingredientName}</Text>
                     <Text style={[styles.ingredientMacros, { color: colors.textSecondary }]}>
@@ -131,10 +133,10 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }: AddD
                     </View>
                     <Text style={[styles.gramLabel, { color: colors.textSecondary }]}>{t('gram')}</Text>
                 </View>
-                <Pressable style={styles.removeButton} onPress={() => removeLine(index)}>
+                <Pressable style={styles.removeButton} onPress={() => removeLine(index)} accessibilityRole="button" accessibilityLabel={t('common:delete')}>
                     <TrashIcon color={colors.error} size={18} />
                 </Pressable>
-            </View>
+            </Card>
         );
     };
 
@@ -145,14 +147,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }: AddD
                 style={[styles.keyboardAvoider, sheetInsets, { backgroundColor: colors.background }]}
             >
                 <View testID="dish-sheet" style={[styles.container, { backgroundColor: colors.background }]}>
-                    <View style={styles.header}>
-                        <Text style={[styles.title, { color: colors.text }]}>
-                            {isEditing ? t('editDish') : t('createDish')}
-                        </Text>
-                        <TouchableOpacity testID="dish-sheet-close" onPress={onClose} style={styles.closeButton}>
-                            <CloseIcon color={colors.text} />
-                        </TouchableOpacity>
-                    </View>
+                    <SheetHeader title={isEditing ? t('editDish') : t('createDish')} onClose={onClose} closeTestID="dish-sheet-close" />
 
                     <ScrollView style={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
                         <View style={styles.section}>
@@ -174,17 +169,13 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }: AddD
                         </View>
 
                         <View style={styles.section}>
-                            <View style={styles.sectionHeader}>
-                                <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('ingredients')}</Text>
-                                <TouchableOpacity
-                                    style={[styles.addButton, { backgroundColor: colors.primary }]}
-                                    onPress={() => setPickerVisible(true)}
-                                    testID="dish-add-ingredient"
-                                >
-                                    <PlusIcon color={colors.onPrimary} size={20} />
-                                    <Text style={[styles.addButtonText, { color: colors.onPrimary }]}>{t('common:add')}</Text>
-                                </TouchableOpacity>
-                            </View>
+                            <SectionHeader
+                                title={t('ingredients')}
+                                actionLabel={t('common:add')}
+                                onAction={() => setPickerVisible(true)}
+                                actionTestID="dish-add-ingredient"
+                            />
+                            <View style={styles.sectionGap} />
 
                             {lines.length === 0 ? (
                                 <Text style={[styles.emptyText, { color: colors.textSecondary }]}>{t('noIngredients')}</Text>
