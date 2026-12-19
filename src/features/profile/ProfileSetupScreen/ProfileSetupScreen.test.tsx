@@ -6,7 +6,7 @@ import type { RootScreenProps } from '@navigation/types';
 import ProfileSetupScreen from './ProfileSetupScreen';
 import { ThemeProvider } from '@theme/ThemeContext';
 
-const navigation = { navigate: jest.fn(), replace: jest.fn() };
+const navigation = { navigate: jest.fn(), replace: jest.fn(), goBack: jest.fn(), canGoBack: jest.fn(() => true) };
 
 const renderScreen = () => {
     const props = { navigation, route: { key: 'ProfileSetup', name: 'ProfileSetup' } } as unknown as RootScreenProps<'ProfileSetup'>;
@@ -43,5 +43,19 @@ describe('ProfileSetupScreen', () => {
         fireEvent.changeText(getByPlaceholderText('80.0'), '65');
         fireEvent.press(getByText('ProfileSetupScreen:saveAndContinue'));
         await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith('Tabs', { screen: 'Dashboard' }));
+    });
+
+    it('goes back with the arrow, and shows none when there is nowhere to go back to', async () => {
+        const first = renderScreen();
+        await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
+        fireEvent.press(first.getByTestId('profile-back'));
+        expect(navigation.goBack).toHaveBeenCalled();
+        first.unmount();
+
+        // Opened as the app's first screen, after a reset: no way back.
+        navigation.canGoBack.mockReturnValue(false);
+        const second = renderScreen();
+        expect(second.queryByTestId('profile-back')).toBeNull();
+        navigation.canGoBack.mockReturnValue(true);
     });
 });

@@ -71,6 +71,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The profile setup in the new design: its title and back arrow as on every page, gender as a switch, the birthday field drawn like the other fields.
 - Every remaining text — the week preset pages, the welcome and profile setup, the store sections, the dish totals — is set in the app's fonts, and the welcome title in the display font.
 - Every dialog in the new design: logging a weight, picking a phase or a date, the calendar, portions, a one-off meal, the week presets, confirming and the first sync all open as the same rounded card with rounded buttons. Logging a weight picks *Today* or *Other date* on a switch, and a focused text field shows it on its rounded rim instead of a square outline on the web
 - Settings in the new design: a big title with a round back button, the menu as one rounded card, every setting a rounded row, and the app's fonts throughout, also on the cloud, Apple Health and Claude pages. Number fields in *Profile & goals* are compact again on the web, and a switched-on switch shows a light thumb instead of a teal one

@@ -8,7 +8,8 @@ import { BIRTHDAY_PICKER_START_AGE, BIRTHDAY_YEARS_SPAN } from '@core/constants'
 import DatePickerModal from '@shared/DatePickerModal';
 import { birthdayYears } from '@shared/DatePickerModal/datePickerParts';
 import strings from './BirthdayField.i18n';
-import { FONT_FAMILY } from '@theme/typography';
+import { FONT_FAMILY, TEXT } from '@theme/typography';
+import { FIELD_RADIUS, SMALL_EDGE_WIDTH } from '@theme/surfaces';
 
 /** Props of {@link BirthdayField}. */
 export interface BirthdayFieldProps {
@@ -43,7 +44,7 @@ const BirthdayField = ({ label, value, onChange }: BirthdayFieldProps): ReactEle
             <Text style={[styles.label, { color: colors.textSecondary }]}>{label}</Text>
             <TouchableOpacity
                 testID="profile-birthday"
-                style={[styles.field, { backgroundColor: colors.surface, borderColor: colors.surfaceLight }]}
+                style={[styles.field, { backgroundColor: colors.surface, borderColor: colors.edge }]}
                 onPress={() => setIsPicking(true)}
                 accessibilityRole="button"
                 accessibilityLabel={label}
@@ -71,18 +72,18 @@ const styles = StyleSheet.create({
         marginBottom: 16,
     },
     label: {
-        fontSize: 14,
-        fontFamily: FONT_FAMILY.body600,
-        marginBottom: 8,
+        ...TEXT.label,
+        marginBottom: 6,
+        marginLeft: 4,
     },
     field: {
-        borderRadius: 12,
-        borderWidth: 1,
+        borderRadius: FIELD_RADIUS,
+        borderWidth: SMALL_EDGE_WIDTH,
         paddingHorizontal: 16,
-        paddingVertical: 14,
+        paddingVertical: 13,
     },
     value: {
-        fontFamily: FONT_FAMILY.body600,
+        fontFamily: FONT_FAMILY.body700,
         fontSize: 16,
     },
 });
