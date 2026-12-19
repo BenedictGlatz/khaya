@@ -81,3 +81,16 @@ test('notes for Claude are saved as typed and kept', async ({ page }) => {
     await page.getByTestId('settings-open-claude').click();
     await expect(page.getByTestId('claude-notes')).toHaveValue('Mornings muesli. Dinner warm.');
 });
+
+test('the fonts load from a path Cloudflare Pages uploads', async ({ page }) => {
+    // Pages leaves out every folder named node_modules, so a font served from one works here but is
+    // missing in the deployed app, which then shows the system font (ADR 0024).
+    const fontUrls: string[] = [];
+    page.on('request', request => {
+        if (request.url().endsWith('.ttf')) fontUrls.push(request.url());
+    });
+    await openApp(page);
+    await expect.poll(() => page.evaluate(() => document.fonts.check('16px Nunito_800ExtraBold'))).toBe(true);
+    expect(fontUrls.length).toBeGreaterThan(0);
+    expect(fontUrls.filter(url => url.includes('node_modules'))).toEqual([]);
+});
