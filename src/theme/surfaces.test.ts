@@ -1,4 +1,4 @@
-import { cardSurface, smallSurface, CARD_EDGE_WIDTH, SMALL_EDGE_WIDTH } from './surfaces';
+import { cardSurface, navBarSurface, smallSurface, CARD_EDGE_WIDTH, NAV_BAR_HEIGHT, SMALL_EDGE_WIDTH } from './surfaces';
 import { darkTheme, lightTheme } from './colors';
 
 describe('cardSurface', () => {
@@ -20,5 +20,16 @@ describe('smallSurface', () => {
     it('gives a small element a thin rim in both themes', () => {
         expect(smallSurface(darkTheme)).toMatchObject({ borderWidth: SMALL_EDGE_WIDTH, borderColor: darkTheme.edge });
         expect(smallSurface(lightTheme)).toMatchObject({ borderWidth: SMALL_EDGE_WIDTH, borderColor: lightTheme.edge });
+    });
+});
+
+describe('navBarSurface', () => {
+    it('is a rimless pill casting its shadow upwards, in both themes', () => {
+        for (const [colors, isDarkMode] of [[darkTheme, true], [lightTheme, false]] as const) {
+            const style = navBarSurface(colors, isDarkMode);
+            expect(style).toMatchObject({ backgroundColor: colors.navBar, height: NAV_BAR_HEIGHT, borderRadius: NAV_BAR_HEIGHT / 2 });
+            expect(style.borderWidth).toBeUndefined();
+            expect(style.shadowOffset?.height).toBeLessThan(0);
+        }
     });
 });

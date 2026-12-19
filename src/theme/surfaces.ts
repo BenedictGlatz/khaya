@@ -59,3 +59,31 @@ export const smallSurface = (colors: ThemeColors): ViewStyle => ({
     borderWidth: SMALL_EDGE_WIDTH,
     borderColor: colors.edge,
 });
+
+/** The floating tab bar: a pill this high, with its corners fully round. */
+export const NAV_BAR_HEIGHT = 70;
+
+/** Space between the tab bar and the screen's sides. */
+export const NAV_BAR_SIDE_GAP = 14;
+
+/** Diameter of the accent circle behind the current tab's icon. */
+export const NAV_ACTIVE_CIRCLE = 52;
+
+/**
+ * The look of the floating tab bar: a pill a little lighter than the cards,
+ * with no rim and a shadow cast upwards onto the page.
+ * @param colors - The theme's colours
+ * @param isDarkMode - Whether the dark theme is on
+ * @returns Style to spread into the bar's container
+ */
+export const navBarSurface = (colors: ThemeColors, isDarkMode: boolean): ViewStyle => ({
+    backgroundColor: colors.navBar,
+    height: NAV_BAR_HEIGHT,
+    borderRadius: NAV_BAR_HEIGHT / 2,
+    // The design: 0 -6 24 at 50 % black (dark), 0 -4 20 at 10 % (light).
+    shadowColor: isDarkMode ? '#000000' : '#1C1A16',
+    shadowOffset: { width: 0, height: isDarkMode ? -6 : -4 },
+    shadowOpacity: isDarkMode ? 0.5 : 0.1,
+    shadowRadius: isDarkMode ? 12 : 10,
+    elevation: 8,
+});

@@ -1,9 +1,12 @@
 import React from 'react';
-import { Text } from 'react-native';
 import { render, fireEvent, act } from '@testing-library/react-native';
 import type { MaterialTopTabBarProps } from '@react-navigation/material-top-tabs';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from '@theme/ThemeContext';
 import PagerTabBar from './PagerTabBar';
+
+// An iPhone with a home indicator.
+const SAFE_AREA = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 47, left: 0, right: 0, bottom: 34 } };
 
 // The bar only reads the routes, the focused index and the pager position, and calls navigate.
 const renderBar = (focused: string) => {
@@ -20,11 +23,13 @@ const renderBar = (focused: string) => {
         onOrderChange: () => void;
     };
     const movePager = (value: number) => act(() => positionListener({ value }));
-    return { navigation, movePager, ...render(<ThemeProvider><PagerTabBar {...props} /></ThemeProvider>) };
+    return { navigation, movePager, ...render(
+        <SafeAreaProvider initialMetrics={SAFE_AREA}><ThemeProvider><PagerTabBar {...props} /></ThemeProvider></SafeAreaProvider>,
+    ) };
 };
 
-const isHighlighted = (tab: { findByType: (type: typeof Text) => { props: { style: unknown } } }): boolean =>
-    JSON.stringify(tab.findByType(Text).props.style).includes('"fontWeight":"600"');
+const isHighlighted = (tab: { props: { accessibilityState?: { selected?: boolean } } }): boolean =>
+    tab.props.accessibilityState?.selected === true;
 
 describe('PagerTabBar', () => {
     it('opens the screen of a pressed tab', () => {

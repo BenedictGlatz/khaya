@@ -1,9 +1,13 @@
+/* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React, { useState, useEffect, useRef } from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, PanResponder, Dimensions } from 'react-native';
+import { Animated, View, Text, StyleSheet, TouchableOpacity, PanResponder, Dimensions } from 'react-native';
 import { useTranslations } from '@i18n/useTranslations';
 import type { TabRouteName } from '@navigation/types';
 import { useTheme } from '@theme/ThemeContext';
+import type { ThemeColors } from '@theme/colors';
+import { TEXT } from '@theme/typography';
+import { NAV_ACTIVE_CIRCLE, NAV_BAR_SIDE_GAP, navBarSurface } from '@theme/surfaces';
 import { saveTabOrder, loadTabOrder } from '@core/storage';
 import strings from './BottomNav.i18n';
 import { PlannerIcon, CartIcon, HomeIcon, DishesIcon, IngredientsIcon } from './BottomNavIcons';
@@ -32,6 +36,16 @@ interface Tab {
 // untouched drag stays active before it cancels itself.
 const LONG_PRESS_MS = 500;
 const DRAG_IDLE_CANCEL_MS = 3000;
+// Space inside the pill at its two ends, and above it.
+const BAR_INNER_PADDING = 4;
+const BAR_TOP_GAP = 8;
+// Each tab's touch area, nearly the bar's height.
+const TAB_HEIGHT = 60;
+// The current tab's icon, on the accent circle, is drawn a little larger and bolder.
+const ACTIVE_ICON_SIZE = 26;
+const ACTIVE_ICON_STROKE = 2.3;
+// Below the bar when the caller gives no space of its own (it sits inside a safe area already).
+const DEFAULT_BOTTOM_SPACE = 8;
 
 // Default tab order; the tab id is also its label key in BottomNav.i18n.ts.
 const DEFAULT_TABS: Tab[] = [
@@ -50,6 +64,14 @@ export interface BottomNavProps {
     onTabPress?: (tabId: TabId) => void;
     /** Called with the new order after a tab was dragged to another place. */
     onOrderChange?: (order: TabId[]) => void;
+    /**
+     * Where the accent circle is, as a tab index that may lie between two tabs:
+     * the pager's position, so the circle slides with the finger. Left out, the
+     * circle sits still under the active tab.
+     */
+    indicatorPosition?: Animated.AnimatedInterpolation<number>;
+    /** Space below the pill, in points. */
+    bottomSpace?: number;
 }
 
 /**
@@ -58,8 +80,10 @@ export interface BottomNavProps {
  * @param props - Component props, see {@link BottomNavProps}
  * @returns Rendered bottom navigation bar
  */
-const BottomNav = ({ activeTab = 'home', onTabPress, onOrderChange }: BottomNavProps): ReactElement => {
-    const { colors } = useTheme();
+const BottomNav = ({ activeTab = 'home', onTabPress, onOrderChange, indicatorPosition, bottomSpace = DEFAULT_BOTTOM_SPACE }: BottomNavProps): ReactElement => {
+    const { colors, isDarkMode } = useTheme();
+    const styles = createStyles(colors, isDarkMode);
+    const [barWidth, setBarWidth] = useState(0);
     const { t } = useTranslations(strings);
     const [tabs, setTabs] = useState<Tab[]>(DEFAULT_TABS);
     const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
@@ -176,72 +200,93 @@ const BottomNav = ({ activeTab = 'home', onTabPress, onOrderChange }: BottomNavP
         }),
     ).current;
 
-    return (
-        <View
-            style={[styles.container, { backgroundColor: colors.surface }]}
-            {...panResponder.panHandlers}
-        >
-            {tabs.map((tab, index) => {
-                const isActive = activeTab === tab.id;
-                const IconComponent = tab.Icon;
-                const isDragging = draggedIndex === index;
+    // The accent circle sits centred under a tab: tab i's centre, minus half the circle.
+    const tabSlot = (barWidth - 2 * BAR_INNER_PADDING) / tabs.length;
+    const circleLeftOf = (index: number): number => BAR_INNER_PADDING + tabSlot * (index + 0.5) - NAV_ACTIVE_CIRCLE / 2;
+    const lastIndex = Math.max(1, tabs.length - 1);
+    const activeIndex = Math.max(0, tabs.findIndex(tab => tab.id === activeTab));
+    const circleX = indicatorPosition
+        ? indicatorPosition.interpolate({ inputRange: [0, lastIndex], outputRange: [circleLeftOf(0), circleLeftOf(lastIndex)], extrapolate: 'clamp' })
+        : circleLeftOf(activeIndex);
 
-                return (
-                    <TouchableOpacity
-                        key={tab.id}
-                        testID={`tab-${tab.id}`}
-                        style={[
-                            styles.tab,
-                            isDragging && styles.draggingTab,
-                        ]}
-                        onPress={() => handleTabPress(tab.id)}
-                        onPressIn={() => handleLongPressStart(index)}
-                        onPressOut={handlePressOut}
-                        activeOpacity={0.7}
-                    >
-                        <IconComponent
-                            active={isActive}
-                            color={isActive ? colors.primaryText : colors.textSecondary}
-                        />
-                        <Text style={[
-                            styles.label,
-                            { color: isActive ? colors.primaryText : colors.textSecondary },
-                            isActive && styles.labelActive,
-                        ]}>
-                            {t(tab.id)}
-                        </Text>
-                    </TouchableOpacity>
-                );
-            })}
+    return (
+        <View style={[styles.outer, { paddingBottom: bottomSpace }]}>
+            <View
+                style={styles.bar}
+                onLayout={event => setBarWidth(event.nativeEvent.layout.width)}
+                {...panResponder.panHandlers}
+            >
+                {barWidth > 0 ? (
+                    <Animated.View pointerEvents="none" style={[styles.activeCircle, { transform: [{ translateX: circleX }] }]} />
+                ) : null}
+                {tabs.map((tab, index) => {
+                    const isActive = activeTab === tab.id;
+                    const IconComponent = tab.Icon;
+                    const isDragging = draggedIndex === index;
+
+                    // The current tab shows only its icon, on the accent circle; its name is read out instead.
+                    return (
+                        <TouchableOpacity
+                            key={tab.id}
+                            testID={`tab-${tab.id}`}
+                            style={[styles.tab, isDragging && styles.draggingTab]}
+                            onPress={() => handleTabPress(tab.id)}
+                            onPressIn={() => handleLongPressStart(index)}
+                            onPressOut={handlePressOut}
+                            activeOpacity={0.7}
+                            accessibilityRole="tab"
+                            accessibilityState={{ selected: isActive }}
+                            accessibilityLabel={t(tab.id)}
+                        >
+                            {isActive ? (
+                                <IconComponent color={colors.onPrimary} size={ACTIVE_ICON_SIZE} strokeWidth={ACTIVE_ICON_STROKE} />
+                            ) : (
+                                <>
+                                    <IconComponent color={colors.textSecondary} />
+                                    <Text style={styles.label} numberOfLines={1}>{t(tab.id)}</Text>
+                                </>
+                            )}
+                        </TouchableOpacity>
+                    );
+                })}
+            </View>
         </View>
     );
 };
 
-const styles = StyleSheet.create({
-    container: {
+const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.create({
+    outer: {
+        paddingTop: BAR_TOP_GAP,
+        paddingHorizontal: NAV_BAR_SIDE_GAP,
+    },
+    bar: {
+        ...navBarSurface(colors, isDarkMode),
         flexDirection: 'row',
-        paddingVertical: 8,
-        paddingHorizontal: 4,
-        borderTopWidth: 1,
-        borderTopColor: 'rgba(255,255,255,0.05)',
+        alignItems: 'center',
+        paddingHorizontal: BAR_INNER_PADDING,
+    },
+    activeCircle: {
+        position: 'absolute',
+        left: 0,
+        width: NAV_ACTIVE_CIRCLE,
+        height: NAV_ACTIVE_CIRCLE,
+        borderRadius: NAV_ACTIVE_CIRCLE / 2,
+        backgroundColor: colors.primary,
     },
     tab: {
         flex: 1,
+        height: TAB_HEIGHT,
         alignItems: 'center',
-        paddingVertical: 8,
+        justifyContent: 'center',
+        gap: 3,
     },
     draggingTab: {
         opacity: 0.8,
         transform: [{ scale: 1.15 }],
-        backgroundColor: 'rgba(255,255,255,0.1)',
-        borderRadius: 8,
     },
     label: {
-        fontSize: 12,
-        marginTop: 4,
-    },
-    labelActive: {
-        fontWeight: '600',
+        ...TEXT.nav,
+        color: colors.textSecondary,
     },
 });
 

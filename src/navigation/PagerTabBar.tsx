@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { TOP_FADE_HEIGHT } from '@core/constants';
 import type { MaterialTopTabBarProps } from '@react-navigation/material-top-tabs';
 import BottomNav, { TAB_ROUTES } from '@shared/BottomNav';
 import type { TabId } from '@shared/BottomNav';
@@ -13,8 +15,11 @@ export interface PagerTabBarProps extends MaterialTopTabBarProps {
     onOrderChange: (order: TabId[]) => void;
 }
 
-// The indicator leaves this share of a tab's width free on each side.
-const INDICATOR_INSET = 0.3;
+// The pill floats this far above the screen's bottom edge, or above the home
+// indicator less this much where there is one (22 pt on an iPhone, as designed).
+const MIN_BOTTOM_GAP = 14;
+const HOME_INDICATOR_OVERLAP = 12;
+const BOTTOM_FADE_ID = 'bottom-fade-gradient';
 
 // The tab whose screen is on display, from the navigator's state.
 const focusedTab = (routeName: string | undefined): TabId => {
@@ -25,9 +30,9 @@ const focusedTab = (routeName: string | undefined): TabId => {
 };
 
 /**
- * The bottom bar under the tab pager: highlights the screen on display (already
- * while a swipe passes halfway), opens a tab when it is pressed, and keeps clear
- * of the home indicator.
+ * The floating tab bar under the tab pager: highlights the screen on display
+ * (already while a swipe passes halfway) with an accent circle that slides with
+ * the finger, opens a tab when it is pressed, and keeps clear of the home indicator.
  * @param props - Component props, see {@link PagerTabBarProps}
  * @returns The bar
  */
@@ -50,48 +55,43 @@ const PagerTabBar = ({ state, navigation, position, onOrderChange }: PagerTabBar
 
     const activeTab = focusedTab(state.routes[shownIndex]?.name ?? state.routes[state.index]?.name);
 
-    // A short line above the active tab that slides with the finger. Drawing the
-    // position is also what makes the web's Animated report it to the listener above.
-    const [barWidth, setBarWidth] = useState(0);
-    const tabWidth = barWidth / Math.max(1, state.routes.length);
-    const lastIndex = Math.max(1, state.routes.length - 1);
-    const indicatorX = position.interpolate({
-        inputRange: [0, lastIndex],
-        outputRange: [tabWidth * INDICATOR_INSET, tabWidth * (lastIndex + INDICATOR_INSET)],
-        extrapolate: 'clamp',
-    });
+    // The accent circle slides with the finger. Drawing the position is also what
+    // makes the web's Animated report it to the listener above.
+    const insets = useSafeAreaInsets();
+    const bottomSpace = Math.max(MIN_BOTTOM_GAP, insets.bottom - HOME_INDICATOR_OVERLAP);
 
     return (
-        <SafeAreaView edges={['bottom', 'left', 'right']} style={{ backgroundColor: colors.background }}>
-            <View onLayout={event => setBarWidth(event.nativeEvent.layout.width)}>
-                <BottomNav
-                    activeTab={activeTab}
-                    onTabPress={tabId => navigation.navigate(TAB_ROUTES[tabId])}
-                    onOrderChange={onOrderChange}
-                />
-                <Animated.View
-                    pointerEvents="none"
-                    style={[
-                        styles.indicator,
-                        {
-                            width: tabWidth * (1 - 2 * INDICATOR_INSET),
-                            backgroundColor: colors.primary,
-                            transform: [{ translateX: indicatorX }],
-                        },
-                    ]}
-                />
+        <SafeAreaView edges={['left', 'right']} style={{ backgroundColor: colors.background }}>
+            {/* Content scrolled down fades out above the bar instead of ending at a hard edge, as at the top. */}
+            <View pointerEvents="none" style={styles.bottomFade}>
+                <Svg width="100%" height={TOP_FADE_HEIGHT}>
+                    <Defs>
+                        <LinearGradient id={BOTTOM_FADE_ID} x1="0" y1="0" x2="0" y2="1">
+                            <Stop offset="0" stopColor={colors.background} stopOpacity={0} />
+                            <Stop offset="1" stopColor={colors.background} stopOpacity={1} />
+                        </LinearGradient>
+                    </Defs>
+                    <Rect x="0" y="0" width="100%" height={TOP_FADE_HEIGHT} fill={`url(#${BOTTOM_FADE_ID})`} />
+                </Svg>
             </View>
+            <BottomNav
+                activeTab={activeTab}
+                onTabPress={tabId => navigation.navigate(TAB_ROUTES[tabId])}
+                onOrderChange={onOrderChange}
+                indicatorPosition={position}
+                bottomSpace={bottomSpace}
+            />
         </SafeAreaView>
     );
 };
 
 const styles = StyleSheet.create({
-    indicator: {
+    bottomFade: {
         position: 'absolute',
-        top: 0,
         left: 0,
-        height: 2,
-        borderRadius: 1,
+        right: 0,
+        top: -TOP_FADE_HEIGHT,
+        height: TOP_FADE_HEIGHT,
     },
 });
 

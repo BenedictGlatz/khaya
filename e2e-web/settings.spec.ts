@@ -59,7 +59,8 @@ test('switching to German changes the texts, and back', async ({ page }) => {
     await expect(menu.getByText('Einstellungen', { exact: true })).toBeVisible();
     await expect(menu.getByText('Daten zurücksetzen', { exact: true })).toBeVisible();
     await menu.getByLabel('Zurück', { exact: true }).click();
-    await expect(page.getByTestId('tab-home')).toContainText('Start');
+    // The current tab shows only its icon; its name is what a screen reader reads.
+    await expect(page.getByTestId('tab-home')).toHaveAccessibleName('Start');
 
     await page.getByTestId('dashboard-settings').click();
     await page.getByTestId('settings-open-general').click();
