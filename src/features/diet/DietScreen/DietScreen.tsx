@@ -125,7 +125,7 @@ const DietScreen = (): ReactElement => {
                     <View style={styles.header}>
                         <Text style={styles.title}>{t('mealPlanner')}</Text>
                         <TouchableOpacity style={styles.presetsButton} onPress={() => setOpenDialog('presets')} activeOpacity={0.7} accessibilityRole="button" testID="planner-presets">
-                            <MoreIcon color={colors.primary} />
+                            <MoreIcon color={colors.primaryText} />
                             <Text style={styles.presetsText}>{t('presets')}</Text>
                         </TouchableOpacity>
                     </View>
@@ -268,7 +268,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     presetsText: {
         fontSize: 13,
         fontWeight: '600',
-        color: colors.primary,
+        color: colors.primaryText,
     },
     targetRow: {
         flexDirection: 'row',

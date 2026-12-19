@@ -123,16 +123,16 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     cookText: {
         fontWeight: '600',
-        color: colors.primary,
+        color: colors.primaryText,
     },
     chevron: {
         fontSize: 12,
-        color: colors.primary,
+        color: colors.primaryText,
     },
     action: {
         fontSize: 12,
         fontWeight: '600',
-        color: colors.primary,
+        color: colors.primaryText,
     },
     amounts: {
         marginTop: -2,

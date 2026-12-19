@@ -142,7 +142,7 @@ const IngredientsScreen = (): ReactElement => {
                         <Text style={[styles.ingredientName, { color: colors.text }]}>{item.name}</Text>
                         {section ? (
                             <View style={[styles.sectionBadge, { backgroundColor: colors.background }]}>
-                                <Text style={[styles.sectionBadgeNum, { color: colors.primary }]}>{section}</Text>
+                                <Text style={[styles.sectionBadgeNum, { color: colors.primaryText }]}>{section}</Text>
                                 <Text style={[styles.sectionBadgeText, { color: colors.textSecondary }]} numberOfLines={1}>
                                     {sectionNames[section] || t('section', { num: section })}
                                 </Text>
@@ -158,7 +158,7 @@ const IngredientsScreen = (): ReactElement => {
                             {t('perPkg', { grams: item.gramsPerPackage })}
                         </Text>
                         <Text style={[styles.detailText, { color: colors.textSecondary }]}> | </Text>
-                        <Text style={[styles.detailText, { color: colors.primary }]}>
+                        <Text style={[styles.detailText, { color: colors.primaryText }]}>
                             {t('pricePerKg', { price: item.pricePerKg.toFixed(2) })}
                         </Text>
                     </View>

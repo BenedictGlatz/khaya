@@ -84,7 +84,7 @@ const MealSlotSection = ({
                         accessibilityLabel={t('addDish')}
                         testID="slot-add-dish"
                     >
-                        <PlusIcon color={colors.primary} strokeWidth={3} />
+                        <PlusIcon color={colors.primaryText} strokeWidth={3} />
                     </TouchableOpacity>
                 </View>
             </View>

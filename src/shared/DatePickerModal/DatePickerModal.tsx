@@ -192,7 +192,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         color: colors.text,
     },
     itemTextSelected: {
-        color: colors.primary,
+        color: colors.primaryText,
         fontWeight: '600',
     },
     buttons: {

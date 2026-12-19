@@ -176,7 +176,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                             />
                             <View style={[styles.calculatedPrice, { backgroundColor: colors.surface }]}>
                                 <Text style={[styles.calculatedLabel, { color: colors.textSecondary }]}>{t('pricePerKg')}</Text>
-                                <Text style={[styles.calculatedValue, { color: colors.primary }]}>
+                                <Text style={[styles.calculatedValue, { color: colors.primaryText }]}>
                                     €{pricePerKgText(form.gramsPerPackage, form.pricePerPackage)}
                                 </Text>
                             </View>

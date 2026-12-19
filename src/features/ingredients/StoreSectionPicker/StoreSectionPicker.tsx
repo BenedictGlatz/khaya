@@ -219,8 +219,8 @@ const StoreSectionPicker = ({ selected, onSelect, onDragChange }: StoreSectionPi
             })}
 
             <TouchableOpacity onPress={addSection} style={[styles.addSectionBtn, { borderColor: colors.primary }]} activeOpacity={0.7}>
-                <PlusIcon color={colors.primary} size={16} strokeWidth={2.5} />
-                <Text style={[styles.addSectionText, { color: colors.primary }]}>{t('addSection')}</Text>
+                <PlusIcon color={colors.primaryText} size={16} strokeWidth={2.5} />
+                <Text style={[styles.addSectionText, { color: colors.primaryText }]}>{t('addSection')}</Text>
             </TouchableOpacity>
 
             {/* ConfirmModal rather than an Alert, so the confirmation also works on web. */}

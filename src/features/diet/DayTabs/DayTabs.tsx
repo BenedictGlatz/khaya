@@ -90,7 +90,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         color: colors.text,
     },
     textToday: {
-        color: colors.primary,
+        color: colors.primaryText,
     },
 });
 

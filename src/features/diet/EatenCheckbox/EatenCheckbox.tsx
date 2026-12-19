@@ -48,7 +48,7 @@ const EatenCheckbox = ({ state, label, onToggle, testID }: EatenCheckboxProps): 
             >
                 <View style={[styles.box, isAll ? styles.filled : null]}>
                     {isAll ? <CheckIcon color={colors.onPrimary} size={ICON_SIZE} strokeWidth={ICON_STROKE} /> : null}
-                    {state === 'some' ? <MinusIcon color={colors.primary} size={ICON_SIZE} strokeWidth={ICON_STROKE} /> : null}
+                    {state === 'some' ? <MinusIcon color={colors.primaryText} size={ICON_SIZE} strokeWidth={ICON_STROKE} /> : null}
                 </View>
             </TouchableOpacity>
             {/* Web only: a real switch under the finger, for the iPhone's haptic tick */}

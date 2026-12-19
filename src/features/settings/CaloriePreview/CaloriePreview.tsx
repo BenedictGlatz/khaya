@@ -45,7 +45,7 @@ const CaloriePreview = ({ tdee, phasePercents }: CaloriePreviewProps): ReactElem
             label: t('maintenanceTarget'),
             description: t('maintenanceTargetDescription', { percent: FULL_PERCENT + maintenancePercent }),
             calories: phaseCalories(tdee, maintenancePercent).total,
-            color: colors.primary,
+            color: colors.primaryText,
         },
         {
             key: 'cut',

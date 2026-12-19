@@ -201,11 +201,11 @@ const BottomNav = ({ activeTab = 'home', onTabPress, onOrderChange }: BottomNavP
                     >
                         <IconComponent
                             active={isActive}
-                            color={isActive ? colors.primary : colors.textSecondary}
+                            color={isActive ? colors.primaryText : colors.textSecondary}
                         />
                         <Text style={[
                             styles.label,
-                            { color: isActive ? colors.primary : colors.textSecondary },
+                            { color: isActive ? colors.primaryText : colors.textSecondary },
                             isActive && styles.labelActive,
                         ]}>
                             {t(tab.id)}

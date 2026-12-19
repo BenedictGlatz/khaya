@@ -48,7 +48,7 @@ const DishPickerModal = ({ visible, slotLabel, dishes, onSelect, onOneOff, onClo
                     </View>
 
                     <TouchableOpacity style={styles.oneOffButton} onPress={onOneOff} accessibilityRole="button" testID="picker-one-off">
-                        <PlusIcon color={colors.primary} size={18} />
+                        <PlusIcon color={colors.primaryText} size={18} />
                         <Text style={styles.oneOffText}>{t('oneOff')}</Text>
                     </TouchableOpacity>
 
@@ -64,7 +64,7 @@ const DishPickerModal = ({ visible, slotLabel, dishes, onSelect, onOneOff, onClo
                             renderItem={({ item: dish }) => (
                                 <TouchableOpacity style={styles.item} onPress={() => onSelect(dish)} accessibilityRole="button" testID={`picker-dish-${dish.id}`}>
                                     <View style={styles.icon}>
-                                        <FoodIcon color={colors.primary} />
+                                        <FoodIcon color={colors.primaryText} />
                                     </View>
                                     <View style={styles.info}>
                                         <Text style={styles.name}>{dish.name}</Text>
@@ -116,7 +116,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     oneOffText: {
         fontSize: 15,
         fontWeight: '600',
-        color: colors.primary,
+        color: colors.primaryText,
     },
     header: {
         flexDirection: 'row',
