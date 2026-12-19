@@ -32,7 +32,7 @@ const DishTotalsCard = ({ totals }: DishTotalsCardProps): ReactElement => {
             <Text style={[styles.totalsTitle, { color: colors.text }]}>{t('title')}</Text>
             <View style={styles.totalsRow}>
                 <View style={styles.totalItem}>
-                    <Text style={[styles.totalValue, { color: colors.primary }]}>{Math.round(totals.calories)}</Text>
+                    <Text style={[styles.totalValue, { color: colors.primaryText }]}>{Math.round(totals.calories)}</Text>
                     <Text style={[styles.totalLabel, { color: colors.textSecondary }]}>{t('common:kcal')}</Text>
                 </View>
                 {macros.map(macro => (
@@ -42,7 +42,7 @@ const DishTotalsCard = ({ totals }: DishTotalsCardProps): ReactElement => {
                     </View>
                 ))}
             </View>
-            <Text style={[styles.priceTotal, { color: colors.primary }]}>
+            <Text style={[styles.priceTotal, { color: colors.primaryText }]}>
                 {t('totalCost', { price: totals.price.toFixed(2) })}
             </Text>
         </View>

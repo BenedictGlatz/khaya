@@ -49,7 +49,7 @@ const Button = ({
         disabledButton: { backgroundColor: colors.surfaceLight },
         primaryText: { color: colors.background },
         secondaryText: { color: colors.text },
-        outlineText: { color: colors.primary },
+        outlineText: { color: colors.primaryText },
         disabledText: { color: colors.textMuted },
     };
     const buttonStyles = [

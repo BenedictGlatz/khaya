@@ -79,7 +79,7 @@ const TodayCard = ({
 
     const renderNextMeal = (): ReactElement => {
         if (isLoading) {
-            return <ActivityIndicator size="small" color={colors.primary} />;
+            return <ActivityIndicator size="small" color={colors.primaryText} />;
         }
         if (!hasPlan) {
             return <Text style={styles.emptyText}>{t('nothingPlanned')}</Text>;
@@ -116,7 +116,7 @@ const TodayCard = ({
     };
 
     const stats = [
-        { key: 'calories', label: t('common:calories'), value: consumed.calories, target: targets.calories, unit: '', color: colors.primary },
+        { key: 'calories', label: t('common:calories'), value: consumed.calories, target: targets.calories, unit: '', color: colors.primaryText },
         { key: 'protein', label: t('common:protein'), value: consumed.protein, target: targets.protein, unit: 'g', color: colors.protein },
         { key: 'carbs', label: t('common:carbs'), value: consumed.carbs, target: targets.carbs, unit: 'g', color: colors.carbs },
         { key: 'fat', label: t('common:fat'), value: consumed.fat, target: targets.fat, unit: 'g', color: colors.fat },

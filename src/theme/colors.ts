@@ -1,19 +1,36 @@
-// Color themes for the app
+// Color themes for the app. The values come from the design refresh (#243,
+// ADR 0024): one accent colour, everything else neutral and slightly warm.
 
 /** Every color role a theme must fill. Both palettes implement this shape. */
 export interface ThemeColors {
+    /** The accent as a fill: bars, buttons, the weight curve, the active tab. */
     primary: string;
-    primaryDark: string;
+    /** The accent as text or a line on a card: links, accent figures, icons. */
+    primaryText: string;
     /** Text and icons drawn on a `primary` fill. */
     onPrimary: string;
+    /** A faint wash of the accent, behind an accent icon. */
+    primarySoft: string;
     background: string;
+    /** Cards and sheets. */
     surface: string;
+    /** Raised parts inside a card: picture frames, small buttons, switches. */
     surfaceLight: string;
+    /** The floating tab bar, a little lighter than the cards. */
+    navBar: string;
+    /** Dividers inside a card and the rims of small elements. */
+    line: string;
+    /** The rim of a card (dark mode) and of small elements. */
+    edge: string;
+    /** The empty part of a progress bar. */
+    track: string;
     text: string;
     textSecondary: string;
     textMuted: string;
     success: string;
+    /** "Too much": over the calorie target. */
     warning: string;
+    /** Errors and delete buttons. */
     error: string;
     protein: string;
     carbs: string;
@@ -21,66 +38,64 @@ export interface ThemeColors {
     overlay: string;
 }
 
-/** Dark theme color palette */
+/** Dark theme color palette, the default. */
 export const darkTheme: ThemeColors = {
-    // Primary colors
-    primary: '#A3E635', // Lime green
-    primaryDark: '#84CC16',
-    onPrimary: '#0F0F0F',
+    primary: '#B5E550', // Lime
+    primaryText: '#C6EE6E',
+    onPrimary: '#172200',
+    primarySoft: 'rgba(181, 229, 80, 0.16)',
 
-    // Background colors
-    background: '#0F0F0F',
-    surface: '#1A1A1A',
-    surfaceLight: '#2A2A2A',
+    background: '#131210',
+    surface: '#1F1D1A',
+    surfaceLight: '#2A2824',
+    navBar: '#2B2824',
+    line: '#36332D',
+    edge: '#3B3832',
+    track: '#34312B',
 
-    // Text colors
-    text: '#FFFFFF',
-    textSecondary: '#9CA3AF',
-    textMuted: '#6B7280',
+    text: '#F6F3EC',
+    textSecondary: '#CFC9BC',
+    textMuted: '#A39C8E',
 
-    // Status colors
     success: '#22C55E',
-    warning: '#F59E0B',
-    error: '#EF4444',
+    warning: '#F2B455',
+    error: '#FF8A80',
 
-    // Macro colors
-    protein: '#EC4899', // Pink
-    carbs: '#F59E0B', // Orange
-    fat: '#A855F7', // Purple
+    protein: '#F59DBB',
+    carbs: '#F2C46D',
+    fat: '#8DB7FF',
 
-    // Overlay
-    overlay: 'rgba(0, 0, 0, 0.7)',
+    overlay: 'rgba(0, 0, 0, 0.55)',
 };
 
-/** Light theme color palette */
+/** Light theme color palette. */
 export const lightTheme: ThemeColors = {
-    // Primary colors
-    primary: '#65A30D', // Darker lime green for light mode
-    primaryDark: '#4D7C0F',
-    onPrimary: '#0F0F0F',
+    primary: '#9BD23C', // Lime, a shade deeper for a light page
+    primaryText: '#3D6A00',
+    onPrimary: '#172200',
+    primarySoft: 'rgba(155, 210, 60, 0.24)',
 
-    // Background colors
-    background: '#F5F5F5',
+    background: '#F4F1EA',
     surface: '#FFFFFF',
-    surfaceLight: '#E5E5E5',
+    surfaceLight: '#F3F0E9',
+    navBar: '#FFFFFF',
+    line: '#E6E1D7',
+    edge: '#EAE6DD',
+    track: '#ECE7DC',
 
-    // Text colors
-    text: '#1F2937',
-    textSecondary: '#4B5563',
-    textMuted: '#9CA3AF',
+    text: '#1C1A16',
+    textSecondary: '#4A463E',
+    textMuted: '#6B665B',
 
-    // Status colors
     success: '#16A34A',
-    warning: '#D97706',
-    error: '#DC2626',
+    warning: '#9A5A00',
+    error: '#B42318',
 
-    // Macro colors
-    protein: '#DB2777', // Pink
-    carbs: '#D97706', // Orange
-    fat: '#9333EA', // Purple
+    protein: '#B8336A',
+    carbs: '#9A6200',
+    fat: '#2D63C8',
 
-    // Overlay
-    overlay: 'rgba(0, 0, 0, 0.5)',
+    overlay: 'rgba(28, 26, 22, 0.35)',
 };
 
 // Deliberately no default export. A frozen `colors = darkTheme` used to be

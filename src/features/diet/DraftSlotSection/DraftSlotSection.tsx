@@ -78,7 +78,7 @@ const DraftSlotSection = ({
 
             {dishIds.map((dishId, position) => (
                 <View key={`${dishId}-${position}`} style={styles.dish}>
-                    <FoodIcon color={colors.primary} size={20} />
+                    <FoodIcon color={colors.primaryText} size={20} />
                     <Text style={styles.dishName} numberOfLines={1}>{dishName(dishId)}</Text>
                     <TouchableOpacity
                         onPress={() => onRemoveDish(position)}
@@ -99,7 +99,7 @@ const DraftSlotSection = ({
                     ) : (
                         dishes.map(dish => (
                             <TouchableOpacity key={dish.id} style={styles.pickerRow} onPress={() => onPickDish(dish.id)} accessibilityRole="button">
-                                <FoodIcon color={colors.primary} size={20} />
+                                <FoodIcon color={colors.primaryText} size={20} />
                                 <View style={styles.pickerText}>
                                     <Text style={styles.pickerName}>{dish.name}</Text>
                                     <Text style={styles.pickerMeta}>{t('kcal', { calories: Math.round(dish.totalCalories) })}</Text>
@@ -148,7 +148,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     addText: {
         fontSize: 12,
         fontWeight: '600',
-        color: colors.primary,
+        color: colors.primaryText,
     },
     dish: {
         flexDirection: 'row',

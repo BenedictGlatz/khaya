@@ -6,23 +6,33 @@ import type { ReactElement } from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useFonts } from 'expo-font';
 import AppNavigator from '@navigation/AppNavigator';
 import { ThemeProvider } from '@theme/ThemeContext';
 import { initDatabase } from '@core/storage/database';
 import { createLogger } from '@core/logger';
 import StartupScreen from '@shared/StartupScreen';
 import TopFade from '@shared/TopFade';
+import { FONT_FILES } from '@theme/fonts';
 
 const logger = createLogger('App');
 
 /**
- * The app's root: opens the database and applies the saved language, then
- * mounts the providers and the navigator. Screens can therefore assume both.
+ * The app's root: opens the database, applies the saved language and loads
+ * the fonts, then mounts the providers and the navigator. Screens can
+ * therefore assume all three.
  * @returns The app
  */
 export default function App(): ReactElement {
     const [isReady, setIsReady] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    // A font that fails to load is no reason to keep the app closed: the text
+    // then falls back to the system font.
+    const [fontsLoaded, fontError] = useFonts(FONT_FILES);
+
+    useEffect(() => {
+        if (fontError) logger.warn('Fonts could not be loaded, using the system font:', fontError);
+    }, [fontError]);
 
     useEffect(() => {
         // The saved language is applied while the database opens, so the first screen is in it.
@@ -34,7 +44,7 @@ export default function App(): ReactElement {
             });
     }, []);
 
-    if (!isReady) {
+    if (!isReady || (!fontsLoaded && !fontError)) {
         return <StartupScreen errorMessage={errorMessage} />;
     }
 

@@ -132,7 +132,7 @@ const DishesScreen = (): ReactElement => {
                 <View style={styles.dishInfo}>
                     <Text style={[styles.dishName, { color: colors.text }]}>{item.name}</Text>
                     <View style={styles.dishDetails}>
-                        <Text style={[styles.detailText, { color: colors.primary }]}>
+                        <Text style={[styles.detailText, { color: colors.primaryText }]}>
                             {Math.round(item.totalCalories)} {t('common:kcal')}
                         </Text>
                         <Text style={[styles.detailText, { color: colors.textSecondary }]}> • </Text>

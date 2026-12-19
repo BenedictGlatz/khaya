@@ -167,7 +167,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         color: colors.textSecondary,
     },
     tabTextActive: {
-        color: colors.primary,
+        color: colors.primaryText,
     },
     tabDot: {
         width: 5,
@@ -192,7 +192,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     addSnackText: {
         fontSize: 13,
         fontWeight: '600',
-        color: colors.primary,
+        color: colors.primaryText,
     },
     saveButton: {
         marginTop: 12,

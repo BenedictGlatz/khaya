@@ -91,12 +91,12 @@ const CartItemRow = ({ item, checked, onToggle }: CartItemRowProps): ReactElemen
                 ) : (
                     <>
                         <View style={styles.packageRow}>
-                            <PackageIcon color={colors.primary} />
+                            <PackageIcon color={colors.primaryText} />
                             <Text style={[styles.packageCount, { color: colors.text }]}>
                                 {item.packagesToBuy}× {item.gramsPerPackage}g
                             </Text>
                         </View>
-                        <Text style={[styles.itemPrice, { color: colors.primary }]}>
+                        <Text style={[styles.itemPrice, { color: colors.primaryText }]}>
                             €{item.estimatedCost.toFixed(2)}
                         </Text>
                     </>

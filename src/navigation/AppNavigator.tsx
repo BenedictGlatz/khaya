@@ -75,7 +75,7 @@ const AppNavigator = (): ReactElement => {
     if (isLoading) {
         return (
             <View style={styles.loadingContainer}>
-                <ActivityIndicator size="large" color={colors.primary} />
+                <ActivityIndicator size="large" color={colors.primaryText} />
             </View>
         );
     }

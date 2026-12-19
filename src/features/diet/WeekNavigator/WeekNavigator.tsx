@@ -47,7 +47,7 @@ const WeekNavigator = ({ title, isAwayFromToday, onPrevious, onNext, onToday, on
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.calendarButton} onPress={onOpenCalendar} accessibilityRole="button" accessibilityLabel={t('openCalendar')}>
-                <CalendarIcon color={colors.primary} />
+                <CalendarIcon color={colors.primaryText} />
             </TouchableOpacity>
         </View>
     );
@@ -76,7 +76,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     todayHint: {
         fontSize: 12,
         marginTop: 2,
-        color: colors.primary,
+        color: colors.primaryText,
     },
     calendarButton: {
         padding: 10,

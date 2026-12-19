@@ -185,7 +185,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     sectionTitle: {
         fontSize: 20,
         fontWeight: '600',
-        color: colors.primary,
+        color: colors.primaryText,
         marginBottom: 8,
     },
     fieldContainer: {

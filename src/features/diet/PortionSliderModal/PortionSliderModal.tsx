@@ -160,7 +160,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         fontSize: 44,
         fontWeight: 'bold',
         textAlign: 'center',
-        color: colors.primary,
+        color: colors.primaryText,
     },
     nutrition: {
         fontSize: 14,

@@ -113,7 +113,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     kind: {
         fontWeight: '600',
-        color: colors.primary,
+        color: colors.primaryText,
     },
     portionBadge: {
         paddingHorizontal: 8,

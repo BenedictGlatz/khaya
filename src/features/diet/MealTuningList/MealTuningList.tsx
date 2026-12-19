@@ -83,7 +83,7 @@ const MealTuningList = ({ rows, onChangeGrams, onReset }: MealTuningListProps): 
                             accessibilityLabel={isLeftOut ? t('restore', { name: row.name }) : t('leaveOut', { name: row.name })}
                         >
                             {isLeftOut
-                                ? <PlusIcon color={colors.primary} size={16} />
+                                ? <PlusIcon color={colors.primaryText} size={16} />
                                 : <CloseIcon color={colors.textMuted} size={16} />}
                         </TouchableOpacity>
                     </View>
@@ -108,7 +108,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     reset: {
         fontSize: 13,
         fontWeight: '600',
-        color: colors.primary,
+        color: colors.primaryText,
     },
     row: {
         flexDirection: 'row',
@@ -129,7 +129,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     changed: {
         fontSize: 11,
-        color: colors.primary,
+        color: colors.primaryText,
     },
     input: {
         width: 72,

@@ -35,7 +35,7 @@ const PresetMenuHome = ({ presetCount, onSaveWeek, onLoad, onCreate }: PresetMen
     const styles = createStyles(colors);
 
     const entries: { key: string; title: string; subtitle: string; color: string; Icon: (props: DietIconProps) => ReactElement; onPress: () => void }[] = [
-        { key: 'save', title: t('saveCurrentWeek'), subtitle: t('saveCurrentWeekDescription'), color: colors.primary, Icon: SaveIcon, onPress: onSaveWeek },
+        { key: 'save', title: t('saveCurrentWeek'), subtitle: t('saveCurrentWeekDescription'), color: colors.primaryText, Icon: SaveIcon, onPress: onSaveWeek },
         {
             key: 'load',
             title: t('loadPreset'),

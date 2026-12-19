@@ -50,7 +50,7 @@ const TargetSummaryCard = ({ title, icon, totals, targets, calorieTolerance, che
     return (
         <View style={styles.card} testID={testID}>
             <View style={styles.titleRow}>
-                {checkbox ?? <Icon color={colors.primary} />}
+                {checkbox ?? <Icon color={colors.primaryText} />}
                 <Text style={styles.title}>{title}</Text>
             </View>
             <Text style={styles.calories}>
@@ -91,7 +91,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     title: {
         fontSize: 13,
         fontWeight: '600',
-        color: colors.primary,
+        color: colors.primaryText,
     },
     calories: {
         fontSize: 13,
@@ -121,7 +121,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     macroLetter: {
         fontWeight: 'bold',
-        color: colors.primary,
+        color: colors.primaryText,
     },
     macroValue: {
         color: colors.text,

@@ -111,7 +111,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     optionTextSelected: {
         fontWeight: '600',
-        color: colors.primary,
+        color: colors.primaryText,
     },
 });
 

@@ -87,7 +87,7 @@ const PhaseIndicator = ({ phase, range, onPhaseChange, caloriesFor, onStartDateC
 
             <View style={styles.progressCard}>
                 <TouchableOpacity onPress={() => setOpenDialog('start')} accessibilityRole="button">
-                    <Text style={styles.dateLabel}>{t('startDate')} <CalendarIcon color={colors.primary} /></Text>
+                    <Text style={styles.dateLabel}>{t('startDate')} <CalendarIcon color={colors.primaryText} /></Text>
                     <Text style={styles.dateValue}>{formatDayMonthYear(range.start, '/')}</Text>
                 </TouchableOpacity>
 
@@ -108,7 +108,7 @@ const PhaseIndicator = ({ phase, range, onPhaseChange, caloriesFor, onStartDateC
                 </View>
 
                 <TouchableOpacity onPress={() => setOpenDialog('end')} style={styles.endDate} accessibilityRole="button">
-                    <Text style={styles.dateLabel}>{t('endDate')} <CalendarIcon color={colors.primary} /></Text>
+                    <Text style={styles.dateLabel}>{t('endDate')} <CalendarIcon color={colors.primaryText} /></Text>
                     <Text style={styles.dateValue}>{formatDayMonthYear(range.end, '/')}</Text>
                 </TouchableOpacity>
             </View>
@@ -175,7 +175,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     dateValue: {
         fontSize: 12,
         fontWeight: '600',
-        color: colors.primary,
+        color: colors.primaryText,
     },
     endDate: {
         alignItems: 'flex-end',

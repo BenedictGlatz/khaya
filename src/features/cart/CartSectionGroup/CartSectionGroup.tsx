@@ -79,7 +79,7 @@ const CartSectionGroup = ({
                     ]}
                 >
                     {isUnsectioned ? null : (
-                        <Text selectable={false} style={[styles.sectionBadgeNum, { color: colors.primary }]}>
+                        <Text selectable={false} style={[styles.sectionBadgeNum, { color: colors.primaryText }]}>
                             {section.key}.
                         </Text>
                     )}

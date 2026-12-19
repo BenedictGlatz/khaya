@@ -98,7 +98,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **883 tests across 143 suites, all passing.** A drop in that count means a test file
+Test baseline: **885 tests across 144 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -296,7 +296,11 @@ are missing fields.
 AsyncStorage, defaulting to dark. Components take colors from `useTheme()` and build styles inside
 the component (`const styles = createStyles(colors)`), because a module-level `StyleSheet.create`
 cannot see the theme.
-Text and icons drawn on a `primary` fill use `colors.onPrimary`, not a hard-coded `#0F0F0F`.
+Text and icons drawn on a `primary` fill use `colors.onPrimary`, not a hard-coded `#0F0F0F`; the accent
+as text or a line on a card is `colors.primaryText`. Type and shapes of the design refresh live next to
+the colours ([ADR 0024](docs/adr/0024-design-tokens-from-the-redesign.md)): `TEXT` styles in
+`typography.ts` (Fredoka and Nunito, set by `fontFamily`, never `fontWeight`) and `cardSurface()` in
+`surfaces.ts`.
 
 `src/i18n/i18n.ts` initialises i18next with `en` and `de` synchronously, starting in the device
 language; an explicit choice saved in the settings is applied right after, and `App.tsx` waits for

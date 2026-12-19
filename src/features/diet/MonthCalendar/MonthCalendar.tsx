@@ -182,7 +182,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         fontWeight: 'bold',
     },
     dayTextToday: {
-        color: colors.primary,
+        color: colors.primaryText,
         fontWeight: '600',
     },
 });
