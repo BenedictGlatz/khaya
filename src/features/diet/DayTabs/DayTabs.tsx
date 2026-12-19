@@ -4,6 +4,7 @@ import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
+import { FONT_FAMILY, TEXT } from '@theme/typography';
 import { WEEKDAY_KEYS } from '@core/utils/dates';
 import { useTranslations } from '@i18n/useTranslations';
 import type { PlannerDay } from '@features/diet/plannerWeek';
@@ -18,7 +19,7 @@ export interface DayTabsProps {
 
 /**
  * One tab per day of the week: weekday and day of the month. Today is
- * underlined, the selected day outlined.
+ * marked with a dot, the selected day filled with the accent (#243).
  * @param props - Component props, see {@link DayTabsProps}
  * @returns The rendered tab row
  */
@@ -35,15 +36,17 @@ const DayTabs = ({ week, selectedIndex, onSelect }: DayTabsProps): ReactElement 
                 return (
                     <TouchableOpacity
                         key={day.date}
-                        style={[styles.tab, isSelected ? styles.tabSelected : null, day.isToday && !isSelected ? styles.tabToday : null]}
+                        style={[styles.tab, isSelected ? styles.tabSelected : null]}
                         onPress={() => onSelect(index)}
                         accessibilityRole="tab"
                         accessibilityState={{ selected: isSelected }}
                     >
                         <Text style={[styles.weekday, isSelected ? styles.textSelected : null]}>{t(`common:weekday_${weekdayKey}`)}</Text>
-                        <Text style={[styles.dayNumber, isSelected ? styles.textSelected : null, day.isToday ? styles.textToday : null]}>
+                        <Text style={[styles.dayNumber, day.isToday ? styles.textToday : null, isSelected ? styles.textSelected : null]}>
                             {day.dayNumber}
                         </Text>
+                        {/* Today carries a dot, also when another day is chosen. */}
+                        <View style={[styles.todayDot, day.isToday ? (isSelected ? styles.todayDotSelected : styles.todayDotShown) : null]} />
                     </TouchableOpacity>
                 );
             })}
@@ -51,46 +54,53 @@ const DayTabs = ({ week, selectedIndex, onSelect }: DayTabsProps): ReactElement 
     );
 };
 
+const TODAY_DOT_SIZE = 5;
+
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     row: {
         flexDirection: 'row',
-        paddingHorizontal: 12,
-        paddingVertical: 8,
         justifyContent: 'space-between',
+        gap: 4,
         backgroundColor: colors.background,
     },
+    // Each day a rounded pill; the chosen one filled with the accent.
     tab: {
         flex: 1,
         alignItems: 'center',
-        paddingVertical: 8,
-        marginHorizontal: 2,
-        borderRadius: 12,
+        paddingTop: 8,
+        paddingBottom: 6,
+        gap: 2,
+        borderRadius: 22,
     },
     tabSelected: {
-        borderWidth: 1,
-        borderColor: colors.primary,
-        backgroundColor: colors.surface,
-    },
-    tabToday: {
-        borderBottomWidth: 2,
-        borderBottomColor: colors.primary,
+        backgroundColor: colors.primary,
     },
     weekday: {
-        fontSize: 14,
-        fontWeight: '600',
-        marginBottom: 4,
-        color: colors.textSecondary,
+        ...TEXT.label,
+        color: colors.textMuted,
     },
     dayNumber: {
+        fontFamily: FONT_FAMILY.display700,
         fontSize: 20,
-        fontWeight: 'bold',
-        color: colors.textSecondary,
+        lineHeight: 24,
+        color: colors.text,
     },
     textSelected: {
-        color: colors.text,
+        color: colors.onPrimary,
     },
     textToday: {
         color: colors.primaryText,
+    },
+    todayDot: {
+        width: TODAY_DOT_SIZE,
+        height: TODAY_DOT_SIZE,
+        borderRadius: TODAY_DOT_SIZE / 2,
+    },
+    todayDotShown: {
+        backgroundColor: colors.primary,
+    },
+    todayDotSelected: {
+        backgroundColor: colors.onPrimary,
     },
 });
 

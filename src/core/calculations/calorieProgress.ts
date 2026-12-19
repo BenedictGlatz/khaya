@@ -1,5 +1,5 @@
 /**
- * What the Today card says about the day's calories (#243): how many are left,
+ * What the Today card and the planner say about calories (#243): how many are left,
  * that the day is on target, or how many are too many, and how the bar is
  * filled. Free of React.
  */

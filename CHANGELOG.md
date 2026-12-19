@@ -71,6 +71,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The planner in the new design: a large title with round buttons, the chosen day as a filled pill (today with a dot), the day and week goals as cards with a calorie bar and coloured macros, each meal as its own card with a round tick, and the meal names as section headings with an "Add" link; an empty meal is a card that adds a dish when tapped (#243)
 - The tab bar floats as a rounded pill above the page, with new icons; the current tab sits on an accent circle that slides along while you swipe between screens, and content fades out above the bar instead of ending at a hard edge (#243)
 - The goal phase on Start is a card with a branch: a chameleon walks along it from the start date to a bud at the end date, which flowers on the last day. The card names the day of the phase ("Day 18 of 84", "Done!"); the phase and both dates are still changed with a tap (#243)
 - Start in the new design: the greeting with your name large, the Today card with a picture of the

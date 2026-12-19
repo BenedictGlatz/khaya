@@ -4,8 +4,13 @@ import type { ReactElement } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
+import { FONT_FAMILY, TEXT } from '@theme/typography';
+import { calorieBar } from '@core/calculations';
 import type { DailyTargets } from '@core/calculations';
 import { useTranslations } from '@i18n/useTranslations';
+import Card from '@shared/Card';
+import ProgressBar from '@shared/ProgressBar';
+import { CheckIcon } from '@shared/icons';
 import { TargetIcon, WeekIcon } from '@features/diet/DietIcons';
 import { MACRO_TOLERANCE_SHARE, targetStatus } from '@features/diet/plannerTotals';
 import type { MacroTotals } from '@features/diet/plannerTotals';
@@ -28,103 +33,119 @@ export interface TargetSummaryCardProps {
 }
 
 /**
- * Planned calories and macros against their targets. A figure on target turns
- * green; calories over the target turn red.
+ * Planned calories and macros against their targets (#243): the calories large
+ * with a bar, then the three macros. A figure on target turns to the accent
+ * and gets a tick; calories over the target turn to the warning colour.
  * @param props - Component props, see {@link TargetSummaryCardProps}
  * @returns The rendered card
  */
 const TargetSummaryCard = ({ title, icon, totals, targets, calorieTolerance, checkbox, testID }: TargetSummaryCardProps): ReactElement => {
     const { colors } = useTheme();
-    const { t } = useTranslations(strings);
+    const { t, language } = useTranslations(strings);
     const styles = createStyles(colors);
+    const number = (value: number): string => Math.round(value).toLocaleString(language);
 
     const calorieStatus = targetStatus(totals.calories, targets.calories, calorieTolerance);
-    const calorieStyle = calorieStatus === 'hit' ? styles.hit : calorieStatus === 'over' ? styles.over : styles.neutral;
+    const calorieStyle = calorieStatus === 'hit' ? styles.hit : calorieStatus === 'over' ? styles.over : null;
+    const bar = calorieBar(totals.calories, targets.calories, calorieTolerance);
+
     const macros = [
-        { key: 'protein', letter: t('proteinShort'), value: totals.protein, target: targets.protein },
-        { key: 'carbs', letter: t('carbsShort'), value: totals.carbs, target: targets.carbs },
-        { key: 'fat', letter: t('fatShort'), value: totals.fat, target: targets.fat },
+        { key: 'protein', letter: t('proteinShort'), value: totals.protein, target: targets.protein, color: colors.protein },
+        { key: 'carbs', letter: t('carbsShort'), value: totals.carbs, target: targets.carbs, color: colors.carbs },
+        { key: 'fat', letter: t('fatShort'), value: totals.fat, target: targets.fat, color: colors.fat },
     ];
     const Icon = icon === 'day' ? TargetIcon : WeekIcon;
 
     return (
-        <View style={styles.card} testID={testID}>
+        <Card compact style={styles.card} testID={testID}>
             <View style={styles.titleRow}>
                 {checkbox ?? <Icon color={colors.primaryText} />}
-                <Text style={styles.title}>{title}</Text>
+                <Text style={styles.title} numberOfLines={1}>{title}</Text>
             </View>
-            <Text style={styles.calories}>
-                <Text style={[styles.bold, calorieStyle]} testID={testID ? `${testID}-calories` : undefined}>{Math.round(totals.calories)}</Text>
-                {` / ${targets.calories} ${t('common:kcal')}`}
-                {calorieStatus === 'hit' ? <Text accessibilityLabel={t('targetHit')}> ✅</Text> : null}
-            </Text>
+
+            <View style={styles.calorieRow}>
+                <Text style={[styles.calories, calorieStyle]} testID={testID ? `${testID}-calories` : undefined}>{Math.round(totals.calories)}</Text>
+                <Text style={styles.calorieTarget} numberOfLines={1}>{`/ ${number(targets.calories)} ${t('common:kcal')}`}</Text>
+                {calorieStatus === 'hit' ? (
+                    <View accessible accessibilityLabel={t('targetHit')}>
+                        <CheckIcon color={colors.primaryText} size={14} strokeWidth={3} />
+                    </View>
+                ) : null}
+            </View>
+            <ProgressBar progress={bar.filled} over={bar.over} />
+
             <View style={styles.macroRow}>
                 {macros.map(macro => {
                     const isHit = targetStatus(macro.value, macro.target, macro.target * MACRO_TOLERANCE_SHARE) === 'hit';
                     return (
                         <Text key={macro.key} style={styles.macro}>
-                            <Text style={styles.macroLetter}>{macro.letter}: </Text>
-                            <Text style={isHit ? [styles.bold, styles.hit] : styles.macroValue}>{Math.round(macro.value)}</Text>
-                            /{macro.target}g
+                            <Text style={[styles.macroLetter, { color: macro.color }]}>{macro.letter} </Text>
+                            <Text style={isHit ? styles.macroHit : styles.macroValue}>{Math.round(macro.value)}</Text>
+                            /{macro.target}
                         </Text>
                     );
                 })}
             </View>
-        </View>
+        </Card>
     );
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     card: {
         flex: 1,
-        paddingVertical: 12,
-        paddingHorizontal: 12,
-        borderRadius: 12,
-        backgroundColor: colors.surface,
+        gap: 8,
     },
     titleRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: 6,
-        gap: 6,
+        gap: 8,
+        minHeight: 26,
     },
     title: {
-        fontSize: 13,
-        fontWeight: '600',
-        color: colors.primaryText,
+        ...TEXT.label,
+        flexShrink: 1,
+        color: colors.textSecondary,
+    },
+    calorieRow: {
+        flexDirection: 'row',
+        alignItems: 'baseline',
+        gap: 4,
     },
     calories: {
-        fontSize: 13,
-        marginBottom: 6,
-        color: colors.textSecondary,
+        fontFamily: FONT_FAMILY.display700,
+        fontSize: 22,
+        color: colors.text,
     },
-    bold: {
-        fontWeight: 'bold',
+    calorieTarget: {
+        ...TEXT.label,
+        flexShrink: 1,
+        color: colors.textMuted,
     },
     hit: {
-        color: colors.success,
+        color: colors.primaryText,
     },
     over: {
-        color: colors.error,
-    },
-    neutral: {
-        color: colors.textSecondary,
+        color: colors.warning,
     },
     macroRow: {
         flexDirection: 'row',
         flexWrap: 'wrap',
-        gap: 6,
+        columnGap: 8,
+        rowGap: 2,
     },
     macro: {
-        fontSize: 12,
-        color: colors.textSecondary,
+        ...TEXT.axis,
+        color: colors.textMuted,
     },
     macroLetter: {
-        fontWeight: 'bold',
-        color: colors.primaryText,
+        fontFamily: FONT_FAMILY.body800,
     },
     macroValue: {
         color: colors.text,
+    },
+    macroHit: {
+        fontFamily: FONT_FAMILY.body800,
+        color: colors.primaryText,
     },
 });
 

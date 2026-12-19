@@ -1,4 +1,4 @@
-import { calorieBar, calorieStatus } from './todayCalories';
+import { calorieBar, calorieStatus } from './calorieProgress';
 
 describe('calorieStatus', () => {
     it('counts the calories left below the target and its tolerance', () => {
