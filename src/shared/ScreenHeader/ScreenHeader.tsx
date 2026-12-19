@@ -16,6 +16,8 @@ export interface ScreenHeaderProps {
     subtitle?: string;
     /** Buttons on the right, usually {@link IconButton}s. */
     children?: ReactNode;
+    /** A button left of the title: the back arrow of a page opened from another. */
+    leading?: ReactNode;
     titleTestID?: string;
 }
 
@@ -25,11 +27,12 @@ export interface ScreenHeaderProps {
  * @param props - Component props, see {@link ScreenHeaderProps}
  * @returns The header row
  */
-const ScreenHeader = ({ title, eyebrow, subtitle, children, titleTestID }: ScreenHeaderProps): ReactElement => {
+const ScreenHeader = ({ title, eyebrow, subtitle, children, leading, titleTestID }: ScreenHeaderProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     return (
         <View style={styles.row}>
+            {leading}
             <View style={styles.texts}>
                 {eyebrow ? <Text style={styles.eyebrow}>{eyebrow}</Text> : null}
                 <Text style={styles.title} accessibilityRole="header" numberOfLines={2} testID={titleTestID}>{title}</Text>

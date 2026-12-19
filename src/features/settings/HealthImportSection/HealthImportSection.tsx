@@ -4,6 +4,8 @@ import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
+import { TEXT } from '@theme/typography';
+import { listItemSurface, smallSurface } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
 import { createImportKey, SHORTCUT_WEIGHT_PATH } from '@core/healthImport';
 import { copyText } from '@core/share';
@@ -25,10 +27,10 @@ type Field = 'address' | 'key';
  * @returns The section
  */
 const HealthImportSection = ({ origin }: HealthImportSectionProps): ReactElement => {
-    const { colors } = useTheme();
+    const { colors, isDarkMode } = useTheme();
     const { t } = useTranslations(strings);
-    const shared = createSettingsStyles(colors);
-    const styles = createStyles(colors);
+    const shared = createSettingsStyles(colors, isDarkMode);
+    const styles = createStyles(colors, isDarkMode);
     const [key, setKey] = useState<string | null>(null);
     const [problem, setProblem] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
@@ -91,7 +93,7 @@ const HealthImportSection = ({ origin }: HealthImportSectionProps): ReactElement
     );
 };
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
+const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.create({
     paragraph: {
         paddingHorizontal: 16,
         marginBottom: 12,
@@ -103,29 +105,27 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     valueCard: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: colors.surface,
-        borderRadius: 12,
+        ...listItemSurface(colors, isDarkMode),
         padding: 16,
-        marginBottom: 8,
+        marginBottom: 10,
         gap: 12,
     },
     valueText: {
         flex: 1,
     },
     value: {
-        fontSize: 14,
+        ...TEXT.secondary,
         color: colors.text,
         marginTop: 4,
     },
     copyButton: {
+        ...smallSurface(colors),
         paddingVertical: 8,
-        paddingHorizontal: 12,
-        borderRadius: 8,
-        backgroundColor: colors.surfaceLight,
+        paddingHorizontal: 14,
+        borderRadius: 16,
     },
     copyText: {
-        fontSize: 14,
-        fontWeight: '600',
+        ...TEXT.label,
         color: colors.primaryText,
     },
 });

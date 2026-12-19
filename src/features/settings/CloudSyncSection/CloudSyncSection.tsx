@@ -4,6 +4,8 @@ import type { ReactElement } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
+import { TEXT } from '@theme/typography';
+import { listItemSurface } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
 import i18n from '@i18n/i18n';
 import { replaceDeviceDataWithAccount, syncNow } from '@core/sync';
@@ -20,10 +22,10 @@ import strings from './CloudSyncSection.i18n';
  * @returns The section
  */
 const CloudSyncSection = (): ReactElement => {
-    const { colors } = useTheme();
+    const { colors, isDarkMode } = useTheme();
     const { t } = useTranslations(strings);
-    const shared = createSettingsStyles(colors);
-    const styles = createStyles(colors);
+    const shared = createSettingsStyles(colors, isDarkMode);
+    const styles = createStyles(colors, isDarkMode);
     const snapshot = useSyncSnapshot();
     const showPending = snapshot.pendingChanges > 0 && snapshot.status !== 'needs-decision';
 
@@ -86,26 +88,24 @@ const CloudSyncSection = (): ReactElement => {
     );
 };
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
+const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.create({
     paragraph: {
         paddingHorizontal: 16,
         marginBottom: 12,
         lineHeight: 18,
     },
     card: {
-        backgroundColor: colors.surface,
-        borderRadius: 12,
+        ...listItemSurface(colors, isDarkMode),
         padding: 16,
-        marginBottom: 8,
+        marginBottom: 10,
         gap: 6,
     },
     status: {
-        fontSize: 15,
+        ...TEXT.link,
         color: colors.text,
     },
     pending: {
-        fontSize: 14,
-        fontWeight: '600',
+        ...TEXT.label,
         color: colors.primaryText,
     },
 });

@@ -52,9 +52,9 @@ const PhaseCard = ({
     onRangeTextChange,
     onRangeCommit,
 }: PhaseCardProps): ReactElement => {
-    const { colors } = useTheme();
+    const { colors, isDarkMode } = useTheme();
     const { t } = useTranslations(strings);
-    const shared = createSettingsStyles(colors);
+    const shared = createSettingsStyles(colors, isDarkMode);
     const styles = createStyles(colors);
 
     const isCut = phase === 'cut';

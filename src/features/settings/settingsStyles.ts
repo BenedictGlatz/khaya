@@ -1,69 +1,71 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import { StyleSheet } from 'react-native';
 import type { ThemeColors } from '@theme/colors';
+import { FONT_FAMILY, TEXT } from '@theme/typography';
+import { LIST_ITEM_GAP, LIST_ITEM_PADDING, listItemSurface, smallSurface } from '@theme/surfaces';
 
 /**
  * The styles every part of the settings screen shares: section titles, the
  * rounded setting cards, their labels, and the small number fields.
  * @param colors - The active theme's colors
+ * @param isDarkMode - Whether the dark theme is on, which draws the cards with a rim instead of a shadow
  * @returns The style sheet
  */
-export const createSettingsStyles = (colors: ThemeColors) => StyleSheet.create({
+export const createSettingsStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.create({
     section: {
-        marginBottom: 32,
+        marginBottom: 28,
     },
+    // Written in capitals by the texts themselves: a small label above the cards.
     sectionTitle: {
-        fontSize: 12,
-        fontWeight: '600',
+        ...TEXT.label,
         color: colors.textSecondary,
         letterSpacing: 1,
-        marginBottom: 12,
+        marginBottom: 10,
+        marginLeft: 4,
     },
     settingItem: {
+        ...listItemSurface(colors, isDarkMode),
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        backgroundColor: colors.surface,
-        borderRadius: 12,
-        padding: 16,
-        marginBottom: 8,
+        padding: LIST_ITEM_PADDING + 2,
+        marginBottom: LIST_ITEM_GAP,
     },
     settingText: {
         flex: 1,
         marginRight: 16,
     },
     settingLabel: {
-        fontSize: 16,
-        fontWeight: '500',
+        ...TEXT.link,
         color: colors.text,
-        marginBottom: 4,
+        marginBottom: 2,
     },
     settingDescription: {
-        fontSize: 13,
+        ...TEXT.label,
+        fontFamily: FONT_FAMILY.body600,
         color: colors.textSecondary,
     },
     numberInput: {
-        minWidth: 72,
-        textAlign: 'right',
+        ...smallSurface(colors),
+        fontFamily: FONT_FAMILY.body800,
         fontSize: 16,
+        // A fixed width: on the web a text field is otherwise as wide as 20 characters.
+        width: 88,
+        textAlign: 'right',
         color: colors.text,
-        fontWeight: '600',
         paddingVertical: 6,
-        paddingHorizontal: 10,
-        borderRadius: 8,
-        backgroundColor: colors.surfaceLight,
+        paddingHorizontal: 12,
+        borderRadius: 14,
     },
     settingButton: {
-        backgroundColor: colors.surface,
-        borderRadius: 12,
-        padding: 16,
+        ...listItemSurface(colors, isDarkMode),
+        padding: LIST_ITEM_PADDING + 2,
         alignItems: 'center',
-        marginBottom: 8,
+        marginBottom: LIST_ITEM_GAP,
     },
     settingButtonText: {
-        fontSize: 16,
-        color: colors.primary,
-        fontWeight: '500',
+        ...TEXT.link,
+        color: colors.primaryText,
     },
 });
 

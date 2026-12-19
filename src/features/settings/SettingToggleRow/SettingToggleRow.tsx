@@ -20,8 +20,8 @@ export interface SettingToggleRowProps {
  * @returns The rendered row
  */
 const SettingToggleRow = ({ label, description, value, onValueChange, testID }: SettingToggleRowProps): ReactElement => {
-    const { colors } = useTheme();
-    const styles = createSettingsStyles(colors);
+    const { colors, isDarkMode } = useTheme();
+    const styles = createSettingsStyles(colors, isDarkMode);
 
     return (
         <View style={styles.settingItem}>
@@ -34,6 +34,8 @@ const SettingToggleRow = ({ label, description, value, onValueChange, testID }: 
                 onValueChange={onValueChange}
                 trackColor={{ false: colors.surfaceLight, true: colors.primary }}
                 thumbColor={colors.text}
+                // Web only: the thumb of a switched-on switch, teal by default there.
+                {...{ activeThumbColor: colors.text }}
                 accessibilityLabel={label}
                 testID={testID}
             />

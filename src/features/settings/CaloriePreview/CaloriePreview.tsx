@@ -2,6 +2,7 @@ import React from 'react';
 import type { ReactElement } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
+import { FONT_FAMILY } from '@theme/typography';
 import { DEFAULT_PHASE_PERCENTS } from '@core/calculations';
 import type { PerPhase } from '@core/calculations';
 import { useTranslations } from '@i18n/useTranslations';
@@ -26,9 +27,9 @@ export interface CaloriePreviewProps {
  * @returns The rendered preview
  */
 const CaloriePreview = ({ tdee, phasePercents }: CaloriePreviewProps): ReactElement => {
-    const { colors } = useTheme();
+    const { colors, isDarkMode } = useTheme();
     const { t } = useTranslations(strings);
-    const shared = createSettingsStyles(colors);
+    const shared = createSettingsStyles(colors, isDarkMode);
 
     const maintenancePercent = DEFAULT_PHASE_PERCENTS.maintenance;
     const rows = [
@@ -79,6 +80,7 @@ const styles = StyleSheet.create({
         marginTop: 16,
     },
     calories: {
+        fontFamily: FONT_FAMILY.display600,
         fontSize: 18,
     },
 });

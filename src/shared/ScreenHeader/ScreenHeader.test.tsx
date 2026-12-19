@@ -16,4 +16,11 @@ describe('ScreenHeader', () => {
         expect(getByText('This week')).toBeTruthy();
         expect(getByText('button')).toBeTruthy();
     });
+
+    it('shows a leading button left of the title', () => {
+        const { getByText } = render(
+            <ThemeProvider><ScreenHeader title="Settings" leading={<Text>back</Text>} /></ThemeProvider>,
+        );
+        expect(getByText('back')).toBeTruthy();
+    });
 });

@@ -1,7 +1,7 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, StatusBar, Platform } from 'react-native';
+import { View, StyleSheet, ScrollView, StatusBar, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
@@ -13,6 +13,9 @@ import BottomNav, { TAB_ROUTES } from '@shared/BottomNav';
 import type { TabId } from '@shared/BottomNav';
 import type { RootScreenProps } from '@navigation/types';
 import { BackIcon } from '@shared/icons';
+import ScreenHeader from '@shared/ScreenHeader';
+import IconButton from '@shared/IconButton';
+import { PAGE_PADDING } from '@theme/surfaces';
 import SettingsMenu from '@features/settings/SettingsMenu';
 import menuStrings from '@features/settings/SettingsMenu/SettingsMenu.i18n';
 import GeneralSettings from '@features/settings/GeneralSettings';
@@ -94,16 +97,14 @@ const SettingsScreen = ({ navigation, route }: RootScreenProps<'Settings'>): Rea
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
             <View style={styles.header}>
-                <TouchableOpacity
-                    style={styles.backButton}
-                    onPress={() => navigation.goBack()}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('back')}
-                >
-                    <BackIcon color={colors.text} />
-                </TouchableOpacity>
-                <Text style={styles.headerTitle}>{page ? tMenu(page) : t('header')}</Text>
-                <View style={styles.headerSpacer} />
+                <ScreenHeader
+                    title={page ? tMenu(page) : t('header')}
+                    leading={(
+                        <IconButton onPress={() => navigation.goBack()} accessibilityLabel={t('back')}>
+                            <BackIcon color={colors.text} />
+                        </IconButton>
+                    )}
+                />
             </View>
 
             <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -123,28 +124,16 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         backgroundColor: colors.background,
     },
     header: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingHorizontal: 20,
-        paddingVertical: 16,
-    },
-    backButton: {
-        padding: 8,
-    },
-    headerTitle: {
-        fontSize: 20,
-        fontWeight: '600',
-        color: colors.text,
-    },
-    headerSpacer: {
-        width: 40,
+        paddingHorizontal: PAGE_PADDING,
+        paddingTop: 16,
+        paddingBottom: 16,
     },
     scroll: {
         flex: 1,
     },
     scrollContent: {
-        paddingHorizontal: 20,
+        paddingHorizontal: PAGE_PADDING,
+        paddingTop: 4,
         paddingBottom: 40,
     },
 });

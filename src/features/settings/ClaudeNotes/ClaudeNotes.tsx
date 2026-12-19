@@ -4,6 +4,8 @@ import type { ReactElement } from 'react';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
+import { FONT_FAMILY } from '@theme/typography';
+import { LIST_ITEM_RADIUS, listItemSurface } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
 import { loadClaudeNotes, saveClaudeNotes } from '@core/storage';
 import { CLAUDE_NOTES_SAVE_DELAY_MS, MAX_CLAUDE_NOTES_LENGTH } from '@core/constants';
@@ -20,10 +22,10 @@ type SaveState = 'saved' | 'saving' | 'failed';
  * @returns The page
  */
 const ClaudeNotes = (): ReactElement => {
-    const { colors } = useTheme();
+    const { colors, isDarkMode } = useTheme();
     const { t } = useTranslations(strings);
-    const shared = createSettingsStyles(colors);
-    const styles = createStyles(colors);
+    const shared = createSettingsStyles(colors, isDarkMode);
+    const styles = createStyles(colors, isDarkMode);
     // Null until the stored notes are read, so a slow read never overwrites typing.
     const [notes, setNotes] = useState<string | null>(null);
     const [saveState, setSaveState] = useState<SaveState>('saved');
@@ -91,17 +93,18 @@ const ClaudeNotes = (): ReactElement => {
     );
 };
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
+const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.create({
     paragraph: {
         marginBottom: 12,
         paddingHorizontal: 4,
     },
     // Tall enough for a few sentences; 16 px text keeps iOS from zooming in.
     input: {
+        ...listItemSurface(colors, isDarkMode),
         minHeight: 180,
-        backgroundColor: colors.surface,
-        borderRadius: 12,
+        borderRadius: LIST_ITEM_RADIUS,
         padding: 16,
+        fontFamily: FONT_FAMILY.body600,
         fontSize: 16,
         color: colors.text,
     },
