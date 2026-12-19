@@ -4,6 +4,7 @@ import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
+import { FONT_FAMILY, TEXT } from '@theme/typography';
 import type { MealPrepRole } from '@core/calculations';
 import type { Ingredient } from '@core/storage/types';
 import { WEEKDAY_KEYS, fromLocalISODate } from '@core/utils/dates';
@@ -106,9 +107,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'space-between',
         gap: 12,
-        marginTop: -4,
-        marginBottom: 8,
-        paddingHorizontal: 12,
+        marginTop: 8,
+        paddingHorizontal: 14,
     },
     cookButton: {
         flex: 1,
@@ -117,30 +117,31 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         gap: 6,
     },
     text: {
+        ...TEXT.label,
         flexShrink: 1,
-        fontSize: 12,
         color: colors.textSecondary,
     },
     cookText: {
-        fontWeight: '600',
+        fontFamily: FONT_FAMILY.body800,
         color: colors.primaryText,
     },
     chevron: {
-        fontSize: 12,
+        ...TEXT.label,
         color: colors.primaryText,
     },
     action: {
-        fontSize: 12,
-        fontWeight: '600',
+        ...TEXT.label,
+        fontFamily: FONT_FAMILY.body800,
         color: colors.primaryText,
     },
     amounts: {
-        marginTop: -2,
-        marginBottom: 10,
-        marginHorizontal: 12,
-        padding: 10,
-        borderRadius: 12,
+        marginTop: 8,
+        marginHorizontal: 14,
+        padding: 12,
+        borderRadius: 16,
         backgroundColor: colors.surfaceLight,
+        borderWidth: 1,
+        borderColor: colors.line,
     },
     amountRow: {
         flexDirection: 'row',
@@ -148,12 +149,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         paddingVertical: 2,
     },
     amountName: {
-        fontSize: 13,
+        ...TEXT.secondary,
         color: colors.text,
     },
     amountGrams: {
-        fontSize: 13,
-        fontWeight: '600',
+        ...TEXT.secondary,
+        fontFamily: FONT_FAMILY.body800,
         color: colors.text,
     },
 });

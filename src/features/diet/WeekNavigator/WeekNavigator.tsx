@@ -4,6 +4,9 @@ import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
+import { FONT_FAMILY, TEXT } from '@theme/typography';
+import { MIN_TOUCH_TARGET } from '@theme/surfaces';
+import IconButton from '@shared/IconButton';
 import { useTranslations } from '@i18n/useTranslations';
 import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from '@features/diet/DietIcons';
 import strings from './WeekNavigator.i18n';
@@ -36,19 +39,16 @@ const WeekNavigator = ({ title, isAwayFromToday, onPrevious, onNext, onToday, on
             <TouchableOpacity style={styles.arrow} onPress={onPrevious} accessibilityRole="button" accessibilityLabel={t('previousWeek')}>
                 <ChevronLeftIcon color={colors.text} />
             </TouchableOpacity>
-
             <TouchableOpacity style={styles.title} onPress={onToday} accessibilityRole="button">
                 <Text style={styles.titleText}>{title}</Text>
                 {isAwayFromToday ? <Text testID="week-today-hint" style={styles.todayHint}>{t('today')}</Text> : null}
             </TouchableOpacity>
-
             <TouchableOpacity style={styles.arrow} onPress={onNext} accessibilityRole="button" accessibilityLabel={t('nextWeek')}>
                 <ChevronRightIcon color={colors.text} />
             </TouchableOpacity>
-
-            <TouchableOpacity style={styles.calendarButton} onPress={onOpenCalendar} accessibilityRole="button" accessibilityLabel={t('openCalendar')}>
+            <IconButton onPress={onOpenCalendar} accessibilityLabel={t('openCalendar')}>
                 <CalendarIcon color={colors.primaryText} />
-            </TouchableOpacity>
+            </IconButton>
         </View>
     );
 };
@@ -57,31 +57,26 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     row: {
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'center',
-        paddingHorizontal: 12,
-        paddingVertical: 8,
+        gap: 4,
     },
     arrow: {
-        padding: 8,
+        width: MIN_TOUCH_TARGET,
+        height: MIN_TOUCH_TARGET,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     title: {
         flex: 1,
         alignItems: 'center',
     },
     titleText: {
-        fontSize: 18,
-        fontWeight: '600',
+        ...TEXT.section,
         color: colors.text,
     },
     todayHint: {
-        fontSize: 12,
-        marginTop: 2,
+        ...TEXT.label,
+        fontFamily: FONT_FAMILY.body800,
         color: colors.primaryText,
-    },
-    calendarButton: {
-        padding: 10,
-        borderRadius: 10,
-        backgroundColor: colors.surface,
     },
 });
 

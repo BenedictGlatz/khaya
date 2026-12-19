@@ -4,22 +4,23 @@ import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
+import { TEXT } from '@theme/typography';
+import { LIST_ITEM_GAP } from '@theme/surfaces';
 import type { Ingredient, MealPlanEntry } from '@core/storage/types';
 import type { MealPrepRole } from '@core/calculations';
 import { useTranslations } from '@i18n/useTranslations';
-import { PlusIcon, TrashIcon } from '@shared/icons';
+import { TrashIcon } from '@shared/icons';
+import Card from '@shared/Card';
+import SectionHeader from '@shared/SectionHeader';
 import PlannedMealRow from '@features/diet/PlannedMealRow';
 import MealPrepNote from '@features/diet/MealPrepNote';
 import strings from './MealSlotSection.i18n';
 
-// Alpha suffix for the tinted add button.
-const ADD_BUTTON_TINT_ALPHA = '20';
+const DELETE_HIT_SLOP = { top: 12, bottom: 12, left: 12, right: 12 };
 
 /** Props of {@link MealSlotSection}. */
 export interface MealSlotSectionProps {
     label: string;
-    /** The slot's color, for the meals' checkboxes. */
-    color: string;
     meals: MealPlanEntry[];
     /** Opens the dish picker for this slot. */
     onAddDish: () => void;
@@ -37,14 +38,14 @@ export interface MealSlotSectionProps {
 }
 
 /**
- * One meal slot of the day: its name, a button to add a dish (and, for a
- * snack, one to delete the slot), then the meals planned in it.
+ * One meal slot of the day (#243): its name as a section heading with an "Add"
+ * link (and, for a snack, a button deleting the slot), then the meals planned
+ * in it. An empty slot shows a card that adds a dish when tapped.
  * @param props - Component props, see {@link MealSlotSectionProps}
  * @returns The rendered section
  */
 const MealSlotSection = ({
     label,
-    color,
     meals,
     onAddDish,
     onDelete,
@@ -60,100 +61,65 @@ const MealSlotSection = ({
     const styles = createStyles(colors);
 
     return (
-        <View style={styles.section}>
-            <View style={styles.header}>
-                <Text style={styles.label}>{label}</Text>
-                <View style={styles.actions}>
-                    {onDelete ? (
-                        <TouchableOpacity
-                            onPress={onDelete}
-                            style={styles.deleteButton}
-                            hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
-                            accessibilityRole="button"
-                            accessibilityLabel={t('deleteSnack')}
-                        >
-                            <TrashIcon color={colors.textSecondary} size={22} />
-                        </TouchableOpacity>
-                    ) : null}
+        <View>
+            <SectionHeader title={label} actionLabel={t('add')} onAction={onAddDish} actionTestID="slot-add-dish">
+                {onDelete ? (
                     <TouchableOpacity
-                        style={styles.addButton}
-                        onPress={onAddDish}
-                        activeOpacity={0.7}
-                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                        onPress={onDelete}
+                        style={styles.deleteButton}
+                        hitSlop={DELETE_HIT_SLOP}
                         accessibilityRole="button"
-                        accessibilityLabel={t('addDish')}
-                        testID="slot-add-dish"
+                        accessibilityLabel={t('deleteSnack')}
                     >
-                        <PlusIcon color={colors.primaryText} strokeWidth={3} />
+                        <TrashIcon color={colors.textMuted} size={20} />
                     </TouchableOpacity>
-                </View>
-            </View>
+                ) : null}
+            </SectionHeader>
 
-            {meals.length > 0 ? (
-                meals.map(meal => {
-                    const prepRole = prepRoles?.get(meal.entryId);
-                    return (
-                        <View key={meal.entryId}>
-                            <PlannedMealRow
-                                meal={meal}
-                                color={color}
-                                onToggleEaten={() => onToggleEaten(meal)}
-                                onEditServings={() => onEditServings(meal)}
-                                onRemove={() => onRemoveMeal(meal)}
-                            />
-                            {prepRole && onSetFreshlyCooked ? (
-                                <MealPrepNote
-                                    role={prepRole}
-                                    ingredients={ingredients}
-                                    onSetFreshlyCooked={freshlyCooked => onSetFreshlyCooked(meal, freshlyCooked)}
+            <View style={styles.list}>
+                {meals.length > 0 ? (
+                    meals.map(meal => {
+                        const prepRole = prepRoles?.get(meal.entryId);
+                        return (
+                            <View key={meal.entryId}>
+                                <PlannedMealRow
+                                    meal={meal}
+                                    onToggleEaten={() => onToggleEaten(meal)}
+                                    onEditServings={() => onEditServings(meal)}
+                                    onRemove={() => onRemoveMeal(meal)}
                                 />
-                            ) : null}
-                        </View>
-                    );
-                })
-            ) : (
-                <Text style={styles.empty}>{t('noMealsAdded')}</Text>
-            )}
+                                {prepRole && onSetFreshlyCooked ? (
+                                    <MealPrepNote
+                                        role={prepRole}
+                                        ingredients={ingredients}
+                                        onSetFreshlyCooked={freshlyCooked => onSetFreshlyCooked(meal, freshlyCooked)}
+                                    />
+                                ) : null}
+                            </View>
+                        );
+                    })
+                ) : (
+                    <Card compact onPress={onAddDish} accessibilityLabel={t('addDish')} style={styles.emptyCard}>
+                        <Text style={styles.empty}>{t('noMealsAdded')}</Text>
+                    </Card>
+                )}
+            </View>
         </View>
     );
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
-    section: {
-        marginBottom: 16,
-    },
-    header: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 10,
-    },
-    label: {
-        fontSize: 14,
-        fontWeight: '700',
-        letterSpacing: 1,
-        color: colors.textSecondary,
-    },
-    actions: {
-        flexDirection: 'row',
-        alignItems: 'center',
-    },
     deleteButton: {
-        padding: 12,
-        marginRight: 4,
+        padding: 4,
     },
-    addButton: {
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: colors.primary + ADD_BUTTON_TINT_ALPHA,
+    list: {
+        gap: LIST_ITEM_GAP,
+    },
+    emptyCard: {
+        borderStyle: 'dashed',
     },
     empty: {
-        fontSize: 13,
-        fontStyle: 'italic',
-        paddingVertical: 8,
+        ...TEXT.secondary,
         color: colors.textMuted,
     },
 });

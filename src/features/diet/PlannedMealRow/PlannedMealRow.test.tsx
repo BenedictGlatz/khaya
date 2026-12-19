@@ -16,7 +16,7 @@ describe('PlannedMealRow', () => {
         const onRemove = jest.fn();
         const { getByText, getByLabelText } = render(
             <ThemeProvider>
-                <PlannedMealRow meal={meal} color="#fff" onToggleEaten={onToggleEaten} onEditServings={onEditServings} onRemove={onRemove} />
+                <PlannedMealRow meal={meal} onToggleEaten={onToggleEaten} onEditServings={onEditServings} onRemove={onRemove} />
             </ThemeProvider>,
         );
         expect(getByText('Oats')).toBeTruthy();
@@ -34,7 +34,7 @@ describe('PlannedMealRow', () => {
     it('marks an eaten meal as checked', () => {
         const { getByLabelText } = render(
             <ThemeProvider>
-                <PlannedMealRow meal={{ ...meal, consumedAt: '2026-12-13T08:00:00.000Z' }} color="#fff" onToggleEaten={jest.fn()} onEditServings={jest.fn()} onRemove={jest.fn()} />
+                <PlannedMealRow meal={{ ...meal, consumedAt: '2026-12-13T08:00:00.000Z' }} onToggleEaten={jest.fn()} onEditServings={jest.fn()} onRemove={jest.fn()} />
             </ThemeProvider>,
         );
         expect(getByLabelText('PlannedMealRow:eaten').props.accessibilityState).toEqual({ checked: true });
@@ -43,7 +43,7 @@ describe('PlannedMealRow', () => {
     it('marks a tuned dish and a one-off meal, and a plain dish not at all', () => {
         const renderRow = (entry: MealPlanEntry) => render(
             <ThemeProvider>
-                <PlannedMealRow meal={entry} color="#fff" onToggleEaten={jest.fn()} onEditServings={jest.fn()} onRemove={jest.fn()} />
+                <PlannedMealRow meal={entry} onToggleEaten={jest.fn()} onEditServings={jest.fn()} onRemove={jest.fn()} />
             </ThemeProvider>,
         );
         expect(renderRow(meal).queryByTestId('meal-tuned')).toBeNull();
