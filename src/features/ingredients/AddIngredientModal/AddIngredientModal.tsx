@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
-import { Modal, View, Text, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { Modal, View, Text, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
 import type { Ingredient, IngredientInput } from '@core/storage/types';
 import InputField from '@shared/InputField';
 import Button from '@shared/Button';
 import StoreSectionPicker from '@features/ingredients/StoreSectionPicker';
-import { CloseIcon } from '@shared/icons';
+import SheetHeader from '@shared/SheetHeader';
+import Card from '@shared/Card';
 import useSheetInsets from '@shared/useSheetInsets';
 import { EMPTY_INGREDIENT_FORM, pricePerKgText, toFormValues, validateIngredientForm } from '../ingredientForm';
 import type { IngredientFormValues } from '../ingredientForm';
@@ -33,7 +34,7 @@ export interface AddIngredientModalProps {
  * @returns The modal
  */
 const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }: AddIngredientModalProps): ReactElement => {
-    const { colors, isDarkMode } = useTheme();
+    const { colors } = useTheme();
     const { t } = useTranslations(strings);
     const initialForm = (): IngredientFormValues => (initialData ? toFormValues(initialData) : EMPTY_INGREDIENT_FORM);
     const [form, setForm] = useState<IngredientFormValues>(initialForm);
@@ -69,7 +70,6 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
 
     // Keeps the header (and its close button) out from under the status bar.
     const sheetInsets = useSheetInsets();
-    const headerBorder = isDarkMode ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)';
 
     return (
         <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
@@ -78,14 +78,11 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                 style={[styles.keyboardAvoider, sheetInsets, { backgroundColor: colors.background }]}
             >
                 <View testID="ingredient-sheet" style={[styles.container, { backgroundColor: colors.background }]}>
-                    <View style={[styles.header, { borderBottomColor: headerBorder }]}>
-                        <Text style={[styles.title, { color: colors.text }]}>
-                            {isEditing ? t('editIngredient') : t('addIngredient')}
-                        </Text>
-                        <TouchableOpacity testID="ingredient-sheet-close" onPress={onClose} style={styles.closeButton}>
-                            <CloseIcon color={colors.text} />
-                        </TouchableOpacity>
-                    </View>
+                    <SheetHeader
+                        title={isEditing ? t('editIngredient') : t('addIngredient')}
+                        onClose={onClose}
+                        closeTestID="ingredient-sheet-close"
+                    />
 
                     <ScrollView
                         style={styles.content}
@@ -174,12 +171,12 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                                 suffix="€"
                                 {...bind('pricePerPackage')}
                             />
-                            <View style={[styles.calculatedPrice, { backgroundColor: colors.surface }]}>
+                            <Card compact style={styles.calculatedPrice}>
                                 <Text style={[styles.calculatedLabel, { color: colors.textSecondary }]}>{t('pricePerKg')}</Text>
                                 <Text style={[styles.calculatedValue, { color: colors.primaryText }]}>
                                     €{pricePerKgText(form.gramsPerPackage, form.pricePerPackage)}
                                 </Text>
-                            </View>
+                            </Card>
                         </View>
 
                         <StoreSectionPicker

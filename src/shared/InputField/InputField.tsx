@@ -3,6 +3,11 @@ import type { ReactElement } from 'react';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
 import type { KeyboardTypeOptions, StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
+import { FONT_FAMILY, TEXT } from '@theme/typography';
+import { SMALL_EDGE_WIDTH } from '@theme/surfaces';
+
+// Round corners of the box, between a list row's and a button's.
+const FIELD_RADIUS = 18;
 
 /** Props of {@link InputField}. All texts arrive already translated. */
 export interface InputFieldProps {
@@ -56,7 +61,7 @@ const InputField = ({
 
     const dynamicStyles = {
         label: { color: colors.textSecondary },
-        inputContainer: { backgroundColor: colors.surface, borderColor: colors.surfaceLight },
+        inputContainer: { backgroundColor: colors.surface, borderColor: colors.edge },
         input: { color: colors.text },
         inputError: { borderColor: colors.error },
         suffix: { color: colors.textSecondary },
@@ -94,35 +99,38 @@ const styles = StyleSheet.create({
         marginBottom: 16,
     },
     label: {
-        fontSize: 14,
-        fontWeight: '500',
-        marginBottom: 8,
+        ...TEXT.label,
+        marginBottom: 6,
+        marginLeft: 4,
     },
     inputContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        borderRadius: 12,
-        borderWidth: 1,
+        borderRadius: FIELD_RADIUS,
+        borderWidth: SMALL_EDGE_WIDTH,
         paddingHorizontal: 16,
     },
     input: {
+        fontFamily: FONT_FAMILY.body700,
+        fontSize: 16,
         flex: 1,
         minWidth: 0,
-        fontSize: 16,
-        paddingVertical: 14,
+        paddingVertical: 13,
     },
     multilineInput: {
         minHeight: 100,
         textAlignVertical: 'top',
     },
     suffix: {
-        fontSize: 16,
+        fontFamily: FONT_FAMILY.body600,
+        fontSize: 15,
         marginLeft: 8,
         flexShrink: 0,
     },
     errorText: {
-        fontSize: 12,
+        ...TEXT.axis,
         marginTop: 4,
+        marginLeft: 4,
     },
 });
 
