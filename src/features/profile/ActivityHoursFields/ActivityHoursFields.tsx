@@ -9,7 +9,7 @@ import InputField from '@shared/InputField';
 import { ACTIVITY_KEYS, DEFAULT_PROFILE_FORM, HOURS_PER_DAY, isFullDay, totalActivityHours } from '../profileForm';
 import type { ActivityKey } from '../profileForm';
 import strings from './ActivityHoursFields.i18n';
-import { FONT_FAMILY } from '@theme/typography';
+import { FONT_FAMILY, TEXT } from '@theme/typography';
 
 // The fields come in rows of two.
 const FIELDS_PER_ROW = 2;
@@ -75,9 +75,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         marginBottom: 32,
     },
     sectionTitle: {
-        fontSize: 20,
-        fontFamily: FONT_FAMILY.body700,
-        color: colors.primaryText,
+        ...TEXT.section,
+        color: colors.text,
         marginBottom: 8,
     },
     sectionSubtitle: {

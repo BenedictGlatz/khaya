@@ -4,10 +4,7 @@ import { View, Text, TextInput, StyleSheet } from 'react-native';
 import type { KeyboardTypeOptions, StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
-import { SMALL_EDGE_WIDTH } from '@theme/surfaces';
-
-// Round corners of the box, between a list row's and a button's.
-const FIELD_RADIUS = 18;
+import { FIELD_RADIUS, SMALL_EDGE_WIDTH } from '@theme/surfaces';
 
 /** Props of {@link InputField}. All texts arrive already translated. */
 export interface InputFieldProps {

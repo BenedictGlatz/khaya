@@ -26,6 +26,9 @@ export const PAGE_PADDING = 20;
 /** The smallest thing a finger should have to hit, in both directions. */
 export const MIN_TOUCH_TARGET = 44;
 
+/** Corners of an input field, and of anything that looks like one. */
+export const FIELD_RADIUS = 18;
+
 /**
  * The look of a card: its fill, corners and how it stands off the page.
  * @param colors - The theme's colours

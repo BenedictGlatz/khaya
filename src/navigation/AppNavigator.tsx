@@ -102,15 +102,6 @@ const AppNavigator = (): ReactElement => {
                     <Stack.Screen
                         name="ProfileSetup"
                         component={ProfileSetupScreen}
-                        options={{
-                            headerShown: true,
-                            headerTitle: '',
-                            headerStyle: {
-                                backgroundColor: colors.background,
-                            },
-                            headerTintColor: colors.text,
-                            headerShadowVisible: false,
-                        }}
                     />
                     <Stack.Screen
                         name="Tabs"
