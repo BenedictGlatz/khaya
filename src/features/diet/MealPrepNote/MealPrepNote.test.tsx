@@ -26,6 +26,7 @@ describe('MealPrepNote', () => {
         expect(screen.queryByTestId('meal-prep-amounts')).toBeNull();
 
         fireEvent.press(screen.getByTestId('meal-prep-toggle'));
+        expect(screen.getByText('MealPrepNote:portions')).toBeTruthy();
         expect(screen.getByText('Rice')).toBeTruthy();
         expect(screen.getByText('Tofu')).toBeTruthy();
         expect(screen.getAllByText('MealPrepNote:grams')).toHaveLength(2);

@@ -1,20 +1,20 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React from 'react';
 import type { ReactElement } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
 import type { ISODate, WeightSource } from '@core/storage/types';
-import { formatDayMonthYear, fromLocalISODate, WEEKDAY_KEYS } from '@core/utils/dates';
 import BottomSheet from '@shared/BottomSheet';
 import Button from '@shared/Button';
-import { CalendarIcon, TrashIcon } from '@shared/icons';
+import { TrashIcon } from '@shared/icons';
 import WeightField from '@features/dashboard/WeightField';
+import WeighInDateField from '@features/dashboard/WeighInDateField';
 import { HandIcon, HeartIcon } from '@features/dashboard/DashboardIcons';
 import weighInStrings from '@features/dashboard/WeighInRow/WeighInRow.i18n';
 import { TEXT } from '@theme/typography';
-import { FIELD_RADIUS, PAGE_PADDING, SMALL_EDGE_WIDTH } from '@theme/surfaces';
+import { PAGE_PADDING } from '@theme/surfaces';
 import strings from './WeighInSheet.i18n';
 
 /** Props of {@link WeighInSheet}. */
@@ -49,8 +49,6 @@ const WeighInSheet = ({
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
     const { t: tSource } = useTranslations(weighInStrings);
-    const day = fromLocalISODate(date);
-    const weekday = WEEKDAY_KEYS[day.getDay()] ?? 'mon';
 
     return (
         <BottomSheet visible={visible} onClose={onClose} avoidKeyboard testID="weigh-in-sheet">
@@ -64,16 +62,7 @@ const WeighInSheet = ({
                 </View>
 
                 <Text style={styles.label}>{t('date')}</Text>
-                <TouchableOpacity
-                    style={styles.dateField}
-                    onPress={onPickDate}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('date')}
-                    testID="weigh-in-date"
-                >
-                    <Text style={styles.dateText}>{`${t(`common:weekdayLong_${weekday}`)}, ${formatDayMonthYear(day)}`}</Text>
-                    <CalendarIcon color={colors.text} size={20} />
-                </TouchableOpacity>
+                <WeighInDateField date={date} onPress={onPickDate} label={t('date')} testID="weigh-in-date" />
 
                 <Text style={styles.label}>{t('weight')}</Text>
                 <WeightField value={weightText} onChangeText={onChangeWeight} />
@@ -127,21 +116,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         color: colors.textSecondary,
         marginTop: 12,
         marginBottom: 8,
-    },
-    dateField: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingHorizontal: 18,
-        paddingVertical: 16,
-        borderRadius: FIELD_RADIUS,
-        borderWidth: SMALL_EDGE_WIDTH,
-        borderColor: colors.edge,
-        backgroundColor: colors.surfaceLight,
-    },
-    dateText: {
-        ...TEXT.listItem,
-        color: colors.text,
     },
     problem: {
         ...TEXT.label,

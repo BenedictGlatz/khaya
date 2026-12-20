@@ -100,7 +100,10 @@ const WeightLogScreen = ({ navigation }: RootScreenProps<'WeightLog'>): ReactEle
                 <Button
                     title={t('add')}
                     icon={<PlusIcon color={colors.onPrimary} size={22} strokeWidth={2.6} />}
-                    onPress={() => setOpenDialog('add')}
+                    onPress={() => {
+                        setOpenDialog('add');
+                        void log.refresh();
+                    }}
                     testID="weight-log-add"
                 />
 

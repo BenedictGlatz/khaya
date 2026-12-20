@@ -9,9 +9,49 @@ import { useSyncExternalStore } from 'react';
  * screen whose top is coloured (the shopping list's green header) got a dark
  * band fading into it. Such a screen sets the tint to its colour while shown.
  * Off the web there is no page, and this does nothing.
+ *
+ * Safari 26 reads that colour first from an opaque element fixed at the top
+ * edge, and only then from the body; and it reads it again only when that top
+ * element changes, not when a background changes on a page that never scrolls
+ * (the app scrolls inside its own views). The tint first showed seconds late,
+ * after a swipe (#303). So the tint is also an invisible strip fixed at the
+ * top, replaced on every change: its background is opaque for Safari to read,
+ * but clipped to its (absent) text, so it paints nothing and takes no taps.
  */
 
 const THEME_COLOR_META = 'theme-color';
+const STRIP_ATTRIBUTE = 'data-status-bar-tint';
+// Safari skips a strip 10 px tall or less, or narrower than most of the screen.
+const STRIP_STYLE = [
+    'position:fixed',
+    'top:0',
+    'left:0',
+    'right:0',
+    'height:max(12px, env(safe-area-inset-top))',
+    'z-index:2147483647',
+    'pointer-events:none',
+    'margin:0',
+    'border:0',
+    'padding:0',
+    'color:transparent',
+    '-webkit-background-clip:text',
+    'background-clip:text',
+].join(';');
+
+/**
+ * Puts a new strip of the colour at the top of the page, in place of the old
+ * one, so Safari reads the colour again at once.
+ * @param color - The strip's colour, or null for none
+ */
+const replaceStrip = (color: string | null): void => {
+    for (const old of Array.from(document.querySelectorAll(`[${STRIP_ATTRIBUTE}]`))) old.remove();
+    if (color === null || !document.body) return;
+    const strip = document.createElement('div');
+    strip.setAttribute(STRIP_ATTRIBUTE, '');
+    strip.setAttribute('aria-hidden', 'true');
+    strip.style.cssText = `${STRIP_STYLE};background-color:${color}`;
+    document.body.appendChild(strip);
+};
 
 /**
  * Tints the page under the status bar, or gives it back its own colour.
@@ -23,6 +63,7 @@ export const setPageTint = (color: string | null): void => {
     for (const element of targets) {
         if (element) element.style.backgroundColor = color ?? '';
     }
+    replaceStrip(color);
 
     let meta = document.querySelector<HTMLMetaElement>(`meta[name="${THEME_COLOR_META}"]`);
     if (color === null) {

@@ -60,9 +60,11 @@ const PagerTabBar = ({ state, navigation, position, onOrderChange, tabsShown = t
     const activeTab = focusedTab(shownRoute);
 
     // The strip under the status bar takes the tint of the page shown most (the cart's green),
-    // already mid-swipe, and goes back to the page's default while a screen covers the tabs.
+    // already mid-swipe, and the theme's background otherwise, also while a screen covers the
+    // tabs; always set, so iOS reads every change at once (see pageTint).
     const tints = useRouteTints();
-    const tint = tabsShown && shownRoute ? tints.get(shownRoute) ?? null : null;
+    const routeTint = tabsShown && shownRoute ? tints.get(shownRoute) ?? null : null;
+    const tint = routeTint ?? colors.background;
     useEffect(() => {
         setPageTint(tint);
     }, [tint]);

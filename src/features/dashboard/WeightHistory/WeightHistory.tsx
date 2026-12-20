@@ -41,7 +41,12 @@ const WeightHistory = ({ initialWeight = 0 }: WeightHistoryProps): ReactElement 
     const { width: screenWidth } = useWindowDimensions();
     const navigation = useNavigation();
     const [isLogging, setIsLogging] = useState(false);
-    const { view, setView, points, currentWeight, todayWeight, lastEntry, saveEntry } = useWeightHistory(initialWeight);
+    const { view, setView, points, currentWeight, todayWeight, lastEntry, saveEntry, refresh } = useWeightHistory(initialWeight);
+    // Loaded again on opening, so a weigh-in Apple Health just sent fills the field.
+    const openLog = (): void => {
+        setIsLogging(true);
+        void refresh();
+    };
 
     return (
         <View>
@@ -49,7 +54,7 @@ const WeightHistory = ({ initialWeight = 0 }: WeightHistoryProps): ReactElement 
 
             <Card style={styles.card}>
                 <View style={styles.topRow}>
-                    <TouchableOpacity onPress={() => setIsLogging(true)} activeOpacity={0.7} accessibilityRole="button" testID="weight-card">
+                    <TouchableOpacity onPress={openLog} activeOpacity={0.7} accessibilityRole="button" testID="weight-card">
                         <Text style={styles.weightValue}>
                             {currentWeight > 0 ? String(currentWeight) : t('noWeight')}
                             <Text style={styles.weightUnit}> {t('common:kg')}</Text>

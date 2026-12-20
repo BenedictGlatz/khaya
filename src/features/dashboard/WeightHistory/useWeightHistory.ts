@@ -28,6 +28,8 @@ export interface WeightHistoryState {
     lastEntry: { date: ISODate; weight: number } | null;
     /** Stores a weigh-in and reloads. */
     saveEntry: (date: ISODate, weight: number) => Promise<void>;
+    /** Loads again, with the weigh-ins Apple Health sent meanwhile. */
+    refresh: () => Promise<void>;
 }
 
 /**
@@ -84,5 +86,6 @@ export const useWeightHistory = (fallbackWeight: number): WeightHistoryState => 
         todayWeight: history[toLocalISODate(new Date())]?.weight ?? null,
         lastEntry: latestEntry(history),
         saveEntry,
+        refresh: reload,
     };
 };
