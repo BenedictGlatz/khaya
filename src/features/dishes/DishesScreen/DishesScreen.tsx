@@ -185,6 +185,21 @@ const DishesScreen = (): ReactElement => {
                 </ScreenHeader>
             </View>
 
+            {/* While choosing, the bar sits under the title, as in the design. */}
+            {selection.selecting ? (
+                <SelectionBar
+                    count={selection.count}
+                    onCancel={clearSelection}
+                    allState={selection.stateOf(shownIds)}
+                    onToggleAll={() => {
+                        tapFeedback();
+                        selection.toggleAll(shownIds);
+                    }}
+                    onDelete={handleDeleteSelected}
+                    testIDPrefix="dishes-selection"
+                />
+            ) : null}
+
             {searchOpen || search ? <SearchField value={search} onChangeText={setSearch} testID="dishes-search" autoFocus /> : null}
 
             {/* The chips and the legend stay put above the list, so the colours of the
@@ -223,19 +238,6 @@ const DishesScreen = (): ReactElement => {
                 ) : null}
             </ScrollView>
 
-            {selection.selecting ? (
-                <SelectionBar
-                    count={selection.count}
-                    onCancel={clearSelection}
-                    allState={selection.stateOf(shownIds)}
-                    onToggleAll={() => {
-                        tapFeedback();
-                        selection.toggleAll(shownIds);
-                    }}
-                    onDelete={handleDeleteSelected}
-                    testIDPrefix="dishes-selection"
-                />
-            ) : null}
 
             <ConfirmModal
                 visible={pendingDelete !== null}
