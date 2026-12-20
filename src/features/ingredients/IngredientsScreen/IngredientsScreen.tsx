@@ -1,7 +1,7 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React, { useState, useCallback } from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StyleSheet, StatusBar, FlatList } from 'react-native';
+import { View, Text, StyleSheet, StatusBar, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { useTheme } from '@theme/ThemeContext';
@@ -12,27 +12,33 @@ import { confirmAlert, messageAlert } from '@core/utils/confirmAlert';
 import AddIngredientModal from '@features/ingredients/AddIngredientModal';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import SelectionBar from '@shared/SelectionBar';
-import SelectableRow from '@shared/SelectableRow';
 import ScreenHeader from '@shared/ScreenHeader';
-import FloatingAddButton from '@shared/FloatingAddButton';
-import Tag from '@shared/Tag';
+import IconButton from '@shared/IconButton';
+import EmptyState from '@shared/EmptyState';
+import { PlusIcon } from '@shared/icons';
+import IngredientSectionCard from '@features/ingredients/IngredientSectionCard';
+import StockFilterTiles from '@features/ingredients/StockFilterTiles';
+import type { StockFilter } from '@features/ingredients/StockFilterTiles';
+import { groupIngredientsBySection, NO_SECTION, stockStatus } from '../stockState';
+import type { IngredientSection } from '../stockState';
 import { useSelection } from '@shared/useSelection';
 import { tapFeedback } from '@core/haptics';
 import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
-import { LIST_ITEM_GAP, PAGE_PADDING } from '@theme/surfaces';
+import { PAGE_PADDING, SECTION_GAP } from '@theme/surfaces';
 import strings from './IngredientsScreen.i18n';
 import { dishesUsing, namedDishes } from '@features/ingredients/ingredientUse';
 import { FLOATING_BUTTON_CLEARANCE, TOP_FADE_HEIGHT } from '@core/constants';
-import SearchField from '@shared/SearchField';
+import SearchField, { SearchIcon } from '@shared/SearchField';
 import { matchesSearch } from '@core/utils/search';
 
 // Alphabetical, ignoring case and accents ("apple" next to "Äpfel").
 const byName = (a: Ingredient, b: Ingredient): number => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
 
 /**
- * The ingredient list, alphabetical, with stock, package size, price per kilo
- * and store section. Tap to edit, + to add. A long press starts choosing
+ * The pantry (#243): the ingredients by store section, in the store's order,
+ * each with its stock as a bar of packages; tiles count and filter those
+ * running low and the empty ones. Tap to edit, + to add. A long press starts choosing
  * several ingredients, which are then deleted together.
  * @returns Rendered ingredients screen
  */
@@ -42,6 +48,8 @@ const IngredientsScreen = (): ReactElement => {
     const { t } = useTranslations(strings);
     const [ingredients, setIngredients] = useState<Ingredient[]>([]);
     const [search, setSearch] = useState('');
+    const [searchOpen, setSearchOpen] = useState(false);
+    const [filter, setFilter] = useState<StockFilter>('all');
     const [modalVisible, setModalVisible] = useState(false);
     const [editingIngredient, setEditingIngredient] = useState<Ingredient | null>(null);
     const [sectionNames, setSectionNames] = useState<SectionNames>({});
@@ -128,65 +136,72 @@ const IngredientsScreen = (): ReactElement => {
         setModalVisible(true);
     };
 
-    const renderIngredient = ({ item }: { item: Ingredient }): ReactElement => {
-        const section = item.storeSection;
-        const checked = selection.isSelected(item.id);
-        // While choosing, a tap chooses or lets go; otherwise it opens the ingredient.
-        const handlePress = (): void => (selection.selecting ? choose(item.id) : openModal(item));
-        const handleLongPress = (): void => choose(item.id);
-        return (
-            <SelectableRow
-                testID={`ingredient-row-${item.id}`}
-                checkTestID={`ingredient-check-${item.id}`}
-                selecting={selection.selecting}
-                checked={checked}
-                onPress={handlePress}
-                onLongPress={handleLongPress}
-                label={item.name}
-            >
-                <View style={styles.ingredientHeader}>
-                    <Text style={styles.ingredientName} numberOfLines={2}>{item.name}</Text>
-                    <Text style={styles.price}>{t('pricePerKg', { price: item.pricePerKg.toFixed(2) })}</Text>
-                </View>
-                <View style={styles.ingredientDetails}>
-                    <Text style={styles.detailText}>
-                        {t('stock', { grams: item.gramsInStock })} • {t('perPkg', { grams: item.gramsPerPackage })}
-                    </Text>
-                    {section ? (
-                        <Tag label={`${section}. ${sectionNames[section] || t('section', { num: section })}`} />
-                    ) : null}
-                </View>
-            </SelectableRow>
-        );
+    // A tap opens the ingredient, or, while choosing, chooses it or lets it go.
+    const handlePressIngredient = (ingredient: Ingredient): void => {
+        if (selection.selecting) {
+            choose(ingredient.id);
+        } else {
+            openModal(ingredient);
+        }
     };
 
-    // What the list shows: everything, or the names matching the search.
-    const shown = ingredients.filter(item => matchesSearch(item.name, search));
+    // The counts of the tiles, over every ingredient.
+    const counts: Record<StockFilter, number> = { all: ingredients.length, low: 0, empty: 0 };
+    for (const ingredient of ingredients) {
+        const status = stockStatus(ingredient);
+        if (status !== 'ok') counts[status] += 1;
+    }
+    // What the list shows: the names matching the search, of the chosen stock
+    // status, by store section.
+    const shown = ingredients.filter(item => matchesSearch(item.name, search) && (filter === 'all' || stockStatus(item) === filter));
     const shownIds = shown.map(item => item.id);
+    const sections = groupIngredientsBySection(shown, sectionNames);
+    const sectionTitle = (section: IngredientSection): string => {
+        if (section.key === NO_SECTION) return t('noSection');
+        return section.name || t('section', { num: section.key });
+    };
 
     return (
         <SafeAreaView testID="screen-ingredients" edges={TAB_SCREEN_EDGES} style={[styles.container, { backgroundColor: colors.background }]}>
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
             <View style={styles.header}>
-                <ScreenHeader title={t('title')} />
+                <ScreenHeader title={t('title')} subtitle={t('subtitle')}>
+                    {ingredients.length > 0 ? (
+                        <IconButton testID="ingredients-search-open" onPress={() => setSearchOpen(open => !open)} accessibilityLabel={t('search')}>
+                            <SearchIcon color={colors.text} />
+                        </IconButton>
+                    ) : null}
+                    {selection.selecting ? null : (
+                        <IconButton accent testID="ingredients-add" onPress={() => openModal(null)} accessibilityLabel={t('add')}>
+                            <PlusIcon color={colors.onPrimary} size={24} strokeWidth={2.6} />
+                        </IconButton>
+                    )}
+                </ScreenHeader>
             </View>
 
-            {ingredients.length > 0 ? <SearchField value={search} onChangeText={setSearch} testID="ingredients-search" /> : null}
+            {searchOpen || search ? <SearchField value={search} onChangeText={setSearch} testID="ingredients-search" autoFocus /> : null}
 
-            <FlatList
-                data={shown}
-                renderItem={renderIngredient}
-                keyExtractor={item => String(item.id)}
-                contentContainerStyle={styles.listContent}
-                ListEmptyComponent={
-                    <View style={styles.emptyContainer}>
-                        <Text style={styles.emptyText}>
-                            {search ? t('noMatches', { search }) : t('empty')}
-                        </Text>
-                    </View>
-                }
-            />
+            <ScrollView contentContainerStyle={styles.listContent} showsVerticalScrollIndicator={false}>
+                {ingredients.length > 0 ? <StockFilterTiles counts={counts} selected={filter} onSelect={setFilter} /> : null}
+                {sections.map(section => (
+                    <IngredientSectionCard
+                        key={section.key}
+                        section={section}
+                        title={sectionTitle(section)}
+                        selecting={selection.selecting}
+                        isSelected={selection.isSelected}
+                        onPressIngredient={handlePressIngredient}
+                        onLongPressIngredient={ingredient => choose(ingredient.id)}
+                    />
+                ))}
+                {ingredients.length === 0 ? (
+                    <EmptyState title={t('emptyTitle')} message={t('empty')} actionLabel={t('add')} onAction={() => openModal(null)} actionTestID="ingredients-empty-add" />
+                ) : null}
+                {ingredients.length > 0 && sections.length === 0 ? (
+                    <Text style={styles.emptyText}>{search ? t('noMatches', { search }) : t('noneInFilter')}</Text>
+                ) : null}
+            </ScrollView>
 
             {selection.selecting ? (
                 <SelectionBar
@@ -200,9 +215,7 @@ const IngredientsScreen = (): ReactElement => {
                     onDelete={handleDeleteSelected}
                     testIDPrefix="ingredients-selection"
                 />
-            ) : (
-                <FloatingAddButton testID="ingredients-add" onPress={() => openModal(null)} accessibilityLabel={t('add')} />
-            )}
+            ) : null}
 
             <AddIngredientModal
                 visible={modalVisible}
@@ -231,45 +244,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         paddingHorizontal: PAGE_PADDING,
         paddingTop: 4,
         paddingBottom: FLOATING_BUTTON_CLEARANCE,
-        gap: LIST_ITEM_GAP,
-    },
-    ingredientHeader: {
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        justifyContent: 'space-between',
-        gap: 10,
-        marginBottom: 4,
-    },
-    ingredientName: {
-        ...TEXT.listItem,
-        color: colors.text,
-        flexShrink: 1,
-    },
-    price: {
-        ...TEXT.link,
-        color: colors.primaryText,
-    },
-    ingredientDetails: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: 8,
-    },
-    detailText: {
-        ...TEXT.secondary,
-        color: colors.textSecondary,
-    },
-    emptyContainer: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        paddingTop: 60,
+        gap: SECTION_GAP,
     },
     emptyText: {
         ...TEXT.secondary,
         color: colors.textSecondary,
         textAlign: 'center',
+        paddingTop: 40,
     },
 });
 
