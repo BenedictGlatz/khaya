@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, fireEvent, waitFor, act } from '@testing-library/react-native';
+import { render, fireEvent, waitFor, act, within } from '@testing-library/react-native';
 import { loadAllDishes, deleteDish, getMealPlanForWeek } from '@core/storage';
 import type { WeekMealPlan } from '@core/storage/types';
 import type { Dish } from '@core/storage/types';
@@ -41,6 +41,19 @@ describe('DishesScreen', () => {
 
         fireEvent.changeText(getByTestId('dishes-search'), 'curry');
         expect(getByText('DishesScreen:noMatches')).toBeTruthy();
+    });
+
+    it('keeps the chips and the macro legend above the list, out of its scrolling', async () => {
+        jest.mocked(loadAllDishes).mockResolvedValue([bowl]);
+        const { findByText, getByTestId } = renderScreen();
+        await findByText('Chicken bowl');
+
+        expect(within(getByTestId('dishes-legend')).getByText('common:carbs')).toBeTruthy();
+        const list = getByTestId('dishes-list');
+        // The scrolling list holds the dishes, but neither the legend nor the chips.
+        expect(within(list).getByText('Chicken bowl')).toBeTruthy();
+        expect(within(list).queryByTestId('dishes-legend')).toBeNull();
+        expect(within(list).queryByTestId('dishes-filter-all')).toBeNull();
     });
 
     it('shows the empty state without dishes', async () => {

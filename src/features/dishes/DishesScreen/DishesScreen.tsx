@@ -180,20 +180,23 @@ const DishesScreen = (): ReactElement => {
 
             {searchOpen || search ? <SearchField value={search} onChangeText={setSearch} testID="dishes-search" autoFocus /> : null}
 
-            <ScrollView contentContainerStyle={styles.listContent} showsVerticalScrollIndicator={false}>
-                {dishes.length > 0 ? (
-                    <>
-                        <FilterChips chips={chips} selected={filter} onSelect={setFilter} testIDPrefix="dishes-filter" />
-                        <View style={styles.legend}>
-                            {LEGEND.map(macro => (
-                                <View key={macro} style={styles.legendItem}>
-                                    <View style={[styles.legendDot, { backgroundColor: colors[macro] }]} />
-                                    <Text style={styles.legendText}>{t(`common:${macro}`)}</Text>
-                                </View>
-                            ))}
-                        </View>
-                    </>
-                ) : null}
+            {/* The chips and the legend stay put above the list, so the colours of the
+                tiles' bars are always explained, however far the list is scrolled. */}
+            {dishes.length > 0 ? (
+                <View style={styles.fixedTop} testID="dishes-fixed-top">
+                    <FilterChips chips={chips} selected={filter} onSelect={setFilter} testIDPrefix="dishes-filter" />
+                    <View style={styles.legend} testID="dishes-legend">
+                        {LEGEND.map(macro => (
+                            <View key={macro} style={styles.legendItem}>
+                                <View style={[styles.legendDot, { backgroundColor: colors[macro] }]} />
+                                <Text style={styles.legendText}>{t(`common:${macro}`)}</Text>
+                            </View>
+                        ))}
+                    </View>
+                </View>
+            ) : null}
+
+            <ScrollView testID="dishes-list" style={styles.list} contentContainerStyle={styles.listContent} showsVerticalScrollIndicator={false}>
                 {groups.map(group => (
                     <DishGroupSection
                         key={group.key}
@@ -261,18 +264,24 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         paddingTop: 16,
         paddingBottom: 16,
     },
+    fixedTop: {
+        paddingHorizontal: PAGE_PADDING,
+        paddingBottom: 14,
+        gap: 14,
+    },
+    list: {
+        flex: 1,
+    },
     listContent: {
         paddingHorizontal: PAGE_PADDING,
-        paddingTop: 4,
+        paddingTop: 8,
         paddingBottom: FLOATING_BUTTON_CLEARANCE,
         gap: SECTION_GAP,
     },
-    // The legend sits close under the chips, as it explains the tiles' bars.
     legend: {
         flexDirection: 'row',
         flexWrap: 'wrap',
         gap: 16,
-        marginTop: -12,
     },
     legendItem: {
         flexDirection: 'row',
