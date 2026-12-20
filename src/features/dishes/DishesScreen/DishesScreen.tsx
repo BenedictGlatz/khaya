@@ -14,6 +14,7 @@ import ConfirmModal from '@shared/ConfirmModal';
 import { PlusIcon, TrashIcon } from '@shared/icons';
 import AddDishModal from '@features/dishes/AddDishModal';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
+import { usePauseTabSwipe } from '@navigation/usePauseTabSwipe';
 import SelectionBar from '@shared/SelectionBar';
 import ScreenHeader from '@shared/ScreenHeader';
 import IconButton from '@shared/IconButton';
@@ -50,6 +51,7 @@ const LEGEND_DOT = 10;
  */
 const DishesScreen = (): ReactElement => {
     const { colors, isDarkMode } = useTheme();
+    const tabSwipe = usePauseTabSwipe();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
     const [dishes, setDishes] = useState<Dish[]>([]);
@@ -206,7 +208,15 @@ const DishesScreen = (): ReactElement => {
                 tiles' bars are always explained, however far the list is scrolled. */}
             {dishes.length > 0 ? (
                 <View style={styles.fixedTop} testID="dishes-fixed-top">
-                    <FilterChips chips={chips} selected={filter} onSelect={setFilter} testIDPrefix="dishes-filter" />
+                    {/* A sideways swipe on the chips scrolls them, not to the next tab (#342). */}
+                    <View
+                        testID="dishes-filter-swipe"
+                        onTouchStart={tabSwipe.pause}
+                        onTouchEnd={tabSwipe.resume}
+                        onTouchCancel={tabSwipe.resume}
+                    >
+                        <FilterChips chips={chips} selected={filter} onSelect={setFilter} testIDPrefix="dishes-filter" />
+                    </View>
                     <View style={styles.legend} testID="dishes-legend">
                         {LEGEND.map(macro => (
                             <View key={macro} style={styles.legendItem}>

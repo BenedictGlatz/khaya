@@ -1,6 +1,6 @@
 // Moving around the app as on the iPhone: the bottom bar, and swiping between tabs.
 import { expect, test } from '@playwright/test';
-import { openApp, openTab, swipe } from './app';
+import { BOLOGNESE, MINCE, PASTA, SAUCE, openApp, openTab, swipe } from './app';
 
 test('the bottom bar opens every tab', async ({ page }) => {
     await openApp(page);
@@ -21,6 +21,19 @@ test('a sideways swipe moves to the neighbouring tab and back', async ({ page })
     await expect(page.getByTestId('screen-dashboard')).toBeInViewport({ ratio: 0.9 });
     await swipe(page, page.getByTestId('screen-dashboard'), width * 0.6, { from: 0.2 });
     await expect(page.getByTestId('screen-cart')).toBeInViewport({ ratio: 0.9 });
+});
+
+// The meal chips on Dishes keep a sideways swipe to themselves (#342).
+test('a sideways swipe on the dishes chips stays on Dishes', async ({ page }) => {
+    await openApp(page, { ingredients: [PASTA, SAUCE, MINCE], dishes: [BOLOGNESE] });
+    await openTab(page, 'dishes', 'screen-dishes');
+    const width = page.viewportSize()?.width ?? 390;
+    await swipe(page, page.getByTestId('dishes-filter-swipe'), -width * 0.6, { from: 0.8 });
+    await page.waitForTimeout(400);
+    await expect(page.getByTestId('screen-dishes')).toBeInViewport({ ratio: 0.9 });
+    await swipe(page, page.getByTestId('dishes-filter-swipe'), width * 0.6, { from: 0.2 });
+    await page.waitForTimeout(400);
+    await expect(page.getByTestId('screen-dishes')).toBeInViewport({ ratio: 0.9 });
 });
 
 test('a short drag springs back to the same tab', async ({ page }) => {
