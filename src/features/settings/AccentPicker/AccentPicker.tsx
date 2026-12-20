@@ -7,7 +7,7 @@ import { useTheme } from '@theme/ThemeContext';
 import { SMALL_EDGE_WIDTH } from '@theme/surfaces';
 import { DEFAULT_ACCENT_HUE, MAX_ACCENT_HUE, accentName, clampHue, deriveAccent } from '@theme/accent';
 import type { AccentName } from '@theme/accent';
-import Chameleon, { CHAMELEON_MOUTH, TONGUE, WHITE } from '@shared/Chameleon';
+import Chameleon, { CHAMELEON_MOUTH, CHAMELEON_VIEW, ChameleonFront, TONGUE, WHITE } from '@shared/Chameleon';
 import { MOUTH_OFFSET, WALK_SCALE, mouthX as mouthXOf } from './chameleonWalk';
 import { useChameleonWalk } from './useChameleonWalk';
 
@@ -47,10 +47,11 @@ const STOP_HUE_STEP = 30;
 // mouth MOUTH_OFFSET in front of it) and by where its feet touch the band.
 const CHAMELEON_GROUND_Y = 66;
 const CHAMELEON_ANCHOR = { x: CHAMELEON_MOUTH.x - MOUTH_OFFSET / WALK_SCALE, y: 100 } as const;
-// While walking it bobs up and down this much with each step; mid-turn it is never drawn thinner
-// than this share, and its tongue only shows once it has turned this far.
+// While walking it bobs up and down this much with each step. Mid-turn, while it has turned less
+// than this share, it is seen from the front (#334), and its tongue only shows once it has
+// turned this far.
 const WALK_BOB = 1.6;
-const THINNEST_TURN = 0.06;
+const FRONT_VIEW_TURN = 0.4;
 const TONGUE_FROM_TURN = 0.7;
 // How far a screen reader's swipe moves the hue.
 const ACCESSIBILITY_STEP = 15;
@@ -117,8 +118,11 @@ const AccentPicker = ({ hue, onPick, accessibilityLabel, colorName, testID }: Ac
     const walk = useChameleonWalk(targetX);
     const step = walk.walking ? Math.sin(walk.stepPhase) : 0;
     const groundY = CHAMELEON_GROUND_Y - Math.abs(step) * WALK_BOB;
-    const turnScale = (walk.turn < 0 ? -1 : 1) * Math.max(Math.abs(walk.turn), THINNEST_TURN) * WALK_SCALE;
+    // Turning, the side view narrows towards the front view, which then takes its place.
+    const seenFromFront = Math.abs(walk.turn) < FRONT_VIEW_TURN;
+    const turnScale = (walk.turn < 0 ? -1 : 1) * Math.max(Math.abs(walk.turn), FRONT_VIEW_TURN) * WALK_SCALE;
     const placement = `translate(${walk.x.toFixed(1)} ${groundY.toFixed(1)}) scale(${turnScale.toFixed(3)} ${WALK_SCALE}) translate(${-CHAMELEON_ANCHOR.x} ${-CHAMELEON_ANCHOR.y})`;
+    const frontPlacement = `translate(${walk.x.toFixed(1)} ${groundY.toFixed(1)}) scale(${WALK_SCALE}) translate(${-CHAMELEON_VIEW.width / 2} ${-CHAMELEON_ANCHOR.y})`;
     // The tongue reaches from the mouth to the thumb once it has turned that way; mid-turn it is in.
     const mouthX = mouthXOf(walk);
     const mouthY = groundY + (CHAMELEON_MOUTH.y - CHAMELEON_ANCHOR.y) * WALK_SCALE;
@@ -148,9 +152,15 @@ const AccentPicker = ({ hue, onPick, accessibilityLabel, colorName, testID }: Ac
                 </Defs>
                 <Rect x={BAND_LEFT} y={BAND_TOP} width={BAND_WIDTH} height={BAND_HEIGHT} rx={BAND_HEIGHT / 2} fill={`url(#${GRADIENT_ID})`} />
                 <Rect x={BAND_LEFT} y={BAND_TOP} width={BAND_WIDTH} height={BAND_HEIGHT} rx={BAND_HEIGHT / 2} fill="none" stroke={colors.edge} strokeWidth={SMALL_EDGE_WIDTH} />
-                <G transform={placement}>
-                    <Chameleon color={pickedFill} pose="catch" step={step} />
-                </G>
+                {seenFromFront ? (
+                    <G transform={frontPlacement}>
+                        <ChameleonFront color={pickedFill} step={step} />
+                    </G>
+                ) : (
+                    <G transform={placement}>
+                        <Chameleon color={pickedFill} pose="catch" step={step} />
+                    </G>
+                )}
                 {/* The ring on the chosen colour, the tongue reaching it and the sticky tip holding the colour */}
                 <Circle cx={targetX} cy={THUMB_Y} r={RING_RADIUS} fill="none" stroke={WHITE} strokeWidth={RING_WIDTH} />
                 {showsTongue ? (
