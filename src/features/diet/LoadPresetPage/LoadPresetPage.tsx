@@ -4,101 +4,143 @@ import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
+import { TEXT } from '@theme/typography';
+import { MIN_TOUCH_TARGET, PAGE_PADDING, smallSurface } from '@theme/surfaces';
 import type { WeekPreset } from '@core/storage/types';
 import { useTranslations } from '@i18n/useTranslations';
 import { TrashIcon } from '@shared/icons';
-import PresetPageHeader from '@features/diet/PresetPageHeader';
-import { createPresetStyles } from '@features/diet/presetStyles';
+import EmptyState from '@shared/EmptyState';
+import { LayersIcon } from '@features/diet/DietIcons';
 import { presetSize } from '@features/diet/presetDraft';
 import strings from './LoadPresetPage.i18n';
-import { FONT_FAMILY } from '@theme/typography';
+
+// The faint accent circle behind each preset's icon, and the list card's rounding.
+const ICON_CIRCLE = 44;
+const LIST_RADIUS = 24;
+const ROW_HEIGHT = 64;
 
 /** Props of {@link LoadPresetPage}. */
 export interface LoadPresetPageProps {
     presets: WeekPreset[];
-    onBack: () => void;
     onLoad: (preset: WeekPreset) => void;
     onDelete: (preset: WeekPreset) => void;
 }
 
 /**
- * Lists the saved presets with their size; tapping one loads it into the
- * displayed week, the bin deletes it.
+ * The saved presets in one card (#243), each with its size; a tap loads one
+ * into the displayed week, the bin deletes it. With none saved yet, the
+ * chameleon says how to get one.
  * @param props - Component props, see {@link LoadPresetPageProps}
  * @returns The rendered page
  */
-const LoadPresetPage = ({ presets, onBack, onLoad, onDelete }: LoadPresetPageProps): ReactElement => {
+const LoadPresetPage = ({ presets, onLoad, onDelete }: LoadPresetPageProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
-    const shared = createPresetStyles(colors);
     const styles = createStyles(colors);
 
+    if (presets.length === 0) {
+        return (
+            <View style={styles.page}>
+                <EmptyState bare title={t('noPresetsTitle')} message={t('noPresetsMessage')} />
+            </View>
+        );
+    }
+
     return (
-        <View style={styles.page}>
-            <PresetPageHeader title={t('title')} onBack={onBack} />
-            {presets.length === 0 ? (
-                <View style={shared.emptyState}>
-                    <Text style={shared.emptyText}>{t('noPresetsSavedLong')}</Text>
-                </View>
-            ) : (
-                <ScrollView style={styles.list} showsVerticalScrollIndicator={false}>
-                    {presets.map(preset => {
-                        const size = presetSize(preset.days);
-                        return (
-                            <View key={preset.id} style={styles.card}>
-                                <TouchableOpacity style={styles.info} onPress={() => onLoad(preset)} activeOpacity={0.7} accessibilityRole="button">
+        <ScrollView style={styles.scroll} contentContainerStyle={styles.page} showsVerticalScrollIndicator={false}>
+            <View style={styles.list}>
+                {presets.map((preset, index) => {
+                    const size = presetSize(preset.days);
+                    return (
+                        <View key={preset.id} style={[styles.row, index > 0 && styles.divider]}>
+                            <TouchableOpacity
+                                style={styles.info}
+                                onPress={() => onLoad(preset)}
+                                activeOpacity={0.7}
+                                accessibilityRole="button"
+                                testID={`preset-load-${preset.id}`}
+                            >
+                                <View style={styles.icon}>
+                                    <LayersIcon color={colors.primaryText} />
+                                </View>
+                                <View style={styles.text}>
                                     <Text style={styles.name}>{preset.name}</Text>
-                                    <Text style={styles.meta}>{t('presetMeta', { days: size.days, dishes: size.dishes })}</Text>
-                                </TouchableOpacity>
-                                <TouchableOpacity
-                                    style={styles.delete}
-                                    onPress={() => onDelete(preset)}
-                                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                                    accessibilityRole="button"
-                                    accessibilityLabel={t('common:delete')}
-                                >
-                                    <TrashIcon color={colors.textMuted} size={20} />
-                                </TouchableOpacity>
-                            </View>
-                        );
-                    })}
-                </ScrollView>
-            )}
-        </View>
+                                    <Text style={styles.meta}>{t('days', { count: size.days })} • {t('dishes', { count: size.dishes })}</Text>
+                                </View>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                style={styles.delete}
+                                onPress={() => onDelete(preset)}
+                                accessibilityRole="button"
+                                accessibilityLabel={t('deletePreset', { name: preset.name })}
+                                testID={`preset-delete-${preset.id}`}
+                            >
+                                <TrashIcon color={colors.textMuted} size={20} />
+                            </TouchableOpacity>
+                        </View>
+                    );
+                })}
+            </View>
+        </ScrollView>
     );
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
+    scroll: {
+        flexGrow: 0,
+    },
     page: {
-        maxHeight: 500,
+        paddingHorizontal: PAGE_PADDING,
+        paddingTop: 4,
+        paddingBottom: 8,
     },
     list: {
-        maxHeight: 380,
+        ...smallSurface(colors),
+        borderRadius: LIST_RADIUS,
+        paddingHorizontal: 14,
+        paddingVertical: 4,
     },
-    card: {
+    row: {
         flexDirection: 'row',
         alignItems: 'center',
-        padding: 14,
-        borderRadius: 12,
-        marginBottom: 8,
-        backgroundColor: colors.surface,
+        minHeight: ROW_HEIGHT,
+    },
+    divider: {
+        borderTopWidth: 1.5,
+        borderTopColor: colors.line,
     },
     info: {
         flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        paddingVertical: 10,
+    },
+    icon: {
+        width: ICON_CIRCLE,
+        height: ICON_CIRCLE,
+        borderRadius: ICON_CIRCLE / 2,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: colors.primarySoft,
+    },
+    text: {
+        flex: 1,
     },
     name: {
-        fontSize: 15,
-        fontFamily: FONT_FAMILY.body700,
+        ...TEXT.listItem,
         color: colors.text,
     },
     meta: {
-        fontFamily: FONT_FAMILY.body600,
-        fontSize: 12,
-        marginTop: 2,
+        ...TEXT.label,
+        fontSize: 13.5,
         color: colors.textSecondary,
     },
     delete: {
-        padding: 8,
+        width: MIN_TOUCH_TARGET,
+        height: MIN_TOUCH_TARGET,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
 });
 

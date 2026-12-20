@@ -113,11 +113,11 @@ describe('DietScreen', () => {
         });
     });
 
-    it('opens the preset dialog', async () => {
+    it('opens the preset sheet', async () => {
         const { getByLabelText, findByText } = renderScreen();
         await waitFor(() => expect(loadAllDishes).toHaveBeenCalled());
         fireEvent.press(getByLabelText('DietScreen:presets'));
-        expect(await findByText('PresetMenuHome:weekPresets')).toBeTruthy();
+        expect(await findByText('PresetMenuModal:weekPresets')).toBeTruthy();
         await waitFor(() => expect(loadAllWeekPresets).toHaveBeenCalled());
     });
 });

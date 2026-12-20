@@ -3,63 +3,54 @@ import React from 'react';
 import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
-import { PRESET_ACTION_COLORS } from '@theme/colors';
 import type { ThemeColors } from '@theme/colors';
+import { TEXT } from '@theme/typography';
+import { MIN_TOUCH_TARGET, PAGE_PADDING, smallSurface } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
-import { LoadIcon, PlusCircleIcon, SaveIcon } from '@features/diet/DietIcons';
-import type { DietIconProps } from '@features/diet/DietIcons';
-import { createPresetStyles } from '@features/diet/presetStyles';
+import { PlusIcon } from '@shared/icons';
+import { ChevronRightIcon, LoadIcon, SaveIcon } from '@features/diet/DietIcons';
 import strings from './PresetMenuHome.i18n';
-import { FONT_FAMILY } from '@theme/typography';
 
-// Alpha suffix for the tinted square behind each entry's icon.
-const ICON_TINT_ALPHA = '20';
+// The accent circle behind each entry's icon, and the rounding of an entry.
+const ICON_CIRCLE = 52;
+const ENTRY_RADIUS = 24;
 
 /** Props of {@link PresetMenuHome}. */
 export interface PresetMenuHomeProps {
-    /** How many presets are saved. */
-    presetCount: number;
+    /** The days of the week shown, e.g. `19.12. – 25.12.`, for the save entry. */
+    weekRange: string;
     onSaveWeek: () => void;
     onLoad: () => void;
     onCreate: () => void;
 }
 
 /**
- * The preset dialog's first page: save this week, load a preset, or build one from scratch.
+ * The preset sheet's first page (#243): save this week, load a preset, or
+ * build one from scratch, each an entry with an icon on the accent.
  * @param props - Component props, see {@link PresetMenuHomeProps}
  * @returns The rendered menu
  */
-const PresetMenuHome = ({ presetCount, onSaveWeek, onLoad, onCreate }: PresetMenuHomeProps): ReactElement => {
+const PresetMenuHome = ({ weekRange, onSaveWeek, onLoad, onCreate }: PresetMenuHomeProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
-    const shared = createPresetStyles(colors);
     const styles = createStyles(colors);
 
-    const entries: { key: string; title: string; subtitle: string; color: string; Icon: (props: DietIconProps) => ReactElement; onPress: () => void }[] = [
-        { key: 'save', title: t('saveCurrentWeek'), subtitle: t('saveCurrentWeekDescription'), color: colors.primaryText, Icon: SaveIcon, onPress: onSaveWeek },
-        {
-            key: 'load',
-            title: t('loadPreset'),
-            subtitle: presetCount > 0 ? t('presetsSaved', { count: presetCount }) : t('noPresetsSavedYet'),
-            color: PRESET_ACTION_COLORS.load,
-            Icon: LoadIcon,
-            onPress: onLoad,
-        },
-        { key: 'create', title: t('createNewPreset'), subtitle: t('createNewPresetDescription'), color: PRESET_ACTION_COLORS.create, Icon: PlusCircleIcon, onPress: onCreate },
+    const entries = [
+        { key: 'save', title: t('saveCurrentWeek'), subtitle: t('saveCurrentWeekDescription', { range: weekRange }), icon: <SaveIcon color={colors.onPrimary} />, onPress: onSaveWeek },
+        { key: 'load', title: t('loadPreset'), subtitle: t('loadPresetDescription'), icon: <LoadIcon color={colors.onPrimary} />, onPress: onLoad },
+        { key: 'create', title: t('createNewPreset'), subtitle: t('createNewPresetDescription'), icon: <PlusIcon color={colors.onPrimary} size={22} strokeWidth={2.4} />, onPress: onCreate },
     ];
 
     return (
-        <View>
-            <Text style={shared.title}>{t('weekPresets')}</Text>
-            {entries.map(({ key, title, subtitle, color, Icon, onPress }) => (
+        <View style={styles.list}>
+            {entries.map(({ key, title, subtitle, icon, onPress }) => (
                 <TouchableOpacity key={key} style={styles.entry} onPress={onPress} activeOpacity={0.7} accessibilityRole="button" testID={`preset-menu-${key}`}>
-                    <View style={[styles.iconWrap, { backgroundColor: color + ICON_TINT_ALPHA }]}>
-                        <Icon color={color} />
-                    </View>
+                    <View style={styles.icon}>{icon}</View>
                     <View style={styles.text}>
-                        <Text style={styles.entryTitle}>{title}</Text>
-                        <Text style={styles.entrySubtitle}>{subtitle}</Text>
+                        <Text style={styles.title}>{title}</Text>
+                        <Text style={styles.subtitle}>{subtitle}</Text>
                     </View>
+                    <ChevronRightIcon color={colors.textSecondary} size={20} />
                 </TouchableOpacity>
             ))}
         </View>
@@ -67,34 +58,42 @@ const PresetMenuHome = ({ presetCount, onSaveWeek, onLoad, onCreate }: PresetMen
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
+    list: {
+        paddingHorizontal: PAGE_PADDING,
+        paddingTop: 4,
+        gap: 12,
+    },
     entry: {
+        ...smallSurface(colors),
         flexDirection: 'row',
         alignItems: 'center',
-        padding: 14,
-        borderRadius: 14,
-        marginBottom: 10,
         gap: 14,
-        backgroundColor: colors.surface,
+        minHeight: MIN_TOUCH_TARGET,
+        paddingVertical: 14,
+        paddingLeft: 14,
+        paddingRight: 16,
+        borderRadius: ENTRY_RADIUS,
     },
-    iconWrap: {
-        width: 44,
-        height: 44,
-        borderRadius: 12,
-        justifyContent: 'center',
+    icon: {
+        width: ICON_CIRCLE,
+        height: ICON_CIRCLE,
+        borderRadius: ICON_CIRCLE / 2,
         alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: colors.primary,
     },
     text: {
         flex: 1,
+        gap: 2,
     },
-    entryTitle: {
-        fontSize: 15,
-        fontFamily: FONT_FAMILY.body700,
+    title: {
+        ...TEXT.cardTitle,
+        fontSize: 18,
+        lineHeight: 22,
         color: colors.text,
     },
-    entrySubtitle: {
-        fontFamily: FONT_FAMILY.body600,
-        fontSize: 12,
-        marginTop: 2,
+    subtitle: {
+        ...TEXT.secondary,
         color: colors.textSecondary,
     },
 });

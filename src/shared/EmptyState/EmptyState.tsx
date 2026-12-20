@@ -13,6 +13,9 @@ import Chameleon, { CHAMELEON_VIEW } from '@shared/Chameleon';
 const CIRCLE_SIZE = 150;
 const CHAMELEON_WIDTH = 128;
 const ACTION_HEIGHT = 52;
+// The smaller wash and drawing of the bare version.
+const BARE_CIRCLE_SIZE = 120;
+const BARE_CHAMELEON_WIDTH = 100;
 
 /** Props of {@link EmptyState}. */
 export interface EmptyStateProps {
@@ -22,6 +25,8 @@ export interface EmptyStateProps {
     actionLabel?: string;
     onAction?: () => void;
     actionTestID?: string;
+    /** Without the card and a size smaller, for a sheet that already is the surface. */
+    bare?: boolean;
 }
 
 /**
@@ -31,30 +36,32 @@ export interface EmptyStateProps {
  * @param props - Component props, see {@link EmptyStateProps}
  * @returns The card
  */
-const EmptyState = ({ title, message, actionLabel, onAction, actionTestID }: EmptyStateProps): ReactElement => {
+const EmptyState = ({ title, message, actionLabel, onAction, actionTestID, bare = false }: EmptyStateProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
-    const scale = CHAMELEON_WIDTH / CHAMELEON_VIEW.width;
-    const drawingHeight = CHAMELEON_VIEW.height * scale;
+    const chameleonWidth = bare ? BARE_CHAMELEON_WIDTH : CHAMELEON_WIDTH;
+    const drawingHeight = CHAMELEON_VIEW.height * (chameleonWidth / CHAMELEON_VIEW.width);
 
-    return (
-        <Card style={styles.card}>
-            <View style={styles.circle}>
-                <Svg width={CHAMELEON_WIDTH} height={drawingHeight} viewBox={`0 0 ${CHAMELEON_VIEW.width} ${CHAMELEON_VIEW.height}`}>
+    const content = (
+        <>
+            <View style={[styles.circle, bare && styles.bareCircle]}>
+                <Svg width={chameleonWidth} height={drawingHeight} viewBox={`0 0 ${CHAMELEON_VIEW.width} ${CHAMELEON_VIEW.height}`}>
                     <G>
                         <Chameleon color={colors.primary} pose="happy" />
                     </G>
                 </Svg>
             </View>
-            <Text style={styles.title} accessibilityRole="header">{title}</Text>
-            <Text style={styles.message}>{message}</Text>
+            <Text style={[styles.title, bare && styles.bareTitle]} accessibilityRole="header">{title}</Text>
+            <Text style={[styles.message, bare && styles.bareMessage]}>{message}</Text>
             {actionLabel && onAction ? (
                 <TouchableOpacity style={styles.action} onPress={onAction} accessibilityRole="button" testID={actionTestID}>
                     <Text style={styles.actionText}>{actionLabel}</Text>
                 </TouchableOpacity>
             ) : null}
-        </Card>
+        </>
     );
+    if (bare) return <View style={styles.bare}>{content}</View>;
+    return <Card style={styles.card}>{content}</Card>;
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
@@ -62,6 +69,25 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         alignItems: 'center',
         paddingVertical: 36,
         paddingHorizontal: 24,
+    },
+    bare: {
+        alignItems: 'center',
+        paddingVertical: 12,
+        paddingHorizontal: 10,
+    },
+    bareCircle: {
+        width: BARE_CIRCLE_SIZE,
+        height: BARE_CIRCLE_SIZE,
+        borderRadius: BARE_CIRCLE_SIZE / 2,
+    },
+    bareTitle: {
+        fontSize: 20,
+        lineHeight: 25,
+        marginTop: 14,
+    },
+    bareMessage: {
+        fontSize: 15,
+        marginTop: 6,
     },
     circle: {
         width: CIRCLE_SIZE,

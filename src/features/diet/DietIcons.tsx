@@ -81,39 +81,24 @@ export const PotIcon = ({ color, size = 20 }: DietIconProps): ReactElement => (
 );
 
 /**
- * A floppy disk, for saving a preset.
+ * An arrow down onto a line, for saving the week as a preset.
  * @param props - Component props, see {@link DietIconProps}
  * @returns The icon
  */
 export const SaveIcon = ({ color, size = 22 }: DietIconProps): ReactElement => (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-        <Path d="M19 21H5C3.9 21 3 20.1 3 19V5C3 3.9 3.9 3 5 3H16L21 8V19C21 20.1 20.1 21 19 21Z" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <Path d="M17 21V13H7V21M7 3V8H15" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <Path d="M12 4V15M7 10L12 15L17 10M5 20H19" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
 );
 
 /**
- * An arrow into a tray, for loading a preset.
+ * An arrow up from under a line, for loading a preset into the week.
  * @param props - Component props, see {@link DietIconProps}
  * @returns The icon
  */
 export const LoadIcon = ({ color, size = 22 }: DietIconProps): ReactElement => (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-        <Path d="M21 15V19C21 20.1 20.1 21 19 21H5C3.9 21 3 20.1 3 19V15" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <Path d="M7 10L12 15L17 10" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <Path d="M12 15V3" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </Svg>
-);
-
-/**
- * A plus in a circle, for creating a preset.
- * @param props - Component props, see {@link DietIconProps}
- * @returns The icon
- */
-export const PlusCircleIcon = ({ color, size = 22 }: DietIconProps): ReactElement => (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-        <Circle cx="12" cy="12" r="10" stroke={color} strokeWidth="2" />
-        <Path d="M12 8V16M8 12H16" stroke={color} strokeWidth="2" strokeLinecap="round" />
+        <Path d="M5 4H19M12 20V9M7 14L12 9L17 14" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
 );
 

@@ -21,12 +21,12 @@ const PLANNED_WEEK = {
 };
 
 /**
- * Opens the preset dialog from the planner.
+ * Opens the preset sheet from the planner.
  * @param page - The page
  */
 const openPresets = async (page: Page): Promise<void> => {
     await page.getByTestId('screen-diet').getByRole('button', { name: 'Presets' }).click();
-    await settled(page.getByText('Week Presets'));
+    await settled(page.getByText('Week presets'));
 };
 
 test('a saved week, loaded into the next week, keeps portions, tuning and one-off meals', async ({ page }) => {
@@ -34,22 +34,23 @@ test('a saved week, loaded into the next week, keeps portions, tuning and one-of
     await openTab(page, 'planner', 'screen-diet');
 
     await openPresets(page);
-    await page.getByText('Save Current Week', { exact: true }).click();
-    await page.getByPlaceholder('e.g. High Protein Week').fill('Pasta week');
-    await page.getByText('Save Preset', { exact: true }).click();
-    await page.getByRole('alert').getByText('OK', { exact: true }).click();
+    await page.getByTestId('preset-menu-save').click();
+    await page.getByTestId('preset-name').fill('Pasta week');
+    await page.getByTestId('preset-save').click();
+    await page.getByTestId('preset-dialog-ok').click();
 
     const presets = await stored<{ name: string }[]>(page, '@fit_fuel_week_presets');
     expect(presets?.map(preset => preset.name)).toContain('Pasta week');
 
     // Saving leads back to the preset menu; close it, and go to the next week.
-    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
-    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await page.getByTestId('preset-close').click();
+    await expect(page.getByTestId('preset-sheet')).toHaveCount(0);
     await page.getByLabel('Next week').click();
     await openPresets(page);
-    await page.getByText('Load Preset', { exact: true }).first().click();
+    await page.getByTestId('preset-menu-load').click();
     await page.getByText('Pasta week', { exact: true }).click();
-    await page.getByRole('alert').getByText('Confirm', { exact: true }).click();
+    await expect(page.getByText('Load "Pasta week"?')).toBeVisible();
+    await page.getByTestId('preset-dialog-confirm').click();
 
     await expect.poll(async () => {
         const plans = await stored<MealPlans>(page, '@fit_fuel_meal_plans');

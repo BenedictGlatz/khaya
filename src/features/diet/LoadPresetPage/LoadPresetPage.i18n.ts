@@ -3,13 +3,21 @@ import { defineTranslations } from '@i18n/defineTranslations';
 /** Texts of the load-preset page. */
 export default defineTranslations('LoadPresetPage', {
     en: {
-        title: 'Load Preset',
-        noPresetsSavedLong: 'No presets saved yet.\nSave a week or create one from scratch!',
-        presetMeta: '{{days}} days • {{dishes}} dishes',
+        noPresetsTitle: 'No presets yet',
+        noPresetsMessage: 'Save a week or create a new one.',
+        days_one: '{{count}} day',
+        days_other: '{{count}} days',
+        dishes_one: '{{count}} dish',
+        dishes_other: '{{count}} dishes',
+        deletePreset: 'Delete {{name}}',
     },
     de: {
-        title: 'Vorlage laden',
-        noPresetsSavedLong: 'Noch keine Vorlagen gespeichert.\nSpeichere eine Woche oder erstelle eine neue!',
-        presetMeta: '{{days}} Tage • {{dishes}} Gerichte',
+        noPresetsTitle: 'Noch keine Vorlagen',
+        noPresetsMessage: 'Speichere eine Woche oder erstelle eine neue.',
+        days_one: '{{count}} Tag',
+        days_other: '{{count}} Tage',
+        dishes_one: '{{count}} Gericht',
+        dishes_other: '{{count}} Gerichte',
+        deletePreset: '{{name}} löschen',
     },
 });
