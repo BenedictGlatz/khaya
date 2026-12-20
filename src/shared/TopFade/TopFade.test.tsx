@@ -1,9 +1,10 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react-native';
+import { act, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from '@theme/ThemeContext';
 import { TOP_FADE_HEIGHT } from '@core/constants';
 import TopFade from './TopFade';
+import { setTopFadeHidden } from './topFadeStore';
 
 // A phone whose status bar is 47 points tall.
 const STATUS_BAR_HEIGHT = 47;
@@ -43,5 +44,15 @@ describe('TopFade', () => {
         expect(stops[0]?.props.stopOpacity).toBe(1);
         expect(stops[1]?.props.stopOpacity).toBe(0);
         expect(stops[0]?.props.stopColor).toBe(stops[1]?.props.stopColor);
+    });
+
+    it('turns invisible while a screen hides it, and back', () => {
+        renderFade();
+
+        act(() => setTopFadeHidden(true));
+        expect(screen.getByTestId('top-fade')).toHaveStyle({ opacity: 0 });
+
+        act(() => setTopFadeHidden(false));
+        expect(screen.getByTestId('top-fade')).not.toHaveStyle({ opacity: 0 });
     });
 });

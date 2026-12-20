@@ -69,8 +69,8 @@ export const darkTheme: ThemeColors = {
     errorSoft: 'rgba(255, 138, 128, 0.16)',
 
     protein: '#F59DBB',
-    carbs: '#F2C46D',
-    fat: '#8DB7FF',
+    carbs: '#8DB7FF',
+    fat: '#F2C46D',
 
     overlay: 'rgba(0, 0, 0, 0.55)',
 
@@ -103,8 +103,8 @@ export const lightTheme: ThemeColors = {
     errorSoft: 'rgba(180, 35, 24, 0.12)',
 
     protein: '#B8336A',
-    carbs: '#9A6200',
-    fat: '#2D63C8',
+    carbs: '#2D63C8',
+    fat: '#9A6200',
 
     overlay: 'rgba(28, 26, 22, 0.35)',
 

@@ -5,6 +5,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@theme/ThemeContext';
 import { TOP_FADE_HEIGHT } from '@core/constants';
+import { useTopFadeHidden } from './topFadeStore';
 
 const GRADIENT_ID = 'top-fade-gradient';
 
@@ -17,12 +18,14 @@ const GRADIENT_ID = 'top-fade-gradient';
 export default function TopFade(): ReactElement {
     const { colors } = useTheme();
     const insets = useSafeAreaInsets();
+    // A screen with a coloured header up to the edge hides it while that header shows.
+    const hidden = useTopFadeHidden();
 
     return (
         <View
             testID="top-fade"
             pointerEvents="none"
-            style={[styles.overlay, { top: insets.top }]}
+            style={[styles.overlay, { top: insets.top }, hidden ? styles.hidden : null]}
         >
             <Svg width="100%" height={TOP_FADE_HEIGHT}>
                 <Defs>
@@ -43,5 +46,8 @@ const styles = StyleSheet.create({
         left: 0,
         right: 0,
         height: TOP_FADE_HEIGHT,
+    },
+    hidden: {
+        opacity: 0,
     },
 });

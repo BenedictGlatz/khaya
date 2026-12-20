@@ -1,14 +1,24 @@
 import React from 'react';
+import { ScrollView } from 'react-native';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import { getRawMealPlansForRange, loadAllDishes, loadAllIngredients, bulkUpdateIngredientStock } from '@core/storage';
 import type { Dish, Ingredient } from '@core/storage/types';
 
 jest.mock('@core/share', () => ({ shareText: jest.fn().mockResolvedValue('shared') }));
 import { shareText } from '@core/share';
+jest.mock('@shared/TopFade', () => ({ setTopFadeHidden: jest.fn() }));
+import { setTopFadeHidden } from '@shared/TopFade';
 import CartScreen from './CartScreen';
 import { ThemeProvider } from '@theme/ThemeContext';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-const renderScreen = () => render(<ThemeProvider><CartScreen /></ThemeProvider>);
+const metrics = {
+    frame: { x: 0, y: 0, width: 390, height: 844 },
+    insets: { top: 47, left: 0, right: 0, bottom: 34 },
+};
+const renderScreen = () => render(
+    <SafeAreaProvider initialMetrics={metrics}><ThemeProvider><CartScreen /></ThemeProvider></SafeAreaProvider>,
+);
 
 const rice: Ingredient = {
     id: 1, name: 'Rice', gramsPerPackage: 1000, gramsInStock: 0, caloriesPer100g: 130, proteinPer100g: 3,
@@ -70,6 +80,24 @@ describe('CartScreen', () => {
 
         await waitFor(() => expect(shareText).toHaveBeenCalled());
         expect(jest.mocked(shareText).mock.calls[0]?.[0]).toContain('- Rice: 1 × 1000 g');
+    });
+
+    it('hides the fade at the top while the hero is in view', async () => {
+        jest.mocked(getRawMealPlansForRange).mockResolvedValue([{ dishId: 9 }]);
+        jest.mocked(loadAllDishes).mockResolvedValue([riceBowl]);
+        jest.mocked(loadAllIngredients).mockResolvedValue([rice]);
+
+        const { findByText, getByTestId, UNSAFE_getByType } = renderScreen();
+        await findByText('Rice');
+        fireEvent(getByTestId('cart-hero'), 'layout', { nativeEvent: { layout: { height: 300 } } });
+        const list = UNSAFE_getByType(ScrollView);
+
+        fireEvent.scroll(list, { nativeEvent: { contentOffset: { y: 0 } } });
+        expect(setTopFadeHidden).toHaveBeenLastCalledWith(true);
+
+        // Scrolled past the hero, the list runs under the status bar again: fade it.
+        fireEvent.scroll(list, { nativeEvent: { contentOffset: { y: 400 } } });
+        expect(setTopFadeHidden).toHaveBeenLastCalledWith(false);
     });
 
 });
