@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The body fat from Apple Health: the Shortcut can send the body fat a smart scale measured with the weight, and the weigh-in takes it along. Add a second *Find Health Samples* for *Body Fat Percentage* to the Shortcut and send it as `bodyFat` with its `bodyFatDate` (see the web hosting guide) (#319).
 - Body fat on the weight page: correct a weigh-in to add the body fat measured that day, shown next to it. With a body fat of the last 90 days, the targets work from the fat-free mass: the basal metabolic rate by Katch–McArdle, protein 2.4 g per kg of fat-free mass (2.7 in a cut) and fat 1 g per kg. Claude sees the body fat in the targets and the weight history (#319).
 - A weight page, opened with Adjust on Start's weight card: every weigh-in by month with where it came from (by hand or Apple Health), each to correct (weight and date) or delete after asking. A deleted weigh-in stays deleted: the Apple Health import and Claude's weight history no longer bring it back (#259).
 - Start's cards can be switched on and off and sorted (hold a card and drag it) in Settings → Appearance & Start. A new, optional water card counts glasses of 250 ml towards a daily goal with a drop that fills up and smiles at the goal; the glasses are kept per day and, like the card setting and the goal, synced (#257).

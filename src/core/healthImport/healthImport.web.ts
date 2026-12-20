@@ -21,7 +21,8 @@ const NOT_CONFIGURED_STATUS = 503;
 const isImportedWeight = (value: unknown): value is ImportedWeight =>
     typeof value === 'object' && value !== null
     && typeof (value as ImportedWeight).kg === 'number'
-    && typeof (value as ImportedWeight).measuredAt === 'string';
+    && typeof (value as ImportedWeight).measuredAt === 'string'
+    && ['number', 'undefined'].includes(typeof (value as ImportedWeight).bodyFat);
 
 /**
  * Fetches the weigh-ins sent from Apple Health and adds the new ones to the
@@ -44,8 +45,10 @@ export const importHealthWeights = async (): Promise<number> => {
 
     const toSave = weighInsToSave(weights, await loadWeightHistory(), await loadWeightDeletions());
     let added = 0;
-    for (const { date, weight } of toSave) {
-        if (await saveWeightEntry(date, weight, 'health')) added++;
+    for (const { date, weight, bodyFat } of toSave) {
+        // Without a body fat from the scale the day keeps the one it has (#319).
+        const reading = bodyFat === undefined ? undefined : { percent: bodyFat, source: 'health' as const };
+        if (await saveWeightEntry(date, weight, 'health', reading)) added++;
     }
     if (added > 0) logger.info(`Added ${added} weigh-in(s) from Apple Health`);
     return added;

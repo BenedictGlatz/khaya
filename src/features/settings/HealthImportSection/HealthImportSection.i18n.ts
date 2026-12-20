@@ -4,7 +4,7 @@ import { defineTranslations } from '@i18n/defineTranslations';
 export default defineTranslations('HealthImportSection', {
     en: {
         title: 'Apple Health',
-        description: 'An iOS Shortcut sends your weight from Apple Health to Fit Fuel. It appears the next time you open Home. The Shortcut needs this address and a key.',
+        description: 'An iOS Shortcut sends your weight, and the body fat if your scale measures it, from Apple Health to Fit Fuel. It appears the next time you open Home. The Shortcut needs this address and a key.',
         createKey: 'Create key for the Shortcut',
         newKey: 'Create a new key',
         replaceKey: 'A new key turns off the previous one: update the Shortcut then.',
@@ -18,7 +18,7 @@ export default defineTranslations('HealthImportSection', {
     },
     de: {
         title: 'Apple Health',
-        description: 'Ein iOS-Kurzbefehl schickt dein Gewicht aus Apple Health an Fit Fuel. Es erscheint beim nächsten Öffnen von Start. Der Kurzbefehl braucht dafür diese Adresse und einen Schlüssel.',
+        description: 'Ein iOS-Kurzbefehl schickt dein Gewicht, und den Körperfettanteil, wenn deine Waage ihn misst, aus Apple Health an Fit Fuel. Es erscheint beim nächsten Öffnen von Start. Der Kurzbefehl braucht dafür diese Adresse und einen Schlüssel.',
         createKey: 'Schlüssel für den Kurzbefehl erstellen',
         newKey: 'Neuen Schlüssel erstellen',
         replaceKey: 'Ein neuer Schlüssel schaltet den bisherigen ab: dann den Kurzbefehl anpassen.',

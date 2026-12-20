@@ -124,14 +124,20 @@ The scale app writes the weight to Apple Health; an iOS Shortcut sends it on to 
    2. **Wait** (Warten) 5 seconds: some scale apps write to Health a few seconds late.
    3. **Find Health Samples** (Health-Samples suchen): type **Weight** (Gewicht), sort by **Start
       Date** (Startdatum), **Latest First** (Neueste zuerst), limit **1**.
-   4. **Get Contents of URL** (Inhalte von URL abrufen): URL = the *Address* from Settings; method
+   4. Optional, for a scale that measures body fat: a second **Find Health Samples**: type **Body
+      Fat Percentage** (Körperfettanteil), sorted and limited as above.
+   5. **Get Contents of URL** (Inhalte von URL abrufen): URL = the *Address* from Settings; method
       **POST**; header `Authorization` = `Bearer ` followed by the key (one space after Bearer);
       request body **JSON** with
       - `kg`, type **Number**: the variable *Health Samples*, property **Value** (Wert)
       - `date`, type **Text**: the variable *Health Samples*, property **Start Date** (Startdatum),
         date format **ISO 8601**
-   5. Run it once by hand: it should end with `"stored":true` (or `false`, when that weigh-in is
-      already there). Then open the dashboard: the weight is in the history.
+      - with step 4: `bodyFat`, type **Number**: the body fat samples' **Value**, and `bodyFatDate`,
+        type **Text**: their **Start Date**, **ISO 8601**. The server keeps the body fat only when it
+        was measured within 15 minutes of the weight, so an older value is not put on today's
+        weigh-in. Either a percentage (18.5) or Health's fraction (0.185) is fine.
+   6. Run it once by hand: it should end with `"stored":true` (or `false`, when that weigh-in is
+      already there). Then open the dashboard: the weight is in the history, and its body fat on the weight page.
 4. **Run it automatically.** Shortcuts → **Automation → + → App** → pick the scale app → only
    **Is Closed** (Wird geschlossen), not Is Opened → **Run Immediately** (Sofort ausführen) →
    the Shortcut from step 3. "Closed" includes leaving the app for the home screen or another app.

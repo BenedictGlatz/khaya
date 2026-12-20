@@ -27,7 +27,22 @@ describe('parseWeightBody', () => {
             .toEqual({ error: 'kg-invalid', received: [80, 81] });
     });
 
+    it('reads the body fat measured with the weight, as a percentage or as Health\'s fraction (#319)', () => {
+        const date = '2026-12-13T07:12:00Z';
+        expect(parseWeightBody({ kg: 82.4, date, bodyFat: '18,46 %', bodyFatDate: date }, NOW)).toMatchObject({ bodyFat: 18.5 });
+        expect(parseWeightBody({ kg: 82.4, date, bodyFat: [0.185] }, NOW)).toMatchObject({ bodyFat: 18.5 });
+    });
+
+    it('leaves out a body fat that is missing or was measured on another occasion', () => {
+        const date = '2026-12-13T07:12:00Z';
+        expect(parseWeightBody({ kg: 82.4, date, bodyFat: [] }, NOW)).toEqual({ kg: 82.4, measuredAt: '2026-12-13T07:12:00.000Z' });
+        expect(parseWeightBody({ kg: 82.4, date, bodyFat: 18.5, bodyFatDate: '2026-12-10T07:00:00Z' }, NOW))
+            .toEqual({ kg: 82.4, measuredAt: '2026-12-13T07:12:00.000Z' });
+    });
+
     it.each([
+        [{ kg: 80, date: '2026-12-13T07:12:00Z', bodyFat: 85 }, 'bodyFat-invalid'],
+        [{ kg: 80, date: '2026-12-13T07:12:00Z', bodyFat: 18, bodyFatDate: 'today' }, 'bodyFatDate-invalid'],
         [{ kg: 5, date: '2026-12-13T07:12:00Z' }, 'kg-invalid'],
         [{ kg: 'heavy', date: '2026-12-13T07:12:00Z' }, 'kg-invalid'],
         [{ kg: 80, date: 'yesterday' }, 'date-invalid'],
@@ -69,6 +84,15 @@ describe('receiveHealthWeight', () => {
         expect(response.status).toBe(201);
         const insert = calls.find(call => call.sql.startsWith('INSERT OR IGNORE'));
         expect(insert?.args.slice(0, 3)).toEqual(['me@example.org', '2026-12-13T07:00:00.000Z', 80.2]);
+        expect(calls.some(call => call.sql.startsWith('INSERT OR REPLACE INTO health_body_fat'))).toBe(false);
+    });
+
+    it('stores the body fat under the weigh-in\'s time, also for a weigh-in it already has (#319)', async () => {
+        const { db, calls } = await database(0);
+        const response = await receiveHealthWeight(post({ kg: 80.2, date: '2026-12-13T07:00:00Z', bodyFat: 18.5 }), { DB: db });
+        expect(response.status).toBe(200);
+        const insert = calls.find(call => call.sql.startsWith('INSERT OR REPLACE INTO health_body_fat'));
+        expect(insert?.args).toEqual(['me@example.org', '2026-12-13T07:00:00.000Z', 18.5]);
     });
 
     it('answers 200 for a measurement it already has, and 400 for a bad body', async () => {

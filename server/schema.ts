@@ -22,6 +22,13 @@ const STATEMENTS = [
         received_at TEXT NOT NULL,
         PRIMARY KEY (user, measured_at)
     )`,
+    // The body fat a smart scale measured with a weigh-in (#319), under the weigh-in's time.
+    `CREATE TABLE IF NOT EXISTS health_body_fat (
+        user TEXT NOT NULL,
+        measured_at TEXT NOT NULL,
+        percent REAL NOT NULL,
+        PRIMARY KEY (user, measured_at)
+    )`,
     // One row per record of a user's data: a removed record keeps its row with
     // value NULL, so other devices remove it too. seq is the cursor devices pull from.
     `CREATE TABLE IF NOT EXISTS sync_records (

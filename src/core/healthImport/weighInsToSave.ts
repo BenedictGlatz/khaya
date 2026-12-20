@@ -10,12 +10,16 @@ export interface ImportedWeight {
     kg: number;
     /** When the scale measured it, as an ISO timestamp. */
     measuredAt: string;
+    /** Body fat in % measured with it (#319), if the scale gave one. */
+    bodyFat?: number;
 }
 
 /** A weigh-in to store under a calendar day. */
 export interface WeighInToSave {
     date: ISODate;
     weight: number;
+    /** Body fat in % measured with it, if any. */
+    bodyFat?: number;
 }
 
 /**
@@ -54,7 +58,7 @@ export const weighInsToSave = (
         if (existing && Date.parse(existing.timestamp) >= Date.parse(weighIn.measuredAt)) continue;
         const deletedAt = deletions[date];
         if (deletedAt && Date.parse(deletedAt) >= Date.parse(weighIn.measuredAt)) continue;
-        toSave.push({ date, weight: weighIn.kg });
+        toSave.push(weighIn.bodyFat === undefined ? { date, weight: weighIn.kg } : { date, weight: weighIn.kg, bodyFat: weighIn.bodyFat });
     }
     return toSave.sort((a, b) => a.date.localeCompare(b.date));
 };

@@ -8,6 +8,7 @@ import { weighInsToSave } from '@core/healthImport/weighInsToSave';
 import type { ImportedWeight } from '@core/healthImport/weighInsToSave';
 import type { WeightHistory, WeightRecord } from '@core/storage/types';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
+import { loadHealthWeights } from '../importedWeights';
 import { ToolInputError, optionalDateArgument } from './toolInput';
 import type { ToolArguments } from './toolInput';
 import { DATA_KEYS, readParts } from './userRecords';
@@ -107,21 +108,19 @@ export const getWeightHistory = async (context: ToolContext, args: ToolArguments
     if (from > to) throw new ToolInputError('"from" must not be after "to".');
 
     const history = await loadHistory(context);
-    const { results } = await context.db
-        .prepare('SELECT kg, measured_at AS measuredAt FROM health_weights WHERE user = ? ORDER BY measured_at DESC LIMIT ?')
-        .bind(context.user, MAX_IMPORTED)
-        .all<ImportedWeight>();
+    const results: ImportedWeight[] = await loadHealthWeights(context.db, context.user, MAX_IMPORTED);
     // Weigh-ins from Apple Health the app has not taken in yet count as the app would count them,
     // so not on a day whose weigh-in the user deleted after it was measured.
-    const merged: Record<string, number> = {};
-    for (const [date, record] of Object.entries(history)) merged[date] = record.weight;
-    for (const weighIn of weighInsToSave(results, history, await loadDeletions(context))) merged[weighIn.date] = weighIn.weight;
+    const merged: Record<string, { kg: number; bodyFatPercent?: number }> = {};
+    for (const [date, record] of Object.entries(history)) merged[date] = { kg: record.weight, bodyFatPercent: record.bodyFat?.percent };
+    for (const weighIn of weighInsToSave(results, history, await loadDeletions(context))) {
+        // A new weight of the day keeps its body fat unless Apple Health sent one with it, as in the app.
+        merged[weighIn.date] = { kg: weighIn.weight, bodyFatPercent: weighIn.bodyFat ?? merged[weighIn.date]?.bodyFatPercent };
+    }
 
     const weighIns: WeighIn[] = [];
-    for (const [date, kg] of Object.entries(merged).sort(([a], [b]) => a.localeCompare(b))) {
+    for (const [date, { kg, bodyFatPercent }] of Object.entries(merged).sort(([a], [b]) => a.localeCompare(b))) {
         if (date < from || date > to) continue;
-        // A new weight of the day keeps its body fat, as in the app.
-        const bodyFatPercent = history[date]?.bodyFat?.percent;
         weighIns.push(bodyFatPercent === undefined ? { date, kg: roundKg(kg) } : { date, kg: roundKg(kg), bodyFatPercent });
     }
     const latest = weighIns[weighIns.length - 1] ?? null;
