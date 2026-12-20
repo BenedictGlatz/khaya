@@ -17,6 +17,7 @@ import Stepper from '@shared/Stepper';
 import { ChameleonFace } from '@shared/Chameleon';
 import PhaseCard from '@features/settings/PhaseCard';
 import CaloriePreview from '@features/settings/CaloriePreview';
+import SmartTrackerSection from '@features/settings/SmartTrackerSection';
 import { resolveRangeLimiter, sliderPercent, stepPhasePercent, stepRangeLimiter } from '@features/settings/phaseSettings';
 import type { AdjustablePhase } from '@features/settings/phaseSettings';
 import { createSettingsStyles, settingsPageStyles } from '@features/settings/settingsStyles';
@@ -120,6 +121,8 @@ const GoalSettings = ({ settings, profile, onEditProfile }: GoalSettingsProps): 
             {settings.tdee !== null ? (
                 <CaloriePreview tdee={settings.tdee} phasePercents={settings.phasePercents} activePhase={profile.phase} />
             ) : null}
+
+            <SmartTrackerSection settings={settings} />
 
             <View style={settingsPageStyles.section}>
                 <SectionHeader title={t('rangeLimiter')} />

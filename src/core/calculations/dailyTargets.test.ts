@@ -39,6 +39,14 @@ describe('dailyTargets', () => {
         expect(dailyTargets(ownProtein, 80, 'cut').protein).toBe(200);
     });
 
+    it('adds the smart tracker\'s change of the phase while it is on (#316)', () => {
+        const plain = dailyTargets(profile, 80, 'cut').calories;
+        const smartTracker = { mode: 'auto', adjustment: { phase: 'cut', kcal: -150, changedOn: '2026-12-20' } };
+        const tracked = { ...profile, settings: normalizeProfileSettings({ smartTracker }) };
+        expect(dailyTargets(tracked, 80, 'cut').calories).toBe(plain - 150);
+        expect(dailyTargets(tracked, 80, 'bulk').calories).toBe(dailyTargets(profile, 80, 'bulk').calories);
+    });
+
     it('follows the weight it is given, not the weight stored at setup', () => {
         expect(dailyTargets(profile, 90, 'maintenance').calories)
             .toBeGreaterThan(dailyTargets(profile, 70, 'maintenance').calories);

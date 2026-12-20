@@ -1,7 +1,7 @@
 import React from 'react';
 import { Alert } from 'react-native';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
-import { clearAllData, exportAllData, importAllData, loadUserProfile, resetData, saveUserProfile } from '@core/storage';
+import { clearAllData, exportAllData, getLatestWeight, importAllData, loadUserProfile, resetData, saveUserProfile } from '@core/storage';
 import type { UserProfile } from '@core/storage/types';
 import { shareBackupFile } from '@core/backup/shareBackupFile';
 import { pickBackupFile } from '@core/backup/pickBackupFile';
@@ -103,6 +103,34 @@ describe('SettingsScreen', () => {
         await waitFor(() => expect(saveUserProfile).toHaveBeenCalledWith(
             expect.objectContaining({ settings: expect.objectContaining({ proteinPerKg: expect.objectContaining({ cut: 2.3 }) }) }),
         ));
+    });
+
+    it('switches the smart calorie target on and sets a pace in kg, showing the % beside it (#316)', async () => {
+        jest.mocked(saveUserProfile).mockClear();
+        const { getByTestId, queryByTestId } = renderScreen('goals');
+        await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
+        expect(queryByTestId('smart-tracker-rate-cut')).toBeNull();
+        fireEvent.press(getByTestId('smart-tracker-confirm'));
+        await waitFor(() => expect(saveUserProfile).toHaveBeenLastCalledWith(
+            expect.objectContaining({ settings: expect.objectContaining({ smartTracker: expect.objectContaining({ mode: 'confirm' }) }) }),
+        ));
+        fireEvent.press(getByTestId('smart-tracker-rate-cut-less'));
+        await waitFor(() => expect(saveUserProfile).toHaveBeenLastCalledWith(expect.objectContaining({
+            settings: expect.objectContaining({ smartTracker: expect.objectContaining({ rates: expect.objectContaining({ cut: { value: -0.55, unit: 'percent' } }) }) }),
+        })));
+    });
+
+    it('switches a pace to kg keeping its meaning, with the other unit beside it', async () => {
+        jest.mocked(saveUserProfile).mockClear();
+        jest.mocked(getLatestWeight).mockResolvedValueOnce({ date: '2026-12-20', weight: 80, timestamp: '' });
+        jest.mocked(loadUserProfile).mockResolvedValueOnce({ name: 'Sam', settings: { smartTracker: { mode: 'auto' } } } as UserProfile);
+        const { findByTestId, getByTestId } = renderScreen('goals');
+        expect(await findByTestId('smart-tracker-equivalent-cut')).toHaveTextContent('SmartTrackerSection:equivalentKg');
+        fireEvent.press(getByTestId('smart-tracker-unit-cut-kg'));
+        await waitFor(() => expect(saveUserProfile).toHaveBeenLastCalledWith(expect.objectContaining({
+            settings: expect.objectContaining({ smartTracker: expect.objectContaining({ rates: expect.objectContaining({ cut: { value: -0.4, unit: 'kg' } }) }) }),
+        })));
+        expect(getByTestId('smart-tracker-equivalent-cut')).toHaveTextContent('SmartTrackerSection:equivalentPercent');
     });
 
     it('stores the chosen week start day', async () => {

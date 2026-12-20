@@ -17,9 +17,10 @@ import {
     normalizeProfileSettings,
     normalizeProteinPerKg,
     normalizeRangeLimiters,
+    normalizeSmartTracker,
 } from '@core/calculations';
 import { PROTEIN_PER_KG_STEP } from '@core/constants';
-import type { GoalPhase, PerPhase, ProfileSettings, RawProfileSettings } from '@core/calculations';
+import type { GoalPhase, PerPhase, ProfileSettings, RawProfileSettings, SmartTrackerSettings } from '@core/calculations';
 import type { UserProfile, WeightEntry } from '@core/storage/types';
 import { toWeekStartDay } from '@core/utils/dates';
 
@@ -43,6 +44,8 @@ export interface EditableSettings {
     rangeLimiters: PerPhase<number>;
     /** Protein in g per kg of body weight per phase (#323). */
     proteinPerKg: PerPhase<number>;
+    /** The smart calorie target's mode, paces and state (#316). */
+    smartTracker: SmartTrackerSettings;
 }
 
 /** A change to the stored settings; percents and limiters may name a single phase. */
@@ -53,6 +56,7 @@ export interface SettingsChange {
     phasePercents?: Partial<PerPhase<number>>;
     rangeLimiters?: Partial<PerPhase<number>>;
     proteinPerKg?: Partial<PerPhase<number>>;
+    smartTracker?: SmartTrackerSettings;
 }
 
 /**
@@ -69,6 +73,7 @@ export const toEditableSettings = (settings: RawProfileSettings | null | undefin
         phasePercents: normalized.phasePercents,
         rangeLimiters: normalized.rangeLimiters,
         proteinPerKg: normalized.proteinPerKg,
+        smartTracker: normalizeSmartTracker(normalized.smartTracker),
     };
 };
 
@@ -86,6 +91,7 @@ export const mergeSettings = (current: RawProfileSettings | null | undefined, ch
         phasePercents: normalizePhasePercents({ ...normalized.phasePercents, ...change.phasePercents }),
         rangeLimiters: normalizeRangeLimiters({ ...normalized.rangeLimiters, ...change.rangeLimiters }),
         proteinPerKg: normalizeProteinPerKg({ ...normalized.proteinPerKg, ...change.proteinPerKg }),
+        smartTracker: normalizeSmartTracker(change.smartTracker ?? normalized.smartTracker),
     };
 };
 

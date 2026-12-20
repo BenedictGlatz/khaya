@@ -1,0 +1,43 @@
+import { defineTranslations } from '@i18n/defineTranslations';
+
+/** Texts of the smart calorie target in Settings → Profile & goals. */
+export default defineTranslations('SmartTrackerSection', {
+    en: {
+        title: 'Smart calorie target',
+        description: 'Compares your weight trend with the pace of your phase and moves the daily target, at most 150 kcal a week. Needs two weeks of weigh-ins. After a stressful week it does not lower the target.',
+        off: 'Off',
+        confirm: 'Ask first',
+        auto: 'Automatic',
+        pace: 'Pace per week',
+        bulk: 'Bulk',
+        maintenance: 'Maintenance',
+        cut: 'Cut',
+        percentUnit: '%/wk',
+        kgUnit: 'kg/wk',
+        percent: '%',
+        kg: 'kg',
+        equivalentKg: '≈ {{kg}} kg · {{kcal}} kcal a day',
+        equivalentPercent: '≈ {{percent}} % · {{kcal}} kcal a day',
+        less: 'Slower for {{phase}}',
+        more: 'Faster for {{phase}}',
+    },
+    de: {
+        title: 'Smartes Kalorienziel',
+        description: 'Vergleicht deinen Gewichtstrend mit dem Tempo deiner Phase und passt das Tagesziel an, höchstens 150 kcal pro Woche. Braucht zwei Wochen Wiegungen. Nach einer stressigen Woche senkt es das Ziel nicht.',
+        off: 'Aus',
+        confirm: 'Nachfragen',
+        auto: 'Automatisch',
+        pace: 'Tempo pro Woche',
+        bulk: 'Aufbau',
+        maintenance: 'Erhalt',
+        cut: 'Diät',
+        percentUnit: '%/Wo',
+        kgUnit: 'kg/Wo',
+        percent: '%',
+        kg: 'kg',
+        equivalentKg: '≈ {{kg}} kg · {{kcal}} kcal am Tag',
+        equivalentPercent: '≈ {{percent}} % · {{kcal}} kcal am Tag',
+        less: 'Weniger für {{phase}}',
+        more: 'Mehr für {{phase}}',
+    },
+});
