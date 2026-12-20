@@ -20,6 +20,7 @@ describe('CloudSyncSection', () => {
     it('says everything is saved, for which account, and syncs on demand', () => {
         const { getByTestId, queryByTestId, getByText } = renderSection();
         expect(getByTestId('cloud-sync-status').props.children).toBe('CloudSyncSection:synced');
+        expect(getByText('CloudSyncSection:lastSynced')).toBeTruthy();
         expect(queryByTestId('cloud-sync-pending')).toBeNull();
         expect(getByText('CloudSyncSection:account')).toBeTruthy();
         fireEvent.press(getByTestId('cloud-sync-now'));

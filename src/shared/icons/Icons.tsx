@@ -144,3 +144,25 @@ export const SwitchIcon = ({ color, size = DEFAULT_SIZE, strokeWidth = DEFAULT_S
         <Path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4" />
     </Svg>
 );
+
+/**
+ * Two arrows in a circle, for syncing now.
+ * @param props - Component props, see {@link IconProps}
+ * @returns The icon
+ */
+export const SyncIcon = ({ color, size = DEFAULT_SIZE, strokeWidth = DEFAULT_STROKE_WIDTH }: IconProps): ReactElement => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+        <Path d="M23 4V10H17M1 20V14H7M3.51 9A9 9 0 0 1 18.36 5.64L23 10M1 14L5.64 18.36A9 9 0 0 0 20.49 15" />
+    </Svg>
+);
+
+/**
+ * Two overlapping sheets, for copying a text.
+ * @param props - Component props, see {@link IconProps}
+ * @returns The icon
+ */
+export const CopyIcon = ({ color, size = DEFAULT_SIZE, strokeWidth = DEFAULT_STROKE_WIDTH }: IconProps): ReactElement => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+        <Path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
+    </Svg>
+);

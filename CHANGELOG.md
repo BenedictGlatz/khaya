@@ -72,6 +72,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Settings → Profile & goals follows the redesign: your profile in a card with an Edit button, the bulk and cut percent set with − and + steppers in tiles that mark the active phase, the calorie preview as a card of rows, and the allowed deviation per phase with steppers. The activity hours of the profile form use the same stepper (#243).
+- Settings → Cloud & Apple Health follows the redesign: the sync status as a headline with a round icon, the account and a Sync now button in one card; the Shortcut's address and key in fields with a copy button each (#243).
 - The settings pages General, Data & backup, Reset data and Claude follow the redesign: headings above cards, rows with an icon on a soft circle, the language as pills, the shopping day as round chips, and "Settings" under each page's title.
 - The profile form is laid out in cards as in the redesign: personal data with height and starting weight side by side, the daily activities as rows with − and + an hour at a time and the total in the heading, and the shopping day as round chips; the save button stays below the form. The calorie offset and gym cost are asked only when editing. The shopping day in the settings uses the same round chips.
 - The welcome and loading screens show the chameleon, the name Fit Fuel and, while loading, a sweeping bar, as in the redesign; the empty shopping list has its title above the card.

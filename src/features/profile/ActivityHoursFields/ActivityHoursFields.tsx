@@ -6,16 +6,13 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
 import Card from '@shared/Card';
-import IconButton from '@shared/IconButton';
+import Stepper from '@shared/Stepper';
 import SectionHeader from '@shared/SectionHeader';
-import { MinusIcon, PlusIcon } from '@shared/icons';
 import { ACTIVITY_KEYS, HOURS_PER_DAY, isFullDay, stepActivityHours, totalActivityHours } from '@features/profile/profileForm';
 import type { ActivityKey } from '@features/profile/profileForm';
-import { FONT_FAMILY, TEXT } from '@theme/typography';
+import { TEXT } from '@theme/typography';
 import i18n from '@i18n/i18n';
 import strings from './ActivityHoursFields.i18n';
-
-const STEP_ICON_SIZE = 18;
 
 /** Props of {@link ActivityHoursFields}. */
 export interface ActivityHoursFieldsProps {
@@ -49,16 +46,15 @@ const ActivityHoursFields = ({ values, onChange }: ActivityHoursFieldsProps): Re
                 {ACTIVITY_KEYS.map((key, index) => (
                     <View key={key} style={[styles.row, index > 0 ? styles.divided : null]}>
                         <Text style={styles.label}>{t(key)}</Text>
-                        <IconButton onPress={() => onChange(key, stepActivityHours(values[key], -1))} accessibilityLabel={t('less', { activity: t(key) })} testID={`activity-${key}-less`}>
-                            <MinusIcon color={colors.text} size={STEP_ICON_SIZE} />
-                        </IconButton>
-                        <Text style={styles.value} testID={`activity-${key}`}>
-                            {formatHours(parseFloat(values[key]) || 0)}
-                            <Text style={styles.unit}> h</Text>
-                        </Text>
-                        <IconButton onPress={() => onChange(key, stepActivityHours(values[key], 1))} accessibilityLabel={t('more', { activity: t(key) })} testID={`activity-${key}-more`}>
-                            <PlusIcon color={colors.text} size={STEP_ICON_SIZE} />
-                        </IconButton>
+                        <Stepper
+                            value={formatHours(parseFloat(values[key]) || 0)}
+                            unit="h"
+                            onDecrease={() => onChange(key, stepActivityHours(values[key], -1))}
+                            onIncrease={() => onChange(key, stepActivityHours(values[key], 1))}
+                            decreaseLabel={t('less', { activity: t(key) })}
+                            increaseLabel={t('more', { activity: t(key) })}
+                            testID={`activity-${key}`}
+                        />
                     </View>
                 ))}
             </Card>
@@ -93,18 +89,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         fontSize: 16,
         flex: 1,
         color: colors.text,
-    },
-    value: {
-        fontFamily: FONT_FAMILY.display700,
-        fontSize: 20,
-        minWidth: 44,
-        textAlign: 'center',
-        color: colors.text,
-    },
-    unit: {
-        fontFamily: FONT_FAMILY.body700,
-        fontSize: 13,
-        color: colors.textSecondary,
     },
 });
 

@@ -174,3 +174,25 @@ export const userTdee = (profile: UserProfile | null, latestWeight: WeightEntry 
     const tdee = calculateTDEE(bmr, profile.activities);
     return tdee > 0 ? tdee : null;
 };
+
+/** How far one tap on the allowed deviation's − or + moves it, in kcal. */
+export const RANGE_LIMITER_STEP = 10;
+
+/**
+ * One tap on a phase's − or +: a percent less or more, within the phase's limits.
+ * @param phase - Bulk or cut
+ * @param currentPercent - The percent shown now
+ * @param direction - -1 for minus, 1 for plus
+ * @returns The percent to store
+ */
+export const stepPhasePercent = (phase: AdjustablePhase, currentPercent: number, direction: 1 | -1): number =>
+    clampPhasePercent(phase, currentPercent + direction);
+
+/**
+ * One tap on the allowed deviation's − or +: ten kcal less or more, never below 0.
+ * @param currentKcal - The deviation shown now
+ * @param direction - -1 for minus, 1 for plus
+ * @returns The deviation to store
+ */
+export const stepRangeLimiter = (currentKcal: number, direction: 1 | -1): number =>
+    Math.max(0, currentKcal + direction * RANGE_LIMITER_STEP);
