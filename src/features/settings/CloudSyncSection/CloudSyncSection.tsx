@@ -54,7 +54,7 @@ const CloudSyncSection = (): ReactElement => {
     };
 
     const handleDecide = (): void => {
-        confirmAlert(t('needsDecision'), t('decide'), () => { void replaceDeviceDataWithAccount(); }, t('decide'));
+        confirmAlert(t('needsDecision'), t('decide'), () => { void replaceDeviceDataWithAccount(); }, t('decide'), { danger: false, icon: 'cloud' });
     };
 
     return (

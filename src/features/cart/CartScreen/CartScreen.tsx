@@ -66,7 +66,7 @@ const CartScreen = (): ReactElement => {
         const targetKey = numberedSections[toIndex]?.key;
         if (sectionKey === undefined || targetKey === undefined) return;
         cart.moveSectionTo(sectionKey, targetKey).then(saved => {
-            if (!saved) messageAlert(t('common:error'), t('moveError'));
+            if (!saved) messageAlert(t('common:error'), t('moveError'), 'warning');
         });
     });
     const dragging = drag.draggedIndex !== null;
@@ -107,7 +107,7 @@ const CartScreen = (): ReactElement => {
         setConfirmVisible(false);
         const saved = await cart.purchaseChecked();
         if (!saved) {
-            messageAlert(t('common:error'), t('stockUpdateError'));
+            messageAlert(t('common:error'), t('stockUpdateError'), 'warning');
         }
     };
 
@@ -117,9 +117,9 @@ const CartScreen = (): ReactElement => {
         const heading = cart.dateRange ? `${t('title')} ${cart.dateRange}` : t('title');
         const outcome = await shareText(shoppingListText(heading, cart.sections, sectionTitle));
         if (outcome === 'copied') {
-            messageAlert(t('copiedTitle'), t('copiedMessage'));
+            messageAlert(t('copiedTitle'), t('copiedMessage'), 'check');
         } else if (outcome === 'failed') {
-            messageAlert(t('common:error'), t('shareError'));
+            messageAlert(t('common:error'), t('shareError'), 'warning');
         }
     };
 

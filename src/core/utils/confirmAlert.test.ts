@@ -1,5 +1,5 @@
 import { Alert, Platform } from 'react-native';
-import { confirmAlert, messageAlert } from './confirmAlert';
+import { confirmAlert, messageAlert, setAlertPresenter } from './confirmAlert';
 
 // Translation keys come back unchanged, so the test sees which keys are used.
 jest.mock('@i18n/i18n', () => ({
@@ -85,5 +85,30 @@ describe('messageAlert', () => {
         messageAlert('Title', 'Message');
 
         expect(browserAlert).toHaveBeenCalledWith('Title\n\nMessage');
+    });
+});
+
+describe('with the app dialog host', () => {
+    afterEach(() => setAlertPresenter(null));
+
+    it('hands a question to the host instead of the platform, a loss unless said otherwise', () => {
+        const presenter = jest.fn();
+        const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+        setAlertPresenter(presenter);
+        const onConfirm = jest.fn();
+
+        confirmAlert('Title', 'Message', onConfirm);
+        confirmAlert('Tick', 'All of it', onConfirm, 'Tick off', { danger: false, icon: 'check' });
+
+        expect(alertSpy).not.toHaveBeenCalled();
+        expect(presenter).toHaveBeenNthCalledWith(1, { title: 'Title', message: 'Message', onConfirm, confirmLabel: 'common:delete', danger: true, icon: undefined });
+        expect(presenter).toHaveBeenNthCalledWith(2, { title: 'Tick', message: 'All of it', onConfirm, confirmLabel: 'Tick off', danger: false, icon: 'check' });
+    });
+
+    it('hands a message to the host with its icon', () => {
+        const presenter = jest.fn();
+        setAlertPresenter(presenter);
+        messageAlert('Offline', 'No connection', 'offline');
+        expect(presenter).toHaveBeenCalledWith({ title: 'Offline', message: 'No connection', danger: false, icon: 'offline' });
     });
 });

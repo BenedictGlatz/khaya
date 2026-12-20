@@ -90,13 +90,13 @@ const DishesScreen = (): ReactElement => {
         if (editingDish) {
             const updated = await updateDish(editingDish.id, dish);
             if (!updated) {
-                messageAlert(t('common:error'), t('errorUpdate'));
+                messageAlert(t('common:error'), t('errorUpdate'), 'warning');
                 return;
             }
         } else {
             const result = await saveDish(dish);
             if (!result.success) {
-                messageAlert(t('common:error'), t('errorSave'));
+                messageAlert(t('common:error'), t('errorSave'), 'warning');
                 return;
             }
         }
@@ -124,7 +124,7 @@ const DishesScreen = (): ReactElement => {
         clearSelection();
         reloadDishes();
         if (failures > 0) {
-            messageAlert(t('common:error'), t('errorDelete'));
+            messageAlert(t('common:error'), t('errorDelete'), 'warning');
         }
     };
 

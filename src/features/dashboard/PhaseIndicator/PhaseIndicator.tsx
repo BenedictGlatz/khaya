@@ -96,7 +96,7 @@ const PhaseIndicator = ({ phase, range, onPhaseChange, caloriesFor, onStartDateC
             from: Math.round(caloriesFor(phase)),
             to: Math.round(caloriesFor(selected)),
         });
-        confirmAlert(t('switchTitle'), message, () => onPhaseChange(selected), t('switchConfirm'));
+        confirmAlert(t('switchTitle'), message, () => onPhaseChange(selected), t('switchConfirm'), { danger: false, icon: 'phase' });
     };
 
     const onBranchLayout = (event: LayoutChangeEvent): void => setBranchWidth(event.nativeEvent.layout.width);

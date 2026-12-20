@@ -79,7 +79,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }: AddD
 
     const addIngredient = (ingredient: Ingredient): void => {
         if (lines.some(line => line.ingredientId === ingredient.id)) {
-            messageAlert(t('alreadyAdded'), t('alreadyAddedMessage'));
+            messageAlert(t('alreadyAdded'), t('alreadyAddedMessage'), 'warning');
             return;
         }
         setLines([...lines, toDraftIngredient(ingredient)]);
@@ -97,7 +97,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }: AddD
     const handleSave = (): void => {
         const result = toDishInput(name, servings, lines);
         if ('problem' in result) {
-            messageAlert(t('common:error'), t(result.problem === 'missingName' ? 'errorName' : 'errorIngredients'));
+            messageAlert(t('common:error'), t(result.problem === 'missingName' ? 'errorName' : 'errorIngredients'), 'warning');
             return;
         }
         // Only a removed picture is sent: left out, the stored one stays, even one Claude drew meanwhile.

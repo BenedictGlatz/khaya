@@ -100,3 +100,47 @@ export const GripIcon = ({ color, size = DEFAULT_SIZE, strokeWidth = DEFAULT_STR
         <Path d="M5 8H19M5 12H19M5 16H19" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
     </Svg>
 );
+
+/**
+ * A cloud, for the sync with the account.
+ * @param props - Component props, see {@link IconProps}
+ * @returns The icon
+ */
+export const CloudIcon = ({ color, size = DEFAULT_SIZE, strokeWidth = DEFAULT_STROKE_WIDTH }: IconProps): ReactElement => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+        <Path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+    </Svg>
+);
+
+/**
+ * A Wi-Fi fan struck through, for no connection.
+ * @param props - Component props, see {@link IconProps}
+ * @returns The icon
+ */
+export const OfflineIcon = ({ color, size = DEFAULT_SIZE, strokeWidth = DEFAULT_STROKE_WIDTH }: IconProps): ReactElement => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+        <Path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01M3 3l18 18" />
+    </Svg>
+);
+
+/**
+ * A triangle with an exclamation mark, for a warning or an error.
+ * @param props - Component props, see {@link IconProps}
+ * @returns The icon
+ */
+export const WarningIcon = ({ color, size = DEFAULT_SIZE, strokeWidth = DEFAULT_STROKE_WIDTH }: IconProps): ReactElement => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+        <Path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01" />
+    </Svg>
+);
+
+/**
+ * Two arrows passing each other, for switching the goal phase.
+ * @param props - Component props, see {@link IconProps}
+ * @returns The icon
+ */
+export const SwitchIcon = ({ color, size = DEFAULT_SIZE, strokeWidth = DEFAULT_STROKE_WIDTH }: IconProps): ReactElement => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+        <Path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4" />
+    </Svg>
+);

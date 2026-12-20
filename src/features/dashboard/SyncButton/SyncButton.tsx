@@ -52,9 +52,9 @@ const SyncButton = (): ReactElement | null => {
 
         // A sync that could not finish says why; a successful one shows itself in the data.
         const outcome = getSyncSnapshot().status;
-        if (outcome === 'offline') messageAlert(t('offlineTitle'), t('offlineMessage'));
-        if (outcome === 'signed-out') messageAlert(t('signedOutTitle'), t('signedOutMessage'));
-        if (outcome === 'failed' || outcome === 'not-configured') messageAlert(t('failedTitle'), t('failedMessage'));
+        if (outcome === 'offline') messageAlert(t('offlineTitle'), t('offlineMessage'), 'offline');
+        if (outcome === 'signed-out') messageAlert(t('signedOutTitle'), t('signedOutMessage'), 'cloud');
+        if (outcome === 'failed' || outcome === 'not-configured') messageAlert(t('failedTitle'), t('failedMessage'), 'warning');
     };
 
     return (

@@ -13,6 +13,7 @@ import { initDatabase } from '@core/storage/database';
 import { createLogger } from '@core/logger';
 import StartupScreen from '@shared/StartupScreen';
 import TopFade from '@shared/TopFade';
+import AlertHost from '@shared/AlertHost';
 import { FONT_FILES } from '@theme/fonts';
 
 const logger = createLogger('App');
@@ -55,6 +56,8 @@ export default function App(): ReactElement {
                     <AppNavigator />
                     {/* Drawn over every screen, so scrolled content fades out under the status bar */}
                     <TopFade />
+                    {/* Shows the app's questions and messages (confirmAlert, messageAlert) in its own dialog */}
+                    <AlertHost />
                 </ThemeProvider>
             </SafeAreaProvider>
         </GestureHandlerRootView>

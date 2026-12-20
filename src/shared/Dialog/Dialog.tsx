@@ -13,6 +13,9 @@ const DIALOG_MAX_WIDTH = 400;
 // The round wash behind a dialog's icon.
 const ICON_CIRCLE = 56;
 
+/** The wash behind a dialog's icon: the accent, red for a loss, amber for a warning. */
+export type DialogIconTone = 'accent' | 'danger' | 'warning';
+
 /** Props of {@link Dialog}. */
 export interface DialogProps {
     visible: boolean;
@@ -27,8 +30,8 @@ export interface DialogProps {
     avoidKeyboard?: boolean;
     /** An icon above the title, on a soft round wash. */
     icon?: ReactNode;
-    /** The wash behind the icon: the accent's, or the error colour's for something lost for good. */
-    iconTone?: 'accent' | 'danger';
+    /** The wash behind the icon: the accent's, the error colour's for something lost for good, amber for a warning. */
+    iconTone?: DialogIconTone;
     /** Extra layout for the card: its width, gaps. */
     style?: StyleProp<ViewStyle>;
     testID?: string;
@@ -46,6 +49,9 @@ const Dialog = ({
 }: DialogProps): ReactElement => {
     const { colors, isDarkMode } = useTheme();
     const styles = createStyles(colors, isDarkMode);
+    let iconWash = null;
+    if (iconTone === 'danger') iconWash = styles.iconDanger;
+    if (iconTone === 'warning') iconWash = styles.iconWarning;
     const keyboardBehavior = avoidKeyboard && Platform.OS === 'ios' ? 'padding' : undefined;
 
     return (
@@ -59,7 +65,7 @@ const Dialog = ({
                     testID={testID ? `${testID}-backdrop` : undefined}
                 />
                 <View style={[styles.card, style]} testID={testID}>
-                    {icon ? <View style={[styles.icon, iconTone === 'danger' ? styles.iconDanger : null]}>{icon}</View> : null}
+                    {icon ? <View style={[styles.icon, iconWash]}>{icon}</View> : null}
                     {title ? <Text style={styles.title} accessibilityRole="header">{title}</Text> : null}
                     {children}
                 </View>
@@ -93,6 +99,9 @@ const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.cr
     },
     iconDanger: {
         backgroundColor: colors.errorSoft,
+    },
+    iconWarning: {
+        backgroundColor: colors.warningSoft,
     },
     title: {
         ...TEXT.cardTitle,

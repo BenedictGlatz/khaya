@@ -49,7 +49,7 @@ const ProfileSetupScreen = ({ navigation }: RootScreenProps<'ProfileSetup'>): Re
         if (outcome === 'saved') {
             navigation.replace('Tabs', { screen: 'Dashboard' });
         } else {
-            messageAlert(t('common:error'), t(outcome === 'saveFailed' ? 'errorSave' : outcome));
+            messageAlert(t('common:error'), t(outcome === 'saveFailed' ? 'errorSave' : outcome), 'warning');
         }
     };
 

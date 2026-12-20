@@ -38,7 +38,7 @@ const DishPictureField = ({ image, onRemove }: DishPictureFieldProps): ReactElem
             {hasDishImage(image) ? (
                 <TouchableOpacity
                     style={styles.circle}
-                    onPress={() => confirmAlert(t('removeTitle'), t('removeMessage'), onRemove, t('remove'))}
+                    onPress={() => confirmAlert(t('removeTitle'), t('removeMessage'), onRemove, t('remove'), { icon: 'trash' })}
                     accessibilityRole="button"
                     accessibilityLabel={t('picture')}
                     testID="dish-picture"

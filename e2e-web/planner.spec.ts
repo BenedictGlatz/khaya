@@ -52,17 +52,13 @@ test('the week is ticked off in one go after asking, and the stock gives up what
     await openApp(page, { ingredients: [pasta, SAUCE, MINCE], dishes: [BOLOGNESE], mealsByDayOffset: { 0: { lunch: [meal('e1')], dinner: [meal('e2')] } } });
     await openTab(page, 'planner', 'screen-diet');
 
-    let question = '';
-    page.on('dialog', dialog => {
-        question = dialog.message();
-        void dialog.accept();
-    });
-    // The target card shows the week, and its button ticks off every meal of it.
+    // The target card shows the week, and its button ticks off every meal of it, after asking.
     await page.getByTestId('planner-view-week').click();
     await page.getByTestId('screen-diet').getByRole('switch', { name: 'Tick off week' }).click();
+    await expect(page.getByText('All 2 meals of this week will be ticked off as eaten (2 of them still open)', { exact: false })).toBeVisible();
+    await page.getByTestId('alert-confirm').click();
     // Every meal is ticked now, so the button offers to reopen the week.
     await expect(page.getByTestId('screen-diet').getByRole('checkbox', { name: 'Reopen week' })).toBeVisible();
-    expect(question).toContain('All 2 meals of this week will be ticked off as eaten (2 of them still open)');
 
     const meals = await todaysMeals(page);
     expect([meals.lunch?.[0]?.consumedAt, meals.dinner?.[0]?.consumedAt]).toEqual([expect.any(String), expect.any(String)]);

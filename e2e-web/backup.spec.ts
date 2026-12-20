@@ -68,10 +68,10 @@ test('a backup restores everything in a fresh browser', async ({ page, browser }
     expect(await stored(freshPage, '@fit_fuel_dishes')).toEqual([]);
 
     // Restore: pick the file, confirm, and the app starts over with the backup's data.
-    freshPage.on('dialog', dialog => void dialog.accept());
     const chooser = freshPage.waitForEvent('filechooser');
     await (await settingsButton(freshPage, 'data', 'settings-restore-data')).click();
     await (await chooser).setFiles(file);
+    await freshPage.getByTestId('alert-confirm').click();
     await expect(freshPage.getByTestId('screen-dashboard')).toBeVisible();
     await expect.poll(() => snapshot(freshPage)).toEqual(before);
 
@@ -84,8 +84,8 @@ test('a backup restores everything in a fresh browser', async ({ page, browser }
 
 test('Clear All Data deletes everything and starts at the welcome screen', async ({ page }) => {
     await openApp(page, PLANNED);
-    page.on('dialog', dialog => void dialog.accept());
     await (await settingsButton(page, 'reset', 'settings-clear-all-data')).click();
+    await page.getByTestId('alert-confirm').click();
 
     await expect(page.getByTestId('screen-welcome')).toBeVisible();
     expect(await stored(page, '@fit_fuel_user_profile')).toBeNull();
@@ -95,8 +95,9 @@ test('Clear All Data deletes everything and starts at the welcome screen', async
 
 test('resetting the dishes deletes them with the planner, and keeps the ingredients', async ({ page }) => {
     await openApp(page, PLANNED);
-    page.on('dialog', dialog => void dialog.accept());
     await (await settingsButton(page, 'reset', 'settings-reset-dishes')).click();
+    await page.getByTestId('alert-confirm').click();
+    await page.getByTestId('alert-ok').click();
 
     await expect.poll(() => stored(page, '@fit_fuel_dishes')).toBeNull();
     expect(await stored(page, '@fit_fuel_meal_plans')).toBeNull();
@@ -110,8 +111,9 @@ test('resetting the dishes deletes them with the planner, and keeps the ingredie
 
 test('emptying the planner keeps the dishes', async ({ page }) => {
     await openApp(page, PLANNED);
-    page.on('dialog', dialog => void dialog.accept());
     await (await settingsButton(page, 'reset', 'settings-reset-planner')).click();
+    await page.getByTestId('alert-confirm').click();
+    await page.getByTestId('alert-ok').click();
 
     await expect.poll(() => stored(page, '@fit_fuel_meal_plans')).toBeNull();
     expect(await stored<unknown[]>(page, '@fit_fuel_dishes')).toHaveLength(1);

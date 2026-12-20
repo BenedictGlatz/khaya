@@ -72,6 +72,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Every question and message of the app (tick off the week, delete, no connection, errors, …) shows in the app's own dialog with an icon, as in the redesign, instead of the browser's grey box.
 - Creating a week preset opens a page of its own, as in the redesign: a back button, the name, the days as round chips, each meal with an "Add" link that opens the dish picker, the chosen dishes with their picture and the calories of a portion, and the save button at the bottom.
 - The shopping list has no dark fade under the status bar any more: the strip there stays in the green of its header, also while the list scrolls or is pulled down.
 - On the dishes page the meal chips and the legend of the macro colours stay at the top while the list scrolls, so it is always clear which colour stands for what.
