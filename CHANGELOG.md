@@ -74,6 +74,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The question on the first sync with an account that has data shows a cloud, puts "Use the account's data" first, the backup with its arrow below it, and "Later" as a link (#243).
 - The sheet to add an ingredient to a dish has a search field, shows each ingredient with its first letter, and marks those the dish already has instead of warning after the tap (#243).
 - The date dialog picks the day, month and year on three wheels with one highlight across them: a tap or a turn of a wheel chooses, and the wheel settles on the entry in the middle. The weight dialog shows the weight big between − and + buttons that step it by 0.1 kg (from the last weigh-in when the field is empty) and names the last weigh-in below it.
 - The goal phase is chosen in a sheet: each phase with its sign, what it does and the daily target it gives, and below the phase's start and end to change. Switching a running phase early asks in a dialog that shows the daily target before and after (old › new kcal).

@@ -12,7 +12,12 @@ import { useSyncSnapshot } from '@shared/useSyncSnapshot';
 import strings from './FirstSyncPrompt.i18n';
 import Dialog from '@shared/Dialog';
 import Button from '@shared/Button';
+import { CloudIcon, DownloadIcon } from '@shared/icons';
 import { TEXT } from '@theme/typography';
+
+// The cloud on the dialog, and the arrow on the backup button.
+const DIALOG_ICON_SIZE = 24;
+const BUTTON_ICON_SIZE = 20;
 
 const logger = createLogger('FirstSyncPrompt');
 
@@ -54,24 +59,29 @@ const FirstSyncPrompt = (): ReactElement | null => {
 
     return (
         // Answered with a button only: a tap beside it must not count as a decision.
-        <Dialog visible onClose={() => setDismissed(true)} title={t('title')} dismissOnBackdrop={false}>
+        <Dialog
+            visible
+            onClose={() => setDismissed(true)}
+            title={t('title')}
+            dismissOnBackdrop={false}
+            icon={<CloudIcon color={colors.primaryText} size={DIALOG_ICON_SIZE} />}
+        >
             <View style={styles.content} testID="first-sync-prompt">
                 <Text style={styles.message}>{t('message', { user: user ?? '' })}</Text>
                 <Button
-                    compact
-                    variant="secondary"
-                    testID="first-sync-backup"
-                    title={backup === 'saved' ? t('backupSaved') : backup === 'failed' ? t('backupFailed') : t('backup')}
-                    onPress={() => { void handleBackup(); }}
-                />
-                <Button
-                    compact
                     testID="first-sync-replace"
                     title={t('replace')}
                     onPress={() => { void handleReplace(); }}
                     disabled={busy}
                 />
-                <Button compact variant="ghost" testID="first-sync-later" title={t('later')} onPress={() => setDismissed(true)} />
+                <Button
+                    variant="secondary"
+                    testID="first-sync-backup"
+                    icon={backup === 'none' ? <DownloadIcon color={colors.text} size={BUTTON_ICON_SIZE} /> : undefined}
+                    title={backup === 'saved' ? t('backupSaved') : backup === 'failed' ? t('backupFailed') : t('backup')}
+                    onPress={() => { void handleBackup(); }}
+                />
+                <Button variant="ghost" testID="first-sync-later" title={t('later')} textStyle={styles.later} onPress={() => setDismissed(true)} />
             </View>
         </Dialog>
     );
@@ -87,6 +97,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         lineHeight: 22,
         color: colors.textSecondary,
         marginBottom: 8,
+    },
+    // Putting off the decision is a link in the accent, as in the design.
+    later: {
+        color: colors.primaryText,
     },
 });
 
