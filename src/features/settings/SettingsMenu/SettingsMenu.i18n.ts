@@ -5,8 +5,8 @@ export default defineTranslations('SettingsMenu', {
     en: {
         general: 'General',
         generalHint: 'Language, week start, hints',
-        appearance: 'Appearance',
-        appearanceHint: 'Dark mode, accent colour',
+        appearance: 'Appearance & Start',
+        appearanceHint: 'Dark mode, accent colour, cards',
         goals: 'Profile & goals',
         goalsHint: 'Your profile, bulk and cut adjustments',
         cloud: 'Cloud & Apple Health',
@@ -28,8 +28,8 @@ export default defineTranslations('SettingsMenu', {
     de: {
         general: 'Allgemein',
         generalHint: 'Sprache, Wochenbeginn, Hinweise',
-        appearance: 'Darstellung',
-        appearanceHint: 'Dunkelmodus, Akzentfarbe',
+        appearance: 'Darstellung & Startseite',
+        appearanceHint: 'Dunkelmodus, Akzentfarbe, Karten',
         goals: 'Profil & Ziele',
         goalsHint: 'Dein Profil, Anpassungen für Aufbau und Diät',
         cloud: 'Cloud & Apple Health',

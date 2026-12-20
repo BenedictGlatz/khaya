@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Start's cards can be switched on and off and sorted (hold a card and drag it) in Settings → Appearance & Start. A new, optional water card counts glasses of 250 ml towards a daily goal with a drop that fills up and smiles at the goal; the glasses are kept per day and, like the card setting and the goal, synced (#257).
 - Settings → Appearance: choose dark, light or as the device, and pick the app's accent colour on a band of every hue; the chameleon catches the colour with its tongue, and every screen takes it. The accent is kept with the settings and synced to your other devices; Reset brings back the lime (#256).
 - Dishes can have a picture drawn by Claude: ask Claude in a chat with the Fit Fuel connector, and the picture shows on the dish tiles, in the planner and in the dish picker. The dish sheet can remove it again (#288).
 - Meal prep in the planner: the same dish in the same slot on following days counts as cooked once, on the first day, which says how many portions to cook and for which days; a tap shows the grams of each ingredient. The days after say where their meal comes from, and *Prepare fresh* marks a meal prepared on its own day instead (a new cook starts there). Claude sees the same in the week plan and can plan preps and set the mark. Start a new chat in the Claude app for it to apply (#241)

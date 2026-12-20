@@ -11,6 +11,7 @@ export * from './api/weight';
 export * from './api/dailyData';
 export * from './api/maintenance';
 export * from './api/preferences';
+export * from './api/homeCards';
 export * from './api/ingredients';
 export * from './api/dishes';
 export * from './api/mealPlans';

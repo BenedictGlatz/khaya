@@ -23,11 +23,17 @@ import { TOP_FADE_HEIGHT } from '@core/constants';
 import { syncAttention } from '@core/sync';
 import { useSyncSnapshot } from '@shared/useSyncSnapshot';
 import ScreenHeader from '@shared/ScreenHeader';
+import { loadHomeCards } from '@core/storage';
+import { DEFAULT_HOME_CARDS } from '@core/utils/homeCards';
+import type { HomeCardKey, HomeCards } from '@core/utils/homeCards';
+import WaterCard from '@features/dashboard/WaterCard';
+import { useWater } from '@features/dashboard/useWater';
 import IconButton from '@shared/IconButton';
 
 /**
- * The home screen: a greeting, the goal phase, today's meals and what has been
- * eaten, and the weight history. Pulling down reloads everything.
+ * The home screen: a greeting, then the cards the user keeps on Start, in their order
+ * (#257): the goal phase, today's meals and what has been eaten, the weight history
+ * and the optional water card. Pulling down reloads everything.
  * @param props - Screen props from the navigator
  * @returns Rendered dashboard screen
  */
@@ -52,17 +58,72 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
     // user ticks only at the end of the week (Settings → General, #245).
     const eaten = dashboard.countsPlanned ? todayNutrition.planned : todayNutrition.consumed;
 
+    const water = useWater(today);
+    const { reload: reloadWater } = water;
+    const [homeCards, setHomeCards] = useState<HomeCards>(DEFAULT_HOME_CARDS);
+    const reloadHomeCards = useCallback(async (): Promise<void> => {
+        setHomeCards(await loadHomeCards());
+    }, []);
+
     useLoadWhenShown(
         useCallback(() => {
             void reloadProfile();
             void reloadToday();
-        }, [reloadProfile, reloadToday]),
+            void reloadWater();
+            void reloadHomeCards();
+        }, [reloadProfile, reloadToday, reloadWater, reloadHomeCards]),
     );
 
     const handleRefresh = async (): Promise<void> => {
         setRefreshing(true);
-        await Promise.all([reloadProfile(), reloadToday()]);
+        await Promise.all([reloadProfile(), reloadToday(), reloadWater(), reloadHomeCards()]);
         setRefreshing(false);
+    };
+
+    // One card of Start, by its key.
+    const renderCard = (card: HomeCardKey): ReactElement => {
+        switch (card) {
+            case 'phase':
+                return (
+                    <PhaseIndicator
+                        key={card}
+                        phase={dashboard.phase}
+                        range={dashboard.range}
+                        onPhaseChange={dashboard.setPhase}
+                        caloriesFor={dashboard.caloriesFor}
+                        onStartDateChange={dashboard.setPhaseStart}
+                        onEndDateChange={dashboard.setPhaseEnd}
+                    />
+                );
+            case 'today':
+                return (
+                    <TodayCard
+                        key={card}
+                        nextMeal={todayNutrition.nextMeal}
+                        consumed={eaten}
+                        countsPlanned={dashboard.countsPlanned}
+                        targets={dashboard.targets}
+                        calorieTolerance={dashboard.calorieTolerance}
+                        onOpenPlanner={() => navigation.navigate('Diet')}
+                        hasPlan={todayNutrition.entries.length > 0}
+                        isLoading={todayNutrition.isLoading}
+                        onToggleMeal={entryId => { void todayNutrition.toggleEntry(entryId); }}
+                    />
+                );
+            case 'weight':
+                return <WeightHistory key={card} initialWeight={dashboard.weight ?? 0} />;
+            case 'water':
+                return (
+                    <WaterCard
+                        key={card}
+                        glasses={water.glasses}
+                        goal={water.goal}
+                        onAddGlass={water.addGlass}
+                        onRemoveGlass={water.removeGlass}
+                        onChangeGoal={() => navigation.navigate('Settings', { page: 'appearance' })}
+                    />
+                );
+        }
     };
 
 
@@ -92,28 +153,7 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                     </IconButton>
                 </ScreenHeader>
 
-                <PhaseIndicator
-                    phase={dashboard.phase}
-                    range={dashboard.range}
-                    onPhaseChange={dashboard.setPhase}
-                    caloriesFor={dashboard.caloriesFor}
-                    onStartDateChange={dashboard.setPhaseStart}
-                    onEndDateChange={dashboard.setPhaseEnd}
-                />
-
-                <TodayCard
-                    nextMeal={todayNutrition.nextMeal}
-                    consumed={eaten}
-                    countsPlanned={dashboard.countsPlanned}
-                    targets={dashboard.targets}
-                    calorieTolerance={dashboard.calorieTolerance}
-                    onOpenPlanner={() => navigation.navigate('Diet')}
-                    hasPlan={todayNutrition.entries.length > 0}
-                    isLoading={todayNutrition.isLoading}
-                    onToggleMeal={entryId => { void todayNutrition.toggleEntry(entryId); }}
-                />
-
-                <WeightHistory initialWeight={dashboard.weight ?? 0} />
+                {homeCards.order.filter(card => !homeCards.hidden.includes(card)).map(renderCard)}
             </ScrollView>
 
         </SafeAreaView>

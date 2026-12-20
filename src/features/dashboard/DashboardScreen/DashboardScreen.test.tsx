@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
-import { loadUserProfile, getDayNutrition, getLatestWeight } from '@core/storage';
+import { loadUserProfile, getDayNutrition, getLatestWeight, loadHomeCards, saveWaterGlasses } from '@core/storage';
 import { normalizeProfileSettings } from '@core/calculations';
 import type { RootScreenProps } from '@navigation/types';
 import { ThemeProvider } from '@theme/ThemeContext';
@@ -28,6 +28,7 @@ describe('DashboardScreen', () => {
         syncStands('unsupported');
         jest.mocked(loadUserProfile).mockResolvedValue(null);
         jest.mocked(getLatestWeight).mockResolvedValue(null);
+        jest.mocked(loadHomeCards).mockResolvedValue({ order: ['phase', 'today', 'weight', 'water'], hidden: ['water'] });
     });
 
     it('greets for the time of day and names no one before setup', async () => {
@@ -67,6 +68,21 @@ describe('DashboardScreen', () => {
         expect(await planned.findByTestId('today-counts-planned')).toBeTruthy();
         expect(planned.getByText(/^2\D?345$/)).toBeTruthy();
         expect(planned.queryAllByText('678')).toHaveLength(0);
+    });
+
+    it('shows the cards the user keeps, in their order, with the water card only when on (#257)', async () => {
+        const hidden = renderScreen();
+        await waitFor(() => expect(loadHomeCards).toHaveBeenCalled());
+        expect(hidden.queryByTestId('water-card')).toBeNull();
+        hidden.unmount();
+
+        jest.mocked(loadHomeCards).mockResolvedValue({ order: ['water', 'today', 'phase', 'weight'], hidden: ['weight'] });
+        const { findByTestId, getByTestId } = renderScreen();
+        await findByTestId('water-card');
+        fireEvent.press(getByTestId('water-add'));
+        expect(saveWaterGlasses).toHaveBeenCalledWith(expect.any(String), 1);
+        fireEvent.press(getByTestId('water-change-goal'));
+        expect(navigation.navigate).toHaveBeenCalledWith('Settings', { page: 'appearance' });
     });
 
     it('opens the settings', async () => {

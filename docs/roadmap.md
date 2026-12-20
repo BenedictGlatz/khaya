@@ -132,8 +132,8 @@ Fuel's own: no copied layouts, icons, colours or brand elements.
 
 - ⏳ Design refresh (#243): mock-ups of Start and the planner first, then a design ADR (colours,
   radii, spacing, type), then screen by screen, with a chameleon as the app's mascot.
-- ⏳ Choose the accent colour, and the chameleon follows (#256).
-- ⏳ Choose which cards Start shows, with an optional water card (#257).
+- ✅ Choose the accent colour, and the chameleon follows (#256).
+- ✅ Choose which cards Start shows, with an optional water card (#257).
 - ⏳ A weight page to see, correct and delete the exact weigh-ins, opened from the trend on Start (#259).
 
 Done when: the owner is happy with the new look on the iPhone web app and Android, in light and
