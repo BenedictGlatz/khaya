@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { DEFAULT_WEEK_START_DAY } from '@core/utils/dates';
 import { loadUserProfile, saveUserProfile, getLatestWeight } from '@core/storage';
 import type { UserProfile, WeightEntry } from '@core/storage/types';
-import { DEFAULT_PHASE_PERCENTS, DEFAULT_RANGE_LIMITERS, normalizeProteinPerKg } from '@core/calculations';
-import type { GoalPhase, PerPhase, ProfileSettings } from '@core/calculations';
+import {
+    DEFAULT_PHASE_PERCENTS, DEFAULT_RANGE_LIMITERS, convertRate, normalizeProteinPerKg, normalizeSmartTracker, stepRate,
+} from '@core/calculations';
+import type { GoalPhase, PerPhase, ProfileSettings, RateUnit, SmartTrackerSettings, TrackerMode } from '@core/calculations';
 import { createLogger } from '@core/logger';
 import {
     mergeSettings,
@@ -34,6 +36,10 @@ export interface SettingsState {
     rangeTexts: PhaseTexts;
     /** Protein in g per kg of body weight per phase (#323). */
     proteinPerKg: PerPhase<number>;
+    /** The smart calorie target (#316). */
+    smartTracker: SmartTrackerSettings;
+    /** Current body weight in kg, for the paces in % and kg; null before the first. */
+    weight: number | null;
     /** The user's TDEE, or null while the profile or a weigh-in is missing. */
     tdee: number | null;
     setNotifications: (enabled: boolean) => void;
@@ -45,6 +51,11 @@ export interface SettingsState {
     commitRange: (phase: AdjustablePhase, text: string) => Promise<void>;
     /** One tap on a phase's protein − or +, stored at once. */
     stepProtein: (phase: GoalPhase, direction: 1 | -1) => void;
+    setTrackerMode: (mode: TrackerMode) => void;
+    /** One tap on a phase's pace − or +, stored at once. */
+    stepTrackerRate: (phase: GoalPhase, direction: 1 | -1) => void;
+    /** Shows a phase's pace in % or in kg per week, keeping its meaning. */
+    setTrackerUnit: (phase: GoalPhase, unit: RateUnit) => void;
 }
 
 // The field texts of both adjustable phases for a set of values.
@@ -80,6 +91,7 @@ export const useSettings = (): SettingsState => {
     const [percentTexts, setPercentTexts] = useState<PhaseTexts>(toPhaseTexts(DEFAULT_PHASE_PERCENTS));
     const [rangeTexts, setRangeTexts] = useState<PhaseTexts>(toPhaseTexts(DEFAULT_RANGE_LIMITERS));
     const [proteinPerKg, setProteinPerKg] = useState<PerPhase<number>>(() => normalizeProteinPerKg(null));
+    const [smartTracker, setSmartTracker] = useState<SmartTrackerSettings>(() => normalizeSmartTracker(null));
     const [profile, setProfile] = useState<UserProfile | null>(null);
     const [latestWeight, setLatestWeight] = useState<WeightEntry | null>(null);
 
@@ -101,6 +113,7 @@ export const useSettings = (): SettingsState => {
             setPercentTexts(toPhaseTexts(settings.phasePercents));
             setRangeTexts(toPhaseTexts(settings.rangeLimiters));
             setProteinPerKg(settings.proteinPerKg);
+            setSmartTracker(settings.smartTracker);
         };
         load().catch(error => logger.error('Error loading settings:', error));
         return () => {
@@ -153,6 +166,21 @@ export const useSettings = (): SettingsState => {
         void saveSettingsChange({ proteinPerKg: { [phase]: next } });
     };
 
+    const weight = latestWeight?.weight ?? profile?.weight ?? null;
+
+    // The tracker is stored whole, so a change keeps its state and the other phases.
+    const changeTracker = (next: SmartTrackerSettings): void => {
+        setSmartTracker(next);
+        void saveSettingsChange({ smartTracker: next });
+    };
+    const setTrackerMode = (mode: TrackerMode): void => changeTracker({ ...smartTracker, mode });
+    const stepTrackerRate = (phase: GoalPhase, direction: 1 | -1): void =>
+        changeTracker({ ...smartTracker, rates: { ...smartTracker.rates, [phase]: stepRate(phase, smartTracker.rates[phase], direction) } });
+    const setTrackerUnit = (phase: GoalPhase, unit: RateUnit): void => {
+        const rate = convertRate(phase, smartTracker.rates[phase], unit, weight ?? 0);
+        changeTracker({ ...smartTracker, rates: { ...smartTracker.rates, [phase]: rate } });
+    };
+
     return {
         notifications,
         weekStartDay,
@@ -161,6 +189,8 @@ export const useSettings = (): SettingsState => {
         percentTexts,
         rangeTexts,
         proteinPerKg,
+        smartTracker,
+        weight,
         tdee: userTdee(profile, latestWeight),
         setNotifications,
         setWeekStartDay,
@@ -170,5 +200,8 @@ export const useSettings = (): SettingsState => {
         setRangeText,
         commitRange,
         stepProtein,
+        setTrackerMode,
+        stepTrackerRate,
+        setTrackerUnit,
     };
 };

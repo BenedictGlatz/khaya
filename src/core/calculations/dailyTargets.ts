@@ -13,6 +13,7 @@ import {
 } from './calculations';
 import type { GoalPhase } from './calculations';
 import { calculateKatchMcArdleBMR, fatFreeMass } from './bodyFat';
+import { normalizeSmartTracker, trackerKcal } from './smartTracker';
 import type { UserProfile } from '@core/storage/types';
 
 /** The day's calorie target in kcal, and the least grams of each macro to eat (#318). */
@@ -55,6 +56,8 @@ export const dailyTargets = (
     if (tdee <= 0) return { ...FALLBACK_TARGETS };
 
     const settings = normalizeProfileSettings(profile.settings);
-    const calories = calculateTargetCalories(tdee, phase, profile.kcalAdjustment ?? 0, settings.phasePercents);
+    // The smart tracker's change (#316) adds to the manual offset; the 1200 kcal floor applies to both.
+    const offset = (profile.kcalAdjustment ?? 0) + trackerKcal(normalizeSmartTracker(settings.smartTracker), phase);
+    const calories = calculateTargetCalories(tdee, phase, offset, settings.phasePercents);
     return { calories, ...calculateMacros(calories, weight, phase, bodyFatPercent, settings.proteinPerKg[phase]) };
 };

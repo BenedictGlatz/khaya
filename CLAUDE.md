@@ -98,7 +98,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **1247 tests across 226 suites, all passing.** A drop in that count means a test file
+Test baseline: **1264 tests across 227 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -299,7 +299,8 @@ The one place with real domain logic, and fully unit-tested. The chain:
 2. `calculateTDEE(bmr, activities)` — PAL weighting over six activity categories. **Returns 0
    unless the six hours sum to 24**; that guard is deliberate, not a bug.
 3. `calculateTargetCalories(tdee, goal, adjustment, phasePercents)` — applies the phase
-   (bulk / cut / maintenance), then a manual offset, with a 1200 kcal floor.
+   (bulk / cut / maintenance), then a manual offset plus the smart tracker's change
+   (`smartTracker.ts`, [ADR 0032](docs/adr/0032-smart-calorie-target.md)), with a 1200 kcal floor.
 4. `calculateMacros(target, weight, phase, bodyFat, proteinPerKg)` — minimums ([ADR 0029](docs/adr/0029-macro-targets-as-minimums-from-body-weight.md)):
    protein the user's g/kg body weight per phase (settings, default 1.8 / 2.0 / 2.2,
    [ADR 0031](docs/adr/0031-protein-per-kg-as-a-setting.md)), fat 1 g/kg, carbs the recommended 130 g
