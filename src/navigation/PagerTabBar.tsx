@@ -9,6 +9,7 @@ import BottomNav, { TAB_ROUTES } from '@shared/BottomNav';
 import type { TabId } from '@shared/BottomNav';
 import { useTheme } from '@theme/ThemeContext';
 import { setPageTint, useRouteTints } from '@shared/pageTint';
+import { mixColors } from '@theme/colorMix';
 
 /** Props of {@link PagerTabBar}: what the tab navigator passes, plus the order callback. */
 export interface PagerTabBarProps extends MaterialTopTabBarProps {
@@ -23,6 +24,9 @@ export interface PagerTabBarProps extends MaterialTopTabBarProps {
 const MIN_BOTTOM_GAP = 14;
 const HOME_INDICATOR_OVERLAP = 12;
 const BOTTOM_FADE_ID = 'bottom-fade-gradient';
+// The blend under the status bar changes in steps of 1/32 of a page: smooth to the eye,
+// without replacing the tint for every pixel the finger moves.
+const TINT_STEPS = 32;
 
 // The tab whose screen is on display, from the navigator's state.
 const focusedTab = (routeName: string | undefined): TabId => {
@@ -51,24 +55,32 @@ const PagerTabBar = ({ state, navigation, position, onOrderChange, tabsShown = t
         setSettledIndex(state.index);
         setShownIndex(state.index);
     }
+
+    // The strip under the status bar takes the tint a page asks for (the cart's green), and
+    // the theme's background otherwise, also while a screen covers the tabs; always set, so
+    // iOS reads every change at once (see pageTint). Mid-swipe it blends from one page's
+    // tint to the next's as the finger moves, instead of switching halfway.
+    const tints = useRouteTints();
+    const { routes } = state;
+    const background = colors.background;
     useEffect(() => {
-        const listener = position.addListener(({ value }) => setShownIndex(Math.round(value)));
+        const tintOf = (index: number): string => {
+            const route = routes[index]?.name;
+            return (tabsShown && route ? tints.get(route) ?? null : null) ?? background;
+        };
+        setPageTint(tintOf(state.index));
+        const listener = position.addListener(({ value }) => {
+            setShownIndex(Math.round(value));
+            const left = Math.floor(value);
+            const share = Math.round((value - left) * TINT_STEPS) / TINT_STEPS;
+            setPageTint(mixColors(tintOf(left), tintOf(left + 1), share));
+        });
         return () => position.removeListener(listener);
-    }, [position]);
+    }, [position, routes, state.index, tints, tabsShown, background]);
+    useEffect(() => () => setPageTint(null), []);
 
     const shownRoute = state.routes[shownIndex]?.name ?? state.routes[state.index]?.name;
     const activeTab = focusedTab(shownRoute);
-
-    // The strip under the status bar takes the tint of the page shown most (the cart's green),
-    // already mid-swipe, and the theme's background otherwise, also while a screen covers the
-    // tabs; always set, so iOS reads every change at once (see pageTint).
-    const tints = useRouteTints();
-    const routeTint = tabsShown && shownRoute ? tints.get(shownRoute) ?? null : null;
-    const tint = routeTint ?? colors.background;
-    useEffect(() => {
-        setPageTint(tint);
-    }, [tint]);
-    useEffect(() => () => setPageTint(null), []);
 
     // The accent circle slides with the finger. Drawing the position is also what
     // makes the web's Animated report it to the listener above.
