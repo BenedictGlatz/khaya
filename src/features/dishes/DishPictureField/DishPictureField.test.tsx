@@ -6,7 +6,7 @@ import { DISH_IMAGE_REFERENCES } from '@core/dishImage';
 import DishPictureField from './DishPictureField';
 
 const renderField = (image: string | null, onRemove = jest.fn()) => ({
-    ...render(<ThemeProvider><DishPictureField image={image} onRemove={onRemove} /></ThemeProvider>),
+    ...render(<ThemeProvider><DishPictureField image={image} name="Shake" kind="dinner" onRemove={onRemove} /></ThemeProvider>),
     onRemove,
 });
 
@@ -20,9 +20,9 @@ describe('DishPictureField', () => {
         alertSpy.mockRestore();
     });
 
-    it('shows only the hint without a picture', () => {
-        const { getByText, queryByTestId } = renderField(null);
-        expect(getByText('DishPictureField:hint')).toBeTruthy();
+    it('shows the meal\'s drawing without a picture, and nothing to remove', () => {
+        const { getAllByTestId, queryByTestId } = renderField(null);
+        expect(getAllByTestId('Svg', { includeHiddenElements: true }).length).toBeGreaterThan(0);
         expect(queryByTestId('dish-picture')).toBeNull();
     });
 });

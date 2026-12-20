@@ -27,23 +27,27 @@ describe('AddDishModal', () => {
 
     it('adds a picked ingredient and saves the dish', async () => {
         const onSave = jest.fn();
-        const { getByText, getAllByText, getByPlaceholderText, findByText } = renderWithTheme(
+        const { getByText, getAllByText, getByPlaceholderText, findByText, getByTestId } = renderWithTheme(
             <AddDishModal visible onClose={jest.fn()} onSave={onSave} initialData={null} isEditing={false} />,
         );
 
         // Picking first also waits for the form to finish loading, which empties it.
-        fireEvent.press(getByText('common:add'));
+        fireEvent.press(getByTestId('dish-add-ingredient'));
         fireEvent.press(await findByText('Oats'));
         fireEvent.changeText(getByPlaceholderText('AddDishModal:dishNamePlaceholder'), 'Porridge');
 
-        // The totals card appears once the dish has a line.
+        // The totals card appears once the dish has a line; two servings halve what it shows.
         expect(getByText('DishTotalsCard:title')).toBeTruthy();
+        expect(getByTestId('dish-totals-calories')).toHaveTextContent('380');
+        fireEvent.press(getByTestId('dish-servings-more'));
+        expect(getByTestId('dish-servings')).toHaveTextContent('2');
+        expect(getByTestId('dish-totals-calories')).toHaveTextContent('190');
 
         // The title and the save button share the text; the button comes last.
         const createTexts = getAllByText('AddDishModal:createDish');
         fireEvent.press(createTexts[createTexts.length - 1]!);
         await waitFor(() =>
-            expect(onSave).toHaveBeenCalledWith({ name: 'Porridge', servings: 1, ingredients: [{ ingredientId: 1, grams: 100 }] }),
+            expect(onSave).toHaveBeenCalledWith({ name: 'Porridge', servings: 2, ingredients: [{ ingredientId: 1, grams: 100 }] }),
         );
     });
 
@@ -60,6 +64,36 @@ describe('AddDishModal', () => {
         expect(getByText('AddDishModal:editDish')).toBeTruthy();
     });
 
+    it('offers to delete only a dish being edited', async () => {
+        const dish: Dish = {
+            id: 7, name: 'Porridge', servings: 3, totalCalories: 0, totalProtein: 0, totalCarbs: 0, totalFat: 0,
+            totalPrice: 0, image: null, ingredients: [{ ingredientId: 1, grams: 80 }], createdAt: '', updatedAt: '',
+        };
+        const onDelete = jest.fn();
+        const { findByDisplayValue, getByTestId, rerender, queryByTestId } = renderWithTheme(
+            <AddDishModal visible onClose={jest.fn()} onSave={jest.fn()} initialData={dish} isEditing onDelete={onDelete} />,
+        );
+        await findByDisplayValue('Porridge');
+        fireEvent.press(getByTestId('dish-delete'));
+        expect(onDelete).toHaveBeenCalled();
+
+        rerender(<ThemeProvider><AddDishModal visible onClose={jest.fn()} onSave={jest.fn()} initialData={null} isEditing={false} onDelete={onDelete} /></ThemeProvider>);
+        await waitFor(() => expect(queryByTestId('dish-delete')).toBeNull());
+    });
+
+    it('takes a line out with its cross', async () => {
+        const dish: Dish = {
+            id: 7, name: 'Porridge', servings: 1, totalCalories: 0, totalProtein: 0, totalCarbs: 0, totalFat: 0,
+            totalPrice: 0, image: null, ingredients: [{ ingredientId: 1, grams: 80 }], createdAt: '', updatedAt: '',
+        };
+        const { findByDisplayValue, getByTestId, getByText } = renderWithTheme(
+            <AddDishModal visible onClose={jest.fn()} onSave={jest.fn()} initialData={dish} isEditing />,
+        );
+        await findByDisplayValue('80');
+        fireEvent.press(getByTestId('dish-line-remove-1'));
+        expect(getByText('AddDishModal:noIngredients')).toBeTruthy();
+    });
+
     it('removes a dish picture after confirming, and keeps it when left alone', async () => {
         const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons) => {
             buttons?.find(button => button.style === 'destructive')?.onPress?.();
@@ -73,7 +107,7 @@ describe('AddDishModal', () => {
             <AddDishModal visible onClose={jest.fn()} onSave={onSave} initialData={dish} isEditing />,
         );
         await findByDisplayValue('Shake');
-        expect(getByText('DishPictureField:hint')).toBeTruthy();
+        expect(getByText('AddDishModal:pictureHint')).toBeTruthy();
 
         fireEvent.press(getByTestId('dish-save'));
         expect(onSave).toHaveBeenLastCalledWith(expect.not.objectContaining({ image: expect.anything() }));

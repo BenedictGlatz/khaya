@@ -4,7 +4,6 @@ import { defineTranslations } from '@i18n/defineTranslations';
 export default defineTranslations('CreatePresetPage', {
     en: {
         title: 'Create Preset',
-        back: 'Back',
         presetName: 'Preset name',
         namePlaceholder: 'e.g. Cut week',
         addButton: 'Add',
@@ -23,7 +22,6 @@ export default defineTranslations('CreatePresetPage', {
     },
     de: {
         title: 'Vorlage erstellen',
-        back: 'Zurück',
         presetName: 'Vorlagenname',
         namePlaceholder: 'z. B. Diät-Woche',
         addButton: 'Hinzufügen',

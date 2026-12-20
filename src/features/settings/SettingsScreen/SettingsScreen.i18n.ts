@@ -3,7 +3,6 @@ import { defineTranslations } from '@i18n/defineTranslations';
 /** Texts of the settings screen. */
 export default defineTranslations('SettingsScreen', {
     en: {
-        back: 'Back',
         header: 'Settings',
         seedSampleData: '🌱 Seed Sample Data',
         exportData: 'Export Data',
@@ -33,7 +32,6 @@ export default defineTranslations('SettingsScreen', {
         seedError: '❌ Seeding failed:\n{{error}}',
     },
     de: {
-        back: 'Zurück',
         header: 'Einstellungen',
         seedSampleData: '🌱 Beispieldaten laden',
         exportData: 'Daten exportieren',

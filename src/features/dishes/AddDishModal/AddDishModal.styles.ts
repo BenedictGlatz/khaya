@@ -1,7 +1,7 @@
-// Styles for AddDishModal. The ingredient picker and the totals card carry their own.
+// Styles for AddDishModal. The ingredient rows, the picker and the totals card carry their own.
 import { StyleSheet } from 'react-native';
-import { FONT_FAMILY, TEXT } from '@theme/typography';
-import { LIST_ITEM_GAP, PAGE_PADDING } from '@theme/surfaces';
+import { TEXT } from '@theme/typography';
+import { PAGE_PADDING, SECTION_GAP } from '@theme/surfaces';
 
 export const styles = StyleSheet.create({
     keyboardAvoider: {
@@ -10,61 +10,67 @@ export const styles = StyleSheet.create({
     container: {
         flex: 1,
     },
+    header: {
+        paddingHorizontal: PAGE_PADDING,
+        paddingTop: 16,
+        paddingBottom: 12,
+    },
     content: {
         flex: 1,
         paddingHorizontal: PAGE_PADDING,
     },
-    section: {
-        marginTop: 12,
+    contentInner: {
+        paddingBottom: 24,
     },
-    // Room between a section's heading and its first row.
-    sectionGap: {
-        height: 12,
-    },
-    ingredientRow: {
+    // The picture beside the name field, level with the field rather than its label.
+    nameRow: {
         flexDirection: 'row',
-        alignItems: 'center',
-        marginBottom: LIST_ITEM_GAP,
+        alignItems: 'flex-end',
+        gap: 14,
     },
-    ingredientInfo: {
+    nameField: {
         flex: 1,
-        flexShrink: 1,
     },
-    ingredientName: {
-        ...TEXT.link,
-    },
-    ingredientMacros: {
-        ...TEXT.axis,
-        marginTop: 2,
-    },
-    gramsInputContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginHorizontal: 8,
-        flexShrink: 0,
-    },
-    gramsInput: {
-        width: 80,
-    },
-    gramLabel: {
-        fontFamily: FONT_FAMILY.body600,
-        fontSize: 14,
-        marginLeft: 8,
-    },
-    gramsField: {
+    flatField: {
         marginBottom: 0,
     },
-    removeButton: {
-        padding: 8,
+    hint: {
+        ...TEXT.secondary,
+        marginTop: 8,
+    },
+    servingsRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        marginTop: 18,
+        marginBottom: 18,
+    },
+    servingsLabel: {
+        ...TEXT.link,
+    },
+    section: {
+        marginTop: SECTION_GAP,
+        gap: 12,
+    },
+    linesCard: {
+        paddingVertical: 4,
     },
     emptyText: {
         ...TEXT.secondary,
         textAlign: 'center',
-        paddingVertical: 20,
+        paddingVertical: 24,
     },
     footer: {
+        flexDirection: 'row',
+        gap: 12,
         paddingHorizontal: PAGE_PADDING,
         paddingTop: 12,
-        paddingBottom: 32,
+        paddingBottom: 24,
+    },
+    deleteButton: {
+        paddingHorizontal: 22,
+    },
+    saveButton: {
+        flex: 1,
     },
 });

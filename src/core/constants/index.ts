@@ -157,3 +157,6 @@ export const STARTUP_MIN_VISIBLE_MS = 900;
 
 /** How long the loading screen takes to fade out once the app is ready, in ms. */
 export const STARTUP_FADE_MS = 280;
+
+/** The servings a dish's recipe can make, stepped in the dish form. */
+export const DISH_SERVINGS_LIMITS = { min: 1, max: 20 } as const;

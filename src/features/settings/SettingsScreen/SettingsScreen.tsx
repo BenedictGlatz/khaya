@@ -13,9 +13,8 @@ import { useSyncSnapshot } from '@shared/useSyncSnapshot';
 import BottomNav, { TAB_ROUTES } from '@shared/BottomNav';
 import type { TabId } from '@shared/BottomNav';
 import type { RootScreenProps } from '@navigation/types';
-import { BackIcon } from '@shared/icons';
 import ScreenHeader from '@shared/ScreenHeader';
-import IconButton from '@shared/IconButton';
+import BackButton from '@shared/BackButton';
 import { PAGE_PADDING } from '@theme/surfaces';
 import SettingsMenu from '@features/settings/SettingsMenu';
 import ProfileHero from '@features/settings/ProfileHero';
@@ -144,9 +143,7 @@ const SettingsScreen = ({ navigation, route }: RootScreenProps<'Settings'>): Rea
                     // A page inside Settings says where it belongs, under its title.
                     subtitle={page ? t('header') : undefined}
                     leading={(
-                        <IconButton onPress={() => navigation.goBack()} accessibilityLabel={t('back')}>
-                            <BackIcon color={colors.text} />
-                        </IconButton>
+                        <BackButton onPress={() => navigation.goBack()} />
                     )}
                 />
             </View>

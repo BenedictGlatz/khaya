@@ -69,11 +69,9 @@ appId: com.fitfuel.mobile
 - tapOn:
     id: "dish-name"
 - inputText: ${NAME + ' bowl'}
-- tapOn:
-    id: "dish-servings"
-- eraseText
-- inputText: "2"
 - hideKeyboard
+- tapOn:
+    id: "dish-servings-more"
 - tapOn:
     id: "dish-add-ingredient"
 - scrollUntilVisible:

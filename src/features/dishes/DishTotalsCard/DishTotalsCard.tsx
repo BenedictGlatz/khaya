@@ -1,88 +1,84 @@
+/* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
+import type { ThemeColors } from '@theme/colors';
+import { TEXT } from '@theme/typography';
 import { useTranslations } from '@i18n/useTranslations';
 import type { Nutrition } from '@core/calculations';
+import Card from '@shared/Card';
+import MacroLine from '@shared/MacroLine';
 import strings from './DishTotalsCard.i18n';
-import { FONT_FAMILY } from '@theme/typography';
 
 /** Props of {@link DishTotalsCard}. */
 export interface DishTotalsCardProps {
     /** Totals of the whole recipe, unrounded. */
     totals: Nutrition;
+    /** How many servings the recipe makes; the calories and macros are shown per serving. */
+    servings: number;
 }
 
 /**
- * Calories, macros and cost of the recipe being edited, updated as its lines change.
+ * Calories and macros of one serving of the dish being edited, with the whole recipe's calories
+ * and cost beside them (#243), updated as its lines change.
  * @param props - Component props, see {@link DishTotalsCardProps}
  * @returns The card
  */
-const DishTotalsCard = ({ totals }: DishTotalsCardProps): ReactElement => {
+const DishTotalsCard = ({ totals, servings }: DishTotalsCardProps): ReactElement => {
     const { colors } = useTheme();
-    const { t } = useTranslations(strings);
-
-    const macros = [
-        { label: t('common:protein'), grams: totals.protein },
-        { label: t('common:carbs'), grams: totals.carbs },
-        { label: t('common:fat'), grams: totals.fat },
-    ];
+    const { t, language } = useTranslations(strings);
+    const styles = createStyles(colors);
+    const portions = Math.max(1, servings);
+    const number = (value: number): string => Math.round(value).toLocaleString(language);
 
     return (
-        <View style={[styles.totalsCard, { backgroundColor: colors.surface }]}>
-            <Text style={[styles.totalsTitle, { color: colors.text }]}>{t('title')}</Text>
-            <View style={styles.totalsRow}>
-                <View style={styles.totalItem}>
-                    <Text style={[styles.totalValue, { color: colors.primaryText }]}>{Math.round(totals.calories)}</Text>
-                    <Text style={[styles.totalLabel, { color: colors.textSecondary }]}>{t('common:kcal')}</Text>
-                </View>
-                {macros.map(macro => (
-                    <View key={macro.label} style={styles.totalItem}>
-                        <Text style={[styles.totalValue, { color: colors.text }]}>{Math.round(macro.grams)}g</Text>
-                        <Text style={[styles.totalLabel, { color: colors.textSecondary }]}>{macro.label}</Text>
-                    </View>
-                ))}
+        <Card testID="dish-totals">
+            <View style={styles.header}>
+                <Text style={styles.title}>{t('title')}</Text>
+                <Text style={styles.cost}>{t('totalCost', { price: totals.price.toLocaleString(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) })}</Text>
             </View>
-            <Text style={[styles.priceTotal, { color: colors.primaryText }]}>
-                {t('totalCost', { price: totals.price.toFixed(2) })}
-            </Text>
-        </View>
+            <View style={styles.calories}>
+                <Text style={styles.perServing} testID="dish-totals-calories">{number(totals.calories / portions)}</Text>
+                <Text style={styles.caption}>{t('perServing', { total: number(totals.calories) })}</Text>
+            </View>
+            <MacroLine protein={totals.protein / portions} carbs={totals.carbs / portions} fat={totals.fat / portions} />
+        </Card>
     );
 };
 
-const styles = StyleSheet.create({
-    totalsCard: {
-        padding: 16,
-        borderRadius: 12,
-        marginTop: 24,
-        marginBottom: 16,
-    },
-    totalsTitle: {
-        fontSize: 16,
-        fontFamily: FONT_FAMILY.body700,
-        marginBottom: 12,
-    },
-    totalsRow: {
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
+    header: {
         flexDirection: 'row',
-        justifyContent: 'space-around',
-        marginBottom: 12,
+        flexWrap: 'wrap',
+        alignItems: 'baseline',
+        justifyContent: 'space-between',
+        columnGap: 10,
     },
-    totalItem: {
-        alignItems: 'center',
+    title: {
+        ...TEXT.cardTitle,
+        fontSize: 19,
+        color: colors.text,
     },
-    totalValue: {
-        fontSize: 18,
-        fontFamily: FONT_FAMILY.body700,
+    cost: {
+        ...TEXT.secondary,
+        color: colors.textSecondary,
     },
-    totalLabel: {
-        fontFamily: FONT_FAMILY.body600,
-        fontSize: 12,
-        marginTop: 2,
+    calories: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        alignItems: 'baseline',
+        columnGap: 8,
+        marginTop: 10,
+        marginBottom: 8,
     },
-    priceTotal: {
-        textAlign: 'center',
-        fontSize: 14,
-        fontFamily: FONT_FAMILY.body700,
+    perServing: {
+        ...TEXT.cardNumber,
+        color: colors.text,
+    },
+    caption: {
+        ...TEXT.secondary,
+        color: colors.textSecondary,
     },
 });
 
