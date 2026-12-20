@@ -14,6 +14,7 @@ import {
     stepRangeLimiter,
     toEditableSettings,
     userTdee,
+    stepProteinPerKg,
 } from './phaseSettings';
 
 const profile: UserProfile = {
@@ -143,5 +144,14 @@ describe('userTdee', () => {
 
     it('works out a positive TDEE from a complete profile', () => {
         expect(userTdee(profile, weighIn)).toBeGreaterThan(0);
+    });
+});
+
+describe('stepProteinPerKg', () => {
+    it('steps a tenth of a gram, within the allowed range (#323)', () => {
+        expect(stepProteinPerKg(2.2, 1)).toBe(2.3);
+        expect(stepProteinPerKg(1.6, -1)).toBe(1.5);
+        expect(stepProteinPerKg(3.5, 1)).toBe(3.5);
+        expect(stepProteinPerKg(1.0, -1)).toBe(1.0);
     });
 });

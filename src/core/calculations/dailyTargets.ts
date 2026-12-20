@@ -56,5 +56,5 @@ export const dailyTargets = (
 
     const settings = normalizeProfileSettings(profile.settings);
     const calories = calculateTargetCalories(tdee, phase, profile.kcalAdjustment ?? 0, settings.phasePercents);
-    return { calories, ...calculateMacros(calories, weight, phase, bodyFatPercent) };
+    return { calories, ...calculateMacros(calories, weight, phase, bodyFatPercent, settings.proteinPerKg[phase]) };
 };

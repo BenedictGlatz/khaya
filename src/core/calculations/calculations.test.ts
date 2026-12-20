@@ -6,6 +6,7 @@ import {
     calculateMacros,
     normalizeGoalPhase,
     normalizePhasePercents,
+    normalizeProteinPerKg,
     normalizeRangeLimiters,
     ACTIVITY_LEVELS,
     DEFAULT_GOAL_PHASE,
@@ -175,7 +176,7 @@ describe('calculateAge', () => {
 // --- calculateMacros ---
 describe('calculateMacros', () => {
     it('takes protein and fat from the body weight, more protein in a cut', () => {
-        expect(calculateMacros(3000, 80, 'bulk')).toMatchObject({ protein: 160, fat: 80 });
+        expect(calculateMacros(3000, 80, 'bulk')).toMatchObject({ protein: 144, fat: 80 });
         expect(calculateMacros(3000, 80, 'maintenance')).toMatchObject({ protein: 160, fat: 80 });
         expect(calculateMacros(2200, 80, 'cut')).toMatchObject({ protein: 176, fat: 80 });
     });
@@ -185,10 +186,16 @@ describe('calculateMacros', () => {
         expect(calculateMacros(3000, 80, 'bulk').carbs).toBe(130);
     });
 
-    it('takes protein and fat from the fat-free mass when the body fat is known (#319)', () => {
-        // 80 kg at 25 % body fat: 60 kg fat-free mass.
-        expect(calculateMacros(3000, 80, 'bulk', 25)).toMatchObject({ protein: 144, fat: 60, carbs: 130 });
-        expect(calculateMacros(2200, 80, 'cut', 25)).toMatchObject({ protein: 162, fat: 60 });
+    it('takes the protein per kg the user set (#323)', () => {
+        expect(calculateMacros(3000, 80, 'bulk', null, 1.6).protein).toBe(128);
+    });
+
+    it('takes protein and fat from the fat-free mass when the body fat is known (#319, #323)', () => {
+        // 80 kg at 25 % body fat: 60 kg fat-free mass, which at 15 % body fat would weigh 70.6 kg.
+        expect(calculateMacros(3000, 80, 'bulk', 25)).toMatchObject({ protein: 127, fat: 60, carbs: 130 });
+        expect(calculateMacros(2200, 80, 'cut', 25)).toMatchObject({ protein: 155, fat: 60 });
+        // At the reference body fat it is the same as per kg of body weight.
+        expect(calculateMacros(2200, 80, 'cut', 15).protein).toBe(calculateMacros(2200, 80, 'cut').protein);
     });
 
     it('asks only the carbs the calories leave, when that is less than the minimum', () => {
@@ -276,5 +283,12 @@ describe('normalizeRangeLimiters', () => {
         expect(result.bulk).toBe(DEFAULT_RANGE_LIMITERS.bulk);
         expect(result.cut).toBe(0); // null -> Number(null)=0 -> max(0,0)=0
         expect(result.maintenance).toBe(DEFAULT_RANGE_LIMITERS.maintenance);
+    });
+});
+
+describe('normalizeProteinPerKg', () => {
+    it('keeps a stored value to one decimal within the allowed range, and defaults the rest (#323)', () => {
+        expect(normalizeProteinPerKg({ bulk: 1.64, cut: 9, maintenance: 'x' })).toEqual({ bulk: 1.6, cut: 3.5, maintenance: 2 });
+        expect(normalizeProteinPerKg(null)).toEqual({ bulk: 1.8, maintenance: 2, cut: 2.2 });
     });
 });

@@ -8,6 +8,7 @@ import { TEXT } from '@theme/typography';
 import { useTranslations } from '@i18n/useTranslations';
 import i18n from '@i18n/i18n';
 import { DEFAULT_PHASE_PERCENTS } from '@core/calculations';
+import { RECOMMENDED_PROTEIN_PER_KG } from '@core/constants';
 import type { GoalPhase } from '@core/calculations';
 import Button from '@shared/Button';
 import Card from '@shared/Card';
@@ -25,6 +26,7 @@ import strings from './GoalSettings.i18n';
 // Maintenance is shown as a share of the TDEE: 100 % plus its fixed offset.
 const FULL_PERCENT = 100;
 const ADJUSTABLE_PHASES: AdjustablePhase[] = ['bulk', 'cut'];
+const PROTEIN_PHASES: GoalPhase[] = ['bulk', 'maintenance', 'cut'];
 // The round chameleon face beside the name.
 const AVATAR = 64;
 const FACE = 52;
@@ -52,7 +54,8 @@ export interface GoalSettingsProps {
 /**
  * The profile and goals page (#243): a card with the user and a button to edit
  * the profile, the bulk and cut adjustments with − and +, the calorie preview,
- * and the allowed deviation of each phase.
+ * the allowed deviation of each phase, and the protein per kg of each phase
+ * with its recommended range (#323).
  * @param props - Component props, see {@link GoalSettingsProps}
  * @returns The rendered page
  */
@@ -74,6 +77,10 @@ const GoalSettings = ({ settings, profile, onEditProfile }: GoalSettingsProps): 
         settings.setRangeText(phase, next);
         void settings.commitRange(phase, next);
     };
+
+    // Grams per kg with one decimal, in the user's language.
+    const perKg = (value: number): string =>
+        value.toLocaleString(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
     const facts = [
         profile.weight !== null ? `${profile.weight.toLocaleString(i18n.language)} ${t('common:kg')}` : null,
@@ -134,6 +141,35 @@ const GoalSettings = ({ settings, profile, onEditProfile }: GoalSettingsProps): 
                     ))}
                 </Card>
             </View>
+
+            <View style={settingsPageStyles.section}>
+                <SectionHeader title={t('protein')} />
+                <Card style={settingsPageStyles.rowsCard}>
+                    <Text style={[shared.cardRowHint, styles.rangeHint]}>{t('proteinDescription')}</Text>
+                    {PROTEIN_PHASES.map((phase, index) => (
+                        <View key={phase} style={[shared.cardRow, shared.cardRowInline, index > 0 ? shared.cardRowDivider : null]}>
+                            <View style={styles.proteinLabel}>
+                                <Text style={[shared.cardRowTitle, shared.cardRowText]}>{t(phase)}</Text>
+                                <Text style={styles.recommended} testID={`protein-recommended-${phase}`}>
+                                    {t('recommended', {
+                                        min: perKg(RECOMMENDED_PROTEIN_PER_KG[phase].min),
+                                        max: perKg(RECOMMENDED_PROTEIN_PER_KG[phase].max),
+                                    })}
+                                </Text>
+                            </View>
+                            <Stepper
+                                value={perKg(settings.proteinPerKg[phase])}
+                                unit={t('gramsPerKg')}
+                                onDecrease={() => settings.stepProtein(phase, -1)}
+                                onIncrease={() => settings.stepProtein(phase, 1)}
+                                decreaseLabel={t('proteinLess', { phase: t(phase) })}
+                                increaseLabel={t('proteinMore', { phase: t(phase) })}
+                                testID={`protein-${phase}`}
+                            />
+                        </View>
+                    ))}
+                </Card>
+            </View>
         </View>
     );
 };
@@ -174,6 +210,14 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     rangeHint: {
         paddingTop: 14,
+    },
+    proteinLabel: {
+        flex: 1,
+        gap: 2,
+    },
+    recommended: {
+        ...TEXT.label,
+        color: colors.textSecondary,
     },
 });
 

@@ -1,6 +1,6 @@
 # 0030. Body fat is kept with the weigh-in of its day, and the targets use the fat-free mass
 
-- **Status:** Accepted
+- **Status:** Accepted; the protein per kg of fat-free mass replaced by [0031](0031-protein-per-kg-as-a-setting.md)
 - **Date:** 2026-12-20
 
 ## Context

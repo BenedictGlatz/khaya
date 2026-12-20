@@ -6,7 +6,9 @@ import {
     FAT_GRAMS_PER_KG,
     MINIMUM_CARBS_GRAMS,
     PROTEIN_GRAMS_PER_KG,
-    PROTEIN_GRAMS_PER_KG_FAT_FREE,
+    PROTEIN_PER_KG_MAX,
+    PROTEIN_PER_KG_MIN,
+    REFERENCE_BODY_FAT_PERCENT,
     MINIMUM_TARGET_CALORIES,
 } from '@core/constants';
 import { parseBirthday } from '@core/utils/dates';
@@ -39,17 +41,20 @@ export interface RawProfileSettings {
     goalPhase?: string | null;
     phasePercents?: Partial<Record<GoalPhase, unknown>> | null;
     rangeLimiters?: Partial<Record<GoalPhase, unknown>> | null;
+    proteinPerKg?: Partial<Record<GoalPhase, unknown>> | null;
     [key: string]: unknown;
 }
 
 /** Profile settings after normalization: every phase field is valid. */
 export type ProfileSettings<T extends RawProfileSettings = RawProfileSettings> = Omit<
     T,
-    'goalPhase' | 'phasePercents' | 'rangeLimiters'
+    'goalPhase' | 'phasePercents' | 'rangeLimiters' | 'proteinPerKg'
 > & {
     goalPhase: GoalPhase;
     phasePercents: PerPhase<number>;
     rangeLimiters: PerPhase<number>;
+    /** Protein to eat at least, in g per kg of body weight, per phase (#323). */
+    proteinPerKg: PerPhase<number>;
 };
 
 /**
@@ -159,6 +164,23 @@ export const normalizePhasePercents = (
 };
 
 /**
+ * Normalize the protein per kg of each phase: within the allowed range, to
+ * one decimal, and the default where nothing usable is stored (#323).
+ * @param proteinPerKg - Raw protein settings
+ * @returns Protein in g per kg of body weight for bulk, cut and maintenance
+ */
+export const normalizeProteinPerKg = (
+    proteinPerKg?: Partial<Record<GoalPhase, unknown>> | null,
+): PerPhase<number> => {
+    const safeInput = proteinPerKg || {};
+    const read = (phase: GoalPhase): number => {
+        const value = clamp(finiteOr(safeInput[phase], PROTEIN_GRAMS_PER_KG[phase]), PROTEIN_PER_KG_MIN, PROTEIN_PER_KG_MAX);
+        return Math.round(value * 10) / 10;
+    };
+    return { bulk: read('bulk'), cut: read('cut'), maintenance: read('maintenance') };
+};
+
+/**
  * Normalize all profile settings including goal phase, phase percents, and range limiters.
  * @param settings - Raw profile settings object
  * @returns Profile settings with all values normalized; other fields pass through unchanged
@@ -172,6 +194,7 @@ export const normalizeProfileSettings = <T extends RawProfileSettings>(
         goalPhase: normalizeGoalPhase(safeSettings.goalPhase),
         phasePercents: normalizePhasePercents(safeSettings.phasePercents),
         rangeLimiters: normalizeRangeLimiters(safeSettings.rangeLimiters),
+        proteinPerKg: normalizeProteinPerKg(safeSettings.proteinPerKg),
     };
 };
 
@@ -253,9 +276,11 @@ export const calculateAge = (birthday: string | null | undefined): number => {
 };
 
 /**
- * The macros to eat at least in a day (#318). Protein and fat follow the body:
- * the fat-free mass when the body fat is known (#319), else the weight, and
- * protein a little more in a cut. Carbs are what the calories leave after
+ * The macros to eat at least in a day (#318). Protein follows the body weight
+ * at the user's g per kg (#323); with a known body fat (#319) it follows the
+ * fat-free mass instead, as if the body had the reference body fat, so a
+ * leaner body gets a little more. Fat is 1 g per kg of the fat-free mass, or
+ * of the weight while the body fat is unknown. Carbs are what the calories leave after
  * those two, so a plan a bit over its protein is not short of carbs: their
  * target is the recommended minimum, or what is left when the calories do not
  * reach it.
@@ -263,6 +288,7 @@ export const calculateAge = (birthday: string | null | undefined): number => {
  * @param weightKg - Body weight in kg
  * @param phase - The goal phase
  * @param bodyFatPercent - Body fat in %, or null when it is not known
+ * @param proteinPerKg - Protein in g per kg of body weight; the phase's default unless the user set one
  * @returns The least grams of protein, carbs and fat
  */
 export const calculateMacros = (
@@ -270,15 +296,17 @@ export const calculateMacros = (
     weightKg: number,
     phase: GoalPhase,
     bodyFatPercent: number | null = null,
+    proteinPerKg: number = PROTEIN_GRAMS_PER_KG[phase],
 ): MacroTargets => {
     let protein: number;
     let fat: number;
     if (bodyFatPercent === null) {
-        protein = Math.round(weightKg * PROTEIN_GRAMS_PER_KG[phase]);
+        protein = Math.round(weightKg * proteinPerKg);
         fat = Math.round(weightKg * FAT_GRAMS_PER_KG);
     } else {
         const leanKg = fatFreeMass(weightKg, bodyFatPercent);
-        protein = Math.round(leanKg * PROTEIN_GRAMS_PER_KG_FAT_FREE[phase]);
+        const referenceWeightKg = leanKg / (1 - REFERENCE_BODY_FAT_PERCENT / 100);
+        protein = Math.round(referenceWeightKg * proteinPerKg);
         fat = Math.round(leanKg * FAT_GRAMS_PER_KG);
     }
     const caloriesLeft = targetCalories - protein * CALORIES_PER_GRAM.protein - fat * CALORIES_PER_GRAM.fat;
