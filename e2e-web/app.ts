@@ -144,6 +144,8 @@ export const openApp = async (page: Page, data: SeedData = {}): Promise<void> =>
     }, [PROFILE, data] as const);
     await page.goto('/');
     await expect(page.getByTestId('screen-dashboard')).toBeVisible();
+    // The loading screen fades away over the app after a short minimum; raw touches (a swipe) would land on it.
+    await expect(page.getByTestId('startup-overlay')).toHaveCount(0);
 };
 
 /**

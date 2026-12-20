@@ -8,7 +8,9 @@ On the web, `public/index.html` already draws the loading screen (the chameleon 
 as plain HTML, so it shows from the first moment while the script downloads. `App.tsx` imports
 i18n first (translations must exist before anything renders), then shows `StartupScreen`, which
 looks exactly like that HTML and replaces it without a visible change, until the database is open,
-the saved language is applied (`i18nReady`) and the fonts are loaded; then it mounts the providers.
+the saved language is applied (`i18nReady`) and the fonts are loaded; then it mounts the providers
+under it, and the loading screen (`StartupOverlay`) fades out, though not before it has shown for
+`STARTUP_MIN_VISIBLE_MS` since the page opened, so a quick start shows it calmly instead of as a flash.
 A change to one of the two loading screens needs the same change in the other
 (`e2e-web/startup.spec.ts` checks they line up). On Android and iOS the native splash screen covers
 the time before the script runs.
@@ -20,7 +22,7 @@ flowchart TB
     html["public/index.html (web)<br/>loading screen as plain HTML"] -. "replaced when React mounts" .-> loading
     index["index.ts"] --> app["App.tsx"]
     app --> i18n["src/i18n/i18n<br/>imported first, for its side effect"]
-    app --> loading["StartupScreen<br/>the same loading screen"]
+    app --> loading["StartupOverlay → StartupScreen<br/>the same loading screen, fades out"]
     loading --> init["initDatabase() + i18nReady + fonts<br/>loading gate"]
     init --> providers["GestureHandlerRootView<br/>→ SafeAreaProvider<br/>→ ThemeProvider"]
     providers --> nav["AppNavigator<br/>native stack, no tabs"]
