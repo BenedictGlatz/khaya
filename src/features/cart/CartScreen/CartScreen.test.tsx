@@ -36,9 +36,10 @@ describe('CartScreen', () => {
         jest.mocked(loadAllIngredients).mockResolvedValue([]);
     });
 
-    it('shows the empty state when nothing is planned', async () => {
-        const { findByText } = renderScreen();
+    it('shows the page title and the empty state when nothing is planned', async () => {
+        const { findByText, getByRole } = renderScreen();
         expect(await findByText('CartScreen:nothingToBuy')).toBeTruthy();
+        expect(getByRole('header', { name: 'CartScreen:title' })).toBeTruthy();
     });
 
     it('lists what the plan needs and buys the ticked items', async () => {

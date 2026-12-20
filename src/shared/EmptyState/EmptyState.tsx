@@ -2,20 +2,17 @@
 import React from 'react';
 import type { ReactElement } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import Svg, { G } from 'react-native-svg';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
 import Card from '@shared/Card';
-import Chameleon, { CHAMELEON_VIEW } from '@shared/Chameleon';
+import ChameleonBadge from '@shared/ChameleonBadge';
 
-// Sizes from the design: the round wash behind the chameleon, the drawing in it, the button.
+// Sizes from the design: the round wash behind the chameleon, the button.
 const CIRCLE_SIZE = 150;
-const CHAMELEON_WIDTH = 128;
 const ACTION_HEIGHT = 52;
-// The smaller wash and drawing of the bare version.
+// The smaller wash of the bare version.
 const BARE_CIRCLE_SIZE = 120;
-const BARE_CHAMELEON_WIDTH = 100;
 
 /** Props of {@link EmptyState}. */
 export interface EmptyStateProps {
@@ -39,18 +36,10 @@ export interface EmptyStateProps {
 const EmptyState = ({ title, message, actionLabel, onAction, actionTestID, bare = false }: EmptyStateProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
-    const chameleonWidth = bare ? BARE_CHAMELEON_WIDTH : CHAMELEON_WIDTH;
-    const drawingHeight = CHAMELEON_VIEW.height * (chameleonWidth / CHAMELEON_VIEW.width);
 
     const content = (
         <>
-            <View style={[styles.circle, bare && styles.bareCircle]}>
-                <Svg width={chameleonWidth} height={drawingHeight} viewBox={`0 0 ${CHAMELEON_VIEW.width} ${CHAMELEON_VIEW.height}`}>
-                    <G>
-                        <Chameleon color={colors.primary} pose="happy" />
-                    </G>
-                </Svg>
-            </View>
+            <ChameleonBadge size={bare ? BARE_CIRCLE_SIZE : CIRCLE_SIZE} pose="happy" color={colors.primary} washColor={colors.primarySoft} />
             <Text style={[styles.title, bare && styles.bareTitle]} accessibilityRole="header">{title}</Text>
             <Text style={[styles.message, bare && styles.bareMessage]}>{message}</Text>
             {actionLabel && onAction ? (
@@ -75,11 +64,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         paddingVertical: 12,
         paddingHorizontal: 10,
     },
-    bareCircle: {
-        width: BARE_CIRCLE_SIZE,
-        height: BARE_CIRCLE_SIZE,
-        borderRadius: BARE_CIRCLE_SIZE / 2,
-    },
     bareTitle: {
         fontSize: 20,
         lineHeight: 25,
@@ -88,14 +72,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     bareMessage: {
         fontSize: 15,
         marginTop: 6,
-    },
-    circle: {
-        width: CIRCLE_SIZE,
-        height: CIRCLE_SIZE,
-        borderRadius: CIRCLE_SIZE / 2,
-        backgroundColor: colors.primarySoft,
-        alignItems: 'center',
-        justifyContent: 'center',
     },
     title: {
         ...TEXT.cardTitle,

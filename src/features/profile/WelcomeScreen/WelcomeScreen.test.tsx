@@ -15,10 +15,9 @@ describe('WelcomeScreen', () => {
         mockNavigation.navigate.mockClear();
     });
 
-    it('renders the title text', () => {
-        const { getByText } = render(<ThemeProvider><WelcomeScreen {...props} /></ThemeProvider>);
-        expect(getByText('WelcomeScreen:title1')).toBeTruthy();
-        expect(getByText('WelcomeScreen:title2')).toBeTruthy();
+    it('names the app as its heading', () => {
+        const { getByRole } = render(<ThemeProvider><WelcomeScreen {...props} /></ThemeProvider>);
+        expect(getByRole('header', { name: 'WelcomeScreen:appName' })).toBeTruthy();
     });
 
     it('renders tagline text', () => {
