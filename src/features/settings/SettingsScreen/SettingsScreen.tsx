@@ -126,6 +126,8 @@ const SettingsScreen = ({ navigation, route }: RootScreenProps<'Settings'>): Rea
             <View style={styles.header}>
                 <ScreenHeader
                     title={page ? tMenu(page) : t('header')}
+                    // A page inside Settings says where it belongs, under its title.
+                    subtitle={page ? t('header') : undefined}
                     leading={(
                         <IconButton onPress={() => navigation.goBack()} accessibilityLabel={t('back')}>
                             <BackIcon color={colors.text} />

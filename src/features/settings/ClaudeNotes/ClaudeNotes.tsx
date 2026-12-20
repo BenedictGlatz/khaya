@@ -4,8 +4,10 @@ import type { ReactElement } from 'react';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
-import { FONT_FAMILY } from '@theme/typography';
-import { LIST_ITEM_RADIUS, listItemSurface } from '@theme/surfaces';
+import { FONT_FAMILY, TEXT } from '@theme/typography';
+import { CARD_PADDING, cardSurface } from '@theme/surfaces';
+import SectionHeader from '@shared/SectionHeader';
+import { CheckIcon } from '@shared/icons';
 import { useTranslations } from '@i18n/useTranslations';
 import { loadClaudeNotes, saveClaudeNotes } from '@core/storage';
 import { CLAUDE_NOTES_SAVE_DELAY_MS, MAX_CLAUDE_NOTES_LENGTH } from '@core/constants';
@@ -65,7 +67,7 @@ const ClaudeNotes = (): ReactElement => {
     const text = notes ?? '';
     return (
         <View style={shared.section}>
-            <Text style={shared.sectionTitle}>{t('title')}</Text>
+            <SectionHeader title={t('title')} />
             <Text style={[shared.settingDescription, styles.paragraph]}>{t('description')}</Text>
             <TextInput
                 testID="claude-notes"
@@ -82,9 +84,12 @@ const ClaudeNotes = (): ReactElement => {
                 accessibilityLabel={t('title')}
             />
             <View style={styles.footer}>
-                <Text testID="claude-notes-state" style={[shared.settingDescription, saveState === 'failed' && styles.failed]}>
-                    {t(saveState === 'saved' ? 'saved' : saveState === 'saving' ? 'saving' : 'saveFailed')}
-                </Text>
+                <View style={styles.state}>
+                    {saveState === 'saved' ? <CheckIcon color={colors.primaryText} size={14} strokeWidth={2.8} /> : null}
+                    <Text testID="claude-notes-state" style={[styles.stateText, saveState === 'failed' && styles.failed]}>
+                        {t(saveState === 'saved' ? 'saved' : saveState === 'saving' ? 'saving' : 'saveFailed')}
+                    </Text>
+                </View>
                 <Text style={shared.settingDescription}>
                     {t('characters', { count: text.length, max: MAX_CLAUDE_NOTES_LENGTH })}
                 </Text>
@@ -100,10 +105,9 @@ const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.cr
     },
     // Tall enough for a few sentences; 16 px text keeps iOS from zooming in.
     input: {
-        ...listItemSurface(colors, isDarkMode),
-        minHeight: 180,
-        borderRadius: LIST_ITEM_RADIUS,
-        padding: 16,
+        ...cardSurface(colors, isDarkMode),
+        minHeight: 220,
+        padding: CARD_PADDING,
         fontFamily: FONT_FAMILY.body600,
         fontSize: 16,
         color: colors.text,
@@ -113,6 +117,16 @@ const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.cr
         justifyContent: 'space-between',
         marginTop: 8,
         paddingHorizontal: 4,
+    },
+    // Green with a tick once stored, as in the design.
+    state: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+    },
+    stateText: {
+        ...TEXT.label,
+        color: colors.primaryText,
     },
     failed: {
         color: colors.error,

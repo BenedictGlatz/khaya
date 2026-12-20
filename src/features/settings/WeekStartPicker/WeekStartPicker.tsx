@@ -15,7 +15,8 @@ export interface WeekStartPickerProps {
 }
 
 /**
- * Seven round day chips choosing the first day of the planner week.
+ * The shopping day as a row of a settings card: seven round day chips
+ * choosing the first day of the planner week.
  * @param props - Component props, see {@link WeekStartPickerProps}
  * @returns The rendered picker card
  */
@@ -26,22 +27,17 @@ const WeekStartPicker = ({ value, onChange }: WeekStartPickerProps): ReactElemen
     const days = WEEKDAYS_FROM_MONDAY.map(day => ({ value: day.value, label: t(`common:weekday_${day.key}`) }));
 
     return (
-        <View style={shared.settingItem}>
-            <View style={styles.content}>
-                <Text style={shared.settingLabel}>{t('label')}</Text>
-                <Text style={shared.settingDescription}>{t('description')}</Text>
-                <View style={styles.dayRow}>
-                    <DayChips days={days} selected={value} onSelect={onChange} />
-                </View>
+        <View style={shared.cardRow}>
+            <Text style={shared.cardRowTitle}>{t('label')}</Text>
+            <Text style={shared.cardRowHint}>{t('description')}</Text>
+            <View style={styles.dayRow}>
+                <DayChips days={days} selected={value} onSelect={onChange} />
             </View>
         </View>
     );
 };
 
 const styles = StyleSheet.create({
-    content: {
-        flex: 1,
-    },
     dayRow: {
         marginTop: 12,
     },
