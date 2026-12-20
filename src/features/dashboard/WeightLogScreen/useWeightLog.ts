@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { deleteWeightEntry, loadWeightHistory, saveWeightEntry } from '@core/storage';
-import type { ISODate, WeightEntry, WeightHistory, WeightSource } from '@core/storage/types';
+import type { BodyFatSource, ISODate, WeightEntry, WeightHistory, WeightSource } from '@core/storage/types';
 import { createLogger } from '@core/logger';
 import { importHealthWeights } from '@core/healthImport';
 import { toLocalISODate } from '@core/utils/dates';
@@ -21,6 +21,8 @@ export interface WeighInDraft {
     source: WeightSource;
     /** The body fat in % as typed (#319); empty for none. */
     bodyFatText: string;
+    /** Where a changed body fat came from: typed in, or the calculator's tape or caliper. */
+    bodyFatSource: BodyFatSource;
 }
 
 /** What {@link useWeightLog} hands the weight page. */
@@ -48,6 +50,8 @@ export interface WeightLogState {
     setDraftDate: (date: ISODate) => void;
     setDraftWeight: (text: string) => void;
     setDraftBodyFat: (text: string) => void;
+    /** Fills in the body fat the calculator worked out. */
+    setDraftMeasuredBodyFat: (percent: number, source: BodyFatSource) => void;
     cancelEdit: () => void;
     /** Saves the draft, moving it when its day changed; false when its weight is not one. */
     saveEdit: () => Promise<boolean>;
@@ -96,13 +100,14 @@ export const useWeightLog = (): WeightLogState => {
             weightText: String(entry.weight),
             source: entry.source ?? 'manual',
             bodyFatText: entry.bodyFat ? String(entry.bodyFat.percent) : '',
+            bodyFatSource: 'manual',
         });
     };
 
     const saveEdit = async (): Promise<boolean> => {
         if (!draft) return false;
         const weight = parseWeight(draft.weightText);
-        const bodyFat = bodyFatToSave(draft.bodyFatText, draft.original.bodyFat);
+        const bodyFat = bodyFatToSave(draft.bodyFatText, draft.original.bodyFat, draft.bodyFatSource);
         setInvalidWeight(weight === null);
         setInvalidBodyFat(bodyFat === INVALID_BODY_FAT);
         if (weight === null || bodyFat === INVALID_BODY_FAT) return false;
@@ -129,7 +134,10 @@ export const useWeightLog = (): WeightLogState => {
         startEdit,
         setDraftDate: date => setDraft(current => (current ? { ...current, date } : current)),
         setDraftWeight: text => setDraft(current => (current ? { ...current, weightText: text } : current)),
-        setDraftBodyFat: text => setDraft(current => (current ? { ...current, bodyFatText: text } : current)),
+        // Typing over a calculated value makes it a typed one.
+        setDraftBodyFat: text => setDraft(current => (current ? { ...current, bodyFatText: text, bodyFatSource: 'manual' } : current)),
+        setDraftMeasuredBodyFat: (percent, source) =>
+            setDraft(current => (current ? { ...current, bodyFatText: String(percent), bodyFatSource: source } : current)),
         cancelEdit: () => setDraft(null),
         saveEdit,
     };

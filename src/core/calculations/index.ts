@@ -9,3 +9,4 @@ export { default } from './calculations';
 export * from './mealPrep';
 export * from './calorieProgress';
 export * from './bodyFat';
+export * from './bodyFatFormulas';

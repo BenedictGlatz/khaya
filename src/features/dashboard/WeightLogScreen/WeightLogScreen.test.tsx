@@ -61,6 +61,21 @@ describe('WeightLogScreen', () => {
         expect(saveWeightEntry).toHaveBeenCalledWith('2026-12-13', 95, 'manual', { percent: 21.5, source: 'tape' });
     });
 
+    it('takes the body fat the calculator worked out, as measured with the tape (#319)', async () => {
+        const { findByTestId, getByTestId } = renderScreen();
+        fireEvent.press(await findByTestId('weigh-in-edit-2026-12-18'));
+        fireEvent.press(getByTestId('weigh-in-calculate-body-fat'));
+        fireEvent.changeText(getByTestId('body-fat-height'), '180');
+        fireEvent.changeText(getByTestId('body-fat-neck'), '38');
+        fireEvent.changeText(getByTestId('body-fat-waist'), '85');
+        fireEvent.press(getByTestId('body-fat-apply'));
+        expect(getByTestId('weigh-in-body-fat').props.value).toBe('16.1');
+        await act(async () => {
+            fireEvent.press(getByTestId('weigh-in-sheet-save'));
+        });
+        expect(saveWeightEntry).toHaveBeenCalledWith('2026-12-18', 95.6, 'health', { percent: 16.1, source: 'tape' });
+    });
+
     it('names a weight that is none instead of saving', async () => {
         const { findByTestId, getByTestId, getByText } = renderScreen();
         fireEvent.press(await findByTestId('weigh-in-edit-2026-12-13'));

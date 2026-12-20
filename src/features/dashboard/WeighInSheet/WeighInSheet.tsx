@@ -35,6 +35,8 @@ export interface WeighInSheetProps {
     onChangeBodyFat: (text: string) => void;
     /** Shown under the body fat field when it holds no plausible body fat. */
     invalidBodyFat: boolean;
+    /** Opens the calculator for the body fat from tape or caliper measurements. */
+    onCalculateBodyFat: () => void;
     onPickDate: () => void;
     onDelete: () => void;
     onSave: () => void;
@@ -50,7 +52,7 @@ export interface WeighInSheetProps {
  */
 const WeighInSheet = ({
     visible, date, weightText, onChangeWeight, source, invalidWeight, bodyFatText, onChangeBodyFat, invalidBodyFat,
-    onPickDate, onDelete, onSave, onClose,
+    onCalculateBodyFat, onPickDate, onDelete, onSave, onClose,
 }: WeighInSheetProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
@@ -75,7 +77,17 @@ const WeighInSheet = ({
                 <WeightField value={weightText} onChangeText={onChangeWeight} />
                 {invalidWeight ? <Text style={styles.problem} accessibilityRole="alert">{t('invalidWeight')}</Text> : null}
 
-                <Text style={styles.label}>{t('bodyFat')}</Text>
+                <View style={styles.labelRow}>
+                    <Text style={[styles.label, styles.labelInRow]}>{t('bodyFat')}</Text>
+                    <Text
+                        style={styles.link}
+                        onPress={onCalculateBodyFat}
+                        accessibilityRole="button"
+                        testID="weigh-in-calculate-body-fat"
+                    >
+                        {t('calculate')}
+                    </Text>
+                </View>
                 <InputField
                     value={bodyFatText}
                     onChangeText={onChangeBodyFat}
@@ -135,6 +147,21 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         color: colors.textSecondary,
         marginTop: 12,
         marginBottom: 8,
+    },
+    labelRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        marginTop: 12,
+        marginBottom: 8,
+    },
+    labelInRow: {
+        marginTop: 0,
+        marginBottom: 0,
+    },
+    link: {
+        ...TEXT.link,
+        color: colors.primaryText,
     },
     problem: {
         ...TEXT.label,
