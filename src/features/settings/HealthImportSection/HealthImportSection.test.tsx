@@ -17,16 +17,23 @@ const renderSection = () =>
 describe('HealthImportSection', () => {
     it('shows the address, then the new key, and copies it', async () => {
         jest.mocked(createImportKey).mockResolvedValue({ key: 'secret-key' });
-        const { getByTestId, findByTestId, getAllByText, findByText } = renderSection();
+        const { getByTestId, findByTestId, findByText } = renderSection();
         expect(getByTestId('health-import-address').props.children).toBe('https://app.example/api/shortcut/weight');
 
         fireEvent.press(getByTestId('health-import-create-key'));
         expect((await findByTestId('health-import-key')).props.children).toBe('secret-key');
 
-        const copyButtons = getAllByText('HealthImportSection:copy');
-        fireEvent.press(copyButtons[1]!);
+        fireEvent.press(getByTestId('health-import-copy-key-button'));
         expect(await findByText('HealthImportSection:copied')).toBeTruthy();
         expect(copyText).toHaveBeenCalledWith('secret-key');
+        expect(getByTestId('health-import-copy-key').props.accessibilityLabel).toBe('HealthImportSection:copied');
+    });
+
+    it('copies the address from its field', async () => {
+        const { getByTestId, findByLabelText } = renderSection();
+        fireEvent.press(getByTestId('health-import-copy-address'));
+        expect(await findByLabelText('HealthImportSection:copied')).toBeTruthy();
+        expect(copyText).toHaveBeenCalledWith('https://app.example/api/shortcut/weight');
     });
 
     it('says when the database is not set up yet', async () => {

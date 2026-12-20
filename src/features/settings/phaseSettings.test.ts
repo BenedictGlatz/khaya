@@ -10,6 +10,8 @@ import {
     sanitizePercentText,
     sanitizeRangeText,
     sliderPercent,
+    stepPhasePercent,
+    stepRangeLimiter,
     toEditableSettings,
     userTdee,
 } from './phaseSettings';
@@ -31,6 +33,22 @@ describe('clampPhasePercent', () => {
     it('keeps cut between -50 and 0', () => {
         expect(clampPhasePercent('cut', -80)).toBe(-50);
         expect(clampPhasePercent('cut', 10)).toBe(0);
+    });
+});
+
+describe('stepping', () => {
+    it('steps a phase a percent at a time, within its limits', () => {
+        expect(stepPhasePercent('bulk', 10, 1)).toBe(11);
+        expect(stepPhasePercent('bulk', 0, -1)).toBe(0);
+        expect(stepPhasePercent('cut', -18, -1)).toBe(-19);
+        expect(stepPhasePercent('cut', -50, -1)).toBe(-50);
+        expect(stepPhasePercent('cut', 0, 1)).toBe(0);
+    });
+
+    it('steps the allowed deviation ten kcal at a time, never below 0', () => {
+        expect(stepRangeLimiter(100, 1)).toBe(110);
+        expect(stepRangeLimiter(100, -1)).toBe(90);
+        expect(stepRangeLimiter(5, -1)).toBe(0);
     });
 });
 

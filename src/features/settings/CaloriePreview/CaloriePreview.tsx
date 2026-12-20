@@ -1,13 +1,18 @@
+/* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React from 'react';
 import type { ReactElement } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
+import type { ThemeColors } from '@theme/colors';
 import { FONT_FAMILY } from '@theme/typography';
-import { DEFAULT_PHASE_PERCENTS } from '@core/calculations';
-import type { PerPhase } from '@core/calculations';
 import { useTranslations } from '@i18n/useTranslations';
-import { createSettingsStyles } from '@features/settings/settingsStyles';
+import i18n from '@i18n/i18n';
+import { DEFAULT_PHASE_PERCENTS } from '@core/calculations';
+import type { GoalPhase, PerPhase } from '@core/calculations';
+import Card from '@shared/Card';
+import SectionHeader from '@shared/SectionHeader';
 import { phaseCalories } from '@features/settings/phaseSettings';
+import { createSettingsStyles, settingsPageStyles } from '@features/settings/settingsStyles';
 import strings from './CaloriePreview.i18n';
 
 // The maintenance phase is shown as a share of the TDEE: 100 % plus its offset.
@@ -19,69 +24,80 @@ export interface CaloriePreviewProps {
     tdee: number;
     /** The stored percents of each phase. */
     phasePercents: PerPhase<number>;
+    /** The phase the user is in, marked in the accent. */
+    activePhase: GoalPhase;
 }
 
 /**
- * The day's calorie target in each phase, worked out from the stored percents.
+ * The day's calorie target in each phase (#243), worked out from the stored
+ * percents: the TDEE, then bulk, maintenance and cut, the active one in the
+ * accent, all in one card.
  * @param props - Component props, see {@link CaloriePreviewProps}
  * @returns The rendered preview
  */
-const CaloriePreview = ({ tdee, phasePercents }: CaloriePreviewProps): ReactElement => {
+const CaloriePreview = ({ tdee, phasePercents, activePhase }: CaloriePreviewProps): ReactElement => {
     const { colors, isDarkMode } = useTheme();
     const { t } = useTranslations(strings);
     const shared = createSettingsStyles(colors, isDarkMode);
+    const styles = createStyles(colors);
 
     const maintenancePercent = DEFAULT_PHASE_PERCENTS.maintenance;
-    const rows = [
-        { key: 'tdee', label: t('baseTdee'), description: t('baseTdeeDescription'), calories: tdee, color: colors.text },
+    const rows: { key: string; phase: GoalPhase | null; label: string; description: string; calories: number }[] = [
+        { key: 'tdee', phase: null, label: t('baseTdee'), description: t('baseTdeeDescription'), calories: tdee },
         {
             key: 'bulk',
+            phase: 'bulk',
             label: t('bulkTarget'),
             description: t('bulkTargetDescription', { percent: phasePercents.bulk }),
             calories: phaseCalories(tdee, phasePercents.bulk).total,
-            color: colors.success,
         },
         {
             key: 'maintenance',
+            phase: 'maintenance',
             label: t('maintenanceTarget'),
             description: t('maintenanceTargetDescription', { percent: FULL_PERCENT + maintenancePercent }),
             calories: phaseCalories(tdee, maintenancePercent).total,
-            color: colors.primaryText,
         },
         {
             key: 'cut',
+            phase: 'cut',
             label: t('cutTarget'),
-            description: t('cutTargetDescription', { percent: phasePercents.cut }),
+            description: t('cutTargetDescription', { percent: Math.abs(phasePercents.cut) }),
             calories: phaseCalories(tdee, phasePercents.cut).total,
-            color: colors.error,
         },
     ];
 
     return (
-        <View style={styles.container}>
-            <Text style={shared.sectionTitle}>{t('title')}</Text>
-            {rows.map(row => (
-                <View key={row.key} style={shared.settingItem}>
-                    <View style={shared.settingText}>
-                        <Text style={shared.settingLabel}>{row.label}</Text>
-                        <Text style={shared.settingDescription}>{row.description}</Text>
-                    </View>
-                    <Text style={[shared.settingLabel, styles.calories, { color: row.color }]}>
-                        {row.calories} {t('common:kcal')}
-                    </Text>
-                </View>
-            ))}
+        <View style={settingsPageStyles.section}>
+            <SectionHeader title={t('title')} />
+            <Card style={settingsPageStyles.rowsCard}>
+                {rows.map((row, index) => {
+                    const isActive = row.phase === activePhase;
+                    return (
+                        <View key={row.key} style={[shared.cardRow, shared.cardRowInline, index > 0 ? shared.cardRowDivider : null]} testID={`calorie-preview-${row.key}`}>
+                            <View style={shared.cardRowText}>
+                                <Text style={[shared.cardRowTitle, isActive ? styles.active : null]}>
+                                    {isActive ? t('activeLabel', { label: row.label }) : row.label}
+                                </Text>
+                                <Text style={shared.cardRowHint}>{row.description}</Text>
+                            </View>
+                            <Text style={[styles.calories, isActive ? styles.active : null]}>{row.calories.toLocaleString(i18n.language)}</Text>
+                        </View>
+                    );
+                })}
+            </Card>
         </View>
     );
 };
 
-const styles = StyleSheet.create({
-    container: {
-        marginTop: 16,
-    },
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
     calories: {
-        fontFamily: FONT_FAMILY.display600,
-        fontSize: 18,
+        fontFamily: FONT_FAMILY.display700,
+        fontSize: 20,
+        color: colors.text,
+    },
+    active: {
+        color: colors.primaryText,
     },
 });
 

@@ -1,15 +1,20 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
-import { listItemSurface, smallSurface } from '@theme/surfaces';
+import { FIELD_RADIUS, SMALL_EDGE_WIDTH, smallSurface } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
 import { createImportKey, SHORTCUT_WEIGHT_PATH } from '@core/healthImport';
 import { copyText } from '@core/share';
-import { createSettingsStyles } from '@features/settings/settingsStyles';
+import Card from '@shared/Card';
+import SectionHeader from '@shared/SectionHeader';
+import Button from '@shared/Button';
+import IconButton from '@shared/IconButton';
+import { CheckIcon, CopyIcon } from '@shared/icons';
+import { settingsPageStyles } from '@features/settings/settingsStyles';
 import strings from './HealthImportSection.i18n';
 
 /** Props of {@link HealthImportSection}. */
@@ -20,17 +25,18 @@ export interface HealthImportSectionProps {
 
 type Field = 'address' | 'key';
 
+const COPY_ICON_SIZE = 20;
+
 /**
  * Settings → Cloud & Apple Health → Apple Health, in the web app: creates the key the iOS Shortcut
- * sends the weight with, and shows it once together with the address to send to.
+ * sends the weight with, and shows it once together with the address to send to, each ready to copy.
  * @param props - Component props, see {@link HealthImportSectionProps}
  * @returns The section
  */
 const HealthImportSection = ({ origin }: HealthImportSectionProps): ReactElement => {
-    const { colors, isDarkMode } = useTheme();
+    const { colors } = useTheme();
     const { t } = useTranslations(strings);
-    const shared = createSettingsStyles(colors, isDarkMode);
-    const styles = createStyles(colors, isDarkMode);
+    const styles = createStyles(colors);
     const [key, setKey] = useState<string | null>(null);
     const [problem, setProblem] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
@@ -54,79 +60,95 @@ const HealthImportSection = ({ origin }: HealthImportSectionProps): ReactElement
         if (await copyText(text)) setCopiedField(field);
     };
 
+    // A labelled, read-only field with a small copy button inside; the new key is outlined in the accent.
     const renderValue = (field: Field, label: string, value: string): ReactElement => (
-        <View style={styles.valueCard}>
-            <View style={styles.valueText}>
-                <Text style={shared.settingDescription}>{label}</Text>
-                <Text selectable style={styles.value} testID={`health-import-${field}`}>{value}</Text>
+        <View style={styles.fieldGroup}>
+            <Text style={styles.label}>{label}</Text>
+            <View style={[styles.field, field === 'key' ? styles.keyField : null]}>
+                <Text selectable style={styles.value} numberOfLines={2} testID={`health-import-${field}`}>{value}</Text>
+                <IconButton
+                    onPress={() => { void handleCopy(field, value); }}
+                    accessibilityLabel={copiedField === field ? t('copied') : t('copy')}
+                    testID={`health-import-copy-${field}`}
+                >
+                    {copiedField === field
+                        ? <CheckIcon color={colors.primaryText} size={COPY_ICON_SIZE} />
+                        : <CopyIcon color={colors.textSecondary} size={COPY_ICON_SIZE} />}
+                </IconButton>
             </View>
-            <TouchableOpacity
-                style={styles.copyButton}
-                onPress={() => { void handleCopy(field, value); }}
-                accessibilityRole="button"
-            >
-                <Text style={styles.copyText}>{copiedField === field ? t('copied') : t('copy')}</Text>
-            </TouchableOpacity>
         </View>
     );
 
     return (
-        <View style={shared.section}>
-            <Text style={shared.sectionTitle}>{t('title')}</Text>
-            <Text style={[shared.settingDescription, styles.paragraph]}>{t('description')}</Text>
+        <View style={settingsPageStyles.section}>
+            <SectionHeader title={t('title')} />
+            <Card style={styles.card}>
+                <Text style={styles.description}>{t('description')}</Text>
+                {renderValue('address', t('address'), address)}
+                {key ? renderValue('key', t('key'), key) : null}
 
-            {renderValue('address', t('address'), address)}
-            {key ? renderValue('key', t('key'), key) : null}
-
-            <TouchableOpacity
-                testID="health-import-create-key"
-                style={shared.settingButton}
-                onPress={() => { void handleCreate(); }}
-                disabled={busy}
-            >
-                <Text style={shared.settingButtonText}>{t('createKey')}</Text>
-            </TouchableOpacity>
-            <Text style={[shared.settingDescription, styles.paragraph, styles.note]}>
-                {problem ?? t('replaceKey')}
-            </Text>
+                {key ? (
+                    <Button
+                        title={copiedField === 'key' ? t('copied') : t('copyKey')}
+                        onPress={() => { void handleCopy('key', key); }}
+                        icon={<CopyIcon color={colors.onPrimary} size={COPY_ICON_SIZE} />}
+                        testID="health-import-copy-key-button"
+                    />
+                ) : null}
+                <Button
+                    title={key ? t('newKey') : t('createKey')}
+                    variant={key ? 'secondary' : 'primary'}
+                    onPress={() => { void handleCreate(); }}
+                    loading={busy}
+                    disabled={busy}
+                    testID="health-import-create-key"
+                />
+                <Text style={[styles.note, problem ? styles.problem : null]}>{problem ?? t('replaceKey')}</Text>
+            </Card>
         </View>
     );
 };
 
-const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.create({
-    paragraph: {
-        paddingHorizontal: 16,
-        marginBottom: 12,
-        lineHeight: 18,
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
+    card: {
+        gap: 14,
     },
-    note: {
-        marginTop: 8,
+    description: {
+        ...TEXT.secondary,
+        color: colors.textSecondary,
     },
-    valueCard: {
+    fieldGroup: {
+        gap: 8,
+    },
+    label: {
+        ...TEXT.label,
+        color: colors.textSecondary,
+    },
+    field: {
+        ...smallSurface(colors),
+        borderRadius: FIELD_RADIUS,
         flexDirection: 'row',
         alignItems: 'center',
-        ...listItemSurface(colors, isDarkMode),
-        padding: 16,
-        marginBottom: 10,
-        gap: 12,
+        paddingLeft: 16,
+        paddingRight: 6,
+        paddingVertical: 6,
+        gap: 8,
     },
-    valueText: {
-        flex: 1,
+    keyField: {
+        borderColor: colors.primary,
+        borderWidth: SMALL_EDGE_WIDTH,
     },
     value: {
-        ...TEXT.secondary,
+        ...TEXT.listItem,
         color: colors.text,
-        marginTop: 4,
+        flex: 1,
     },
-    copyButton: {
-        ...smallSurface(colors),
-        paddingVertical: 8,
-        paddingHorizontal: 14,
-        borderRadius: 16,
-    },
-    copyText: {
+    note: {
         ...TEXT.label,
-        color: colors.primaryText,
+        color: colors.textMuted,
+    },
+    problem: {
+        color: colors.warning,
     },
 });
 

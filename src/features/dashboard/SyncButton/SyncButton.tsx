@@ -8,7 +8,7 @@ import { getSyncSnapshot, syncNow } from '@core/sync';
 import { messageAlert } from '@core/utils/confirmAlert';
 import { useSyncSnapshot } from '@shared/useSyncSnapshot';
 import IconButton from '@shared/IconButton';
-import { SyncIcon } from '@features/dashboard/DashboardIcons';
+import { SyncIcon } from '@shared/icons';
 import strings from './SyncButton.i18n';
 
 /**

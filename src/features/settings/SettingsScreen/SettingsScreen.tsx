@@ -82,7 +82,18 @@ const SettingsScreen = ({ navigation, route }: RootScreenProps<'Settings'>): Rea
             case 'general':
                 return <GeneralSettings settings={settings} />;
             case 'goals':
-                return <GoalSettings settings={settings} onEditProfile={() => navigation.navigate('ProfileSetup')} />;
+                return (
+                    <GoalSettings
+                        settings={settings}
+                        profile={{
+                            name: goalProfile.profile?.name ?? '',
+                            weight: goalProfile.weight,
+                            height: goalProfile.profile?.height ?? null,
+                            phase: goalProfile.phase,
+                        }}
+                        onEditProfile={() => navigation.navigate('ProfileSetup')}
+                    />
+                );
             case 'cloud':
                 return (
                     <View>

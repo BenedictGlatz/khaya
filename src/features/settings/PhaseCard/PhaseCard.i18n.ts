@@ -1,25 +1,23 @@
 import { defineTranslations } from '@i18n/defineTranslations';
 
-/** Texts of the bulk and cut cards in the settings. */
+/** Texts of the bulk and cut tiles in the settings. */
 export default defineTranslations('PhaseCard', {
     en: {
-        bulkPercent: 'Bulk (%)',
-        cutPercent: 'Cut (%)',
-        appliedToTotalEnergy: 'Applied to total energy demand',
+        bulk: 'Bulk',
+        cut: 'Cut',
         completeProfile: 'Complete your profile to see calorie amounts',
         calorieCalc: '= {{calories}} kcal total ({{tdee}} TDEE + {{surplus}} kcal)',
         calorieCalcDeficit: '= {{calories}} kcal total ({{tdee}} TDEE {{deficit}} kcal)',
-        rangeLimiter: 'Range Limiter (kcal)',
-        rangeLimiterDescription: 'Allowed deviation before alerts',
+        less: 'One percent less for {{phase}}',
+        more: 'One percent more for {{phase}}',
     },
     de: {
-        bulkPercent: 'Aufbau (%)',
-        cutPercent: 'Diät (%)',
-        appliedToTotalEnergy: 'Angewandt auf den Gesamtenergiebedarf',
+        bulk: 'Aufbau',
+        cut: 'Diät',
         completeProfile: 'Vervollständige dein Profil, um Kalorienmengen zu sehen',
         calorieCalc: '= {{calories}} kcal gesamt ({{tdee}} TDEE + {{surplus}} kcal)',
         calorieCalcDeficit: '= {{calories}} kcal gesamt ({{tdee}} TDEE {{deficit}} kcal)',
-        rangeLimiter: 'Bereichsbegrenzer (kcal)',
-        rangeLimiterDescription: 'Erlaubte Abweichung vor Warnungen',
+        less: 'Ein Prozent weniger für {{phase}}',
+        more: 'Ein Prozent mehr für {{phase}}',
     },
 });

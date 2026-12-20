@@ -1,84 +1,179 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
+import type { ThemeColors } from '@theme/colors';
+import { TEXT } from '@theme/typography';
 import { useTranslations } from '@i18n/useTranslations';
+import i18n from '@i18n/i18n';
 import { DEFAULT_PHASE_PERCENTS } from '@core/calculations';
-import { createSettingsStyles } from '@features/settings/settingsStyles';
+import type { GoalPhase } from '@core/calculations';
+import Button from '@shared/Button';
+import Card from '@shared/Card';
+import SectionHeader from '@shared/SectionHeader';
+import Stepper from '@shared/Stepper';
+import { ChameleonFace } from '@shared/Chameleon';
 import PhaseCard from '@features/settings/PhaseCard';
 import CaloriePreview from '@features/settings/CaloriePreview';
+import { resolveRangeLimiter, sliderPercent, stepPhasePercent, stepRangeLimiter } from '@features/settings/phaseSettings';
 import type { AdjustablePhase } from '@features/settings/phaseSettings';
+import { createSettingsStyles, settingsPageStyles } from '@features/settings/settingsStyles';
 import type { SettingsState } from '@features/settings/SettingsScreen/useSettings';
 import strings from './GoalSettings.i18n';
 
 // Maintenance is shown as a share of the TDEE: 100 % plus its fixed offset.
 const FULL_PERCENT = 100;
 const ADJUSTABLE_PHASES: AdjustablePhase[] = ['bulk', 'cut'];
+// The round chameleon face beside the name.
+const AVATAR = 64;
+const FACE = 52;
+
+/** Who the page is about, for its top card. */
+export interface GoalProfileSummary {
+    name: string;
+    /** Current weight in kg, or null before the first weigh-in. */
+    weight: number | null;
+    /** Height in cm, or null while the profile has none. */
+    height: number | null;
+    /** The phase the user is in, marked on its tile and in the preview. */
+    phase: GoalPhase;
+}
 
 /** Props of {@link GoalSettings}. */
 export interface GoalSettingsProps {
     /** The stored settings, for the phase adjustments and the TDEE. */
     settings: SettingsState;
+    profile: GoalProfileSummary;
     /** Opens the profile form. */
     onEditProfile: () => void;
 }
 
 /**
- * The profile and goals page: the link to the profile, the bulk and cut
- * adjustments, maintenance, and the calorie preview.
+ * The profile and goals page (#243): a card with the user and a button to edit
+ * the profile, the bulk and cut adjustments with − and +, the calorie preview,
+ * and the allowed deviation of each phase.
  * @param props - Component props, see {@link GoalSettingsProps}
  * @returns The rendered page
  */
-const GoalSettings = ({ settings, onEditProfile }: GoalSettingsProps): ReactElement => {
+const GoalSettings = ({ settings, profile, onEditProfile }: GoalSettingsProps): ReactElement => {
     const { colors, isDarkMode } = useTheme();
     const { t } = useTranslations(strings);
     const shared = createSettingsStyles(colors, isDarkMode);
+    const styles = createStyles(colors);
+
+    // The percent shown: what was last chosen, even before storing it finished.
+    const percentOf = (phase: AdjustablePhase): number => sliderPercent(phase, settings.percentTexts[phase], settings.phasePercents[phase]);
+    const stepPercent = (phase: AdjustablePhase, direction: 1 | -1): void => {
+        const next = stepPhasePercent(phase, percentOf(phase), direction);
+        settings.setPercentText(phase, String(next));
+        void settings.commitPercent(phase, next);
+    };
+    const stepRange = (phase: AdjustablePhase, direction: 1 | -1): void => {
+        const next = String(stepRangeLimiter(resolveRangeLimiter(phase, settings.rangeTexts[phase]), direction));
+        settings.setRangeText(phase, next);
+        void settings.commitRange(phase, next);
+    };
+
+    const facts = [
+        profile.weight !== null ? `${profile.weight.toLocaleString(i18n.language)} ${t('common:kg')}` : null,
+        profile.height !== null ? `${profile.height} cm` : null,
+    ].filter(fact => fact !== null).join(' · ');
 
     return (
         <View>
-            <View style={shared.section}>
-                <Text style={shared.sectionTitle}>{t('profile')}</Text>
-                <TouchableOpacity style={shared.settingButton} onPress={onEditProfile}>
-                    <Text style={shared.settingButtonText}>{t('editProfile')}</Text>
-                </TouchableOpacity>
+            <Card style={[styles.profile, settingsPageStyles.section]}>
+                <View style={styles.avatar}><ChameleonFace color={colors.primary} pose="idle" size={FACE} /></View>
+                <View style={styles.who}>
+                    <Text style={styles.name} numberOfLines={1}>{profile.name}</Text>
+                    {facts ? <Text style={styles.facts}>{facts}</Text> : null}
+                </View>
+                <Button title={t('editProfile')} onPress={onEditProfile} variant="secondary" compact testID="goals-edit-profile" />
+            </Card>
+
+            <View style={settingsPageStyles.section}>
+                <SectionHeader title={t('calorieGoalAdjustments')} />
+                <Card style={styles.phases}>
+                    {ADJUSTABLE_PHASES.map(phase => (
+                        <PhaseCard
+                            key={phase}
+                            phase={phase}
+                            percent={percentOf(phase)}
+                            tdee={settings.tdee}
+                            active={profile.phase === phase}
+                            onStep={direction => stepPercent(phase, direction)}
+                        />
+                    ))}
+                    <Text style={styles.note}>
+                        {t('maintenanceDescription', { percent: FULL_PERCENT + DEFAULT_PHASE_PERCENTS.maintenance })}
+                    </Text>
+                </Card>
             </View>
 
-            <View style={shared.section}>
-                <Text style={shared.sectionTitle}>{t('calorieGoalAdjustments')}</Text>
-                {ADJUSTABLE_PHASES.map(phase => (
-                    <PhaseCard
-                        key={phase}
-                        phase={phase}
-                        percentText={settings.percentTexts[phase]}
-                        storedPercent={settings.phasePercents[phase]}
-                        rangeText={settings.rangeTexts[phase]}
-                        tdee={settings.tdee}
-                        onPercentTextChange={text => settings.setPercentText(phase, text)}
-                        onPercentCommit={input => { void settings.commitPercent(phase, input); }}
-                        onRangeTextChange={text => settings.setRangeText(phase, text)}
-                        onRangeCommit={text => { void settings.commitRange(phase, text); }}
-                    />
-                ))}
-                <View style={shared.settingItem}>
-                    <View style={styles.flexOne}>
-                        <Text style={shared.settingLabel}>{t('maintenance')}</Text>
-                        <Text style={shared.settingDescription}>
-                            {t('maintenanceDescription', { percent: FULL_PERCENT + DEFAULT_PHASE_PERCENTS.maintenance })}
-                        </Text>
-                    </View>
-                </View>
-                {settings.tdee !== null ? (
-                    <CaloriePreview tdee={settings.tdee} phasePercents={settings.phasePercents} />
-                ) : null}
+            {settings.tdee !== null ? (
+                <CaloriePreview tdee={settings.tdee} phasePercents={settings.phasePercents} activePhase={profile.phase} />
+            ) : null}
+
+            <View style={settingsPageStyles.section}>
+                <SectionHeader title={t('rangeLimiter')} />
+                <Card style={settingsPageStyles.rowsCard}>
+                    <Text style={[shared.cardRowHint, styles.rangeHint]}>{t('rangeLimiterDescription')}</Text>
+                    {ADJUSTABLE_PHASES.map((phase, index) => (
+                        <View key={phase} style={[shared.cardRow, shared.cardRowInline, index > 0 ? shared.cardRowDivider : null]}>
+                            <Text style={[shared.cardRowTitle, shared.cardRowText]}>{t(phase)}</Text>
+                            <Stepper
+                                value={String(resolveRangeLimiter(phase, settings.rangeTexts[phase]))}
+                                unit={t('common:kcal')}
+                                onDecrease={() => stepRange(phase, -1)}
+                                onIncrease={() => stepRange(phase, 1)}
+                                decreaseLabel={t('rangeLess', { phase: t(phase) })}
+                                increaseLabel={t('rangeMore', { phase: t(phase) })}
+                                testID={`range-${phase}`}
+                            />
+                        </View>
+                    ))}
+                </Card>
             </View>
         </View>
     );
 };
 
-const styles = StyleSheet.create({
-    flexOne: {
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
+    profile: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 14,
+    },
+    avatar: {
+        width: AVATAR,
+        height: AVATAR,
+        borderRadius: AVATAR / 2,
+        backgroundColor: colors.primarySoft,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    who: {
         flex: 1,
+        minWidth: 0,
+    },
+    name: {
+        ...TEXT.cardTitle,
+        color: colors.text,
+    },
+    facts: {
+        ...TEXT.secondary,
+        color: colors.textSecondary,
+    },
+    phases: {
+        gap: 12,
+    },
+    note: {
+        ...TEXT.secondary,
+        color: colors.textSecondary,
+        paddingHorizontal: 4,
+    },
+    rangeHint: {
+        paddingTop: 14,
     },
 });
 

@@ -7,6 +7,7 @@ import { shareBackupFile } from '@core/backup/shareBackupFile';
 import { pickBackupFile } from '@core/backup/pickBackupFile';
 import { prepareBackup } from '@core/backup/backupFile';
 import { APP_VERSION } from '@core/constants/appVersion';
+import { DEFAULT_PHASE_PERCENTS, DEFAULT_RANGE_LIMITERS } from '@core/calculations';
 import type { RootScreenProps } from '@navigation/types';
 import type { SettingsPage } from '@features/settings/settingsPages';
 import { ThemeProvider } from '@theme/ThemeContext';
@@ -77,6 +78,20 @@ describe('SettingsScreen', () => {
         const { findAllByText, queryByText } = renderScreen('goals');
         expect(await findAllByText('PhaseCard:completeProfile')).toHaveLength(2);
         expect(queryByText('CaloriePreview:title')).toBeNull();
+    });
+
+    it('steps a phase percent and its allowed deviation, and stores them', async () => {
+        jest.mocked(saveUserProfile).mockClear();
+        const { getByTestId } = renderScreen('goals');
+        await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
+        fireEvent.press(getByTestId('phase-percent-bulk-more'));
+        await waitFor(() => expect(saveUserProfile).toHaveBeenCalledWith(
+            expect.objectContaining({ settings: expect.objectContaining({ phasePercents: expect.objectContaining({ bulk: DEFAULT_PHASE_PERCENTS.bulk + 1 }) }) }),
+        ));
+        fireEvent.press(getByTestId('range-cut-less'));
+        await waitFor(() => expect(saveUserProfile).toHaveBeenCalledWith(
+            expect.objectContaining({ settings: expect.objectContaining({ rangeLimiters: expect.objectContaining({ cut: DEFAULT_RANGE_LIMITERS.cut - 10 }) }) }),
+        ));
     });
 
     it('stores the chosen week start day', async () => {
