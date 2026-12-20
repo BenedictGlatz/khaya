@@ -4,110 +4,89 @@ import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
-import type { Dish } from '@core/storage/types';
+import { TEXT } from '@theme/typography';
+import { LIST_ITEM_GAP, LIST_ITEM_RADIUS, MIN_TOUCH_TARGET, SMALL_EDGE_WIDTH } from '@theme/surfaces';
+import type { Dish, MealSlot } from '@core/storage/types';
 import { useTranslations } from '@i18n/useTranslations';
-import { FoodIcon } from '@features/diet/DietIcons';
 import { CloseIcon, TrashIcon } from '@shared/icons';
+import Card from '@shared/Card';
+import SectionHeader from '@shared/SectionHeader';
+import DishAvatar from '@shared/DishAvatar';
+import { mealArtKindOf } from '@shared/MealArt';
 import strings from '@features/diet/CreatePresetPage/CreatePresetPage.i18n';
-import { FONT_FAMILY } from '@theme/typography';
-
-// Alpha suffixes for the tinted buttons and the picker's border.
-const BUTTON_TINT_ALPHA = '20';
-const PICKER_BORDER_ALPHA = '30';
 
 /** Props of {@link DraftSlotSection}. */
 export interface DraftSlotSectionProps {
     /** The slot's name as shown, e.g. "Breakfast" or "Snack 2". */
     label: string;
+    /** The slot itself, for its testIDs and its dishes' pictures. */
+    slot: MealSlot;
     /** The dishes put into this slot so far, by id. */
     dishIds: number[];
-    /** Every dish there is, to name the chosen ones and to pick from. */
+    /** Every dish there is, to name the chosen ones. */
     dishes: Dish[];
     /** Whether the slot is a snack, which can be deleted. */
     isSnack: boolean;
-    /** Whether this slot's dish list is unfolded. */
-    isPicking: boolean;
-    onTogglePicker: () => void;
-    onPickDish: (dishId: number) => void;
+    /** Opens the dish picker for this slot. */
+    onAdd: () => void;
     /** Called with the dish's position within the slot. */
     onRemoveDish: (position: number) => void;
     onDeleteSnack: () => void;
 }
 
 /**
- * One slot of a preset being built: its dishes, and a list to add more from.
+ * One slot of a preset being built (#243): its name with an "Add" link, then
+ * each chosen dish as a row with its picture, the calories of the one portion
+ * a preset plans, and a cross; a dashed
+ * box when there is none yet.
  * @param props - Component props, see {@link DraftSlotSectionProps}
  * @returns The rendered slot
  */
-const DraftSlotSection = ({
-    label,
-    dishIds,
-    dishes,
-    isSnack,
-    isPicking,
-    onTogglePicker,
-    onPickDish,
-    onRemoveDish,
-    onDeleteSnack,
-}: DraftSlotSectionProps): ReactElement => {
+const DraftSlotSection = ({ label, slot, dishIds, dishes, isSnack, onAdd, onRemoveDish, onDeleteSnack }: DraftSlotSectionProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     const styles = createStyles(colors);
 
-    const dishName = (dishId: number): string => dishes.find(dish => dish.id === dishId)?.name ?? t('unknownDish');
-
     return (
         <View style={styles.slot}>
-            <View style={styles.header}>
-                <Text style={styles.label}>{label.toUpperCase()}</Text>
-                <View style={styles.headerButtons}>
-                    {isSnack && (
-                        <TouchableOpacity
-                            style={[styles.headerButton, styles.deleteButton]}
-                            onPress={onDeleteSnack}
-                            accessibilityRole="button"
-                            accessibilityLabel={t('deleteSnack')}
-                        >
-                            <TrashIcon color={colors.error} size={22} />
-                        </TouchableOpacity>
-                    )}
-                    <TouchableOpacity style={[styles.headerButton, styles.addButton]} onPress={onTogglePicker} accessibilityRole="button">
-                        <Text style={styles.addText}>{t('addButton')}</Text>
-                    </TouchableOpacity>
-                </View>
-            </View>
-
-            {dishIds.map((dishId, position) => (
-                <View key={`${dishId}-${position}`} style={styles.dish}>
-                    <FoodIcon color={colors.primaryText} size={20} />
-                    <Text style={styles.dishName} numberOfLines={1}>{dishName(dishId)}</Text>
+            <SectionHeader title={label} actionLabel={t('addButton')} onAction={onAdd} actionTestID={`draft-add-${slot}`}>
+                {isSnack && (
                     <TouchableOpacity
-                        onPress={() => onRemoveDish(position)}
-                        style={styles.removeButton}
+                        style={styles.deleteSnack}
+                        onPress={onDeleteSnack}
                         accessibilityRole="button"
-                        accessibilityLabel={t('common:delete')}
+                        accessibilityLabel={t('deleteSnack')}
                     >
-                        <CloseIcon color={colors.textMuted} />
+                        <TrashIcon color={colors.error} size={20} />
                     </TouchableOpacity>
-                </View>
-            ))}
-            {dishIds.length === 0 && <Text style={styles.empty}>{t('noDishes')}</Text>}
+                )}
+            </SectionHeader>
 
-            {isPicking && (
-                <View style={styles.picker}>
-                    {dishes.length === 0 ? (
-                        <Text style={styles.empty}>{t('noDishesAvailable')}</Text>
-                    ) : (
-                        dishes.map(dish => (
-                            <TouchableOpacity key={dish.id} style={styles.pickerRow} onPress={() => onPickDish(dish.id)} accessibilityRole="button">
-                                <FoodIcon color={colors.primaryText} size={20} />
-                                <View style={styles.pickerText}>
-                                    <Text style={styles.pickerName}>{dish.name}</Text>
-                                    <Text style={styles.pickerMeta}>{t('kcal', { calories: Math.round(dish.totalCalories) })}</Text>
-                                </View>
-                            </TouchableOpacity>
-                        ))
-                    )}
+            {dishIds.map((dishId, position) => {
+                const dish = dishes.find(candidate => candidate.id === dishId);
+                const name = dish?.name ?? t('unknownDish');
+                return (
+                    <Card key={`${dishId}-${position}`} compact style={styles.dish} testID={`draft-dish-${slot}-${position}`}>
+                        <DishAvatar name={name} image={dish?.image} kind={mealArtKindOf(slot)} />
+                        <View style={styles.dishText}>
+                            <Text style={styles.dishName} numberOfLines={2}>{name}</Text>
+                            {dish ? <Text style={styles.dishCalories}>{t('kcal', { calories: Math.round(dish.totalCalories / Math.max(1, dish.servings)) })}</Text> : null}
+                        </View>
+                        <TouchableOpacity
+                            style={styles.remove}
+                            onPress={() => onRemoveDish(position)}
+                            accessibilityRole="button"
+                            accessibilityLabel={t('removeDish', { name })}
+                            testID={`draft-remove-${slot}-${position}`}
+                        >
+                            <CloseIcon color={colors.textSecondary} size={22} />
+                        </TouchableOpacity>
+                    </Card>
+                );
+            })}
+            {dishIds.length === 0 && (
+                <View style={styles.empty}>
+                    <Text style={styles.emptyText}>{t('noDishes')}</Text>
                 </View>
             )}
         </View>
@@ -116,95 +95,48 @@ const DraftSlotSection = ({
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     slot: {
-        marginBottom: 14,
+        gap: LIST_ITEM_GAP,
     },
-    header: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
+    deleteSnack: {
+        width: MIN_TOUCH_TARGET,
+        height: MIN_TOUCH_TARGET,
         alignItems: 'center',
-        marginBottom: 6,
-    },
-    label: {
-        fontSize: 12,
-        fontFamily: FONT_FAMILY.body800,
-        letterSpacing: 0.5,
-        color: colors.textSecondary,
-    },
-    headerButtons: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-    },
-    headerButton: {
-        paddingHorizontal: 10,
-        paddingVertical: 4,
-        borderRadius: 8,
-    },
-    deleteButton: {
-        backgroundColor: colors.error + BUTTON_TINT_ALPHA,
-    },
-    addButton: {
-        backgroundColor: colors.primary + BUTTON_TINT_ALPHA,
-    },
-    addText: {
-        fontSize: 12,
-        fontFamily: FONT_FAMILY.body700,
-        color: colors.primaryText,
+        justifyContent: 'center',
     },
     dish: {
         flexDirection: 'row',
         alignItems: 'center',
-        padding: 10,
-        borderRadius: 10,
-        marginBottom: 4,
-        gap: 8,
-        backgroundColor: colors.surface,
+        gap: 14,
+    },
+    dishText: {
+        flex: 1,
     },
     dishName: {
-        flex: 1,
-        fontSize: 14,
-        fontFamily: FONT_FAMILY.body600,
+        ...TEXT.listItem,
         color: colors.text,
     },
-    removeButton: {
-        padding: 4,
-    },
-    empty: {
-        fontFamily: FONT_FAMILY.body600,
-        fontSize: 12,
-        fontStyle: 'italic',
-        paddingVertical: 6,
-        color: colors.textMuted,
-    },
-    picker: {
-        borderWidth: 1,
-        borderRadius: 12,
-        marginTop: 6,
-        maxHeight: 180,
-        overflow: 'hidden',
-        backgroundColor: colors.surface,
-        borderColor: colors.primary + PICKER_BORDER_ALPHA,
-    },
-    pickerRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        padding: 10,
-        borderBottomWidth: 1,
-        borderBottomColor: colors.background,
-    },
-    pickerText: {
-        flex: 1,
-        marginLeft: 8,
-    },
-    pickerName: {
-        fontSize: 14,
-        fontFamily: FONT_FAMILY.body600,
-        color: colors.text,
-    },
-    pickerMeta: {
-        fontFamily: FONT_FAMILY.body600,
-        fontSize: 12,
+    dishCalories: {
+        ...TEXT.secondary,
         color: colors.textSecondary,
+    },
+    remove: {
+        width: MIN_TOUCH_TARGET,
+        height: MIN_TOUCH_TARGET,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    // A dashed box where the dishes will go, as in the design.
+    empty: {
+        borderWidth: SMALL_EDGE_WIDTH,
+        borderStyle: 'dashed',
+        borderColor: colors.edge,
+        borderRadius: LIST_ITEM_RADIUS,
+        paddingVertical: 24,
+        alignItems: 'center',
+    },
+    emptyText: {
+        ...TEXT.label,
+        color: colors.textMuted,
     },
 });
 

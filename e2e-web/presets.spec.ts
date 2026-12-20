@@ -60,3 +60,23 @@ test('a saved week, loaded into the next week, keeps portions, tuning and one-of
         dinner: [expect.objectContaining({ oneOff: KEBAB, servingsEaten: 1 })],
     });
 });
+
+test('a preset built from scratch on its own page is saved with the picked dishes', async ({ page }) => {
+    await openApp(page, { ingredients: [PASTA, SAUCE, MINCE], dishes: [BOLOGNESE] });
+    await openTab(page, 'planner', 'screen-diet');
+    await openPresets(page);
+    await page.getByTestId('preset-menu-create').click();
+    await settled(page.getByTestId('preset-create-page'));
+
+    await page.getByTestId('preset-create-name').fill('Pasta days');
+    await page.getByTestId('preset-day-2').click();
+    await page.getByTestId('draft-add-dinner').click();
+    await page.getByTestId('picker-dish-100').click();
+    await expect(page.getByTestId('draft-dish-dinner-0')).toContainText('Bolognese');
+    await page.getByTestId('preset-create-save').click();
+    await page.getByTestId('preset-dialog-ok').click();
+
+    const presets = await stored<{ name: string; days: Record<string, Record<string, number[]>> }[]>(page, '@fit_fuel_week_presets');
+    const saved = presets?.find(preset => preset.name === 'Pasta days');
+    expect(saved?.days).toEqual({ '2': { dinner: [100] } });
+});

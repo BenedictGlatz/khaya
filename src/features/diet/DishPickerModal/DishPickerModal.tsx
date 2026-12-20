@@ -11,16 +11,14 @@ import { PlusIcon } from '@shared/icons';
 import BottomSheet from '@shared/BottomSheet';
 import SheetHeader from '@shared/SheetHeader';
 import SearchField from '@shared/SearchField';
-import MealArt, { mealArtKindOf } from '@shared/MealArt';
-import DishImage, { hasDishImage } from '@shared/DishImage';
+import { mealArtKindOf } from '@shared/MealArt';
+import DishAvatar from '@shared/DishAvatar';
 import type { MealArtKind } from '@shared/MealArt';
 import { FONT_FAMILY } from '@theme/typography';
 import { LIST_ITEM_RADIUS, PAGE_PADDING, SMALL_EDGE_WIDTH } from '@theme/surfaces';
 import strings from './DishPickerModal.i18n';
 
-// Sizes from the design: a dish's picture in its round frame, the round + button.
-const ART_CIRCLE = 48;
-const ART_SIZE = 34;
+// Size from the design: the round + button.
 const ADD_BUTTON = 40;
 
 /** Props of {@link DishPickerModal}. */
@@ -34,8 +32,8 @@ export interface DishPickerModalProps {
     /** Each dish's usual meal, so the slot's usual dishes come first. */
     usualMeals: ReadonlyMap<number, MealArtKind>;
     onSelect: (dish: Dish) => void;
-    /** Plans a meal without a dish instead: its values typed in by hand. */
-    onOneOff: () => void;
+    /** Plans a meal without a dish instead: its values typed in by hand. Without it, the sheet offers none. */
+    onOneOff?: () => void;
     onClose: () => void;
 }
 
@@ -67,8 +65,6 @@ const DishPickerModal = ({ visible, slot, slotLabel, dishes, usualMeals, onSelec
 
     // One dish: its picture (a snack shows its first letter), name and values, and a +.
     const renderDish = (dish: Dish, index: number): ReactElement => {
-        const dishMeal = usualMeals.get(dish.id) ?? meal;
-        const showsLetter = dishMeal === 'snack' && !hasDishImage(dish.image);
         return (
             <TouchableOpacity
                 key={dish.id}
@@ -78,11 +74,7 @@ const DishPickerModal = ({ visible, slot, slotLabel, dishes, usualMeals, onSelec
                 accessibilityLabel={t('add', { name: dish.name })}
                 testID={`picker-dish-${dish.id}`}
             >
-                <View style={[styles.art, showsLetter ? styles.letterArt : null]}>
-                    {showsLetter
-                        ? <Text style={styles.letter}>{dish.name.trim().charAt(0).toUpperCase()}</Text>
-                        : <DishImage image={dish.image} size={ART_SIZE} fallback={<MealArt kind={dishMeal} size={ART_SIZE} />} />}
-                </View>
+                <DishAvatar name={dish.name} image={dish.image} kind={usualMeals.get(dish.id) ?? meal} />
                 <View style={styles.info}>
                     <Text style={styles.name} numberOfLines={2}>{dish.name}</Text>
                     <Text style={styles.macros}>
@@ -119,10 +111,12 @@ const DishPickerModal = ({ visible, slot, slotLabel, dishes, usualMeals, onSelec
                 ) : null}
             </ScrollView>
 
-            <TouchableOpacity style={styles.oneOff} onPress={onOneOff} accessibilityRole="button" testID="picker-one-off">
-                <PlusIcon color={colors.text} size={18} />
-                <Text style={styles.oneOffText}>{t('oneOff')}</Text>
-            </TouchableOpacity>
+            {onOneOff ? (
+                <TouchableOpacity style={styles.oneOff} onPress={onOneOff} accessibilityRole="button" testID="picker-one-off">
+                    <PlusIcon color={colors.text} size={18} />
+                    <Text style={styles.oneOffText}>{t('oneOff')}</Text>
+                </TouchableOpacity>
+            ) : null}
         </BottomSheet>
     );
 };
@@ -154,25 +148,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     divided: {
         borderTopWidth: 1.5,
         borderTopColor: colors.line,
-    },
-    art: {
-        width: ART_CIRCLE,
-        height: ART_CIRCLE,
-        borderRadius: ART_CIRCLE / 2,
-        backgroundColor: colors.surfaceLight,
-        borderWidth: SMALL_EDGE_WIDTH,
-        borderColor: colors.line,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    letterArt: {
-        backgroundColor: colors.primarySoft,
-        borderColor: 'transparent',
-    },
-    letter: {
-        fontFamily: FONT_FAMILY.display700,
-        fontSize: 22,
-        color: colors.primaryText,
     },
     info: {
         flex: 1,
