@@ -94,7 +94,7 @@ const DietScreen = (): ReactElement => {
     const handleDeleteSnack = (slot: MealSlot): void => {
         confirmAlert(t('deleteCategory'), t('deleteCategoryMessage'), () => {
             void day.deleteSnack(slot);
-        });
+        }, undefined, { icon: 'trash' });
     };
 
     const slots = [...MEAL_SLOT_ORDER, ...day.snackKeys].map(toPlannerSlot);
@@ -110,11 +110,11 @@ const DietScreen = (): ReactElement => {
         if (weekState === 'all') {
             confirmAlert(t('untickWeekTitle'), t('untickWeekMessage', { count: entryIds.length }), () => {
                 void day.setMealsEaten(entryIds, false);
-            }, t('untickWeekConfirm'));
+            }, t('untickWeekConfirm'), { danger: false, icon: 'check' });
         } else {
             confirmAlert(t('tickWeekTitle'), t('tickWeekMessage', { count: entryIds.length, open }), () => {
                 void day.setMealsEaten(entryIds, true);
-            }, t('tickWeekConfirm'));
+            }, t('tickWeekConfirm'), { danger: false, icon: 'check' });
         }
     };
     const isWeekView = targetView === 'week';

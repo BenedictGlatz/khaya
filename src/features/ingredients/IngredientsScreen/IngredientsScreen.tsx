@@ -88,13 +88,13 @@ const IngredientsScreen = (): ReactElement => {
         if (editingIngredient) {
             const updated = await updateIngredient(editingIngredient.id, ingredient);
             if (!updated) {
-                messageAlert(t('common:error'), t('errorUpdate'));
+                messageAlert(t('common:error'), t('errorUpdate'), 'warning');
                 return;
             }
         } else {
             const result = await saveIngredient(ingredient);
             if (!result.success) {
-                messageAlert(t('common:error'), t('errorSave'));
+                messageAlert(t('common:error'), t('errorSave'), 'warning');
                 return;
             }
         }
@@ -133,7 +133,7 @@ const IngredientsScreen = (): ReactElement => {
         clearSelection();
         reload();
         if (failures > 0) {
-            messageAlert(t('common:error'), t('errorDelete'));
+            messageAlert(t('common:error'), t('errorDelete'), 'warning');
         }
     };
 

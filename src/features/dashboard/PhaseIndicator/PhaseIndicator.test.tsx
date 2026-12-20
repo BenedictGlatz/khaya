@@ -44,7 +44,7 @@ describe('PhaseIndicator', () => {
 
         expect(onPhaseChange).not.toHaveBeenCalled();
         expect(confirmAlert).toHaveBeenCalledWith(
-            'PhaseIndicator:switchTitle', 'PhaseIndicator:switchMessage', expect.any(Function), 'PhaseIndicator:switchConfirm',
+            'PhaseIndicator:switchTitle', 'PhaseIndicator:switchMessage', expect.any(Function), 'PhaseIndicator:switchConfirm', { danger: false, icon: 'phase' },
         );
         // Confirming switches.
         const confirm = jest.mocked(confirmAlert).mock.calls[0]?.[2];

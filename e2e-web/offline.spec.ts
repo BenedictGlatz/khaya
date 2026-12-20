@@ -10,11 +10,12 @@ import { BOLOGNESE, MINCE, PASTA, SAUCE, dayKey, openApp, openTab, settled, stor
  * @returns The message's text
  */
 const syncMessage = async (page: Page): Promise<string> => {
-    const dialog = page.waitForEvent('dialog');
     await page.getByTestId('dashboard-sync').click();
-    const shown = await dialog;
-    const text = shown.message();
-    await shown.dismiss();
+    const dialog = page.getByTestId('alert-dialog');
+    await expect(dialog).toBeVisible();
+    const text = await dialog.innerText();
+    await page.getByTestId('alert-ok').click();
+    await expect(dialog).toHaveCount(0);
     return text;
 };
 

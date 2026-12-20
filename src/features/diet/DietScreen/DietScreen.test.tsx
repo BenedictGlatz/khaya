@@ -107,7 +107,7 @@ describe('DietScreen', () => {
             // The box appears once the whole week is read (all seven days at once).
             fireEvent.press(await findByTestId('planner-week-check'));
             expect(confirmAlert).toHaveBeenCalledWith(
-                'DietScreen:tickWeekTitle', 'DietScreen:tickWeekMessage', expect.any(Function), 'DietScreen:tickWeekConfirm',
+                'DietScreen:tickWeekTitle', 'DietScreen:tickWeekMessage', expect.any(Function), 'DietScreen:tickWeekConfirm', { danger: false, icon: 'check' },
             );
             await waitFor(() => expect(setMealsConsumed).toHaveBeenCalledWith(expect.arrayContaining(['a', 'b', 'c']), true));
         });

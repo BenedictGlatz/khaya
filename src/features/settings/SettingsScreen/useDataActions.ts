@@ -64,7 +64,7 @@ export const useDataActions = (navigation: RootScreenProps<'Settings'>['navigati
         const message = result.success
             ? t('seedSuccess', { ingredientsAdded: result.ingredientsAdded, dishesAdded: result.dishesAdded })
             : t('seedError', { error: result.error });
-        messageAlert(t('seedSampleData'), message);
+        messageAlert(t('seedSampleData'), message, result.success ? 'check' : 'warning');
     };
 
     const exportData = async (): Promise<void> => {
@@ -72,7 +72,7 @@ export const useDataActions = (navigation: RootScreenProps<'Settings'>['navigati
             await exportBackup(t('exportData'));
         } catch (error) {
             logger.error('Export failed:', error);
-            messageAlert(t('exportData'), t('exportDataFailed'));
+            messageAlert(t('exportData'), t('exportDataFailed'), 'warning');
         }
     };
 
@@ -82,14 +82,14 @@ export const useDataActions = (navigation: RootScreenProps<'Settings'>['navigati
             json = await pickBackupFile();
         } catch (error) {
             logger.error('Reading the backup file failed:', error);
-            messageAlert(t('restoreData'), t('restoreNotABackup'));
+            messageAlert(t('restoreData'), t('restoreNotABackup'), 'warning');
             return;
         }
         if (json === null) return;
 
         const parsed = parseBackupFile(json, Platform.OS === 'web' ? 'web' : 'native');
         if ('problem' in parsed) {
-            messageAlert(t('restoreData'), t(PROBLEM_MESSAGES[parsed.problem]));
+            messageAlert(t('restoreData'), t(PROBLEM_MESSAGES[parsed.problem]), 'warning');
             return;
         }
         const { backup } = parsed;
@@ -100,11 +100,11 @@ export const useDataActions = (navigation: RootScreenProps<'Settings'>['navigati
         confirmAlert(t('restoreData'), message, async () => {
             const restored = await importAllData(backup.contents);
             if (!restored) {
-                messageAlert(t('restoreData'), t('restoreFailed'));
+                messageAlert(t('restoreData'), t('restoreFailed'), 'warning');
                 return;
             }
             await startOver();
-        }, t('restoreConfirm'));
+        }, t('restoreConfirm'), { icon: 'warning' });
     };
 
     const clearData = (): void => {
@@ -113,11 +113,11 @@ export const useDataActions = (navigation: RootScreenProps<'Settings'>['navigati
         confirmAlert(t('clearAllData'), synced ? t('clearAllDataMessageSynced') : t('clearAllDataMessage'), async () => {
             const cleared = await clearAllData();
             if (!cleared) {
-                messageAlert(t('clearAllData'), t('clearAllDataFailed'));
+                messageAlert(t('clearAllData'), t('clearAllDataFailed'), 'warning');
                 return;
             }
             await startOver();
-        });
+        }, undefined, { icon: 'trash' });
     };
 
     const resetPart = (part: DataReset): void => {
@@ -128,12 +128,12 @@ export const useDataActions = (navigation: RootScreenProps<'Settings'>['navigati
         confirmAlert(t(title), fullMessage, async () => {
             const reset = await resetData(part);
             if (!reset) {
-                messageAlert(t(title), t('resetFailed'));
+                messageAlert(t(title), t('resetFailed'), 'warning');
                 return;
             }
             void syncNow();
-            messageAlert(t(title), t('resetDone'));
-        });
+            messageAlert(t(title), t('resetDone'), 'check');
+        }, undefined, { icon: 'trash' });
     };
 
     return { seedSampleData, exportData, restoreData, clearData, resetPart };

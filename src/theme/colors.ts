@@ -30,6 +30,8 @@ export interface ThemeColors {
     success: string;
     /** "Too much": over the calorie target. */
     warning: string;
+    /** A soft wash of the warning colour, behind an amber icon. */
+    warningSoft: string;
     /** Errors and delete buttons. */
     error: string;
     /** A soft wash of the error colour, behind a red icon. */
@@ -65,6 +67,7 @@ export const darkTheme: ThemeColors = {
 
     success: '#22C55E',
     warning: '#F2B455',
+    warningSoft: 'rgba(242, 180, 85, 0.16)',
     error: '#FF8A80',
     errorSoft: 'rgba(255, 138, 128, 0.16)',
 
@@ -99,6 +102,7 @@ export const lightTheme: ThemeColors = {
 
     success: '#16A34A',
     warning: '#9A5A00',
+    warningSoft: 'rgba(154, 90, 0, 0.12)',
     error: '#B42318',
     errorSoft: 'rgba(180, 35, 24, 0.12)',
 

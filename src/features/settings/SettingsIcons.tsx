@@ -35,17 +35,6 @@ export const GearIcon = ({ color, size = DEFAULT_SIZE }: SettingsIconProps): Rea
 );
 
 /**
- * A cloud, for the sync with the account.
- * @param props - Component props, see {@link SettingsIconProps}
- * @returns The icon
- */
-export const CloudIcon = ({ color, size = DEFAULT_SIZE }: SettingsIconProps): ReactElement => (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={STROKE_WIDTH} strokeLinecap="round" strokeLinejoin="round">
-        <Path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
-    </Svg>
-);
-
-/**
  * A speech bubble, for Claude.
  * @param props - Component props, see {@link SettingsIconProps}
  * @returns The icon

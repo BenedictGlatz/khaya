@@ -59,7 +59,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
     const handleSave = (): void => {
         const result = validateIngredientForm(form);
         if ('problem' in result) {
-            messageAlert(t('common:error'), t(result.problem));
+            messageAlert(t('common:error'), t(result.problem), 'warning');
             return;
         }
         onSave(result.ingredient);

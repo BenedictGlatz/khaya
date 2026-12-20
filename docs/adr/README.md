@@ -31,6 +31,7 @@ after the conversation that produced it is gone.
 | [0023](0023-meal-preps-found-from-the-plan.md) | Meal preps are found in the plan, with a mark for meals cooked fresh | Accepted |
 | [0024](0024-design-tokens-from-the-redesign.md) | The look comes from a few design tokens, worked out in Claude Design | Accepted |
 | [0025](0025-dish-pictures-are-svg-drawn-by-claude.md) | Dish pictures are SVG drawn by Claude over MCP, checked against a strict subset and a palette | Accepted |
+| [0026](0026-questions-and-messages-in-the-apps-own-dialog.md) | Questions and messages show in the app's own dialog, through a presenter `@shared/AlertHost` registers | Accepted |
 
 ## Writing one
 

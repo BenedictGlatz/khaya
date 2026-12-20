@@ -43,13 +43,13 @@ describe('SyncButton', () => {
         mockStatusAfterRun = 'offline';
         const { getByLabelText } = renderButton();
         fireEvent.press(getByLabelText('SyncButton:syncNow'));
-        await waitFor(() => expect(messageAlert).toHaveBeenCalledWith('SyncButton:offlineTitle', 'SyncButton:offlineMessage'));
+        await waitFor(() => expect(messageAlert).toHaveBeenCalledWith('SyncButton:offlineTitle', 'SyncButton:offlineMessage', 'offline'));
     });
 
     it('tells the user to sign in again when the login ran out', async () => {
         mockStatusAfterRun = 'signed-out';
         const { getByLabelText } = renderButton();
         fireEvent.press(getByLabelText('SyncButton:syncNow'));
-        await waitFor(() => expect(messageAlert).toHaveBeenCalledWith('SyncButton:signedOutTitle', 'SyncButton:signedOutMessage'));
+        await waitFor(() => expect(messageAlert).toHaveBeenCalledWith('SyncButton:signedOutTitle', 'SyncButton:signedOutMessage', 'cloud'));
     });
 });

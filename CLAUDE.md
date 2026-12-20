@@ -98,7 +98,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **1089 tests across 192 suites, all passing.** A drop in that count means a test file
+Test baseline: **1096 tests across 193 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -214,7 +214,7 @@ src/
                 HapticSwitch/ HapticPressOverlay/ SearchField/ SelectionBar/ SelectionCheckbox/
                 SectionHeader/ ScreenHeader/ Card/ IconButton/ Tag/ ProgressBar/ MacroBars/
                 SegmentedControl/ CheckCircle/ FloatingAddButton/ SelectableRow/ SheetHeader/ Dialog/
-                MealArt/ DishImage/ DishAvatar/ ArcGauge/ Chameleon/ EmptyState/ FilterChips/ MacroShareBar/ BottomSheet/
+                MealArt/ DishImage/ DishAvatar/ AlertHost/ ArcGauge/ Chameleon/ EmptyState/ FilterChips/ MacroShareBar/ BottomSheet/
                 useLoadWhenShown/ useSelection/ useGoalProfile/ useUsualMeals/
                 useSheetInsets/ useAppResume/
                 icons/                                               -> @shared
@@ -274,7 +274,11 @@ near midnight or west of Greenwich.
 
 Confirmation dialogs go through `confirmAlert()` (`@core/utils/confirmAlert`), never `Alert.alert`
 with buttons: on web those buttons do nothing. A plain message goes through `messageAlert()` from the
-same module, since react-native-web's `Alert.alert` shows nothing at all.
+same module, since react-native-web's `Alert.alert` shows nothing at all. Both show in the app's own
+`Dialog` through `@shared/AlertHost`, mounted in `App.tsx`, and take an icon (`'check'`, `'trash'`,
+`'warning'`, …); a question is about a loss (red) unless it passes `{ danger: false }`
+([ADR 0026](docs/adr/0026-questions-and-messages-in-the-apps-own-dialog.md)). Without the host (tests,
+native iOS) they fall back to the platform's dialog.
 
 State that must follow a prop (a form refilled when a modal opens) is adjusted while rendering, not
 with `setState` in a `useEffect`: the `react-hooks/set-state-in-effect` rule makes the latter a lint
