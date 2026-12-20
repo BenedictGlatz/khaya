@@ -1,9 +1,9 @@
 import React from 'react';
-import { render, fireEvent, act } from '@testing-library/react-native';
+import { render, renderHook, fireEvent, act } from '@testing-library/react-native';
 import type { MaterialTopTabBarProps } from '@react-navigation/material-top-tabs';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from '@theme/ThemeContext';
-import { setPageTint, setRouteTint } from '@shared/pageTint';
+import { setPageTint, setRouteTint, useShownShare } from '@shared/pageTint';
 import PagerTabBar from './PagerTabBar';
 
 jest.mock('@shared/pageTint', () => ({ ...jest.requireActual('@shared/pageTint'), setPageTint: jest.fn() }));
@@ -61,8 +61,12 @@ describe('PagerTabBar', () => {
         const { movePager } = renderBar('Diet');
         // Elsewhere the theme's background (dark by default), always set so iOS reads each change.
         expect(setPageTint).toHaveBeenLastCalledWith('#131210');
+        const cartShown = renderHook(() => useShownShare('Cart'));
+        expect(cartShown.result.current).toBe(0);
         movePager(0.5);
         expect(setPageTint).toHaveBeenLastCalledWith('#647c30');
+        // Half of the cart shows, for its green header to blend in step with the strip.
+        expect(cartShown.result.current).toBe(0.5);
         movePager(1);
         expect(setPageTint).toHaveBeenLastCalledWith('#b5e550');
         movePager(1.75);

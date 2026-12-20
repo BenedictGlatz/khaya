@@ -8,7 +8,7 @@ import type { MaterialTopTabBarProps } from '@react-navigation/material-top-tabs
 import BottomNav, { TAB_ROUTES } from '@shared/BottomNav';
 import type { TabId } from '@shared/BottomNav';
 import { useTheme } from '@theme/ThemeContext';
-import { setPageTint, useRouteTints } from '@shared/pageTint';
+import { setPageTint, setShownShares, useRouteTints } from '@shared/pageTint';
 import { mixColors } from '@theme/colorMix';
 
 /** Props of {@link PagerTabBar}: what the tab navigator passes, plus the order callback. */
@@ -68,16 +68,30 @@ const PagerTabBar = ({ state, navigation, position, onOrderChange, tabsShown = t
             const route = routes[index]?.name;
             return (tabsShown && route ? tints.get(route) ?? null : null) ?? background;
         };
+        // How much of each page shows, for a screen that blends its own coloured top the same way.
+        const shareShown = (left: number, share: number): void => {
+            const shares = new Map<string, number>();
+            const leftRoute = routes[left]?.name;
+            const rightRoute = routes[left + 1]?.name;
+            if (leftRoute) shares.set(leftRoute, 1 - share);
+            if (rightRoute && share > 0) shares.set(rightRoute, share);
+            setShownShares(shares);
+        };
         setPageTint(tintOf(state.index));
+        shareShown(state.index, 0);
         const listener = position.addListener(({ value }) => {
             setShownIndex(Math.round(value));
             const left = Math.floor(value);
             const share = Math.round((value - left) * TINT_STEPS) / TINT_STEPS;
             setPageTint(mixColors(tintOf(left), tintOf(left + 1), share));
+            shareShown(left, share);
         });
         return () => position.removeListener(listener);
     }, [position, routes, state.index, tints, tabsShown, background]);
-    useEffect(() => () => setPageTint(null), []);
+    useEffect(() => () => {
+        setPageTint(null);
+        setShownShares(new Map());
+    }, []);
 
     const shownRoute = state.routes[shownIndex]?.name ?? state.routes[state.index]?.name;
     const activeTab = focusedTab(shownRoute);

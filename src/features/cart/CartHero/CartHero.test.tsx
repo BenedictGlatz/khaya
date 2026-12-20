@@ -1,5 +1,6 @@
 import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
+import { setShownShares } from '@shared/pageTint';
 import { ThemeProvider } from '@theme/ThemeContext';
 import CartHero from './CartHero';
 
@@ -23,5 +24,18 @@ describe('CartHero', () => {
         );
         expect(queryByTestId('cart-total')).toBeNull();
         expect(queryByTestId('cart-share')).toBeNull();
+    });
+
+    it('blends into the background as a swipe moves the list away, as the strip under the status bar does', () => {
+        const { getByTestId } = render(
+            <ThemeProvider><CartHero title="List" dateRange="" totalCost={0} itemCount={0} checkedCount={0} /></ThemeProvider>,
+        );
+        // On display: the accent (dark theme).
+        expect(getByTestId('cart-hero')).toHaveStyle({ backgroundColor: '#b5e550' });
+        act(() => setShownShares(new Map([['Diet', 0.5], ['Cart', 0.5]])));
+        expect(getByTestId('cart-hero')).toHaveStyle({ backgroundColor: '#647c30' });
+        act(() => setShownShares(new Map([['Diet', 1]])));
+        expect(getByTestId('cart-hero')).toHaveStyle({ backgroundColor: '#131210' });
+        act(() => setShownShares(new Map()));
     });
 });
