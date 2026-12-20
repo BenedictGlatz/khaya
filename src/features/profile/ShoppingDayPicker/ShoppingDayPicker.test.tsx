@@ -11,7 +11,7 @@ describe('ShoppingDayPicker', () => {
         );
         const selected = getAllByRole('radio').filter(button => button.props.accessibilityState?.selected);
         expect(selected).toHaveLength(1);
-        fireEvent.press(getByText('ShoppingDayPicker:sun'));
+        fireEvent.press(getByText('common:weekday_sun'));
         expect(onSelect).toHaveBeenCalledWith(0);
     });
 });
