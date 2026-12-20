@@ -113,6 +113,12 @@ const DishesScreen = (): ReactElement => {
         setPendingDelete([...selection.selectedIds]);
     };
 
+    // The delete button in the form: the form closes, and the same question is asked for its dish.
+    const askToDeleteEdited = (id: number): void => {
+        closeModal();
+        setPendingDelete([id]);
+    };
+
     // Deletes the dishes the user agreed to delete.
     const deletePending = async (): Promise<void> => {
         const ids = pendingDelete ?? [];
@@ -248,6 +254,8 @@ const DishesScreen = (): ReactElement => {
                 onSave={handleSave}
                 initialData={editingDish}
                 isEditing={editingDish !== null}
+                kind={editingDish ? usualMeals.get(editingDish.id) ?? 'dinner' : 'dinner'}
+                onDelete={editingDish ? () => askToDeleteEdited(editingDish.id) : undefined}
             />
 
             {/* Content scrolled up fades out under the status bar; drawn by the screen, so it moves with a swipe. */}

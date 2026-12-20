@@ -109,7 +109,7 @@ describe('SettingsScreen', () => {
         await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
         fireEvent.press(getByText('GoalSettings:editProfile'));
         expect(navigation.navigate).toHaveBeenCalledWith('ProfileSetup');
-        fireEvent.press(getByLabelText('SettingsScreen:back'));
+        fireEvent.press(getByLabelText('common:back'));
         expect(navigation.goBack).toHaveBeenCalled();
     });
 

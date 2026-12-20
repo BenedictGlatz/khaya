@@ -33,6 +33,8 @@ export interface InputFieldProps {
     selectTextOnFocus?: boolean;
     /** Takes the focus when it appears, for the one field of a dialog. */
     autoFocus?: boolean;
+    /** The field's name for a screen reader when it has no visible label. */
+    accessibilityLabel?: string;
 }
 
 /**
@@ -56,6 +58,7 @@ const InputField = ({
     testID,
     selectTextOnFocus = false,
     autoFocus = false,
+    accessibilityLabel,
 }: InputFieldProps): ReactElement => {
     const { colors } = useTheme();
     // The focused field shows it on its rounded rim, in place of the browser's square outline.
@@ -98,7 +101,7 @@ const InputField = ({
                     onFocus={() => setFocused(true)}
                     onBlur={() => setFocused(false)}
                     // The visible label names the field for screen readers too.
-                    accessibilityLabel={label}
+                    accessibilityLabel={accessibilityLabel ?? label}
                 />
                 {suffix ? <Text numberOfLines={1} style={[styles.suffix, dynamicStyles.suffix]}>{suffix}</Text> : null}
             </View>

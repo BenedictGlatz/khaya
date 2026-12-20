@@ -7,11 +7,10 @@ import { useTranslations } from '@i18n/useTranslations';
 import InputField from '@shared/InputField';
 import Button from '@shared/Button';
 import ScreenHeader from '@shared/ScreenHeader';
-import IconButton from '@shared/IconButton';
 import Card from '@shared/Card';
 import SectionHeader from '@shared/SectionHeader';
 import SegmentedControl from '@shared/SegmentedControl';
-import { BackIcon } from '@shared/icons';
+import BackButton from '@shared/BackButton';
 import BottomNav, { TAB_ROUTES } from '@shared/BottomNav';
 import type { TabId } from '@shared/BottomNav';
 import { useTheme } from '@theme/ThemeContext';
@@ -66,9 +65,7 @@ const ProfileSetupScreen = ({ navigation }: RootScreenProps<'ProfileSetup'>): Re
                     title={t('title')}
                     subtitle={t('subtitle')}
                     leading={navigation.canGoBack() ? (
-                        <IconButton onPress={() => navigation.goBack()} accessibilityLabel={t('common:back')} testID="profile-back">
-                            <BackIcon color={colors.text} />
-                        </IconButton>
+                        <BackButton onPress={() => navigation.goBack()} testID="profile-back" />
                     ) : null}
                 />
 

@@ -9,9 +9,8 @@ import { TEXT } from '@theme/typography';
 import { LIST_ITEM_RADIUS, PAGE_PADDING, SMALL_EDGE_WIDTH } from '@theme/surfaces';
 import type { Dish, MealSlot, WeekPresetDays } from '@core/storage/types';
 import { useTranslations } from '@i18n/useTranslations';
-import { BackIcon } from '@shared/icons';
 import Button from '@shared/Button';
-import IconButton from '@shared/IconButton';
+import BackButton from '@shared/BackButton';
 import InputField from '@shared/InputField';
 import ScreenHeader from '@shared/ScreenHeader';
 import type { MealArtKind } from '@shared/MealArt';
@@ -85,9 +84,7 @@ const CreatePresetPage = ({ visible, week, dishes, usualMeals, isBusy, onSave, o
                     <ScreenHeader
                         title={t('title')}
                         leading={(
-                            <IconButton onPress={onBack} accessibilityLabel={t('back')} testID="preset-create-back">
-                                <BackIcon color={colors.text} />
-                            </IconButton>
+                            <BackButton onPress={onBack} testID="preset-create-back" />
                         )}
                     />
                 </View>

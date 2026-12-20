@@ -30,8 +30,8 @@ test('a new ingredient becomes a dish that can be planned', async ({ page }) => 
     const dishSheet = page.getByTestId('dish-sheet');
     await settled(dishSheet.getByLabel('Dish Name'));
     await dishSheet.getByLabel('Dish Name').fill('Rice bowl');
-    await dishSheet.getByLabel('Servings').fill('2');
-    await dishSheet.getByText('Add', { exact: true }).click();
+    await dishSheet.getByTestId('dish-servings-more').click();
+    await dishSheet.getByTestId('dish-add-ingredient').click();
     await page.getByText('Select Ingredient').waitFor();
     await page.getByText('Rice', { exact: true }).last().click();
     const ingredientId = ingredients?.[0]?.id ?? 0;
