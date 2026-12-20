@@ -147,3 +147,13 @@ export const DEFAULT_WATER_GOAL_GLASSES = 8;
 
 /** The smallest and largest daily water goal the settings offer, in glasses. */
 export const WATER_GOAL_LIMITS = { min: 1, max: 24 } as const;
+
+/**
+ * How long the loading screen stays at least, counted from the moment the page or app opened, in
+ * ms. When the app is ready sooner (cached, as when it is opened again), the loading screen would
+ * otherwise only flash; this way it shows briefly and calmly (#304).
+ */
+export const STARTUP_MIN_VISIBLE_MS = 900;
+
+/** How long the loading screen takes to fade out once the app is ready, in ms. */
+export const STARTUP_FADE_MS = 280;

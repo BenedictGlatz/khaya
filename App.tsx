@@ -3,7 +3,7 @@
 import { i18nReady } from '@i18n/i18n';
 import React, { useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
@@ -11,7 +11,7 @@ import AppNavigator from '@navigation/AppNavigator';
 import { ThemeProvider } from '@theme/ThemeContext';
 import { initDatabase } from '@core/storage/database';
 import { createLogger } from '@core/logger';
-import StartupScreen from '@shared/StartupScreen';
+import StartupOverlay from '@shared/StartupOverlay';
 import AlertHost from '@shared/AlertHost';
 import { FONT_FILES } from '@theme/fonts';
 
@@ -19,8 +19,8 @@ const logger = createLogger('App');
 
 /**
  * The app's root: opens the database, applies the saved language and loads
- * the fonts, then mounts the providers and the navigator. Screens can
- * therefore assume all three.
+ * the fonts, then mounts the providers and the navigator under the loading
+ * screen, which fades away. Screens can therefore assume all three.
  * @returns The app
  */
 export default function App(): ReactElement {
@@ -44,20 +44,25 @@ export default function App(): ReactElement {
             });
     }, []);
 
-    if (!isReady || (!fontsLoaded && !fontError)) {
-        return <StartupScreen errorMessage={errorMessage} />;
-    }
+    const appReady = isReady && (fontsLoaded || fontError !== null);
 
+    // The app mounts under the loading screen once ready; the loading screen then fades away,
+    // after a short minimum so a quick start does not flash (StartupOverlay).
     return (
-        <GestureHandlerRootView style={styles.container}>
-            <SafeAreaProvider>
-                <ThemeProvider>
-                    <AppNavigator />
-                    {/* Shows the app's questions and messages (confirmAlert, messageAlert) in its own dialog */}
-                    <AlertHost />
-                </ThemeProvider>
-            </SafeAreaProvider>
-        </GestureHandlerRootView>
+        <View style={styles.container}>
+            {appReady ? (
+                <GestureHandlerRootView style={styles.container}>
+                    <SafeAreaProvider>
+                        <ThemeProvider>
+                            <AppNavigator />
+                            {/* Shows the app's questions and messages (confirmAlert, messageAlert) in its own dialog */}
+                            <AlertHost />
+                        </ThemeProvider>
+                    </SafeAreaProvider>
+                </GestureHandlerRootView>
+            ) : null}
+            <StartupOverlay ready={appReady} errorMessage={errorMessage} />
+        </View>
     );
 }
 

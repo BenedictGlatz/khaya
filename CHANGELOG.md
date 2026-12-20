@@ -143,6 +143,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Opened again, the app no longer flashes its loading screen for a split second: it shows it briefly and then fades it out over the app (#304).
 - Swiping between the tabs, the top edge under the status bar moves with each screen: the shopping list's green header runs up to the edge while the other screens keep their dark fade, and the status bar's tint changes as soon as the swipe passes halfway instead of seconds after it ends (#243).
 - The web app shows its loading screen from the first moment instead of an empty dark page for a second or two; the loading screen has no text any more, so nothing changes when the app takes it over (#301).
 - On the iPhone the shopping list's status bar is green like its header: iOS tints that strip from the page's colour, which was the app's dark background.

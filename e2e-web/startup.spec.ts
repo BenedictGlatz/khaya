@@ -34,4 +34,7 @@ test('the page shows the loading screen at once, and the app takes it over in th
     expect(html?.[1]).toBeDefined();
     expect(react?.[1]).toEqual(html?.[1]);
     expect(react?.[2]).toEqual(html?.[2]);
+
+    // Once the app is ready, the loading screen fades away over it (#304).
+    await expect(page.getByTestId('startup-overlay')).toHaveCount(0);
 });
