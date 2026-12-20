@@ -11,9 +11,13 @@ import { useTranslations } from '@i18n/useTranslations';
 import { ChevronLeftIcon, ChevronRightIcon } from '@features/diet/DietIcons';
 import strings from './MonthCalendar.i18n';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
+import { SMALL_EDGE_WIDTH } from '@theme/surfaces';
 
 // Seven columns across a full-width grid.
 const DAY_CELL_WIDTH = '14.28%';
+// The height of a day's row, and the ring that marks today.
+const DAY_HEIGHT = 48;
+const DAY_MARK = 38;
 const MONTHS_PER_YEAR = 12;
 
 /** One cell of the month grid: a day, or a blank before the 1st. */
@@ -76,6 +80,10 @@ const MonthCalendar = ({ initialMonth, initialYear, weekStartDay, selectedDate, 
         weekdayLabels.push(t(`common:weekday_${weekdayKey}`));
     }
 
+    const cells = buildCalendarCells(year, monthIndex, weekStartDay);
+    const selectedIndex = cells.findIndex(cell => cell.date === selectedDate);
+    const selectedRow = selectedIndex < 0 ? -1 : Math.floor(selectedIndex / DAYS_PER_WEEK);
+
     return (
         <View>
             <View style={styles.header}>
@@ -105,22 +113,30 @@ const MonthCalendar = ({ initialMonth, initialYear, weekStartDay, selectedDate, 
             </View>
 
             <View style={styles.row}>
-                {buildCalendarCells(year, monthIndex, weekStartDay).map(cell => {
+                {cells.map((cell, index) => {
                     const isSelected = cell.date === selectedDate;
-                    const isToday = cell.date === todayDate && !isSelected;
+                    const isToday = cell.date === todayDate;
+                    // The selected day's week is one accent band; its ends are rounded.
+                    const column = index % DAYS_PER_WEEK;
+                    const inWeek = Math.floor(index / DAYS_PER_WEEK) === selectedRow;
                     const { date } = cell;
                     return (
                         <TouchableOpacity
                             key={cell.key}
-                            style={[styles.dayCell, isSelected ? styles.dayCellSelected : null, isToday ? styles.dayCellToday : null]}
+                            style={[
+                                styles.dayCell,
+                                inWeek ? styles.weekCell : null,
+                                inWeek && column === 0 ? styles.weekStart : null,
+                                inWeek && column === DAYS_PER_WEEK - 1 ? styles.weekEnd : null,
+                            ]}
                             onPress={date ? () => onSelectDate(date) : undefined}
                             disabled={!date}
                             accessibilityState={{ selected: isSelected }}
                         >
                             {cell.day ? (
-                                <Text style={[styles.dayText, isSelected ? styles.dayTextSelected : null, isToday ? styles.dayTextToday : null]}>
-                                    {cell.day}
-                                </Text>
+                                <View style={[styles.dayMark, isToday ? (inWeek ? styles.todayInWeek : styles.today) : null]}>
+                                    <Text style={[styles.dayText, inWeek ? styles.dayTextInWeek : null]}>{cell.day}</Text>
+                                </View>
                             ) : null}
                         </TouchableOpacity>
                     );
@@ -158,32 +174,45 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     dayCell: {
         width: DAY_CELL_WIDTH,
-        height: 40,
+        height: DAY_HEIGHT,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginVertical: 2,
+    },
+    weekCell: {
+        backgroundColor: colors.primary,
+    },
+    weekStart: {
+        borderTopLeftRadius: DAY_HEIGHT / 2,
+        borderBottomLeftRadius: DAY_HEIGHT / 2,
+    },
+    weekEnd: {
+        borderTopRightRadius: DAY_HEIGHT / 2,
+        borderBottomRightRadius: DAY_HEIGHT / 2,
+    },
+    dayMark: {
+        width: DAY_MARK,
+        height: DAY_MARK,
+        borderRadius: DAY_MARK / 2,
         alignItems: 'center',
         justifyContent: 'center',
     },
-    dayCellSelected: {
-        backgroundColor: colors.primary,
-        borderRadius: 20,
-    },
-    dayCellToday: {
-        borderWidth: 2,
+    today: {
+        borderWidth: SMALL_EDGE_WIDTH,
         borderColor: colors.primary,
-        borderRadius: 20,
+    },
+    todayInWeek: {
+        borderWidth: SMALL_EDGE_WIDTH,
+        borderColor: colors.onPrimary,
     },
     dayText: {
-        fontFamily: FONT_FAMILY.body700,
-        fontSize: 16,
-        lineHeight: 20,
+        fontFamily: FONT_FAMILY.display600,
+        fontSize: 17,
+        lineHeight: 21,
         color: colors.text,
     },
-    dayTextSelected: {
-        fontFamily: FONT_FAMILY.body800,
+    dayTextInWeek: {
         color: colors.onPrimary,
-    },
-    dayTextToday: {
-        fontFamily: FONT_FAMILY.body800,
-        color: colors.primaryText,
     },
 });
 
