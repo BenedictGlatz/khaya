@@ -6,7 +6,7 @@
  */
 import { weighInsToSave } from '@core/healthImport/weighInsToSave';
 import type { ImportedWeight } from '@core/healthImport/weighInsToSave';
-import type { WeightHistory } from '@core/storage/types';
+import type { WeightHistory, WeightRecord } from '@core/storage/types';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
 import { ToolInputError, optionalDateArgument } from './toolInput';
 import type { ToolArguments } from './toolInput';
@@ -34,6 +34,8 @@ const roundKg = (kg: number): number => Math.round(kg * 100) / 100;
 export interface WeighIn {
     date: string;
     kg: number;
+    /** Body fat in % measured that day (#319), when there is one. */
+    bodyFatPercent?: number;
 }
 
 /**
@@ -69,7 +71,10 @@ const loadHistory = async (context: ToolContext): Promise<WeightHistory> => {
     const history: WeightHistory = {};
     for (const [date, value] of await readParts(context, DATA_KEYS.weightHistory)) {
         if (isObject(value) && typeof value.weight === 'number') {
-            history[date] = { weight: value.weight, timestamp: typeof value.timestamp === 'string' ? value.timestamp : '' };
+            const record: WeightRecord = { weight: value.weight, timestamp: typeof value.timestamp === 'string' ? value.timestamp : '' };
+            const bodyFat = isObject(value.bodyFat) ? value.bodyFat : null;
+            if (bodyFat && typeof bodyFat.percent === 'number') record.bodyFat = { percent: bodyFat.percent, source: 'manual' };
+            history[date] = record;
         }
     }
     return history;
@@ -112,10 +117,13 @@ export const getWeightHistory = async (context: ToolContext, args: ToolArguments
     for (const [date, record] of Object.entries(history)) merged[date] = record.weight;
     for (const weighIn of weighInsToSave(results, history, await loadDeletions(context))) merged[weighIn.date] = weighIn.weight;
 
-    const weighIns: WeighIn[] = Object.entries(merged)
-        .filter(([date]) => date >= from && date <= to)
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([date, kg]) => ({ date, kg: roundKg(kg) }));
+    const weighIns: WeighIn[] = [];
+    for (const [date, kg] of Object.entries(merged).sort(([a], [b]) => a.localeCompare(b))) {
+        if (date < from || date > to) continue;
+        // A new weight of the day keeps its body fat, as in the app.
+        const bodyFatPercent = history[date]?.bodyFat?.percent;
+        weighIns.push(bodyFatPercent === undefined ? { date, kg: roundKg(kg) } : { date, kg: roundKg(kg), bodyFatPercent });
+    }
     const latest = weighIns[weighIns.length - 1] ?? null;
 
     // Monthly averages of the range.

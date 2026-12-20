@@ -32,7 +32,7 @@ const sourceOf = (entry: WeightEntry): WeightSource => entry.source ?? 'manual';
 
 /**
  * One weigh-in on the weight page (#259): its day, where it came from, the
- * weight, and buttons to correct and delete it.
+ * body fat measured that day (#319), the weight, and buttons to correct and delete it.
  * @param props - Component props, see {@link WeighInRowProps}
  * @returns The row
  */
@@ -52,6 +52,11 @@ const WeighInRow = ({ entry, divided, onEdit, onDelete }: WeighInRowProps): Reac
                 <View style={styles.sourceRow}>
                     {source === 'health' ? <HeartIcon color={colors.error} /> : <HandIcon color={colors.textSecondary} />}
                     <Text style={styles.source}>{t(source)}</Text>
+                    {entry.bodyFat ? (
+                        <Text style={styles.source} testID={`weigh-in-body-fat-${entry.date}`}>
+                            {' · '}{t('bodyFat', { percent: entry.bodyFat.percent.toLocaleString(language, { maximumFractionDigits: 1 }) })}
+                        </Text>
+                    ) : null}
                 </View>
             </View>
             <Text style={styles.weight}>

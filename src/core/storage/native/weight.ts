@@ -1,21 +1,30 @@
 import { getDatabase } from './connection';
 import { createLogger } from '@core/logger';
-import type { ISODate, ISODateTime, MonthlyWeightAverage, WeightDeletions, WeightEntry, WeightHistory, WeightSource } from '../types';
+import type {
+    BodyFatReading, BodyFatSource, ISODate, ISODateTime, MonthlyWeightAverage, WeightDeletions, WeightEntry, WeightHistory, WeightSource,
+} from '../types';
 
 const logger = createLogger('DB:weight');
 
-// A row of weight_history; `source` is null on rows saved before #259.
+// A row of weight_history; `source` is null on rows saved before #259, the body fat on days without one (#319).
 interface WeightRow {
     date: ISODate;
     weight: number;
     timestamp: ISODateTime;
     source: WeightSource | null;
+    body_fat: number | null;
+    body_fat_source: BodyFatSource | null;
 }
 
-// A row as the app's weigh-in, leaving out an unknown source.
+const WEIGHT_COLUMNS = 'date, weight, timestamp, source, body_fat, body_fat_source';
+
+// A row as the app's weigh-in, leaving out an unknown source and a missing body fat.
 const toWeightEntry = (row: WeightRow): WeightEntry => {
     const entry: WeightEntry = { date: row.date, weight: row.weight, timestamp: row.timestamp };
     if (row.source) entry.source = row.source;
+    if (row.body_fat !== null && row.body_fat !== undefined) {
+        entry.bodyFat = { percent: row.body_fat, source: row.body_fat_source ?? 'manual' };
+    }
     return entry;
 };
 
@@ -27,6 +36,7 @@ const toWeightEntry = (row: WeightRow): WeightEntry => {
  * @param weight - The weight value
  * @param [timestamp] - ISO timestamp; defaults to now
  * @param [source] - Where the weigh-in came from; typed in unless said otherwise
+ * @param [bodyFat] - The day's body fat; left out keeps the one saved, null removes it
  * @returns True if saved successfully, false on error
  */
 export const saveWeightEntryToDB = async (
@@ -34,12 +44,19 @@ export const saveWeightEntryToDB = async (
     weight: number,
     timestamp: ISODateTime | null = null,
     source: WeightSource = 'manual',
+    bodyFat?: BodyFatReading | null,
 ): Promise<boolean> => {
     try {
         const database = await getDatabase();
+        // A new weight for the day keeps the body fat measured that day unless told otherwise.
+        let keptBodyFat = bodyFat ?? null;
+        if (bodyFat === undefined) {
+            const existing = await database.getFirstAsync<WeightRow>(`SELECT ${WEIGHT_COLUMNS} FROM weight_history WHERE date = ?`, [date]);
+            keptBodyFat = existing ? toWeightEntry(existing).bodyFat ?? null : null;
+        }
         await database.runAsync(
-            `INSERT OR REPLACE INTO weight_history (date, weight, timestamp, source) VALUES (?, ?, ?, ?)`,
-            [date, weight, timestamp || new Date().toISOString(), source],
+            `INSERT OR REPLACE INTO weight_history (date, weight, timestamp, source, body_fat, body_fat_source) VALUES (?, ?, ?, ?, ?, ?)`,
+            [date, weight, timestamp || new Date().toISOString(), source, keptBodyFat?.percent ?? null, keptBodyFat?.source ?? null],
         );
         return true;
     } catch (error) {
@@ -95,7 +112,7 @@ export const loadWeightDeletionsFromDB = async (): Promise<WeightDeletions> => {
 export const loadWeightHistoryFromDB = async (): Promise<WeightHistory> => {
     try {
         const database = await getDatabase();
-        const rows = await database.getAllAsync<WeightRow>('SELECT date, weight, timestamp, source FROM weight_history ORDER BY date ASC');
+        const rows = await database.getAllAsync<WeightRow>(`SELECT ${WEIGHT_COLUMNS} FROM weight_history ORDER BY date ASC`);
         const history: WeightHistory = {};
         for (const row of rows) {
             const { date, ...record } = toWeightEntry(row);
@@ -115,7 +132,7 @@ export const loadWeightHistoryFromDB = async (): Promise<WeightHistory> => {
 export const getLatestWeightFromDB = async (): Promise<WeightEntry | null> => {
     try {
         const database = await getDatabase();
-        const row = await database.getFirstAsync<WeightRow>('SELECT date, weight, timestamp, source FROM weight_history ORDER BY date DESC LIMIT 1');
+        const row = await database.getFirstAsync<WeightRow>(`SELECT ${WEIGHT_COLUMNS} FROM weight_history ORDER BY date DESC LIMIT 1`);
         return row ? toWeightEntry(row) : null;
     } catch (error) {
         logger.error('Error getting latest weight:', error);
@@ -133,7 +150,7 @@ export const getWeightHistoryRange = async (startDate: ISODate, endDate: ISODate
     try {
         const database = await getDatabase();
         const rows = await database.getAllAsync<WeightRow>(
-            'SELECT date, weight, timestamp, source FROM weight_history WHERE date >= ? AND date <= ? ORDER BY date ASC',
+            `SELECT ${WEIGHT_COLUMNS} FROM weight_history WHERE date >= ? AND date <= ? ORDER BY date ASC`,
             [startDate, endDate],
         );
         return rows.map(toWeightEntry);

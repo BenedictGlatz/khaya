@@ -8,7 +8,9 @@ import WeightLogScreen from './WeightLogScreen';
 
 const HISTORY = {
     '2026-11-30': { weight: 98, timestamp: '2026-11-30T07:00:00.000Z' },
-    '2026-12-13': { weight: 95, timestamp: '2026-12-13T07:00:00.000Z', source: 'manual' as const },
+    '2026-12-13': {
+        weight: 95, timestamp: '2026-12-13T07:00:00.000Z', source: 'manual' as const, bodyFat: { percent: 21.5, source: 'tape' as const },
+    },
     '2026-12-18': { weight: 95.6, timestamp: '2026-12-18T07:00:00.000Z', source: 'health' as const },
 };
 
@@ -44,8 +46,19 @@ describe('WeightLogScreen', () => {
         await act(async () => {
             fireEvent.press(getByTestId('weigh-in-sheet-save'));
         });
-        expect(saveWeightEntry).toHaveBeenCalledWith('2026-12-18', 95.7, 'health');
+        expect(saveWeightEntry).toHaveBeenCalledWith('2026-12-18', 95.7, 'health', null);
         expect(deleteWeightEntry).not.toHaveBeenCalled();
+    });
+
+    it('shows the body fat of a day, and keeps where it came from while it is not changed (#319)', async () => {
+        const { findByTestId, getByTestId } = renderScreen();
+        expect(await findByTestId('weigh-in-body-fat-2026-12-13')).toHaveTextContent('· WeighInRow:bodyFat');
+        fireEvent.press(getByTestId('weigh-in-edit-2026-12-13'));
+        expect(getByTestId('weigh-in-body-fat').props.value).toBe('21.5');
+        await act(async () => {
+            fireEvent.press(getByTestId('weigh-in-sheet-save'));
+        });
+        expect(saveWeightEntry).toHaveBeenCalledWith('2026-12-13', 95, 'manual', { percent: 21.5, source: 'tape' });
     });
 
     it('names a weight that is none instead of saving', async () => {

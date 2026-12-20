@@ -35,6 +35,7 @@ after the conversation that produced it is gone.
 | [0027](0027-accent-colour-from-a-hue.md) | The accent colour is derived from one hue the user picks, stored as a synced setting | Accepted |
 | [0028](0028-weigh-ins-keep-their-source-and-deletions.md) | Weigh-ins keep where they came from, and a deleted day is remembered so Apple Health does not bring it back | Accepted |
 | [0029](0029-macro-targets-as-minimums-from-body-weight.md) | Macro targets are minimums worked out from the body weight | Accepted |
+| [0030](0030-body-fat-with-the-weigh-in-and-targets-from-fat-free-mass.md) | Body fat is kept with the weigh-in of its day, and the targets use the fat-free mass when it is recent | Accepted |
 
 ## Writing one
 

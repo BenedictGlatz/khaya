@@ -8,7 +8,7 @@ import {
     loadWeightDeletionsFromDB,
 } from '../database';
 import { ensureDbInitialized } from './ensureDb';
-import type { ISODate, MonthlyWeightAverage, WeightDeletions, WeightEntry, WeightHistory, WeightSource } from '../types';
+import type { BodyFatReading, ISODate, MonthlyWeightAverage, WeightDeletions, WeightEntry, WeightHistory, WeightSource } from '../types';
 
 // ==================== WEIGHT HISTORY ====================
 
@@ -17,11 +17,17 @@ import type { ISODate, MonthlyWeightAverage, WeightDeletions, WeightEntry, Weigh
  * @param date - Date in 'YYYY-MM-DD' format
  * @param weight - Weight value in kg
  * @param source - Where it came from; typed in unless said otherwise
+ * @param bodyFat - The day's body fat (#319); left out keeps the one saved, null removes it
  * @returns Save result
  */
-export const saveWeightEntry = async (date: ISODate, weight: number, source: WeightSource = 'manual'): Promise<boolean> => {
+export const saveWeightEntry = async (
+    date: ISODate,
+    weight: number,
+    source: WeightSource = 'manual',
+    bodyFat?: BodyFatReading | null,
+): Promise<boolean> => {
     await ensureDbInitialized();
-    return saveWeightEntryToDB(date, weight, null, source);
+    return saveWeightEntryToDB(date, weight, null, source, bodyFat);
 };
 
 /**

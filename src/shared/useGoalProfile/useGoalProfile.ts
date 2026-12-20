@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react';
-import { loadUserProfile, getLatestWeight, saveUserProfile } from '@core/storage';
+import { loadUserProfile, getLatestWeight, loadWeightHistory, saveUserProfile } from '@core/storage';
 import type { UserProfile } from '@core/storage/types';
-import { DEFAULT_GOAL_PHASE, dailyTargets, normalizeProfileSettings } from '@core/calculations';
+import { DEFAULT_GOAL_PHASE, currentBodyFat, dailyTargets, normalizeProfileSettings } from '@core/calculations';
+import { toLocalISODate } from '@core/utils/dates';
 import type { DailyTargets, GoalPhase } from '@core/calculations';
 import { createLogger } from '@core/logger';
 import { defaultPhaseRange, readStoredDate } from '@core/utils/phaseDates';
@@ -14,6 +15,8 @@ export interface GoalProfile {
     profile: UserProfile | null;
     /** Current body weight in kg: the latest weigh-in, else the weight given at setup. */
     weight: number | null;
+    /** Body fat in % of the latest weigh-in that has one, if recent (#319); null when unknown. */
+    bodyFat: number | null;
     phase: GoalPhase;
     range: PhaseRange;
     targets: DailyTargets;
@@ -39,6 +42,7 @@ export interface GoalProfile {
 export const useGoalProfile = (): GoalProfile => {
     const [profile, setProfile] = useState<UserProfile | null>(null);
     const [weight, setWeight] = useState<number | null>(null);
+    const [bodyFat, setBodyFat] = useState<number | null>(null);
     const [phase, setPhaseState] = useState<GoalPhase>(DEFAULT_GOAL_PHASE);
     // A phase with no stored dates starts today and runs twelve weeks.
     const [fallbackRange] = useState(() => defaultPhaseRange(new Date()));
@@ -58,6 +62,7 @@ export const useGoalProfile = (): GoalProfile => {
             });
             // The latest weigh-in wins: the profile's weight is the one given at setup.
             setWeight(latest?.weight ?? stored?.weight ?? null);
+            setBodyFat(currentBodyFat(await loadWeightHistory(), toLocalISODate(new Date())));
         } catch (error) {
             logger.error('Failed to load the profile:', error);
         }
@@ -93,12 +98,13 @@ export const useGoalProfile = (): GoalProfile => {
     return {
         profile,
         weight,
+        bodyFat,
         phase,
         range,
-        targets: dailyTargets(profile, weight, phase),
+        targets: dailyTargets(profile, weight, phase, bodyFat),
         calorieTolerance: normalizeProfileSettings(profile?.settings).rangeLimiters[phase],
         countsPlanned: profile?.settings.startCountsPlanned === true,
-        caloriesFor: (other: GoalPhase) => dailyTargets(profile, weight, other).calories,
+        caloriesFor: (other: GoalPhase) => dailyTargets(profile, weight, other, bodyFat).calories,
         reload,
         setPhase,
         setPhaseStart,

@@ -91,7 +91,8 @@ preset keeps its meals the same way: a bare dish id for one plain portion, other
 `dishId`, `servingsEaten`, `tuning` or `oneOff`.
 
 Tables with no relations: `weight_history` (with each weigh-in's `source`, typed in or Apple
-Health), `weight_deletions` (the days whose weigh-in was deleted, so the Apple Health import does
+Health, and the day's body fat with where it came from, `body_fat` and `body_fat_source`,
+[ADR 0030](../adr/0030-body-fat-with-the-weigh-in-and-targets-from-fat-free-mass.md)), `weight_deletions` (the days whose weigh-in was deleted, so the Apple Health import does
 not bring it back, [ADR 0028](../adr/0028-weigh-ins-keep-their-source-and-deletions.md)), `daily_data`,
 `dynamic_slots` (keyed by date) and `app_settings` (key-value).
 

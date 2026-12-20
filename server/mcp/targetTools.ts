@@ -12,7 +12,7 @@ import type { DailyTargets, DayTargetCheck, GoalPhase } from '@core/calculations
 import { PLAN_CALORIE_TOLERANCE } from '@core/constants';
 import type { UserProfile } from '@core/storage/types';
 import { mealPrepsIn } from './mealPrepTools';
-import { MAX_PLAN_DAYS, getWeekPlan, latestWeight } from './readTools';
+import { MAX_PLAN_DAYS, getWeekPlan, currentBody } from './readTools';
 import { dateArgument, numberArgument } from './toolInput';
 import type { ToolArguments } from './toolInput';
 import { NO_ARGUMENTS } from './toolSchemas';
@@ -32,6 +32,8 @@ export interface UserTargets {
     /** The kcal the app's planner still colours as on target (Settings, per phase). */
     plannerCalorieTolerance: number;
     weight: number | null;
+    /** Body fat in % the targets work from (#319), or null when there is no recent one. */
+    bodyFat: number | null;
     /** False: profile, weight or height is missing, so these are the app's fallback targets. */
     profileComplete: boolean;
 }
@@ -42,16 +44,17 @@ export interface UserTargets {
  * @returns The targets
  */
 export const loadTargets = async (context: ToolContext): Promise<UserTargets> => {
-    const [profileParts, weighedIn] = await Promise.all([readParts(context, DATA_KEYS.profile), latestWeight(context)]);
+    const [profileParts, body] = await Promise.all([readParts(context, DATA_KEYS.profile), currentBody(context)]);
     const stored = profileParts.get(WHOLE_ENTRY);
     const profile = isObject(stored) ? (stored as unknown as UserProfile) : null;
     const settings = normalizeProfileSettings(profile?.settings);
-    const weight = weighedIn ?? profile?.weight ?? null;
+    const weight = body.weight ?? profile?.weight ?? null;
     return {
         goalPhase: settings.goalPhase,
-        targets: dailyTargets(profile, weight, settings.goalPhase),
+        targets: dailyTargets(profile, weight, settings.goalPhase, body.bodyFat),
         plannerCalorieTolerance: settings.rangeLimiters[settings.goalPhase],
         weight,
+        bodyFat: body.bodyFat,
         profileComplete: Boolean(profile && weight && profile.height),
     };
 };
@@ -62,13 +65,14 @@ export const loadTargets = async (context: ToolContext): Promise<UserTargets> =>
  * @returns The targets for Claude
  */
 export const getTargets = async (context: ToolContext): Promise<unknown> => {
-    const { goalPhase, targets, plannerCalorieTolerance, weight, profileComplete } = await loadTargets(context);
+    const { goalPhase, targets, plannerCalorieTolerance, weight, bodyFat, profileComplete } = await loadTargets(context);
     return {
         goalPhase,
         ...targets,
         calorieTolerance: PLAN_CALORIE_TOLERANCE,
         plannerCalorieTolerance,
         weight,
+        bodyFat,
         profileComplete,
     };
 };
@@ -175,8 +179,8 @@ export const TARGET_TOOLS: readonly Tool[] = [
         name: 'get_targets',
         title: 'Daily targets',
         description: 'The user\'s daily calorie target (kcal) and protein, carb and fat targets (g) in their current goal '
-            + 'phase (bulk, cut or maintenance). The macro targets are minimums: protein and fat come from the body '
-            + 'weight, carbs are the recommended minimum the calories leave room for, and the rest of the calories may '
+            + 'phase (bulk, cut or maintenance). The macro targets are minimums: protein and fat come from the '
+            + 'fat-free mass when a recent body fat (`bodyFat`, %) is known, else from the body weight, carbs are the recommended minimum the calories leave room for, and the rest of the calories may '
             + 'come from any of them. Plan every day to reach at least the protein target and to come within '
             + '`calorieTolerance` kcal of the calorie target, either way. `plannerCalorieTolerance` is only how the app '
             + 'colours a day.',

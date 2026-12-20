@@ -26,6 +26,14 @@ describe('dailyTargets', () => {
         expect(bulk.protein).toBeGreaterThan(0);
     });
 
+    it('works from the fat-free mass once the body fat is known (#319)', () => {
+        const lean = dailyTargets(profile, 80, 'cut', 20);
+        // Protein and fat per kg of the 64 kg fat-free mass: 64 × 2.7 and 64 × 1.
+        expect(lean).toMatchObject({ protein: 173, fat: 64 });
+        // A higher body fat leaves less fat-free mass, and so a lower BMR and target.
+        expect(dailyTargets(profile, 80, 'cut', 30).calories).toBeLessThan(lean.calories);
+    });
+
     it('follows the weight it is given, not the weight stored at setup', () => {
         expect(dailyTargets(profile, 90, 'maintenance').calories)
             .toBeGreaterThan(dailyTargets(profile, 70, 'maintenance').calories);

@@ -51,6 +51,20 @@ describe('get_targets', () => {
             calories: TARGETS.calories, protein: TARGETS.protein, calorieTolerance: 50, plannerCalorieTolerance: 100,
         });
     });
+
+    it('works from the fat-free mass when a recent body fat is known, as the app does (#319)', async () => {
+        await pushRecords(context.db, ME, [
+            stored(DATA_KEYS.profile, '', {
+                name: 'Me', birthday: '1990-01-01', gender: 'M', height: 180, settings: { goalPhase: 'cut' },
+                activities: { sleep: 8, sitLie: 0, sit: 9, sitWalk: 3, walkStand: 2, stressful: 2 },
+            }),
+            stored(DATA_KEYS.weightHistory, '2027-01-10', {
+                weight: 80, timestamp: '2027-01-10T07:00:00.000Z', bodyFat: { percent: 20, source: 'caliper' },
+            }),
+        ]);
+        // 64 kg fat-free mass: 64 × 2.7 g protein and 64 × 1 g fat in a cut.
+        expect(await getTargets(context)).toMatchObject({ weight: 80, bodyFat: 20, protein: 173, fat: 64, profileComplete: true });
+    });
 });
 
 describe('check_plan_targets', () => {

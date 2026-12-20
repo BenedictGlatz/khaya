@@ -3,9 +3,9 @@
  * planned meals of some days. The targets are in targetTools.ts. Each reads the records the
  * devices sync and answers with plain JSON for Claude.
  */
-import { isTuned, mealEntryNutrition, plannedMealNutrition } from '@core/calculations';
+import { currentBodyFat, isTuned, mealEntryNutrition, plannedMealNutrition } from '@core/calculations';
 import type { MealTuning, Nutrition, OneOffMeal } from '@core/calculations';
-import type { Dish, Ingredient } from '@core/storage/types';
+import type { Dish, Ingredient, WeightHistory } from '@core/storage/types';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
 import { dateArgument, numberArgument } from './toolInput';
 import type { ToolArguments } from './toolInput';
@@ -221,15 +221,35 @@ export const getWeekPlan = async (context: ToolContext, args: ToolArguments): Pr
     return { days };
 };
 
+/** The body as the targets need it: the latest weight, and the body fat if one is recent (#319). */
+export interface CurrentBody {
+    /** Weight in kg, or null when there is no weigh-in. */
+    weight: number | null;
+    /** Body fat in %, or null when there is no recent one. */
+    bodyFat: number | null;
+}
+
 /**
- * The latest weigh-in, as the app picks it: the entry with the latest date.
+ * The latest weigh-in, as the app picks it: the entry with the latest date,
+ * and the body fat of the latest weigh-in that has a recent one.
  * @param context - Who is asking
- * @returns The weight in kg, or null when there is none
+ * @returns The weight in kg and the body fat in %, each null when unknown
  */
-export const latestWeight = async (context: ToolContext): Promise<number | null> => {
-    const history = await readParts(context, DATA_KEYS.weightHistory);
-    const latestDate = [...history.keys()].filter(date => date !== WHOLE_ENTRY).sort().pop();
-    const latest = latestDate ? history.get(latestDate) : undefined;
+export const currentBody = async (context: ToolContext): Promise<CurrentBody> => {
+    const parts = await readParts(context, DATA_KEYS.weightHistory);
+    const latestDate = [...parts.keys()].filter(date => date !== WHOLE_ENTRY).sort().pop();
+    const latest = latestDate ? parts.get(latestDate) : undefined;
     const weight = isObject(latest) ? Number(latest.weight) : NaN;
-    return Number.isFinite(weight) && weight > 0 ? weight : null;
+
+    // Only the body fat of each day is needed to find the current one.
+    const history: WeightHistory = {};
+    for (const [date, value] of parts) {
+        if (date === WHOLE_ENTRY || !isObject(value) || !isObject(value.bodyFat)) continue;
+        const percent = Number(value.bodyFat.percent);
+        history[date] = { weight: Number(value.weight), timestamp: '', bodyFat: { percent, source: 'manual' } };
+    }
+    return {
+        weight: Number.isFinite(weight) && weight > 0 ? weight : null,
+        bodyFat: currentBodyFat(history, toLocalISODate(new Date(context.now()))),
+    };
 };

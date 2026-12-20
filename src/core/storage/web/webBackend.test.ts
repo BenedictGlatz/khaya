@@ -128,6 +128,16 @@ describe('web weight', () => {
         expect(Object.keys(await loadWeightDeletionsFromDB())).toEqual(['2026-12-02']);
     });
 
+    it('keeps the day\'s body fat with a new weight unless told otherwise, like native (#319)', async () => {
+        await saveWeightEntryToDB('2026-12-01', 80, null, 'manual', { percent: 18.5, source: 'caliper' });
+        await saveWeightEntryToDB('2026-12-01', 79.8, null, 'health');
+        expect((await loadWeightHistoryFromDB())['2026-12-01']).toMatchObject({
+            weight: 79.8, source: 'health', bodyFat: { percent: 18.5, source: 'caliper' },
+        });
+        await saveWeightEntryToDB('2026-12-01', 79.8, null, 'health', null);
+        expect((await loadWeightHistoryFromDB())['2026-12-01']?.bodyFat).toBeUndefined();
+    });
+
     it('returns the latest weigh-in with its date', async () => {
         await saveWeightEntryToDB('2026-01-01', 80);
         await saveWeightEntryToDB('2026-02-01', 78);
