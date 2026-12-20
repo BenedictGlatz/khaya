@@ -2,11 +2,14 @@ import React from 'react';
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { G } from 'react-native-svg';
-import Chameleon, { CHAMELEON_VIEW } from '@shared/Chameleon';
+import Chameleon, { CHAMELEON_CENTER, CHAMELEON_VIEW } from '@shared/Chameleon';
 import type { ChameleonPose } from '@shared/Chameleon';
 
 // How much of the round wash the chameleon spans, as in the design.
 const CHAMELEON_SHARE = 0.85;
+// Moves the drawing so its middle, not its box's, is the middle of the wash.
+const toTenth = (value: number): number => Math.round(value * 10) / 10;
+const CENTERING = `translate(${toTenth(CHAMELEON_VIEW.width / 2 - CHAMELEON_CENTER.x)} ${toTenth(CHAMELEON_VIEW.height / 2 - CHAMELEON_CENTER.y)})`;
 
 /** Props of {@link ChameleonBadge}. */
 export interface ChameleonBadgeProps {
@@ -33,7 +36,7 @@ const ChameleonBadge = ({ size, pose, color, washColor, testID }: ChameleonBadge
     return (
         <View style={[styles.wash, { width: size, height: size, borderRadius: size / 2, backgroundColor: washColor }]} testID={testID}>
             <Svg width={width} height={height} viewBox={`0 0 ${CHAMELEON_VIEW.width} ${CHAMELEON_VIEW.height}`}>
-                <G>
+                <G transform={CENTERING}>
                     <Chameleon color={color} pose={pose} />
                 </G>
             </Svg>

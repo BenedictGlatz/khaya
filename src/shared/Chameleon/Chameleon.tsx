@@ -9,6 +9,12 @@ import { Circle, Ellipse, G, Path } from 'react-native-svg';
 /** The box the drawing is made in. */
 export const CHAMELEON_VIEW = { width: 120, height: 112 } as const;
 
+/**
+ * The middle of what it covers in its box, tail stroke included (measured in a
+ * browser): it sits low in the box, so a badge moves it up to look centred.
+ */
+export const CHAMELEON_CENTER = { x: 59.3, y: 70.8 } as const;
+
 /** Where its feet are, as a share of the box from the top, and its middle from the left. */
 export const CHAMELEON_FOOT = { x: 0.51, y: 0.86 } as const;
 
