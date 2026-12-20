@@ -83,6 +83,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The app icon is the chameleon from the profile, on the app's dark background, in place of the lightning bolt (home screen of the web app, and the native icons). An iPhone shows it once the app is added to the home screen anew (#351).
 - Accent colour picker: the chameleon turns round through a front view, instead of a side view squeezed flat (#334).
 - The macro targets are minimums worked out from your body weight instead of fixed shares of the calories: protein 2.0 g per kg (2.2 in a cut, so it no longer falls with the calories), fat 1 g per kg, and carbs the recommended 130 g, or what the calories leave when that is less. Start and the planner show them as "≥ X g", and Claude knows they are minimums (#318).
 - Planner: the meal prep strip says only "Meal prep for Sa–Su"; how many portions to prepare shows with the amounts it opens.
