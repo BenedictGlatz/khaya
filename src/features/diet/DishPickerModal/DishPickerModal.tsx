@@ -12,6 +12,7 @@ import BottomSheet from '@shared/BottomSheet';
 import SheetHeader from '@shared/SheetHeader';
 import SearchField from '@shared/SearchField';
 import MealArt, { mealArtKindOf } from '@shared/MealArt';
+import DishImage, { hasDishImage } from '@shared/DishImage';
 import type { MealArtKind } from '@shared/MealArt';
 import { FONT_FAMILY } from '@theme/typography';
 import { LIST_ITEM_RADIUS, PAGE_PADDING, SMALL_EDGE_WIDTH } from '@theme/surfaces';
@@ -67,6 +68,7 @@ const DishPickerModal = ({ visible, slot, slotLabel, dishes, usualMeals, onSelec
     // One dish: its picture (a snack shows its first letter), name and values, and a +.
     const renderDish = (dish: Dish, index: number): ReactElement => {
         const dishMeal = usualMeals.get(dish.id) ?? meal;
+        const showsLetter = dishMeal === 'snack' && !hasDishImage(dish.image);
         return (
             <TouchableOpacity
                 key={dish.id}
@@ -76,10 +78,10 @@ const DishPickerModal = ({ visible, slot, slotLabel, dishes, usualMeals, onSelec
                 accessibilityLabel={t('add', { name: dish.name })}
                 testID={`picker-dish-${dish.id}`}
             >
-                <View style={[styles.art, dishMeal === 'snack' ? styles.letterArt : null]}>
-                    {dishMeal === 'snack'
+                <View style={[styles.art, showsLetter ? styles.letterArt : null]}>
+                    {showsLetter
                         ? <Text style={styles.letter}>{dish.name.trim().charAt(0).toUpperCase()}</Text>
-                        : <MealArt kind={dishMeal} size={ART_SIZE} />}
+                        : <DishImage image={dish.image} size={ART_SIZE} fallback={<MealArt kind={dishMeal} size={ART_SIZE} />} />}
                 </View>
                 <View style={styles.info}>
                     <Text style={styles.name} numberOfLines={2}>{dish.name}</Text>

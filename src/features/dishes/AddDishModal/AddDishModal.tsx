@@ -19,6 +19,7 @@ import IngredientPicker from '@features/dishes/IngredientPicker';
 import DishTotalsCard from '@features/dishes/DishTotalsCard';
 import { TrashIcon } from '@shared/icons';
 import SheetHeader from '@shared/SheetHeader';
+import DishPictureField from '@features/dishes/DishPictureField';
 import SectionHeader from '@shared/SectionHeader';
 import Card from '@shared/Card';
 import useSheetInsets from '@shared/useSheetInsets';
@@ -56,6 +57,8 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }: AddD
     const [lines, setLines] = useState<DraftIngredient[]>([]);
     const [availableIngredients, setAvailableIngredients] = useState<Ingredient[]>([]);
     const [pickerVisible, setPickerVisible] = useState(false);
+    // The picture Claude drew (#288); removing it here is saved with the dish.
+    const [image, setImage] = useState<string | null>(null);
 
     // Each time the modal opens: load the ingredients, then fill the form from
     // the dish being edited, or empty it for a new dish.
@@ -69,6 +72,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }: AddD
             setName(initialData?.name ?? '');
             setServings(initialData ? String(initialData.servings) : '1');
             setLines(initialData ? toDraftIngredients(initialData.ingredients, ingredients) : []);
+            setImage(initialData?.image ?? null);
         };
         fillForm();
     }, [initialData, visible]);
@@ -96,7 +100,9 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }: AddD
             messageAlert(t('common:error'), t(result.problem === 'missingName' ? 'errorName' : 'errorIngredients'));
             return;
         }
-        onSave(result.dish);
+        // Only a removed picture is sent: left out, the stored one stays, even one Claude drew meanwhile.
+        const pictureRemoved = Boolean(initialData?.image) && image === null;
+        onSave(pictureRemoved ? { ...result.dish, image: null } : result.dish);
         if (!isEditing) {
             setName('');
             setServings('1');
@@ -150,6 +156,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing }: AddD
                     <SheetHeader title={isEditing ? t('editDish') : t('createDish')} onClose={onClose} closeTestID="dish-sheet-close" />
 
                     <ScrollView style={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+                        {isEditing ? <DishPictureField image={image} onRemove={() => setImage(null)} /> : null}
                         <View style={styles.section}>
                             <InputField
                                 label={t('dishName')}

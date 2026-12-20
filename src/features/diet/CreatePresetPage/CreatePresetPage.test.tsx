@@ -7,7 +7,7 @@ import CreatePresetPage from './CreatePresetPage';
 
 const oats: Dish = {
     id: 7, name: 'Oats', servings: 1, totalCalories: 400, totalProtein: 20, totalCarbs: 60, totalFat: 8, totalPrice: 1,
-    ingredients: [], createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z',
+    image: null, ingredients: [], createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z',
 };
 
 const renderPage = (weekStartDay: number, onSave = jest.fn()) => render(

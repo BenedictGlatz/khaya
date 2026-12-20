@@ -10,6 +10,7 @@ import type { MealPlanEntry, MealSlot } from '@core/storage/types';
 import { useTranslations } from '@i18n/useTranslations';
 import CheckCircle from '@shared/CheckCircle';
 import MealArt, { mealArtKindOf } from '@shared/MealArt';
+import DishImage, { hasDishImage } from '@shared/DishImage';
 import Tag from '@shared/Tag';
 import i18n from '@i18n/i18n';
 import { formatPortion } from '@features/diet/portionMath';
@@ -26,6 +27,8 @@ export interface PlannedMealRowProps {
     meal: MealPlanEntry;
     /** The slot it is planned in, for its picture. */
     slot: MealSlot;
+    /** The dish's own picture (#288), drawn instead of the slot's when there is one. */
+    image?: string | null;
     onToggleEaten: () => void;
     /** Opens the meal's sheet: portions, its ingredients for this meal only, and removing it. */
     onEditServings: () => void;
@@ -39,7 +42,7 @@ export interface PlannedMealRowProps {
  * @param props - Component props, see {@link PlannedMealRowProps}
  * @returns The rendered row
  */
-const PlannedMealRow = ({ meal, slot, onToggleEaten, onEditServings }: PlannedMealRowProps): ReactElement => {
+const PlannedMealRow = ({ meal, slot, image = null, onToggleEaten, onEditServings }: PlannedMealRowProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     const styles = createStyles(colors);
@@ -50,7 +53,11 @@ const PlannedMealRow = ({ meal, slot, onToggleEaten, onEditServings }: PlannedMe
     return (
         <View style={styles.row}>
             <TouchableOpacity style={styles.meal} onPress={onEditServings} accessibilityRole="button" accessibilityLabel={t('adjust')} testID="planned-meal-open">
-                {artKind === 'snack' ? (
+                {hasDishImage(image) ? (
+                    <View style={styles.artCircle}>
+                        <DishImage image={image} size={ART_SIZE} fallback={null} testID="planned-meal-image" />
+                    </View>
+                ) : artKind === 'snack' ? (
                     // A snack is anything from a shake to a banana: its first letter says more than a picture.
                     <View style={[styles.artCircle, styles.letterCircle]}>
                         <Text style={styles.letter}>{meal.dishName.trim().charAt(0).toUpperCase()}</Text>

@@ -3,6 +3,7 @@ import { render, fireEvent } from '@testing-library/react-native';
 import type { MealPlanEntry } from '@core/storage/types';
 import { ThemeProvider } from '@theme/ThemeContext';
 import PlannedMealRow from './PlannedMealRow';
+import { DISH_IMAGE_REFERENCES } from '@core/dishImage';
 
 const meal: MealPlanEntry = {
     entryId: 'e1', dishId: 1, dishName: 'Oats', servings: 1, servingsEaten: 1.5, consumedAt: null,
@@ -26,6 +27,15 @@ describe('PlannedMealRow', () => {
         fireEvent.press(getByLabelText('PlannedMealRow:adjust'));
         expect(onToggleEaten).toHaveBeenCalledTimes(1);
         expect(onEditServings).toHaveBeenCalledTimes(2);
+    });
+
+    it('draws the dish\'s own picture when it has one', () => {
+        const { getByTestId } = render(
+            <ThemeProvider>
+                <PlannedMealRow slot="snack1" meal={meal} image={DISH_IMAGE_REFERENCES[0]?.svg ?? null} onToggleEaten={jest.fn()} onEditServings={jest.fn()} />
+            </ThemeProvider>,
+        );
+        expect(getByTestId('SvgXml', { includeHiddenElements: true }).props.xml).toContain('viewBox="0 0 48 48"');
     });
 
     it('marks an eaten meal as checked', () => {

@@ -2,6 +2,7 @@ import React from 'react';
 import type { ReactElement } from 'react';
 import { Alert } from 'react-native';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import { DISH_IMAGE_REFERENCES } from '@core/dishImage';
 import { loadAllIngredients } from '@core/storage';
 import type { Dish, Ingredient } from '@core/storage/types';
 import AddDishModal from './AddDishModal';
@@ -49,7 +50,7 @@ describe('AddDishModal', () => {
     it('fills the form from the dish being edited', async () => {
         const dish: Dish = {
             id: 7, name: 'Porridge', servings: 3, totalCalories: 0, totalProtein: 0, totalCarbs: 0, totalFat: 0,
-            totalPrice: 0, ingredients: [{ ingredientId: 1, grams: 80 }], createdAt: '', updatedAt: '',
+            totalPrice: 0, image: null, ingredients: [{ ingredientId: 1, grams: 80 }], createdAt: '', updatedAt: '',
         };
         const { findByDisplayValue, getByText } = renderWithTheme(
             <AddDishModal visible onClose={jest.fn()} onSave={jest.fn()} initialData={dish} isEditing />,
@@ -57,6 +58,31 @@ describe('AddDishModal', () => {
         expect(await findByDisplayValue('Porridge')).toBeTruthy();
         expect(await findByDisplayValue('80')).toBeTruthy();
         expect(getByText('AddDishModal:editDish')).toBeTruthy();
+    });
+
+    it('removes a dish picture after confirming, and keeps it when left alone', async () => {
+        const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons) => {
+            buttons?.find(button => button.style === 'destructive')?.onPress?.();
+        });
+        const dish: Dish = {
+            id: 7, name: 'Shake', servings: 1, totalCalories: 0, totalProtein: 0, totalCarbs: 0, totalFat: 0, totalPrice: 0,
+            image: DISH_IMAGE_REFERENCES[3]?.svg ?? null, ingredients: [{ ingredientId: 1, grams: 80 }], createdAt: '', updatedAt: '',
+        };
+        const onSave = jest.fn();
+        const { findByDisplayValue, getByTestId, queryByTestId, getByText } = renderWithTheme(
+            <AddDishModal visible onClose={jest.fn()} onSave={onSave} initialData={dish} isEditing />,
+        );
+        await findByDisplayValue('Shake');
+        expect(getByText('DishPictureField:hint')).toBeTruthy();
+
+        fireEvent.press(getByTestId('dish-save'));
+        expect(onSave).toHaveBeenLastCalledWith(expect.not.objectContaining({ image: expect.anything() }));
+
+        fireEvent.press(getByTestId('dish-picture'));
+        expect(queryByTestId('dish-picture')).toBeNull();
+        fireEvent.press(getByTestId('dish-save'));
+        expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ image: null }));
+        alertSpy.mockRestore();
     });
 
     it('refuses to save without a name', async () => {

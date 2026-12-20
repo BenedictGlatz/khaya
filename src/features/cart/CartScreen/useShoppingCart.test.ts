@@ -17,7 +17,7 @@ const oats: Ingredient = {
 const salt: Ingredient = { ...oats, id: 2, name: 'Salt', gramsInStock: 1000, storeSection: null };
 const porridge: Dish = {
     id: 5, name: 'Porridge', servings: 1, totalCalories: 0, totalProtein: 0, totalCarbs: 0, totalFat: 0,
-    totalPrice: 0, ingredients: [{ ingredientId: 1, grams: 600 }, { ingredientId: 2, grams: 5 }], createdAt: '', updatedAt: '',
+    totalPrice: 0, image: null, ingredients: [{ ingredientId: 1, grams: 600 }, { ingredientId: 2, grams: 5 }], createdAt: '', updatedAt: '',
 };
 
 describe('useShoppingCart', () => {

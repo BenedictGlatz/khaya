@@ -71,6 +71,8 @@ export const listDishes = async (context: ToolContext): Promise<unknown> => {
             id: dish.id,
             name: dish.name,
             servings: dish.servings,
+            // Whether it has a picture (set_dish_image); the SVG itself stays out to keep this short.
+            hasImage: typeof dish.image === 'string' && dish.image !== '',
             perServing: roundedMacros(mealEntryNutrition(dish, 1)),
             ingredients: (Array.isArray(dish.ingredients) ? dish.ingredients : []).map(line => ({
                 ingredientId: line.ingredientId,

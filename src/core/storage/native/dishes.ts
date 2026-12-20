@@ -2,6 +2,7 @@ import { getDatabase } from './connection';
 import { createLogger } from '@core/logger';
 import { getIngredientByIdFromDB } from './ingredients';
 import type { Dish, DishIngredient, DishInput, SaveResult } from '../types';
+import { storedDishImage } from '../storedDishImage';
 
 const logger = createLogger('DB:dishes');
 
@@ -15,6 +16,8 @@ interface DishRow {
     total_carbs: number;
     total_fat: number;
     total_price: number;
+    /** Missing in rows read before the column existed. */
+    image?: string | null;
     created_at: string;
     updated_at: string;
 }
@@ -67,6 +70,7 @@ const toDish = (row: DishRow, ingredients: DishIngredient[]): Dish => ({
     totalFat: row.total_fat,
     totalPrice: row.total_price,
     ingredients,
+    image: row.image ?? null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
 });
@@ -96,10 +100,10 @@ export const saveDishToDB = async (dish: DishInput): Promise<SaveResult<number>>
         const { totalCalories, totalProtein, totalCarbs, totalFat, totalPrice } = await computeDishTotals(dish.ingredients);
 
         const result = await database.runAsync(
-            `INSERT INTO dishes (name, servings, total_calories, total_protein, total_carbs, total_fat, total_price, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            `INSERT INTO dishes (name, servings, total_calories, total_protein, total_carbs, total_fat, total_price, image, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [dish.name, dish.servings || 1, totalCalories, totalProtein, totalCarbs, totalFat, totalPrice,
-                new Date().toISOString(), new Date().toISOString()],
+                storedDishImage(dish.image), new Date().toISOString(), new Date().toISOString()],
         );
 
         const dishId = result.lastInsertRowId;
@@ -190,6 +194,10 @@ export const updateDishInDB = async (id: number, dish: DishInput): Promise<boole
             [dish.name, dish.servings || 1, totalCalories, totalProtein, totalCarbs, totalFat, totalPrice,
                 new Date().toISOString(), id],
         );
+        // Left out, the picture stays as it is; null removes it.
+        if (dish.image !== undefined) {
+            await database.runAsync('UPDATE dishes SET image = ? WHERE id = ?', [storedDishImage(dish.image), id]);
+        }
 
         // Delete old ingredients and insert new ones
         await database.runAsync('DELETE FROM dish_ingredients WHERE dish_id = ?', [id]);

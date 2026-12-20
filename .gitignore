@@ -45,3 +45,6 @@ yarn-error.*
 # test coverage & reports
 coverage/
 reports/
+
+# Local notes and prompts for Claude; not part of the project
+Claude outputs/

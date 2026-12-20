@@ -98,7 +98,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **1008 tests across 182 suites, all passing.** A drop in that count means a test file
+Test baseline: **1079 tests across 190 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -208,13 +208,13 @@ its test and an `index.ts` barrel.
 
 ```
 src/
-  core/         storage/ calculations/ backup/ haptics/ healthImport/ share/ sync/ logger/
+  core/         storage/ calculations/ backup/ haptics/ healthImport/ share/ sync/ logger/ dishImage/
                 constants/ utils/                                    -> @core
   shared/       Button/ InputField/ ConfirmModal/ DatePickerModal/ BottomNav/ TopFade/ pageTint/
                 HapticSwitch/ HapticPressOverlay/ SearchField/ SelectionBar/ SelectionCheckbox/
                 SectionHeader/ ScreenHeader/ Card/ IconButton/ Tag/ ProgressBar/ MacroBars/
                 SegmentedControl/ CheckCircle/ FloatingAddButton/ SelectableRow/ SheetHeader/ Dialog/
-                MealArt/ ArcGauge/ Chameleon/ EmptyState/ FilterChips/ MacroShareBar/ BottomSheet/
+                MealArt/ DishImage/ ArcGauge/ Chameleon/ EmptyState/ FilterChips/ MacroShareBar/ BottomSheet/
                 useLoadWhenShown/ useSelection/ useGoalProfile/ useUsualMeals/
                 useSheetInsets/ useAppResume/
                 icons/                                               -> @shared
@@ -228,7 +228,7 @@ src/
                 CreatePresetPage/ DraftSlotSection/ PresetDialogModal/
                 EatenCheckbox/ MealPrepNote/
     cart/       CartScreen/
-    dishes/     DishesScreen/ AddDishModal/ DishGroupSection/ DishTile/
+    dishes/     DishesScreen/ AddDishModal/ DishGroupSection/ DishTile/ DishPictureField/
     ingredients/ IngredientsScreen/ AddIngredientModal/ IngredientSectionCard/ IngredientRow/
                 StockFilterTiles/
     profile/    WelcomeScreen/ ProfileSetupScreen/
@@ -245,7 +245,7 @@ and `functions/.well-known/`, a dot folder that `.eslintignore` and `server/tsco
 explicitly, since both tools skip dot folders otherwise),
 each a one-line hand-off to `server/`, which has the logic, its tests and its own `tsconfig.json`
 (Workers types, no DOM, no React Native). That `tsconfig.json` maps `@core/*` too, so server code
-may import the app's **pure** modules (`@core/calculations`, `@core/utils/dates`, `@core/sync/records`)
+may import the app's **pure** modules (`@core/calculations`, `@core/utils/dates`, `@core/sync/records`, `@core/dishImage`)
 and work things out exactly as the app does; never a module that reaches React Native, AsyncStorage
 or the DOM. `wrangler.toml` binds the D1 database and the Access
 settings. A test or helper inside `functions/` would become a route, so none goes there. Server tests that need
@@ -314,7 +314,7 @@ round tick; without `onToggle` it only shows the state, for a row that takes the
 (`compact`, with an `icon`), `FloatingAddButton`, `SelectableRow` (a list row that opens on a tap and is
 chosen on a long press, as the dishes and ingredients), `SearchField`, `InputField`, `SheetHeader` (the
 title, a subtitle and round close button of a sheet), `BottomSheet` (a sheet sliding up from the bottom), `Dialog` (every small dialog in the middle of the screen),
-`ArcGauge` (the calorie arc), `MealArt` (a meal's picture), `FilterChips` (a row of chips filtering a list), `MacroShareBar` (the macros' share of the calories in one bar), `EmptyState` (the chameleon's card on an
+`ArcGauge` (the calorie arc), `MealArt` (a meal's picture), `DishImage` (a dish's own picture, an SVG Claude drew, ADR 0025), `FilterChips` (a row of chips filtering a list), `MacroShareBar` (the macros' share of the calories in one bar), `EmptyState` (the chameleon's card on an
 empty page), and the floating `BottomNav`. A look two screens share becomes a part in `@shared` first.
 
 `src/i18n/i18n.ts` initialises i18next with `en` and `de` synchronously, starting in the device

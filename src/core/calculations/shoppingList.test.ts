@@ -28,6 +28,7 @@ const dish = (id: number, ingredients: Dish['ingredients']): Dish => ({
     id,
     name: `Dish ${id}`,
     servings: 1,
+    image: null,
     totalCalories: 0,
     totalProtein: 0,
     totalCarbs: 0,

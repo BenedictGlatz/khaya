@@ -10,6 +10,7 @@ import { useTranslations } from '@i18n/useTranslations';
 import type { Dish } from '@core/storage/types';
 import SelectableRow from '@shared/SelectableRow';
 import MealArt from '@shared/MealArt';
+import DishImage, { hasDishImage } from '@shared/DishImage';
 import MacroShareBar from '@shared/MacroShareBar';
 import type { DishGroupKey } from '../dishGroups';
 import strings from './DishTile.i18n';
@@ -41,7 +42,7 @@ const DishTile = ({ dish, meal, selecting, checked, onPress, onLongPress }: Dish
     const { colors } = useTheme();
     const { t, language } = useTranslations(strings);
     const styles = createStyles(colors);
-    const hasPicture = meal === 'breakfast' || meal === 'lunch' || meal === 'dinner';
+    const hasMealArt = meal === 'breakfast' || meal === 'lunch' || meal === 'dinner';
 
     return (
         <SelectableRow
@@ -55,7 +56,9 @@ const DishTile = ({ dish, meal, selecting, checked, onPress, onLongPress }: Dish
             label={dish.name}
         >
             <View style={styles.top}>
-                {hasPicture ? (
+                {hasDishImage(dish.image) ? (
+                    <View style={styles.art}><DishImage image={dish.image} size={ART_SIZE} fallback={null} testID={`dish-image-${dish.id}`} /></View>
+                ) : hasMealArt ? (
                     <View style={styles.art}><MealArt kind={meal} size={ART_SIZE} /></View>
                 ) : (
                     <View style={[styles.art, styles.letterArt]}>

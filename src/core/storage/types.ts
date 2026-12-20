@@ -141,6 +141,11 @@ export interface Dish {
     totalFat: number;
     totalPrice: number;
     ingredients: DishIngredient[];
+    /**
+     * The dish's picture: an SVG Claude drew over MCP, as `validateDishImage`
+     * wrote it (ADR 0025), or null for none. Missing in dishes stored before.
+     */
+    image: string | null;
     createdAt: ISODateTime;
     updatedAt: ISODateTime;
 }
@@ -150,6 +155,8 @@ export interface DishInput {
     name: string;
     servings?: number;
     ingredients: DishIngredient[];
+    /** The picture to store; left out, an update keeps the dish's picture, a new dish has none. */
+    image?: string | null;
 }
 
 // ==================== MEAL PLANS ====================
