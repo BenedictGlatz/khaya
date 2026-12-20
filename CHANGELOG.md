@@ -74,6 +74,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The date dialog picks the day, month and year on three wheels with one highlight across them: a tap or a turn of a wheel chooses, and the wheel settles on the entry in the middle. The weight dialog shows the weight big between − and + buttons that step it by 0.1 kg (from the last weigh-in when the field is empty) and names the last weigh-in below it.
 - The goal phase is chosen in a sheet: each phase with its sign, what it does and the daily target it gives, and below the phase's start and end to change. Switching a running phase early asks in a dialog that shows the daily target before and after (old › new kcal).
 - The ingredient form follows the redesign: a back arrow, its fields in three cards under small headings, the macros named in their colours, and the store section as a row that opens a sheet of all sections. There a tap chooses one, the pencil renames it (with a bin to delete it), and holding and dragging still sorts them.
 - The dish form follows the redesign: a back arrow, the dish's picture beside its name, servings stepped with − and +, the calories and macros of one serving, the ingredients together in one card with a cross to take one out, and a Delete button beside Save.

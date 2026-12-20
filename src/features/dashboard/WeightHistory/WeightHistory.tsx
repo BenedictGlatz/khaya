@@ -39,7 +39,7 @@ const WeightHistory = ({ initialWeight = 0 }: WeightHistoryProps): ReactElement 
     const styles = createStyles(colors);
     const { width: screenWidth } = useWindowDimensions();
     const [isLogging, setIsLogging] = useState(false);
-    const { view, setView, points, currentWeight, todayWeight, saveEntry } = useWeightHistory(initialWeight);
+    const { view, setView, points, currentWeight, todayWeight, lastEntry, saveEntry } = useWeightHistory(initialWeight);
 
     return (
         <View>
@@ -68,6 +68,7 @@ const WeightHistory = ({ initialWeight = 0 }: WeightHistoryProps): ReactElement 
             <WeightInputModal
                 visible={isLogging}
                 todayWeight={todayWeight}
+                lastEntry={lastEntry}
                 onClose={() => setIsLogging(false)}
                 onSave={saveEntry}
             />

@@ -160,3 +160,6 @@ export const STARTUP_FADE_MS = 280;
 
 /** The servings a dish's recipe can make, stepped in the dish form. */
 export const DISH_SERVINGS_LIMITS = { min: 1, max: 20 } as const;
+
+/** How much the weight dialog's − and + change the weight, in kg. */
+export const WEIGHT_STEP_KG = 0.1;
