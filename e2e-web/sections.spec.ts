@@ -41,6 +41,27 @@ test('a section dragged up on the shopping list comes first, with its items', as
     await expect(page.getByTestId('cart-item-2')).toBeVisible();
 });
 
+test('the last section, reached by scrolling down, can be dragged to the top (#268)', async ({ page }) => {
+    await openApp(page, STORE);
+    await openTab(page, 'cart', 'screen-cart');
+    const dairy = page.getByTestId('cart-section-3');
+    // Dairy starts under the tab bar on this small screen: scrolled to the middle first.
+    await dairy.scrollIntoViewIfNeeded();
+    await dairy.evaluate(element => element.scrollIntoView({ block: 'center' }));
+    const before = await dairy.boundingBox();
+
+    // Held, the list folds to its headers; Dairy stays under the finger and follows it up.
+    const movesCancelled = await longPressDrag(page, dairy, -300, async () => {
+        const midway = await dairy.boundingBox();
+        expect(midway?.y ?? 0).toBeLessThan((before?.y ?? 0) - 60);
+    });
+    expect(movesCancelled).toBe(true);
+
+    await expect.poll(() => stored(page, '@fit_fuel_setting_section_names'))
+        .toEqual({ 1: 'Dairy', 2: 'Produce', 3: 'Bakery' });
+    expect(await sectionsOf(page)).toEqual({ Apples: '2', Bread: '3', Milk: '1' });
+});
+
 test('a section held by its name follows the finger in the sections sheet, and the ingredient keeps it', async ({ page }) => {
     await openApp(page, STORE);
     await openTab(page, 'ingredients', 'screen-ingredients');

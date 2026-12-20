@@ -161,6 +161,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Shopping list: a section reached by scrolling down can be held and dragged to another place again; it stays under the finger while the list folds (#268).
 - The chameleon sits in the middle of its round wash on the loading screen, the welcome screen and empty pages; the drawing sat low in its box (#243).
 - iPhone web app: holding a row to drag it (store sections, the cards on Start) no longer marks a large part of the page; text fields still select their text (#329).
 - Swiping to or from the shopping list, the strip under the iPhone status bar blends smoothly between dark and the list's green as the finger moves, instead of jumping halfway; the list's green header blends the same way, so both look alike mid-swipe (#330).
