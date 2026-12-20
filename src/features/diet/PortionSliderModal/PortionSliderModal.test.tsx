@@ -17,7 +17,7 @@ const ingredients = [ingredient(1, 'Pasta', 350), ingredient(2, 'Sauce', 50)];
 // For 4: 125 g pasta and 200 g sauce a portion.
 const bologneseDish: Dish = {
     id: 5, name: 'Bolognese', servings: 4, totalCalories: 2150, totalProtein: 130, totalCarbs: 0, totalFat: 0, totalPrice: 2.6,
-    image: null, ingredients: [{ ingredientId: 1, grams: 500 }, { ingredientId: 2, grams: 800 }], createdAt: '', updatedAt: '',
+    image: null, mealKind: null, ingredients: [{ ingredientId: 1, grams: 500 }, { ingredientId: 2, grams: 800 }], createdAt: '', updatedAt: '',
 };
 
 const renderModal = (meal: MealPlanEntry | null, onSave = jest.fn(), onClose = jest.fn(), dish?: Dish, onRemove = jest.fn()) => render(

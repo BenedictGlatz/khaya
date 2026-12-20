@@ -3,6 +3,7 @@ import { createLogger } from '@core/logger';
 import { STORAGE_KEYS, nextId } from './keys';
 import type { Dish, DishIngredient, DishInput, Ingredient, SaveResult } from '../types';
 import { storedDishImage } from '../storedDishImage';
+import { readDishMealKind } from '@core/utils/dishMealKind';
 
 const logger = createLogger('WebDB:dishes');
 
@@ -31,8 +32,8 @@ const computeDishTotals = (items: DishIngredient[], allIngredients: Ingredient[]
     return totals;
 };
 
-// Dishes stored before pictures existed have no `image`; they read as having none.
-const withImageField = (dish: Dish): Dish => ({ ...dish, image: dish.image ?? null });
+// Dishes stored before pictures or meal kinds existed have no `image` or `mealKind`; they read as having none.
+const withImageField = (dish: Dish): Dish => ({ ...dish, image: dish.image ?? null, mealKind: readDishMealKind(dish.mealKind) });
 
 // ==================== DISHES ====================
 
@@ -58,6 +59,7 @@ export const saveDishToDB = async (dish: DishInput): Promise<SaveResult<number>>
             ingredients: dish.ingredients,
             totalCalories, totalProtein, totalCarbs, totalFat, totalPrice,
             image: storedDishImage(dish.image),
+            mealKind: readDishMealKind(dish.mealKind),
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
         };
@@ -128,6 +130,8 @@ export const updateDishInDB = async (id: number, dish: DishInput): Promise<boole
             ...stored,
             // Left out, the picture stays as it is; null removes it.
             image: dish.image === undefined ? (stored.image ?? null) : storedDishImage(dish.image),
+            // The same for the meal it is filed under (#341).
+            mealKind: readDishMealKind(dish.mealKind === undefined ? stored.mealKind : dish.mealKind),
             name: dish.name,
             servings: dish.servings || 1,
             ingredients: dish.ingredients,

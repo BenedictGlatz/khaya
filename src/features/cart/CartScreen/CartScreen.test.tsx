@@ -25,7 +25,7 @@ const rice: Ingredient = {
 };
 const riceBowl: Dish = {
     id: 9, name: 'Rice bowl', servings: 1, totalCalories: 0, totalProtein: 0, totalCarbs: 0, totalFat: 0,
-    totalPrice: 0, image: null, ingredients: [{ ingredientId: 1, grams: 300 }], createdAt: '', updatedAt: '',
+    totalPrice: 0, image: null, mealKind: null, ingredients: [{ ingredientId: 1, grams: 300 }], createdAt: '', updatedAt: '',
 };
 
 describe('CartScreen', () => {

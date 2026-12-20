@@ -77,3 +77,23 @@ describe('native dish pictures', () => {
         expect((await dishes.getDishByIdFromDB(idOf(saved)))?.image).toBe(storedShake());
     });
 });
+
+// The meal a dish is filed under (#341) follows the picture's rules.
+describe('native dish meal kind', () => {
+    it('adds the column to an old database, stores the meal kind, keeps it when left out and clears it on null', async () => {
+        mockDatabase.sqlite.exec(`CREATE TABLE dishes (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, servings INTEGER DEFAULT 1,
+            total_calories REAL DEFAULT 0, total_protein REAL DEFAULT 0, total_carbs REAL DEFAULT 0, total_fat REAL DEFAULT 0,
+            total_price REAL DEFAULT 0, image TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+            INSERT INTO dishes (id, name, created_at, updated_at) VALUES (1, 'Old', '', '');`);
+        const { connection, dishes } = load();
+        await connection.getDatabase();
+        expect((await dishes.getDishByIdFromDB(1))?.mealKind).toBeNull();
+
+        const id = idOf(await dishes.saveDishToDB({ name: 'Porridge', ingredients: [], mealKind: 'breakfast' }));
+        expect((await dishes.getDishByIdFromDB(id))?.mealKind).toBe('breakfast');
+        await dishes.updateDishInDB(id, { name: 'Oat porridge', ingredients: [] });
+        expect((await dishes.getDishByIdFromDB(id))?.mealKind).toBe('breakfast');
+        await dishes.updateDishInDB(id, { name: 'Oat porridge', ingredients: [], mealKind: null });
+        expect((await dishes.getDishByIdFromDB(id))?.mealKind).toBeNull();
+    });
+});

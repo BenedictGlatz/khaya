@@ -5,7 +5,7 @@ const dish = (id: number, name: string, ingredientIds: number[]): Dish => ({
     id,
     name,
     servings: 1,
-    image: null, ingredients: ingredientIds.map(ingredientId => ({ ingredientId, grams: 100 })),
+    image: null, mealKind: null, ingredients: ingredientIds.map(ingredientId => ({ ingredientId, grams: 100 })),
     totalCalories: 0,
     totalProtein: 0,
     totalCarbs: 0,

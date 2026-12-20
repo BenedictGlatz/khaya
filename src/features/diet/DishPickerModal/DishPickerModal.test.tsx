@@ -6,7 +6,7 @@ import DishPickerModal from './DishPickerModal';
 
 const dish = (id: number, name: string): Dish => ({
     id, name, servings: 1, totalCalories: 500, totalProtein: 30, totalCarbs: 50, totalFat: 10, totalPrice: 2,
-    image: null, ingredients: [], createdAt: '', updatedAt: '',
+    image: null, mealKind: null, ingredients: [], createdAt: '', updatedAt: '',
 });
 
 const renderPicker = (onSelect = jest.fn()) => render(

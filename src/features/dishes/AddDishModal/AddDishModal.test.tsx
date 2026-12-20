@@ -47,14 +47,14 @@ describe('AddDishModal', () => {
         const createTexts = getAllByText('AddDishModal:createDish');
         fireEvent.press(createTexts[createTexts.length - 1]!);
         await waitFor(() =>
-            expect(onSave).toHaveBeenCalledWith({ name: 'Porridge', servings: 2, ingredients: [{ ingredientId: 1, grams: 100 }] }),
+            expect(onSave).toHaveBeenCalledWith({ name: 'Porridge', servings: 2, ingredients: [{ ingredientId: 1, grams: 100 }], mealKind: null }),
         );
     });
 
     it('fills the form from the dish being edited', async () => {
         const dish: Dish = {
             id: 7, name: 'Porridge', servings: 3, totalCalories: 0, totalProtein: 0, totalCarbs: 0, totalFat: 0,
-            totalPrice: 0, image: null, ingredients: [{ ingredientId: 1, grams: 80 }], createdAt: '', updatedAt: '',
+            totalPrice: 0, image: null, mealKind: null, ingredients: [{ ingredientId: 1, grams: 80 }], createdAt: '', updatedAt: '',
         };
         const { findByDisplayValue, getByText } = renderWithTheme(
             <AddDishModal visible onClose={jest.fn()} onSave={jest.fn()} initialData={dish} isEditing />,
@@ -64,10 +64,29 @@ describe('AddDishModal', () => {
         expect(getByText('AddDishModal:editDish')).toBeTruthy();
     });
 
+    it('files a dish under a meal, and back to automatic (#341)', async () => {
+        const dish: Dish = {
+            id: 7, name: 'Porridge', servings: 1, totalCalories: 0, totalProtein: 0, totalCarbs: 0, totalFat: 0,
+            totalPrice: 0, image: null, mealKind: 'breakfast', ingredients: [{ ingredientId: 1, grams: 80 }], createdAt: '', updatedAt: '',
+        };
+        const onSave = jest.fn();
+        const { findByDisplayValue, getByTestId } = renderWithTheme(
+            <AddDishModal visible onClose={jest.fn()} onSave={onSave} initialData={dish} isEditing />,
+        );
+        await findByDisplayValue('Porridge');
+        expect(getByTestId('dish-category-breakfast').props.accessibilityState).toEqual({ selected: true });
+        fireEvent.press(getByTestId('dish-category-lunch'));
+        fireEvent.press(getByTestId('dish-save'));
+        expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ mealKind: 'lunch' }));
+        fireEvent.press(getByTestId('dish-category-auto'));
+        fireEvent.press(getByTestId('dish-save'));
+        expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ mealKind: null }));
+    });
+
     it('offers to delete only a dish being edited', async () => {
         const dish: Dish = {
             id: 7, name: 'Porridge', servings: 3, totalCalories: 0, totalProtein: 0, totalCarbs: 0, totalFat: 0,
-            totalPrice: 0, image: null, ingredients: [{ ingredientId: 1, grams: 80 }], createdAt: '', updatedAt: '',
+            totalPrice: 0, image: null, mealKind: null, ingredients: [{ ingredientId: 1, grams: 80 }], createdAt: '', updatedAt: '',
         };
         const onDelete = jest.fn();
         const { findByDisplayValue, getByTestId, rerender, queryByTestId } = renderWithTheme(
@@ -84,7 +103,7 @@ describe('AddDishModal', () => {
     it('takes a line out with its cross', async () => {
         const dish: Dish = {
             id: 7, name: 'Porridge', servings: 1, totalCalories: 0, totalProtein: 0, totalCarbs: 0, totalFat: 0,
-            totalPrice: 0, image: null, ingredients: [{ ingredientId: 1, grams: 80 }], createdAt: '', updatedAt: '',
+            totalPrice: 0, image: null, mealKind: null, ingredients: [{ ingredientId: 1, grams: 80 }], createdAt: '', updatedAt: '',
         };
         const { findByDisplayValue, getByTestId, getByText } = renderWithTheme(
             <AddDishModal visible onClose={jest.fn()} onSave={jest.fn()} initialData={dish} isEditing />,
@@ -100,7 +119,7 @@ describe('AddDishModal', () => {
         });
         const dish: Dish = {
             id: 7, name: 'Shake', servings: 1, totalCalories: 0, totalProtein: 0, totalCarbs: 0, totalFat: 0, totalPrice: 0,
-            image: DISH_IMAGE_REFERENCES[3]?.svg ?? null, ingredients: [{ ingredientId: 1, grams: 80 }], createdAt: '', updatedAt: '',
+            image: DISH_IMAGE_REFERENCES[3]?.svg ?? null, mealKind: null, ingredients: [{ ingredientId: 1, grams: 80 }], createdAt: '', updatedAt: '',
         };
         const onSave = jest.fn();
         const { findByDisplayValue, getByTestId, queryByTestId, getByText } = renderWithTheme(

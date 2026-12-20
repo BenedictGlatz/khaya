@@ -16,6 +16,7 @@ import DishAvatar from '@shared/DishAvatar';
 import type { MealArtKind } from '@shared/MealArt';
 import { FONT_FAMILY } from '@theme/typography';
 import { LIST_ITEM_RADIUS, PAGE_PADDING, SMALL_EDGE_WIDTH } from '@theme/surfaces';
+import { mainMealOf } from '@shared/useUsualMeals';
 import strings from './DishPickerModal.i18n';
 
 // Size from the design: the round + button.
@@ -60,8 +61,8 @@ const DishPickerModal = ({ visible, slot, slotLabel, dishes, usualMeals, onSelec
     }
 
     const matching = dishes.filter(dish => matchesSearch(dish.name, search));
-    const usual = matching.filter(dish => usualMeals.get(dish.id) === meal);
-    const others = matching.filter(dish => usualMeals.get(dish.id) !== meal);
+    const usual = matching.filter(dish => mainMealOf(dish, usualMeals) === meal);
+    const others = matching.filter(dish => mainMealOf(dish, usualMeals) !== meal);
 
     // One dish: its picture (a snack shows its first letter), name and values, and a +.
     const renderDish = (dish: Dish, index: number): ReactElement => {
@@ -74,7 +75,7 @@ const DishPickerModal = ({ visible, slot, slotLabel, dishes, usualMeals, onSelec
                 accessibilityLabel={t('add', { name: dish.name })}
                 testID={`picker-dish-${dish.id}`}
             >
-                <DishAvatar name={dish.name} image={dish.image} kind={usualMeals.get(dish.id) ?? meal} />
+                <DishAvatar name={dish.name} image={dish.image} kind={mainMealOf(dish, usualMeals) ?? meal} />
                 <View style={styles.info}>
                     <Text style={styles.name} numberOfLines={2}>{dish.name}</Text>
                     <Text style={styles.macros}>

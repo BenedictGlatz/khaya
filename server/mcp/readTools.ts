@@ -12,6 +12,7 @@ import type { ToolArguments } from './toolInput';
 import { DATA_KEYS, WHOLE_ENTRY, readList, readParts } from './userRecords';
 import type { ToolContext } from './userRecords';
 import { loadDishHabits } from './slotHabits';
+import { readDishMealKind } from '@core/utils/dishMealKind';
 
 /** How many days `get_week_plan` returns at most. */
 export const MAX_PLAN_DAYS = 31;
@@ -73,6 +74,8 @@ export const listDishes = async (context: ToolContext): Promise<unknown> => {
             servings: dish.servings,
             // Whether it has a picture (set_dish_image); the SVG itself stays out to keep this short.
             hasImage: typeof dish.image === 'string' && dish.image !== '',
+            // The meal the user filed it under (#341), or null: then only its usual slots say.
+            mealKind: readDishMealKind(dish.mealKind),
             perServing: roundedMacros(mealEntryNutrition(dish, 1)),
             ingredients: (Array.isArray(dish.ingredients) ? dish.ingredients : []).map(line => ({
                 ingredientId: line.ingredientId,

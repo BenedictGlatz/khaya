@@ -10,7 +10,7 @@ const ingredients = [ingredient(1, 'Pasta'), ingredient(2, 'Sauce'), ingredient(
 // Bolognese for 4: 125 g pasta and 200 g sauce a portion.
 const bolognese: Dish = {
     id: 7, name: 'Bolognese', servings: 4, totalCalories: 1300, totalProtein: 130, totalCarbs: 130, totalFat: 13, totalPrice: 2.6,
-    image: null, ingredients: [{ ingredientId: 1, grams: 500 }, { ingredientId: 2, grams: 800 }], createdAt: '', updatedAt: '',
+    image: null, mealKind: null, ingredients: [{ ingredientId: 1, grams: 500 }, { ingredientId: 2, grams: 800 }], createdAt: '', updatedAt: '',
 };
 
 describe('tuningRows', () => {

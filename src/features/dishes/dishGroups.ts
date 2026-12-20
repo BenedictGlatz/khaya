@@ -1,7 +1,9 @@
-// The dish list grouped by the meal each dish is usually planned for (#243;
-// see `usualMealOfDishes` in `@shared/useUsualMeals`). Pure, no React.
+// The dish list grouped by the meal each dish belongs to (#243): the one the
+// user filed it under (#341), else the one it is usually planned for (see
+// `mainMealOf` in `@shared/useUsualMeals`). Pure, no React.
 import type { Dish } from '@core/storage/types';
 import type { MealArtKind } from '@shared/MealArt';
+import { mainMealOf } from '@shared/useUsualMeals';
 
 /** A group of the dish list: a meal of the day, or the dishes never planned. */
 export type DishGroupKey = MealArtKind | 'unplanned';
@@ -16,8 +18,8 @@ export interface DishGroup {
 }
 
 /**
- * The dishes grouped by their usual meal, in the order of the day, the never
- * planned ones last. Empty groups are left out; each group keeps the dishes'
+ * The dishes grouped by their main meal, in the order of the day, the ones
+ * neither filed nor planned last. Empty groups are left out; each group keeps the dishes'
  * order.
  * @param dishes - The dishes to group
  * @param usualMeals - Each dish's usual meal, from `usualMealOfDishes`
@@ -26,7 +28,7 @@ export interface DishGroup {
 export const groupDishesByMeal = (dishes: readonly Dish[], usualMeals: ReadonlyMap<number, MealArtKind>): DishGroup[] => {
     const groups: DishGroup[] = [];
     for (const key of DISH_GROUP_ORDER) {
-        const inGroup = dishes.filter(dish => (usualMeals.get(dish.id) ?? 'unplanned') === key);
+        const inGroup = dishes.filter(dish => (mainMealOf(dish, usualMeals) ?? 'unplanned') === key);
         if (inGroup.length > 0) groups.push({ key, dishes: inGroup });
     }
     return groups;
