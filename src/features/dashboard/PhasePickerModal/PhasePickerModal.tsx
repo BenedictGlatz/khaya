@@ -1,79 +1,133 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
-import type { GoalPhase } from '@core/calculations';
-import Dialog from '@shared/Dialog';
 import { TEXT } from '@theme/typography';
-import { LIST_ITEM_GAP, LIST_ITEM_PADDING, LIST_ITEM_RADIUS, SMALL_EDGE_WIDTH } from '@theme/surfaces';
+import { FIELD_RADIUS, LIST_ITEM_RADIUS, PAGE_PADDING, SMALL_EDGE_WIDTH } from '@theme/surfaces';
+import type { GoalPhase } from '@core/calculations';
+import { useTranslations } from '@i18n/useTranslations';
+import BottomSheet from '@shared/BottomSheet';
+import SheetHeader from '@shared/SheetHeader';
+import CheckCircle from '@shared/CheckCircle';
+import { PhaseIcon } from '@features/dashboard/DashboardIcons';
+import strings from './PhasePickerModal.i18n';
 
-// Narrower than a dialog with text: three short names.
-const PICKER_MAX_WIDTH = 320;
+// The round wash behind a phase's sign.
+const ICON_CIRCLE = 46;
 
-/** One phase the picker offers. */
+/** One phase the sheet offers. */
 export interface PhaseOption {
     id: GoalPhase;
     label: string;
-    /** The dot shown next to the name. */
-    color: string;
+    /** The daily calorie target the phase gives; left out when unknown (no profile yet). */
+    calories?: number;
 }
 
 /** Props of {@link PhasePickerModal}. */
 export interface PhasePickerModalProps {
     visible: boolean;
-    title: string;
     options: PhaseOption[];
     selected: GoalPhase;
     onSelect: (phase: GoalPhase) => void;
     onClose: () => void;
+    /** The phase's start and end, as shown. */
+    startText: string;
+    endText: string;
+    /** Called from the date tiles, to open the date pickers. */
+    onPickStart: () => void;
+    onPickEnd: () => void;
 }
 
 /**
- * A dialog listing the goal phases, the current one highlighted.
+ * The sheet that chooses the goal phase (#243): each phase with its sign, what it does and the
+ * daily target it gives, the current one ticked; below, the phase's start and end, each a tile
+ * that opens its date picker.
  * @param props - Component props, see {@link PhasePickerModalProps}
- * @returns The rendered dialog
+ * @returns The sheet
  */
-const PhasePickerModal = ({ visible, title, options, selected, onSelect, onClose }: PhasePickerModalProps): ReactElement => {
+const PhasePickerModal = ({
+    visible, options, selected, onSelect, onClose, startText, endText, onPickStart, onPickEnd,
+}: PhasePickerModalProps): ReactElement => {
     const { colors } = useTheme();
+    const { t, language } = useTranslations(strings);
     const styles = createStyles(colors);
 
+    const describe = (option: PhaseOption): string => {
+        const hint = t(option.id);
+        if (option.calories === undefined || option.calories <= 0) return hint;
+        return t('withCalories', { hint, calories: Math.round(option.calories).toLocaleString(language) });
+    };
+
     return (
-        <Dialog visible={visible} onClose={onClose} title={title} style={styles.dialog}>
-            <View style={styles.options}>
+        <BottomSheet visible={visible} onClose={onClose} testID="phase-sheet">
+            <SheetHeader title={t('title')} subtitle={t('subtitle')} onClose={onClose} closeTestID="phase-sheet-close" />
+            <ScrollView style={styles.scroll} contentContainerStyle={styles.body}>
                 {options.map(option => {
                     const isSelected = option.id === selected;
                     return (
-                        <TouchableOpacity
+                        <Pressable
                             key={option.id}
                             style={[styles.option, isSelected ? styles.optionSelected : null]}
                             onPress={() => onSelect(option.id)}
                             testID={`phase-option-${option.id}`}
-                            accessibilityRole="button"
+                            accessibilityRole="radio"
                             accessibilityState={{ selected: isSelected }}
                         >
-                            <View style={[styles.dot, { backgroundColor: option.color }]} />
-                            <Text style={[styles.optionText, isSelected ? styles.optionTextSelected : null]}>{option.label}</Text>
-                        </TouchableOpacity>
+                            <View style={styles.iconCircle}>
+                                <PhaseIcon phase={option.id} color={colors.primaryText} />
+                            </View>
+                            <View style={styles.texts}>
+                                <Text style={styles.name}>{option.label}</Text>
+                                <Text style={styles.description}>{describe(option)}</Text>
+                            </View>
+                            <CheckCircle checked={isSelected} quiet />
+                        </Pressable>
                     );
                 })}
-            </View>
-        </Dialog>
+
+                <Text style={styles.period}>{t('period')}</Text>
+                <View style={styles.dates}>
+                    <Pressable
+                        style={styles.dateTile}
+                        onPress={onPickStart}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('startSpoken', { date: startText })}
+                        testID="phase-sheet-start"
+                    >
+                        <Text style={styles.dateLabel}>{t('start')}</Text>
+                        <Text style={styles.dateValue}>{startText}</Text>
+                    </Pressable>
+                    <Pressable
+                        style={styles.dateTile}
+                        onPress={onPickEnd}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('endSpoken', { date: endText })}
+                        testID="phase-sheet-end"
+                    >
+                        <Text style={styles.dateLabel}>{t('end')}</Text>
+                        <Text style={styles.dateValue}>{endText}</Text>
+                    </Pressable>
+                </View>
+            </ScrollView>
+        </BottomSheet>
     );
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
-    dialog: {
-        maxWidth: PICKER_MAX_WIDTH,
+    scroll: {
+        flexGrow: 0,
     },
-    options: {
-        gap: LIST_ITEM_GAP,
+    body: {
+        paddingHorizontal: PAGE_PADDING,
+        gap: 12,
     },
     option: {
         flexDirection: 'row',
         alignItems: 'center',
-        padding: LIST_ITEM_PADDING,
+        gap: 14,
+        padding: 14,
         borderRadius: LIST_ITEM_RADIUS,
         borderWidth: SMALL_EDGE_WIDTH,
         borderColor: colors.edge,
@@ -83,18 +137,55 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         backgroundColor: colors.primarySoft,
         borderColor: colors.primary,
     },
-    dot: {
-        width: 12,
-        height: 12,
-        borderRadius: 6,
-        marginRight: 12,
+    iconCircle: {
+        width: ICON_CIRCLE,
+        height: ICON_CIRCLE,
+        borderRadius: ICON_CIRCLE / 2,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: colors.background,
     },
-    optionText: {
-        ...TEXT.link,
+    texts: {
+        flex: 1,
+        gap: 2,
+    },
+    name: {
+        ...TEXT.cardTitle,
+        fontSize: 19,
         color: colors.text,
     },
-    optionTextSelected: {
-        color: colors.primaryText,
+    description: {
+        ...TEXT.secondary,
+        color: colors.textSecondary,
+    },
+    period: {
+        ...TEXT.label,
+        color: colors.textSecondary,
+        marginTop: 10,
+        marginLeft: 4,
+    },
+    dates: {
+        flexDirection: 'row',
+        gap: 12,
+    },
+    dateTile: {
+        flex: 1,
+        gap: 2,
+        paddingVertical: 12,
+        paddingHorizontal: 18,
+        borderRadius: FIELD_RADIUS,
+        borderWidth: SMALL_EDGE_WIDTH,
+        borderColor: colors.edge,
+        backgroundColor: colors.surfaceLight,
+    },
+    dateLabel: {
+        ...TEXT.label,
+        color: colors.textSecondary,
+    },
+    dateValue: {
+        ...TEXT.cardTitle,
+        fontSize: 18,
+        color: colors.text,
     },
 });
 

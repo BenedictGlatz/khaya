@@ -5,26 +5,26 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, G, Path } from 'react-native-svg';
 import { useTheme } from '@theme/ThemeContext';
-import { PHASE_COLORS } from '@theme/colors';
 import type { ThemeColors } from '@theme/colors';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
 import { MIN_TOUCH_TARGET } from '@theme/surfaces';
 import type { GoalPhase } from '@core/calculations';
 import { formatDayMonthYear } from '@core/utils/dates';
 import { useTranslations } from '@i18n/useTranslations';
-import { ChevronDownIcon } from '@features/dashboard/DashboardIcons';
+import { ChevronDownIcon, PhaseIcon } from '@features/dashboard/DashboardIcons';
 import DatePickerModal from '@shared/DatePickerModal';
+import ConfirmModal from '@shared/ConfirmModal';
+import { ChevronRightIcon } from '@shared/icons';
 import SectionHeader from '@shared/SectionHeader';
 import Card from '@shared/Card';
 import PhasePickerModal from '@features/dashboard/PhasePickerModal';
 import Chameleon, { CHAMELEON_FOOT, CHAMELEON_VIEW } from '@shared/Chameleon';
 import { isPhaseRunning, phaseDay } from '@core/utils/phaseDates';
 import { BRANCH_PATH, BRANCH_VIEW, branchSpot } from '@features/dashboard/phaseBranch';
-import { confirmAlert } from '@core/utils/confirmAlert';
 import type { PhaseRange } from '@core/utils/phaseDates';
 import strings from './PhaseIndicator.i18n';
 
-const PHASE_ORDER: GoalPhase[] = ['bulk', 'cut', 'maintenance'];
+const PHASE_ORDER: GoalPhase[] = ['bulk', 'maintenance', 'cut'];
 const BRANCH_WIDTH = 7;
 // The chameleon's width in the branch's drawing units, and how far it sinks onto the branch.
 const CHAMELEON_WIDTH = 80;
@@ -59,15 +59,17 @@ type OpenDialog = 'phase' | 'start' | 'end' | null;
  */
 const PhaseIndicator = ({ phase, range, onPhaseChange, caloriesFor, onStartDateChange, onEndDateChange }: PhaseIndicatorProps): ReactElement => {
     const { colors } = useTheme();
-    const { t } = useTranslations(strings);
+    const { t, language } = useTranslations(strings);
     const styles = createStyles(colors);
     const [openDialog, setOpenDialog] = useState<OpenDialog>(null);
+    // The phase chosen while the current one still runs, waiting for the user to confirm the switch.
+    const [pendingSwitch, setPendingSwitch] = useState<GoalPhase | null>(null);
     const [branchWidth, setBranchWidth] = useState(0);
     const close = (): void => setOpenDialog(null);
 
     const today = phaseDay(range, new Date());
     const spot = branchSpot(today.progress, today.done);
-    const phaseOptions = PHASE_ORDER.map(id => ({ id, label: t(id), color: PHASE_COLORS[id] }));
+    const phaseOptions = PHASE_ORDER.map(id => ({ id, label: t(id), calories: caloriesFor(id) }));
 
     let dayText = t('dayOf', { day: today.day, total: today.total });
     if (today.done) dayText = t('done');
@@ -89,15 +91,13 @@ const PhaseIndicator = ({ phase, range, onPhaseChange, caloriesFor, onStartDateC
             onPhaseChange(selected);
             return;
         }
-        const message = t('switchMessage', {
-            current: t(phase),
-            next: t(selected),
-            end: formatDayMonthYear(range.end, '.'),
-            from: Math.round(caloriesFor(phase)),
-            to: Math.round(caloriesFor(selected)),
-        });
-        confirmAlert(t('switchTitle'), message, () => onPhaseChange(selected), t('switchConfirm'), { danger: false, icon: 'phase' });
+        setPendingSwitch(selected);
     };
+    const confirmSwitch = (): void => {
+        if (pendingSwitch !== null) onPhaseChange(pendingSwitch);
+        setPendingSwitch(null);
+    };
+    const calories = (value: number): string => Math.round(value).toLocaleString(language);
 
     const onBranchLayout = (event: LayoutChangeEvent): void => setBranchWidth(event.nativeEvent.layout.width);
     const branchHeight = (branchWidth * BRANCH_VIEW.height) / BRANCH_VIEW.width;
@@ -207,12 +207,38 @@ const PhaseIndicator = ({ phase, range, onPhaseChange, caloriesFor, onStartDateC
 
             <PhasePickerModal
                 visible={openDialog === 'phase'}
-                title={t('selectPhase')}
                 options={phaseOptions}
                 selected={phase}
                 onSelect={handleSelectPhase}
                 onClose={close}
+                startText={formatDayMonthYear(range.start, '.')}
+                endText={formatDayMonthYear(range.end, '.')}
+                onPickStart={() => setOpenDialog('start')}
+                onPickEnd={() => setOpenDialog('end')}
             />
+            {/* Ending a running phase early: what changes is the daily target, shown before and after. */}
+            <ConfirmModal
+                visible={pendingSwitch !== null}
+                icon={pendingSwitch ? <PhaseIcon phase={pendingSwitch} color={colors.primaryText} size={26} /> : undefined}
+                title={t('switchTitle')}
+                message={t('switchMessage', {
+                    current: t(phase),
+                    next: pendingSwitch ? t(pendingSwitch) : '',
+                    end: formatDayMonthYear(range.end, '.'),
+                })}
+                confirmText={t('switchConfirm')}
+                onConfirm={confirmSwitch}
+                onCancel={() => setPendingSwitch(null)}
+                confirmTestID="phase-switch-confirm"
+            >
+                {pendingSwitch ? (
+                    <View style={styles.calorieChange} testID="phase-switch-calories">
+                        <Text style={styles.caloriesBefore}>{calories(caloriesFor(phase))}</Text>
+                        <ChevronRightIcon color={colors.textSecondary} size={18} />
+                        <Text style={styles.caloriesAfter}>{t('kcal', { calories: calories(caloriesFor(pendingSwitch)) })}</Text>
+                    </View>
+                ) : null}
+            </ConfirmModal>
             <DatePickerModal
                 visible={openDialog === 'start'}
                 title={t('selectStartDate')}
@@ -232,6 +258,22 @@ const PhaseIndicator = ({ phase, range, onPhaseChange, caloriesFor, onStartDateC
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
+    calorieChange: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 12,
+        marginBottom: 22,
+    },
+    caloriesBefore: {
+        ...TEXT.cardTitle,
+        color: colors.textSecondary,
+        textDecorationLine: 'line-through',
+    },
+    caloriesAfter: {
+        ...TEXT.cardTitle,
+        color: colors.primaryText,
+    },
     card: {
         paddingVertical: 16,
         gap: 2,
