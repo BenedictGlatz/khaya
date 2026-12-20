@@ -4,7 +4,9 @@ import { defineTranslations } from '@i18n/defineTranslations';
 export default defineTranslations('SettingsMenu', {
     en: {
         general: 'General',
-        generalHint: 'Dark mode, language, week start, hints',
+        generalHint: 'Language, week start, hints',
+        appearance: 'Appearance',
+        appearanceHint: 'Dark mode, accent colour',
         goals: 'Profile & goals',
         goalsHint: 'Your profile, bulk and cut adjustments',
         cloud: 'Cloud & Apple Health',
@@ -25,7 +27,9 @@ export default defineTranslations('SettingsMenu', {
     },
     de: {
         general: 'Allgemein',
-        generalHint: 'Dunkelmodus, Sprache, Wochenbeginn, Hinweise',
+        generalHint: 'Sprache, Wochenbeginn, Hinweise',
+        appearance: 'Darstellung',
+        appearanceHint: 'Dunkelmodus, Akzentfarbe',
         goals: 'Profil & Ziele',
         goalsHint: 'Dein Profil, Anpassungen für Aufbau und Diät',
         cloud: 'Cloud & Apple Health',

@@ -98,7 +98,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **1112 tests across 198 suites, all passing.** A drop in that count means a test file
+Test baseline: **1128 tests across 201 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -301,8 +301,10 @@ are missing fields.
 
 ### Theme and i18n
 
-`ThemeContext` provides `{ isDarkMode, colors, toggleTheme, setDarkMode }`, persisted to
-AsyncStorage, defaulting to dark. Components take colors from `useTheme()` and build styles inside
+`ThemeContext` provides `{ isDarkMode, colors, toggleTheme, setDarkMode, themeMode, setThemeMode, accentHue,
+setAccentHue }`: the mode (dark, light or as the device, defaulting to dark) is kept in AsyncStorage on the device;
+the accent colour is one hue the user picks, a synced app setting from which `src/theme/accent.ts` derives
+`primary` and its kin with WCAG AA contrast ([ADR 0027](docs/adr/0027-accent-colour-from-a-hue.md)). Components take colors from `useTheme()` and build styles inside
 the component (`const styles = createStyles(colors)`), because a module-level `StyleSheet.create`
 cannot see the theme.
 Text and icons drawn on a `primary` fill use `colors.onPrimary`, not a hard-coded `#0F0F0F`; the accent

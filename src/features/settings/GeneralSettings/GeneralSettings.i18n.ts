@@ -3,9 +3,6 @@ import { defineTranslations } from '@i18n/defineTranslations';
 /** Texts of the general settings page. */
 export default defineTranslations('GeneralSettings', {
     en: {
-        appearance: 'Appearance',
-        darkMode: 'Dark mode',
-        darkModeDescription: 'Dark colours, easy on the eyes at night',
         language: 'Language',
         planner: 'Planner',
         startCountsPlanned: 'Count the plan as eaten',
@@ -15,9 +12,6 @@ export default defineTranslations('GeneralSettings', {
         pushNotificationsDescription: 'Reminds you to tick off meals and weigh in',
     },
     de: {
-        appearance: 'Darstellung',
-        darkMode: 'Dunkelmodus',
-        darkModeDescription: 'Dunkle Farben, angenehm am Abend',
         language: 'Sprache',
         planner: 'Planer',
         startCountsPlanned: 'Plan zählt als gegessen',

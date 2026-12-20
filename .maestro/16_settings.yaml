@@ -1,4 +1,4 @@
-# Settings: the dark mode switches off and on, and the language changes every
+# Settings: the mode switches to light and back, and the language changes every
 # text. The flow ends in English; the other flows accept either language.
 appId: com.fitfuel.mobile
 ---
@@ -6,16 +6,16 @@ appId: com.fitfuel.mobile
 - tapOn:
     id: "dashboard-settings"
 - tapOn:
-    id: "settings-open-general"
-- scrollUntilVisible:
-    element:
-      id: "settings-dark-mode"
+    id: "settings-open-appearance"
 - tapOn:
-    id: "settings-dark-mode"
+    id: "appearance-mode-light"
 - tapOn:
-    id: "settings-dark-mode"
+    id: "appearance-mode-dark"
 - assertVisible:
-    id: "screen-settings-general"
+    id: "screen-settings-appearance"
+- back
+- tapOn:
+    id: "settings-open-general"
 
 - scrollUntilVisible:
     element:

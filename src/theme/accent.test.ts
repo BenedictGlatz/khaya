@@ -1,0 +1,64 @@
+import {
+    AA_CONTRAST, MAX_ACCENT_HUE, accentName, applyAccent, clampHue, contrastRatio, deriveAccent, hslToHex,
+} from './accent';
+import { darkTheme, lightTheme } from './colors';
+
+describe('hslToHex', () => {
+    it('converts the primary colours and grey', () => {
+        expect(hslToHex(0, 100, 50)).toBe('#ff0000');
+        expect(hslToHex(120, 100, 50)).toBe('#00ff00');
+        expect(hslToHex(240, 100, 50)).toBe('#0000ff');
+        expect(hslToHex(0, 0, 50)).toBe('#808080');
+    });
+});
+
+describe('contrastRatio', () => {
+    it('is 21 between black and white and 1 for equal colours', () => {
+        expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21, 5);
+        expect(contrastRatio('#123456', '#123456')).toBe(1);
+    });
+});
+
+describe('deriveAccent', () => {
+    it('keeps text on the card and on the fill readable for every hue, in both modes', () => {
+        for (let hue = 0; hue <= MAX_ACCENT_HUE; hue += 15) {
+            for (const isDarkMode of [true, false]) {
+                const accent = deriveAccent(hue, isDarkMode);
+                const card = isDarkMode ? darkTheme.surface : lightTheme.surface;
+                expect(contrastRatio(accent.primaryText, card)).toBeGreaterThanOrEqual(AA_CONTRAST);
+                expect(contrastRatio(accent.onPrimary, accent.primary)).toBeGreaterThanOrEqual(AA_CONTRAST);
+            }
+        }
+    });
+
+    it('gives a faint wash of the fill', () => {
+        expect(deriveAccent(200, true).primarySoft).toMatch(/^rgba\(\d+, \d+, \d+, 0\.16\)$/);
+    });
+});
+
+describe('applyAccent', () => {
+    it('leaves the palette alone without a choice', () => {
+        expect(applyAccent(darkTheme, null, true)).toBe(darkTheme);
+    });
+
+    it('replaces only the accent roles with a choice', () => {
+        const themed = applyAccent(lightTheme, 200, false);
+        expect(themed.primary).toBe(deriveAccent(200, false).primary);
+        expect(themed.background).toBe(lightTheme.background);
+    });
+});
+
+describe('accentName and clampHue', () => {
+    it('names hues as the design does', () => {
+        expect(accentName(0)).toBe('coral');
+        expect(accentName(82)).toBe('lime');
+        expect(accentName(230)).toBe('blue');
+        expect(accentName(350)).toBe('coral');
+    });
+
+    it('keeps a hue on the band', () => {
+        expect(clampHue(-4)).toBe(0);
+        expect(clampHue(400)).toBe(MAX_ACCENT_HUE);
+        expect(clampHue(81.6)).toBe(82);
+    });
+});
