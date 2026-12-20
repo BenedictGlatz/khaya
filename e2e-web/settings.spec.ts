@@ -1,4 +1,4 @@
-// Start and Settings: logging a weight, the dark mode, and the language.
+// Start and Settings: logging a weight, the mode and accent colour, and the language.
 import { expect, test } from '@playwright/test';
 import { openApp, settled, stored } from './app';
 
@@ -17,19 +17,35 @@ test('a logged weight shows on Start and is kept', async ({ page }) => {
     expect(JSON.stringify(history)).toContain('78.5');
 });
 
-test('dark mode can be switched off and on', async ({ page }) => {
+test('the mode switches to light and back to dark', async ({ page }) => {
     await openApp(page);
     await page.getByTestId('dashboard-settings').click();
-    await page.getByTestId('settings-open-general').click();
-    const settings = page.getByTestId('screen-settings-general');
+    await page.getByTestId('settings-open-appearance').click();
+    const settings = page.getByTestId('screen-settings-appearance');
     await expect(settings).toBeVisible();
     const background = () => settings.evaluate(element => getComputedStyle(element).backgroundColor);
     const dark = await background();
 
-    await settings.getByRole('switch', { name: 'Dark Mode' }).click();
+    await page.getByTestId('appearance-mode-light').click();
     await expect.poll(background).not.toBe(dark);
-    await settings.getByRole('switch', { name: 'Dark Mode' }).click();
+    await page.getByTestId('appearance-mode-dark').click();
     await expect.poll(background).toBe(dark);
+});
+
+test('an accent picked on the band is stored and can be reset', async ({ page }) => {
+    await openApp(page);
+    await page.getByTestId('dashboard-settings').click();
+    await page.getByTestId('settings-open-appearance').click();
+
+    // A tap near the band's right end picks a pink hue, kept with the synced settings.
+    const band = page.getByTestId('appearance-accent-band');
+    const box = await band.boundingBox();
+    if (!box) throw new Error('The colour band is not shown');
+    await page.mouse.click(box.x + box.width * 0.9, box.y + box.height * 0.75);
+    await expect.poll(() => stored<number>(page, '@fit_fuel_setting_accent_hue')).toBeGreaterThan(300);
+
+    await page.getByTestId('appearance-accent-reset').click();
+    await expect.poll(() => stored<number | null>(page, '@fit_fuel_setting_accent_hue')).toBeNull();
 });
 
 test('with "count the plan as eaten" on, Start shows the day as planned', async ({ page }) => {

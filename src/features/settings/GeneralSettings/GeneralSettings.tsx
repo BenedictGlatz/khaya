@@ -1,7 +1,6 @@
 import React from 'react';
 import type { ReactElement } from 'react';
 import { View } from 'react-native';
-import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
 import Card from '@shared/Card';
 import SectionHeader from '@shared/SectionHeader';
@@ -20,12 +19,12 @@ export interface GeneralSettingsProps {
 
 /**
  * The general settings page (#243), in cards: the language, the planner's
- * shopping day and what Start counts as eaten, the dark mode, and notifications.
+ * shopping day and what Start counts as eaten, and notifications. The dark mode
+ * moved to its own page, Appearance.
  * @param props - Component props, see {@link GeneralSettingsProps}
  * @returns The rendered page
  */
 const GeneralSettings = ({ settings }: GeneralSettingsProps): ReactElement => {
-    const { isDarkMode, setDarkMode } = useTheme();
     const { t } = useTranslations(strings);
 
     return (
@@ -48,19 +47,6 @@ const GeneralSettings = ({ settings }: GeneralSettingsProps): ReactElement => {
                         value={settings.startCountsPlanned}
                         onValueChange={settings.setStartCountsPlanned}
                         divided
-                    />
-                </Card>
-            </View>
-
-            <View style={settingsPageStyles.section}>
-                <SectionHeader title={t('appearance')} />
-                <Card style={settingsPageStyles.rowsCard}>
-                    <SettingToggleRow
-                        label={t('darkMode')}
-                        testID="settings-dark-mode"
-                        description={t('darkModeDescription')}
-                        value={isDarkMode}
-                        onValueChange={setDarkMode}
                     />
                 </Card>
             </View>

@@ -61,7 +61,7 @@ describe('SettingsScreen', () => {
         expect(getByText('SettingsScreen:header')).toBeTruthy();
         // The cloud page needs the web app's server, so the phone app does not list it.
         expect(queryByTestId('settings-open-cloud')).toBeNull();
-        for (const page of ['general', 'goals', 'data', 'reset'] as const) {
+        for (const page of ['general', 'appearance', 'goals', 'data', 'reset'] as const) {
             fireEvent.press(getByTestId(`settings-open-${page}`));
             expect(navigation.push).toHaveBeenLastCalledWith('Settings', { page });
         }

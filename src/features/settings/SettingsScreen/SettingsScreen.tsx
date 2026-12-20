@@ -28,6 +28,7 @@ import DataSettings from '@features/settings/DataSettings';
 import ResetSettings from '@features/settings/ResetSettings';
 import HealthImportSection from '@features/settings/HealthImportSection';
 import CloudSyncSection from '@features/settings/CloudSyncSection';
+import AppearanceSettings from '@features/settings/AppearanceSettings';
 import ClaudeNotes from '@features/settings/ClaudeNotes';
 import type { SettingsPage } from '@features/settings/settingsPages';
 import { useSettings } from './useSettings';
@@ -81,6 +82,8 @@ const SettingsScreen = ({ navigation, route }: RootScreenProps<'Settings'>): Rea
         switch (page) {
             case 'general':
                 return <GeneralSettings settings={settings} />;
+            case 'appearance':
+                return <AppearanceSettings />;
             case 'goals':
                 return (
                     <GoalSettings

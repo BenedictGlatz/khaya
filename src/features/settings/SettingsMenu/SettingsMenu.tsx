@@ -6,7 +6,7 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
 import type { SyncAttention } from '@core/sync';
-import { ChatIcon, DatabaseIcon, GearIcon, ResetIcon } from '@features/settings/SettingsIcons';
+import { ChatIcon, DatabaseIcon, GearIcon, PaletteIcon, ResetIcon } from '@features/settings/SettingsIcons';
 import SettingsRow from '@features/settings/SettingsRow';
 import { CloudIcon } from '@shared/icons';
 import type { SettingsIconProps } from '@features/settings/SettingsIcons';
@@ -29,13 +29,14 @@ export interface SettingsMenuProps {
 
 // The menu's cards: the everyday settings, the account and data, and resetting
 // apart from the rest. Profile and goals open from the profile card above.
-const MENU_CARDS: SettingsPage[][] = [['general'], ['cloud', 'claude', 'data']];
+const MENU_CARDS: SettingsPage[][] = [['general', 'appearance'], ['cloud', 'claude', 'data']];
 const WEB_PAGES: ReadonlySet<SettingsPage> = new Set(['cloud', 'claude']);
 const STATUS_DOT = 8;
 
 /** The icon of each page the menu lists. */
 const PAGE_ICONS: Partial<Record<SettingsPage, (props: SettingsIconProps) => ReactElement>> = {
     general: GearIcon,
+    appearance: PaletteIcon,
     cloud: CloudIcon,
     claude: ChatIcon,
     data: DatabaseIcon,

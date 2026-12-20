@@ -1,6 +1,6 @@
 import { loadAllIngredientsFromDB, loadAppSettingFromDB, saveAppSettingToDB, updateIngredientInDB } from '../database';
 import type { Ingredient } from '../types';
-import { loadClaudeNotes, moveSection, saveClaudeNotes } from './preferences';
+import { loadAccentHue, loadClaudeNotes, moveSection, saveAccentHue, saveClaudeNotes } from './preferences';
 
 jest.mock('../database', () => ({
     loadAllIngredientsFromDB: jest.fn(),
@@ -56,5 +56,25 @@ describe('notes for Claude', () => {
         expect(await loadClaudeNotes()).toBe('');
         jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce({ not: 'text' });
         expect(await loadClaudeNotes()).toBe('');
+    });
+});
+
+describe('accent colour', () => {
+    beforeEach(() => jest.clearAllMocks());
+
+    it('is stored as the hue, or null for the default', async () => {
+        expect(await saveAccentHue(200)).toBe(true);
+        expect(saveAppSettingToDB).toHaveBeenCalledWith('accent_hue', 200);
+        await saveAccentHue(null);
+        expect(saveAppSettingToDB).toHaveBeenLastCalledWith('accent_hue', null);
+    });
+
+    it('reads back a number, and null for anything else', async () => {
+        jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce(200);
+        expect(await loadAccentHue()).toBe(200);
+        jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce('blue');
+        expect(await loadAccentHue()).toBeNull();
+        jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce(null);
+        expect(await loadAccentHue()).toBeNull();
     });
 });

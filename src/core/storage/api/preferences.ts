@@ -50,6 +50,41 @@ export const saveClaudeNotes = async (notes: string): Promise<boolean> => {
     }
 };
 
+// ==================== ACCENT COLOUR ====================
+
+// Synced as '@fit_fuel_setting_accent_hue' on the web, so every device shows the same accent (#256).
+const ACCENT_HUE_SETTING_KEY = 'accent_hue';
+
+/**
+ * Load the hue of the accent colour the user picked.
+ * @returns The hue (0–359), or null for the default accent
+ */
+export const loadAccentHue = async (): Promise<number | null> => {
+    try {
+        await ensureDbInitialized();
+        const stored = await loadAppSettingFromDB<unknown>(ACCENT_HUE_SETTING_KEY);
+        return typeof stored === 'number' && Number.isFinite(stored) ? stored : null;
+    } catch (error) {
+        logger.error('Error loading the accent colour:', error);
+        return null;
+    }
+};
+
+/**
+ * Save the hue of the accent colour, or null to go back to the default accent.
+ * @param hue - The hue (0–359), or null
+ * @returns Success status
+ */
+export const saveAccentHue = async (hue: number | null): Promise<boolean> => {
+    try {
+        await ensureDbInitialized();
+        return await saveAppSettingToDB(ACCENT_HUE_SETTING_KEY, hue);
+    } catch (error) {
+        logger.error('Error saving the accent colour:', error);
+        return false;
+    }
+};
+
 // ==================== SECTION NAMES ====================
 
 const SECTION_NAMES_SETTING_KEY = 'section_names';

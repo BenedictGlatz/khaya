@@ -13,11 +13,17 @@ export const CHAMELEON_VIEW = { width: 120, height: 112 } as const;
 export const CHAMELEON_FOOT = { x: 0.51, y: 0.86 } as const;
 
 /** How it looks: watching (on the way) or delighted (the goal is reached). */
-export type ChameleonPose = 'idle' | 'happy';
+export type ChameleonPose = 'idle' | 'happy' | 'catch';
 
 export const INK = '#1E1C18';
 export const WHITE = '#FFFFFF';
 export const BLUSH = '#FF8FA3';
+/** The tongue, shot out when it catches something. */
+export const TONGUE = '#E8607A';
+/** The inside of the open mouth. */
+export const MOUTH = '#5A2230';
+/** Where the tongue leaves the open mouth, in the drawing's own box. */
+export const CHAMELEON_MOUTH = { x: 101, y: 70 } as const;
 export const SHADE_SHARE = 0.42;
 export const BELLY_SHARE = 0.62;
 
@@ -59,6 +65,8 @@ const Chameleon = ({ color, pose }: ChameleonProps): ReactElement => {
     const dark = mixColors(color, INK, SHADE_SHARE);
     const light = mixColors(color, WHITE, BELLY_SHARE);
     const happy = pose === 'happy';
+    // Catching: the mouth open for the tongue, the eye on the target in front.
+    const catching = pose === 'catch';
 
     return (
         <G>
@@ -78,15 +86,22 @@ const Chameleon = ({ color, pose }: ChameleonProps): ReactElement => {
             <Circle cx={88} cy={58} r={22} fill={main} />
             <Path d="M74 43 C 78 36 86 33 93 36" fill="none" stroke={dark} strokeWidth={2.5} strokeLinecap="round" opacity={0.5} />
             <Circle cx={84} cy={69} r={3.6} fill={BLUSH} opacity={0.6} />
-            <Path d="M96 70 Q 102 73 108 67" fill="none" stroke={INK} strokeWidth={2.4} strokeLinecap="round" />
+            {catching ? (
+                <G>
+                    <Path d="M95 67 L 110 64 Q 106 76 97 73 Z" fill={MOUTH} stroke={INK} strokeWidth={2} strokeLinejoin="round" />
+                    <Ellipse cx={101} cy={70} rx={5} ry={2.4} fill={TONGUE} />
+                </G>
+            ) : (
+                <Path d="M96 70 Q 102 73 108 67" fill="none" stroke={INK} strokeWidth={2.4} strokeLinecap="round" />
+            )}
             {/* The big eye: open while on the way, a happy arc at the goal */}
             <Circle cx={93} cy={54} r={11} fill={light} stroke={dark} strokeWidth={2} />
             {happy ? (
                 <Path d="M87.5 56 Q 93 48.5 98.5 56" fill="none" stroke={INK} strokeWidth={2.6} strokeLinecap="round" />
             ) : (
                 <G>
-                    <Circle cx={96} cy={54} r={5} fill={INK} />
-                    <Circle cx={97.6} cy={52.2} r={1.7} fill={WHITE} />
+                    <Circle cx={catching ? 98 : 96} cy={catching ? 57.5 : 54} r={5} fill={INK} />
+                    <Circle cx={catching ? 99.5 : 97.6} cy={catching ? 55.7 : 52.2} r={1.7} fill={WHITE} />
                 </G>
             )}
             {/* Sparkles at the goal */}
