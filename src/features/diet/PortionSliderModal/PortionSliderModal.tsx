@@ -10,7 +10,7 @@ import { PORTION_STEP } from '@core/constants';
 import { isTuned, plannedMealNutrition } from '@core/calculations';
 import type { MealTuning } from '@core/calculations';
 import type { Dish, Ingredient, MealPlanEntry } from '@core/storage/types';
-import { MinusIcon, PlusIcon } from '@shared/icons';
+import { MinusIcon, PlusIcon, TrashIcon } from '@shared/icons';
 import PortionSlider from '@features/diet/PortionSlider';
 import MealTuningList from '@features/diet/MealTuningList';
 import { formatPortion, sliderMaxFor, snapPortion } from '@features/diet/portionMath';
@@ -32,17 +32,20 @@ export interface PortionSliderModalProps {
     onClose: () => void;
     /** Called with the chosen portions and tuning (null: as in the dish) when saved. */
     onSave: (portions: number, tuning: MealTuning | null) => void;
+    /** Takes the meal out of the plan. */
+    onRemove: () => void;
 }
 
 /**
  * A dialog to set a planned meal's portions in steps of 0.1: a slider to drag,
  * and a button either side for one step. Below, a planned dish's ingredients
  * per portion can be changed for this meal only (ADR 0019). The calories and
- * protein follow live; nothing is stored until Save.
+ * protein follow live; nothing is stored until Save. The meal can also be
+ * taken out of the plan here, since its row has no button of its own for it.
  * @param props - Component props, see {@link PortionSliderModalProps}
  * @returns The dialog
  */
-const PortionSliderModal = ({ meal, dish, ingredients, onClose, onSave }: PortionSliderModalProps): ReactElement => {
+const PortionSliderModal = ({ meal, dish, ingredients, onClose, onSave, onRemove }: PortionSliderModalProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     const styles = createStyles(colors);
@@ -108,6 +111,16 @@ const PortionSliderModal = ({ meal, dish, ingredients, onClose, onSave }: Portio
                 <Button compact variant="secondary" title={t('common:cancel')} onPress={onClose} style={styles.button} />
                 <Button compact title={t('common:save')} onPress={() => onSave(portions, isTuned(tuning) ? tuning : null)} style={styles.button} />
             </View>
+            <Button
+                compact
+                variant="ghost"
+                title={t('remove')}
+                icon={<TrashIcon color={colors.error} size={18} />}
+                onPress={onRemove}
+                style={styles.remove}
+                textStyle={styles.removeText}
+                testID="portion-remove"
+            />
         </Dialog>
     );
 };
@@ -158,6 +171,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     button: {
         flex: 1,
+    },
+    remove: {
+        marginTop: 8,
+    },
+    removeText: {
+        color: colors.error,
     },
 });
 

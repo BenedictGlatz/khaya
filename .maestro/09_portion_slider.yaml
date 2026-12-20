@@ -30,7 +30,7 @@ appId: com.fitfuel.mobile
 # Open the slider on the new meal and drag towards more.
 - tapOn:
     id: "portion-badge"
-    text: "1x"
+    text: "1×"
 - assertVisible:
     id: "portion-value"
 - swipe:
@@ -48,4 +48,4 @@ appId: com.fitfuel.mobile
     id: "portion-value"
 - assertNotVisible:
     id: "portion-badge"
-    text: "1x"
+    text: "1×"

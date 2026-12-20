@@ -77,7 +77,7 @@ test('a backup restores everything in a fresh browser', async ({ page, browser }
 
     // The planner shows the restored meal, with its tuning and portions.
     await openTab(freshPage, 'planner', 'screen-diet');
-    await expect(freshPage.getByTestId('portion-badge')).toHaveText('1.5x');
+    await expect(freshPage.getByTestId('portion-badge')).toHaveText('1.5×');
     await expect(freshPage.getByTestId('meal-tuned')).toBeVisible();
     await fresh.close();
 });

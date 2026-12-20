@@ -16,7 +16,7 @@ import Card from '@shared/Card';
 import Tag from '@shared/Tag';
 import ProgressBar from '@shared/ProgressBar';
 import MacroBars from '@shared/MacroBars';
-import MealArt, { mealArtKindOf } from '@features/dashboard/MealArt';
+import MealArt, { mealArtKindOf } from '@shared/MealArt';
 import { calorieBar, calorieStatus } from '@core/calculations';
 import strings from './TodayCard.i18n';
 

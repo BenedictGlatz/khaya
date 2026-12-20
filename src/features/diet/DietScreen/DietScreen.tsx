@@ -15,20 +15,20 @@ import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import WeekNavigator from '@features/diet/WeekNavigator';
 import DayTabs from '@features/diet/DayTabs';
 import WeekSwipeArea from '@features/diet/WeekSwipeArea';
-import TargetSummaryCard from '@features/diet/TargetSummaryCard';
+import PlanTargetCard from '@features/diet/PlanTargetCard';
+import type { PlanTargetView } from '@features/diet/PlanTargetCard';
 import MealSlotSection from '@features/diet/MealSlotSection';
 import DishPickerModal from '@features/diet/DishPickerModal';
 import PortionSliderModal from '@features/diet/PortionSliderModal';
 import OneOffMealModal from '@features/diet/OneOffMealModal';
 import CalendarModal from '@features/diet/CalendarModal';
 import PresetMenuModal from '@features/diet/PresetMenuModal';
-import { MoreIcon } from '@features/diet/DietIcons';
+import { LayersIcon } from '@features/diet/DietIcons';
 import ScreenHeader from '@shared/ScreenHeader';
 import IconButton from '@shared/IconButton';
 import FloatingAddButton from '@shared/FloatingAddButton';
 import { isMainMealSlot, toPlannerSlot } from '@features/diet/mealSlots';
 import { eatenState, sumDay } from '@features/diet/plannerTotals';
-import EatenCheckbox from '@features/diet/EatenCheckbox';
 import { usePlannerProfile } from './usePlannerProfile';
 import { usePlannerWeek } from './usePlannerWeek';
 import { useDayPlan } from './useDayPlan';
@@ -53,8 +53,12 @@ const DietScreen = (): ReactElement => {
     const [pickingFor, setPickingFor] = useState<MealSlot | null>(null);
     // The planned meal whose portions are being set on the slider.
     const [portionsFor, setPortionsFor] = useState<MealPlanEntry | null>(null);
+    // The slot of that meal, so its sheet can take it out of the plan.
+    const [portionsSlot, setPortionsSlot] = useState<MealSlot | null>(null);
     // The slot a one-off meal is being entered for.
     const [oneOffFor, setOneOffFor] = useState<MealSlot | null>(null);
+    // Whether the target card sums up the selected day or the week.
+    const [targetView, setTargetView] = useState<PlanTargetView>('day');
 
     const { weekStartDay, targets, calorieTolerance, dishes, ingredients } = usePlannerProfile();
     const plannerWeek = usePlannerWeek(weekStartDay);
@@ -103,12 +107,7 @@ const DietScreen = (): ReactElement => {
             }, t('tickWeekConfirm'));
         }
     };
-    const dayCheckbox = dayState === 'empty' ? null : (
-        <EatenCheckbox state={dayState} label={dayState === 'all' ? t('untickDay') : t('tickDay')} onToggle={() => { void day.setDayEaten(dayState !== 'all'); }} testID="planner-day-check" />
-    );
-    const weekCheckbox = weekState === 'empty' ? null : (
-        <EatenCheckbox state={weekState} label={weekState === 'all' ? t('untickWeekTitle') : t('tickWeekTitle')} onToggle={handleWeekCheck} testID="planner-week-check" />
-    );
+    const isWeekView = targetView === 'week';
 
     return (
         <SafeAreaView testID="screen-diet" edges={TAB_SCREEN_EDGES} style={styles.container}>
@@ -123,7 +122,7 @@ const DietScreen = (): ReactElement => {
                 <View style={styles.pinnedTop}>
                     <ScreenHeader title={t('mealPlanner')}>
                         <IconButton onPress={() => setOpenDialog('presets')} accessibilityLabel={t('presets')} testID="planner-presets">
-                            <MoreIcon color={colors.primaryText} />
+                            <LayersIcon color={colors.textSecondary} />
                         </IconButton>
                     </ScreenHeader>
 
@@ -149,24 +148,31 @@ const DietScreen = (): ReactElement => {
                             />
                         )}
                     />
-
-                    <View style={styles.targetRow}>
-                        <TargetSummaryCard title={t('dailyGoal')} icon="day" totals={sumDay(day.plan)} targets={targets} calorieTolerance={calorieTolerance} checkbox={dayCheckbox} testID="planner-day" />
-                        <TargetSummaryCard title={t('weeklyGoal')} icon="week" totals={weekTotals.average} targets={targets} calorieTolerance={calorieTolerance} checkbox={weekCheckbox} testID="planner-week" />
-                    </View>
                 </View>
 
                 <View style={styles.mealsContent}>
+                    <PlanTargetCard
+                        view={targetView}
+                        onChangeView={setTargetView}
+                        totals={isWeekView ? weekTotals.average : sumDay(day.plan)}
+                        targets={targets}
+                        calorieTolerance={calorieTolerance}
+                        eaten={isWeekView ? weekState : dayState}
+                        onToggleEaten={isWeekView ? handleWeekCheck : () => { void day.setDayEaten(dayState !== 'all'); }}
+                    />
                     {slots.map(slot => (
                         <MealSlotSection
                             key={slot.key}
+                            slot={slot.key}
                             label={slotLabel(slot.key)}
                             meals={day.plan[slot.key] ?? []}
                             onAddDish={() => setPickingFor(slot.key)}
                             onDelete={slot.snackNumber !== null ? () => handleDeleteSnack(slot.key) : undefined}
                             onToggleEaten={meal => { void day.toggleEaten(meal); }}
-                            onEditServings={setPortionsFor}
-                            onRemoveMeal={meal => { void day.removeMeal(slot.key, meal.entryId); }}
+                            onEditServings={meal => {
+                                setPortionsFor(meal);
+                                setPortionsSlot(slot.key);
+                            }}
                             prepRoles={prepRoles}
                             ingredients={ingredients}
                             onSetFreshlyCooked={(meal, freshlyCooked) => { void day.setFreshlyCooked(meal, freshlyCooked); }}
@@ -186,6 +192,10 @@ const DietScreen = (): ReactElement => {
                 onClose={() => setPortionsFor(null)}
                 onSave={(portions, tuning) => {
                     if (portionsFor) void day.saveMeal(portionsFor, portions, tuning);
+                    setPortionsFor(null);
+                }}
+                onRemove={() => {
+                    if (portionsFor && portionsSlot) void day.removeMeal(portionsSlot, portionsFor.entryId);
                     setPortionsFor(null);
                 }}
             />
@@ -245,10 +255,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         paddingTop: 16,
         paddingBottom: 16,
         gap: 12,
-    },
-    targetRow: {
-        flexDirection: 'row',
-        gap: 10,
     },
     mealsContent: {
         paddingHorizontal: PAGE_PADDING,

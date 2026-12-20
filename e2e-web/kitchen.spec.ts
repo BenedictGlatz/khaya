@@ -45,7 +45,7 @@ test('a new ingredient becomes a dish that can be planned', async ({ page }) => 
     await openTab(page, 'planner', 'screen-diet');
     await page.getByTestId('slot-add-dish').first().click();
     await page.getByTestId(`picker-dish-${dishes?.[0]?.id ?? 0}`).click();
-    await expect(page.getByTestId('planner-day-calories')).toHaveText('195');
+    await expect(page.getByTestId('planner-calories')).toHaveText('195');
 });
 
 test('items bought on the shopping list go into the stock', async ({ page }) => {

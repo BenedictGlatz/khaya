@@ -71,6 +71,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The meal planner in the new design: one target card that switches between the day and the week, its calories in an arc that turns warm past the target, what is left or too much, a button ticking off the day or the week, and the macros below. Each meal slot is one card; a meal shows its picture (a snack its first letter), a portion chip and the eaten circle on the right. A meal is taken out of the plan in its dialog now, and the presets button shows layers.
 - The profile setup in the new design: its title and back arrow as on every page, gender as a switch, the birthday field drawn like the other fields.
 - Every remaining text — the week preset pages, the welcome and profile setup, the store sections, the dish totals — is set in the app's fonts, and the welcome title in the display font.
 - Every dialog in the new design: logging a weight, picking a phase or a date, the calendar, portions, a one-off meal, the week presets, confirming and the first sync all open as the same rounded card with rounded buttons. Logging a weight picks *Today* or *Other date* on a switch, and a focused text field shows it on its rounded rim instead of a square outline on the web
