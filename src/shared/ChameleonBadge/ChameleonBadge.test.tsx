@@ -12,4 +12,10 @@ describe('ChameleonBadge', () => {
         const { getByTestId } = render(<ChameleonBadge size={100} pose="happy" color="#B5E550" washColor="#2A3318" />);
         expect(getByTestId('Svg', { includeHiddenElements: true }).props.width).toBe(85);
     });
+
+    it('centres the drawing itself, which sits low in its box', () => {
+        const { getByTestId } = render(<ChameleonBadge size={100} pose="idle" color="#B5E550" washColor="#2A3318" />);
+        const group = getByTestId('Svg', { includeHiddenElements: true }).props.children;
+        expect(group.props.transform).toBe('translate(0.7 -14.8)');
+    });
 });

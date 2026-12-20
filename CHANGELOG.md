@@ -161,6 +161,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The chameleon sits in the middle of its round wash on the loading screen, the welcome screen and empty pages; the drawing sat low in its box (#243).
 - iPhone web app: holding a row to drag it (store sections, the cards on Start) no longer marks a large part of the page; text fields still select their text (#329).
 - Swiping to or from the shopping list, the strip under the iPhone status bar blends smoothly between dark and the list's green as the finger moves, instead of jumping halfway (#330).
 - Log weight: today's weight fills the field, selected to type over, also when it arrives from Apple Health while the dialog is open; "Other date" picks the day on the date wheels instead of a typed date.
