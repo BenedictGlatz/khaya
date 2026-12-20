@@ -5,8 +5,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
-import { LIST_ITEM_GAP } from '@theme/surfaces';
-import type { Ingredient, MealPlanEntry } from '@core/storage/types';
+import type { Ingredient, MealPlanEntry, MealSlot } from '@core/storage/types';
 import type { MealPrepRole } from '@core/calculations';
 import { useTranslations } from '@i18n/useTranslations';
 import { TrashIcon } from '@shared/icons';
@@ -20,6 +19,8 @@ const DELETE_HIT_SLOP = { top: 12, bottom: 12, left: 12, right: 12 };
 
 /** Props of {@link MealSlotSection}. */
 export interface MealSlotSectionProps {
+    /** The slot, for its meals' pictures. */
+    slot: MealSlot;
     label: string;
     meals: MealPlanEntry[];
     /** Opens the dish picker for this slot. */
@@ -28,7 +29,6 @@ export interface MealSlotSectionProps {
     onDelete?: () => void;
     onToggleEaten: (meal: MealPlanEntry) => void;
     onEditServings: (meal: MealPlanEntry) => void;
-    onRemoveMeal: (meal: MealPlanEntry) => void;
     /** What each meal is in a meal prep (#241), by entry id; meals outside one are absent. */
     prepRoles?: ReadonlyMap<string, MealPrepRole>;
     /** All ingredients, for the amounts a meal prep cooks. */
@@ -39,19 +39,20 @@ export interface MealSlotSectionProps {
 
 /**
  * One meal slot of the day (#243): its name as a section heading with an "Add"
- * link (and, for a snack, a button deleting the slot), then the meals planned
- * in it. An empty slot shows a card that adds a dish when tapped.
+ * link (and, for a snack, a button deleting the slot), then one card holding
+ * the meals planned in it, a line between two. An empty slot shows a card
+ * that adds a dish when tapped.
  * @param props - Component props, see {@link MealSlotSectionProps}
  * @returns The rendered section
  */
 const MealSlotSection = ({
+    slot,
     label,
     meals,
     onAddDish,
     onDelete,
     onToggleEaten,
     onEditServings,
-    onRemoveMeal,
     prepRoles,
     ingredients = [],
     onSetFreshlyCooked,
@@ -76,17 +77,18 @@ const MealSlotSection = ({
                 ) : null}
             </SectionHeader>
 
-            <View style={styles.list}>
-                {meals.length > 0 ? (
-                    meals.map(meal => {
+            {meals.length > 0 ? (
+                <Card style={styles.card}>
+                    {meals.map((meal, index) => {
                         const prepRole = prepRoles?.get(meal.entryId);
                         return (
                             <View key={meal.entryId}>
+                                {index > 0 ? <View style={styles.divider} /> : null}
                                 <PlannedMealRow
                                     meal={meal}
+                                    slot={slot}
                                     onToggleEaten={() => onToggleEaten(meal)}
                                     onEditServings={() => onEditServings(meal)}
-                                    onRemove={() => onRemoveMeal(meal)}
                                 />
                                 {prepRole && onSetFreshlyCooked ? (
                                     <MealPrepNote
@@ -97,13 +99,13 @@ const MealSlotSection = ({
                                 ) : null}
                             </View>
                         );
-                    })
-                ) : (
-                    <Card compact onPress={onAddDish} accessibilityLabel={t('addDish')} style={styles.emptyCard}>
-                        <Text style={styles.empty}>{t('noMealsAdded')}</Text>
-                    </Card>
-                )}
-            </View>
+                    })}
+                </Card>
+            ) : (
+                <Card compact onPress={onAddDish} accessibilityLabel={t('addDish')} style={styles.emptyCard}>
+                    <Text style={styles.empty}>{t('noMealsAdded')}</Text>
+                </Card>
+            )}
         </View>
     );
 };
@@ -112,8 +114,15 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     deleteButton: {
         padding: 4,
     },
-    list: {
-        gap: LIST_ITEM_GAP,
+    // The design's padding inside a slot's card, tighter than a section's.
+    card: {
+        paddingVertical: 14,
+        paddingHorizontal: 16,
+    },
+    divider: {
+        height: 1.5,
+        marginVertical: 12,
+        backgroundColor: colors.line,
     },
     emptyCard: {
         borderStyle: 'dashed',

@@ -5,10 +5,6 @@ export default defineTranslations('DietScreen', {
     en: {
         mealPlanner: 'Meal Planner',
         presets: 'Presets',
-        dailyGoal: 'Daily Goal',
-        weeklyGoal: 'Weekly Goal',
-        tickDay: 'Tick off every meal of the day',
-        untickDay: 'Untick every meal of the day',
         tickWeekTitle: 'Tick off the week',
         tickWeekMessage: 'All {{count}} meals of this week will be ticked off as eaten ({{open}} of them still open), and their ingredients taken from the stock.',
         tickWeekConfirm: 'Tick off',
@@ -26,10 +22,6 @@ export default defineTranslations('DietScreen', {
     de: {
         mealPlanner: 'Essensplaner',
         presets: 'Vorlagen',
-        dailyGoal: 'Tagesziel',
-        weeklyGoal: 'Wochenziel',
-        tickDay: 'Alle Mahlzeiten des Tages abhaken',
-        untickDay: 'Alle Mahlzeiten des Tages wieder öffnen',
         tickWeekTitle: 'Woche abhaken',
         tickWeekMessage: 'Alle {{count}} Mahlzeiten dieser Woche werden als gegessen abgehakt ({{open}} davon sind noch offen) und ihre Zutaten vom Vorrat abgezogen.',
         tickWeekConfirm: 'Abhaken',

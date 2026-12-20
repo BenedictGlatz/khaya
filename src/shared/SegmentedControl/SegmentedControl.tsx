@@ -24,6 +24,8 @@ export interface SegmentedControlProps<Value extends string> {
     onSelect: (value: Value) => void;
     /** Stretch over the whole width, each option an equal share. */
     stretch?: boolean;
+    /** `quiet`: the chosen option is raised on the card's colour instead of filled with the accent. */
+    tone?: 'accent' | 'quiet';
 }
 
 /**
@@ -32,23 +34,25 @@ export interface SegmentedControlProps<Value extends string> {
  * @param props - Component props, see {@link SegmentedControlProps}
  * @returns The switch
  */
-const SegmentedControl = <Value extends string>({ options, selected, onSelect, stretch = false }: SegmentedControlProps<Value>): ReactElement => {
+const SegmentedControl = <Value extends string>({ options, selected, onSelect, stretch = false, tone = 'accent' }: SegmentedControlProps<Value>): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     return (
         <View style={[styles.strip, stretch ? styles.stripStretch : null]} accessibilityRole="tablist">
             {options.map(option => {
                 const isSelected = option.value === selected;
+                const selectedLook = tone === 'quiet' ? styles.optionQuiet : styles.optionSelected;
+                const selectedText = tone === 'quiet' ? styles.textQuiet : styles.textSelected;
                 return (
                     <TouchableOpacity
                         key={option.value}
-                        style={[styles.option, stretch ? styles.optionStretch : null, isSelected ? styles.optionSelected : null]}
+                        style={[styles.option, stretch ? styles.optionStretch : null, isSelected ? selectedLook : null]}
                         onPress={() => onSelect(option.value)}
                         accessibilityRole="tab"
                         accessibilityState={{ selected: isSelected }}
                         testID={option.testID}
                     >
-                        <Text style={[styles.text, isSelected ? styles.textSelected : null]} numberOfLines={1}>{option.label}</Text>
+                        <Text style={[styles.text, isSelected ? selectedText : null]} numberOfLines={1}>{option.label}</Text>
                     </TouchableOpacity>
                 );
             })}
@@ -89,6 +93,17 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     textSelected: {
         color: colors.onPrimary,
+    },
+    optionQuiet: {
+        backgroundColor: colors.surface,
+        shadowColor: '#000000',
+        shadowOpacity: 0.2,
+        shadowRadius: 3,
+        shadowOffset: { width: 0, height: 1 },
+        elevation: 1,
+    },
+    textQuiet: {
+        color: colors.text,
     },
 });
 

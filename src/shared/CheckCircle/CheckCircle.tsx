@@ -24,6 +24,8 @@ export interface CheckCircleProps {
     /** What a screen reader announces, already translated; needed with `onToggle`. */
     label?: string;
     size?: CheckCircleSize;
+    /** Draws the empty ring muted instead of in the accent, for a list of many circles. */
+    quiet?: boolean;
     testID?: string;
 }
 
@@ -34,7 +36,7 @@ export interface CheckCircleProps {
  * @param props - Component props, see {@link CheckCircleProps}
  * @returns The check circle
  */
-const CheckCircle = ({ checked, onToggle, label, size = 'medium', testID }: CheckCircleProps): ReactElement => {
+const CheckCircle = ({ checked, onToggle, label, size = 'medium', quiet = false, testID }: CheckCircleProps): ReactElement => {
     const { colors } = useTheme();
     const diameter = SIZES[size];
     const styles = createStyles(colors, diameter);
@@ -45,7 +47,7 @@ const CheckCircle = ({ checked, onToggle, label, size = 'medium', testID }: Chec
     const iconSize = Math.round(diameter * 0.5);
 
     const circle = (
-        <View style={[styles.circle, isChecked ? styles.filled : null, isMixed ? styles.mixed : null]} testID={onToggle ? undefined : testID}>
+        <View style={[styles.circle, quiet && !isChecked ? styles.quiet : null, isChecked ? styles.filled : null, isMixed ? styles.mixed : null]} testID={onToggle ? undefined : testID}>
             {isChecked ? <CheckIcon color={colors.onPrimary} size={iconSize} strokeWidth={3} /> : null}
             {isMixed ? <MinusIcon color={colors.primaryText} size={iconSize} strokeWidth={3} /> : null}
             {/* Web only: a real switch under the finger, for the iPhone's haptic tick */}
@@ -81,6 +83,9 @@ const createStyles = (colors: ThemeColors, diameter: number) => StyleSheet.creat
     },
     filled: {
         backgroundColor: colors.primary,
+    },
+    quiet: {
+        borderColor: colors.textMuted,
     },
     mixed: {
         backgroundColor: colors.primarySoft,

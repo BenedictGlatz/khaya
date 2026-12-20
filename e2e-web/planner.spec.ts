@@ -16,7 +16,7 @@ const todaysMeals = async (page: Page): Promise<Record<string, StoredMeal[]>> =>
     return plans?.[await dayKey(page, 0)] ?? {};
 };
 
-const dayCalories = (page: Page) => page.getByTestId('planner-day-calories');
+const dayCalories = (page: Page) => page.getByTestId('planner-calories');
 
 test('a dish chosen in the picker is planned, and the day total follows', async ({ page }) => {
     await openApp(page, KITCHEN);
@@ -57,9 +57,11 @@ test('the week is ticked off in one go after asking, and the stock gives up what
         question = dialog.message();
         void dialog.accept();
     });
-    await page.getByTestId('screen-diet').getByRole('switch', { name: 'Tick off the week' }).click();
-    // Every meal is ticked now, so the box offers to untick the week.
-    await expect(page.getByTestId('screen-diet').getByRole('checkbox', { name: 'Untick the week' })).toBeVisible();
+    // The target card shows the week, and its button ticks off every meal of it.
+    await page.getByTestId('planner-view-week').click();
+    await page.getByTestId('screen-diet').getByRole('switch', { name: 'Tick off week' }).click();
+    // Every meal is ticked now, so the button offers to reopen the week.
+    await expect(page.getByTestId('screen-diet').getByRole('checkbox', { name: 'Reopen week' })).toBeVisible();
     expect(question).toContain('All 2 meals of this week will be ticked off as eaten (2 of them still open)');
 
     const meals = await todaysMeals(page);
@@ -80,9 +82,9 @@ test('the portion dialog sets the portions in steps of 0.1', async ({ page }) =>
     await expect(page.getByTestId('portion-value')).toHaveText('1.2x');
     await page.getByText('Save', { exact: true }).click();
 
-    await expect(page.getByTestId('portion-badge')).toHaveText('1.2x');
+    await expect(page.getByTestId('portion-badge')).toHaveText('1.2×');
     // 912.5 kcal × 1.2
-    await expect(dayCalories(page)).toHaveText('1095');
+    await expect(dayCalories(page)).toHaveText('1,095');
     expect((await todaysMeals(page)).lunch?.[0]?.servingsEaten).toBe(1.2);
 });
 

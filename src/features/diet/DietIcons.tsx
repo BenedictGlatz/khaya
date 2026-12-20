@@ -22,19 +22,6 @@ export const FoodIcon = ({ color, size = 32 }: DietIconProps): ReactElement => (
 );
 
 /**
- * Three dots stacked, for the presets menu.
- * @param props - Component props, see {@link DietIconProps}
- * @returns The icon
- */
-export const MoreIcon = ({ color, size = 16 }: DietIconProps): ReactElement => (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-        <Circle cx="12" cy="5" r="2.5" fill={color} />
-        <Circle cx="12" cy="12" r="2.5" fill={color} />
-        <Circle cx="12" cy="19" r="2.5" fill={color} />
-    </Svg>
-);
-
-/**
  * A chevron pointing left, to the previous week or month.
  * @param props - Component props, see {@link DietIconProps}
  * @returns The icon
@@ -70,28 +57,26 @@ export const CalendarIcon = ({ color, size = 22 }: DietIconProps): ReactElement 
 );
 
 /**
- * A target, heading the daily goal card.
+ * Two stacked layers, for the week presets.
  * @param props - Component props, see {@link DietIconProps}
  * @returns The icon
  */
-export const TargetIcon = ({ color, size = 16 }: DietIconProps): ReactElement => (
+export const LayersIcon = ({ color, size = 22 }: DietIconProps): ReactElement => (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-        <Circle cx="12" cy="12" r="10" stroke={color} strokeWidth="2" />
-        <Circle cx="12" cy="12" r="6" stroke={color} strokeWidth="2" />
-        <Circle cx="12" cy="12" r="2" fill={color} />
+        <Path d="M12 3L21 8L12 13L3 8Z" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <Path d="M3 13L12 18L21 13" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
 );
 
 /**
- * A calendar page with lines, heading the weekly average card.
+ * A steaming pot, for a meal prep.
  * @param props - Component props, see {@link DietIconProps}
  * @returns The icon
  */
-export const WeekIcon = ({ color, size = 16 }: DietIconProps): ReactElement => (
+export const PotIcon = ({ color, size = 20 }: DietIconProps): ReactElement => (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-        <Rect x="3" y="4" width="18" height="18" rx="2" stroke={color} strokeWidth="2" />
-        <Path d="M16 2V6M8 2V6M3 10H21" stroke={color} strokeWidth="2" strokeLinecap="round" />
-        <Path d="M7 14H17M7 18H13" stroke={color} strokeWidth="2" strokeLinecap="round" />
+        <Path d="M4 11H20V15A5 5 0 0 1 15 20H9A5 5 0 0 1 4 15Z" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        <Path d="M2 11H22M9 7.5C9 6.5 10 6 10 5M14 7.5C14 6.5 15 6 15 5" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
 );
 

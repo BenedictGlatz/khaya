@@ -11,6 +11,7 @@ import { WEEKDAY_KEYS, fromLocalISODate } from '@core/utils/dates';
 import { useTranslations } from '@i18n/useTranslations';
 import i18n from '@i18n/i18n';
 import { formatPortion } from '@features/diet/portionMath';
+import { PotIcon } from '@features/diet/DietIcons';
 import strings from './MealPrepNote.i18n';
 
 const HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 };
@@ -52,7 +53,8 @@ const MealPrepNote = ({ role, ingredients, onSetFreshlyCooked }: MealPrepNotePro
     if (role.kind === 'prepped') {
         return (
             <View style={styles.note} testID="meal-prep-prepped">
-                <Text style={styles.text}>{t('prepped', { day: weekday(role.prep.cookDate) })}</Text>
+                <PotIcon color={colors.primaryText} />
+                <Text style={[styles.text, styles.noteText]}>{t('prepped', { day: weekday(role.prep.cookDate) })}</Text>
                 {action(t('cookFresh'), true, 'meal-prep-cook-fresh')}
             </View>
         );
@@ -60,7 +62,8 @@ const MealPrepNote = ({ role, ingredients, onSetFreshlyCooked }: MealPrepNotePro
     if (role.kind === 'fresh') {
         return (
             <View style={styles.note} testID="meal-prep-fresh">
-                <Text style={styles.text}>{t('fresh')}</Text>
+                <PotIcon color={colors.primaryText} />
+                <Text style={[styles.text, styles.noteText]}>{t('fresh')}</Text>
                 {action(t('takeFromPrep', { day: weekday(role.previousDate) }), false, 'meal-prep-take-from-prep')}
             </View>
         );
@@ -75,6 +78,7 @@ const MealPrepNote = ({ role, ingredients, onSetFreshlyCooked }: MealPrepNotePro
     return (
         <View testID="meal-prep-cook">
             <View style={styles.note}>
+                <PotIcon color={colors.primaryText} />
                 <TouchableOpacity
                     style={styles.cookButton}
                     onPress={() => setShowAmounts(shown => !shown)}
@@ -82,7 +86,7 @@ const MealPrepNote = ({ role, ingredients, onSetFreshlyCooked }: MealPrepNotePro
                     accessibilityLabel={`${cookText}. ${showAmounts ? t('hideAmounts') : t('showAmounts')}`}
                     testID="meal-prep-toggle"
                 >
-                    <Text style={[styles.text, styles.cookText]}>{cookText}</Text>
+                    <Text style={styles.text}>{cookText}</Text>
                     <Text style={styles.chevron}>{showAmounts ? '▴' : '▾'}</Text>
                 </TouchableOpacity>
                 {role.previousDate ? action(t('takeFromPrep', { day: weekday(role.previousDate) }), false, 'meal-prep-take-from-prep') : null}
@@ -101,14 +105,19 @@ const MealPrepNote = ({ role, ingredients, onSetFreshlyCooked }: MealPrepNotePro
     );
 };
 
+// The design's strip: the faint accent wash, rounded, with the pot at its start.
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     note: {
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 12,
-        marginTop: 8,
-        paddingHorizontal: 14,
+        gap: 8,
+        marginTop: 12,
+        minHeight: 44,
+        paddingLeft: 12,
+        paddingRight: 8,
+        paddingVertical: 4,
+        borderRadius: 18,
+        backgroundColor: colors.primarySoft,
     },
     cookButton: {
         flex: 1,
@@ -117,26 +126,28 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         gap: 6,
     },
     text: {
-        ...TEXT.label,
-        flexShrink: 1,
-        color: colors.textSecondary,
-    },
-    cookText: {
         fontFamily: FONT_FAMILY.body800,
-        color: colors.primaryText,
+        fontSize: 14,
+        lineHeight: 18,
+        flexShrink: 1,
+        color: colors.text,
+    },
+    // The text of a prepped or fresh meal takes the room its action leaves.
+    noteText: {
+        flex: 1,
     },
     chevron: {
         ...TEXT.label,
         color: colors.primaryText,
     },
     action: {
-        ...TEXT.label,
         fontFamily: FONT_FAMILY.body800,
+        fontSize: 14,
+        paddingVertical: 8,
         color: colors.primaryText,
     },
     amounts: {
         marginTop: 8,
-        marginHorizontal: 14,
         padding: 12,
         borderRadius: 16,
         backgroundColor: colors.surfaceLight,

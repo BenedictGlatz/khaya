@@ -25,7 +25,7 @@ test('offline, planning still works and the sync button says there is no connect
     await openTab(page, 'planner', 'screen-diet');
     await page.getByTestId('slot-add-dish').first().click();
     await page.getByTestId('picker-dish-100').click();
-    await expect(page.getByTestId('planner-day-calories')).toHaveText('913');
+    await expect(page.getByTestId('planner-calories')).toHaveText('913');
     const plans = await stored<Record<string, unknown>>(page, '@fit_fuel_meal_plans');
     expect(plans?.[await dayKey(page, 0)]).toBeDefined();
 

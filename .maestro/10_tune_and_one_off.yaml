@@ -29,7 +29,7 @@ appId: com.fitfuel.mobile
 # Less of the first ingredient in this meal only.
 - tapOn:
     id: "portion-badge"
-    text: "1x"
+    text: "1×"
 - tapOn:
     id: "tuning-grams-.*"
     index: 0

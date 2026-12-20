@@ -20,9 +20,9 @@ const bologneseDish: Dish = {
     ingredients: [{ ingredientId: 1, grams: 500 }, { ingredientId: 2, grams: 800 }], createdAt: '', updatedAt: '',
 };
 
-const renderModal = (meal: MealPlanEntry | null, onSave = jest.fn(), onClose = jest.fn(), dish?: Dish) => render(
+const renderModal = (meal: MealPlanEntry | null, onSave = jest.fn(), onClose = jest.fn(), dish?: Dish, onRemove = jest.fn()) => render(
     <ThemeProvider>
-        <PortionSliderModal meal={meal} dish={dish} ingredients={ingredients} onSave={onSave} onClose={onClose} />
+        <PortionSliderModal meal={meal} dish={dish} ingredients={ingredients} onSave={onSave} onClose={onClose} onRemove={onRemove} />
     </ThemeProvider>,
 );
 
@@ -43,6 +43,15 @@ describe('PortionSliderModal', () => {
         expect(getByTestId('portion-value').props.children.join('')).toBe('0.8x');
         fireEvent.press(getByText('common:save'));
         expect(onSave).toHaveBeenCalledWith(0.8, null);
+    });
+
+    it('takes the meal out of the plan', () => {
+        const onRemove = jest.fn();
+        const onSave = jest.fn();
+        const { getByTestId } = renderModal(bolognese, onSave, jest.fn(), undefined, onRemove);
+        fireEvent.press(getByTestId('portion-remove'));
+        expect(onRemove).toHaveBeenCalled();
+        expect(onSave).not.toHaveBeenCalled();
     });
 
     it('closes without saving on Cancel', () => {

@@ -41,12 +41,12 @@ describe('DietScreen', () => {
         expect(queryAllByLabelText('MealSlotSection:deleteSnack')).toHaveLength(0);
     });
 
-    it('pins the week and the targets on top of the scrolling meals', async () => {
+    it('pins the week on top of the scrolling target and meals', async () => {
         const { getByTestId, getByText } = renderScreen();
         const scroll = getByTestId('planner-scroll');
         // The pinned top is the scroll view's first child, so a swipe on it scrolls the meals.
         expect(scroll.props.stickyHeaderIndices).toEqual([0]);
-        expect(within(scroll).getByText('DietScreen:dailyGoal')).toBeTruthy();
+        expect(within(scroll).getByText('PlanTargetCard:day')).toBeTruthy();
         expect(within(scroll).getByText('DietScreen:breakfast')).toBeTruthy();
         expect(getByText('DietScreen:mealPlanner')).toBeTruthy();
         await act(async () => {
@@ -102,7 +102,8 @@ describe('DietScreen', () => {
         });
 
         it('ticks the whole week after asking, naming how many meals are still open', async () => {
-            const { findByTestId } = renderScreen();
+            const { findByTestId, getByTestId } = renderScreen();
+            fireEvent.press(getByTestId('planner-view-week'));
             // The box appears once the whole week is read (all seven days at once).
             fireEvent.press(await findByTestId('planner-week-check'));
             expect(confirmAlert).toHaveBeenCalledWith(

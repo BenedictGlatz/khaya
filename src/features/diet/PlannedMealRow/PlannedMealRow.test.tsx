@@ -13,28 +13,25 @@ describe('PlannedMealRow', () => {
     it('shows the dish and its portions, and reports each button', () => {
         const onToggleEaten = jest.fn();
         const onEditServings = jest.fn();
-        const onRemove = jest.fn();
         const { getByText, getByLabelText } = render(
             <ThemeProvider>
-                <PlannedMealRow meal={meal} onToggleEaten={onToggleEaten} onEditServings={onEditServings} onRemove={onRemove} />
+                <PlannedMealRow slot="breakfast" meal={meal} onToggleEaten={onToggleEaten} onEditServings={onEditServings} />
             </ThemeProvider>,
         );
         expect(getByText('Oats')).toBeTruthy();
-        expect(getByText('1.5x')).toBeTruthy();
+        expect(getByText('1.5×')).toBeTruthy();
         fireEvent.press(getByLabelText('PlannedMealRow:notEaten'));
         fireEvent.press(getByLabelText('PlannedMealRow:portions'));
-        fireEvent.press(getByLabelText('PlannedMealRow:remove'));
         // The meal itself opens the same dialog as the badge: portions and fine-tuning.
         fireEvent.press(getByLabelText('PlannedMealRow:adjust'));
         expect(onToggleEaten).toHaveBeenCalledTimes(1);
         expect(onEditServings).toHaveBeenCalledTimes(2);
-        expect(onRemove).toHaveBeenCalledTimes(1);
     });
 
     it('marks an eaten meal as checked', () => {
         const { getByLabelText } = render(
             <ThemeProvider>
-                <PlannedMealRow meal={{ ...meal, consumedAt: '2026-12-13T08:00:00.000Z' }} onToggleEaten={jest.fn()} onEditServings={jest.fn()} onRemove={jest.fn()} />
+                <PlannedMealRow slot="breakfast" meal={{ ...meal, consumedAt: '2026-12-13T08:00:00.000Z' }} onToggleEaten={jest.fn()} onEditServings={jest.fn()} />
             </ThemeProvider>,
         );
         expect(getByLabelText('PlannedMealRow:eaten').props.accessibilityState).toEqual({ checked: true });
@@ -43,12 +40,21 @@ describe('PlannedMealRow', () => {
     it('marks a tuned dish and a one-off meal, and a plain dish not at all', () => {
         const renderRow = (entry: MealPlanEntry) => render(
             <ThemeProvider>
-                <PlannedMealRow meal={entry} onToggleEaten={jest.fn()} onEditServings={jest.fn()} onRemove={jest.fn()} />
+                <PlannedMealRow slot="breakfast" meal={entry} onToggleEaten={jest.fn()} onEditServings={jest.fn()} />
             </ThemeProvider>,
         );
         expect(renderRow(meal).queryByTestId('meal-tuned')).toBeNull();
         expect(renderRow({ ...meal, tuning: { 3: 80 } }).getByTestId('meal-tuned')).toBeTruthy();
         const doener = { ...meal, dishId: null, dishName: 'Döner', oneOff: { name: 'Döner', calories: 700, protein: 35, carbs: 60, fat: 30 } };
         expect(renderRow(doener).getByTestId('meal-oneOff')).toBeTruthy();
+    });
+
+    it('shows a snack by its first letter instead of a picture', () => {
+        const { getByText } = render(
+            <ThemeProvider>
+                <PlannedMealRow slot="snack1" meal={{ ...meal, dishName: 'banana' }} onToggleEaten={jest.fn()} onEditServings={jest.fn()} />
+            </ThemeProvider>,
+        );
+        expect(getByText('B')).toBeTruthy();
     });
 });
