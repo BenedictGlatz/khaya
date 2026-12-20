@@ -123,7 +123,7 @@ describe('SettingsScreen', () => {
     it('switches a pace to kg keeping its meaning, with the other unit beside it', async () => {
         jest.mocked(saveUserProfile).mockClear();
         jest.mocked(getLatestWeight).mockResolvedValueOnce({ date: '2026-12-20', weight: 80, timestamp: '' });
-        jest.mocked(loadUserProfile).mockResolvedValueOnce({ name: 'Sam', settings: { smartTracker: { mode: 'auto' } } } as UserProfile);
+        jest.mocked(loadUserProfile).mockResolvedValueOnce({ name: 'Sam', settings: { smartTracker: { mode: 'auto' } } } as unknown as UserProfile);
         const { findByTestId, getByTestId } = renderScreen('goals');
         expect(await findByTestId('smart-tracker-equivalent-cut')).toHaveTextContent('SmartTrackerSection:equivalentKg');
         fireEvent.press(getByTestId('smart-tracker-unit-cut-kg'));
