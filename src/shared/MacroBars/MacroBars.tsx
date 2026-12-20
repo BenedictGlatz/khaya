@@ -20,14 +20,14 @@ export interface MacroGrams {
 export interface MacroBarsProps {
     /** What is eaten or planned. */
     values: MacroGrams;
-    /** The targets the bars fill up to. */
+    /** The targets the bars fill up to: minimums to reach, so shown with a ≥ (#318). */
     targets: MacroGrams;
     testID?: string;
 }
 
 /**
  * Protein, carbs and fat side by side (#243): each with its grams against the
- * target and a thin bar in the macro's colour.
+ * target, a minimum to reach (#318), and a thin bar in the macro's colour.
  * @param props - Component props, see {@link MacroBarsProps}
  * @returns The three columns
  */
@@ -49,7 +49,7 @@ const MacroBars = ({ values, targets, testID }: MacroBarsProps): ReactElement =>
                 <View key={macro.key} style={styles.macro}>
                     <Text style={styles.label}>{macro.label}</Text>
                     <Text style={styles.value}>
-                        {number(macro.value)}<Text style={styles.target}> / {number(macro.target)} g</Text>
+                        {number(macro.value)}<Text style={styles.target}> / {t('atLeast', { grams: number(macro.target) })}</Text>
                     </Text>
                     {/* A target of zero would make the ratio meaningless, so the bar stays empty. */}
                     <ProgressBar progress={macro.target > 0 ? macro.value / macro.target : 0} color={macro.color} />

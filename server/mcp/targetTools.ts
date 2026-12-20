@@ -175,7 +175,9 @@ export const TARGET_TOOLS: readonly Tool[] = [
         name: 'get_targets',
         title: 'Daily targets',
         description: 'The user\'s daily calorie target (kcal) and protein, carb and fat targets (g) in their current goal '
-            + 'phase (bulk, cut or maintenance). Plan every day to reach at least the protein target and to come within '
+            + 'phase (bulk, cut or maintenance). The macro targets are minimums: protein and fat come from the body '
+            + 'weight, carbs are the recommended minimum the calories leave room for, and the rest of the calories may '
+            + 'come from any of them. Plan every day to reach at least the protein target and to come within '
             + '`calorieTolerance` kcal of the calorie target, either way. `plannerCalorieTolerance` is only how the app '
             + 'colours a day.',
         inputSchema: NO_ARGUMENTS,
