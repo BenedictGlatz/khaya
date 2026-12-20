@@ -4,8 +4,10 @@ import { defineTranslations } from '@i18n/defineTranslations';
 export default defineTranslations('MacroBars', {
     en: {
         carbsShort: 'Carbs',
+        atLeast: '≥ {{grams}} g',
     },
     de: {
         carbsShort: 'Kohlenhydr.',
+        atLeast: '≥ {{grams}} g',
     },
 });

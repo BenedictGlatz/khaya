@@ -122,7 +122,8 @@ interface, which the type checker enforces.
 Basal Metabolic Rate (BMR) uses the **Harris-Benedict formula**. Total Daily Energy Expenditure
 (TDEE) comes from **PAL weighting** over six activity categories. The phase's percentage (bulk,
 cut or maintenance, set in the settings) and a manual offset are applied on top, with a 1200 kcal
-floor; the macros follow a fixed 30 % protein / 45 % carbs / 25 % fat split.
+floor. The macro targets are minimums: protein 2.0 g per kg of body weight (2.2 in a cut), fat
+1 g per kg, and carbs the recommended 130 g, or what the calories leave when that is less.
 
 ### Internationalization
 

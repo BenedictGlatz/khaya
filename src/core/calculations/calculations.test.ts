@@ -174,18 +174,21 @@ describe('calculateAge', () => {
 
 // --- calculateMacros ---
 describe('calculateMacros', () => {
-    it('returns correct macro split for 2000 kcal', () => {
-        const macros = calculateMacros(2000);
-        expect(macros.protein).toBe(Math.round((2000 * 0.30) / 4));
-        expect(macros.carbs).toBe(Math.round((2000 * 0.45) / 4));
-        expect(macros.fat).toBe(Math.round((2000 * 0.25) / 9));
+    it('takes protein and fat from the body weight, more protein in a cut', () => {
+        expect(calculateMacros(3000, 80, 'bulk')).toMatchObject({ protein: 160, fat: 80 });
+        expect(calculateMacros(3000, 80, 'maintenance')).toMatchObject({ protein: 160, fat: 80 });
+        expect(calculateMacros(2200, 80, 'cut')).toMatchObject({ protein: 176, fat: 80 });
     });
 
-    it('returns all values as rounded integers', () => {
-        const macros = calculateMacros(2500);
-        expect(macros.protein).toBe(Math.round(macros.protein));
-        expect(macros.carbs).toBe(Math.round(macros.carbs));
-        expect(macros.fat).toBe(Math.round(macros.fat));
+    it('asks at least the recommended minimum of carbs when the calories leave room for it', () => {
+        // 3000 − 160·4 − 80·9 = 1640 kcal left, 410 g: the minimum is what a plan must reach.
+        expect(calculateMacros(3000, 80, 'bulk').carbs).toBe(130);
+    });
+
+    it('asks only the carbs the calories leave, when that is less than the minimum', () => {
+        // 1600 − 176·4 − 80·9 = 176 kcal left: 44 g.
+        expect(calculateMacros(1600, 80, 'cut').carbs).toBe(44);
+        expect(calculateMacros(1200, 120, 'cut').carbs).toBe(0);
     });
 });
 

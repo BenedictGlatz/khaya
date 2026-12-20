@@ -14,7 +14,7 @@ import {
 import type { GoalPhase } from './calculations';
 import type { UserProfile } from '@core/storage/types';
 
-/** The day's calorie target in kcal and macro targets in grams. */
+/** The day's calorie target in kcal, and the least grams of each macro to eat (#318). */
 export interface DailyTargets {
     calories: number;
     protein: number;
@@ -23,7 +23,7 @@ export interface DailyTargets {
 }
 
 /** Shown until the profile is complete enough to work out real targets. */
-export const FALLBACK_TARGETS: Readonly<DailyTargets> = Object.freeze({ calories: 2500, protein: 140, carbs: 220, fat: 55 });
+export const FALLBACK_TARGETS: Readonly<DailyTargets> = Object.freeze({ calories: 2500, protein: 140, carbs: 130, fat: 60 });
 
 /** Age assumed when the profile has no birthday, so a missing date does not zero the targets. */
 export const FALLBACK_AGE = 25;
@@ -45,5 +45,5 @@ export const dailyTargets = (profile: UserProfile | null, weight: number | null,
 
     const settings = normalizeProfileSettings(profile.settings);
     const calories = calculateTargetCalories(tdee, phase, profile.kcalAdjustment ?? 0, settings.phasePercents);
-    return { calories, ...calculateMacros(calories) };
+    return { calories, ...calculateMacros(calories, weight, phase) };
 };

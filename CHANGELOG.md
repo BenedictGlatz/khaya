@@ -75,6 +75,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The macro targets are minimums worked out from your body weight instead of fixed shares of the calories: protein 2.0 g per kg (2.2 in a cut, so it no longer falls with the calories), fat 1 g per kg, and carbs the recommended 130 g, or what the calories leave when that is less. Start and the planner show them as "≥ X g", and Claude knows they are minimums (#318).
 - Planner: the meal prep strip says only "Meal prep for Sa–Su"; how many portions to prepare shows with the amounts it opens.
 - Choosing several dishes or ingredients: the bar sits under the title with the cross, the count, an "All" chip and the red bin, and a chosen item shows the accent's tick instead of a red minus, as in the redesign (#243).
 - The question on the first sync with an account that has data shows a cloud, puts "Use the account's data" first, the backup with its arrow below it, and "Later" as a link (#243).

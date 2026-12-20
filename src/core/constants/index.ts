@@ -14,12 +14,22 @@ export const DAYS_PER_WEEK = 7;
 /** Lowest daily calorie target the app will ever recommend. */
 export const MINIMUM_TARGET_CALORIES = 1200;
 
-/** Default macro split applied to a calorie target, as fractions summing to 1. */
-export const DEFAULT_MACRO_SPLIT = Object.freeze({
-    protein: 0.30,
-    carbs: 0.45,
-    fat: 0.25,
+/**
+ * Protein to eat at least, in g per kg of body weight (not of fat-free mass), by goal phase
+ * (#318), as the usual recommendations (1.6–2.2 g/kg) give it. More in a cut, to keep the
+ * muscle while losing weight.
+ */
+export const PROTEIN_GRAMS_PER_KG = Object.freeze({
+    bulk: 2.0,
+    maintenance: 2.0,
+    cut: 2.2,
 } as const);
+
+/** Fat to eat at least, in g per kg of body weight (#318), while the body fat is not known. */
+export const FAT_GRAMS_PER_KG = 1.0;
+
+/** Carbs to eat at least in a day, in g (#318): the usual reference for the brain's glucose need. */
+export const MINIMUM_CARBS_GRAMS = 130;
 
 /** Portions eaten by a planned meal entry when the user has not said otherwise. */
 export const DEFAULT_SERVINGS_EATEN = 1;

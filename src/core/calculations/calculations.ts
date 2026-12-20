@@ -3,7 +3,9 @@
 
 import {
     CALORIES_PER_GRAM,
-    DEFAULT_MACRO_SPLIT,
+    FAT_GRAMS_PER_KG,
+    MINIMUM_CARBS_GRAMS,
+    PROTEIN_GRAMS_PER_KG,
     MINIMUM_TARGET_CALORIES,
 } from '@core/constants';
 import { parseBirthday } from '@core/utils/dates';
@@ -20,7 +22,7 @@ export type PerPhase<T> = Record<GoalPhase, T>;
 /** Hours spent per activity category in a day; all six add up to 24. */
 export type ActivityHours = Record<keyof typeof ACTIVITY_LEVELS, number>;
 
-/** Daily macro targets in grams. */
+/** Daily macro targets in grams: each one the least to eat (#318). */
 export interface MacroTargets {
     protein: number;
     carbs: number;
@@ -249,18 +251,22 @@ export const calculateAge = (birthday: string | null | undefined): number => {
 };
 
 /**
- * Calculate macro targets from total calories using a 30/45/25 split.
+ * The macros to eat at least in a day (#318). Protein and fat follow the body
+ * weight, protein a little more in a cut. Carbs are what the calories leave
+ * after those two, so a plan a bit over its protein is not short of carbs:
+ * their target is the recommended minimum, or what is left when the calories
+ * do not reach it.
  * @param targetCalories - Daily calorie target in kcal
- * @returns Macro targets in grams
+ * @param weightKg - Body weight in kg
+ * @param phase - The goal phase
+ * @returns The least grams of protein, carbs and fat
  */
-export const calculateMacros = (targetCalories: number): MacroTargets => {
-    // Split the calorie target by DEFAULT_MACRO_SPLIT, then convert each share
-    // of kcal into grams using that macro's energy density.
-    return {
-        protein: Math.round((targetCalories * DEFAULT_MACRO_SPLIT.protein) / CALORIES_PER_GRAM.protein),
-        carbs: Math.round((targetCalories * DEFAULT_MACRO_SPLIT.carbs) / CALORIES_PER_GRAM.carbs),
-        fat: Math.round((targetCalories * DEFAULT_MACRO_SPLIT.fat) / CALORIES_PER_GRAM.fat),
-    };
+export const calculateMacros = (targetCalories: number, weightKg: number, phase: GoalPhase): MacroTargets => {
+    const protein = Math.round(weightKg * PROTEIN_GRAMS_PER_KG[phase]);
+    const fat = Math.round(weightKg * FAT_GRAMS_PER_KG);
+    const caloriesLeft = targetCalories - protein * CALORIES_PER_GRAM.protein - fat * CALORIES_PER_GRAM.fat;
+    const carbsLeft = Math.max(0, Math.floor(caloriesLeft / CALORIES_PER_GRAM.carbs));
+    return { protein, carbs: Math.min(MINIMUM_CARBS_GRAMS, carbsLeft), fat };
 };
 
 export default {

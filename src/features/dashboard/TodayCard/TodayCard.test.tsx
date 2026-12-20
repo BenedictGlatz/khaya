@@ -103,13 +103,13 @@ describe('TodayCard', () => {
     });
 
     it('shows the calories and macros eaten against their targets', () => {
-        const { getByText } = renderCard({
+        const { getByText, getAllByText } = renderCard({
             consumed: { calories: 1200, protein: 90, carbs: 130, fat: 30, price: 0 },
         });
         expect(getByText('1,200')).toBeTruthy();
         expect(getByText('TodayCard:ofTarget')).toBeTruthy();
         expect(getByText(/^90/)).toBeTruthy();
-        expect(getByText(' / 150 g')).toBeTruthy();
+        expect(getAllByText(' / MacroBars:atLeast')).toHaveLength(3);
     });
 
     it('says how many calories are left, that the day is on target, or how many are too many', () => {
