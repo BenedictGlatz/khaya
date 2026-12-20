@@ -1,8 +1,8 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
-import type { LayoutChangeEvent } from 'react-native';
+import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
@@ -12,11 +12,21 @@ import type { DatePart } from './datePickerParts';
 import strings from './DatePickerModal.i18n';
 import Dialog from '@shared/Dialog';
 import Button from '@shared/Button';
+import { CalendarIcon } from '@shared/icons';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
 import { SMALL_EDGE_WIDTH } from '@theme/surfaces';
 
 // Three narrow columns: narrower than a dialog with text.
 const PICKER_MAX_WIDTH = 360;
+// The wheels: one entry this high, five in view, the chosen one in the middle row.
+const ITEM_HEIGHT = 44;
+const VISIBLE_ROWS = 5;
+const ROWS_ABOVE_MIDDLE = Math.floor(VISIBLE_ROWS / 2);
+// A wheel settles on the entry in the middle once it has stood still this long.
+const SETTLE_MS = 140;
+// How bright an entry is by its distance from the chosen one: the chosen, its neighbours, the rest.
+const ROW_OPACITY = [1, 0.7, 0.4] as const;
+const FAR_ROW_OPACITY = 0.25;
 
 type Styles = ReturnType<typeof createStyles>;
 
@@ -41,48 +51,79 @@ interface PickerColumnProps {
     styles: Styles;
 }
 
-// One scrolling column of the picker: days, months or years. When it opens it
-// scrolls the selected entry into view once (a birthday year can be far down the
-// list); after that it stays where the user scrolls it.
+// One wheel of the picker: days, months or years. The chosen entry sits in the middle row, over
+// the highlight; a tap on another entry chooses it and turns the wheel to it, and a wheel turned
+// by the finger chooses the entry it comes to rest on in the middle.
 const PickerColumn = ({ label, options, selected, onSelect, styles }: PickerColumnProps): ReactElement => {
     const scrollRef = useRef<ScrollView>(null);
-    const hasScrolledToSelected = useRef(false);
+    const offset = useRef(0);
+    const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const selectedIndex = Math.max(0, options.findIndex(option => option.value === selected));
+    // The latest props, for the timer that settles the wheel after a turn.
+    const latest = useRef({ options, selected, onSelect });
+    latest.current = { options, selected, onSelect };
 
-    const scrollToSelected = (event: LayoutChangeEvent): void => {
-        if (hasScrolledToSelected.current) return;
-        hasScrolledToSelected.current = true;
-        // Leave one entry above the selected one visible.
-        const { y, height } = event.nativeEvent.layout;
-        scrollRef.current?.scrollTo({ y: Math.max(0, y - height), animated: false });
+    const turnTo = (index: number, animated: boolean): void => {
+        offset.current = index * ITEM_HEIGHT;
+        scrollRef.current?.scrollTo({ y: index * ITEM_HEIGHT, animated });
+    };
+
+    // The chosen entry moves to the middle: after a tap, and when it changes by itself (a day
+    // that a shorter month does not have).
+    useEffect(() => {
+        if (Math.abs(offset.current - selectedIndex * ITEM_HEIGHT) > 1) turnTo(selectedIndex, true);
+    }, [selectedIndex]);
+    useEffect(() => () => {
+        if (settleTimer.current) clearTimeout(settleTimer.current);
+    }, []);
+
+    const settle = (): void => {
+        const { options: entries, selected: chosen, onSelect: choose } = latest.current;
+        const index = Math.min(entries.length - 1, Math.max(0, Math.round(offset.current / ITEM_HEIGHT)));
+        const entry = entries[index];
+        if (entry && entry.value !== chosen) choose(entry.value);
+        turnTo(index, true);
+    };
+
+    const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>): void => {
+        offset.current = event.nativeEvent.contentOffset.y;
+        if (settleTimer.current) clearTimeout(settleTimer.current);
+        settleTimer.current = setTimeout(settle, SETTLE_MS);
     };
 
     return (
-        <View style={styles.column}>
-            <Text style={styles.columnLabel}>{label}</Text>
-            <ScrollView ref={scrollRef} style={styles.scroll} showsVerticalScrollIndicator={false}>
-                {options.map(option => {
-                    const isSelected = option.value === selected;
-                    return (
-                        <TouchableOpacity
-                            key={option.value}
-                            style={[styles.item, isSelected ? styles.itemSelected : null]}
-                            onPress={() => onSelect(option.value)}
-                            onLayout={isSelected ? scrollToSelected : undefined}
-                            accessibilityRole="button"
-                            accessibilityState={{ selected: isSelected }}
-                        >
-                            <Text style={[styles.itemText, isSelected ? styles.itemTextSelected : null]}>{option.label}</Text>
-                        </TouchableOpacity>
-                    );
-                })}
-            </ScrollView>
-        </View>
+        <ScrollView
+            ref={scrollRef}
+            style={styles.wheel}
+            contentContainerStyle={styles.wheelContent}
+            showsVerticalScrollIndicator={false}
+            onLayout={() => turnTo(selectedIndex, false)}
+            onScroll={handleScroll}
+            scrollEventThrottle={32}
+            accessibilityLabel={label}
+        >
+            {options.map((option, index) => {
+                const distance = Math.abs(index - selectedIndex);
+                const isSelected = distance === 0;
+                return (
+                    <TouchableOpacity
+                        key={option.value}
+                        style={[styles.item, { opacity: ROW_OPACITY[distance] ?? FAR_ROW_OPACITY }]}
+                        onPress={() => onSelect(option.value)}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: isSelected }}
+                    >
+                        <Text style={[styles.itemText, isSelected ? styles.itemTextSelected : null]}>{option.label}</Text>
+                    </TouchableOpacity>
+                );
+            })}
+        </ScrollView>
     );
 };
 
 /**
- * A dialog picking a date from day, month and year columns. Nothing changes
- * until the user confirms.
+ * A dialog picking a date from three wheels, day, month and year (#243), the chosen date in a
+ * highlight across them. Nothing changes until the user confirms.
  * @param props - Component props, see {@link DatePickerModalProps}
  * @returns The rendered dialog
  */
@@ -116,16 +157,23 @@ const DatePickerModal = ({ visible, title, selectedDate, onConfirm, onClose, yea
     };
 
     return (
-        <Dialog visible={visible} onClose={onClose} title={title} style={styles.dialog}>
-            <View style={styles.columns}>
+        <Dialog visible={visible} onClose={onClose} title={title} icon={<CalendarIcon color={colors.primaryText} />} style={styles.dialog}>
+            <View style={styles.labels}>
+                <Text style={styles.columnLabel}>{t('day')}</Text>
+                <Text style={styles.columnLabel}>{t('month')}</Text>
+                <Text style={styles.columnLabel}>{t('year')}</Text>
+            </View>
+            <View style={styles.wheels}>
+                {/* The highlight behind the middle row, across all three wheels */}
+                <View style={styles.highlight} pointerEvents="none" />
                 <PickerColumn label={t('day')} options={dayOptions} selected={draft.getDate()} onSelect={change('day')} styles={styles} />
                 <PickerColumn label={t('month')} options={monthOptions} selected={draft.getMonth()} onSelect={change('month')} styles={styles} />
                 <PickerColumn label={t('year')} options={yearOptions} selected={draft.getFullYear()} onSelect={change('year')} styles={styles} />
             </View>
 
             <View style={styles.buttons}>
-                <Button compact variant="secondary" title={t('common:cancel')} onPress={onClose} style={styles.button} />
-                <Button compact title={t('common:confirm')} onPress={handleConfirm} testID="date-picker-confirm" style={styles.button} />
+                <Button variant="secondary" title={t('common:cancel')} onPress={onClose} style={styles.button} />
+                <Button title={t('common:confirm')} onPress={handleConfirm} testID="date-picker-confirm" style={styles.button} />
             </View>
         </Dialog>
     );
@@ -135,44 +183,52 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     dialog: {
         maxWidth: PICKER_MAX_WIDTH,
     },
-    columns: {
+    labels: {
         flexDirection: 'row',
-        justifyContent: 'space-between',
-        marginBottom: 20,
-    },
-    column: {
-        flex: 1,
-        marginHorizontal: 4,
+        marginBottom: 4,
     },
     columnLabel: {
         ...TEXT.label,
+        flex: 1,
         textAlign: 'center',
-        marginBottom: 8,
         color: colors.textSecondary,
     },
-    scroll: {
-        height: 150,
+    wheels: {
+        flexDirection: 'row',
+        height: ITEM_HEIGHT * VISIBLE_ROWS,
+        marginBottom: 20,
+    },
+    highlight: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        top: ITEM_HEIGHT * ROWS_ABOVE_MIDDLE,
+        height: ITEM_HEIGHT,
         borderRadius: 16,
         borderWidth: SMALL_EDGE_WIDTH,
-        borderColor: colors.edge,
-        backgroundColor: colors.surfaceLight,
-    },
-    item: {
-        paddingVertical: 10,
-        paddingHorizontal: 8,
-        alignItems: 'center',
-    },
-    itemSelected: {
+        borderColor: colors.primary,
         backgroundColor: colors.primarySoft,
     },
+    wheel: {
+        flex: 1,
+    },
+    // Room above the first entry and below the last, so each can turn to the middle row.
+    wheelContent: {
+        paddingVertical: ITEM_HEIGHT * ROWS_ABOVE_MIDDLE,
+    },
+    item: {
+        height: ITEM_HEIGHT,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
     itemText: {
-        fontFamily: FONT_FAMILY.body600,
-        fontSize: 15,
+        fontFamily: FONT_FAMILY.display600,
+        fontSize: 18,
         color: colors.text,
     },
     itemTextSelected: {
-        fontFamily: FONT_FAMILY.body800,
-        color: colors.primaryText,
+        fontFamily: FONT_FAMILY.display700,
+        fontSize: 21,
     },
     buttons: {
         flexDirection: 'row',

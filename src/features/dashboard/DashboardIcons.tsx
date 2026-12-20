@@ -67,3 +67,15 @@ export const PhaseIcon = ({ phase, color, size = 22 }: PhaseIconProps): ReactEle
         </Svg>
     );
 };
+
+/**
+ * A weight with its handle, for the dialog that logs a weigh-in.
+ * @param props - Component props, see {@link DashboardIconProps}
+ * @returns The icon
+ */
+export const WeightIcon = ({ color }: DashboardIconProps): ReactElement => (
+    <Svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <Path d="M9 8.5V7a3 3 0 0 1 6 0v1.5" stroke={color} strokeWidth="2" strokeLinecap="round" />
+        <Path d="M6.5 8.5H17.5L19.5 19.5H4.5Z" stroke={color} strokeWidth="2" strokeLinejoin="round" />
+    </Svg>
+);

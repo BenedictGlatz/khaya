@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, fireEvent } from '@testing-library/react-native';
+import { act, render, fireEvent } from '@testing-library/react-native';
 import { ThemeProvider } from '@theme/ThemeContext';
 import { toLocalISODate } from '@core/utils/dates';
 import DatePickerModal from './DatePickerModal';
@@ -35,5 +35,16 @@ describe('DatePickerModal', () => {
         rerenderWith({ visible: true, selectedDate: new Date(2026, 4, 5) });
         fireEvent.press(getByText('common:confirm'));
         expect(toLocalISODate(onConfirm.mock.calls[0][0])).toBe('2026-05-05');
+    });
+
+    it('chooses the entry a turned wheel comes to rest on in the middle', () => {
+        jest.useFakeTimers();
+        const { getByLabelText, getByText, onConfirm } = renderPicker({ selectedDate: new Date(2026, 0, 10) });
+        // The month wheel turned by three entries: April in the middle.
+        fireEvent.scroll(getByLabelText('DatePickerModal:month'), { nativeEvent: { contentOffset: { x: 0, y: 3 * 44 } } });
+        act(() => { jest.advanceTimersByTime(200); });
+        fireEvent.press(getByText('common:confirm'));
+        expect(toLocalISODate(onConfirm.mock.calls[0][0])).toBe('2026-04-10');
+        jest.useRealTimers();
     });
 });

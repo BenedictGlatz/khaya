@@ -1,4 +1,4 @@
-import { parseDisplayDate, parseWeight } from './weightEntry';
+import { parseDisplayDate, parseWeight, stepWeight } from './weightEntry';
 
 describe('parseWeight', () => {
     it('reads a dot or a comma as the decimal mark', () => {
@@ -32,5 +32,21 @@ describe('parseDisplayDate', () => {
 
     it('refuses a day in the future', () => {
         expect(parseDisplayDate('14.12.2026', today)).toBeNull();
+    });
+});
+
+describe('stepWeight', () => {
+    it('steps the typed weight by a tenth, comma or point', () => {
+        expect(stepWeight('95.4', 0.1, null)).toBe('95.5');
+        expect(stepWeight('95,4', -0.1, null)).toBe('95.3');
+    });
+
+    it('starts from the fallback when the field is empty, and leaves it alone without one', () => {
+        expect(stepWeight('', 0.1, 80)).toBe('80.1');
+        expect(stepWeight('', 0.1, null)).toBe('');
+    });
+
+    it('never steps below nothing', () => {
+        expect(stepWeight('0.1', -0.1, null)).toBe('0.1');
     });
 });

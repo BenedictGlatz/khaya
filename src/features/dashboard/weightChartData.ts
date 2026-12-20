@@ -100,14 +100,22 @@ export const latestChange = (history: WeightHistory): number => {
 };
 
 /**
+ * The most recent weigh-in with its day, for "Last 95.6 kg on 18.12." in the weight dialog.
+ * @param history - Every weigh-in, keyed by date
+ * @returns Its date and weight in kg, or null when there is none
+ */
+export const latestEntry = (history: WeightHistory): { date: ISODate; weight: number } | null => {
+    const entries = sortedEntries(history);
+    const latest = entries[entries.length - 1];
+    return latest ? { date: latest.date, weight: latest.weight } : null;
+};
+
+/**
  * The most recent weigh-in.
  * @param history - Every weigh-in, keyed by date
  * @returns Its weight in kg, or null when there is none
  */
-export const latestWeight = (history: WeightHistory): number | null => {
-    const entries = sortedEntries(history);
-    return entries[entries.length - 1]?.weight ?? null;
-};
+export const latestWeight = (history: WeightHistory): number | null => latestEntry(history)?.weight ?? null;
 
 /**
  * The month of a date, as the `common:month_*` key names it.

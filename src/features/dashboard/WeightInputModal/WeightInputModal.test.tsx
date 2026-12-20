@@ -61,4 +61,20 @@ describe('WeightInputModal', () => {
         expect(getByText('WeightInputModal:invalidDate')).toBeTruthy();
         expect(onSave).not.toHaveBeenCalled();
     });
+
+    it('steps from the last weigh-in with − and +, and names it below', () => {
+        const onSave = jest.fn();
+        const { getByTestId, getByText, getByLabelText } = render(
+            <ThemeProvider>
+                <WeightInputModal visible lastEntry={{ date: '2026-12-18', weight: 95.6 }} onSave={onSave} onClose={jest.fn()} />
+            </ThemeProvider>,
+        );
+        expect(getByText('WeightInputModal:last')).toBeTruthy();
+        fireEvent.press(getByTestId('weight-less'));
+        fireEvent.press(getByTestId('weight-less'));
+        expect(getByLabelText('WeightInputModal:weight').props.value).toBe('95.4');
+        fireEvent.press(getByTestId('weight-more'));
+        fireEvent.press(getByText('common:save'));
+        expect(onSave).toHaveBeenCalledWith(expect.any(String), 95.5);
+    });
 });

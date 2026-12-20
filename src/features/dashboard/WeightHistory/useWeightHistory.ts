@@ -7,7 +7,7 @@ import { createLogger } from '@core/logger';
 import { importHealthWeights } from '@core/healthImport';
 import { WEIGHT_RECHECK_AFTER_RESUME_MS } from '@core/constants';
 import { useAppResume } from '@shared/useAppResume';
-import { latestChange, latestWeight, toChartPoints } from '@features/dashboard/weightChartData';
+import { latestChange, latestEntry, latestWeight, toChartPoints } from '@features/dashboard/weightChartData';
 import type { ChartPoint, WeightView } from '@features/dashboard/weightChartData';
 
 const logger = createLogger('useWeightHistory');
@@ -24,6 +24,8 @@ export interface WeightHistoryState {
     change: number;
     /** The weight saved for today (typed in or imported), or null when today has none. */
     todayWeight: number | null;
+    /** The latest weigh-in with its day, or null when there is none. */
+    lastEntry: { date: ISODate; weight: number } | null;
     /** Stores a weigh-in and reloads. */
     saveEntry: (date: ISODate, weight: number) => Promise<void>;
 }
@@ -80,6 +82,7 @@ export const useWeightHistory = (fallbackWeight: number): WeightHistoryState => 
         currentWeight: latestWeight(history) ?? fallbackWeight,
         change: latestChange(history),
         todayWeight: history[toLocalISODate(new Date())]?.weight ?? null,
+        lastEntry: latestEntry(history),
         saveEntry,
     };
 };
