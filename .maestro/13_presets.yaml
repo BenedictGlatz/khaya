@@ -17,7 +17,8 @@ appId: com.fitfuel.mobile
     id: "preset-save"
 - tapOn:
     id: "preset-dialog-ok"
-- tapOn: "Close|Schließen"
+- tapOn:
+    id: "preset-close"
 
 # Into the next week, which starts empty unless an earlier run filled it.
 - tapOn: "Next week|Nächste Woche"
@@ -30,11 +31,5 @@ appId: com.fitfuel.mobile
     index: 0
 - tapOn:
     id: "preset-dialog-confirm"
-- tapOn:
-    id: "preset-dialog-ok"
-    optional: true
-- tapOn:
-    text: "Close|Schließen"
-    optional: true
 - assertVisible:
     id: "portion-badge"

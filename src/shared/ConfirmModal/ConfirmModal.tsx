@@ -27,6 +27,8 @@ export interface ConfirmModalProps {
     icon?: ReactNode;
     /** Something is lost for good: the icon's wash and the confirm button in the error colour. */
     danger?: boolean;
+    /** Handle of the confirm button; defaults to `confirm-modal-confirm`. */
+    confirmTestID?: string;
 }
 
 /**
@@ -46,6 +48,7 @@ const ConfirmModal = ({
     cancelText,
     icon,
     danger = false,
+    confirmTestID = 'confirm-modal-confirm',
 }: ConfirmModalProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(common);
@@ -61,7 +64,7 @@ const ConfirmModal = ({
                     style={styles.button}
                     title={confirmText || t('common:confirm')}
                     onPress={onConfirm}
-                    testID="confirm-modal-confirm"
+                    testID={confirmTestID}
                 />
             </View>
         </Dialog>

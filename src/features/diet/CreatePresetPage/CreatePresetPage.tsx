@@ -8,7 +8,6 @@ import type { Dish, MealSlot, WeekPresetDays } from '@core/storage/types';
 import { WEEKDAY_KEYS } from '@core/utils/dates';
 import { useTranslations } from '@i18n/useTranslations';
 import { SaveIcon } from '@features/diet/DietIcons';
-import PresetPageHeader from '@features/diet/PresetPageHeader';
 import DraftSlotSection from '@features/diet/DraftSlotSection';
 import { createPresetStyles } from '@features/diet/presetStyles';
 import type { PlannerDay } from '@features/diet/plannerWeek';
@@ -16,6 +15,7 @@ import { toPlannerSlot } from '@features/diet/mealSlots';
 import { EMPTY_DRAFT, addDraftDish, addDraftSnack, draftSlots, removeDraftDish, removeDraftSnack } from '@features/diet/presetDraft';
 import strings from './CreatePresetPage.i18n';
 import { FONT_FAMILY } from '@theme/typography';
+import { PAGE_PADDING } from '@theme/surfaces';
 
 // Alpha suffix for the dashed border of the add-snack button.
 const ADD_SNACK_BORDER_ALPHA = '40';
@@ -26,7 +26,6 @@ export interface CreatePresetPageProps {
     week: PlannerDay[];
     dishes: Dish[];
     isBusy: boolean;
-    onBack: () => void;
     /** Called with the trimmed name and the dishes chosen per day and slot. */
     onSave: (name: string, days: WeekPresetDays) => void;
 }
@@ -36,7 +35,7 @@ export interface CreatePresetPageProps {
  * @param props - Component props, see {@link CreatePresetPageProps}
  * @returns The rendered page
  */
-const CreatePresetPage = ({ week, dishes, isBusy, onBack, onSave }: CreatePresetPageProps): ReactElement => {
+const CreatePresetPage = ({ week, dishes, isBusy, onSave }: CreatePresetPageProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     const shared = createPresetStyles(colors);
@@ -66,7 +65,6 @@ const CreatePresetPage = ({ week, dishes, isBusy, onBack, onSave }: CreatePreset
 
     return (
         <View style={styles.page}>
-            <PresetPageHeader title={t('title')} onBack={onBack} />
             <TextInput
                 style={[shared.input, styles.nameInput]}
                 value={name}
@@ -141,6 +139,7 @@ const CreatePresetPage = ({ week, dishes, isBusy, onBack, onSave }: CreatePreset
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     page: {
         maxHeight: 550,
+        paddingHorizontal: PAGE_PADDING,
     },
     nameInput: {
         marginBottom: 12,

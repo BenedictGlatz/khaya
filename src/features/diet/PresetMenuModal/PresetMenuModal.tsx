@@ -1,25 +1,21 @@
-/* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React, { useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
-import { View, StyleSheet } from 'react-native';
-import { useTheme } from '@theme/ThemeContext';
-import type { ThemeColors } from '@theme/colors';
 import type { WeekPreset, WeekPresetDays } from '@core/storage/types';
+import { formatDateRange } from '@core/calculations';
 import { useTranslations } from '@i18n/useTranslations';
-import { CloseIcon } from '@shared/icons';
+import BottomSheet from '@shared/BottomSheet';
+import SheetHeader from '@shared/SheetHeader';
 import type { PlannerDay } from '@features/diet/plannerWeek';
 import PresetMenuHome from '@features/diet/PresetMenuHome';
 import SavePresetPage from '@features/diet/SavePresetPage';
 import LoadPresetPage from '@features/diet/LoadPresetPage';
 import CreatePresetPage from '@features/diet/CreatePresetPage';
-import PresetConfirmOverlay from '@features/diet/PresetConfirmOverlay';
-import type { PresetDialog } from '@features/diet/PresetConfirmOverlay/PresetConfirmOverlay';
+import PresetDialogModal from '@features/diet/PresetDialogModal';
+import type { PresetDialog } from '@features/diet/PresetDialogModal/PresetDialogModal';
 import { usePresetMenu } from './usePresetMenu';
 import strings from './PresetMenuModal.i18n';
-import Dialog from '@shared/Dialog';
-import IconButton from '@shared/IconButton';
 
-/** The dialog's pages. */
+/** The sheet's pages. */
 type PresetPage = 'menu' | 'save' | 'load' | 'create';
 
 /** Props of {@link PresetMenuModal}. */
@@ -33,17 +29,17 @@ export interface PresetMenuModalProps {
 }
 
 /**
- * The week-preset dialog: save the displayed week, load a preset into it,
- * delete one, or build one from scratch.
+ * The week-preset sheet (#243): save the displayed week, load a preset into it,
+ * delete one, or build one from scratch. Its questions and messages show as
+ * dialogs in the middle of the screen, with the sheet out of the way meanwhile.
  * @param props - Component props, see {@link PresetMenuModalProps}
- * @returns The rendered modal
+ * @returns The rendered sheet
  */
 const PresetMenuModal = ({ visible, week, onClose, onPresetLoaded }: PresetMenuModalProps): ReactElement => {
-    const { colors } = useTheme();
     const { t } = useTranslations(strings);
-    const styles = createStyles(colors);
     const menu = usePresetMenu(week.map(day => day.date));
     const { refresh } = menu;
+    const weekRange = formatDateRange(week.map(day => day.date));
 
     const [page, setPage] = useState<PresetPage>('menu');
     const [dialog, setDialog] = useState<PresetDialog | null>(null);
@@ -66,39 +62,39 @@ const PresetMenuModal = ({ visible, week, onClose, onPresetLoaded }: PresetMenuM
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [visible]);
 
-    const showMessage = (title: string, message: string): void => setDialog({ title, message });
-
     const handleSaveWeek = async (name: string): Promise<void> => {
         const result = await menu.saveWeek(name);
         if (result === 'empty') {
-            showMessage(t('emptyWeekTitle'), t('emptyWeekMessage'));
+            setDialog({ kind: 'notice', title: t('emptyWeekTitle'), message: t('emptyWeekMessage') });
         } else if (result === 'saved') {
             setPage('menu');
-            showMessage(t('savedTitle'), t('savedMessage', { name }));
+            setDialog({ kind: 'done', title: t('savedTitle'), message: t('savedMessage', { name }) });
         }
     };
 
     const handleSaveDraft = async (name: string, days: WeekPresetDays): Promise<void> => {
         if (Object.keys(days).length === 0) {
-            showMessage(t('emptyPresetTitle'), t('emptyPresetMessage'));
+            setDialog({ kind: 'notice', title: t('emptyPresetTitle'), message: t('emptyPresetMessage') });
             return;
         }
         if (await menu.saveDays(name, days)) {
             setPage('menu');
-            showMessage(t('savedTitle'), t('createdMessage', { name }));
+            setDialog({ kind: 'done', title: t('savedTitle'), message: t('createdMessage', { name }) });
         }
     };
 
+    // Loading replaces the week, so it asks first; once confirmed the sheet closes.
     const handleLoad = (preset: WeekPreset): void => {
         setDialog({
-            title: t('loadPresetTitle'),
-            message: t('loadPresetMessage', { name: preset.name }),
+            kind: 'load',
+            title: t('loadPresetTitle', { name: preset.name }),
+            message: t('loadPresetMessage', { range: weekRange }),
+            confirmText: t('load'),
             onConfirm: () => {
                 setDialog(null);
+                onClose();
                 void menu.applyPreset(preset).then(loaded => {
-                    if (!loaded) return;
-                    onPresetLoaded();
-                    onClose();
+                    if (loaded) onPresetLoaded();
                 });
             },
         });
@@ -106,9 +102,10 @@ const PresetMenuModal = ({ visible, week, onClose, onPresetLoaded }: PresetMenuM
 
     const handleDelete = (preset: WeekPreset): void => {
         setDialog({
-            title: t('deletePresetTitle'),
-            message: t('deletePresetMessage', { name: preset.name }),
-            isDestructive: true,
+            kind: 'delete',
+            title: t('deletePresetTitle', { name: preset.name }),
+            message: t('deletePresetMessage'),
+            confirmText: t('common:delete'),
             onConfirm: () => {
                 setDialog(null);
                 void menu.deletePreset(preset);
@@ -116,55 +113,46 @@ const PresetMenuModal = ({ visible, week, onClose, onPresetLoaded }: PresetMenuM
         });
     };
 
-    const backToMenu = (): void => setPage('menu');
+    const titles: Record<PresetPage, string> = {
+        menu: t('weekPresets'),
+        save: t('saveTitle'),
+        load: t('loadTitle'),
+        create: t('createTitle'),
+    };
 
     return (
-        <Dialog visible={visible} onClose={onClose} style={styles.container}>
-            <View style={styles.closeButton}>
-                <IconButton onPress={onClose} accessibilityLabel={t('common:close')}>
-                    <CloseIcon color={colors.text} size={20} />
-                </IconButton>
-            </View>
-
-            {page === 'menu' && (
-                <PresetMenuHome
-                    presetCount={menu.presets.length}
-                    onSaveWeek={() => setPage('save')}
-                    onLoad={() => setPage('load')}
-                    onCreate={() => setPage('create')}
-                />
-            )}
-            {page === 'save' && <SavePresetPage isBusy={menu.isBusy} onBack={backToMenu} onSave={name => void handleSaveWeek(name)} />}
-            {page === 'load' && <LoadPresetPage presets={menu.presets} onBack={backToMenu} onLoad={handleLoad} onDelete={handleDelete} />}
-            {page === 'create' && (
-                <CreatePresetPage
-                    week={week}
-                    dishes={menu.dishes}
-                    isBusy={menu.isBusy}
-                    onBack={backToMenu}
-                    onSave={(name, days) => void handleSaveDraft(name, days)}
-                />
-            )}
-
-            {dialog && <PresetConfirmOverlay dialog={dialog} onDismiss={() => setDialog(null)} />}
-        </Dialog>
+        <>
+            <BottomSheet
+                visible={visible && dialog === null}
+                onClose={onClose}
+                avoidKeyboard
+                // A stray tap must not lose a name being typed or a preset being built.
+                dismissOnBackdrop={page === 'menu' || page === 'load'}
+                testID="preset-sheet"
+            >
+                <SheetHeader title={titles[page]} onClose={onClose} closeTestID="preset-close" />
+                {page === 'menu' && (
+                    <PresetMenuHome
+                        weekRange={weekRange}
+                        onSaveWeek={() => setPage('save')}
+                        onLoad={() => setPage('load')}
+                        onCreate={() => setPage('create')}
+                    />
+                )}
+                {page === 'save' && <SavePresetPage isBusy={menu.isBusy} onSave={name => void handleSaveWeek(name)} />}
+                {page === 'load' && <LoadPresetPage presets={menu.presets} onLoad={handleLoad} onDelete={handleDelete} />}
+                {page === 'create' && (
+                    <CreatePresetPage
+                        week={week}
+                        dishes={menu.dishes}
+                        isBusy={menu.isBusy}
+                        onSave={(name, days) => void handleSaveDraft(name, days)}
+                    />
+                )}
+            </BottomSheet>
+            <PresetDialogModal dialog={visible ? dialog : null} onDismiss={() => setDialog(null)} />
+        </>
     );
 };
-
-// Room above the pages for the close button in the corner.
-const CLOSE_BUTTON_ROOM = 60;
-
-const createStyles = (_colors: ThemeColors) => StyleSheet.create({
-    container: {
-        maxWidth: 420,
-        paddingTop: CLOSE_BUTTON_ROOM,
-    },
-    closeButton: {
-        position: 'absolute',
-        top: 12,
-        right: 12,
-        zIndex: 10,
-    },
-});
 
 export default PresetMenuModal;

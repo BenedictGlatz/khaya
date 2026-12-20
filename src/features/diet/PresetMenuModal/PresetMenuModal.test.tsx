@@ -22,22 +22,46 @@ describe('PresetMenuModal', () => {
     });
 
     it('says so instead of saving an empty week', async () => {
-        const { getByText, getByLabelText, findByText } = renderModal();
+        const { getByText, getByTestId, findByText } = renderModal();
         fireEvent.press(getByText('PresetMenuHome:saveCurrentWeek'));
-        fireEvent.changeText(getByLabelText('SavePresetPage:title'), 'Empty');
-        fireEvent.press(getByText('SavePresetPage:savePreset'));
+        fireEvent.changeText(getByTestId('preset-name'), 'Empty');
+        fireEvent.press(getByTestId('preset-save'));
         expect(await findByText('PresetMenuModal:emptyWeekTitle')).toBeTruthy();
         expect(saveWeekPreset).not.toHaveBeenCalled();
     });
 
     it('lists the saved presets and deletes one after confirming', async () => {
         jest.mocked(loadAllWeekPresets).mockResolvedValue([preset]);
-        const { getByText, getByLabelText, findByText } = renderModal();
+        const { getByText, getByTestId, findByText } = renderModal();
         fireEvent.press(getByText('PresetMenuHome:loadPreset'));
         expect(await findByText('Bulk')).toBeTruthy();
-        fireEvent.press(getByLabelText('common:delete'));
+        fireEvent.press(getByTestId('preset-delete-p1'));
         expect(getByText('PresetMenuModal:deletePresetTitle')).toBeTruthy();
-        fireEvent.press(getByText('common:delete'));
+        fireEvent.press(getByTestId('preset-dialog-confirm'));
         await waitFor(() => expect(deleteWeekPreset).toHaveBeenCalledWith('p1'));
+    });
+
+    it('asks before loading a preset, then closes and tells the planner', async () => {
+        jest.mocked(loadAllWeekPresets).mockResolvedValue([preset]);
+        const onClose = jest.fn();
+        const onPresetLoaded = jest.fn();
+        const { getByText, getByTestId, findByText } = render(
+            <ThemeProvider>
+                <PresetMenuModal visible week={buildWeek(1, 0, new Date(2026, 11, 13))} onClose={onClose} onPresetLoaded={onPresetLoaded} />
+            </ThemeProvider>,
+        );
+        fireEvent.press(getByText('PresetMenuHome:loadPreset'));
+        await findByText('Bulk');
+        fireEvent.press(getByTestId('preset-load-p1'));
+        expect(getByText('PresetMenuModal:loadPresetTitle')).toBeTruthy();
+        fireEvent.press(getByTestId('preset-dialog-confirm'));
+        expect(onClose).toHaveBeenCalled();
+        await waitFor(() => expect(onPresetLoaded).toHaveBeenCalled());
+    });
+
+    it('shows the chameleon while no preset is saved', async () => {
+        const { getByText, findByText } = renderModal();
+        fireEvent.press(getByText('PresetMenuHome:loadPreset'));
+        expect(await findByText('LoadPresetPage:noPresetsTitle')).toBeTruthy();
     });
 });

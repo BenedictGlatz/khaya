@@ -12,7 +12,7 @@ const oats: Dish = {
 
 const renderPage = (weekStartDay: number, onSave = jest.fn()) => render(
     <ThemeProvider>
-        <CreatePresetPage week={buildWeek(weekStartDay, 0, new Date(2026, 11, 13))} dishes={[oats]} isBusy={false} onBack={jest.fn()} onSave={onSave} />
+        <CreatePresetPage week={buildWeek(weekStartDay, 0, new Date(2026, 11, 13))} dishes={[oats]} isBusy={false} onSave={onSave} />
     </ThemeProvider>,
 );
 

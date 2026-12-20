@@ -144,8 +144,3 @@ export const MEAL_SLOT_COLORS = Object.freeze({
 /** Snack checkbox colors, used in turn: snack 1 takes the first, snack 7 the first again. */
 export const SNACK_COLORS: readonly string[] = Object.freeze(['#3B82F6', '#EC4899', '#8B5CF6', '#F97316', '#06B6D4', '#84CC16']);
 
-/** Accent of the "load preset" and "create preset" entries in the preset menu. */
-export const PRESET_ACTION_COLORS = Object.freeze({
-    load: '#3B82F6', // Blue
-    create: '#22C55E', // Green
-} as const);
