@@ -15,6 +15,8 @@ import { CloseIcon } from '@shared/icons';
 export interface SheetHeaderProps {
     /** What the sheet is for, already translated: Add ingredient. */
     title: string;
+    /** A line under the title: where and when, for example. */
+    subtitle?: string;
     onClose: () => void;
     /** Handle of the close button. */
     closeTestID?: string;
@@ -26,13 +28,16 @@ export interface SheetHeaderProps {
  * @param props - Component props, see {@link SheetHeaderProps}
  * @returns The header
  */
-const SheetHeader = ({ title, onClose, closeTestID }: SheetHeaderProps): ReactElement => {
+const SheetHeader = ({ title, subtitle, onClose, closeTestID }: SheetHeaderProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(common);
     const styles = createStyles(colors);
     return (
         <View style={styles.header}>
-            <Text style={styles.title} numberOfLines={2} accessibilityRole="header">{title}</Text>
+            <View style={styles.titles}>
+                <Text style={styles.title} numberOfLines={2} accessibilityRole="header">{title}</Text>
+                {subtitle ? <Text style={styles.subtitle} numberOfLines={2}>{subtitle}</Text> : null}
+            </View>
             <IconButton onPress={onClose} accessibilityLabel={t('common:close')} testID={closeTestID}>
                 <CloseIcon color={colors.text} size={20} />
             </IconButton>
@@ -50,10 +55,17 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         paddingTop: 16,
         paddingBottom: 12,
     },
+    titles: {
+        flexShrink: 1,
+        gap: 2,
+    },
     title: {
         ...TEXT.cardTitle,
         color: colors.text,
-        flexShrink: 1,
+    },
+    subtitle: {
+        ...TEXT.label,
+        color: colors.textSecondary,
     },
 });
 

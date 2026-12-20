@@ -1,5 +1,5 @@
 # A tap on a planned meal's portions (1x) opens the portion slider: a drag on
-# it changes the portions in steps of 0.1, and Save stores them on the meal.
+# it changes the portions in steps of 0.1, and Done stores them on the meal.
 # The flow plans a fresh sample dish each run and works on the one still at 1x,
 # so meals left by earlier runs do not get in the way.
 appId: com.fitfuel.mobile
@@ -41,7 +41,8 @@ appId: com.fitfuel.mobile
 - assertNotVisible:
     id: "portion-value"
     text: "1x"
-- tapOn: "Save|Speichern"
+- tapOn:
+    id: "portion-save"
 
 # The meal keeps the new portions.
 - assertNotVisible:

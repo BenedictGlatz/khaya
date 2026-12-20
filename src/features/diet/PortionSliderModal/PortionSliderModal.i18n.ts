@@ -9,6 +9,7 @@ export default defineTranslations('PortionSliderModal', {
         more: '0.1 portions more',
         kcalProtein: '{{calories}} kcal • {{protein}}g Protein',
         remove: 'Remove from the plan',
+        done: 'Done',
     },
     de: {
         title: 'Portionen',
@@ -17,5 +18,6 @@ export default defineTranslations('PortionSliderModal', {
         more: '0,1 Portionen mehr',
         kcalProtein: '{{calories}} kcal • {{protein}}g Protein',
         remove: 'Aus dem Plan nehmen',
+        done: 'Fertig',
     },
 });

@@ -6,8 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
-import { loadAllDishes, deleteDish, saveDish, updateDish, getDishById, getMealPlanForWeek } from '@core/storage';
-import { addDays, toLocalISODate } from '@core/utils/dates';
+import { loadAllDishes, deleteDish, saveDish, updateDish, getDishById } from '@core/storage';
+import { useUsualMeals } from '@shared/useUsualMeals';
 import type { Dish, DishInput } from '@core/storage/types';
 import { messageAlert } from '@core/utils/confirmAlert';
 import ConfirmModal from '@shared/ConfirmModal';
@@ -21,9 +21,8 @@ import EmptyState from '@shared/EmptyState';
 import FilterChips from '@shared/FilterChips';
 import type { FilterChip } from '@shared/FilterChips';
 import DishGroupSection from '@features/dishes/DishGroupSection';
-import { groupDishesByMeal, usualMealOfDishes } from '../dishGroups';
+import { groupDishesByMeal } from '../dishGroups';
 import type { DishGroupKey } from '../dishGroups';
-import type { MealArtKind } from '@shared/MealArt';
 import { useSelection } from '@shared/useSelection';
 import { tapFeedback } from '@core/haptics';
 import strings from './DishesScreen.i18n';
@@ -40,9 +39,6 @@ type DishFilter = 'all' | DishGroupKey;
 // The macros the legend names, in the order of the tiles' bars, and its dots' size.
 const LEGEND = ['protein', 'carbs', 'fat'] as const;
 const LEGEND_DOT = 10;
-// How far back and ahead the plan is read to learn each dish's usual meal.
-const USUAL_MEAL_DAYS_BACK = 56;
-const USUAL_MEAL_DAYS_AHEAD = 13;
 
 /**
  * The cookbook (#243): the dishes as tiles, grouped by the meal each is
@@ -56,7 +52,7 @@ const DishesScreen = (): ReactElement => {
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
     const [dishes, setDishes] = useState<Dish[]>([]);
-    const [usualMeals, setUsualMeals] = useState<Map<number, MealArtKind>>(new Map());
+    const { usualMeals, reload: reloadUsualMeals } = useUsualMeals();
     const [search, setSearch] = useState('');
     const [searchOpen, setSearchOpen] = useState(false);
     const [filter, setFilter] = useState<DishFilter>('all');
@@ -73,14 +69,9 @@ const DishesScreen = (): ReactElement => {
     };
 
     const reloadDishes = useCallback(async (): Promise<void> => {
-        const today = new Date();
-        const [loaded, plan] = await Promise.all([
-            loadAllDishes(),
-            getMealPlanForWeek(toLocalISODate(addDays(today, -USUAL_MEAL_DAYS_BACK)), toLocalISODate(addDays(today, USUAL_MEAL_DAYS_AHEAD))),
-        ]);
+        const [loaded] = await Promise.all([loadAllDishes(), reloadUsualMeals()]);
         setDishes(loaded);
-        setUsualMeals(usualMealOfDishes(plan));
-    }, []);
+    }, [reloadUsualMeals]);
 
     useLoadWhenShown(
         useCallback(() => {

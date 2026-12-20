@@ -37,7 +37,8 @@ appId: com.fitfuel.mobile
 - inputText: "10"
 - hideKeyboard
 - assertVisible: "changed|geändert"
-- tapOn: "Save|Speichern"
+- tapOn:
+    id: "portion-save"
 # The marker is part of the row's kcal line (on Android a nested text has no id of its own).
 - assertVisible: ".*(adjusted|angepasst).*"
 

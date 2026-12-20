@@ -18,6 +18,7 @@ import WeekSwipeArea from '@features/diet/WeekSwipeArea';
 import PlanTargetCard from '@features/diet/PlanTargetCard';
 import type { PlanTargetView } from '@features/diet/PlanTargetCard';
 import MealSlotSection from '@features/diet/MealSlotSection';
+import { useUsualMeals } from '@shared/useUsualMeals';
 import DishPickerModal from '@features/diet/DishPickerModal';
 import PortionSliderModal from '@features/diet/PortionSliderModal';
 import OneOffMealModal from '@features/diet/OneOffMealModal';
@@ -64,6 +65,7 @@ const DietScreen = (): ReactElement => {
     const plannerWeek = usePlannerWeek(weekStartDay);
     const { week, selectedDate } = plannerWeek;
     const day = useDayPlan(selectedDate);
+    const { usualMeals, reload: reloadUsualMeals } = useUsualMeals();
     const weekTotals = useWeekAverage(week.map(weekDay => weekDay.date), day.plan);
     const prepRoles = useMealPreps(selectedDate, dishes, day.plan);
 
@@ -166,7 +168,11 @@ const DietScreen = (): ReactElement => {
                             slot={slot.key}
                             label={slotLabel(slot.key)}
                             meals={day.plan[slot.key] ?? []}
-                            onAddDish={() => setPickingFor(slot.key)}
+                            onAddDish={() => {
+                                setPickingFor(slot.key);
+                                // The dishes usually planned for this meal come first in the picker.
+                                void reloadUsualMeals();
+                            }}
                             onDelete={slot.snackNumber !== null ? () => handleDeleteSnack(slot.key) : undefined}
                             onToggleEaten={meal => { void day.toggleEaten(meal); }}
                             onEditServings={meal => {
@@ -187,6 +193,7 @@ const DietScreen = (): ReactElement => {
 
             <PortionSliderModal
                 meal={portionsFor}
+                subtitle={portionsSlot ? slotLabel(portionsSlot) : undefined}
                 dish={dishes.find(dish => dish.id === portionsFor?.dishId)}
                 ingredients={ingredients}
                 onClose={() => setPortionsFor(null)}
@@ -202,8 +209,10 @@ const DietScreen = (): ReactElement => {
 
             <DishPickerModal
                 visible={pickingFor !== null}
+                slot={pickingFor}
                 slotLabel={pickingFor ? slotLabel(pickingFor) : ''}
                 dishes={dishes}
+                usualMeals={usualMeals}
                 onSelect={dish => { void handleSelectDish(dish); }}
                 onOneOff={() => {
                     setOneOffFor(pickingFor);

@@ -80,7 +80,7 @@ test('the portion dialog sets the portions in steps of 0.1', async ({ page }) =>
     await page.getByLabel('0.1 portions more').click();
     await page.getByLabel('0.1 portions more').click();
     await expect(page.getByTestId('portion-value')).toHaveText('1.2x');
-    await page.getByText('Save', { exact: true }).click();
+    await page.getByTestId('portion-save').click();
 
     await expect(page.getByTestId('portion-badge')).toHaveText('1.2×');
     // 912.5 kcal × 1.2
@@ -110,7 +110,7 @@ test('one meal is fine-tuned without changing the dish, and the shopping list fo
     await page.getByTestId('tuning-grams-1').fill('80');
     await page.getByLabel('Leave out Mince').click();
     await expect(page.getByText('changed').first()).toBeVisible();
-    await page.getByText('Save', { exact: true }).click();
+    await page.getByTestId('portion-save').click();
 
     await expect(page.getByTestId('meal-tuned')).toBeVisible();
     // 80 g pasta (280 kcal) + 200 g sauce (100 kcal).
@@ -129,7 +129,7 @@ test('one meal is fine-tuned without changing the dish, and the shopping list fo
     await openTab(page, 'planner', 'screen-diet');
     await page.getByTestId('portion-badge').click();
     await page.getByText('As in the dish').click();
-    await page.getByText('Save', { exact: true }).click();
+    await page.getByTestId('portion-save').click();
     await expect(page.getByTestId('meal-tuned')).toHaveCount(0);
     await expect(dayCalories(page)).toHaveText('913');
 });

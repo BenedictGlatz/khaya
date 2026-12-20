@@ -1,0 +1,80 @@
+/* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
+import React, { useContext } from 'react';
+import type { ReactElement, ReactNode } from 'react';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
+import { useTheme } from '@theme/ThemeContext';
+import type { ThemeColors } from '@theme/colors';
+import { CARD_RADIUS } from '@theme/surfaces';
+
+// The grip at the top, and the room the sheet keeps under the status bar.
+const HANDLE_WIDTH = 44;
+const HANDLE_HEIGHT = 5;
+const MAX_HEIGHT = '92%';
+// Room under the last line when the phone has no home indicator.
+const MIN_BOTTOM_PADDING = 20;
+
+/** Props of {@link BottomSheet}. */
+export interface BottomSheetProps {
+    visible: boolean;
+    /** Called by the back button and a tap on the dimmed page above. */
+    onClose: () => void;
+    children: ReactNode;
+    /** Lifts the sheet above the keyboard (iOS), for one with text fields. */
+    avoidKeyboard?: boolean;
+    testID?: string;
+}
+
+/**
+ * A sheet sliding up from the bottom (#243): the page dimmed above it, a grip
+ * at its top and rounded top corners, as tall as its content up to most of the
+ * screen. The content brings its own header, usually a `SheetHeader`.
+ * @param props - Component props, see {@link BottomSheetProps}
+ * @returns The sheet
+ */
+const BottomSheet = ({ visible, onClose, children, avoidKeyboard = false, testID }: BottomSheetProps): ReactElement => {
+    const { colors } = useTheme();
+    const styles = createStyles(colors);
+    // Read through the context, which is null outside a SafeAreaProvider (tests).
+    const insets = useContext(SafeAreaInsetsContext);
+    const bottomPadding = Math.max(MIN_BOTTOM_PADDING, insets?.bottom ?? 0);
+    const keyboardBehavior = avoidKeyboard && Platform.OS === 'ios' ? 'padding' : undefined;
+
+    return (
+        <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+            <KeyboardAvoidingView style={styles.overlay} behavior={keyboardBehavior}>
+                <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessible={false} testID={testID ? `${testID}-backdrop` : undefined} />
+                <View style={[styles.sheet, { paddingBottom: bottomPadding }]} testID={testID}>
+                    <View style={styles.handle} />
+                    {children}
+                </View>
+            </KeyboardAvoidingView>
+        </Modal>
+    );
+};
+
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
+    overlay: {
+        flex: 1,
+        justifyContent: 'flex-end',
+        backgroundColor: colors.overlay,
+    },
+    sheet: {
+        maxHeight: MAX_HEIGHT,
+        borderTopLeftRadius: CARD_RADIUS + 8,
+        borderTopRightRadius: CARD_RADIUS + 8,
+        backgroundColor: colors.surface,
+        borderTopWidth: 1.5,
+        borderColor: colors.edge,
+    },
+    handle: {
+        alignSelf: 'center',
+        width: HANDLE_WIDTH,
+        height: HANDLE_HEIGHT,
+        borderRadius: HANDLE_HEIGHT / 2,
+        backgroundColor: colors.line,
+        marginTop: 10,
+    },
+});
+
+export default BottomSheet;

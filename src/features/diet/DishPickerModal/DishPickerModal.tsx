@@ -1,159 +1,223 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
-import React from 'react';
+import React, { useState } from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Modal, FlatList } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
-import type { Dish } from '@core/storage/types';
+import type { Dish, MealSlot } from '@core/storage/types';
 import { useTranslations } from '@i18n/useTranslations';
-import { FoodIcon } from '@features/diet/DietIcons';
+import { matchesSearch } from '@core/utils/search';
 import { PlusIcon } from '@shared/icons';
+import BottomSheet from '@shared/BottomSheet';
 import SheetHeader from '@shared/SheetHeader';
-import Card from '@shared/Card';
-import { TEXT } from '@theme/typography';
-import { CARD_RADIUS, LIST_ITEM_GAP, LIST_ITEM_RADIUS, PAGE_PADDING, SMALL_EDGE_WIDTH } from '@theme/surfaces';
+import SearchField from '@shared/SearchField';
+import MealArt, { mealArtKindOf } from '@shared/MealArt';
+import type { MealArtKind } from '@shared/MealArt';
+import { FONT_FAMILY } from '@theme/typography';
+import { LIST_ITEM_RADIUS, PAGE_PADDING, SMALL_EDGE_WIDTH } from '@theme/surfaces';
 import strings from './DishPickerModal.i18n';
 
-// The tinted square behind a dish's icon.
-const ICON_SIZE = 48;
+// Sizes from the design: a dish's picture in its round frame, the round + button.
+const ART_CIRCLE = 48;
+const ART_SIZE = 34;
+const ADD_BUTTON = 40;
 
 /** Props of {@link DishPickerModal}. */
 export interface DishPickerModalProps {
     visible: boolean;
-    /** The slot's name, shown in the title. */
+    /** The slot the dish is for: its picture and its group of usual dishes. */
+    slot: MealSlot | null;
+    /** The slot's name, already translated. */
     slotLabel: string;
     dishes: Dish[];
+    /** Each dish's usual meal, so the slot's usual dishes come first. */
+    usualMeals: ReadonlyMap<number, MealArtKind>;
     onSelect: (dish: Dish) => void;
-    /** Opens the form for a meal without a dish. */
+    /** Plans a meal without a dish instead: its values typed in by hand. */
     onOneOff: () => void;
     onClose: () => void;
 }
 
 /**
- * A sheet listing every dish with its calories and macros; tapping one adds it
- * to the slot. A button above the list plans a one-off meal instead.
+ * The sheet that plans a dish into a slot (#243): a search, the dishes usually
+ * planned for this meal first, then the others, each with its picture, its
+ * calories and macros and a + to plan it; a meal without a dish at the bottom.
  * @param props - Component props, see {@link DishPickerModalProps}
- * @returns The rendered sheet
+ * @returns The sheet
  */
-const DishPickerModal = ({ visible, slotLabel, dishes, onSelect, onOneOff, onClose }: DishPickerModalProps): ReactElement => {
+const DishPickerModal = ({ visible, slot, slotLabel, dishes, usualMeals, onSelect, onOneOff, onClose }: DishPickerModalProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     const styles = createStyles(colors);
+    const [search, setSearch] = useState('');
+    const meal = mealArtKindOf(slot ?? 'snack');
+
+    // The search starts empty each time the sheet opens.
+    // Adjusted while rendering rather than in an effect (see AddIngredientModal).
+    const [openedFor, setOpenedFor] = useState<MealSlot | null>(null);
+    if (visible && slot !== openedFor) {
+        setOpenedFor(slot);
+        setSearch('');
+    }
+
+    const matching = dishes.filter(dish => matchesSearch(dish.name, search));
+    const usual = matching.filter(dish => usualMeals.get(dish.id) === meal);
+    const others = matching.filter(dish => usualMeals.get(dish.id) !== meal);
+
+    // One dish: its picture (a snack shows its first letter), name and values, and a +.
+    const renderDish = (dish: Dish, index: number): ReactElement => {
+        const dishMeal = usualMeals.get(dish.id) ?? meal;
+        return (
+            <TouchableOpacity
+                key={dish.id}
+                style={[styles.row, index > 0 ? styles.divided : null]}
+                onPress={() => onSelect(dish)}
+                accessibilityRole="button"
+                accessibilityLabel={t('add', { name: dish.name })}
+                testID={`picker-dish-${dish.id}`}
+            >
+                <View style={[styles.art, dishMeal === 'snack' ? styles.letterArt : null]}>
+                    {dishMeal === 'snack'
+                        ? <Text style={styles.letter}>{dish.name.trim().charAt(0).toUpperCase()}</Text>
+                        : <MealArt kind={dishMeal} size={ART_SIZE} />}
+                </View>
+                <View style={styles.info}>
+                    <Text style={styles.name} numberOfLines={2}>{dish.name}</Text>
+                    <Text style={styles.macros}>
+                        {t('kcal', { calories: Math.round(dish.totalCalories) })}
+                        {' • '}<Text style={{ color: colors.protein }}>{t('protein', { grams: Math.round(dish.totalProtein) })}</Text>
+                        {' • '}<Text style={{ color: colors.carbs }}>{t('carbs', { grams: Math.round(dish.totalCarbs) })}</Text>
+                        {' • '}<Text style={{ color: colors.fat }}>{t('fat', { grams: Math.round(dish.totalFat) })}</Text>
+                    </Text>
+                </View>
+                <View style={styles.add}><PlusIcon color={colors.primaryText} size={20} strokeWidth={2.6} /></View>
+            </TouchableOpacity>
+        );
+    };
 
     return (
-        <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-            <View style={styles.overlay}>
-                <View style={styles.sheet} testID="dish-picker">
-                    <SheetHeader title={t('selectDishFor', { slot: slotLabel })} onClose={onClose} />
+        <BottomSheet visible={visible} onClose={onClose} avoidKeyboard testID="dish-picker">
+            <SheetHeader title={t('title')} subtitle={t('forSlot', { slot: slotLabel })} onClose={onClose} />
+            {dishes.length > 0 ? <SearchField value={search} onChangeText={setSearch} testID="picker-search" /> : null}
 
-                    <TouchableOpacity style={styles.oneOffButton} onPress={onOneOff} accessibilityRole="button" testID="picker-one-off">
-                        <PlusIcon color={colors.primaryText} size={18} />
-                        <Text style={styles.oneOffText}>{t('oneOff')}</Text>
-                    </TouchableOpacity>
+            <ScrollView style={styles.scroll} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
+                {dishes.length === 0 ? <Text style={styles.empty}>{t('noDishesAvailable')}</Text> : null}
+                {dishes.length > 0 && matching.length === 0 ? <Text style={styles.empty}>{t('noMatches', { search })}</Text> : null}
+                {usual.length > 0 ? (
+                    <View>
+                        <Text style={styles.groupTitle}>{t('usual', { slot: slotLabel })}</Text>
+                        {usual.map(renderDish)}
+                    </View>
+                ) : null}
+                {others.length > 0 ? (
+                    <View>
+                        {usual.length > 0 ? <Text style={styles.groupTitle}>{t('others')}</Text> : null}
+                        {others.map(renderDish)}
+                    </View>
+                ) : null}
+            </ScrollView>
 
-                    {dishes.length === 0 ? (
-                        <View style={styles.empty}>
-                            <Text style={styles.emptyText}>{t('noDishesAvailable')}</Text>
-                        </View>
-                    ) : (
-                        <FlatList
-                            data={dishes}
-                            keyExtractor={dish => String(dish.id)}
-                            showsVerticalScrollIndicator={false}
-                            contentContainerStyle={styles.list}
-                            renderItem={({ item: dish }) => (
-                                <Card compact style={styles.item} onPress={() => onSelect(dish)} testID={`picker-dish-${dish.id}`}>
-                                    <View style={styles.icon}>
-                                        <FoodIcon color={colors.primaryText} />
-                                    </View>
-                                    <View style={styles.info}>
-                                        <Text style={styles.name}>{dish.name}</Text>
-                                        <Text style={styles.macros}>
-                                            {t('macros', {
-                                                calories: Math.round(dish.totalCalories),
-                                                protein: Math.round(dish.totalProtein),
-                                                carbs: Math.round(dish.totalCarbs),
-                                                fat: Math.round(dish.totalFat),
-                                            })}
-                                        </Text>
-                                    </View>
-                                </Card>
-                            )}
-                        />
-                    )}
-                </View>
-            </View>
-        </Modal>
+            <TouchableOpacity style={styles.oneOff} onPress={onOneOff} accessibilityRole="button" testID="picker-one-off">
+                <PlusIcon color={colors.text} size={18} />
+                <Text style={styles.oneOffText}>{t('oneOff')}</Text>
+            </TouchableOpacity>
+        </BottomSheet>
     );
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
-    overlay: {
-        flex: 1,
-        justifyContent: 'flex-end',
-        backgroundColor: colors.overlay,
-    },
-    sheet: {
-        borderTopLeftRadius: CARD_RADIUS,
-        borderTopRightRadius: CARD_RADIUS,
-        maxHeight: '80%',
-        paddingBottom: 40,
-        backgroundColor: colors.background,
-    },
-    oneOffButton: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-        marginHorizontal: PAGE_PADDING,
-        marginBottom: 12,
-        paddingVertical: 14,
-        paddingHorizontal: 16,
-        borderRadius: LIST_ITEM_RADIUS,
-        borderWidth: SMALL_EDGE_WIDTH,
-        borderStyle: 'dashed',
-        borderColor: colors.primary,
-    },
-    oneOffText: {
-        ...TEXT.link,
-        color: colors.primaryText,
+    scroll: {
+        flexShrink: 1,
+        marginTop: 12,
     },
     list: {
         paddingHorizontal: PAGE_PADDING,
-        gap: LIST_ITEM_GAP,
+        gap: 16,
+        paddingBottom: 8,
     },
-    empty: {
-        padding: 40,
-        alignItems: 'center',
-    },
-    emptyText: {
-        ...TEXT.secondary,
-        textAlign: 'center',
+    groupTitle: {
+        fontFamily: FONT_FAMILY.body800,
+        fontSize: 13,
+        letterSpacing: 1,
+        textTransform: 'uppercase',
         color: colors.textSecondary,
+        marginBottom: 4,
     },
-    item: {
+    row: {
         flexDirection: 'row',
         alignItems: 'center',
+        gap: 14,
+        paddingVertical: 12,
     },
-    icon: {
-        width: ICON_SIZE,
-        height: ICON_SIZE,
-        borderRadius: ICON_SIZE / 2,
+    divided: {
+        borderTopWidth: 1.5,
+        borderTopColor: colors.line,
+    },
+    art: {
+        width: ART_CIRCLE,
+        height: ART_CIRCLE,
+        borderRadius: ART_CIRCLE / 2,
+        backgroundColor: colors.surfaceLight,
+        borderWidth: SMALL_EDGE_WIDTH,
+        borderColor: colors.line,
         alignItems: 'center',
         justifyContent: 'center',
+    },
+    letterArt: {
         backgroundColor: colors.primarySoft,
+        borderColor: 'transparent',
+    },
+    letter: {
+        fontFamily: FONT_FAMILY.display700,
+        fontSize: 22,
+        color: colors.primaryText,
     },
     info: {
         flex: 1,
-        marginLeft: 12,
     },
     name: {
-        ...TEXT.listItem,
-        marginBottom: 2,
+        fontFamily: FONT_FAMILY.display600,
+        fontSize: 17,
         color: colors.text,
     },
     macros: {
-        ...TEXT.label,
+        fontFamily: FONT_FAMILY.body700,
+        fontSize: 13.5,
         color: colors.textSecondary,
+        marginTop: 2,
+    },
+    add: {
+        width: ADD_BUTTON,
+        height: ADD_BUTTON,
+        borderRadius: ADD_BUTTON / 2,
+        backgroundColor: colors.primarySoft,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    empty: {
+        fontFamily: FONT_FAMILY.body700,
+        fontSize: 15,
+        textAlign: 'center',
+        color: colors.textSecondary,
+        paddingVertical: 30,
+    },
+    oneOff: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 10,
+        marginHorizontal: PAGE_PADDING,
+        marginTop: 12,
+        minHeight: 56,
+        borderRadius: LIST_ITEM_RADIUS,
+        borderWidth: SMALL_EDGE_WIDTH,
+        borderStyle: 'dashed',
+        borderColor: colors.line,
+    },
+    oneOffText: {
+        fontFamily: FONT_FAMILY.body800,
+        fontSize: 15,
+        color: colors.text,
     },
 });
 
