@@ -17,7 +17,7 @@ import TodayCard, { useTodayNutrition } from '@features/dashboard/TodayCard';
 import { SettingsIcon } from '@features/dashboard/DashboardIcons';
 import SyncButton from '@features/dashboard/SyncButton';
 import { greetingKey } from '@features/dashboard/greeting';
-import { useDashboardProfile } from './useDashboardProfile';
+import { useGoalProfile } from '@shared/useGoalProfile';
 import strings from './DashboardScreen.i18n';
 import { TOP_FADE_HEIGHT } from '@core/constants';
 import { syncAttention } from '@core/sync';
@@ -37,7 +37,7 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
     const styles = createStyles(colors);
     const [refreshing, setRefreshing] = useState(false);
 
-    const dashboard = useDashboardProfile();
+    const dashboard = useGoalProfile();
     // A dot on the gear only when the cloud sync needs attention (#154): red when only
     // the user can fix it, amber when changes wait because the last attempt failed.
     const attention = syncAttention(useSyncSnapshot());

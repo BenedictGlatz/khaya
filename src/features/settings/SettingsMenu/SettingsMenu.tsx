@@ -6,11 +6,12 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
 import type { SyncAttention } from '@core/sync';
-import { ChevronIcon } from '@features/settings/SettingsIcons';
+import { ChatIcon, ChevronIcon, CloudIcon, DatabaseIcon, GearIcon, ResetIcon } from '@features/settings/SettingsIcons';
+import type { SettingsIconProps } from '@features/settings/SettingsIcons';
 import type { SettingsPage } from '@features/settings/settingsPages';
 import strings from './SettingsMenu.i18n';
-import { TEXT } from '@theme/typography';
-import { cardSurface } from '@theme/surfaces';
+import { FONT_FAMILY, TEXT } from '@theme/typography';
+import { CARD_PADDING, cardSurface } from '@theme/surfaces';
 
 /** Props of {@link SettingsMenu}. */
 export interface SettingsMenuProps {
@@ -24,13 +25,27 @@ export interface SettingsMenuProps {
     version: string;
 }
 
-// The pages in the order the menu lists them. Resetting comes last, apart from the rest.
-const EVERYDAY_PAGES: SettingsPage[] = ['general', 'goals', 'cloud', 'claude', 'data'];
+// The menu's cards: the everyday settings, the account and data, and resetting
+// apart from the rest. Profile and goals open from the profile card above.
+const MENU_CARDS: SettingsPage[][] = [['general'], ['cloud', 'claude', 'data']];
 const WEB_PAGES: ReadonlySet<SettingsPage> = new Set(['cloud', 'claude']);
+// The round wash behind each row's icon.
+const ICON_CIRCLE = 44;
+const STATUS_DOT = 8;
+
+/** The icon of each page the menu lists. */
+const PAGE_ICONS: Partial<Record<SettingsPage, (props: SettingsIconProps) => ReactElement>> = {
+    general: GearIcon,
+    cloud: CloudIcon,
+    claude: ChatIcon,
+    data: DatabaseIcon,
+    reset: ResetIcon,
+};
 
 /**
- * The first view of Settings: one row per page, each with what it holds and
- * an arrow, and the app version at the bottom.
+ * The menu of Settings (#243): the pages in cards, each row with its icon on a
+ * soft circle, what it holds and an arrow; the cloud row says how the sync
+ * stands instead. Resetting comes last in red, then the app version.
  * @param props - Component props, see {@link SettingsMenuProps}
  * @returns The rendered menu
  */
@@ -39,12 +54,18 @@ const SettingsMenu = ({ onOpen, showWebPages, cloudAttention, version }: Setting
     const { t } = useTranslations(strings);
     const styles = createStyles(colors, isDarkMode);
 
-    const pages = EVERYDAY_PAGES.filter(page => showWebPages || !WEB_PAGES.has(page));
+    // How the sync stands, in the colour of the cloud row's dot.
+    const syncState = {
+        none: { color: colors.primaryText, label: t('syncDone') },
+        waiting: { color: colors.warning, label: t('syncWaitingShort') },
+        action: { color: colors.error, label: t('syncActionShort') },
+    }[cloudAttention];
 
-    // One row: the page's title, what it holds, and an arrow. Rows after the
-    // first in a card get a line above them.
+    // One row: the page's icon, title, what it holds, and an arrow (the cloud
+    // row: the sync's state). Rows after the first in a card get a line above them.
     const renderRow = (page: SettingsPage, index: number, danger = false): ReactElement => {
-        const dotColor = { none: null, waiting: colors.warning, action: colors.error }[page === 'cloud' ? cloudAttention : 'none'];
+        const Icon = PAGE_ICONS[page] ?? GearIcon;
+        const isCloud = page === 'cloud';
         return (
             <TouchableOpacity
                 key={page}
@@ -53,23 +74,34 @@ const SettingsMenu = ({ onOpen, showWebPages, cloudAttention, version }: Setting
                 onPress={() => onOpen(page)}
                 accessibilityRole="button"
                 accessibilityLabel={t(page)}
-                accessibilityHint={dotColor ? t(cloudAttention === 'action' ? 'syncAction' : 'syncWaiting') : t(`${page}Hint`)}
+                accessibilityHint={isCloud && cloudAttention !== 'none' ? t(cloudAttention === 'action' ? 'syncAction' : 'syncWaiting') : t(`${page}Hint`)}
             >
+                <View style={[styles.icon, danger && styles.dangerIcon]}>
+                    <Icon color={danger ? colors.error : colors.primaryText} size={22} />
+                </View>
                 <View style={styles.rowText}>
                     <Text style={[styles.rowTitle, danger && styles.dangerTitle]}>{t(page)}</Text>
-                    <Text style={styles.rowHint}>{t(`${page}Hint`)}</Text>
+                    {danger ? null : <Text style={styles.rowHint}>{t(`${page}Hint`)}</Text>}
                 </View>
-                {dotColor ? <View testID={`settings-sync-dot-${cloudAttention}`} style={[styles.dot, { backgroundColor: dotColor }]} /> : null}
-                <ChevronIcon color={colors.textSecondary} />
+                {isCloud ? (
+                    <View style={styles.status} testID={cloudAttention === 'none' ? undefined : `settings-sync-dot-${cloudAttention}`}>
+                        <View style={[styles.dot, { backgroundColor: syncState.color }]} />
+                        <Text style={[styles.statusText, { color: syncState.color }]}>{syncState.label}</Text>
+                    </View>
+                ) : null}
+                {isCloud || danger ? null : <ChevronIcon color={colors.textSecondary} />}
             </TouchableOpacity>
         );
     };
 
     return (
         <View>
-            <View style={styles.card}>{pages.map((page, index) => renderRow(page, index))}</View>
+            {MENU_CARDS.map(pages => {
+                const shown = pages.filter(page => showWebPages || !WEB_PAGES.has(page));
+                return <View key={pages.join('-')} style={styles.card}>{shown.map((page, index) => renderRow(page, index))}</View>;
+            })}
             <View style={styles.card}>{renderRow('reset', 0, true)}</View>
-            <Text style={styles.version}>{t('version')} {version}</Text>
+            <Text style={styles.version}>{t('app')} · {t('version')} {version}</Text>
         </View>
     );
 };
@@ -77,40 +109,61 @@ const SettingsMenu = ({ onOpen, showWebPages, cloudAttention, version }: Setting
 const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.create({
     card: {
         ...cardSurface(colors, isDarkMode),
-        marginBottom: 22,
+        paddingHorizontal: CARD_PADDING,
+        marginBottom: 20,
     },
     row: {
         flexDirection: 'row',
         alignItems: 'center',
+        gap: 14,
         paddingVertical: 14,
-        paddingHorizontal: 18,
-        minHeight: 68,
+        minHeight: 72,
     },
     rowDivider: {
-        borderTopWidth: 1,
+        borderTopWidth: 1.5,
         borderTopColor: colors.line,
+    },
+    icon: {
+        width: ICON_CIRCLE,
+        height: ICON_CIRCLE,
+        borderRadius: ICON_CIRCLE / 2,
+        backgroundColor: colors.primarySoft,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    dangerIcon: {
+        backgroundColor: colors.errorSoft,
     },
     rowText: {
         flex: 1,
-        marginRight: 12,
     },
     rowTitle: {
-        ...TEXT.listItem,
+        ...TEXT.cardTitle,
+        fontSize: 19,
+        lineHeight: 24,
         color: colors.text,
-        marginBottom: 2,
     },
     dangerTitle: {
         color: colors.error,
     },
     rowHint: {
-        ...TEXT.label,
+        fontFamily: FONT_FAMILY.body700,
+        fontSize: 14,
         color: colors.textSecondary,
     },
+    status: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+    },
     dot: {
-        width: 10,
-        height: 10,
-        borderRadius: 5,
-        marginRight: 8,
+        width: STATUS_DOT,
+        height: STATUS_DOT,
+        borderRadius: STATUS_DOT / 2,
+    },
+    statusText: {
+        fontFamily: FONT_FAMILY.body800,
+        fontSize: 14,
     },
     version: {
         ...TEXT.label,

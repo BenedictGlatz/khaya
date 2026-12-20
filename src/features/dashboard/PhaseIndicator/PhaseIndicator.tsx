@@ -18,10 +18,10 @@ import SectionHeader from '@shared/SectionHeader';
 import Card from '@shared/Card';
 import PhasePickerModal from '@features/dashboard/PhasePickerModal';
 import Chameleon, { CHAMELEON_FOOT, CHAMELEON_VIEW } from '@shared/Chameleon';
-import { isPhaseRunning, phaseDay } from '@features/dashboard/phaseDates';
+import { isPhaseRunning, phaseDay } from '@core/utils/phaseDates';
 import { BRANCH_PATH, BRANCH_VIEW, branchSpot } from '@features/dashboard/phaseBranch';
 import { confirmAlert } from '@core/utils/confirmAlert';
-import type { PhaseRange } from '@features/dashboard/phaseDates';
+import type { PhaseRange } from '@core/utils/phaseDates';
 import strings from './PhaseIndicator.i18n';
 
 const PHASE_ORDER: GoalPhase[] = ['bulk', 'cut', 'maintenance'];

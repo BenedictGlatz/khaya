@@ -3,7 +3,7 @@ import { loadUserProfile, getLatestWeight, saveUserProfile } from '@core/storage
 import type { UserProfile } from '@core/storage/types';
 import { normalizeProfileSettings } from '@core/calculations';
 import { FALLBACK_TARGETS } from '@core/calculations';
-import { useDashboardProfile } from './useDashboardProfile';
+import { useGoalProfile } from './useGoalProfile';
 
 const storedProfile: UserProfile = {
     name: 'Sam', birthday: '1990-01-01', gender: 'M', height: 180, weight: 80, kcalAdjustment: 0, gymCost: 0,
@@ -15,7 +15,7 @@ const storedProfile: UserProfile = {
     activities: { sleep: 8, sitLie: 0, sit: 9, sitWalk: 3, walkStand: 2, stressful: 2 },
 };
 
-describe('useDashboardProfile', () => {
+describe('useGoalProfile', () => {
     beforeEach(() => {
         jest.mocked(saveUserProfile).mockClear();
     });
@@ -26,7 +26,7 @@ describe('useDashboardProfile', () => {
     });
 
     it('starts a twelve-week phase from today and fallback targets before setup', async () => {
-        const { result } = renderHook(() => useDashboardProfile());
+        const { result } = renderHook(() => useGoalProfile());
         await act(async () => {
             await result.current.reload();
         });
@@ -37,7 +37,7 @@ describe('useDashboardProfile', () => {
 
     it('reads the stored phase and dates', async () => {
         jest.mocked(loadUserProfile).mockResolvedValue(storedProfile);
-        const { result } = renderHook(() => useDashboardProfile());
+        const { result } = renderHook(() => useGoalProfile());
         await act(async () => {
             await result.current.reload();
         });
@@ -49,7 +49,7 @@ describe('useDashboardProfile', () => {
     it('prefers the latest weigh-in over the weight given at setup', async () => {
         jest.mocked(loadUserProfile).mockResolvedValue(storedProfile);
         jest.mocked(getLatestWeight).mockResolvedValue({ date: '2026-12-01', weight: 72, timestamp: '2026-12-01T08:00:00.000Z' });
-        const { result } = renderHook(() => useDashboardProfile());
+        const { result } = renderHook(() => useGoalProfile());
         await act(async () => {
             await result.current.reload();
         });
@@ -58,7 +58,7 @@ describe('useDashboardProfile', () => {
 
     it('stores a phase change in the settings', async () => {
         jest.mocked(loadUserProfile).mockResolvedValue(storedProfile);
-        const { result } = renderHook(() => useDashboardProfile());
+        const { result } = renderHook(() => useGoalProfile());
         await act(async () => {
             await result.current.reload();
         });
@@ -70,7 +70,7 @@ describe('useDashboardProfile', () => {
     });
 
     it('stores nothing before there is a profile', async () => {
-        const { result } = renderHook(() => useDashboardProfile());
+        const { result } = renderHook(() => useGoalProfile());
         await act(async () => {
             await result.current.reload();
         });

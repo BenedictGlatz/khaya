@@ -4,13 +4,13 @@ import type { UserProfile } from '@core/storage/types';
 import { DEFAULT_GOAL_PHASE, dailyTargets, normalizeProfileSettings } from '@core/calculations';
 import type { DailyTargets, GoalPhase } from '@core/calculations';
 import { createLogger } from '@core/logger';
-import { defaultPhaseRange, readStoredDate } from '@features/dashboard/phaseDates';
-import type { PhaseRange } from '@features/dashboard/phaseDates';
+import { defaultPhaseRange, readStoredDate } from '@core/utils/phaseDates';
+import type { PhaseRange } from '@core/utils/phaseDates';
 
-const logger = createLogger('useDashboardProfile');
+const logger = createLogger('useGoalProfile');
 
-/** What {@link useDashboardProfile} hands the dashboard. */
-export interface DashboardProfile {
+/** What {@link useGoalProfile} hands the dashboard. */
+export interface GoalProfile {
     profile: UserProfile | null;
     /** Current body weight in kg: the latest weigh-in, else the weight given at setup. */
     weight: number | null;
@@ -36,7 +36,7 @@ export interface DashboardProfile {
  * Changes to the phase or its dates are stored in the profile's settings.
  * @returns The current values and the handlers that change them
  */
-export const useDashboardProfile = (): DashboardProfile => {
+export const useGoalProfile = (): GoalProfile => {
     const [profile, setProfile] = useState<UserProfile | null>(null);
     const [weight, setWeight] = useState<number | null>(null);
     const [phase, setPhaseState] = useState<GoalPhase>(DEFAULT_GOAL_PHASE);
