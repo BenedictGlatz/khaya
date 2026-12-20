@@ -15,6 +15,7 @@ import Card from '@shared/Card';
 import EmptyState from '@shared/EmptyState';
 import ScreenHeader from '@shared/ScreenHeader';
 import CartHero, { CartStatusStrip } from '@features/cart/CartHero';
+import { useHeldSectionInPlace } from './useHeldSectionInPlace';
 import CartItemRow from '@features/cart/CartItemRow';
 import InStockList from '@features/cart/InStockList';
 import CartSectionGroup, { CartGroupHeader, useSectionTitle } from '@features/cart/CartSectionGroup';
@@ -74,6 +75,8 @@ const CartScreen = (): ReactElement => {
         });
     });
     const dragging = drag.draggedIndex !== null;
+    // A section held in a scrolled list stays under the finger while the list folds (#268).
+    const heldInPlace = useHeldSectionInPlace(dragging);
     // Web: a sideways twitch while dragging must not turn the tab.
     const tabSwipe = usePauseTabSwipe();
     useEffect(() => {
@@ -168,7 +171,9 @@ const CartScreen = (): ReactElement => {
                     contentContainerStyle={[
                         styles.scrollContent,
                         { paddingBottom: hasCheckedItems ? LIST_PADDING_WITH_FOOTER : LIST_PADDING_WITHOUT_FOOTER },
+                        { minHeight: heldInPlace.minContentHeight },
                     ]}
+                    onContentSizeChange={heldInPlace.onContentSizeChange}
                     showsVerticalScrollIndicator={false}
                     scrollEnabled={!dragging}
                 >
@@ -188,6 +193,7 @@ const CartScreen = (): ReactElement => {
                             </Text>
                         </TouchableOpacity>
                     ) : null}
+                    {heldInPlace.spaceAbove > 0 ? <View style={{ height: heldInPlace.spaceAbove }} /> : null}
                     {cart.buyableItems.length > 0 ? (
                         <Card style={styles.listCard}>
                             <View {...drag.panHandlers}>
@@ -199,10 +205,16 @@ const CartScreen = (): ReactElement => {
                                         onToggle={cart.toggleChecked}
                                         collapsed={dragging}
                                         pickedUp={drag.draggedIndex === index}
-                                        onLongPress={() => drag.start(index)}
+                                        onLongPress={() => {
+                                            heldInPlace.hold(index);
+                                            drag.start(index);
+                                        }}
                                         onPressOut={drag.release}
                                         onPressIn={drag.pressIn}
-                                        onLayout={drag.rowLayout(index)}
+                                        onLayout={event => {
+                                            drag.rowLayout(index)(event);
+                                            heldInPlace.rowLayout(index)(event);
+                                        }}
                                         motion={drag.rowMotion(index)}
                                     />
                                 ))}
