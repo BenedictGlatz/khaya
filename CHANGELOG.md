@@ -161,6 +161,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Swiping to or from the shopping list, the strip under the iPhone status bar blends smoothly between dark and the list's green as the finger moves, instead of jumping halfway (#330).
 - Log weight: today's weight fills the field, selected to type over, also when it arrives from Apple Health while the dialog is open; "Other date" picks the day on the date wheels instead of a typed date.
 - iPhone web app: the strip under the status bar now takes the shopping list's colour at once, also mid-swipe, and the theme's background elsewhere (also in the light theme): iOS 26 reads it from an invisible strip fixed at the top, renewed on every change, not from the page background (#303).
 - Opened again, the app no longer flashes its loading screen for a split second: it shows it briefly and then fades it out over the app (#304).

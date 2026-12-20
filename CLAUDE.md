@@ -98,7 +98,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **1281 tests across 230 suites, all passing.** A drop in that count means a test file
+Test baseline: **1284 tests across 231 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -154,7 +154,7 @@ Inside a tab screen, `navigation.navigate('Cart')` reaches a sibling tab; from a
 `Settings` and `ProfileSetup` still draw a plain `BottomNav` of their own. Each screen draws its own
 `TopFade` (the fade under the status bar) as the last child of its root, so it moves with a swipe;
 the shopping list leaves it out while its green header runs up to the edge, and asks for its tint
-under the iOS status bar with `setRouteTint`, which `PagerTabBar` applies for the page shown most.
+under the iOS status bar with `setRouteTint`, which `PagerTabBar` applies, blending between two pages' tints mid-swipe.
 
 The routes and their params are declared once, in `RootStackParamList` and `TabParamList` (`src/navigation/types.ts`),
 which is also registered globally for React Navigation, so `navigation.navigate('Diet')` and

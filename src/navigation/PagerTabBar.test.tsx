@@ -56,15 +56,17 @@ describe('PagerTabBar', () => {
         expect(isHighlighted(getByTestId('tab-home'))).toBe(false);
     });
 
-    it('tints the strip under the status bar for the cart as soon as a swipe passes halfway to it', () => {
+    it('blends the strip under the status bar into the cart\'s tint as a swipe moves towards it', () => {
         act(() => setRouteTint('Cart', '#B5E550'));
         const { movePager } = renderBar('Diet');
         // Elsewhere the theme's background (dark by default), always set so iOS reads each change.
         expect(setPageTint).toHaveBeenLastCalledWith('#131210');
-        movePager(0.6);
-        expect(setPageTint).toHaveBeenLastCalledWith('#B5E550');
-        movePager(1.6);
-        expect(setPageTint).toHaveBeenLastCalledWith('#131210');
+        movePager(0.5);
+        expect(setPageTint).toHaveBeenLastCalledWith('#647c30');
+        movePager(1);
+        expect(setPageTint).toHaveBeenLastCalledWith('#b5e550');
+        movePager(1.75);
+        expect(setPageTint).toHaveBeenLastCalledWith('#3c4720');
         act(() => setRouteTint('Cart', null));
     });
 });
