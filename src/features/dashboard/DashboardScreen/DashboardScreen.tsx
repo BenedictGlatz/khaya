@@ -31,6 +31,8 @@ import { useWater } from '@features/dashboard/useWater';
 import StressCard from '@features/dashboard/StressCard';
 import StressWeekSheet from '@features/dashboard/StressWeekSheet';
 import { useStress } from '@features/dashboard/useStress';
+import SmartTargetNote from '@features/dashboard/SmartTargetNote';
+import { useSmartTracker } from '@features/dashboard/useSmartTracker';
 import IconButton from '@shared/IconButton';
 import TopFade from '@shared/TopFade';
 
@@ -67,6 +69,8 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
     const stress = useStress(today);
     const { reload: reloadStress } = stress;
     const [stressWeekOpen, setStressWeekOpen] = useState(false);
+    const tracker = useSmartTracker(today, reloadProfile);
+    const { reload: reloadTracker } = tracker;
     const [homeCards, setHomeCards] = useState<HomeCards>(DEFAULT_HOME_CARDS);
     const reloadHomeCards = useCallback(async (): Promise<void> => {
         setHomeCards(await loadHomeCards());
@@ -79,12 +83,13 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
             void reloadWater();
             void reloadStress();
             void reloadHomeCards();
-        }, [reloadProfile, reloadToday, reloadWater, reloadStress, reloadHomeCards]),
+            void reloadTracker();
+        }, [reloadProfile, reloadToday, reloadWater, reloadStress, reloadHomeCards, reloadTracker]),
     );
 
     const handleRefresh = async (): Promise<void> => {
         setRefreshing(true);
-        await Promise.all([reloadProfile(), reloadToday(), reloadWater(), reloadStress(), reloadHomeCards()]);
+        await Promise.all([reloadProfile(), reloadToday(), reloadWater(), reloadStress(), reloadHomeCards(), reloadTracker()]);
         setRefreshing(false);
     };
 
@@ -92,16 +97,25 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
     const renderCard = (card: HomeCardKey): ReactElement => {
         switch (card) {
             case 'phase':
+                // The smart target's word belongs to the phase, so it sits right under it (#316).
                 return (
-                    <PhaseIndicator
-                        key={card}
-                        phase={dashboard.phase}
-                        range={dashboard.range}
-                        onPhaseChange={dashboard.setPhase}
-                        caloriesFor={dashboard.caloriesFor}
-                        onStartDateChange={dashboard.setPhaseStart}
-                        onEndDateChange={dashboard.setPhaseEnd}
-                    />
+                    <React.Fragment key={card}>
+                        <PhaseIndicator
+                            phase={dashboard.phase}
+                            range={dashboard.range}
+                            onPhaseChange={phase => { void dashboard.setPhase(phase).then(reloadTracker); }}
+                            caloriesFor={dashboard.caloriesFor}
+                            onStartDateChange={dashboard.setPhaseStart}
+                            onEndDateChange={dashboard.setPhaseEnd}
+                        />
+                        <SmartTargetNote
+                            suggestion={tracker.suggestion}
+                            unseenChange={tracker.unseenChange}
+                            onAccept={() => { void tracker.accept(); }}
+                            onDismiss={() => { void tracker.dismiss(); }}
+                            onSeen={() => { void tracker.markSeen(); }}
+                        />
+                    </React.Fragment>
                 );
             case 'today':
                 return (

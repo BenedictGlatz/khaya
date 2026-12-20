@@ -29,6 +29,16 @@ export interface TrackerAdjustment {
     changedOn: ISODate;
 }
 
+/** A change the tracker made by itself, which Start shows until the user has read it. */
+export interface TrackerChangeNote {
+    /** kcal a day it added, negative for less. */
+    kcalChange: number;
+    /** How fast the weight really moved, kg per week. */
+    actualKgPerWeek: number;
+    /** The pace the phase aims at, kg per week. */
+    expectedKgPerWeek: number;
+}
+
 /** The tracker's settings and state, kept with the profile settings and synced. */
 export interface SmartTrackerSettings {
     mode: TrackerMode;
@@ -36,6 +46,8 @@ export interface SmartTrackerSettings {
     adjustment: TrackerAdjustment | null;
     /** When a suggestion was last turned down; the next comes a week later. */
     dismissedOn: ISODate | null;
+    /** The last change made by itself, while the user has not read it yet. */
+    unseenChange: TrackerChangeNote | null;
 }
 
 /** kcal stored in one kg of body weight, the usual estimate. */
@@ -119,7 +131,12 @@ export const normalizeSmartTracker = (stored: unknown): SmartTrackerSettings => 
             changedOn: storedAdjustment.changedOn,
         };
     }
-    return { mode, rates, adjustment, dismissedOn: isISODate(raw.dismissedOn) ? raw.dismissedOn : null };
+    const note = raw.unseenChange;
+    const unseenChange: TrackerChangeNote | null = isObject(note) && Number.isFinite(note.kcalChange)
+        && Number.isFinite(note.actualKgPerWeek) && Number.isFinite(note.expectedKgPerWeek)
+        ? { kcalChange: Number(note.kcalChange), actualKgPerWeek: Number(note.actualKgPerWeek), expectedKgPerWeek: Number(note.expectedKgPerWeek) }
+        : null;
+    return { mode, rates, adjustment, dismissedOn: isISODate(raw.dismissedOn) ? raw.dismissedOn : null, unseenChange };
 };
 
 /**
@@ -314,3 +331,45 @@ export const suggestTrackerChange = (input: TrackerInput): TrackerSuggestion => 
         expectedKgPerWeek,
     };
 };
+
+/** A suggested change, as {@link suggestTrackerChange} gives it. */
+export type TrackerChange = Extract<TrackerSuggestion, { kind: 'change' }>;
+
+/**
+ * The tracker after taking a change: its new kcal, and, when it changed the
+ * target by itself, the note Start shows about it.
+ * @param tracker - The tracker settings
+ * @param change - The suggested change
+ * @param byItself - Whether the tracker made it without asking (automatic mode)
+ * @returns The settings to store
+ */
+export const applyTrackerChange = (tracker: SmartTrackerSettings, change: TrackerChange, byItself: boolean): SmartTrackerSettings => ({
+    ...tracker,
+    adjustment: change.adjustment,
+    unseenChange: byItself
+        ? { kcalChange: change.kcalChange, actualKgPerWeek: change.actualKgPerWeek, expectedKgPerWeek: change.expectedKgPerWeek }
+        : null,
+});
+
+/**
+ * The tracker after the user turned a suggestion down: it asks again in a week.
+ * @param tracker - The tracker settings
+ * @param today - Today, as 'YYYY-MM-DD'
+ * @returns The settings to store
+ */
+export const dismissTrackerChange = (tracker: SmartTrackerSettings, today: ISODate): SmartTrackerSettings => ({
+    ...tracker,
+    dismissedOn: today,
+});
+
+/**
+ * The tracker for a new phase: its change is dropped, and the new phase starts
+ * from the calculated target.
+ * @param tracker - The tracker settings
+ * @returns The settings to store
+ */
+export const resetTrackerChange = (tracker: SmartTrackerSettings): SmartTrackerSettings => ({
+    ...tracker,
+    adjustment: null,
+    unseenChange: null,
+});

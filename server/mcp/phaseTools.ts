@@ -2,9 +2,10 @@
  * set_phase: Claude switches the goal phase (bulk, cut, maintenance) and sets
  * its dates (#223), as the phase picker on Start does. The phase and its
  * dates live in the profile's settings, so the profile record is written back
- * whole; the answer gives the daily target before and after.
+ * whole; the answer gives the daily target before and after. A new phase drops
+ * the smart target's change (#316), as in the app.
  */
-import { dailyTargets, normalizeGoalPhase, normalizeProfileSettings } from '@core/calculations';
+import { dailyTargets, normalizeGoalPhase, normalizeProfileSettings, normalizeSmartTracker, resetTrackerChange } from '@core/calculations';
 import type { GoalPhase } from '@core/calculations';
 import type { UserProfile } from '@core/storage/types';
 import { toLocalISODate } from '@core/utils/dates';
@@ -60,11 +61,13 @@ export const setPhase = async (context: ToolContext, args: ToolArguments): Promi
     const endDay = end ?? storedDay(settings.phaseEndDate);
     if (startDay && endDay && endDay < startDay) throw new ToolInputError('The phase cannot end before it starts.');
 
+    const newPhase = phase !== settings.goalPhase && settings.smartTracker !== undefined;
     const updated: UserProfile = {
         ...profile,
         settings: {
             ...settings,
             goalPhase: phase,
+            ...(newPhase ? { smartTracker: resetTrackerChange(normalizeSmartTracker(settings.smartTracker)) } : {}),
             ...(start ? { phaseStartDate: phaseDateToStore(start) } : {}),
             ...(end ? { phaseEndDate: phaseDateToStore(end) } : {}),
         },

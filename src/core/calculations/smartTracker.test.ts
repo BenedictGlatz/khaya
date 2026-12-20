@@ -1,14 +1,17 @@
 import {
+    applyTrackerChange,
     convertRate,
+    dismissTrackerChange,
     kcalPerDayFor,
     normalizeSmartTracker,
     rateKgPerWeek,
+    resetTrackerChange,
     stepRate,
     suggestTrackerChange,
     trackerKcal,
     weightTrend,
 } from './smartTracker';
-import type { SmartTrackerSettings, TrackerInput } from './smartTracker';
+import type { SmartTrackerSettings, TrackerChange, TrackerInput } from './smartTracker';
 import type { WeightHistory } from '@core/storage/types';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
 
@@ -44,6 +47,7 @@ describe('normalizeSmartTracker', () => {
             rates: { cut: { value: -0.5, unit: 'percent' }, bulk: { value: 0.25, unit: 'percent' }, maintenance: { value: 0.05, unit: 'percent' } },
             adjustment: null,
             dismissedOn: null,
+            unseenChange: null,
         });
     });
 
@@ -127,5 +131,42 @@ describe('suggestTrackerChange', () => {
         const stressful = { [TODAY]: 5 as const, '2026-12-19': 4 as const, '2026-12-18': 4 as const };
         expect(suggestTrackerChange(input({ stress: stressful }))).toMatchObject({ kind: 'stress' });
         expect(suggestTrackerChange(input({ phase: 'bulk', history: historyMoving(0.1), stress: stressful }))).toMatchObject({ kind: 'change' });
+    });
+});
+
+describe('taking, turning down and resetting a change', () => {
+    const change: TrackerChange = {
+        kind: 'change',
+        kcalChange: -150,
+        adjustment: { phase: 'cut', kcal: -150, changedOn: TODAY },
+        actualKgPerWeek: -0.2,
+        expectedKgPerWeek: -0.4,
+    };
+
+    it('notes a change made by itself, and none the user confirmed', () => {
+        expect(applyTrackerChange(tracker(), change, true)).toMatchObject({
+            adjustment: change.adjustment,
+            unseenChange: { kcalChange: -150, actualKgPerWeek: -0.2, expectedKgPerWeek: -0.4 },
+        });
+        expect(applyTrackerChange(tracker(), change, false).unseenChange).toBeNull();
+    });
+
+    it('keeps the note through storing and reading', () => {
+        const stored = JSON.parse(JSON.stringify(applyTrackerChange(tracker(), change, true)));
+        expect(normalizeSmartTracker(stored).unseenChange).toEqual({ kcalChange: -150, actualKgPerWeek: -0.2, expectedKgPerWeek: -0.4 });
+    });
+
+    it('asks again a week after a suggestion was turned down', () => {
+        const dismissed = dismissTrackerChange(tracker(), TODAY);
+        expect(dismissed.dismissedOn).toBe(TODAY);
+        expect(suggestTrackerChange(input({ tracker: dismissed }))).toEqual({ kind: 'none' });
+        const weekEarlier = toLocalISODate(addDays(fromLocalISODate(TODAY), -7));
+        expect(suggestTrackerChange(input({ tracker: dismissTrackerChange(tracker(), weekEarlier) })).kind).toBe('change');
+    });
+
+    it('drops the change and its note for a new phase', () => {
+        const reset = resetTrackerChange(applyTrackerChange(tracker(), change, true));
+        expect(reset.adjustment).toBeNull();
+        expect(reset.unseenChange).toBeNull();
     });
 });

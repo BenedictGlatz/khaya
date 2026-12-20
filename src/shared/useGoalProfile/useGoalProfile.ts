@@ -1,7 +1,9 @@
 import { useCallback, useState } from 'react';
 import { loadUserProfile, getLatestWeight, loadWeightHistory, saveUserProfile } from '@core/storage';
 import type { UserProfile } from '@core/storage/types';
-import { DEFAULT_GOAL_PHASE, currentBodyFat, dailyTargets, normalizeProfileSettings } from '@core/calculations';
+import {
+    DEFAULT_GOAL_PHASE, currentBodyFat, dailyTargets, normalizeProfileSettings, normalizeSmartTracker, resetTrackerChange,
+} from '@core/calculations';
 import { toLocalISODate } from '@core/utils/dates';
 import type { DailyTargets, GoalPhase } from '@core/calculations';
 import { createLogger } from '@core/logger';
@@ -28,7 +30,8 @@ export interface GoalProfile {
     caloriesFor: (phase: GoalPhase) => number;
     /** Re-reads the profile and the latest weigh-in. */
     reload: () => Promise<void>;
-    setPhase: (phase: GoalPhase) => void;
+    /** Switches the phase and drops the smart target's change (#316); resolves once stored. */
+    setPhase: (phase: GoalPhase) => Promise<void>;
     setPhaseStart: (date: Date) => void;
     setPhaseEnd: (date: Date) => void;
 }
@@ -68,21 +71,32 @@ export const useGoalProfile = (): GoalProfile => {
         }
     }, [fallbackRange]);
 
-    // Writes one setting into the stored profile; nothing to store before setup.
-    const storeSetting = (key: 'goalPhase' | 'phaseStartDate' | 'phaseEndDate', value: string): void => {
+    // Writes settings into the stored profile; nothing to store before setup.
+    const storeSettings = async (changes: Record<string, unknown>): Promise<void> => {
         if (!profile) return;
         const updated: UserProfile = {
             ...profile,
-            settings: { ...normalizeProfileSettings(profile.settings), [key]: value },
+            settings: { ...normalizeProfileSettings(profile.settings), ...changes },
             updatedAt: new Date().toISOString(),
         };
         setProfile(updated);
-        saveUserProfile(updated).catch(error => logger.error('Failed to save the phase:', error));
+        try {
+            await saveUserProfile(updated);
+        } catch (error) {
+            logger.error('Failed to save the phase:', error);
+        }
+    };
+    const storeSetting = (key: 'phaseStartDate' | 'phaseEndDate', value: string): void => {
+        void storeSettings({ [key]: value });
     };
 
-    const setPhase = (next: GoalPhase): void => {
+    // A new phase starts from its calculated target: the smart target's change
+    // belonged to the phase before (#316).
+    const setPhase = async (next: GoalPhase): Promise<void> => {
         setPhaseState(next);
-        storeSetting('goalPhase', next);
+        const stored = profile?.settings.smartTracker;
+        const tracker = next !== phase && stored !== undefined ? { smartTracker: resetTrackerChange(normalizeSmartTracker(stored)) } : {};
+        await storeSettings({ goalPhase: next, ...tracker });
     };
 
     const setPhaseStart = (date: Date): void => {

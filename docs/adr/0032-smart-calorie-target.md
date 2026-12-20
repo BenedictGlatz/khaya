@@ -27,7 +27,12 @@ makes the weight look too high in every phase, so a tracker would wrongly cut ca
 - **Stress:** if the rated days of the last week average 4 or more, the target is not lowered.
   Raising it stays allowed, since the water hides a too-fast loss rather than faking one.
 - **Applying it:** the change is its own value (`adjustment`, tied to its phase), added to the
-  manual offset before the 1200 kcal floor. Another phase starts from the calculated target again.
+  manual offset before the 1200 kcal floor. Switching the phase (on Start, or through Claude's
+  `set_phase`) drops it, so the new phase starts from its calculated target.
+- **On Start:** a note under the phase card. Asking first, it gives the reason (the real pace and
+  the one aimed at) and offers *Change* or *Not now*. Automatic, it makes the change when Start
+  opens and says so until the user has read it (`unseenChange`). After a stressful week it explains
+  why the target stays.
 - No fixed "water kg" is subtracted on stressful days: the amount differs from person to person.
 
 ## Consequences

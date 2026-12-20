@@ -62,11 +62,31 @@ describe('useGoalProfile', () => {
         await act(async () => {
             await result.current.reload();
         });
-        act(() => result.current.setPhase('bulk'));
+        await act(async () => {
+            await result.current.setPhase('bulk');
+        });
         expect(result.current.phase).toBe('bulk');
         await waitFor(() => expect(saveUserProfile).toHaveBeenCalledWith(
             expect.objectContaining({ settings: expect.objectContaining({ goalPhase: 'bulk' }) }),
         ));
+    });
+
+    it('drops the smart target\'s change when the phase changes (#316)', async () => {
+        const adjustment = { phase: 'cut', kcal: -150, changedOn: '2026-12-13' };
+        jest.mocked(loadUserProfile).mockResolvedValue({
+            ...storedProfile,
+            settings: { ...storedProfile.settings, goalPhase: 'cut', smartTracker: { mode: 'auto', adjustment } },
+        });
+        const { result } = renderHook(() => useGoalProfile());
+        await act(async () => {
+            await result.current.reload();
+        });
+        await act(async () => {
+            await result.current.setPhase('bulk');
+        });
+        expect(saveUserProfile).toHaveBeenCalledWith(expect.objectContaining({
+            settings: expect.objectContaining({ goalPhase: 'bulk', smartTracker: expect.objectContaining({ mode: 'auto', adjustment: null }) }),
+        }));
     });
 
     it('stores nothing before there is a profile', async () => {
