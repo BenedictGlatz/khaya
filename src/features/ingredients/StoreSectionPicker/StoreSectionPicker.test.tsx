@@ -32,13 +32,14 @@ describe('StoreSectionPicker', () => {
         expect(onSelect).toHaveBeenCalledWith('');
     });
 
-    it('opens a name for typing on a tap, selecting its section, and saves the new name', async () => {
+    it('opens a name for typing with its pencil, and saves the new name', async () => {
         const onSelect = jest.fn();
         const { findByText, getByTestId, queryByTestId } = renderWithTheme(<StoreSectionPicker selected="" onSelect={onSelect} />);
-        // The names are plain text until tapped.
-        expect(queryByTestId('section-name-input-2')).toBeNull();
+        // A tap on a name only chooses its section.
         fireEvent.press(await findByText('Dairy'));
         expect(onSelect).toHaveBeenCalledWith('2');
+        expect(queryByTestId('section-name-input-2')).toBeNull();
+        fireEvent.press(getByTestId('section-rename-2'));
 
         fireEvent.changeText(getByTestId('section-name-input-2'), 'Milk & cheese');
         expect(saveSectionNames).toHaveBeenCalledWith({ 1: 'Produce', 2: 'Milk & cheese', 3: 'Frozen' });
@@ -65,14 +66,21 @@ describe('StoreSectionPicker', () => {
     it('deletes a section after confirmation and moves the selection down', async () => {
         jest.mocked(deleteSection).mockResolvedValue({ 1: 'Produce', 2: 'Frozen' });
         const onSelect = jest.fn();
-        const { findByText, getAllByLabelText, getByText } = renderWithTheme(
+        const { findByText, getByTestId, getByText } = renderWithTheme(
             <StoreSectionPicker selected="3" onSelect={onSelect} />,
         );
         await findByText('Dairy');
-        // The bins, in section order: the second belongs to section 2.
-        fireEvent.press(getAllByLabelText('StoreSectionPicker:deleteSection')[1]!);
+        // The bin shows while a section is being renamed.
+        fireEvent.press(getByTestId('section-rename-2'));
+        fireEvent.press(getByTestId('section-delete-2'));
         fireEvent.press(getByText('common:delete'));
         await waitFor(() => expect(deleteSection).toHaveBeenCalledWith('2'));
         expect(onSelect).toHaveBeenCalledWith('2');
+    });
+
+    it('tells the names it loaded, for the field that shows the chosen one', async () => {
+        const onNamesChange = jest.fn();
+        renderWithTheme(<StoreSectionPicker selected="" onSelect={jest.fn()} onNamesChange={onNamesChange} />);
+        await waitFor(() => expect(onNamesChange).toHaveBeenLastCalledWith({ 1: 'Produce', 2: 'Dairy', 3: 'Frozen' }));
     });
 });

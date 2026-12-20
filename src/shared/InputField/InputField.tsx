@@ -33,6 +33,10 @@ export interface InputFieldProps {
     selectTextOnFocus?: boolean;
     /** Takes the focus when it appears, for the one field of a dialog. */
     autoFocus?: boolean;
+    /** Sits on a card: the field takes the lighter surface, so it stands out from the card. */
+    onCard?: boolean;
+    /** Extra styles for the label, as the macro colours on the macro fields. */
+    labelStyle?: StyleProp<TextStyle>;
     /** The field's name for a screen reader when it has no visible label. */
     accessibilityLabel?: string;
 }
@@ -59,6 +63,8 @@ const InputField = ({
     selectTextOnFocus = false,
     autoFocus = false,
     accessibilityLabel,
+    labelStyle,
+    onCard = false,
 }: InputFieldProps): ReactElement => {
     const { colors } = useTheme();
     // The focused field shows it on its rounded rim, in place of the browser's square outline.
@@ -66,7 +72,7 @@ const InputField = ({
 
     const dynamicStyles = {
         label: { color: colors.textSecondary },
-        inputContainer: { backgroundColor: colors.surface, borderColor: colors.edge },
+        inputContainer: { backgroundColor: onCard ? colors.surfaceLight : colors.surface, borderColor: colors.edge },
         input: { color: colors.text },
         inputFocused: { borderColor: colors.primary },
         inputError: { borderColor: colors.error },
@@ -76,7 +82,7 @@ const InputField = ({
 
     return (
         <View style={[styles.container, style]}>
-            {label ? <Text style={[styles.label, dynamicStyles.label]}>{label}</Text> : null}
+            {label ? <Text style={[styles.label, dynamicStyles.label, labelStyle]}>{label}</Text> : null}
             <View
                 style={[
                     styles.inputContainer,

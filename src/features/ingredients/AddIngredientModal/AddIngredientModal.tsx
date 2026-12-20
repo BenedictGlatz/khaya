@@ -6,9 +6,10 @@ import { useTranslations } from '@i18n/useTranslations';
 import type { Ingredient, IngredientInput } from '@core/storage/types';
 import InputField from '@shared/InputField';
 import Button from '@shared/Button';
-import StoreSectionPicker from '@features/ingredients/StoreSectionPicker';
-import SheetHeader from '@shared/SheetHeader';
-import Card from '@shared/Card';
+import StoreSectionField from '@features/ingredients/StoreSectionField';
+import ScreenHeader from '@shared/ScreenHeader';
+import BackButton from '@shared/BackButton';
+import FormSection from '@shared/FormSection';
 import useSheetInsets from '@shared/useSheetInsets';
 import { EMPTY_INGREDIENT_FORM, pricePerKgText, toFormValues, validateIngredientForm } from '../ingredientForm';
 import type { IngredientFormValues } from '../ingredientForm';
@@ -28,18 +29,18 @@ export interface AddIngredientModalProps {
 }
 
 /**
- * Full-screen form that creates or edits an ingredient: name and package,
- * nutrition per 100 g, price (with the derived price per kilo) and store section.
+ * Full-screen form that creates or edits an ingredient (#243), in three cards: name, package,
+ * stock and store section; nutrition per 100 g; price, with the derived price per kilo.
  * @param props - Component props, see {@link AddIngredientModalProps}
  * @returns The modal
  */
 const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }: AddIngredientModalProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
+    // The macro fields name their macro in its colour, as everywhere else in the app.
+    const macroLabel = { protein: { color: colors.protein }, carbs: { color: colors.carbs }, fat: { color: colors.fat } };
     const initialForm = (): IngredientFormValues => (initialData ? toFormValues(initialData) : EMPTY_INGREDIENT_FORM);
     const [form, setForm] = useState<IngredientFormValues>(initialForm);
-    // While a store section is dragged to another place, the form must not scroll under the finger.
-    const [draggingSection, setDraggingSection] = useState(false);
 
     // Each time the modal opens or switches to another ingredient, fill the form
     // from it, or empty it. Done while rendering, as React recommends for state
@@ -78,24 +79,26 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                 style={[styles.keyboardAvoider, sheetInsets, { backgroundColor: colors.background }]}
             >
                 <View testID="ingredient-sheet" style={[styles.container, { backgroundColor: colors.background }]}>
-                    <SheetHeader
-                        title={isEditing ? t('editIngredient') : t('addIngredient')}
-                        onClose={onClose}
-                        closeTestID="ingredient-sheet-close"
-                    />
+                    <View style={styles.header}>
+                        <ScreenHeader
+                            title={isEditing ? t('editIngredient') : t('addIngredient')}
+                            leading={<BackButton onPress={onClose} testID="ingredient-sheet-close" />}
+                        />
+                    </View>
 
                     <ScrollView
                         style={styles.content}
+                        contentContainerStyle={styles.contentInner}
                         showsVerticalScrollIndicator={false}
                         keyboardShouldPersistTaps="handled"
-                        scrollEnabled={!draggingSection}
                     >
-                        <View style={styles.section}>
-                            <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('basicInformation')}</Text>
+                        <FormSection title={t('basicInformation')}>
                             <InputField
                                 label={t('ingredientName')}
                                 testID="ingredient-name"
                                 placeholder={t('ingredientNamePlaceholder')}
+                                onCard
+                                style={styles.field}
                                 {...bind('name')}
                             />
                             <View style={styles.row}>
@@ -105,7 +108,8 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                                     placeholder="500"
                                     keyboardType="numeric"
                                     suffix="g"
-                                    style={styles.halfInput}
+                                    onCard
+                                    style={styles.halfField}
                                     {...bind('gramsPerPackage')}
                                 />
                                 <InputField
@@ -114,76 +118,82 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                                     placeholder="0"
                                     keyboardType="numeric"
                                     suffix="g"
-                                    style={styles.halfInput}
+                                    onCard
+                                    style={styles.halfField}
                                     {...bind('gramsInStock')}
                                 />
                             </View>
-                        </View>
-
-                        <View style={styles.section}>
-                            <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('nutritionalValues')}</Text>
-                            <InputField
-                                label={t('common:calories')}
-                                testID="ingredient-calories"
-                                placeholder="165"
-                                keyboardType="numeric"
-                                suffix={t('common:kcal')}
-                                {...bind('caloriesPer100g')}
+                            <StoreSectionField
+                                selected={form.storeSection}
+                                onSelect={storeSection => setForm(previous => ({ ...previous, storeSection }))}
                             />
+                        </FormSection>
+
+                        <FormSection title={t('nutritionalValues')}>
                             <View style={styles.row}>
                                 <InputField
+                                    label={t('common:calories')}
+                                    testID="ingredient-calories"
+                                    placeholder="165"
+                                    keyboardType="numeric"
+                                    suffix={t('common:kcal')}
+                                    onCard
+                                    style={styles.halfField}
+                                    {...bind('caloriesPer100g')}
+                                />
+                                <InputField
                                     label={t('common:protein')}
+                                    labelStyle={macroLabel.protein}
                                     testID="ingredient-protein"
                                     placeholder="31"
                                     keyboardType="numeric"
                                     suffix="g"
-                                    style={styles.thirdInput}
+                                    onCard
+                                    style={styles.halfField}
                                     {...bind('proteinPer100g')}
                                 />
+                            </View>
+                            <View style={styles.row}>
                                 <InputField
                                     label={t('common:carbs')}
+                                    labelStyle={macroLabel.carbs}
                                     testID="ingredient-carbs"
                                     placeholder="0"
                                     keyboardType="numeric"
                                     suffix="g"
-                                    style={styles.thirdInput}
+                                    onCard
+                                    style={styles.halfField}
                                     {...bind('carbsPer100g')}
                                 />
                                 <InputField
                                     label={t('common:fat')}
+                                    labelStyle={macroLabel.fat}
                                     testID="ingredient-fat"
                                     placeholder="3.6"
                                     keyboardType="numeric"
                                     suffix="g"
-                                    style={styles.thirdInput}
+                                    onCard
+                                    style={styles.halfField}
                                     {...bind('fatPer100g')}
                                 />
                             </View>
-                        </View>
+                        </FormSection>
 
-                        <View style={styles.section}>
-                            <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('pricing')}</Text>
+                        <FormSection title={t('pricing')}>
                             <InputField
                                 label={t('pricePerPackage')}
                                 testID="ingredient-price"
                                 placeholder="6.99"
                                 keyboardType="numeric"
                                 suffix="€"
+                                onCard
+                                style={styles.field}
                                 {...bind('pricePerPackage')}
                             />
-                            <Card compact style={styles.calculatedPrice}>
-                                <Text style={[styles.calculatedLabel, { color: colors.textSecondary }]}>{t('pricePerKg')}</Text>
-                                <Text style={[styles.calculatedValue, { color: colors.primaryText }]}>
-                                    €{pricePerKgText(form.gramsPerPackage, form.pricePerPackage)}
-                                </Text>
-                            </Card>
-                        </View>
-
-                        <StoreSectionPicker
-                            selected={form.storeSection}
-                            onSelect={storeSection => setForm(previous => ({ ...previous, storeSection }))}
-                            onDragChange={setDraggingSection}
-                        />
+                            <Text style={[styles.pricePerKg, { color: colors.textSecondary }]} testID="ingredient-price-per-kg">
+                                {t('pricePerKg')} €{pricePerKgText(form.gramsPerPackage, form.pricePerPackage)}
+                            </Text>
+                        </FormSection>
                     </ScrollView>
 
                     <View style={styles.footer}>

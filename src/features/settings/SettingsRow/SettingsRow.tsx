@@ -5,7 +5,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
-import { ChevronIcon } from '@features/settings/SettingsIcons';
+import { ChevronRightIcon } from '@shared/icons';
 
 // The round wash behind the row's icon, and the row's least height.
 const ICON_CIRCLE = 44;
@@ -40,7 +40,7 @@ const SettingsRow = ({ icon, title, hint, onPress, danger = false, trailing, div
     const { colors } = useTheme();
     const styles = createStyles(colors);
 
-    let right: ReactNode = <ChevronIcon color={colors.textSecondary} />;
+    let right: ReactNode = <ChevronRightIcon color={colors.textSecondary} size={20} />;
     if (trailing !== undefined) right = trailing;
     else if (danger) right = null;
 
