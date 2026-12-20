@@ -46,3 +46,15 @@ test('the app does not zoom, also not into a focused text field', async ({ page 
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).touchAction))
         .toBe('manipulation');
 });
+
+// Holding a row to drag it must not mark the page's text, as iOS did (Settings, the store sections).
+test('a long press selects no text, while text fields still do', async ({ page }) => {
+    await openApp(page);
+    await openTab(page, 'ingredients', 'screen-ingredients');
+    const userSelect = (selector: string) => page.locator(selector).first()
+        .evaluate(element => getComputedStyle(element).webkitUserSelect || getComputedStyle(element).userSelect);
+    expect(await userSelect('[data-testid="screen-ingredients"] div[dir="auto"]')).toBe('none');
+    // A text field inside the app, as every form has.
+    await page.evaluate(() => document.querySelector('[data-testid="screen-ingredients"]')?.appendChild(document.createElement('input')));
+    expect(await userSelect('[data-testid="screen-ingredients"] input')).toBe('text');
+});

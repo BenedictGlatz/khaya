@@ -41,6 +41,26 @@
       html {
         touch-action: manipulation;
       }
+      /*
+        Like a native app, a long press selects no text and opens no callout: holding a row to
+        drag it (store sections, the cards on Start) otherwise marked a large area of the
+        page in iOS. Text fields still select and edit their text as usual.
+      */
+      html,
+      body,
+      #root,
+      #root * {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+      }
+      #root input,
+      #root textarea,
+      #root [contenteditable="true"] {
+        -webkit-user-select: text;
+        user-select: text;
+        -webkit-touch-callout: default;
+      }
       /* These styles disable body scrolling if you are using <ScrollView> */
       body {
         overflow: hidden;
@@ -143,6 +163,15 @@
         document.addEventListener(type, function (event) {
           event.preventDefault();
         });
+      });
+
+      // A long press starts no text selection outside text fields (see the user-select rule above),
+      // also where iOS would not honour the CSS alone: holding a row to drag it marked the page.
+      document.addEventListener('selectstart', function (event) {
+        var target = event.target;
+        var element = target && target.nodeType === 1 ? target : target && target.parentElement;
+        if (element && element.closest && element.closest('input, textarea, [contenteditable="true"]')) return;
+        event.preventDefault();
       });
 
       // Keeps the app on the device so it starts offline (public/sw.js). Browsers
