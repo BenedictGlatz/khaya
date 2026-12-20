@@ -3,13 +3,11 @@ import { defineTranslations } from '@i18n/defineTranslations';
 /** Texts of the screen shown while the app starts. */
 export default defineTranslations('StartupScreen', {
     en: {
-        appName: 'Fit Fuel',
-        initializing: 'Loading...',
+        initializing: 'Loading',
         databaseError: 'Database Error: {{error}}',
     },
     de: {
-        appName: 'Fit Fuel',
-        initializing: 'Laden...',
+        initializing: 'Wird geladen',
         databaseError: 'Datenbankfehler: {{error}}',
     },
 });

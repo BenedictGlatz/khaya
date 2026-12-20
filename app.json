@@ -10,7 +10,7 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0F0F0F"
+      "backgroundColor": "#131210"
     },
     "ios": {
       "supportsTablet": true,
@@ -21,7 +21,7 @@
       "package": "com.fitfuel.mobile",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0F0F0F"
+        "backgroundColor": "#131210"
       },
       "edgeToEdgeEnabled": true
     },
@@ -29,8 +29,8 @@
       "name": "Fit Fuel",
       "shortName": "Fit Fuel",
       "favicon": "./assets/favicon.png",
-      "themeColor": "#0F0F0F",
-      "backgroundColor": "#0F0F0F"
+      "themeColor": "#131210",
+      "backgroundColor": "#131210"
     },
     "plugins": [
       "expo-sqlite",

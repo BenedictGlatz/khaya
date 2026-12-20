@@ -4,16 +4,24 @@ How the app is put together inside. Read this before changing anything structura
 
 ## Start-up and rendering
 
-`App.tsx` imports i18n first (translations must exist before anything renders), waits for the
-database and for the saved language to be applied (`i18nReady`), then mounts the providers.
+On the web, `public/index.html` already draws the loading screen (the chameleon and a sweeping bar)
+as plain HTML, so it shows from the first moment while the script downloads. `App.tsx` imports
+i18n first (translations must exist before anything renders), then shows `StartupScreen`, which
+looks exactly like that HTML and replaces it without a visible change, until the database is open,
+the saved language is applied (`i18nReady`) and the fonts are loaded; then it mounts the providers.
+A change to one of the two loading screens needs the same change in the other
+(`e2e-web/startup.spec.ts` checks they line up). On Android and iOS the native splash screen covers
+the time before the script runs.
 Component translation files (`<Name>.i18n.ts`) register their namespaces when first imported. Screens can assume the database is open and the theme is
 available.
 
 ```mermaid
 flowchart TB
+    html["public/index.html (web)<br/>loading screen as plain HTML"] -. "replaced when React mounts" .-> loading
     index["index.ts"] --> app["App.tsx"]
     app --> i18n["src/i18n/i18n<br/>imported first, for its side effect"]
-    app --> init["initDatabase() + i18nReady<br/>loading gate"]
+    app --> loading["StartupScreen<br/>the same loading screen"]
+    loading --> init["initDatabase() + i18nReady + fonts<br/>loading gate"]
     init --> providers["GestureHandlerRootView<br/>→ SafeAreaProvider<br/>→ ThemeProvider"]
     providers --> nav["AppNavigator<br/>native stack, no tabs"]
     nav -- "profile with name exists" --> dashboard["DashboardScreen"]
