@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import { ThemeProvider } from '@theme/ThemeContext';
+import { toLocalISODate } from '@core/utils/dates';
 import WeightInputModal from './WeightInputModal';
 
 const renderDialog = () => {
@@ -42,24 +43,31 @@ describe('WeightInputModal', () => {
         expect(onSave).not.toHaveBeenCalled();
     });
 
-    it('saves a weight for a typed past date', () => {
-        const { getByText, getByLabelText, onSave, onClose } = renderDialog();
+    it('saves a weight for another day, picked on the date wheels', () => {
+        const { getByText, getByTestId, getByLabelText, onSave, onClose } = renderDialog();
         fireEvent.press(getByText('WeightInputModal:otherDate'));
-        fireEvent.changeText(getByLabelText('WeightInputModal:dateFormat'), '1.3.2024');
+        fireEvent.press(getByTestId('weight-date'));
+        // The wheels open on yesterday, where "Other date" starts; confirming keeps it.
+        fireEvent.press(getByTestId('date-picker-confirm'));
         fireEvent.changeText(getByLabelText('WeightField:weight'), '78.2');
         fireEvent.press(getByText('common:save'));
-        expect(onSave).toHaveBeenCalledWith('2024-03-01', 78.2);
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        expect(onSave).toHaveBeenCalledWith(toLocalISODate(yesterday), 78.2);
         expect(onClose).toHaveBeenCalled();
     });
 
-    it('names an impossible date instead of saving', () => {
-        const { getByText, getByLabelText, onSave } = renderDialog();
-        fireEvent.press(getByText('WeightInputModal:otherDate'));
-        fireEvent.changeText(getByLabelText('WeightInputModal:dateFormat'), '31.02.2024');
-        fireEvent.changeText(getByLabelText('WeightField:weight'), '78');
-        fireEvent.press(getByText('common:save'));
-        expect(getByText('WeightInputModal:invalidDate')).toBeTruthy();
-        expect(onSave).not.toHaveBeenCalled();
+    it("takes today's weight that arrives while the dialog is open, unless something was typed", () => {
+        const draw = (todayWeight: number | null) => (
+            <ThemeProvider><WeightInputModal visible todayWeight={todayWeight} onSave={jest.fn()} onClose={jest.fn()} /></ThemeProvider>
+        );
+        const { getByLabelText, rerender } = render(draw(null));
+        expect(getByLabelText('WeightField:weight').props.value).toBe('');
+        rerender(draw(95.4));
+        expect(getByLabelText('WeightField:weight').props.value).toBe('95.4');
+        fireEvent.changeText(getByLabelText('WeightField:weight'), '96');
+        rerender(draw(95.2));
+        expect(getByLabelText('WeightField:weight').props.value).toBe('96');
     });
 
     it('steps from the last weigh-in with − and +, and names it below', () => {

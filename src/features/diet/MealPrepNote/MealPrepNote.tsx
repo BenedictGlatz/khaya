@@ -73,7 +73,9 @@ const MealPrepNote = ({ role, ingredients, onSetFreshlyCooked }: MealPrepNotePro
     const first = prep.dates[0] ?? prep.cookDate;
     const last = prep.dates[prep.dates.length - 1] ?? prep.cookDate;
     const names = new Map(ingredients.map(ingredient => [ingredient.id, ingredient.name]));
-    const cookText = t('cook', { portions: formatPortion(prep.portions, i18n.language), days: `${weekday(first)}–${weekday(last)}` });
+    // Short on the strip; how many portions it makes is told with the amounts it opens.
+    const cookText = t('cook', { days: `${weekday(first)}–${weekday(last)}` });
+    const portionsText = t('portions', { portions: formatPortion(prep.portions, i18n.language) });
 
     return (
         <View testID="meal-prep-cook">
@@ -93,6 +95,7 @@ const MealPrepNote = ({ role, ingredients, onSetFreshlyCooked }: MealPrepNotePro
             </View>
             {showAmounts ? (
                 <View style={styles.amounts} testID="meal-prep-amounts">
+                    <Text style={styles.portions}>{portionsText}</Text>
                     {prep.lines.map(line => (
                         <View key={line.ingredientId} style={styles.amountRow}>
                             <Text style={styles.amountName}>{names.get(line.ingredientId) ?? '–'}</Text>
@@ -153,6 +156,11 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         backgroundColor: colors.surfaceLight,
         borderWidth: 1,
         borderColor: colors.line,
+    },
+    portions: {
+        ...TEXT.label,
+        color: colors.textSecondary,
+        marginBottom: 4,
     },
     amountRow: {
         flexDirection: 'row',

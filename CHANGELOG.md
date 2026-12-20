@@ -75,6 +75,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Planner: the meal prep strip says only "Meal prep for Sa–Su"; how many portions to prepare shows with the amounts it opens.
 - Choosing several dishes or ingredients: the bar sits under the title with the cross, the count, an "All" chip and the red bin, and a chosen item shows the accent's tick instead of a red minus, as in the redesign (#243).
 - The question on the first sync with an account that has data shows a cloud, puts "Use the account's data" first, the backup with its arrow below it, and "Later" as a link (#243).
 - The sheet to add an ingredient to a dish has a search field, shows each ingredient with its first letter, and marks those the dish already has instead of warning after the tap (#243).
@@ -152,6 +153,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Log weight: today's weight fills the field, selected to type over, also when it arrives from Apple Health while the dialog is open; "Other date" picks the day on the date wheels instead of a typed date.
+- iPhone web app: the strip under the status bar now takes the shopping list's colour at once, also mid-swipe, and the theme's background elsewhere (also in the light theme): iOS 26 reads it from an invisible strip fixed at the top, renewed on every change, not from the page background (#303).
 - Opened again, the app no longer flashes its loading screen for a split second: it shows it briefly and then fades it out over the app (#304).
 - Swiping between the tabs, the top edge under the status bar moves with each screen: the shopping list's green header runs up to the edge while the other screens keep their dark fade, and the status bar's tint changes as soon as the swipe passes halfway instead of seconds after it ends (#243).
 - The web app shows its loading screen from the first moment instead of an empty dark page for a second or two; the loading screen has no text any more, so nothing changes when the app takes it over (#301).

@@ -13,9 +13,10 @@ test('the cooking day says how many portions to cook and the grams of each ingre
     await openTab(page, 'planner', 'screen-diet');
 
     const note = page.getByTestId('meal-prep-cook');
-    await expect(note).toContainText('Meal prep: prepare 2 portions for');
+    await expect(note).toContainText('Meal prep for');
     await page.getByTestId('meal-prep-toggle').click();
     const amounts = page.getByTestId('meal-prep-amounts');
+    await expect(amounts).toContainText('2 portions to prepare');
     await expect(amounts).toContainText('Pasta');
     await expect(amounts).toContainText('250 g');
     await expect(amounts).toContainText('Mince');

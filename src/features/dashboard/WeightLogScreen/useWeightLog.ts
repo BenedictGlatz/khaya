@@ -32,6 +32,8 @@ export interface WeightLogState {
     todayWeight: number | null;
     /** Stores a new weigh-in, typed in, and reloads. */
     add: (date: ISODate, weight: number) => Promise<void>;
+    /** Loads again, with the weigh-ins Apple Health sent meanwhile. */
+    refresh: () => Promise<void>;
     /** Deletes a weigh-in and reloads. */
     remove: (date: ISODate) => Promise<void>;
     /** The weigh-in being corrected, or null. */
@@ -106,6 +108,7 @@ export const useWeightLog = (): WeightLogState => {
         lastEntry: latestEntry(history),
         todayWeight: history[toLocalISODate(new Date())]?.weight ?? null,
         add,
+        refresh: reload,
         remove,
         draft,
         invalidWeight,
