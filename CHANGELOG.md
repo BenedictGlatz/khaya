@@ -74,6 +74,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The chameleon on the accent band moves naturally: its tongue first stretches or shrinks after the colour, and only once the colour is out of reach does it walk after it, step by step, turning round when the colour passes behind it; with Reduce Motion it stands at the colour at once.
 - Settings → Profile & goals follows the redesign: your profile in a card with an Edit button, the bulk and cut percent set with − and + steppers in tiles that mark the active phase, the calorie preview as a card of rows, and the allowed deviation per phase with steppers. The activity hours of the profile form use the same stepper (#243).
 - Settings → Cloud & Apple Health follows the redesign: the sync status as a headline with a round icon, the account and a Sync now button in one card; the Shortcut's address and key in fields with a copy button each (#243).
 - The settings pages General, Data & backup, Reset data and Claude follow the redesign: headings above cards, rows with an icon on a soft circle, the language as pills, the shopping day as round chips, and "Settings" under each page's title.
