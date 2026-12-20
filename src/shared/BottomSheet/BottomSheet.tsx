@@ -22,6 +22,8 @@ export interface BottomSheetProps {
     children: ReactNode;
     /** Lifts the sheet above the keyboard (iOS), for one with text fields. */
     avoidKeyboard?: boolean;
+    /** Whether a tap on the dimmed page closes it. Off for a form whose typing a stray tap would lose. */
+    dismissOnBackdrop?: boolean;
     testID?: string;
 }
 
@@ -32,7 +34,7 @@ export interface BottomSheetProps {
  * @param props - Component props, see {@link BottomSheetProps}
  * @returns The sheet
  */
-const BottomSheet = ({ visible, onClose, children, avoidKeyboard = false, testID }: BottomSheetProps): ReactElement => {
+const BottomSheet = ({ visible, onClose, children, avoidKeyboard = false, dismissOnBackdrop = true, testID }: BottomSheetProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     // Read through the context, which is null outside a SafeAreaProvider (tests).
@@ -43,7 +45,7 @@ const BottomSheet = ({ visible, onClose, children, avoidKeyboard = false, testID
     return (
         <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
             <KeyboardAvoidingView style={styles.overlay} behavior={keyboardBehavior}>
-                <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessible={false} testID={testID ? `${testID}-backdrop` : undefined} />
+                <Pressable style={StyleSheet.absoluteFill} onPress={dismissOnBackdrop ? onClose : undefined} accessible={false} testID={testID ? `${testID}-backdrop` : undefined} />
                 <View style={[styles.sheet, { paddingBottom: bottomPadding }]} testID={testID}>
                     <View style={styles.handle} />
                     {children}

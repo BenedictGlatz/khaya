@@ -71,6 +71,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The planner's calendar and the one-off meal open as sheets from the bottom. The calendar shows the chosen week as one band, rings today and has a button back to today; the one-off meal takes its four values two by two.
 - The planner's portions and dish choice open as sheets from the bottom, as in the redesign. The portions sheet shows the dish and its meal, the portions big with their calories and protein, the slider between its steps, the ingredients per portion and a Done button. The dish sheet has a search, lists the dishes usually planned for that meal first, each with its picture and macros, and keeps the one-off meal at the bottom.
 - Confirmation dialogs in the redesign: an icon on a soft circle above the title, and two equally wide answers; deleting is red. Deleting dishes, ingredients or a store section now asks in the app's own dialog instead of the browser's.
 - The settings menu in the redesign: a profile card on the accent with the chameleon's face, your name and phase (with its day), your daily calories, weight and protein, and the way to your profile and goals; below it the pages in cards with icons, the cloud row saying how the sync stands, and resetting in red.

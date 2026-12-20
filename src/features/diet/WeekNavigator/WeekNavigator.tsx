@@ -46,7 +46,7 @@ const WeekNavigator = ({ title, isAwayFromToday, onPrevious, onNext, onToday, on
             <TouchableOpacity style={styles.arrow} onPress={onNext} accessibilityRole="button" accessibilityLabel={t('nextWeek')}>
                 <ChevronRightIcon color={colors.text} />
             </TouchableOpacity>
-            <IconButton onPress={onOpenCalendar} accessibilityLabel={t('openCalendar')}>
+            <IconButton onPress={onOpenCalendar} accessibilityLabel={t('openCalendar')} testID="planner-calendar">
                 <CalendarIcon color={colors.primaryText} />
             </IconButton>
         </View>
