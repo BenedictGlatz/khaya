@@ -71,6 +71,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The shopping list has no dark fade under the status bar any more: the strip there stays in the green of its header, also while the list scrolls or is pulled down.
 - On the dishes page the meal chips and the legend of the macro colours stay at the top while the list scrolls, so it is always clear which colour stands for what.
 - The week presets open as a sheet from the bottom, in the redesign's look: three entries on the accent, a name field to save the week, the saved presets in one card (the chameleon while there are none), and the questions before loading or deleting as dialogs with an icon.
 - The shopping list's green header now runs edge to edge from the very top of the screen, under the status bar, with only its bottom corners round.

@@ -2,7 +2,6 @@
 import React from 'react';
 import type { ReactElement } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import type { LayoutChangeEvent } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
@@ -18,6 +17,8 @@ const BAR_TRACK = 'rgba(0, 0, 0, 0.16)';
 // Room between the top of the hero (below the status bar) and the title.
 const HERO_TOP_PADDING = 18;
 const HERO_RADIUS = CARD_RADIUS + 8;
+// How far the accent reaches above the hero, for the bounce when the list is pulled down.
+const OVERSCROLL_ROOM = 400;
 
 /** Props of {@link CartHero}. */
 export interface CartHeroProps {
@@ -34,8 +35,6 @@ export interface CartHeroProps {
     onShare?: () => void;
     /** Room above the title: the hero runs up under the status bar. */
     topInset?: number;
-    /** Reports the hero's height, so the screen knows when it is scrolled away. */
-    onLayout?: (event: LayoutChangeEvent) => void;
 }
 
 /**
@@ -45,14 +44,16 @@ export interface CartHeroProps {
  * @param props - Component props, see {@link CartHeroProps}
  * @returns The card
  */
-const CartHero = ({ title, dateRange, totalCost, itemCount, checkedCount, onShare, topInset = 0, onLayout }: CartHeroProps): ReactElement => {
+const CartHero = ({ title, dateRange, totalCost, itemCount, checkedCount, onShare, topInset = 0 }: CartHeroProps): ReactElement => {
     const { colors } = useTheme();
     const { t, language } = useTranslations(strings);
     const styles = createStyles(colors);
     const share = itemCount > 0 ? checkedCount / itemCount : 0;
 
     return (
-        <View style={[styles.hero, { paddingTop: HERO_TOP_PADDING + topInset }]} onLayout={onLayout} testID="cart-hero">
+        <View style={[styles.hero, { paddingTop: HERO_TOP_PADDING + topInset }]} testID="cart-hero">
+            {/* The accent reaches on above the hero, so pulling the list down past its top shows no dark gap. */}
+            <View style={styles.overscroll} pointerEvents="none" />
             <View style={styles.titleRow}>
                 <Text style={styles.title} accessibilityRole="header">{title}</Text>
                 {onShare ? (
@@ -89,6 +90,14 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         backgroundColor: colors.primary,
         paddingHorizontal: PAGE_PADDING + 2,
         paddingBottom: 22,
+    },
+    overscroll: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        bottom: '100%',
+        height: OVERSCROLL_ROOM,
+        backgroundColor: colors.primary,
     },
     titleRow: {
         flexDirection: 'row',
