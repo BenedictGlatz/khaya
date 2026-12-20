@@ -137,6 +137,7 @@ export const initDatabase = async (): Promise<SQLiteDatabase> => {
                 total_fat REAL DEFAULT 0,
                 total_price REAL DEFAULT 0,
                 image TEXT,
+                meal_kind TEXT,
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL
             );
@@ -240,11 +241,14 @@ const ensureWeightSchema = async (database: SQLiteDatabase): Promise<void> => {
     }
 };
 
-// The dish picture (#288, ADR 0025) came after the table.
+// The dish picture (#288, ADR 0025) and the meal it is filed under (#341) came after the table.
 const ensureDishSchema = async (database: SQLiteDatabase): Promise<void> => {
     const tableInfo = await database.getAllAsync<ColumnInfo>('PRAGMA table_info(dishes)');
     if (!tableInfo.some((column) => column.name === 'image')) {
         await database.execAsync('ALTER TABLE dishes ADD COLUMN image TEXT;');
+    }
+    if (!tableInfo.some((column) => column.name === 'meal_kind')) {
+        await database.execAsync('ALTER TABLE dishes ADD COLUMN meal_kind TEXT;');
     }
 };
 

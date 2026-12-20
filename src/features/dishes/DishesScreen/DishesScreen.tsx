@@ -7,7 +7,7 @@ import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
 import { loadAllDishes, deleteDish, saveDish, updateDish, getDishById } from '@core/storage';
-import { useUsualMeals } from '@shared/useUsualMeals';
+import { mainMealOf, useUsualMeals } from '@shared/useUsualMeals';
 import type { Dish, DishInput } from '@core/storage/types';
 import { messageAlert } from '@core/utils/confirmAlert';
 import ConfirmModal from '@shared/ConfirmModal';
@@ -256,7 +256,7 @@ const DishesScreen = (): ReactElement => {
                 onSave={handleSave}
                 initialData={editingDish}
                 isEditing={editingDish !== null}
-                kind={editingDish ? usualMeals.get(editingDish.id) ?? 'dinner' : 'dinner'}
+                kind={editingDish ? mainMealOf(editingDish, usualMeals) ?? 'dinner' : 'dinner'}
                 onDelete={editingDish ? () => askToDeleteEdited(editingDish.id) : undefined}
             />
 

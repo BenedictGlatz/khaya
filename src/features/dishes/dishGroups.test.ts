@@ -10,4 +10,12 @@ describe('groupDishesByMeal', () => {
         expect(groups.map(group => group.key)).toEqual(['breakfast', 'dinner', 'unplanned']);
         expect(groups[1]?.dishes.map(item => item.id)).toEqual([1, 4]);
     });
+
+    it('puts a dish filed under a meal in that group, whatever it is usually planned for (#341)', () => {
+        const usual = new Map([[1, 'dinner' as const]]);
+        const filed = { ...dish(1), mealKind: 'lunch' as const };
+        const neverPlanned = { ...dish(2), mealKind: 'snack' as const };
+        const groups = groupDishesByMeal([filed, neverPlanned], usual);
+        expect(groups.map(group => [group.key, group.dishes.map(item => item.id)])).toEqual([['lunch', [1]], ['snack', [2]]]);
+    });
 });

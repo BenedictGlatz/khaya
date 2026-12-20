@@ -190,7 +190,7 @@ export const createDish = async (context: ToolContext, name: string, servings: n
     const now = context.now();
     const id = Math.max(now, ...dishes.map(dish => dish.id + 1));
     const createdAt = new Date(now).toISOString();
-    const dish: Dish = { id, name, servings, ingredients: lines, ...dishTotals(lines, ingredientsById), image: null, createdAt, updatedAt: createdAt };
+    const dish: Dish = { id, name, servings, ingredients: lines, ...dishTotals(lines, ingredientsById), image: null, mealKind: null, createdAt, updatedAt: createdAt };
 
     await writeParts(context, DATA_KEYS.dishes, new Map([[String(id), dish]]));
     return dish;

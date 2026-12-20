@@ -157,6 +157,9 @@ export interface DishIngredient {
 }
 
 /** A recipe. The totals cover the WHOLE recipe, which yields `servings` portions. */
+/** The meal a dish is mainly for, as the user files it (#341). */
+export type DishMealKind = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+
 export interface Dish {
     id: number;
     name: string;
@@ -172,6 +175,11 @@ export interface Dish {
      * wrote it (ADR 0025), or null for none. Missing in dishes stored before.
      */
     image: string | null;
+    /**
+     * The meal the user filed it under, which the dish list groups it by; null
+     * leaves that to the meal it is usually planned for. Missing in dishes stored before.
+     */
+    mealKind: DishMealKind | null;
     createdAt: ISODateTime;
     updatedAt: ISODateTime;
 }
@@ -183,6 +191,8 @@ export interface DishInput {
     ingredients: DishIngredient[];
     /** The picture to store; left out, an update keeps the dish's picture, a new dish has none. */
     image?: string | null;
+    /** The meal it is filed under; left out, an update keeps it, a new dish has none. */
+    mealKind?: DishMealKind | null;
 }
 
 // ==================== MEAL PLANS ====================

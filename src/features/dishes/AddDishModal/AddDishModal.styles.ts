@@ -52,6 +52,11 @@ export const styles = StyleSheet.create({
         marginTop: SECTION_GAP,
         gap: 12,
     },
+    // The category: its name, the chips running to the edges, and what it does.
+    categorySection: {
+        gap: 10,
+        marginBottom: 18,
+    },
     linesCard: {
         paddingVertical: 4,
     },

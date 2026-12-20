@@ -59,3 +59,19 @@ describe('web dish pictures', () => {
         expect((await getDishByIdFromDB(id))?.image).toBe(storedShake());
     });
 });
+
+// The meal a dish is filed under (#341) follows the picture's rules.
+describe('web dish meal kind', () => {
+    it('stores the meal kind, keeps it when left out, clears it on null, and reads old dishes as having none', async () => {
+        const saved = await saveDishToDB({ name: 'Porridge', ingredients: [], mealKind: 'breakfast' });
+        if (!saved.success || saved.id === undefined) throw new Error('not saved');
+        expect((await getDishByIdFromDB(saved.id))?.mealKind).toBe('breakfast');
+        await updateDishInDB(saved.id, { name: 'Oat porridge', ingredients: [] });
+        expect((await getDishByIdFromDB(saved.id))?.mealKind).toBe('breakfast');
+        await updateDishInDB(saved.id, { name: 'Oat porridge', ingredients: [], mealKind: null });
+        expect((await getDishByIdFromDB(saved.id))?.mealKind).toBeNull();
+
+        await AsyncStorage.setItem(STORAGE_KEYS.DISHES, JSON.stringify([{ id: 1, name: 'Old', servings: 1, ingredients: [] }]));
+        expect((await loadAllDishesFromDB())[0]?.mealKind).toBeNull();
+    });
+});

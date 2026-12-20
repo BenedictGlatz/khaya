@@ -14,7 +14,7 @@ const renderScreen = () => render(<ThemeProvider><DishesScreen /></ThemeProvider
 
 const bowl: Dish = {
     id: 4, name: 'Chicken bowl', servings: 2, totalCalories: 812.4, totalProtein: 60.2, totalCarbs: 70, totalFat: 20,
-    totalPrice: 5.5, image: null, ingredients: [], createdAt: '', updatedAt: '',
+    totalPrice: 5.5, image: null, mealKind: null, ingredients: [], createdAt: '', updatedAt: '',
 };
 
 describe('DishesScreen', () => {

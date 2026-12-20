@@ -1,7 +1,7 @@
-// Which meal of the day each dish belongs to (#243). A dish has no meal of
-// its own (the user plans it wherever they like), so it belongs to the meal it
-// is planned for most often. Pure, no React.
-import type { WeekMealPlan } from '@core/storage/types';
+// Which meal of the day each dish belongs to (#243). The user may file a dish
+// under a meal (#341); otherwise it belongs to the meal it is planned for most
+// often, wherever else they plan it. Pure, no React.
+import type { Dish, WeekMealPlan } from '@core/storage/types';
 import { mealArtKindOf } from '@shared/MealArt';
 import type { MealArtKind } from '@shared/MealArt';
 
@@ -45,3 +45,13 @@ export const usualMealOfDishes = (plan: WeekMealPlan): Map<number, MealArtKind> 
     return usual;
 };
 
+
+/**
+ * The meal a dish mainly belongs to: the one the user filed it under (#341),
+ * else the one it is usually planned for.
+ * @param dish - The dish
+ * @param usualMeals - Each dish's usual meal, from {@link usualMealOfDishes}
+ * @returns The meal, or undefined for a dish neither filed nor planned
+ */
+export const mainMealOf = (dish: Pick<Dish, 'id' | 'mealKind'>, usualMeals: ReadonlyMap<number, MealArtKind>): MealArtKind | undefined =>
+    dish.mealKind ?? usualMeals.get(dish.id);

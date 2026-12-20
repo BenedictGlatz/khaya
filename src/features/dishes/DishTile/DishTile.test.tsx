@@ -7,7 +7,7 @@ import { DISH_IMAGE_REFERENCES } from '@core/dishImage';
 
 const dish: Dish = {
     id: 3, name: 'banana', servings: 2, totalCalories: 1461.4, totalProtein: 72, totalCarbs: 150, totalFat: 40,
-    totalPrice: 4, image: null, ingredients: [], createdAt: '', updatedAt: '',
+    totalPrice: 4, image: null, mealKind: null, ingredients: [], createdAt: '', updatedAt: '',
 };
 
 const renderTile = (meal: 'dinner' | 'snack', selecting = false) => {

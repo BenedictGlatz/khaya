@@ -4,7 +4,10 @@ import { Modal, View, Text, ScrollView, KeyboardAvoidingView, Platform } from 'r
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
 import { loadAllIngredients } from '@core/storage';
-import type { Dish, DishInput, Ingredient } from '@core/storage/types';
+import type { Dish, DishInput, DishMealKind, Ingredient } from '@core/storage/types';
+import { DISH_MEAL_KINDS } from '@core/utils/dishMealKind';
+import FilterChips from '@shared/FilterChips';
+import type { FilterChip } from '@shared/FilterChips';
 import InputField from '@shared/InputField';
 import Button from '@shared/Button';
 import IngredientPicker from '@features/dishes/IngredientPicker';
@@ -60,6 +63,8 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing, kind =
     const [pickerVisible, setPickerVisible] = useState(false);
     // The picture Claude drew (#288); removing it here is saved with the dish.
     const [image, setImage] = useState<string | null>(null);
+    // The meal the dish is filed under (#341); null leaves it to the meal it is usually planned for.
+    const [mealKind, setMealKind] = useState<DishMealKind | null>(null);
 
     // Each time the modal opens: load the ingredients, then fill the form from
     // the dish being edited, or empty it for a new dish.
@@ -74,6 +79,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing, kind =
             setServings(initialData?.servings ?? 1);
             setLines(initialData ? toDraftIngredients(initialData.ingredients, ingredients) : []);
             setImage(initialData?.image ?? null);
+            setMealKind(initialData?.mealKind ?? null);
         };
         fillForm();
     }, [initialData, visible]);
@@ -95,6 +101,12 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing, kind =
         setLines(lines.map((line, lineIndex) => (lineIndex === index ? { ...line, grams: parseGrams(text) } : line)));
     };
 
+    // Automatic first, then the meals of the day.
+    const categoryChips: FilterChip<DishMealKind | 'auto'>[] = [
+        { key: 'auto', label: t('categoryAuto') },
+        ...DISH_MEAL_KINDS.map(kind => ({ key: kind, label: t(kind) })),
+    ];
+
     const handleSave = (): void => {
         const result = toDishInput(name, String(servings), lines);
         if ('problem' in result) {
@@ -103,11 +115,13 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing, kind =
         }
         // Only a removed picture is sent: left out, the stored one stays, even one Claude drew meanwhile.
         const pictureRemoved = Boolean(initialData?.image) && image === null;
-        onSave(pictureRemoved ? { ...result.dish, image: null } : result.dish);
+        const dish: DishInput = { ...result.dish, mealKind };
+        onSave(pictureRemoved ? { ...dish, image: null } : dish);
         if (!isEditing) {
             setName('');
             setServings(1);
             setLines([]);
+            setMealKind(null);
         }
     };
 
@@ -153,6 +167,17 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing, kind =
                                 increaseLabel={t('moreServings')}
                                 testID="dish-servings"
                             />
+                        </View>
+
+                        <View style={styles.categorySection}>
+                            <Text style={[styles.servingsLabel, { color: colors.textSecondary }]}>{t('category')}</Text>
+                            <FilterChips
+                                chips={categoryChips}
+                                selected={mealKind ?? 'auto'}
+                                onSelect={key => setMealKind(key === 'auto' ? null : key)}
+                                testIDPrefix="dish-category"
+                            />
+                            <Text style={[styles.hint, { color: colors.textMuted }]}>{t('categoryHint')}</Text>
                         </View>
 
                         {lines.length > 0 ? <DishTotalsCard totals={draftTotals(lines)} servings={servings} /> : null}
