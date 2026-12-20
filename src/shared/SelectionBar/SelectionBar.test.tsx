@@ -22,15 +22,15 @@ describe('SelectionBar', () => {
         expect(onDelete).toHaveBeenCalledTimes(1);
     });
 
-    it('draws "All" as a tri-state box like the rows\' boxes', () => {
+    it('tells a screen reader whether none, some or all are chosen', () => {
         const draw = (allState: 'none' | 'some' | 'all', count: number) => render(
             <ThemeProvider>
                 <SelectionBar count={count} allState={allState} onCancel={jest.fn()} onToggleAll={jest.fn()} onDelete={jest.fn()} testIDPrefix="list" />
             </ThemeProvider>,
         );
-        expect(draw('none', 0).getByTestId('list-all-box').props.accessibilityState).toEqual({ checked: false });
-        expect(draw('some', 1).getByTestId('list-all-box').props.accessibilityState).toEqual({ checked: 'mixed' });
-        expect(draw('all', 3).getByTestId('list-all-box').props.accessibilityState).toEqual({ checked: true });
+        expect(draw('none', 0).getByTestId('list-all').props.accessibilityState).toEqual({ checked: false });
+        expect(draw('some', 1).getByTestId('list-all').props.accessibilityState).toEqual({ checked: 'mixed' });
+        expect(draw('all', 3).getByTestId('list-all').props.accessibilityState).toEqual({ checked: true });
     });
 
     it('disables Delete while nothing is chosen', () => {
