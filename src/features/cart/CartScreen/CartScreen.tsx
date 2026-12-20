@@ -1,8 +1,12 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { View, Text, StatusBar, ScrollView, TouchableOpacity } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { Edge } from 'react-native-safe-area-context';
+import { setTopFadeHidden } from '@shared/TopFade';
+import { TOP_FADE_HEIGHT } from '@core/constants';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
@@ -15,7 +19,6 @@ import CartItemRow from '@features/cart/CartItemRow';
 import InStockList from '@features/cart/InStockList';
 import CartSectionGroup, { CartGroupHeader, useSectionTitle } from '@features/cart/CartSectionGroup';
 import { formatEuro } from '@core/utils/money';
-import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import { shoppingListText } from '../shoppingListText';
 import { shareText } from '@core/share';
 import { CheckIcon } from '@shared/icons';
@@ -31,6 +34,10 @@ import { UNSECTIONED_KEY } from '@core/calculations';
 // purchase footer already sits above it.
 const LIST_PADDING_WITH_FOOTER = 16;
 const LIST_PADDING_WITHOUT_FOOTER = 40;
+// Only the sides: the hero runs up under the status bar and pads its own top.
+const SIDE_EDGES: readonly Edge[] = ['left', 'right'];
+// Extra room between the status bar and the hero's title.
+const HERO_ROOM_UNDER_STATUS_BAR = 12;
 
 /**
  * Shopping cart (#243): what the meals planned for the next seven days need,
@@ -76,6 +83,32 @@ const CartScreen = (): ReactElement => {
         }, [reload]),
     );
 
+    // The hero runs up under the status bar, so the fade drawn there would dim it:
+    // it is hidden while the cart is the shown tab and the hero still in view.
+    const insets = useSafeAreaInsets();
+    const topInset = insets.top + TOP_FADE_HEIGHT;
+    const showsHero = !cart.loading && cart.items.length > 0;
+    const shown = useRef(false);
+    const heroHeight = useRef(0);
+    const scrolledPastHero = useRef(false);
+    useFocusEffect(
+        useCallback(() => {
+            shown.current = true;
+            setTopFadeHidden(showsHero && !scrolledPastHero.current);
+            return () => {
+                shown.current = false;
+                setTopFadeHidden(false);
+            };
+        }, [showsHero]),
+    );
+    const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>): void => {
+        scrolledPastHero.current = event.nativeEvent.contentOffset.y > heroHeight.current - topInset;
+        if (shown.current) setTopFadeHidden(!scrolledPastHero.current);
+    };
+    const handleHeroLayout = (event: LayoutChangeEvent): void => {
+        heroHeight.current = event.nativeEvent.layout.height;
+    };
+
     const handleConfirmPurchase = async (): Promise<void> => {
         setConfirmVisible(false);
         const saved = await cart.purchaseChecked();
@@ -113,7 +146,7 @@ const CartScreen = (): ReactElement => {
     const renderContent = (): ReactElement => {
         if (cart.loading) {
             return (
-                <View style={styles.loading}>
+                <View style={[styles.loading, { paddingTop: topInset }]}>
                     <Text style={[styles.loadingText, { color: colors.textSecondary }]}>{t('common:loading')}</Text>
                 </View>
             );
@@ -121,7 +154,7 @@ const CartScreen = (): ReactElement => {
 
         if (cart.items.length === 0) {
             return (
-                <View style={styles.empty}>
+                <View style={[styles.empty, { paddingTop: topInset }]}>
                     <EmptyState
                         title={t('nothingToBuy')}
                         message={t('nothingToBuySubtitle')}
@@ -143,6 +176,8 @@ const CartScreen = (): ReactElement => {
                     ]}
                     showsVerticalScrollIndicator={false}
                     scrollEnabled={!dragging}
+                    onScroll={handleScroll}
+                    scrollEventThrottle={16}
                 >
                     <CartHero
                         title={t('title')}
@@ -151,6 +186,8 @@ const CartScreen = (): ReactElement => {
                         itemCount={cart.buyableItems.length}
                         checkedCount={cart.checkedItems.length}
                         onShare={cart.buyableItems.length > 0 ? handleShare : undefined}
+                        topInset={insets.top + HERO_ROOM_UNDER_STATUS_BAR}
+                        onLayout={handleHeroLayout}
                     />
                     {cart.buyableItems.length > 0 ? (
                         <TouchableOpacity style={styles.selectAll} onPress={cart.toggleAllChecked} accessibilityRole="button" testID="cart-select-all">
@@ -214,7 +251,7 @@ const CartScreen = (): ReactElement => {
     };
 
     return (
-        <SafeAreaView testID="screen-cart" edges={TAB_SCREEN_EDGES} style={[styles.container, { backgroundColor: colors.background }]}>
+        <SafeAreaView testID="screen-cart" edges={SIDE_EDGES} style={[styles.container, { backgroundColor: colors.background }]}>
             <StatusBar
                 barStyle={isDarkMode ? 'light-content' : 'dark-content'}
                 backgroundColor={colors.background}

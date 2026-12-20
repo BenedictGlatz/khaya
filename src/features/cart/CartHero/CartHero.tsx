@@ -2,10 +2,11 @@
 import React from 'react';
 import type { ReactElement } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import type { LayoutChangeEvent } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
-import { CARD_RADIUS, MIN_TOUCH_TARGET, SMALL_EDGE_WIDTH } from '@theme/surfaces';
+import { CARD_RADIUS, MIN_TOUCH_TARGET, PAGE_PADDING, SMALL_EDGE_WIDTH } from '@theme/surfaces';
 import { formatEuro } from '@core/utils/money';
 import { useTranslations } from '@i18n/useTranslations';
 import { ShareIcon } from '../CartIcons';
@@ -14,6 +15,9 @@ import strings from './CartHero.i18n';
 // The bar of what is in the cart, and its unfilled rest on the accent.
 const BAR_HEIGHT = 10;
 const BAR_TRACK = 'rgba(0, 0, 0, 0.16)';
+// Room between the top of the hero (below the status bar) and the title.
+const HERO_TOP_PADDING = 18;
+const HERO_RADIUS = CARD_RADIUS + 8;
 
 /** Props of {@link CartHero}. */
 export interface CartHeroProps {
@@ -28,6 +32,10 @@ export interface CartHeroProps {
     checkedCount: number;
     /** Shares the list; left out while there is nothing to buy. */
     onShare?: () => void;
+    /** Room above the title: the hero runs up under the status bar. */
+    topInset?: number;
+    /** Reports the hero's height, so the screen knows when it is scrolled away. */
+    onLayout?: (event: LayoutChangeEvent) => void;
 }
 
 /**
@@ -37,14 +45,14 @@ export interface CartHeroProps {
  * @param props - Component props, see {@link CartHeroProps}
  * @returns The card
  */
-const CartHero = ({ title, dateRange, totalCost, itemCount, checkedCount, onShare }: CartHeroProps): ReactElement => {
+const CartHero = ({ title, dateRange, totalCost, itemCount, checkedCount, onShare, topInset = 0, onLayout }: CartHeroProps): ReactElement => {
     const { colors } = useTheme();
     const { t, language } = useTranslations(strings);
     const styles = createStyles(colors);
     const share = itemCount > 0 ? checkedCount / itemCount : 0;
 
     return (
-        <View style={styles.hero} testID="cart-hero">
+        <View style={[styles.hero, { paddingTop: HERO_TOP_PADDING + topInset }]} onLayout={onLayout} testID="cart-hero">
             <View style={styles.titleRow}>
                 <Text style={styles.title} accessibilityRole="header">{title}</Text>
                 {onShare ? (
@@ -73,11 +81,13 @@ const CartHero = ({ title, dateRange, totalCost, itemCount, checkedCount, onShar
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
+    // Runs edge to edge from the very top; only its bottom corners are round.
     hero: {
-        borderRadius: CARD_RADIUS + 8,
+        marginHorizontal: -PAGE_PADDING,
+        borderBottomLeftRadius: HERO_RADIUS,
+        borderBottomRightRadius: HERO_RADIUS,
         backgroundColor: colors.primary,
-        paddingHorizontal: 22,
-        paddingTop: 18,
+        paddingHorizontal: PAGE_PADDING + 2,
         paddingBottom: 22,
     },
     titleRow: {
