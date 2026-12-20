@@ -45,3 +45,31 @@ test('lists, corrects and deletes weigh-ins', async ({ page }) => {
     await page.getByTestId('weight-log-back').click();
     await expect(page.getByTestId('screen-dashboard')).toBeVisible();
 });
+
+test('works out a body fat with the tape and keeps it with the weigh-in (#319)', async ({ page }) => {
+    await openApp(page, { weighInsByDayOffset: { [-1]: { weight: 80, source: 'manual' } } });
+    const yesterday = await dayKey(page, -1);
+
+    await page.getByTestId('weight-adjust').click();
+    const screen = page.getByTestId('screen-weight-log');
+    await screen.getByTestId(`weigh-in-edit-${yesterday}`).click();
+    const sheet = page.getByTestId('weigh-in-sheet');
+    await settled(sheet);
+    await sheet.getByTestId('weigh-in-calculate-body-fat').click();
+
+    const calculator = page.getByTestId('body-fat-calculator');
+    await settled(calculator);
+    await calculator.getByTestId('body-fat-height').fill('180');
+    await calculator.getByTestId('body-fat-neck').fill('38');
+    await calculator.getByTestId('body-fat-waist').fill('85');
+    await expect(calculator.getByTestId('body-fat-result')).toContainText('16.1');
+    await calculator.getByTestId('body-fat-apply').click();
+
+    await settled(sheet);
+    await expect(sheet.getByTestId('weigh-in-body-fat')).toHaveValue('16.1');
+    await sheet.getByTestId('weigh-in-sheet-save').click();
+    await expect(sheet).toBeHidden();
+    await expect(screen.getByTestId(`weigh-in-body-fat-${yesterday}`)).toContainText('16.1');
+    await expect.poll(async () => (await stored<Record<string, StoredWeighIn & { bodyFat?: unknown }>>(page, '@fit_fuel_weight_history'))?.[yesterday]?.bodyFat)
+        .toEqual({ percent: 16.1, source: 'tape' });
+});

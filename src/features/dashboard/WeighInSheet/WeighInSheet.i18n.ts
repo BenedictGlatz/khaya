@@ -9,6 +9,7 @@ export default defineTranslations('WeighInSheet', {
         invalidWeight: 'Enter a weight in kg, for example 75.5.',
         bodyFat: 'Body fat',
         optional: 'Optional',
+        calculate: 'Calculate',
         invalidBodyFat: 'Enter a body fat in %, for example 18.5, or leave it empty.',
     },
     de: {
@@ -18,6 +19,7 @@ export default defineTranslations('WeighInSheet', {
         invalidWeight: 'Gib ein Gewicht in kg ein, zum Beispiel 75,5.',
         bodyFat: 'Körperfett',
         optional: 'Optional',
+        calculate: 'Berechnen',
         invalidBodyFat: 'Gib den Körperfettanteil in % ein, zum Beispiel 18,5, oder lass das Feld leer.',
     },
 });

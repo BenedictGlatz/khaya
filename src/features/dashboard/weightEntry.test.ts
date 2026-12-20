@@ -42,6 +42,7 @@ describe('bodyFatToSave', () => {
         expect(bodyFatToSave('18,5', caliper)).toBe(caliper);
         expect(bodyFatToSave('17', caliper)).toEqual({ percent: 17, source: 'manual' });
         expect(bodyFatToSave('17', undefined)).toEqual({ percent: 17, source: 'manual' });
+        expect(bodyFatToSave('17', caliper, 'tape')).toEqual({ percent: 17, source: 'tape' });
     });
 
     it('says when the field holds no plausible body fat', () => {

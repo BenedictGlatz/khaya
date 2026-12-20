@@ -22,6 +22,7 @@ import TopFade from '@shared/TopFade';
 import { PlusIcon } from '@shared/icons';
 import WeighInRow from '@features/dashboard/WeighInRow';
 import WeighInSheet from '@features/dashboard/WeighInSheet';
+import BodyFatCalculator from '@features/dashboard/BodyFatCalculator';
 import WeightInputModal from '@features/dashboard/WeightInputModal';
 import { TEXT } from '@theme/typography';
 import { PAGE_PADDING, SECTION_GAP } from '@theme/surfaces';
@@ -29,7 +30,7 @@ import { useWeightLog } from './useWeightLog';
 import strings from './WeightLogScreen.i18n';
 
 /** Which dialog is open: logging a new weight, correcting one, or its date. */
-type OpenDialog = 'add' | 'edit' | 'date' | null;
+type OpenDialog = 'add' | 'edit' | 'date' | 'bodyFat' | null;
 
 /**
  * The weight page (#259), opened from the weight card on Start: every
@@ -151,6 +152,7 @@ const WeightLogScreen = ({ navigation }: RootScreenProps<'WeightLog'>): ReactEle
                         bodyFatText={draft.bodyFatText}
                         onChangeBodyFat={log.setDraftBodyFat}
                         invalidBodyFat={log.invalidBodyFat}
+                        onCalculateBodyFat={() => setOpenDialog('bodyFat')}
                         onPickDate={() => setOpenDialog('date')}
                         onDelete={() => askToDelete(draft.original)}
                         onSave={() => { void saveEdit(); }}
@@ -163,6 +165,15 @@ const WeightLogScreen = ({ navigation }: RootScreenProps<'WeightLog'>): ReactEle
                         selectedDate={fromLocalISODate(draft.date)}
                         onConfirm={date => {
                             log.setDraftDate(toLocalISODate(date));
+                            setOpenDialog('edit');
+                        }}
+                        onClose={() => setOpenDialog('edit')}
+                    />
+                    {/* Also opens in the sheet's place, and hands its result back to it. */}
+                    <BodyFatCalculator
+                        visible={openDialog === 'bodyFat'}
+                        onApply={(percent, source) => {
+                            log.setDraftMeasuredBodyFat(percent, source);
                             setOpenDialog('edit');
                         }}
                         onClose={() => setOpenDialog('edit')}
