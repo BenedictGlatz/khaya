@@ -1,1 +1,1 @@
-export { setPageTint } from './pageTint';
+export { setPageTint, setRouteTint, useRouteTints } from './pageTint';

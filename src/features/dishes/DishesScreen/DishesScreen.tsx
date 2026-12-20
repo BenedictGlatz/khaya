@@ -32,6 +32,7 @@ import { FONT_FAMILY, TEXT } from '@theme/typography';
 import { PAGE_PADDING, SECTION_GAP } from '@theme/surfaces';
 import SearchField, { SearchIcon } from '@shared/SearchField';
 import { matchesSearch } from '@core/utils/search';
+import TopFade from '@shared/TopFade';
 
 /** What the chips show: every dish, or one meal's. */
 type DishFilter = 'all' | DishGroupKey;
@@ -249,6 +250,8 @@ const DishesScreen = (): ReactElement => {
                 isEditing={editingDish !== null}
             />
 
+            {/* Content scrolled up fades out under the status bar; drawn by the screen, so it moves with a swipe. */}
+            <TopFade />
         </SafeAreaView>
     );
 };

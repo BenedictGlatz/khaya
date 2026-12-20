@@ -36,6 +36,7 @@ import { useDayPlan } from './useDayPlan';
 import { useWeekAverage } from './useWeekAverage';
 import { useMealPreps } from './useMealPreps';
 import strings from './DietScreen.i18n';
+import TopFade from '@shared/TopFade';
 
 /** Which dialog is open, if any. */
 type OpenDialog = 'calendar' | 'presets' | null;
@@ -252,6 +253,8 @@ const DietScreen = (): ReactElement => {
                 onClose={() => setOpenDialog(null)}
                 onPresetLoaded={() => { void day.reload(); }}
             />
+            {/* Content scrolled up fades out under the status bar; drawn by the screen, so it moves with a swipe. */}
+            <TopFade />
         </SafeAreaView>
     );
 };

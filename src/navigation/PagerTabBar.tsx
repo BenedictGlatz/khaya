@@ -8,11 +8,14 @@ import type { MaterialTopTabBarProps } from '@react-navigation/material-top-tabs
 import BottomNav, { TAB_ROUTES } from '@shared/BottomNav';
 import type { TabId } from '@shared/BottomNav';
 import { useTheme } from '@theme/ThemeContext';
+import { setPageTint, useRouteTints } from '@shared/pageTint';
 
 /** Props of {@link PagerTabBar}: what the tab navigator passes, plus the order callback. */
 export interface PagerTabBarProps extends MaterialTopTabBarProps {
     /** Called with the new order after the user dragged a tab to another place. */
     onOrderChange: (order: TabId[]) => void;
+    /** Whether the tabs are on display, not covered by a screen pushed over them; defaults to true. */
+    tabsShown?: boolean;
 }
 
 // The pill floats this far above the screen's bottom edge, or above the home
@@ -36,7 +39,7 @@ const focusedTab = (routeName: string | undefined): TabId => {
  * @param props - Component props, see {@link PagerTabBarProps}
  * @returns The bar
  */
-const PagerTabBar = ({ state, navigation, position, onOrderChange }: PagerTabBarProps): ReactElement => {
+const PagerTabBar = ({ state, navigation, position, onOrderChange, tabsShown = true }: PagerTabBarProps): ReactElement => {
     const { colors } = useTheme();
 
     // The page the pager shows most of, following the finger: the highlight moves
@@ -53,7 +56,17 @@ const PagerTabBar = ({ state, navigation, position, onOrderChange }: PagerTabBar
         return () => position.removeListener(listener);
     }, [position]);
 
-    const activeTab = focusedTab(state.routes[shownIndex]?.name ?? state.routes[state.index]?.name);
+    const shownRoute = state.routes[shownIndex]?.name ?? state.routes[state.index]?.name;
+    const activeTab = focusedTab(shownRoute);
+
+    // The strip under the status bar takes the tint of the page shown most (the cart's green),
+    // already mid-swipe, and goes back to the page's default while a screen covers the tabs.
+    const tints = useRouteTints();
+    const tint = tabsShown && shownRoute ? tints.get(shownRoute) ?? null : null;
+    useEffect(() => {
+        setPageTint(tint);
+    }, [tint]);
+    useEffect(() => () => setPageTint(null), []);
 
     // The accent circle slides with the finger. Drawing the position is also what
     // makes the web's Animated report it to the listener above.

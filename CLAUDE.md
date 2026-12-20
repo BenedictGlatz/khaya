@@ -150,7 +150,10 @@ accent circle with the pager. Tab screens do **not** render `BottomNav` themselv
 of the safe area (`TAB_SCREEN_EDGES`); they load their data through `useLoadWhenShown` (`@shared`), on mount and whenever their page becomes the shown one, so a neighbour has its content mid-swipe.
 Inside a tab screen, `navigation.navigate('Cart')` reaches a sibling tab; from a stack screen it is
 `navigate('Tabs', { screen: 'Cart' })`. `TAB_ROUTES` in `BottomNav.tsx` says which route each tab opens.
-`Settings` and `ProfileSetup` still draw a plain `BottomNav` of their own.
+`Settings` and `ProfileSetup` still draw a plain `BottomNav` of their own. Each screen draws its own
+`TopFade` (the fade under the status bar) as the last child of its root, so it moves with a swipe;
+the shopping list leaves it out while its green header runs up to the edge, and asks for its tint
+under the iOS status bar with `setRouteTint`, which `PagerTabBar` applies for the page shown most.
 
 The routes and their params are declared once, in `RootStackParamList` and `TabParamList` (`src/navigation/types.ts`),
 which is also registered globally for React Navigation, so `navigation.navigate('Diet')` and

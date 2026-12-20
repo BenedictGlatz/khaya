@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 import { View } from 'react-native';
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
+import { useIsFocused } from '@react-navigation/native';
 import DashboardScreen from '@features/dashboard/DashboardScreen';
 import DietScreen from '@features/diet/DietScreen';
 import CartScreen from '@features/cart/CartScreen';
@@ -43,6 +44,8 @@ const renderTabScreen = (tabId: TabId): ReactElement => {
  * @returns The tab navigator
  */
 const TabsNavigator = (): ReactElement => {
+    // Covered by Settings or another screen pushed over the tabs, the cart's tint must not stay.
+    const tabsShown = useIsFocused();
     const { colors } = useTheme();
     const [order, setOrder] = useState<TabId[] | null>(null);
     // Web: the browser must not shift the pager sideways when something gets the focus.
@@ -65,7 +68,7 @@ const TabsNavigator = (): ReactElement => {
         <Tab.Navigator
             initialRouteName="Dashboard"
             tabBarPosition="bottom"
-            tabBar={props => <PagerTabBar {...props} onOrderChange={setOrder} />}
+            tabBar={props => <PagerTabBar {...props} onOrderChange={setOrder} tabsShown={tabsShown} />}
             screenOptions={{
                 // All five screens are mounted at the start. Mounting one lazily
                 // (with its storage load) while a swipe is still moving took a
