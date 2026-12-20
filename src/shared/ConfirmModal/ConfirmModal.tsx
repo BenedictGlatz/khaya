@@ -25,6 +25,8 @@ export interface ConfirmModalProps {
     cancelText?: string;
     /** An icon above the title. */
     icon?: ReactNode;
+    /** Shown between the message and the buttons, as the calories before and after a phase switch. */
+    children?: ReactNode;
     /** Something is lost for good: the icon's wash and the confirm button in the error colour. */
     danger?: boolean;
     /** Handle of the confirm button; defaults to `confirm-modal-confirm`. */
@@ -49,6 +51,7 @@ const ConfirmModal = ({
     icon,
     danger = false,
     confirmTestID = 'confirm-modal-confirm',
+    children,
 }: ConfirmModalProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(common);
@@ -57,6 +60,7 @@ const ConfirmModal = ({
     return (
         <Dialog visible={visible} onClose={onCancel} title={title} icon={icon} iconTone={danger ? 'danger' : 'accent'}>
             <Text style={styles.message}>{message}</Text>
+            {children}
             <View style={styles.buttonsRow}>
                 <Button variant="secondary" style={styles.button} title={cancelText || t('common:cancel')} onPress={onCancel} />
                 <Button

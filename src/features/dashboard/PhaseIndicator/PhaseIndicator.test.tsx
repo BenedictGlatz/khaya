@@ -1,14 +1,9 @@
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
-import { confirmAlert } from '@core/utils/confirmAlert';
 import { addDays } from '@core/utils/dates';
 import { ThemeProvider } from '@theme/ThemeContext';
 import type { GoalPhase } from '@core/calculations';
 import PhaseIndicator from './PhaseIndicator';
-
-jest.mock('@core/utils/confirmAlert', () => ({
-    confirmAlert: jest.fn(),
-}));
 
 const CALORIES: Record<GoalPhase, number> = { bulk: 2900.4, cut: 2100.6, maintenance: 2500 };
 
@@ -34,43 +29,48 @@ const renderIndicator = (end: Date, start = addDays(new Date(), -30)) => {
 };
 
 describe('PhaseIndicator', () => {
-    beforeEach(() => {
-        jest.mocked(confirmAlert).mockClear();
-    });
-
-    it('asks before ending a running phase early, naming the targets before and after', () => {
-        const { onPhaseChange, choose } = renderIndicator(addDays(new Date(), 20));
+    it('asks before ending a running phase early, showing the targets before and after', () => {
+        const { onPhaseChange, choose, screen } = renderIndicator(addDays(new Date(), 20));
         choose('cut');
 
         expect(onPhaseChange).not.toHaveBeenCalled();
-        expect(confirmAlert).toHaveBeenCalledWith(
-            'PhaseIndicator:switchTitle', 'PhaseIndicator:switchMessage', expect.any(Function), 'PhaseIndicator:switchConfirm', { danger: false, icon: 'phase' },
-        );
+        expect(screen.getByText('PhaseIndicator:switchTitle')).toBeTruthy();
+        // 2900.4 kcal before, 2100.6 after, rounded.
+        expect(screen.getByTestId('phase-switch-calories')).toHaveTextContent(/2,?900.*PhaseIndicator:kcal/);
         // Confirming switches.
-        const confirm = jest.mocked(confirmAlert).mock.calls[0]?.[2];
-        confirm?.();
+        fireEvent.press(screen.getByTestId('phase-switch-confirm'));
         expect(onPhaseChange).toHaveBeenCalledWith('cut');
     });
 
-    it('still asks on the end day itself', () => {
-        const { onPhaseChange, choose } = renderIndicator(new Date());
+    it('still asks on the end day itself, and cancelling keeps the phase', () => {
+        const { onPhaseChange, choose, screen } = renderIndicator(new Date());
         choose('maintenance');
-        expect(confirmAlert).toHaveBeenCalledTimes(1);
+        expect(screen.getByText('PhaseIndicator:switchTitle')).toBeTruthy();
+        fireEvent.press(screen.getByText('common:cancel'));
         expect(onPhaseChange).not.toHaveBeenCalled();
+        expect(screen.queryByText('PhaseIndicator:switchTitle')).toBeNull();
     });
 
     it('switches without asking once the end date has passed', () => {
-        const { onPhaseChange, choose } = renderIndicator(addDays(new Date(), -1));
+        const { onPhaseChange, choose, screen } = renderIndicator(addDays(new Date(), -1));
         choose('cut');
-        expect(confirmAlert).not.toHaveBeenCalled();
+        expect(screen.queryByText('PhaseIndicator:switchTitle')).toBeNull();
         expect(onPhaseChange).toHaveBeenCalledWith('cut');
     });
 
     it('does nothing when the current phase is chosen again', () => {
-        const { onPhaseChange, choose } = renderIndicator(addDays(new Date(), 20));
+        const { onPhaseChange, choose, screen } = renderIndicator(addDays(new Date(), 20));
         choose('bulk');
-        expect(confirmAlert).not.toHaveBeenCalled();
+        expect(screen.queryByText('PhaseIndicator:switchTitle')).toBeNull();
         expect(onPhaseChange).not.toHaveBeenCalled();
+    });
+
+    it('lists each phase with its daily target, and opens the dates from the sheet', () => {
+        const { screen } = renderIndicator(addDays(new Date(), 20));
+        fireEvent.press(screen.getByTestId('phase-selector'));
+        expect(screen.getAllByText('PhasePickerModal:withCalories')).toHaveLength(3);
+        fireEvent.press(screen.getByTestId('phase-sheet-end'));
+        expect(screen.getByText('PhaseIndicator:selectEndDate')).toBeTruthy();
     });
 
     it('names which day of the phase today is', () => {

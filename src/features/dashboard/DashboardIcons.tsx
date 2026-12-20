@@ -1,5 +1,6 @@
 import React from 'react';
 import type { ReactElement } from 'react';
+import type { GoalPhase } from '@core/calculations';
 import Svg, { Path } from 'react-native-svg';
 
 /** Props of the dashboard icons. */
@@ -41,3 +42,28 @@ export const ChevronDownIcon = ({ color }: DashboardIconProps): ReactElement => 
         <Path d="M6 9L12 15L18 9" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
 );
+
+/** Props of {@link PhaseIcon}. */
+export interface PhaseIconProps {
+    phase: GoalPhase;
+    color: string;
+    /** Width and height in points; 22 unless given. */
+    size?: number;
+}
+
+/**
+ * A phase's sign: an arrow up for a bulk, an arrow down for a cut, an equals sign for keeping
+ * the weight.
+ * @param props - Component props, see {@link PhaseIconProps}
+ * @returns The icon
+ */
+export const PhaseIcon = ({ phase, color, size = 22 }: PhaseIconProps): ReactElement => {
+    let drawing = 'M6 9.5H18M6 14.5H18';
+    if (phase === 'bulk') drawing = 'M12 19V5M5.5 11.5L12 5L18.5 11.5';
+    if (phase === 'cut') drawing = 'M12 5V19M5.5 12.5L12 19L18.5 12.5';
+    return (
+        <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+            <Path d={drawing} stroke={color} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        </Svg>
+    );
+};
