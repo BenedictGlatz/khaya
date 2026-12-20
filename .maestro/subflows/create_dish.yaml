@@ -85,6 +85,8 @@ appId: com.fitfuel.mobile
 - tapOn:
     id: "dish-save"
 - tapOn:
+    id: "dishes-search-open"
+- tapOn:
     id: "dishes-search"
 - inputText: ${NAME}
 - hideKeyboard

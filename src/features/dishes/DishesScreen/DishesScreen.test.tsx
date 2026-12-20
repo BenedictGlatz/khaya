@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, fireEvent, waitFor, act } from '@testing-library/react-native';
-import { loadAllDishes, deleteDish } from '@core/storage';
+import { loadAllDishes, deleteDish, getMealPlanForWeek } from '@core/storage';
+import type { WeekMealPlan } from '@core/storage/types';
 import type { Dish } from '@core/storage/types';
 import { confirmAlert } from '@core/utils/confirmAlert';
 import { tapFeedback } from '@core/haptics';
@@ -29,6 +30,7 @@ describe('DishesScreen', () => {
 
     afterEach(() => {
         jest.mocked(loadAllDishes).mockResolvedValue([]);
+        jest.mocked(getMealPlanForWeek).mockResolvedValue({});
     });
 
     it('filters the list by the search, and says when nothing matches', async () => {
@@ -37,6 +39,7 @@ describe('DishesScreen', () => {
         const { findByText, getByTestId, queryByText, getByText } = renderScreen();
         await findByText('Chicken bowl');
 
+        fireEvent.press(getByTestId('dishes-search-open'));
         fireEvent.changeText(getByTestId('dishes-search'), 'bolo');
         expect(getByText('Spaghetti Bolognese')).toBeTruthy();
         expect(queryByText('Chicken bowl')).toBeNull();
@@ -55,6 +58,23 @@ describe('DishesScreen', () => {
         const { findByText, getByText } = renderScreen();
         expect(await findByText('Chicken bowl')).toBeTruthy();
         expect(getByText('812 common:kcal')).toBeTruthy();
+    });
+
+    it('groups the dishes by the meal they are planned for, and shows one meal on its chip', async () => {
+        const muesli: Dish = { ...bowl, id: 7, name: 'Muesli' };
+        jest.mocked(loadAllDishes).mockResolvedValue([bowl, muesli]);
+        jest.mocked(getMealPlanForWeek).mockResolvedValue({
+            '2026-12-19': { breakfast: [{ dishId: 7 }], dinner: [{ dishId: 4 }] },
+        } as unknown as WeekMealPlan);
+        const { findByTestId, getByTestId, queryByTestId, getByText } = renderScreen();
+
+        expect(await findByTestId('dish-group-breakfast')).toBeTruthy();
+        expect(getByTestId('dish-group-dinner')).toBeTruthy();
+        expect(getByText('DishesScreen:subtitle')).toBeTruthy();
+
+        fireEvent.press(getByTestId('dishes-filter-dinner'));
+        expect(queryByTestId('dish-group-breakfast')).toBeNull();
+        expect(getByTestId('dish-row-4')).toBeTruthy();
     });
 
     it('chooses dishes with a long press and deletes them together after one confirmation', async () => {

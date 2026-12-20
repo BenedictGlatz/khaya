@@ -1,33 +1,52 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React, { useState, useCallback } from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StyleSheet, StatusBar, FlatList } from 'react-native';
+import { View, Text, StyleSheet, StatusBar, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
-import { loadAllDishes, deleteDish, saveDish, updateDish, getDishById } from '@core/storage';
+import { loadAllDishes, deleteDish, saveDish, updateDish, getDishById, getMealPlanForWeek } from '@core/storage';
+import { addDays, toLocalISODate } from '@core/utils/dates';
 import type { Dish, DishInput } from '@core/storage/types';
 import { confirmAlert, messageAlert } from '@core/utils/confirmAlert';
 import AddDishModal from '@features/dishes/AddDishModal';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import SelectionBar from '@shared/SelectionBar';
-import SelectableRow from '@shared/SelectableRow';
 import ScreenHeader from '@shared/ScreenHeader';
-import FloatingAddButton from '@shared/FloatingAddButton';
+import IconButton from '@shared/IconButton';
+import EmptyState from '@shared/EmptyState';
+import FilterChips from '@shared/FilterChips';
+import type { FilterChip } from '@shared/FilterChips';
+import { PlusIcon } from '@shared/icons';
+import DishGroupSection from '@features/dishes/DishGroupSection';
+import { groupDishesByMeal, usualMealOfDishes } from '../dishGroups';
+import type { DishGroupKey } from '../dishGroups';
+import type { MealArtKind } from '@shared/MealArt';
 import { useSelection } from '@shared/useSelection';
 import { tapFeedback } from '@core/haptics';
 import strings from './DishesScreen.i18n';
 import { FLOATING_BUTTON_CLEARANCE, TOP_FADE_HEIGHT } from '@core/constants';
 import type { ThemeColors } from '@theme/colors';
-import { TEXT } from '@theme/typography';
-import { LIST_ITEM_GAP, PAGE_PADDING } from '@theme/surfaces';
-import SearchField from '@shared/SearchField';
+import { FONT_FAMILY, TEXT } from '@theme/typography';
+import { PAGE_PADDING, SECTION_GAP } from '@theme/surfaces';
+import SearchField, { SearchIcon } from '@shared/SearchField';
 import { matchesSearch } from '@core/utils/search';
 
+/** What the chips show: every dish, or one meal's. */
+type DishFilter = 'all' | DishGroupKey;
+
+// The macros the legend names, in the order of the tiles' bars, and its dots' size.
+const LEGEND = ['protein', 'carbs', 'fat'] as const;
+const LEGEND_DOT = 10;
+// How far back and ahead the plan is read to learn each dish's usual meal.
+const USUAL_MEAL_DAYS_BACK = 56;
+const USUAL_MEAL_DAYS_AHEAD = 13;
+
 /**
- * The list of dishes with their calories, macros, price and servings. Tap a
- * dish to edit it, + to create one. A long press starts choosing several
+ * The cookbook (#243): the dishes as tiles, grouped by the meal each is
+ * usually planned for, with chips to show one meal only. Tap a dish to edit
+ * it, + to create one. A long press starts choosing several
  * dishes, which are then deleted together.
  * @returns Rendered dishes screen
  */
@@ -36,7 +55,10 @@ const DishesScreen = (): ReactElement => {
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
     const [dishes, setDishes] = useState<Dish[]>([]);
+    const [usualMeals, setUsualMeals] = useState<Map<number, MealArtKind>>(new Map());
     const [search, setSearch] = useState('');
+    const [searchOpen, setSearchOpen] = useState(false);
+    const [filter, setFilter] = useState<DishFilter>('all');
     const [modalVisible, setModalVisible] = useState(false);
     // The dish open in the modal, with its ingredient lines; null while creating.
     const [editingDish, setEditingDish] = useState<Dish | null>(null);
@@ -50,7 +72,13 @@ const DishesScreen = (): ReactElement => {
     };
 
     const reloadDishes = useCallback(async (): Promise<void> => {
-        setDishes(await loadAllDishes());
+        const today = new Date();
+        const [loaded, plan] = await Promise.all([
+            loadAllDishes(),
+            getMealPlanForWeek(toLocalISODate(addDays(today, -USUAL_MEAL_DAYS_BACK)), toLocalISODate(addDays(today, USUAL_MEAL_DAYS_AHEAD))),
+        ]);
+        setDishes(loaded);
+        setUsualMeals(usualMealOfDishes(plan));
     }, []);
 
     useLoadWhenShown(
@@ -114,74 +142,79 @@ const DishesScreen = (): ReactElement => {
         setModalVisible(true);
     };
 
-    const renderDish = ({ item }: { item: Dish }): ReactElement => {
-        const checked = selection.isSelected(item.id);
-        // While choosing, a tap chooses or lets go; otherwise it opens the dish.
-        const handlePress = (): void => {
-            if (selection.selecting) {
-                choose(item.id);
-            } else {
-                openEditModal(item);
-            }
-        };
-        const handleLongPress = (): void => choose(item.id);
-        return (
-            <SelectableRow
-                testID={`dish-row-${item.id}`}
-                checkTestID={`dish-check-${item.id}`}
-                selecting={selection.selecting}
-                checked={checked}
-                onPress={handlePress}
-                onLongPress={handleLongPress}
-                label={item.name}
-            >
-                <View style={styles.dishTop}>
-                    <Text style={styles.dishName} numberOfLines={2}>{item.name}</Text>
-                    <Text style={styles.calories}>
-                        {Math.round(item.totalCalories)} {t('common:kcal')}
-                    </Text>
-                </View>
-                <Text style={styles.detailText}>
-                    {t('macro', {
-                        protein: Math.round(item.totalProtein),
-                        carbs: Math.round(item.totalCarbs),
-                        fat: Math.round(item.totalFat),
-                    })}
-                </Text>
-                <Text style={styles.detailText}>
-                    €{item.totalPrice.toFixed(2)} • {t('serving', { count: item.servings })}
-                </Text>
-            </SelectableRow>
-        );
+    // A tap opens the dish, or, while choosing, chooses it or lets it go.
+    const handlePressDish = (dish: Dish): void => {
+        if (selection.selecting) {
+            choose(dish.id);
+        } else {
+            openEditModal(dish);
+        }
     };
 
-    // What the list shows: everything, or the names matching the search.
-    const shown = dishes.filter(item => matchesSearch(item.name, search));
-    const shownIds = shown.map(item => item.id);
+    // What the page shows: the dishes matching the search, by their usual meal,
+    // only the chosen meal's while a chip other than All is on.
+    const matching = dishes.filter(item => matchesSearch(item.name, search));
+    const allGroups = groupDishesByMeal(matching, usualMeals);
+    const groups = filter === 'all' ? allGroups : allGroups.filter(group => group.key === filter);
+    const shownIds = groups.flatMap(group => group.dishes.map(item => item.id));
+    const chips: FilterChip<DishFilter>[] = [{ key: 'all', label: t('all') }];
+    for (const group of groupDishesByMeal(dishes, usualMeals)) {
+        chips.push({ key: group.key, label: t(`${group.key}Chip`) });
+    }
 
     return (
         <SafeAreaView testID="screen-dishes" edges={TAB_SCREEN_EDGES} style={[styles.container, { backgroundColor: colors.background }]}>
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
             <View style={styles.header}>
-                <ScreenHeader title={t('title')} />
+                <ScreenHeader title={t('title')} subtitle={t('subtitle', { count: dishes.length })}>
+                    {dishes.length > 0 ? (
+                        <IconButton testID="dishes-search-open" onPress={() => setSearchOpen(open => !open)} accessibilityLabel={t('search')}>
+                            <SearchIcon color={colors.text} />
+                        </IconButton>
+                    ) : null}
+                    {selection.selecting ? null : (
+                        <IconButton accent testID="dishes-add" onPress={openAddModal} accessibilityLabel={t('add')}>
+                            <PlusIcon color={colors.onPrimary} size={24} strokeWidth={2.6} />
+                        </IconButton>
+                    )}
+                </ScreenHeader>
             </View>
 
-            {dishes.length > 0 ? <SearchField value={search} onChangeText={setSearch} testID="dishes-search" /> : null}
+            {searchOpen || search ? <SearchField value={search} onChangeText={setSearch} testID="dishes-search" autoFocus /> : null}
 
-            <FlatList
-                data={shown}
-                renderItem={renderDish}
-                keyExtractor={item => String(item.id)}
-                contentContainerStyle={styles.listContent}
-                ListEmptyComponent={
-                    <View style={styles.emptyContainer}>
-                        <Text style={styles.emptyText}>
-                            {search ? t('noMatches', { search }) : t('empty')}
-                        </Text>
-                    </View>
-                }
-            />
+            <ScrollView contentContainerStyle={styles.listContent} showsVerticalScrollIndicator={false}>
+                {dishes.length > 0 ? (
+                    <>
+                        <FilterChips chips={chips} selected={filter} onSelect={setFilter} testIDPrefix="dishes-filter" />
+                        <View style={styles.legend}>
+                            {LEGEND.map(macro => (
+                                <View key={macro} style={styles.legendItem}>
+                                    <View style={[styles.legendDot, { backgroundColor: colors[macro] }]} />
+                                    <Text style={styles.legendText}>{t(`common:${macro}`)}</Text>
+                                </View>
+                            ))}
+                        </View>
+                    </>
+                ) : null}
+                {groups.map(group => (
+                    <DishGroupSection
+                        key={group.key}
+                        group={group}
+                        title={t(group.key)}
+                        selecting={selection.selecting}
+                        isSelected={selection.isSelected}
+                        onPressDish={handlePressDish}
+                        onLongPressDish={dish => choose(dish.id)}
+                    />
+                ))}
+                {dishes.length === 0 ? (
+                    <EmptyState title={t('emptyTitle')} message={t('empty')} actionLabel={t('add')} onAction={openAddModal} actionTestID="dishes-empty-add" />
+                ) : null}
+                {dishes.length > 0 && groups.length === 0 ? (
+                    <Text style={styles.emptyText}>{t('noMatches', { search })}</Text>
+                ) : null}
+            </ScrollView>
 
             {selection.selecting ? (
                 <SelectionBar
@@ -195,9 +228,7 @@ const DishesScreen = (): ReactElement => {
                     onDelete={handleDeleteSelected}
                     testIDPrefix="dishes-selection"
                 />
-            ) : (
-                <FloatingAddButton testID="dishes-add" onPress={openAddModal} accessibilityLabel={t('add')} />
-            )}
+            ) : null}
 
             <AddDishModal
                 visible={modalVisible}
@@ -226,38 +257,35 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         paddingHorizontal: PAGE_PADDING,
         paddingTop: 4,
         paddingBottom: FLOATING_BUTTON_CLEARANCE,
-        gap: LIST_ITEM_GAP,
+        gap: SECTION_GAP,
     },
-    dishTop: {
+    // The legend sits close under the chips, as it explains the tiles' bars.
+    legend: {
         flexDirection: 'row',
-        alignItems: 'flex-start',
-        justifyContent: 'space-between',
-        gap: 10,
-        marginBottom: 4,
+        flexWrap: 'wrap',
+        gap: 16,
+        marginTop: -12,
     },
-    dishName: {
-        ...TEXT.listItem,
-        color: colors.text,
-        flexShrink: 1,
-    },
-    calories: {
-        ...TEXT.link,
-        color: colors.primaryText,
-    },
-    detailText: {
-        ...TEXT.secondary,
-        color: colors.textSecondary,
-    },
-    emptyContainer: {
-        flex: 1,
-        justifyContent: 'center',
+    legendItem: {
+        flexDirection: 'row',
         alignItems: 'center',
-        paddingTop: 60,
+        gap: 6,
+    },
+    legendDot: {
+        width: LEGEND_DOT,
+        height: LEGEND_DOT,
+        borderRadius: LEGEND_DOT / 4,
+    },
+    legendText: {
+        fontFamily: FONT_FAMILY.body800,
+        fontSize: 13,
+        color: colors.textSecondary,
     },
     emptyText: {
         ...TEXT.secondary,
         color: colors.textSecondary,
         textAlign: 'center',
+        paddingTop: 40,
     },
 });
 

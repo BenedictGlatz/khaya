@@ -18,6 +18,8 @@ export interface SearchFieldProps {
     onChangeText: (text: string) => void;
     /** Handle for end-to-end tests. */
     testID?: string;
+    /** Takes the keyboard at once, for a field opened by a search button. */
+    autoFocus?: boolean;
 }
 
 /**
@@ -26,7 +28,7 @@ export interface SearchFieldProps {
  * @param props - Component props, see {@link SearchFieldProps}
  * @returns The search field
  */
-const SearchField = ({ value, onChangeText, testID }: SearchFieldProps): ReactElement => {
+const SearchField = ({ value, onChangeText, testID, autoFocus = false }: SearchFieldProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     // The focused field shows it on its rounded rim, in place of the browser's square outline.
@@ -43,6 +45,7 @@ const SearchField = ({ value, onChangeText, testID }: SearchFieldProps): ReactEl
                 placeholder={t('placeholder')}
                 placeholderTextColor={colors.textMuted}
                 autoCorrect={false}
+                autoFocus={autoFocus}
                 autoCapitalize="none"
                 returnKeyType="search"
                 clearButtonMode="never"

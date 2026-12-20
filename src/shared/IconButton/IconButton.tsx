@@ -18,6 +18,8 @@ export interface IconButtonProps {
     disabled?: boolean;
     /** Something it started is still running, such as a sync. */
     busy?: boolean;
+    /** Filled with the accent: the page's main action, such as adding. */
+    accent?: boolean;
 }
 
 /**
@@ -27,12 +29,12 @@ export interface IconButtonProps {
  * @param props - Component props, see {@link IconButtonProps}
  * @returns The button
  */
-const IconButton = ({ children, onPress, accessibilityLabel, accessibilityHint, testID, disabled = false, busy = false }: IconButtonProps): ReactElement => {
+const IconButton = ({ children, onPress, accessibilityLabel, accessibilityHint, testID, disabled = false, busy = false, accent = false }: IconButtonProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     return (
         <TouchableOpacity
-            style={[styles.button, disabled ? styles.disabled : null]}
+            style={[styles.button, accent ? styles.accent : null, disabled ? styles.disabled : null]}
             onPress={onPress}
             disabled={disabled}
             activeOpacity={0.7}
@@ -55,6 +57,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         borderRadius: MIN_TOUCH_TARGET / 2,
         alignItems: 'center',
         justifyContent: 'center',
+    },
+    accent: {
+        backgroundColor: colors.primary,
+        borderColor: colors.primary,
     },
     disabled: {
         opacity: 0.4,
