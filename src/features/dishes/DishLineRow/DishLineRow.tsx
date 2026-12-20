@@ -52,6 +52,7 @@ const DishLineRow = ({ line, onChangeGrams, onRemove, divided }: DishLineRowProp
                     onChangeText={onChangeGrams}
                     keyboardType="numeric"
                     suffix="g"
+                    onCard
                     style={styles.gramsField}
                     inputStyle={styles.gramsInput}
                     testID={`dish-line-grams-${line.ingredientId}`}

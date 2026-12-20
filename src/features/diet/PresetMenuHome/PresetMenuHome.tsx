@@ -8,7 +8,8 @@ import { TEXT } from '@theme/typography';
 import { MIN_TOUCH_TARGET, PAGE_PADDING, smallSurface } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
 import { PlusIcon } from '@shared/icons';
-import { ChevronRightIcon, LoadIcon, SaveIcon } from '@features/diet/DietIcons';
+import { LoadIcon, SaveIcon } from '@features/diet/DietIcons';
+import { ChevronRightIcon } from '@shared/icons';
 import strings from './PresetMenuHome.i18n';
 
 // The accent circle behind each entry's icon, and the rounding of an entry.

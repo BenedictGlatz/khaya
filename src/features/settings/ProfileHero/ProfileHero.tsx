@@ -9,7 +9,7 @@ import { CARD_PADDING, CARD_RADIUS, MIN_TOUCH_TARGET, SMALL_EDGE_WIDTH } from '@
 import { useTranslations } from '@i18n/useTranslations';
 import type { GoalPhase } from '@core/calculations';
 import { ChameleonFace } from '@shared/Chameleon';
-import { ChevronIcon } from '@features/settings/SettingsIcons';
+import { ChevronRightIcon } from '@shared/icons';
 import strings from './ProfileHero.i18n';
 
 // Sizes from the design: the dark round frame of the face, the face in it.
@@ -75,7 +75,7 @@ const ProfileHero = ({ name, phase, phaseDay, calories, weight, protein, onEdit 
             </View>
             <TouchableOpacity style={styles.edit} onPress={onEdit} accessibilityRole="button" testID="settings-open-goals">
                 <Text style={styles.editText}>{t('edit')}</Text>
-                <ChevronIcon color={colors.primary} size={18} />
+                <ChevronRightIcon color={colors.primary} size={18} />
             </TouchableOpacity>
         </View>
     );

@@ -41,10 +41,13 @@ test('a section dragged up on the shopping list comes first, with its items', as
     await expect(page.getByTestId('cart-item-2')).toBeVisible();
 });
 
-test('a section held by its name follows the finger in the ingredient form, and the ingredient keeps it', async ({ page }) => {
+test('a section held by its name follows the finger in the sections sheet, and the ingredient keeps it', async ({ page }) => {
     await openApp(page, STORE);
     await openTab(page, 'ingredients', 'screen-ingredients');
     await page.getByTestId('screen-ingredients').getByText('Apples').click({ force: true });
+    // The form names Apples' section; the row opens the sheet of all sections.
+    await expect(page.getByTestId('ingredient-section-field')).toContainText('Produce');
+    await page.getByTestId('ingredient-section-field').click();
     const produce = page.getByTestId('section-row-1');
     await settled(produce);
     await produce.scrollIntoViewIfNeeded();
@@ -62,14 +65,16 @@ test('a section held by its name follows the finger in the ingredient form, and 
         .toEqual({ 1: 'Bakery', 2: 'Dairy', 3: 'Produce' });
     expect(await sectionsOf(page)).toEqual({ Apples: '3', Bread: '1', Milk: '2' });
 
-    // A tap on a name opens it for typing (and picks that section, Apples' own here).
-    await page.getByTestId('section-name-3').click();
+    // The pencil opens a name for typing.
+    await page.getByTestId('section-rename-3').click();
     await expect(page.getByTestId('section-name-input-3')).toBeFocused();
     await page.getByTestId('section-name-input-3').fill('Fruit & veg');
     await expect.poll(() => stored(page, '@fit_fuel_setting_section_names'))
         .toEqual({ 1: 'Bakery', 2: 'Dairy', 3: 'Fruit & veg' });
 
-    // Saving the form keeps Apples in Produce, now number 3.
+    // Back in the form, the field shows the new name; saving keeps Apples in that section, now number 3.
+    await page.getByTestId('section-sheet-close').click();
+    await expect(page.getByTestId('ingredient-section-field')).toContainText('Fruit & veg');
     await page.getByTestId('ingredient-save').click();
     await expect.poll(async () => (await sectionsOf(page)).Apples).toBe('3');
 });
@@ -78,6 +83,7 @@ test('a section is picked up even while its name is open for typing or text is s
     await openApp(page, STORE);
     await openTab(page, 'ingredients', 'screen-ingredients');
     await page.getByTestId('screen-ingredients').getByText('Apples').click({ force: true });
+    await page.getByTestId('ingredient-section-field').click();
     const produceName = page.getByTestId('section-name-1');
     await settled(produceName);
     await produceName.scrollIntoViewIfNeeded();
@@ -88,8 +94,8 @@ test('a section is picked up even while its name is open for typing or text is s
         range.selectNodeContents(document.body);
         window.getSelection()?.addRange(range);
     });
-    // And Produce's name open for typing, by a tap.
-    await produceName.click();
+    // And Produce's name open for typing, by its pencil.
+    await page.getByTestId('section-rename-1').click();
     const input = page.getByTestId('section-name-input-1');
     await expect(input).toBeFocused();
 

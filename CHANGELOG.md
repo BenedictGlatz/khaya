@@ -74,6 +74,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The ingredient form follows the redesign: a back arrow, its fields in three cards under small headings, the macros named in their colours, and the store section as a row that opens a sheet of all sections. There a tap chooses one, the pencil renames it (with a bin to delete it), and holding and dragging still sorts them.
 - The dish form follows the redesign: a back arrow, the dish's picture beside its name, servings stepped with − and +, the calories and macros of one serving, the ingredients together in one card with a cross to take one out, and a Delete button beside Save.
 - The chameleon on the accent band moves naturally: its tongue first stretches or shrinks after the colour, and only once the colour is out of reach does it walk after it, step by step, turning round when the colour passes behind it; with Reduce Motion it stands at the colour at once.
 - Settings → Profile & goals follows the redesign: your profile in a card with an Edit button, the bulk and cut percent set with − and + steppers in tiles that mark the active phase, the calorie preview as a card of rows, and the allowed deviation per phase with steppers. The activity hours of the profile form use the same stepper (#243).

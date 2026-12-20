@@ -1,7 +1,11 @@
+/* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React, { useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Animated, View, Text, StyleSheet, TouchableOpacity, TextInput, Pressable } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
+import type { ThemeColors } from '@theme/colors';
+import { LIST_ITEM_RADIUS, SMALL_EDGE_WIDTH } from '@theme/surfaces';
+import CheckCircle from '@shared/CheckCircle';
 import { useTranslations } from '@i18n/useTranslations';
 import { loadSectionNames, saveSectionNames, deleteSection, moveSection } from '@core/storage';
 import type { SectionNames } from '@core/storage/types';
@@ -12,13 +16,10 @@ import { moveSectionKey } from '@core/storage/api/sectionOrder';
 import { DRAG_LONG_PRESS_MS } from '@core/constants';
 import { nextSectionKey, selectionAfterSectionDelete, sortSectionKeys } from '../ingredientForm';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
+import { PencilIcon } from '../IngredientsIcons';
 import strings from './StoreSectionPicker.i18n';
 
-// Badge and bin on a selected (primary-filled) row: a darkened tint of the fill.
-const SELECTED_BADGE_TINT = 'rgba(0,0,0,0.2)';
-const SELECTED_ICON_TINT = 'rgba(0,0,0,0.5)';
-const SELECTED_PLACEHOLDER_TINT = 'rgba(0,0,0,0.4)';
-const DELETE_HIT_SLOP = { top: 20, bottom: 20, left: 20, right: 20 };
+const ICON_HIT_SLOP = { top: 14, bottom: 14, left: 14, right: 14 };
 
 /** Props of {@link StoreSectionPicker}. */
 export interface StoreSectionPickerProps {
@@ -27,18 +28,21 @@ export interface StoreSectionPickerProps {
     onSelect: (sectionKey: string) => void;
     /** Told when a section is picked up and put down, so the form can stop scrolling meanwhile. */
     onDragChange?: (dragging: boolean) => void;
+    /** Told the section names whenever they are loaded or change, to show the chosen one elsewhere. */
+    onNamesChange?: (names: SectionNames) => void;
 }
 
 /**
- * The store sections to file an ingredient under: tap one to pick it, or none;
- * tap a name to rename it in place; hold a tile and drag it to put the sections
- * in the store's order; add or delete sections. Section names are shared by all
- * ingredients and saved as they are typed.
+ * The store sections to file an ingredient under (#243): tap one to pick it, or none; tap its
+ * pencil to rename it in place, where a bin also deletes it; hold a row and drag it to put the
+ * sections in the store's order; add sections. Section names are shared by all ingredients and
+ * saved as they are typed.
  * @param props - Component props, see {@link StoreSectionPickerProps}
  * @returns The section list
  */
-const StoreSectionPicker = ({ selected, onSelect, onDragChange }: StoreSectionPickerProps): ReactElement => {
+const StoreSectionPicker = ({ selected, onSelect, onDragChange, onNamesChange }: StoreSectionPickerProps): ReactElement => {
     const { colors } = useTheme();
+    const styles = createStyles(colors);
     const { t } = useTranslations(strings);
     const [sectionNames, setSectionNames] = useState<SectionNames>({});
     // The section waiting for the user to confirm its deletion.
@@ -49,6 +53,9 @@ const StoreSectionPicker = ({ selected, onSelect, onDragChange }: StoreSectionPi
     useEffect(() => {
         loadSectionNames().then(setSectionNames);
     }, []);
+    useEffect(() => {
+        onNamesChange?.(sectionNames);
+    }, [sectionNames, onNamesChange]);
 
     const sectionKeys = sortSectionKeys(Object.keys(sectionNames));
     const placeholderFor = (key: string): string => t('sectionPlaceholder', { num: key });
@@ -119,59 +126,46 @@ const StoreSectionPicker = ({ selected, onSelect, onDragChange }: StoreSectionPi
 
     return (
         <View style={styles.container} {...drag.panHandlers}>
-            <Text style={[styles.title, { color: colors.text }]}>{t('title')}</Text>
-            <Text style={[styles.hint, { color: colors.textSecondary }]}>{t('hint')}</Text>
-
-            <TouchableOpacity
-                onPress={() => onSelect('')}
-                activeOpacity={0.8}
-                style={[styles.sectionRow, { backgroundColor: noneSelected ? colors.primary : colors.surface }]}
-            >
-                <View style={[styles.numberBadge, { backgroundColor: noneSelected ? SELECTED_BADGE_TINT : colors.background }]}>
-                    <Text style={[styles.numberText, { color: noneSelected ? colors.background : colors.textSecondary }]}>—</Text>
-                </View>
-                <Text style={[styles.noneLabel, { color: noneSelected ? colors.background : colors.textSecondary }]}>
-                    {t('none')}
-                </Text>
-            </TouchableOpacity>
+            <Text style={styles.hint}>{t('hint')}</Text>
 
             {sectionKeys.map((key, index) => {
                 const isSelected = selected === key;
                 const isPickedUp = drag.draggedIndex === index;
-                const textColor = isSelected ? colors.background : colors.text;
+                const isEditing = editingKey === key;
                 return (
                     <Animated.View
                         key={key}
                         testID={`section-row-${key}`}
                         onLayout={drag.rowLayout(index)}
                         style={[
-                            styles.sectionRow,
-                            { backgroundColor: isSelected ? colors.primary : colors.surface },
+                            styles.row,
+                            isSelected ? styles.selectedRow : null,
                             drag.rowMotion(index),
-                            isPickedUp ? [styles.pickedUp, { borderColor: colors.primary, shadowColor: colors.text }] : null,
+                            isPickedUp ? styles.pickedUp : null,
                         ]}
                     >
-                        {/* The whole tile: a tap selects the section, a long press picks it up to drag. */}
+                        {/* The whole row: a tap selects the section, a long press picks it up to drag. */}
                         <Pressable
-                            style={styles.sectionButton}
+                            style={styles.rowButton}
                             onPress={() => onSelect(key)}
                             onLongPress={() => pickUp(index)}
                             onPressIn={drag.pressIn}
                             onPressOut={drag.release}
                             delayLongPress={DRAG_LONG_PRESS_MS}
+                            accessibilityRole="radio"
+                            accessibilityState={{ selected: isSelected }}
                         >
-                            <View style={[styles.numberBadge, { backgroundColor: isSelected ? SELECTED_BADGE_TINT : colors.background }]}>
-                                <Text selectable={false} style={[styles.numberText, { color: isSelected ? colors.background : colors.textSecondary }]}>
-                                    {key}
-                                </Text>
+                            <View accessibilityLabel={t('moveSection')}>
+                                <GripIcon color={colors.textSecondary} size={18} />
                             </View>
-                            {editingKey === key ? (
+                            <Text selectable={false} style={styles.number}>{key}</Text>
+                            {isEditing ? (
                                 <TextInput
-                                    style={[styles.sectionName, styles.sectionNameInput, { color: textColor }]}
+                                    style={[styles.name, styles.nameInput]}
                                     value={sectionNames[key] ?? ''}
                                     onChangeText={name => renameSection(key, name)}
                                     placeholder={placeholderFor(key)}
-                                    placeholderTextColor={isSelected ? SELECTED_PLACEHOLDER_TINT : colors.textSecondary}
+                                    placeholderTextColor={colors.textMuted}
                                     onBlur={endEditing}
                                     onSubmitEditing={() => setEditingKey(null)}
                                     editable={!isPickedUp}
@@ -180,48 +174,58 @@ const StoreSectionPicker = ({ selected, onSelect, onDragChange }: StoreSectionPi
                                     testID={`section-name-input-${key}`}
                                 />
                             ) : (
-                                // A tap on the name renames the section; a long press picks it up like the tile.
-                                <Pressable
-                                    style={styles.sectionNameButton}
-                                    onPress={() => {
-                                        onSelect(key);
-                                        setEditingKey(key);
-                                    }}
-                                    onLongPress={() => pickUp(index)}
-                                    onPressIn={drag.pressIn}
-                                    onPressOut={drag.release}
-                                    delayLongPress={DRAG_LONG_PRESS_MS}
-                                    accessibilityRole="button"
-                                    accessibilityLabel={t('renameSection')}
-                                    testID={`section-name-${key}`}
-                                >
-                                    <Text selectable={false} numberOfLines={1} style={[styles.sectionName, { color: textColor }]}>
-                                        {sectionNames[key] || placeholderFor(key)}
-                                    </Text>
-                                </Pressable>
+                                <Text selectable={false} numberOfLines={1} style={styles.name} testID={`section-name-${key}`}>
+                                    {sectionNames[key] || placeholderFor(key)}
+                                </Text>
                             )}
-                            <View accessibilityLabel={t('moveSection')}>
-                                <GripIcon color={isSelected ? SELECTED_ICON_TINT : colors.textSecondary} size={18} />
-                            </View>
                         </Pressable>
 
-                        {/* A separate touchable, so a tap on the bin never selects the row. */}
-                        <TouchableOpacity
-                            onPress={() => setSectionToDelete(key)}
-                            hitSlop={DELETE_HIT_SLOP}
-                            style={styles.deleteBtn}
-                            accessibilityRole="button"
-                            accessibilityLabel={t('deleteSection')}
-                        >
-                            <TrashIcon color={isSelected ? SELECTED_ICON_TINT : colors.textSecondary} size={16} />
-                        </TouchableOpacity>
+                        {/* Separate touchables, so a tap on the pencil or the bin never selects the row. */}
+                        {isEditing ? (
+                            <TouchableOpacity
+                                onPress={() => setSectionToDelete(key)}
+                                hitSlop={ICON_HIT_SLOP}
+                                style={styles.iconButton}
+                                accessibilityRole="button"
+                                accessibilityLabel={t('deleteSection')}
+                                testID={`section-delete-${key}`}
+                            >
+                                <TrashIcon color={colors.error} size={18} />
+                            </TouchableOpacity>
+                        ) : (
+                            <TouchableOpacity
+                                onPress={() => setEditingKey(key)}
+                                hitSlop={ICON_HIT_SLOP}
+                                style={styles.iconButton}
+                                accessibilityRole="button"
+                                accessibilityLabel={t('renameSection')}
+                                testID={`section-rename-${key}`}
+                            >
+                                <PencilIcon color={colors.textSecondary} />
+                            </TouchableOpacity>
+                        )}
+                        <CheckCircle checked={isSelected} quiet />
                     </Animated.View>
                 );
             })}
 
-            <TouchableOpacity onPress={addSection} style={[styles.addSectionBtn, { borderColor: colors.primary }]} activeOpacity={0.7}>
+            {/* No section: last, as the design lists it. */}
+            <Pressable
+                onPress={() => onSelect('')}
+                style={[styles.row, styles.rowButton, noneSelected ? styles.selectedRow : null]}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: noneSelected }}
+                testID="section-row-none"
+            >
+                <View style={styles.gripSpace} />
+                <Text style={styles.number}>–</Text>
+                <Text style={styles.name}>{t('none')}</Text>
+                <CheckCircle checked={noneSelected} quiet />
+            </Pressable>
+
+            <TouchableOpacity onPress={addSection} style={styles.addButton} activeOpacity={0.7} testID="section-add">
                 <PlusIcon color={colors.primaryText} size={16} strokeWidth={2.5} />
-                <Text style={[styles.addSectionText, { color: colors.primaryText }]}>{t('addSection')}</Text>
+                <Text style={styles.addText}>{t('addSection')}</Text>
             </TouchableOpacity>
 
             {/* ConfirmModal rather than an Alert, so the confirmation also works on web. */}
@@ -241,47 +245,44 @@ const StoreSectionPicker = ({ selected, onSelect, onDragChange }: StoreSectionPi
     );
 };
 
-const styles = StyleSheet.create({
-    container: { marginTop: 24, marginBottom: 32 },
-    title: { ...TEXT.section, marginBottom: 4 },
-    hint: { fontFamily: FONT_FAMILY.body600, fontSize: 12, marginBottom: 12 },
-    sectionRow: {
+// The grip's width, kept free on the "none" row so its texts line up with the sections'.
+const GRIP_SPACE = 18;
+
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
+    container: { gap: 10 },
+    hint: { ...TEXT.secondary, color: colors.textSecondary, marginBottom: 4 },
+    row: {
         flexDirection: 'row',
         alignItems: 'center',
-        borderRadius: 10,
-        marginBottom: 6,
-        paddingVertical: 10,
-        paddingHorizontal: 12,
-        gap: 12,
+        gap: 10,
+        paddingVertical: 12,
+        paddingHorizontal: 14,
+        borderRadius: LIST_ITEM_RADIUS,
+        borderWidth: SMALL_EDGE_WIDTH,
+        borderColor: colors.edge,
+        backgroundColor: colors.surfaceLight,
     },
-    sectionButton: { flexDirection: 'row', alignItems: 'center', flex: 1, gap: 12 },
-    numberBadge: {
-        width: 28,
-        height: 28,
-        borderRadius: 14,
-        justifyContent: 'center',
-        alignItems: 'center',
-        flexShrink: 0,
-    },
-    numberText: { fontFamily: FONT_FAMILY.body800, fontSize: 13 },
-    noneLabel: { flex: 1, fontFamily: FONT_FAMILY.body600, fontSize: 14, fontStyle: 'italic' },
-    sectionNameButton: { flex: 1, paddingVertical: 4 },
-    sectionName: { fontFamily: FONT_FAMILY.body700, fontSize: 14 },
-    sectionNameInput: { flex: 1, paddingVertical: 4 },
-    deleteBtn: { padding: 6, zIndex: 10 },
-    pickedUp: { borderWidth: 2, shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 8 },
-    addSectionBtn: {
+    selectedRow: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
+    rowButton: { flexDirection: 'row', alignItems: 'center', flex: 1, gap: 12 },
+    gripSpace: { width: GRIP_SPACE },
+    number: { fontFamily: FONT_FAMILY.body800, fontSize: 14, color: colors.textSecondary, minWidth: 18, textAlign: 'center' },
+    name: { ...TEXT.listItem, flex: 1, color: colors.text },
+    nameInput: { paddingVertical: 0 },
+    iconButton: { padding: 4, zIndex: 10 },
+    pickedUp: { borderColor: colors.primary, shadowColor: colors.text, shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 8 },
+    addButton: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
         gap: 8,
-        marginTop: 6,
-        paddingVertical: 10,
-        borderRadius: 10,
-        borderWidth: 1.5,
+        marginTop: 4,
+        paddingVertical: 16,
+        borderRadius: LIST_ITEM_RADIUS,
+        borderWidth: SMALL_EDGE_WIDTH,
         borderStyle: 'dashed',
+        borderColor: colors.edge,
     },
-    addSectionText: { fontFamily: FONT_FAMILY.body700, fontSize: 14 },
+    addText: { ...TEXT.link, color: colors.primaryText },
 });
 
 export default StoreSectionPicker;

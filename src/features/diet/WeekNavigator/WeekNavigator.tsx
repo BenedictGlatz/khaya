@@ -8,7 +8,8 @@ import { FONT_FAMILY, TEXT } from '@theme/typography';
 import { MIN_TOUCH_TARGET } from '@theme/surfaces';
 import IconButton from '@shared/IconButton';
 import { useTranslations } from '@i18n/useTranslations';
-import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from '@features/diet/DietIcons';
+import { CalendarIcon, ChevronLeftIcon } from '@features/diet/DietIcons';
+import { ChevronRightIcon } from '@shared/icons';
 import strings from './WeekNavigator.i18n';
 
 /** Props of {@link WeekNavigator}. */

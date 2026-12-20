@@ -80,6 +80,17 @@ export const BackIcon = ({ color, size = DEFAULT_SIZE, strokeWidth = DEFAULT_STR
 );
 
 /**
+ * A chevron pointing right: to the next week or month, or on a row that opens a page or sheet.
+ * @param props - Component props, see {@link IconProps}
+ * @returns The icon
+ */
+export const ChevronRightIcon = ({ color, size = DEFAULT_SIZE, strokeWidth = DEFAULT_STROKE_WIDTH }: IconProps): ReactElement => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+        <Path d="M9 18L15 12L9 6" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+);
+
+/**
  * A minus sign, for chosen items that will be removed.
  * @param props - Component props, see {@link IconProps}
  * @returns The icon
