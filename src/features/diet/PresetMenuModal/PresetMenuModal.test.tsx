@@ -64,4 +64,23 @@ describe('PresetMenuModal', () => {
         fireEvent.press(getByText('PresetMenuHome:loadPreset'));
         expect(await findByText('LoadPresetPage:noPresetsTitle')).toBeTruthy();
     });
+
+    it('builds a preset on a page of its own, which a notice does not empty', async () => {
+        const { getByTestId, queryByTestId, findByText, getByText } = renderModal();
+        fireEvent.press(getByTestId('preset-menu-create'));
+        expect(getByTestId('preset-create-page')).toBeTruthy();
+        expect(queryByTestId('preset-sheet')).toBeNull();
+
+        // Saving with no dishes shows a notice; afterwards the name is still there.
+        fireEvent.changeText(getByTestId('preset-create-name'), 'Cut');
+        fireEvent.press(getByTestId('preset-create-save'));
+        expect(await findByText('PresetMenuModal:emptyPresetTitle')).toBeTruthy();
+        fireEvent.press(getByTestId('preset-dialog-ok'));
+        expect(getByTestId('preset-create-name').props.value).toBe('Cut');
+
+        // Back leads to the menu sheet.
+        fireEvent.press(getByTestId('preset-create-back'));
+        expect(queryByTestId('preset-create-page')).toBeNull();
+        expect(getByText('PresetMenuModal:weekPresets')).toBeTruthy();
+    });
 });

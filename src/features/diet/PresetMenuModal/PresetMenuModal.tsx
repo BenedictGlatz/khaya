@@ -12,6 +12,7 @@ import LoadPresetPage from '@features/diet/LoadPresetPage';
 import CreatePresetPage from '@features/diet/CreatePresetPage';
 import PresetDialogModal from '@features/diet/PresetDialogModal';
 import type { PresetDialog } from '@features/diet/PresetDialogModal/PresetDialogModal';
+import { useUsualMeals } from '@shared/useUsualMeals';
 import { usePresetMenu } from './usePresetMenu';
 import strings from './PresetMenuModal.i18n';
 
@@ -39,6 +40,7 @@ const PresetMenuModal = ({ visible, week, onClose, onPresetLoaded }: PresetMenuM
     const { t } = useTranslations(strings);
     const menu = usePresetMenu(week.map(day => day.date));
     const { refresh } = menu;
+    const { usualMeals, reload: reloadUsualMeals } = useUsualMeals();
     const weekRange = formatDateRange(week.map(day => day.date));
 
     const [page, setPage] = useState<PresetPage>('menu');
@@ -57,7 +59,10 @@ const PresetMenuModal = ({ visible, week, onClose, onPresetLoaded }: PresetMenuM
 
     // Presets and dishes may have changed elsewhere since the last opening.
     useEffect(() => {
-        if (visible) void refresh();
+        if (visible) {
+            void refresh();
+            void reloadUsualMeals();
+        }
         // `refresh` is a new function each render; only an opening should re-read.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [visible]);
@@ -113,24 +118,25 @@ const PresetMenuModal = ({ visible, week, onClose, onPresetLoaded }: PresetMenuM
         });
     };
 
-    const titles: Record<PresetPage, string> = {
+    // The create page is a page of its own; the sheet holds the others.
+    const titles: Record<Exclude<PresetPage, 'create'>, string> = {
         menu: t('weekPresets'),
         save: t('saveTitle'),
         load: t('loadTitle'),
-        create: t('createTitle'),
     };
+    const sheetPage = page === 'create' ? null : page;
 
     return (
         <>
             <BottomSheet
-                visible={visible && dialog === null}
+                visible={visible && dialog === null && sheetPage !== null}
                 onClose={onClose}
                 avoidKeyboard
                 // A stray tap must not lose a name being typed or a preset being built.
                 dismissOnBackdrop={page === 'menu' || page === 'load'}
                 testID="preset-sheet"
             >
-                <SheetHeader title={titles[page]} onClose={onClose} closeTestID="preset-close" />
+                <SheetHeader title={sheetPage ? titles[sheetPage] : ''} onClose={onClose} closeTestID="preset-close" />
                 {page === 'menu' && (
                     <PresetMenuHome
                         weekRange={weekRange}
@@ -141,15 +147,20 @@ const PresetMenuModal = ({ visible, week, onClose, onPresetLoaded }: PresetMenuM
                 )}
                 {page === 'save' && <SavePresetPage isBusy={menu.isBusy} onSave={name => void handleSaveWeek(name)} />}
                 {page === 'load' && <LoadPresetPage presets={menu.presets} onLoad={handleLoad} onDelete={handleDelete} />}
-                {page === 'create' && (
-                    <CreatePresetPage
-                        week={week}
-                        dishes={menu.dishes}
-                        isBusy={menu.isBusy}
-                        onSave={(name, days) => void handleSaveDraft(name, days)}
-                    />
-                )}
             </BottomSheet>
+            {/* Mounted for as long as the page is open, so each visit starts empty; it stays
+                mounted while a dialog shows over it, so a notice does not lose the preset being built. */}
+            {page === 'create' && (
+                <CreatePresetPage
+                    visible={visible && dialog === null}
+                    week={week}
+                    dishes={menu.dishes}
+                    usualMeals={usualMeals}
+                    isBusy={menu.isBusy}
+                    onSave={(name, days) => void handleSaveDraft(name, days)}
+                    onBack={() => setPage('menu')}
+                />
+            )}
             <PresetDialogModal dialog={visible ? dialog : null} onDismiss={() => setDialog(null)} />
         </>
     );

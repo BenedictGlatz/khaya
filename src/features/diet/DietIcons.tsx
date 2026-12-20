@@ -10,18 +10,6 @@ export interface DietIconProps {
 }
 
 /**
- * A plate seen from above, standing in for a dish's picture.
- * @param props - Component props, see {@link DietIconProps}
- * @returns The icon
- */
-export const FoodIcon = ({ color, size = 32 }: DietIconProps): ReactElement => (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-        <Circle cx="12" cy="12" r="8" fill={color} opacity={0.3} />
-        <Circle cx="12" cy="12" r="5" fill={color} />
-    </Svg>
-);
-
-/**
  * A chevron pointing left, to the previous week or month.
  * @param props - Component props, see {@link DietIconProps}
  * @returns The icon

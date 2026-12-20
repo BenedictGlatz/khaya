@@ -1,55 +1,68 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, ScrollView } from 'react-native';
+import { Modal, View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
+import { TEXT } from '@theme/typography';
+import { LIST_ITEM_RADIUS, PAGE_PADDING, SMALL_EDGE_WIDTH } from '@theme/surfaces';
 import type { Dish, MealSlot, WeekPresetDays } from '@core/storage/types';
-import { WEEKDAY_KEYS } from '@core/utils/dates';
 import { useTranslations } from '@i18n/useTranslations';
-import { SaveIcon } from '@features/diet/DietIcons';
+import { BackIcon } from '@shared/icons';
+import Button from '@shared/Button';
+import IconButton from '@shared/IconButton';
+import InputField from '@shared/InputField';
+import ScreenHeader from '@shared/ScreenHeader';
+import type { MealArtKind } from '@shared/MealArt';
 import DraftSlotSection from '@features/diet/DraftSlotSection';
-import { createPresetStyles } from '@features/diet/presetStyles';
+import DishPickerModal from '@features/diet/DishPickerModal';
+import PresetDayChips from '@features/diet/PresetDayChips';
 import type { PlannerDay } from '@features/diet/plannerWeek';
 import { toPlannerSlot } from '@features/diet/mealSlots';
 import { EMPTY_DRAFT, addDraftDish, addDraftSnack, draftSlots, removeDraftDish, removeDraftSnack } from '@features/diet/presetDraft';
 import strings from './CreatePresetPage.i18n';
-import { FONT_FAMILY } from '@theme/typography';
-import { PAGE_PADDING } from '@theme/surfaces';
 
-// Alpha suffix for the dashed border of the add-snack button.
-const ADD_SNACK_BORDER_ALPHA = '40';
 
 /** Props of {@link CreatePresetPage}. */
 export interface CreatePresetPageProps {
-    /** The displayed week; a preset's day '0' is its first day, so the tabs are labelled after it. */
+    /** False while a dialog shows over the page. */
+    visible: boolean;
+    /** The displayed week; a preset's day '0' is its first day, so the chips are labelled after it. */
     week: PlannerDay[];
     dishes: Dish[];
+    /** Each dish's usual meal, so the picker lists a slot's usual dishes first. */
+    usualMeals: ReadonlyMap<number, MealArtKind>;
     isBusy: boolean;
     /** Called with the trimmed name and the dishes chosen per day and slot. */
     onSave: (name: string, days: WeekPresetDays) => void;
+    /** Leaves the page for the preset menu, dropping what was built. */
+    onBack: () => void;
 }
 
 /**
- * Builds a preset from scratch: a name, and dishes per day and slot.
+ * Builds a preset from scratch, on a page of its own (#243): a name, a chip
+ * per day of the week, and per slot its dishes, added from the dish picker.
+ * The save button stays at the bottom. The page keeps what was built while
+ * it is hidden behind a dialog; its owner mounts it afresh for each visit.
  * @param props - Component props, see {@link CreatePresetPageProps}
- * @returns The rendered page
+ * @returns The page
  */
-const CreatePresetPage = ({ week, dishes, isBusy, onSave }: CreatePresetPageProps): ReactElement => {
+const CreatePresetPage = ({ visible, week, dishes, usualMeals, isBusy, onSave, onBack }: CreatePresetPageProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
-    const shared = createPresetStyles(colors);
     const styles = createStyles(colors);
 
     const [name, setName] = useState('');
     const [draft, setDraft] = useState(EMPTY_DRAFT);
     const [dayIndex, setDayIndex] = useState(0);
-    // The slot whose dish list is unfolded, if any.
+    // The slot the dish picker is open for, if any.
     const [pickingSlot, setPickingSlot] = useState<MealSlot | null>(null);
 
     const dayKey = String(dayIndex);
     const daySlots = draft.days[dayKey] ?? {};
     const canSave = name.trim() !== '' && !isBusy;
+    const daysWithDishes = new Set(Object.keys(draft.days).map(Number));
 
     const slotLabel = (slot: MealSlot): string => {
         const { snackNumber } = toPlannerSlot(slot);
@@ -58,144 +71,115 @@ const CreatePresetPage = ({ week, dishes, isBusy, onSave }: CreatePresetPageProp
         return slot;
     };
 
-    const selectDay = (index: number): void => {
-        setDayIndex(index);
+    const pickDish = (dish: Dish): void => {
+        if (pickingSlot === null) return;
+        const slot = pickingSlot;
+        setDraft(current => addDraftDish(current, dayKey, slot, dish.id));
         setPickingSlot(null);
     };
 
     return (
-        <View style={styles.page}>
-            <TextInput
-                style={[shared.input, styles.nameInput]}
-                value={name}
-                onChangeText={setName}
-                placeholder={t('presetName')}
-                placeholderTextColor={colors.textMuted}
-                accessibilityLabel={t('presetName')}
-            />
-
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabs}>
-                {week.map((day, index) => {
-                    const isActive = index === dayIndex;
-                    const hasDishes = draft.days[String(index)] !== undefined;
-                    const weekdayKey = WEEKDAY_KEYS[day.weekday] ?? 'sun';
-                    return (
-                        <TouchableOpacity
-                            key={day.date}
-                            style={[styles.tab, isActive ? styles.tabActive : null]}
-                            onPress={() => selectDay(index)}
-                            accessibilityRole="tab"
-                            accessibilityState={{ selected: isActive }}
-                        >
-                            <Text style={[styles.tabText, isActive ? styles.tabTextActive : null]}>{t(`common:weekday_${weekdayKey}`)}</Text>
-                            {hasDishes && <View style={styles.tabDot} />}
-                        </TouchableOpacity>
-                    );
-                })}
-            </ScrollView>
-
-            <ScrollView style={styles.slots} showsVerticalScrollIndicator={false}>
-                {draftSlots(draft, dayKey).map(slot => (
-                    <DraftSlotSection
-                        key={slot}
-                        label={slotLabel(slot)}
-                        dishIds={daySlots[slot] ?? []}
-                        dishes={dishes}
-                        isSnack={toPlannerSlot(slot).snackNumber !== null}
-                        isPicking={pickingSlot === slot}
-                        onTogglePicker={() => setPickingSlot(pickingSlot === slot ? null : slot)}
-                        onPickDish={dishId => {
-                            setDraft(current => addDraftDish(current, dayKey, slot, dishId));
-                            setPickingSlot(null);
-                        }}
-                        onRemoveDish={position => setDraft(current => removeDraftDish(current, dayKey, slot, position))}
-                        onDeleteSnack={() => setDraft(current => removeDraftSnack(current, dayKey, slot))}
+        <Modal visible={visible} animationType="slide" onRequestClose={onBack}>
+            <SafeAreaView style={styles.page} testID="preset-create-page">
+                <View style={styles.header}>
+                    <ScreenHeader
+                        title={t('title')}
+                        leading={(
+                            <IconButton onPress={onBack} accessibilityLabel={t('back')} testID="preset-create-back">
+                                <BackIcon color={colors.text} />
+                            </IconButton>
+                        )}
                     />
-                ))}
-                <TouchableOpacity
-                    style={styles.addSnack}
-                    onPress={() => setDraft(current => addDraftSnack(current, dayKey))}
-                    activeOpacity={0.7}
-                    accessibilityRole="button"
-                >
-                    <Text style={styles.addSnackText}>{t('addSnack')}</Text>
-                </TouchableOpacity>
-            </ScrollView>
+                </View>
 
-            <TouchableOpacity
-                style={[shared.primaryButton, styles.saveButton, canSave ? null : shared.primaryButtonDisabled]}
-                onPress={() => onSave(name.trim(), draft.days)}
-                disabled={!canSave}
-                activeOpacity={0.8}
-                accessibilityRole="button"
-            >
-                <SaveIcon color={colors.onPrimary} />
-                <Text style={shared.primaryButtonText}>{isBusy ? t('saving') : t('savePreset')}</Text>
-            </TouchableOpacity>
-        </View>
+                <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+                    <InputField label={t('presetName')} value={name} onChangeText={setName} placeholder={t('namePlaceholder')} testID="preset-create-name" />
+                    <PresetDayChips week={week} selected={dayIndex} daysWithDishes={daysWithDishes} onSelect={setDayIndex} />
+
+                    {draftSlots(draft, dayKey).map(slot => (
+                        <DraftSlotSection
+                            key={slot}
+                            label={slotLabel(slot)}
+                            slot={slot}
+                            dishIds={daySlots[slot] ?? []}
+                            dishes={dishes}
+                            isSnack={toPlannerSlot(slot).snackNumber !== null}
+                            onAdd={() => setPickingSlot(slot)}
+                            onRemoveDish={position => setDraft(current => removeDraftDish(current, dayKey, slot, position))}
+                            onDeleteSnack={() => setDraft(current => removeDraftSnack(current, dayKey, slot))}
+                        />
+                    ))}
+                    <TouchableOpacity
+                        style={styles.addSnack}
+                        onPress={() => setDraft(current => addDraftSnack(current, dayKey))}
+                        activeOpacity={0.7}
+                        accessibilityRole="button"
+                        testID="preset-create-add-snack"
+                    >
+                        <Text style={styles.addSnackText}>{t('addSnack')}</Text>
+                    </TouchableOpacity>
+                </ScrollView>
+
+                <View style={styles.saveBar}>
+                    <Button
+                        title={isBusy ? t('saving') : t('savePreset')}
+                        onPress={() => onSave(name.trim(), draft.days)}
+                        disabled={!canSave}
+                        testID="preset-create-save"
+                    />
+                </View>
+
+                <DishPickerModal
+                    visible={pickingSlot !== null}
+                    slot={pickingSlot}
+                    slotLabel={pickingSlot ? slotLabel(pickingSlot) : ''}
+                    dishes={dishes}
+                    usualMeals={usualMeals}
+                    onSelect={pickDish}
+                    onClose={() => setPickingSlot(null)}
+                />
+            </SafeAreaView>
+        </Modal>
     );
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     page: {
-        maxHeight: 550,
+        flex: 1,
+        backgroundColor: colors.background,
+    },
+    header: {
         paddingHorizontal: PAGE_PADDING,
+        paddingTop: 12,
+        paddingBottom: 8,
     },
-    nameInput: {
-        marginBottom: 12,
+    scroll: {
+        flex: 1,
     },
-    tabs: {
-        marginBottom: 12,
-        flexGrow: 0,
+    content: {
+        paddingHorizontal: PAGE_PADDING,
+        paddingTop: 8,
+        paddingBottom: 24,
+        gap: 18,
     },
-    tab: {
-        paddingHorizontal: 14,
-        paddingVertical: 8,
-        borderRadius: 10,
-        borderWidth: 1.5,
-        marginRight: 6,
-        alignItems: 'center',
-        borderColor: 'transparent',
-    },
-    tabActive: {
-        borderColor: colors.primary,
-        backgroundColor: colors.surface,
-    },
-    tabText: {
-        fontSize: 13,
-        fontFamily: FONT_FAMILY.body700,
-        color: colors.textSecondary,
-    },
-    tabTextActive: {
-        color: colors.primaryText,
-    },
-    tabDot: {
-        width: 5,
-        height: 5,
-        borderRadius: 3,
-        marginTop: 3,
-        backgroundColor: colors.primary,
-    },
-    slots: {
-        maxHeight: 280,
-    },
+    // Dashed like an empty slot, since it makes a new one.
     addSnack: {
-        borderWidth: 1.5,
+        borderWidth: SMALL_EDGE_WIDTH,
         borderStyle: 'dashed',
-        borderRadius: 12,
-        paddingVertical: 10,
+        borderRadius: LIST_ITEM_RADIUS,
+        borderColor: colors.edge,
+        paddingVertical: 16,
         alignItems: 'center',
-        marginTop: 4,
-        marginBottom: 8,
-        borderColor: colors.primary + ADD_SNACK_BORDER_ALPHA,
     },
     addSnackText: {
-        fontSize: 13,
-        fontFamily: FONT_FAMILY.body700,
+        ...TEXT.link,
         color: colors.primaryText,
     },
-    saveButton: {
-        marginTop: 12,
+    // Below the list, so it stays in reach however long the day gets.
+    saveBar: {
+        paddingHorizontal: PAGE_PADDING,
+        paddingTop: 8,
+        paddingBottom: 16,
     },
 });
 
