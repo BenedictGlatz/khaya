@@ -3,13 +3,17 @@ import { defineTranslations } from '@i18n/defineTranslations';
 /** Texts of one shopping-list row. */
 export default defineTranslations('CartItemRow', {
     en: {
-        need: 'Need: {{grams}}g',
-        inStock: 'in stock: {{grams}}g',
-        inStockLabel: 'In Stock ✓',
+        packages: '{{count}} × {{grams}} g',
+        need: 'need {{grams}} g',
+        noPrice: '–',
+        toCart: 'Put {{name}} in the cart',
+        inCart: '{{name}} is in the cart',
     },
     de: {
-        need: 'Benötigt: {{grams}}g',
-        inStock: 'vorrätig: {{grams}}g',
-        inStockLabel: 'Auf Lager ✓',
+        packages: '{{count}} × {{grams}} g',
+        need: 'brauche {{grams}} g',
+        noPrice: '–',
+        toCart: '{{name}} in den Wagen',
+        inCart: '{{name}} ist im Wagen',
     },
 });

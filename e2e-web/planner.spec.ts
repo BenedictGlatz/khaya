@@ -122,7 +122,7 @@ test('one meal is fine-tuned without changing the dish, and the shopping list fo
     // The one planned portion buys its 80 g pasta.
     await openTab(page, 'cart', 'screen-cart');
     const cart = page.getByTestId('screen-cart');
-    await expect(cart.getByText('Need: 80g')).toBeVisible();
+    await expect(cart.getByText('need 80 g', { exact: false })).toBeVisible();
     await expect(cart.getByText('Mince')).toHaveCount(0);
 
     // "As in the dish" undoes it.

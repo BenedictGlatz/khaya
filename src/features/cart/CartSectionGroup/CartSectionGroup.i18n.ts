@@ -1,13 +1,15 @@
 import { defineTranslations } from '@i18n/defineTranslations';
 
-/** Titles of store sections that have no name of their own. */
+/** Titles of the store sections and of the group of what is in the cart. */
 export default defineTranslations('CartSectionGroup', {
     en: {
         section: 'Section {{num}}',
-        other: 'Other',
+        sectionShort: 'Sect. {{num}}',
+        other: 'No section',
     },
     de: {
         section: 'Abteilung {{num}}',
-        other: 'Sonstige',
+        sectionShort: 'Abt. {{num}}',
+        other: 'Ohne Abteilung',
     },
 });

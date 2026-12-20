@@ -58,11 +58,11 @@ test('items bought on the shopping list go into the stock', async ({ page }) => 
     await openTab(page, 'cart', 'screen-cart');
     const cart = page.getByTestId('screen-cart');
     const pastaRow = cart.getByRole('checkbox').filter({ hasText: 'Pasta' });
-    await expect(pastaRow).toContainText('Need: 500g');
+    await expect(pastaRow).toContainText('need 500 g');
 
     await pastaRow.click();
-    await expect(cart.getByText('1 selected').first()).toBeVisible();
-    await cart.getByText('Confirm Purchase', { exact: true }).click();
+    await expect(cart.getByTestId('cart-progress')).toHaveText(/^1 of \d+ in the cart$/);
+    await cart.getByTestId('cart-confirm').click();
     await page.getByText('Confirm', { exact: true }).last().click();
 
     // A 500 g package of pasta is in stock now, which covers what the week needs.
@@ -70,5 +70,8 @@ test('items bought on the shopping list go into the stock', async ({ page }) => 
         const ingredients = await stored<StoredIngredient[]>(page, '@fit_fuel_ingredients');
         return ingredients?.find(item => item.name === 'Pasta')?.gramsInStock;
     }).toBe(500);
-    await expect(cart.getByRole('checkbox').filter({ hasText: 'Pasta' })).toContainText('In Stock ✓');
+    // Pasta is no longer to buy: it is folded in with what is already here.
+    await expect(cart.getByRole('checkbox').filter({ hasText: 'Pasta' })).toHaveCount(0);
+    await cart.getByTestId('cart-in-stock').click();
+    await expect(cart.getByText('in stock 500 g · need 500 g')).toBeVisible();
 });

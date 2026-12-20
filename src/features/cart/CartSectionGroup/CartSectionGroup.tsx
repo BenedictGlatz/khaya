@@ -9,8 +9,8 @@ import { UNSECTIONED_KEY } from '@core/calculations';
 import type { ShoppingSection } from '@core/calculations';
 import strings from './CartSectionGroup.i18n';
 import { DRAG_LONG_PRESS_MS } from '@core/constants';
-import { TEXT } from '@theme/typography';
-import { LIST_ITEM_GAP, SMALL_EDGE_WIDTH } from '@theme/surfaces';
+import { FONT_FAMILY, TEXT } from '@theme/typography';
+import { SMALL_EDGE_WIDTH } from '@theme/surfaces';
 
 /**
  * The title a store section is shown with: its own name, "Section 3" without
@@ -47,10 +47,36 @@ export interface CartSectionGroupProps {
     motion?: { transform: { translateY: Animated.Value }[]; zIndex: number };
 }
 
+/** Props of {@link CartGroupHeader}. */
+export interface CartGroupHeaderProps {
+    title: string;
+    /** Muted after the title: the section's number, or how many are in the cart. */
+    note?: string;
+}
+
 /**
- * One store section of the shopping list: a numbered badge with the section's
- * name, then its rows. Items without a section come last under "Other". A long
- * press on a numbered section's header picks it up, to drag it to another place.
+ * The header of a group inside the shopping list: its name in small capitals
+ * on the accent, a muted note, and a line to the edge.
+ * @param props - Component props, see {@link CartGroupHeaderProps}
+ * @returns The header
+ */
+export const CartGroupHeader = ({ title, note }: CartGroupHeaderProps): ReactElement => {
+    const { colors } = useTheme();
+    return (
+        <View style={styles.headerRow}>
+            <Text selectable={false} style={[styles.title, { color: colors.primaryText }]} numberOfLines={1}>
+                {title}
+            </Text>
+            {note ? <Text selectable={false} style={[styles.note, { color: colors.textMuted }]}>{note}</Text> : null}
+            <View style={[styles.line, { backgroundColor: colors.line }]} />
+        </View>
+    );
+};
+
+/**
+ * One store section of the shopping list (#243): its header, then its rows.
+ * Items without a section come last. A long press on a numbered section's
+ * header picks it up, to drag it to another place.
  * @param props - Component props, see {@link CartSectionGroupProps}
  * @returns The section
  */
@@ -58,13 +84,20 @@ const CartSectionGroup = ({
     section, isChecked, onToggle, collapsed = false, pickedUp = false, onLongPress, onPressOut, onPressIn, onLayout, motion,
 }: CartSectionGroupProps): ReactElement => {
     const { colors } = useTheme();
+    const { t } = useTranslations(strings);
     const title = useSectionTitle()(section);
-    const isUnsectioned = section.key === UNSECTIONED_KEY;
+    // A named section also shows its number, as the store's order is by number.
+    const note = section.key !== UNSECTIONED_KEY && section.customName ? t('sectionShort', { num: section.key }) : undefined;
 
     return (
-        <Animated.View style={[collapsed ? styles.collapsedGroup : styles.sectionGroup, motion]} onLayout={onLayout}>
+        <Animated.View
+            style={[
+                pickedUp ? [styles.pickedUp, { borderColor: colors.primary, backgroundColor: colors.surface, shadowColor: colors.text }] : null,
+                motion,
+            ]}
+            onLayout={onLayout}
+        >
             <Pressable
-                style={styles.sectionHeaderRow}
                 onLongPress={onLongPress}
                 onPressOut={onPressOut}
                 onPressIn={onPressIn}
@@ -72,60 +105,37 @@ const CartSectionGroup = ({
                 disabled={!onLongPress}
                 testID={`cart-section-${section.key}`}
             >
-                <View
-                    style={[
-                        styles.sectionBadge,
-                        { backgroundColor: colors.primarySoft },
-                        // Held: solid, so the sections it passes do not show through.
-                        pickedUp ? [styles.pickedUp, { borderColor: colors.primary, backgroundColor: colors.surface, shadowColor: colors.text }] : null,
-                    ]}
-                >
-                    {isUnsectioned ? null : (
-                        <Text selectable={false} style={[styles.sectionBadgeNum, { color: colors.primaryText }]}>
-                            {section.key}.
-                        </Text>
-                    )}
-                    <Text selectable={false} style={[styles.sectionTitle, { color: colors.text }]} numberOfLines={1}>
-                        {title}
-                    </Text>
-                </View>
-                <View style={[styles.sectionLine, { backgroundColor: colors.line }]} />
+                <CartGroupHeader title={title} note={note} />
             </Pressable>
-            {collapsed ? null : (
-                <View style={styles.rows}>
-                    {section.items.map(item => (
-                        <CartItemRow key={item.id} item={item} checked={isChecked(item.id)} onToggle={onToggle} />
-                    ))}
-                </View>
-            )}
+            {collapsed ? null : section.items.map(item => (
+                <CartItemRow key={item.id} item={item} checked={isChecked(item.id)} onToggle={onToggle} />
+            ))}
         </Animated.View>
     );
 };
 
 const styles = StyleSheet.create({
-    sectionGroup: { marginBottom: 22 },
-    collapsedGroup: { marginBottom: 4 },
-    rows: { gap: LIST_ITEM_GAP },
-    pickedUp: { borderWidth: SMALL_EDGE_WIDTH, shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 8 },
-    sectionHeaderRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginBottom: 10,
-        gap: 10,
-    },
-    sectionBadge: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: 14,
-        paddingVertical: 6,
-        borderRadius: 20,
+    // Held: solid, so the sections it passes do not show through.
+    pickedUp: {
         borderWidth: SMALL_EDGE_WIDTH,
-        borderColor: 'transparent',
-        gap: 6,
+        borderRadius: 16,
+        paddingHorizontal: 8,
+        marginHorizontal: -8,
+        shadowOpacity: 0.35,
+        shadowRadius: 10,
+        shadowOffset: { width: 0, height: 4 },
+        elevation: 8,
     },
-    sectionBadgeNum: { ...TEXT.link },
-    sectionTitle: { ...TEXT.link },
-    sectionLine: { flex: 1, height: 1 },
+    headerRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+        paddingTop: 14,
+        paddingBottom: 2,
+    },
+    title: { fontFamily: FONT_FAMILY.body800, fontSize: 12.5, letterSpacing: 1, textTransform: 'uppercase', flexShrink: 1 },
+    note: { ...TEXT.secondary },
+    line: { flex: 1, height: 1.5 },
 });
 
 export default CartSectionGroup;
