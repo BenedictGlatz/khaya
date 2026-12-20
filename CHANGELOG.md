@@ -71,6 +71,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The shopping list in the redesign: an accent card at the top with what everything costs and how much of it is in the cart, one card listing what is left to buy by store section with what is ticked in an "In the cart" group, the ingredients the stock covers folded into an "Already here" row, and a wide "Confirm purchase" button with the price. An empty list shows the chameleon with a way to the planner.
 - The meal planner in the new design: one target card that switches between the day and the week, its calories in an arc that turns warm past the target, what is left or too much, a button ticking off the day or the week, and the macros below. Each meal slot is one card; a meal shows its picture (a snack its first letter), a portion chip and the eaten circle on the right. A meal is taken out of the plan in its dialog now, and the presets button shows layers.
 - The profile setup in the new design: its title and back arrow as on every page, gender as a switch, the birthday field drawn like the other fields.
 - Every remaining text — the week preset pages, the welcome and profile setup, the store sections, the dish totals — is set in the app's fonts, and the welcome title in the display font.

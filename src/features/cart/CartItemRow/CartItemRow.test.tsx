@@ -13,11 +13,10 @@ const oats: ShoppingItem = {
 };
 
 describe('CartItemRow', () => {
-    it('shows the name, the need, the stock and the packages to buy', () => {
+    it('shows the name, the packages, what is still needed and the price', () => {
         const { getByText } = renderWithTheme(<CartItemRow item={oats} checked={false} onToggle={jest.fn()} />);
         expect(getByText('Oats')).toBeTruthy();
-        expect(getByText('CartItemRow:need')).toBeTruthy();
-        expect(getByText('1× 500g')).toBeTruthy();
+        expect(getByText('CartItemRow:packages · CartItemRow:need')).toBeTruthy();
         expect(getByText('€2.50')).toBeTruthy();
     });
 
@@ -28,13 +27,11 @@ describe('CartItemRow', () => {
         expect(onToggle).toHaveBeenCalledWith(1);
     });
 
-    it('marks an item the stock covers and ignores taps on it', () => {
-        const onToggle = jest.fn();
-        const covered = { ...oats, neededGrams: 0, packagesToBuy: 0, estimatedCost: 0 };
-        const { getByText, queryByText } = renderWithTheme(<CartItemRow item={covered} checked={false} onToggle={onToggle} />);
-        expect(getByText('CartItemRow:inStockLabel')).toBeTruthy();
-        expect(queryByText('€0.00')).toBeNull();
-        fireEvent.press(getByText('Oats'));
-        expect(onToggle).not.toHaveBeenCalled();
+    it('is checked once in the cart, and shows a dash for an unknown price', () => {
+        const { getByRole, getByText } = renderWithTheme(
+            <CartItemRow item={{ ...oats, pricePerPackage: 0, estimatedCost: 0 }} checked onToggle={jest.fn()} />,
+        );
+        expect(getByRole('checkbox').props.accessibilityState).toEqual({ checked: true });
+        expect(getByText('CartItemRow:noPrice')).toBeTruthy();
     });
 });

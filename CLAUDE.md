@@ -98,7 +98,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **963 tests across 164 suites, all passing.** A drop in that count means a test file
+Test baseline: **973 tests across 168 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -214,14 +214,14 @@ src/
                 HapticSwitch/ HapticPressOverlay/ SearchField/ SelectionBar/ SelectionCheckbox/
                 SectionHeader/ ScreenHeader/ Card/ IconButton/ Tag/ ProgressBar/ MacroBars/
                 SegmentedControl/ CheckCircle/ FloatingAddButton/ SelectableRow/ SheetHeader/ Dialog/
-                MealArt/ ArcGauge/
+                MealArt/ ArcGauge/ Chameleon/ EmptyState/
                 useLoadWhenShown/ useSelection/
                 useSheetInsets/ useAppResume/
                 icons/                                               -> @shared
   features/                                                          -> @features
     dashboard/  DashboardScreen/ TodayCard/ PhaseIndicator/
                 PhasePickerModal/ WeightHistory/ WeightChart/
-                WeightInputModal/ Chameleon/
+                WeightInputModal/
     diet/       DietScreen/ WeekNavigator/ DayTabs/ PlanTargetCard/ MealSlotSection/
                 PlannedMealRow/ DishPickerModal/ CalendarModal/ MonthCalendar/
                 PresetMenuModal/ PresetMenuHome/ SavePresetPage/ LoadPresetPage/
@@ -313,7 +313,8 @@ round tick; without `onToggle` it only shows the state, for a row that takes the
 (`compact`, with an `icon`), `FloatingAddButton`, `SelectableRow` (a list row that opens on a tap and is
 chosen on a long press, as the dishes and ingredients), `SearchField`, `InputField`, `SheetHeader` (the
 title and round close button of a sheet), `Dialog` (every small dialog in the middle of the screen),
-`ArcGauge` (the calorie arc), `MealArt` (a meal's picture), and the floating `BottomNav`. A look two screens share becomes a part in `@shared` first.
+`ArcGauge` (the calorie arc), `MealArt` (a meal's picture), `EmptyState` (the chameleon's card on an
+empty page), and the floating `BottomNav`. A look two screens share becomes a part in `@shared` first.
 
 `src/i18n/i18n.ts` initialises i18next with `en` and `de` synchronously, starting in the device
 language; an explicit choice saved in the settings is applied right after, and `App.tsx` waits for

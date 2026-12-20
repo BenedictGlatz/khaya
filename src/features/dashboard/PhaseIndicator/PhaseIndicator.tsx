@@ -17,7 +17,7 @@ import DatePickerModal from '@shared/DatePickerModal';
 import SectionHeader from '@shared/SectionHeader';
 import Card from '@shared/Card';
 import PhasePickerModal from '@features/dashboard/PhasePickerModal';
-import Chameleon, { CHAMELEON_FOOT, CHAMELEON_VIEW } from '@features/dashboard/Chameleon';
+import Chameleon, { CHAMELEON_FOOT, CHAMELEON_VIEW } from '@shared/Chameleon';
 import { isPhaseRunning, phaseDay } from '@features/dashboard/phaseDates';
 import { BRANCH_PATH, BRANCH_VIEW, branchSpot } from '@features/dashboard/phaseBranch';
 import { confirmAlert } from '@core/utils/confirmAlert';

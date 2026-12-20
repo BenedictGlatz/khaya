@@ -36,14 +36,27 @@ describe('CartScreen', () => {
         jest.mocked(loadAllDishes).mockResolvedValue([riceBowl]);
         jest.mocked(loadAllIngredients).mockResolvedValue([rice]);
 
-        const { findByText, getByText } = renderScreen();
+        const { findByText, getByText, getByTestId } = renderScreen();
         fireEvent.press(await findByText('Rice'));
-        fireEvent.press(getByText('CartScreen:confirmPurchase'));
+        // Ticked, it moves to the group of what is in the cart.
+        expect(getByText('CartScreen:inCart')).toBeTruthy();
+        fireEvent.press(getByTestId('cart-confirm'));
         fireEvent.press(getByText('common:confirm'));
 
         await waitFor(() =>
             expect(bulkUpdateIngredientStock).toHaveBeenCalledWith([{ id: 1, gramsInStock: 1000 }]),
         );
+    });
+
+    it('counts what is in stock apart from what is to buy', async () => {
+        jest.mocked(getRawMealPlansForRange).mockResolvedValue([{ dishId: 9 }]);
+        jest.mocked(loadAllDishes).mockResolvedValue([riceBowl]);
+        jest.mocked(loadAllIngredients).mockResolvedValue([{ ...rice, gramsInStock: 500 }]);
+
+        const { findByTestId, queryByTestId } = renderScreen();
+        expect(await findByTestId('cart-in-stock')).toBeTruthy();
+        expect(queryByTestId('cart-item-1')).toBeNull();
+        expect(queryByTestId('cart-confirm')).toBeNull();
     });
 
     it('shares what is left to buy as text', async () => {

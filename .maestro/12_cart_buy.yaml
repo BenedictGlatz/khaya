@@ -28,7 +28,10 @@ appId: com.fitfuel.mobile
     id: "cart-confirm"
 - tapOn:
     id: "confirm-modal-confirm"
-# Bought: nothing is chosen any more, and the item counts as in stock.
+# Bought: nothing is chosen any more, and the item is folded in with what is
+# already here.
 - assertNotVisible:
     id: "cart-confirm"
+- tapOn:
+    id: "cart-in-stock"
 - assertVisible: ".*(in stock|vorrätig).*"

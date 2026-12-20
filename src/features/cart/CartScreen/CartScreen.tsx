@@ -1,18 +1,21 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StatusBar, ScrollView } from 'react-native';
+import { View, Text, StatusBar, ScrollView, TouchableOpacity } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
 import ConfirmModal from '@shared/ConfirmModal';
-import ScreenHeader from '@shared/ScreenHeader';
-import IconButton from '@shared/IconButton';
 import Button from '@shared/Button';
-import CartSummary from '@features/cart/CartSummary';
-import CartSectionGroup, { useSectionTitle } from '@features/cart/CartSectionGroup';
+import Card from '@shared/Card';
+import EmptyState from '@shared/EmptyState';
+import CartHero from '@features/cart/CartHero';
+import CartItemRow from '@features/cart/CartItemRow';
+import InStockList from '@features/cart/InStockList';
+import CartSectionGroup, { CartGroupHeader, useSectionTitle } from '@features/cart/CartSectionGroup';
+import { formatEuro } from '@core/utils/money';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
-import { CartBagIcon, ShareIcon } from '../CartIcons';
 import { shoppingListText } from '../shoppingListText';
 import { shareText } from '@core/share';
 import { CheckIcon } from '@shared/icons';
@@ -30,14 +33,17 @@ const LIST_PADDING_WITH_FOOTER = 16;
 const LIST_PADDING_WITHOUT_FOOTER = 40;
 
 /**
- * Shopping cart: what the meals planned for the next seven days need, minus
- * the stock, grouped by store section. Ticked items can be bought, which adds
- * their packages to the stock.
+ * Shopping cart (#243): what the meals planned for the next seven days need,
+ * minus the stock. An accent card says what it costs; one card lists what is
+ * left to buy by store section, and what is ticked as in the cart; what the
+ * stock covers is folded below. Ticked items can be bought, which adds their
+ * packages to the stock.
  * @returns Rendered cart screen
  */
 const CartScreen = (): ReactElement => {
     const { colors, isDarkMode } = useTheme();
-    const { t } = useTranslations(strings);
+    const { t, language } = useTranslations(strings);
+    const navigation = useNavigation();
     const cart = useShoppingCart();
     const [confirmVisible, setConfirmVisible] = useState(false);
     const sectionTitle = useSectionTitle();
@@ -92,24 +98,37 @@ const CartScreen = (): ReactElement => {
 
 
     const hasCheckedItems = cart.checkedItems.length > 0;
+    // What is left to put in the cart, by section; what is in it, in a group of its own.
+    const openSections = numberedSections.concat(otherSection ? [otherSection] : [])
+        .map(section => ({ ...section, items: section.items.filter(item => item.packagesToBuy > 0 && !cart.isChecked(item.id)) }))
+        .filter(section => section.items.length > 0);
+    const openNumbered = openSections.filter(section => section.key !== UNSECTIONED_KEY);
+    const openOther = openSections.find(section => section.key === UNSECTIONED_KEY);
+    const inStockItems = cart.items.filter(item => item.packagesToBuy === 0);
+    let totalCost = 0;
+    for (const item of cart.buyableItems) {
+        totalCost += item.estimatedCost;
+    }
 
     const renderContent = (): ReactElement => {
         if (cart.loading) {
             return (
-                <View style={styles.emptyContainer}>
-                    <Text style={[styles.emptySubtitle, { color: colors.textSecondary }]}>{t('common:loading')}</Text>
+                <View style={styles.loading}>
+                    <Text style={[styles.loadingText, { color: colors.textSecondary }]}>{t('common:loading')}</Text>
                 </View>
             );
         }
 
         if (cart.items.length === 0) {
             return (
-                <View style={styles.emptyContainer}>
-                    <CartBagIcon color={colors.textMuted} />
-                    <Text style={[styles.emptyTitle, { color: colors.text }]}>{t('nothingToBuy')}</Text>
-                    <Text style={[styles.emptySubtitle, { color: colors.textSecondary }]}>
-                        {t('nothingToBuySubtitle')}
-                    </Text>
+                <View style={styles.empty}>
+                    <EmptyState
+                        title={t('nothingToBuy')}
+                        message={t('nothingToBuySubtitle')}
+                        actionLabel={t('toPlanner')}
+                        onAction={() => navigation.navigate('Tabs', { screen: 'Diet' })}
+                        actionTestID="cart-to-planner"
+                    />
                 </View>
             );
         }
@@ -125,53 +144,66 @@ const CartScreen = (): ReactElement => {
                     showsVerticalScrollIndicator={false}
                     scrollEnabled={!dragging}
                 >
-                    <CartSummary
-                        buyableCount={cart.buyableItems.length}
-                        inStockCount={cart.inStockCount}
-                        allChecked={cart.allBuyableChecked}
-                        onToggleAll={cart.toggleAllChecked}
+                    <CartHero
+                        title={t('title')}
+                        dateRange={cart.dateRange}
+                        totalCost={totalCost}
+                        itemCount={cart.buyableItems.length}
+                        checkedCount={cart.checkedItems.length}
+                        onShare={cart.buyableItems.length > 0 ? handleShare : undefined}
                     />
-                    <View {...drag.panHandlers}>
-                        {numberedSections.map((section, index) => (
-                            <CartSectionGroup
-                                key={section.key}
-                                section={section}
-                                isChecked={cart.isChecked}
-                                onToggle={cart.toggleChecked}
-                                collapsed={dragging}
-                                pickedUp={drag.draggedIndex === index}
-                                onLongPress={() => drag.start(index)}
-                                onPressOut={drag.release}
-                                onPressIn={drag.pressIn}
-                                onLayout={drag.rowLayout(index)}
-                                motion={drag.rowMotion(index)}
-                            />
-                        ))}
-                        {otherSection ? (
-                            <CartSectionGroup
-                                section={otherSection}
-                                isChecked={cart.isChecked}
-                                onToggle={cart.toggleChecked}
-                                collapsed={dragging}
-                            />
-                        ) : null}
-                    </View>
+                    {cart.buyableItems.length > 0 ? (
+                        <TouchableOpacity style={styles.selectAll} onPress={cart.toggleAllChecked} accessibilityRole="button" testID="cart-select-all">
+                            <Text style={[styles.selectAllText, { color: colors.primaryText }]}>
+                                {cart.allBuyableChecked ? t('deselectAll') : t('selectAll')}
+                            </Text>
+                        </TouchableOpacity>
+                    ) : null}
+                    {cart.buyableItems.length > 0 ? (
+                        <Card style={styles.listCard}>
+                            <View {...drag.panHandlers}>
+                                {openNumbered.map((section, index) => (
+                                    <CartSectionGroup
+                                        key={section.key}
+                                        section={section}
+                                        isChecked={cart.isChecked}
+                                        onToggle={cart.toggleChecked}
+                                        collapsed={dragging}
+                                        pickedUp={drag.draggedIndex === index}
+                                        onLongPress={() => drag.start(index)}
+                                        onPressOut={drag.release}
+                                        onPressIn={drag.pressIn}
+                                        onLayout={drag.rowLayout(index)}
+                                        motion={drag.rowMotion(index)}
+                                    />
+                                ))}
+                                {openOther ? (
+                                    <CartSectionGroup
+                                        section={openOther}
+                                        isChecked={cart.isChecked}
+                                        onToggle={cart.toggleChecked}
+                                        collapsed={dragging}
+                                    />
+                                ) : null}
+                            </View>
+                            {hasCheckedItems && !dragging ? (
+                                <View testID="cart-in-cart">
+                                    <CartGroupHeader title={t('inCart')} note={String(cart.checkedItems.length)} />
+                                    {cart.checkedItems.map(item => (
+                                        <CartItemRow key={item.id} item={item} checked onToggle={cart.toggleChecked} />
+                                    ))}
+                                </View>
+                            ) : null}
+                        </Card>
+                    ) : null}
+                    {inStockItems.length > 0 ? <InStockList items={inStockItems} /> : null}
                 </ScrollView>
 
                 {hasCheckedItems ? (
-                    <View style={[styles.footer, { backgroundColor: colors.background, borderTopColor: colors.line }]}>
-                        <View>
-                            <Text style={[styles.footerLabel, { color: colors.textSecondary }]}>
-                                {t('selected', { count: cart.checkedItems.length })}
-                            </Text>
-                            <Text style={[styles.footerTotal, { color: colors.text }]}>
-                                {t('total', { amount: cart.totalCheckedCost.toFixed(2) })}
-                            </Text>
-                        </View>
+                    <View style={styles.footer}>
                         <Button
-                            compact
-                            title={t('confirmPurchase')}
-                            icon={<CheckIcon color={colors.onPrimary} size={18} strokeWidth={2.5} />}
+                            title={`${t('confirmPurchase')} · ${formatEuro(cart.totalCheckedCost, language)}`}
+                            icon={<CheckIcon color={colors.onPrimary} size={20} strokeWidth={2.6} />}
                             onPress={() => setConfirmVisible(true)}
                             testID="cart-confirm"
                         />
@@ -187,16 +219,6 @@ const CartScreen = (): ReactElement => {
                 barStyle={isDarkMode ? 'light-content' : 'dark-content'}
                 backgroundColor={colors.background}
             />
-
-            <View style={styles.header}>
-                <ScreenHeader title={t('title')} subtitle={cart.dateRange || undefined}>
-                    {cart.buyableItems.length > 0 ? (
-                        <IconButton testID="cart-share" onPress={handleShare} accessibilityLabel={t('share')}>
-                            <ShareIcon color={colors.text} />
-                        </IconButton>
-                    ) : null}
-                </ScreenHeader>
-            </View>
 
             {renderContent()}
 
