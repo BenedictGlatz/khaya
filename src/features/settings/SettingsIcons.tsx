@@ -60,17 +60,6 @@ export const ResetIcon = ({ color, size = DEFAULT_SIZE }: SettingsIconProps): Re
 );
 
 /**
- * An arrow down onto a tray, for saving a backup file.
- * @param props - Component props, see {@link SettingsIconProps}
- * @returns The icon
- */
-export const DownloadIcon = ({ color, size = DEFAULT_SIZE }: SettingsIconProps): ReactElement => (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={STROKE_WIDTH} strokeLinecap="round" strokeLinejoin="round">
-        <Path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-    </Svg>
-);
-
-/**
  * An arrow up from a tray, for restoring from a backup file.
  * @param props - Component props, see {@link SettingsIconProps}
  * @returns The icon

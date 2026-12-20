@@ -126,6 +126,17 @@ export const GripIcon = ({ color, size = DEFAULT_SIZE, strokeWidth = DEFAULT_STR
 );
 
 /**
+ * An arrow down onto a tray, for saving a backup file.
+ * @param props - Component props, see {@link IconProps}
+ * @returns The icon
+ */
+export const DownloadIcon = ({ color, size = DEFAULT_SIZE, strokeWidth = DEFAULT_STROKE_WIDTH }: IconProps): ReactElement => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+        <Path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+    </Svg>
+);
+
+/**
  * A cloud, for the sync with the account.
  * @param props - Component props, see {@link IconProps}
  * @returns The icon
