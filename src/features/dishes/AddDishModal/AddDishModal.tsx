@@ -79,8 +79,8 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing, kind =
     }, [initialData, visible]);
 
     const addIngredient = (ingredient: Ingredient): void => {
+        // The picker shows those the dish has as already added and does not offer them.
         if (lines.some(line => line.ingredientId === ingredient.id)) {
-            messageAlert(t('alreadyAdded'), t('alreadyAddedMessage'), 'warning');
             return;
         }
         setLines([...lines, toDraftIngredient(ingredient)]);
@@ -200,6 +200,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing, kind =
                     {pickerVisible ? (
                         <IngredientPicker
                             ingredients={availableIngredients}
+                            addedIds={new Set(lines.map(line => line.ingredientId))}
                             onPick={addIngredient}
                             onClose={() => setPickerVisible(false)}
                         />
