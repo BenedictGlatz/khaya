@@ -71,7 +71,7 @@ describe('StoreSectionPicker', () => {
         await findByText('Dairy');
         // The bins, in section order: the second belongs to section 2.
         fireEvent.press(getAllByLabelText('StoreSectionPicker:deleteSection')[1]!);
-        fireEvent.press(getByText('common:confirm'));
+        fireEvent.press(getByText('common:delete'));
         await waitFor(() => expect(deleteSection).toHaveBeenCalledWith('2'));
         expect(onSelect).toHaveBeenCalledWith('2');
     });

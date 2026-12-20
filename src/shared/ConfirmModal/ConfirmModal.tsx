@@ -1,6 +1,6 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React from 'react';
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
@@ -23,6 +23,10 @@ export interface ConfirmModalProps {
     confirmText?: string;
     /** Label of the cancel button; defaults to "Cancel". */
     cancelText?: string;
+    /** An icon above the title. */
+    icon?: ReactNode;
+    /** Something is lost for good: the icon's wash and the confirm button in the error colour. */
+    danger?: boolean;
 }
 
 /**
@@ -40,17 +44,25 @@ const ConfirmModal = ({
     onConfirm,
     confirmText,
     cancelText,
+    icon,
+    danger = false,
 }: ConfirmModalProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(common);
     const styles = createStyles(colors);
 
     return (
-        <Dialog visible={visible} onClose={onCancel} title={title}>
+        <Dialog visible={visible} onClose={onCancel} title={title} icon={icon} iconTone={danger ? 'danger' : 'accent'}>
             <Text style={styles.message}>{message}</Text>
             <View style={styles.buttonsRow}>
-                <Button compact variant="secondary" title={cancelText || t('common:cancel')} onPress={onCancel} />
-                <Button compact title={confirmText || t('common:confirm')} onPress={onConfirm} testID="confirm-modal-confirm" />
+                <Button variant="secondary" style={styles.button} title={cancelText || t('common:cancel')} onPress={onCancel} />
+                <Button
+                    variant={danger ? 'danger' : 'primary'}
+                    style={styles.button}
+                    title={confirmText || t('common:confirm')}
+                    onPress={onConfirm}
+                    testID="confirm-modal-confirm"
+                />
             </View>
         </Dialog>
     );
@@ -66,8 +78,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     buttonsRow: {
         flexDirection: 'row',
-        justifyContent: 'flex-end',
         gap: 10,
+    },
+    // The two answers share the width evenly.
+    button: {
+        flex: 1,
+        paddingHorizontal: 12,
     },
 });
 

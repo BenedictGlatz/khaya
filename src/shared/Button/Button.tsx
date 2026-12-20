@@ -9,7 +9,7 @@ import { TEXT } from '@theme/typography';
 import { MIN_TOUCH_TARGET, SMALL_EDGE_WIDTH, smallSurface } from '@theme/surfaces';
 
 /** The look of a button: filled, on a surface, outlined, or only its text (a way out: Later). */
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost';
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
 
 // Height of a normal button; a compact one is the minimum touch target.
 const BUTTON_HEIGHT = 54;
@@ -64,6 +64,7 @@ const Button = ({
         variant === 'secondary' ? styles.secondaryButton : null,
         variant === 'outline' ? styles.outlineButton : null,
         variant === 'ghost' ? styles.ghostButton : null,
+        variant === 'danger' ? styles.dangerButton : null,
         disabled ? styles.disabledButton : null,
         style,
     ];
@@ -74,6 +75,7 @@ const Button = ({
         variant === 'secondary' ? styles.secondaryText : null,
         variant === 'outline' ? styles.outlineText : null,
         variant === 'ghost' ? styles.ghostText : null,
+        variant === 'danger' ? styles.dangerText : null,
         disabled ? styles.disabledText : null,
         textStyle,
     ];
@@ -126,12 +128,15 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         borderColor: colors.primary,
     },
     ghostButton: { backgroundColor: 'transparent' },
+    // Deleting: the error colour, its text in the page colour, which reads on it in both themes.
+    dangerButton: { backgroundColor: colors.error },
     disabledButton: { backgroundColor: colors.surfaceLight, borderColor: colors.surfaceLight },
     text: { ...TEXT.button },
     primaryText: { color: colors.onPrimary },
     secondaryText: { color: colors.text },
     outlineText: { color: colors.primaryText },
     ghostText: { color: colors.textSecondary },
+    dangerText: { color: colors.background },
     disabledText: { color: colors.textMuted },
 });
 

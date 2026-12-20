@@ -227,6 +227,9 @@ const StoreSectionPicker = ({ selected, onSelect, onDragChange }: StoreSectionPi
             {/* ConfirmModal rather than an Alert, so the confirmation also works on web. */}
             <ConfirmModal
                 visible={sectionToDelete !== null}
+                danger
+                icon={<TrashIcon color={colors.error} size={24} />}
+                confirmText={t('common:delete')}
                 title={t('deleteSection')}
                 message={t('deleteSectionMessage', {
                     name: sectionToDelete === null ? '' : sectionNames[sectionToDelete] || placeholderFor(sectionToDelete),

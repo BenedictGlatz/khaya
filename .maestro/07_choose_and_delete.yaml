@@ -57,7 +57,8 @@ appId: com.fitfuel.mobile
     id: "ingredients-selection-all"
 - tapOn:
     id: "ingredients-selection-delete"
-- tapOn: "(?i)(delete|löschen)"
+- tapOn:
+    id: "confirm-modal-confirm"
 - assertNotVisible:
     id: "ingredient-row-.*"
 - assertVisible:
@@ -88,7 +89,8 @@ appId: com.fitfuel.mobile
     id: "dishes-selection-all"
 - tapOn:
     id: "dishes-selection-delete"
-- tapOn: "(?i)(delete|löschen)"
+- tapOn:
+    id: "confirm-modal-confirm"
 - assertNotVisible:
     id: "dish-row-.*"
 - assertVisible:

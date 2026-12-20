@@ -10,6 +10,8 @@ import { CARD_PADDING, PAGE_PADDING, cardSurface } from '@theme/surfaces';
 
 // Wide enough for two buttons side by side, narrow enough to read as a dialog on a tablet.
 const DIALOG_MAX_WIDTH = 400;
+// The round wash behind a dialog's icon.
+const ICON_CIRCLE = 56;
 
 /** Props of {@link Dialog}. */
 export interface DialogProps {
@@ -23,6 +25,10 @@ export interface DialogProps {
     dismissOnBackdrop?: boolean;
     /** Lifts the dialog above the keyboard (iOS), for one with a text field. */
     avoidKeyboard?: boolean;
+    /** An icon above the title, on a soft round wash. */
+    icon?: ReactNode;
+    /** The wash behind the icon: the accent's, or the error colour's for something lost for good. */
+    iconTone?: 'accent' | 'danger';
     /** Extra layout for the card: its width, gaps. */
     style?: StyleProp<ViewStyle>;
     testID?: string;
@@ -36,7 +42,7 @@ export interface DialogProps {
  * @returns The dialog
  */
 const Dialog = ({
-    visible, onClose, title, children, dismissOnBackdrop = true, avoidKeyboard = false, style, testID,
+    visible, onClose, title, children, dismissOnBackdrop = true, avoidKeyboard = false, icon, iconTone = 'accent', style, testID,
 }: DialogProps): ReactElement => {
     const { colors, isDarkMode } = useTheme();
     const styles = createStyles(colors, isDarkMode);
@@ -53,6 +59,7 @@ const Dialog = ({
                     testID={testID ? `${testID}-backdrop` : undefined}
                 />
                 <View style={[styles.card, style]} testID={testID}>
+                    {icon ? <View style={[styles.icon, iconTone === 'danger' ? styles.iconDanger : null]}>{icon}</View> : null}
                     {title ? <Text style={styles.title} accessibilityRole="header">{title}</Text> : null}
                     {children}
                 </View>
@@ -74,6 +81,18 @@ const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.cr
         width: '100%',
         maxWidth: DIALOG_MAX_WIDTH,
         padding: CARD_PADDING + 4,
+    },
+    icon: {
+        width: ICON_CIRCLE,
+        height: ICON_CIRCLE,
+        borderRadius: ICON_CIRCLE / 2,
+        backgroundColor: colors.primarySoft,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: 16,
+    },
+    iconDanger: {
+        backgroundColor: colors.errorSoft,
     },
     title: {
         ...TEXT.cardTitle,

@@ -2,17 +2,12 @@ import React from 'react';
 import { render, fireEvent, waitFor, act } from '@testing-library/react-native';
 import { loadAllDishes, loadAllIngredients, deleteIngredient } from '@core/storage';
 import type { Dish, Ingredient } from '@core/storage/types';
-import { confirmAlert } from '@core/utils/confirmAlert';
 import { tapFeedback } from '@core/haptics';
 import IngredientsScreen from './IngredientsScreen';
 import { ThemeProvider } from '@theme/ThemeContext';
 
 jest.mock('@core/haptics', () => ({ tapFeedback: jest.fn() }));
 
-jest.mock('@core/utils/confirmAlert', () => ({
-    // Confirms straight away, as if the user tapped Delete.
-    confirmAlert: jest.fn((_title: string, _message: string, onConfirm: () => void) => onConfirm()),
-}));
 
 const renderScreen = () => render(<ThemeProvider><IngredientsScreen /></ThemeProvider>);
 
@@ -33,21 +28,18 @@ describe('IngredientsScreen', () => {
     });
 
     it('warns before deleting an ingredient that a dish still uses, naming the dish', async () => {
-        jest.mocked(confirmAlert).mockClear();
         jest.mocked(loadAllIngredients).mockResolvedValue([ingredient(7, 'Oats'), ingredient(8, 'Rice')]);
         const porridge: Dish = {
             id: 50, name: 'Porridge', servings: 1, ingredients: [{ ingredientId: 7, grams: 80 }],
             totalCalories: 0, totalProtein: 0, totalCarbs: 0, totalFat: 0, totalPrice: 0, createdAt: '', updatedAt: '',
         };
         jest.mocked(loadAllDishes).mockResolvedValue([porridge]);
-        const { findByText, getByTestId } = renderScreen();
+        const { findByText, getByTestId, getByText } = renderScreen();
 
         fireEvent(await findByText('Oats'), 'longPress');
         fireEvent.press(getByTestId('ingredients-selection-delete'));
-        await waitFor(() => expect(confirmAlert).toHaveBeenCalledTimes(1));
-        const message = jest.mocked(confirmAlert).mock.calls[0]?.[1];
-        expect(message).toContain('IngredientsScreen:deleteSelectedConfirm');
-        expect(message).toContain('IngredientsScreen:usedInDishes');
+        expect(await findByText(/IngredientsScreen:usedInDishes/)).toBeTruthy();
+        expect(getByText(/IngredientsScreen:deleteSelectedConfirm/)).toBeTruthy();
     });
 
     it('groups by store section, counts low and empty stock, and filters by it', async () => {
@@ -123,9 +115,7 @@ describe('IngredientsScreen', () => {
 
         fireEvent.press(getByTestId('ingredients-selection-delete'));
         // No dish uses them: the plain question, without a warning.
-        await waitFor(() => expect(confirmAlert).toHaveBeenCalledWith(
-            'IngredientsScreen:deleteTitle', 'IngredientsScreen:deleteSelectedConfirm', expect.any(Function),
-        ));
+        fireEvent.press(await findByText('common:delete'));
         await waitFor(() => expect(deleteIngredient).toHaveBeenCalledTimes(2));
         expect(deleteIngredient).toHaveBeenCalledWith(7);
         expect(deleteIngredient).toHaveBeenCalledWith(9);

@@ -8,14 +8,15 @@ import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
 import { loadAllDishes, loadAllIngredients, deleteIngredient, saveIngredient, updateIngredient, loadSectionNames } from '@core/storage';
 import type { Ingredient, IngredientInput, SectionNames } from '@core/storage/types';
-import { confirmAlert, messageAlert } from '@core/utils/confirmAlert';
+import { messageAlert } from '@core/utils/confirmAlert';
+import ConfirmModal from '@shared/ConfirmModal';
 import AddIngredientModal from '@features/ingredients/AddIngredientModal';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import SelectionBar from '@shared/SelectionBar';
 import ScreenHeader from '@shared/ScreenHeader';
 import IconButton from '@shared/IconButton';
 import EmptyState from '@shared/EmptyState';
-import { PlusIcon } from '@shared/icons';
+import { PlusIcon, TrashIcon } from '@shared/icons';
 import IngredientSectionCard from '@features/ingredients/IngredientSectionCard';
 import StockFilterTiles from '@features/ingredients/StockFilterTiles';
 import type { StockFilter } from '@features/ingredients/StockFilterTiles';
@@ -111,24 +112,29 @@ const IngredientsScreen = (): ReactElement => {
         return `${question}\n\n${t('usedInDishes', { names: listed })}`;
     };
 
-    // Deletes the chosen ingredients after asking once for all of them.
-    // confirmAlert, not Alert.alert with buttons: those buttons do nothing on web.
+    // The ingredients waiting for the answer to "delete?", with the question; null while not asking.
+    const [pendingDelete, setPendingDelete] = useState<{ ids: number[]; message: string } | null>(null);
+
+    // Asks once for all the chosen ingredients, in the app's own dialog.
     const handleDeleteSelected = async (): Promise<void> => {
         const ids = [...selection.selectedIds];
-        const count = ids.length;
-        const message = await deleteMessage(ids);
-        confirmAlert(t('deleteTitle', { count }), message, async () => {
-            let failures = 0;
-            for (const id of ids) {
-                const deleted = await deleteIngredient(id);
-                if (!deleted) failures += 1;
-            }
-            clearSelection();
-            reload();
-            if (failures > 0) {
-                messageAlert(t('common:error'), t('errorDelete'));
-            }
-        });
+        setPendingDelete({ ids, message: await deleteMessage(ids) });
+    };
+
+    // Deletes the ingredients the user agreed to delete.
+    const deletePending = async (): Promise<void> => {
+        const ids = pendingDelete?.ids ?? [];
+        setPendingDelete(null);
+        let failures = 0;
+        for (const id of ids) {
+            const deleted = await deleteIngredient(id);
+            if (!deleted) failures += 1;
+        }
+        clearSelection();
+        reload();
+        if (failures > 0) {
+            messageAlert(t('common:error'), t('errorDelete'));
+        }
     };
 
     const openModal = (ingredient: Ingredient | null): void => {
@@ -216,6 +222,17 @@ const IngredientsScreen = (): ReactElement => {
                     testIDPrefix="ingredients-selection"
                 />
             ) : null}
+
+            <ConfirmModal
+                visible={pendingDelete !== null}
+                danger
+                icon={<TrashIcon color={colors.error} size={24} />}
+                title={t('deleteTitle', { count: pendingDelete?.ids.length ?? 0 })}
+                message={pendingDelete?.message ?? ''}
+                confirmText={t('common:delete')}
+                onConfirm={deletePending}
+                onCancel={() => setPendingDelete(null)}
+            />
 
             <AddIngredientModal
                 visible={modalVisible}

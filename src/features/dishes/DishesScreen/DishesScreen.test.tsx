@@ -3,17 +3,12 @@ import { render, fireEvent, waitFor, act } from '@testing-library/react-native';
 import { loadAllDishes, deleteDish, getMealPlanForWeek } from '@core/storage';
 import type { WeekMealPlan } from '@core/storage/types';
 import type { Dish } from '@core/storage/types';
-import { confirmAlert } from '@core/utils/confirmAlert';
 import { tapFeedback } from '@core/haptics';
 import DishesScreen from './DishesScreen';
 import { ThemeProvider } from '@theme/ThemeContext';
 
 jest.mock('@core/haptics', () => ({ tapFeedback: jest.fn() }));
 
-jest.mock('@core/utils/confirmAlert', () => ({
-    // Confirms straight away, as if the user tapped Delete.
-    confirmAlert: jest.fn((_title: string, _message: string, onConfirm: () => void) => onConfirm()),
-}));
 
 const renderScreen = () => render(<ThemeProvider><DishesScreen /></ThemeProvider>);
 
@@ -81,7 +76,7 @@ describe('DishesScreen', () => {
         const pasta: Dish = { ...bowl, id: 5, name: 'Spaghetti Bolognese' };
         const curry: Dish = { ...bowl, id: 6, name: 'Curry' };
         jest.mocked(loadAllDishes).mockResolvedValue([bowl, pasta, curry]);
-        const { findByText, getByTestId, queryByTestId } = renderScreen();
+        const { findByText, getByTestId, queryByTestId, getByText } = renderScreen();
 
         // A long press shows the boxes, with the pressed dish chosen; nothing is deleted yet.
         fireEvent(await findByText('Chicken bowl'), 'longPress');
@@ -98,7 +93,9 @@ describe('DishesScreen', () => {
         expect(getByTestId('dish-check-6').props.accessibilityState).toEqual({ checked: true });
 
         fireEvent.press(getByTestId('dishes-selection-delete'));
-        expect(confirmAlert).toHaveBeenCalledWith('DishesScreen:deleteTitle', 'DishesScreen:deleteSelectedConfirm', expect.any(Function));
+        // The app's own dialog asks once, then deletes.
+        expect(getByText('DishesScreen:deleteSelectedConfirm')).toBeTruthy();
+        fireEvent.press(getByText('common:delete'));
         await waitFor(() => expect(deleteDish).toHaveBeenCalledTimes(2));
         expect(deleteDish).toHaveBeenCalledWith(4);
         expect(deleteDish).toHaveBeenCalledWith(6);

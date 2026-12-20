@@ -9,7 +9,9 @@ import { useTranslations } from '@i18n/useTranslations';
 import { loadAllDishes, deleteDish, saveDish, updateDish, getDishById, getMealPlanForWeek } from '@core/storage';
 import { addDays, toLocalISODate } from '@core/utils/dates';
 import type { Dish, DishInput } from '@core/storage/types';
-import { confirmAlert, messageAlert } from '@core/utils/confirmAlert';
+import { messageAlert } from '@core/utils/confirmAlert';
+import ConfirmModal from '@shared/ConfirmModal';
+import { PlusIcon, TrashIcon } from '@shared/icons';
 import AddDishModal from '@features/dishes/AddDishModal';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import SelectionBar from '@shared/SelectionBar';
@@ -18,7 +20,6 @@ import IconButton from '@shared/IconButton';
 import EmptyState from '@shared/EmptyState';
 import FilterChips from '@shared/FilterChips';
 import type { FilterChip } from '@shared/FilterChips';
-import { PlusIcon } from '@shared/icons';
 import DishGroupSection from '@features/dishes/DishGroupSection';
 import { groupDishesByMeal, usualMealOfDishes } from '../dishGroups';
 import type { DishGroupKey } from '../dishGroups';
@@ -112,23 +113,28 @@ const DishesScreen = (): ReactElement => {
         reloadDishes();
     };
 
-    // Deletes the chosen dishes after asking once for all of them.
-    // confirmAlert, not Alert.alert with buttons: those buttons do nothing on web.
+    // The dishes waiting for the answer to "delete?", or null while not asking.
+    const [pendingDelete, setPendingDelete] = useState<number[] | null>(null);
+
+    // Asks once for all the chosen dishes, in the app's own dialog.
     const handleDeleteSelected = (): void => {
-        const ids = [...selection.selectedIds];
-        const count = ids.length;
-        confirmAlert(t('deleteTitle', { count }), t('deleteSelectedConfirm', { count }), async () => {
-            let failures = 0;
-            for (const id of ids) {
-                const deleted = await deleteDish(id);
-                if (!deleted) failures += 1;
-            }
-            clearSelection();
-            reloadDishes();
-            if (failures > 0) {
-                messageAlert(t('common:error'), t('errorDelete'));
-            }
-        });
+        setPendingDelete([...selection.selectedIds]);
+    };
+
+    // Deletes the dishes the user agreed to delete.
+    const deletePending = async (): Promise<void> => {
+        const ids = pendingDelete ?? [];
+        setPendingDelete(null);
+        let failures = 0;
+        for (const id of ids) {
+            const deleted = await deleteDish(id);
+            if (!deleted) failures += 1;
+        }
+        clearSelection();
+        reloadDishes();
+        if (failures > 0) {
+            messageAlert(t('common:error'), t('errorDelete'));
+        }
     };
 
     const openAddModal = (): void => {
@@ -229,6 +235,17 @@ const DishesScreen = (): ReactElement => {
                     testIDPrefix="dishes-selection"
                 />
             ) : null}
+
+            <ConfirmModal
+                visible={pendingDelete !== null}
+                danger
+                icon={<TrashIcon color={colors.error} size={24} />}
+                title={t('deleteTitle', { count: pendingDelete?.length ?? 0 })}
+                message={t('deleteSelectedConfirm', { count: pendingDelete?.length ?? 0 })}
+                confirmText={t('common:delete')}
+                onConfirm={deletePending}
+                onCancel={() => setPendingDelete(null)}
+            />
 
             <AddDishModal
                 visible={modalVisible}
