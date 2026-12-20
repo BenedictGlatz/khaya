@@ -71,6 +71,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The settings menu in the redesign: a profile card on the accent with the chameleon's face, your name and phase (with its day), your daily calories, weight and protein, and the way to your profile and goals; below it the pages in cards with icons, the cloud row saying how the sync stands, and resetting in red.
 - The ingredients in the redesign: tiles counting all ingredients, those running low (less than a package left) and the empty ones, each a filter; the ingredients in one card per store section in the store's order, each with its calories, package size and its stock as a bar of packages. Search and add sit in the header.
 - The dishes in the redesign: a cookbook of tiles, two side by side, each with the meal's picture, the portions, calories, protein and a bar of the macros' share. The dishes are grouped by the meal they are planned for most often, chips show one meal only, and search and add sit in the header.
 - The shopping list in the redesign: an accent card at the top with what everything costs and how much of it is in the cart, one card listing what is left to buy by store section with what is ticked in an "In the cart" group, the ingredients the stock covers folded into an "Already here" row, and a wide "Confirm purchase" button with the price. An empty list shows the chameleon with a way to the planner.

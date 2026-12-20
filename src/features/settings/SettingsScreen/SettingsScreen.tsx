@@ -1,5 +1,6 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
-import React from 'react';
+import React, { useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import type { ReactElement } from 'react';
 import { View, StyleSheet, ScrollView, StatusBar, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -17,6 +18,9 @@ import ScreenHeader from '@shared/ScreenHeader';
 import IconButton from '@shared/IconButton';
 import { PAGE_PADDING } from '@theme/surfaces';
 import SettingsMenu from '@features/settings/SettingsMenu';
+import ProfileHero from '@features/settings/ProfileHero';
+import { useGoalProfile } from '@shared/useGoalProfile';
+import { phaseDay } from '@core/utils/phaseDates';
 import menuStrings from '@features/settings/SettingsMenu/SettingsMenu.i18n';
 import GeneralSettings from '@features/settings/GeneralSettings';
 import GoalSettings from '@features/settings/GoalSettings';
@@ -51,6 +55,18 @@ const SettingsScreen = ({ navigation, route }: RootScreenProps<'Settings'>): Rea
     const dataActions = useDataActions(navigation);
     const attention = syncAttention(useSyncSnapshot());
     const page = route.params?.page;
+    // The profile card of the menu: loaded again on coming back, as the
+    // profile or the goals may have changed meanwhile.
+    const goalProfile = useGoalProfile();
+    const { reload: reloadGoalProfile } = goalProfile;
+    useFocusEffect(
+        useCallback(() => {
+            void reloadGoalProfile();
+        }, [reloadGoalProfile]),
+    );
+    // The day of the phase, shown only while one runs.
+    const today = phaseDay(goalProfile.range, new Date());
+    const phaseDayShown = goalProfile.phase !== 'maintenance' && today.day > 0 && !today.done ? today : null;
 
     const handleTabPress = (tabId: TabId): void => {
         navigation.navigate('Tabs', { screen: TAB_ROUTES[tabId] });
@@ -82,12 +98,23 @@ const SettingsScreen = ({ navigation, route }: RootScreenProps<'Settings'>): Rea
                 return <ResetSettings actions={dataActions} />;
             default:
                 return (
-                    <SettingsMenu
-                        onOpen={openPage}
-                        showWebPages={HAS_WEB_PAGES}
-                        cloudAttention={attention}
-                        version={versionLabel(process.env.EXPO_PUBLIC_BUILD_ID)}
-                    />
+                    <View style={styles.menu}>
+                        <ProfileHero
+                            name={goalProfile.profile?.name ?? ''}
+                            phase={goalProfile.phase}
+                            phaseDay={phaseDayShown}
+                            calories={goalProfile.targets.calories}
+                            weight={goalProfile.weight}
+                            protein={goalProfile.targets.protein}
+                            onEdit={() => openPage('goals')}
+                        />
+                        <SettingsMenu
+                            onOpen={openPage}
+                            showWebPages={HAS_WEB_PAGES}
+                            cloudAttention={attention}
+                            version={versionLabel(process.env.EXPO_PUBLIC_BUILD_ID)}
+                        />
+                    </View>
                 );
         }
     };
@@ -130,6 +157,9 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     scroll: {
         flex: 1,
+    },
+    menu: {
+        gap: 20,
     },
     scrollContent: {
         paddingHorizontal: PAGE_PADDING,

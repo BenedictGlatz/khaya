@@ -32,6 +32,8 @@ export interface ThemeColors {
     warning: string;
     /** Errors and delete buttons. */
     error: string;
+    /** A soft wash of the error colour, behind a red icon. */
+    errorSoft: string;
     protein: string;
     carbs: string;
     fat: string;
@@ -64,6 +66,7 @@ export const darkTheme: ThemeColors = {
     success: '#22C55E',
     warning: '#F2B455',
     error: '#FF8A80',
+    errorSoft: 'rgba(255, 138, 128, 0.16)',
 
     protein: '#F59DBB',
     carbs: '#F2C46D',
@@ -97,6 +100,7 @@ export const lightTheme: ThemeColors = {
     success: '#16A34A',
     warning: '#9A5A00',
     error: '#B42318',
+    errorSoft: 'rgba(180, 35, 24, 0.12)',
 
     protein: '#B8336A',
     carbs: '#9A6200',

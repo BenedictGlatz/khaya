@@ -15,11 +15,11 @@ export const CHAMELEON_FOOT = { x: 0.51, y: 0.86 } as const;
 /** How it looks: watching (on the way) or delighted (the goal is reached). */
 export type ChameleonPose = 'idle' | 'happy';
 
-const INK = '#1E1C18';
-const WHITE = '#FFFFFF';
-const BLUSH = '#FF8FA3';
-const SHADE_SHARE = 0.42;
-const BELLY_SHARE = 0.62;
+export const INK = '#1E1C18';
+export const WHITE = '#FFFFFF';
+export const BLUSH = '#FF8FA3';
+export const SHADE_SHARE = 0.42;
+export const BELLY_SHARE = 0.62;
 
 /**
  * Mixes two colours, as the design does for the shading and the belly.
