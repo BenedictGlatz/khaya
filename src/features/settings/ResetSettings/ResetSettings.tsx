@@ -1,19 +1,24 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
 import { useTranslations } from '@i18n/useTranslations';
+import Card from '@shared/Card';
+import { TrashIcon } from '@shared/icons';
+import SettingsRow from '@features/settings/SettingsRow';
+import { settingsPageStyles } from '@features/settings/settingsStyles';
 import type { DataReset } from '@core/storage/types';
-import { createSettingsStyles } from '@features/settings/settingsStyles';
 import type { DataActions } from '@features/settings/SettingsScreen/useDataActions';
 import strings from './ResetSettings.i18n';
 
+const ICON_SIZE = 20;
+
 /** Props of {@link ResetSettings}. */
 export interface ResetSettingsProps {
-    /** What the buttons do. */
+    /** What the rows do. */
     actions: DataActions;
 }
 
@@ -26,68 +31,58 @@ const RESET_KEYS = {
 } as const satisfies Record<DataReset, { label: string; description: string }>;
 
 /**
- * The reset page: empty the planner, reset the dishes or the ingredients, or
- * clear all data. Every button asks before it deletes.
+ * The reset page (#243): empty the planner, reset the dishes or the
+ * ingredients, each a red row in one card, and clearing all data in a card of
+ * its own. Every row asks before it deletes.
  * @param props - Component props, see {@link ResetSettingsProps}
  * @returns The rendered page
  */
 const ResetSettings = ({ actions }: ResetSettingsProps): ReactElement => {
-    const { colors, isDarkMode } = useTheme();
+    const { colors } = useTheme();
     const { t } = useTranslations(strings);
-    const shared = createSettingsStyles(colors, isDarkMode);
     const styles = createStyles(colors);
+    const trash = <TrashIcon color={colors.error} size={ICON_SIZE} />;
 
     return (
         <View>
-            <Text style={[shared.settingDescription, styles.intro]}>{t('intro')}</Text>
-            {RESETS.map(part => (
-                <View key={part}>
-                    <TouchableOpacity
+            <Text style={styles.intro}>{t('intro')}</Text>
+            <Card style={[settingsPageStyles.rowsCard, styles.card]}>
+                {RESETS.map((part, index) => (
+                    <SettingsRow
+                        key={part}
                         testID={`settings-reset-${part}`}
-                        style={[shared.settingButton, styles.dangerButton]}
+                        icon={trash}
+                        title={t(RESET_KEYS[part].label)}
+                        hint={t(RESET_KEYS[part].description)}
                         onPress={() => actions.resetPart(part)}
-                    >
-                        <Text style={[shared.settingButtonText, styles.dangerText]}>{t(RESET_KEYS[part].label)}</Text>
-                    </TouchableOpacity>
-                    <Text style={[shared.settingDescription, styles.description]}>{t(RESET_KEYS[part].description)}</Text>
-                </View>
-            ))}
-            <TouchableOpacity
-                testID="settings-clear-all-data"
-                style={[shared.settingButton, styles.dangerButton, styles.clearAllButton]}
-                onPress={actions.clearData}
-            >
-                <Text style={[shared.settingButtonText, styles.clearAllText]}>{t('clearAllData')}</Text>
-            </TouchableOpacity>
-            <Text style={[shared.settingDescription, styles.description]}>{t('clearAllDataDescription')}</Text>
+                        danger
+                        divided={index > 0}
+                    />
+                ))}
+            </Card>
+            {/* Clearing everything is the largest step, so it stands apart. */}
+            <Card style={settingsPageStyles.rowsCard}>
+                <SettingsRow
+                    testID="settings-clear-all-data"
+                    icon={trash}
+                    title={t('clearAllData')}
+                    hint={t('clearAllDataDescription')}
+                    onPress={actions.clearData}
+                    danger
+                />
+            </Card>
         </View>
     );
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     intro: {
-        marginBottom: 20,
-        paddingHorizontal: 4,
-    },
-    dangerButton: {
-        borderWidth: 1,
-        borderColor: colors.error,
-    },
-    dangerText: {
-        color: colors.error,
-    },
-    // Clearing everything is the largest step: set apart, with a stronger border and text.
-    clearAllButton: {
-        borderWidth: 2,
-        marginTop: 16,
-    },
-    clearAllText: {
-        ...TEXT.button,
-        color: colors.error,
-    },
-    description: {
+        ...TEXT.secondary,
+        color: colors.textSecondary,
         marginBottom: 16,
-        paddingHorizontal: 16,
+    },
+    card: {
+        marginBottom: 18,
     },
 });
 

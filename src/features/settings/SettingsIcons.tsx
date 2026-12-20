@@ -69,3 +69,36 @@ export const ResetIcon = ({ color, size = DEFAULT_SIZE }: SettingsIconProps): Re
         <Path d="M3 3v5h5" />
     </Svg>
 );
+
+/**
+ * An arrow down onto a tray, for saving a backup file.
+ * @param props - Component props, see {@link SettingsIconProps}
+ * @returns The icon
+ */
+export const DownloadIcon = ({ color, size = DEFAULT_SIZE }: SettingsIconProps): ReactElement => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={STROKE_WIDTH} strokeLinecap="round" strokeLinejoin="round">
+        <Path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+    </Svg>
+);
+
+/**
+ * An arrow up from a tray, for restoring from a backup file.
+ * @param props - Component props, see {@link SettingsIconProps}
+ * @returns The icon
+ */
+export const UploadIcon = ({ color, size = DEFAULT_SIZE }: SettingsIconProps): ReactElement => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={STROKE_WIDTH} strokeLinecap="round" strokeLinejoin="round">
+        <Path d="M12 20V9M7 14l5-5 5 5M5 4h14" />
+    </Svg>
+);
+
+/**
+ * A sprout, for the sample data.
+ * @param props - Component props, see {@link SettingsIconProps}
+ * @returns The icon
+ */
+export const SproutIcon = ({ color, size = DEFAULT_SIZE }: SettingsIconProps): ReactElement => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={STROKE_WIDTH} strokeLinecap="round" strokeLinejoin="round">
+        <Path d="M12 21v-9M12 12c0-4-3-6-7-6 0 4 3 6 7 6ZM12 14c0-4 3-6 7-6 0 4-3 6-7 6Z" />
+    </Svg>
+);

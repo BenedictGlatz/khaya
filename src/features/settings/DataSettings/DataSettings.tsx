@@ -1,60 +1,71 @@
-/* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
-import { createSettingsStyles } from '@features/settings/settingsStyles';
+import Card from '@shared/Card';
+import SectionHeader from '@shared/SectionHeader';
+import SettingsRow from '@features/settings/SettingsRow';
+import { DownloadIcon, SproutIcon, UploadIcon } from '@features/settings/SettingsIcons';
+import { settingsPageStyles } from '@features/settings/settingsStyles';
 import type { DataActions } from '@features/settings/SettingsScreen/useDataActions';
 import strings from './DataSettings.i18n';
 
+const ICON_SIZE = 22;
+
 /** Props of {@link DataSettings}. */
 export interface DataSettingsProps {
-    /** What the buttons do. */
+    /** What the rows do. */
     actions: DataActions;
 }
 
 /**
- * The data and backup page: export and restore a backup file, and the sample data.
+ * The data and backup page (#243): export and restore a backup file, and the
+ * sample data, each a row with its icon in a card.
  * @param props - Component props, see {@link DataSettingsProps}
  * @returns The rendered page
  */
 const DataSettings = ({ actions }: DataSettingsProps): ReactElement => {
-    const { colors, isDarkMode } = useTheme();
+    const { colors } = useTheme();
     const { t } = useTranslations(strings);
-    const shared = createSettingsStyles(colors, isDarkMode);
 
     return (
         <View>
-            <View style={shared.section}>
-                <Text style={shared.sectionTitle}>{t('backup')}</Text>
-                <TouchableOpacity testID="settings-export-data" style={shared.settingButton} onPress={() => { void actions.exportData(); }}>
-                    <Text style={shared.settingButtonText}>{t('exportData')}</Text>
-                </TouchableOpacity>
-                <Text style={[shared.settingDescription, styles.description]}>{t('exportDescription')}</Text>
-
-                <TouchableOpacity testID="settings-restore-data" style={shared.settingButton} onPress={() => { void actions.restoreData(); }}>
-                    <Text style={shared.settingButtonText}>{t('restoreData')}</Text>
-                </TouchableOpacity>
-                <Text style={[shared.settingDescription, styles.description]}>{t('restoreDescription')}</Text>
+            <View style={settingsPageStyles.section}>
+                <SectionHeader title={t('backup')} />
+                <Card style={settingsPageStyles.rowsCard}>
+                    <SettingsRow
+                        testID="settings-export-data"
+                        icon={<DownloadIcon color={colors.primaryText} size={ICON_SIZE} />}
+                        title={t('exportData')}
+                        hint={t('exportDescription')}
+                        onPress={() => { void actions.exportData(); }}
+                    />
+                    <SettingsRow
+                        testID="settings-restore-data"
+                        icon={<UploadIcon color={colors.primaryText} size={ICON_SIZE} />}
+                        title={t('restoreData')}
+                        hint={t('restoreDescription')}
+                        onPress={() => { void actions.restoreData(); }}
+                        divided
+                    />
+                </Card>
             </View>
 
-            <View style={shared.section}>
-                <Text style={shared.sectionTitle}>{t('sampleData')}</Text>
-                <TouchableOpacity testID="settings-seed" style={shared.settingButton} onPress={() => { void actions.seedSampleData(); }}>
-                    <Text style={shared.settingButtonText}>{t('seedSampleData')}</Text>
-                </TouchableOpacity>
-                <Text style={[shared.settingDescription, styles.description]}>{t('seedDescription')}</Text>
+            <View style={settingsPageStyles.section}>
+                <SectionHeader title={t('sampleData')} />
+                <Card style={settingsPageStyles.rowsCard}>
+                    <SettingsRow
+                        testID="settings-seed"
+                        icon={<SproutIcon color={colors.primaryText} size={ICON_SIZE} />}
+                        title={t('seedSampleData')}
+                        hint={t('seedDescription')}
+                        onPress={() => { void actions.seedSampleData(); }}
+                    />
+                </Card>
             </View>
         </View>
     );
 };
-
-const styles = StyleSheet.create({
-    description: {
-        marginBottom: 16,
-        paddingHorizontal: 16,
-    },
-});
 
 export default DataSettings;

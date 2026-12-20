@@ -2,7 +2,7 @@
 import { StyleSheet } from 'react-native';
 import type { ThemeColors } from '@theme/colors';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
-import { LIST_ITEM_GAP, LIST_ITEM_PADDING, listItemSurface, smallSurface } from '@theme/surfaces';
+import { LIST_ITEM_GAP, LIST_ITEM_PADDING, SECTION_GAP, listItemSurface, smallSurface } from '@theme/surfaces';
 
 /**
  * The styles every part of the settings screen shares: section titles, the
@@ -67,7 +67,46 @@ export const createSettingsStyles = (colors: ThemeColors, isDarkMode: boolean) =
         ...TEXT.link,
         color: colors.primaryText,
     },
+    // A setting inside a card of the redesign (#243): rows share the card, a line between them.
+    cardRow: {
+        paddingVertical: 14,
+    },
+    cardRowInline: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+    },
+    cardRowDivider: {
+        borderTopWidth: 1.5,
+        borderTopColor: colors.line,
+    },
+    cardRowText: {
+        flex: 1,
+    },
+    cardRowTitle: {
+        ...TEXT.cardTitle,
+        fontSize: 17,
+        lineHeight: 22,
+        color: colors.text,
+    },
+    cardRowHint: {
+        ...TEXT.label,
+        fontFamily: FONT_FAMILY.body600,
+        color: colors.textSecondary,
+        marginTop: 2,
+    },
 });
 
 /** The shared settings styles, as {@link createSettingsStyles} builds them. */
 export type SettingsStyles = ReturnType<typeof createSettingsStyles>;
+
+/** Layout of the redesigned settings pages (#243), the same in every theme. */
+export const settingsPageStyles = StyleSheet.create({
+    section: {
+        marginBottom: SECTION_GAP - 6,
+    },
+    // A card of rows: the rows bring their own height, so only the sides are padded.
+    rowsCard: {
+        paddingVertical: 0,
+    },
+});

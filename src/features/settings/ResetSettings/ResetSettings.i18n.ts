@@ -10,7 +10,7 @@ export default defineTranslations('ResetSettings', {
         resetDishesDescription: 'Deletes all dishes, with the planner and the week presets. Ingredients stay.',
         resetIngredients: 'Reset ingredients & store sections',
         resetIngredientsDescription: 'Deletes all ingredients and store sections, with the dishes, the planner and the week presets.',
-        clearAllData: 'Clear All Data',
+        clearAllData: 'Clear all data',
         clearAllDataDescription: 'Deletes everything, your profile and weights too, and starts the app over.',
     },
     de: {

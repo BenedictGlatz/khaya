@@ -10,24 +10,26 @@ export interface SettingToggleRowProps {
     description: string;
     value: boolean;
     onValueChange: (value: boolean) => void;
+    /** A line above the row, for every row after the first in a card. */
+    divided?: boolean;
     /** Handle on the switch for end-to-end tests. */
     testID?: string;
 }
 
 /**
- * A setting card with a label, a description and an on/off switch.
+ * A setting in a card (#243): its name, a line on what it does, and an on/off switch.
  * @param props - Component props, see {@link SettingToggleRowProps}
  * @returns The rendered row
  */
-const SettingToggleRow = ({ label, description, value, onValueChange, testID }: SettingToggleRowProps): ReactElement => {
+const SettingToggleRow = ({ label, description, value, onValueChange, divided = false, testID }: SettingToggleRowProps): ReactElement => {
     const { colors, isDarkMode } = useTheme();
     const styles = createSettingsStyles(colors, isDarkMode);
 
     return (
-        <View style={styles.settingItem}>
-            <View style={styles.settingText}>
-                <Text style={styles.settingLabel}>{label}</Text>
-                <Text style={styles.settingDescription}>{description}</Text>
+        <View style={[styles.cardRow, styles.cardRowInline, divided ? styles.cardRowDivider : null]}>
+            <View style={styles.cardRowText}>
+                <Text style={styles.cardRowTitle}>{label}</Text>
+                <Text style={styles.cardRowHint}>{description}</Text>
             </View>
             <Switch
                 value={value}

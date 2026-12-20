@@ -5,11 +5,16 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
+import { TEXT } from '@theme/typography';
+import { SMALL_EDGE_WIDTH } from '@theme/surfaces';
+import { useTranslations } from '@i18n/useTranslations';
 import i18n, { LANGUAGE_STORAGE_KEY, SUPPORTED_LANGUAGES } from '@i18n/i18n';
 import type { SupportedLanguage } from '@i18n/i18n';
-import { useTranslations } from '@i18n/useTranslations';
 import { createSettingsStyles } from '@features/settings/settingsStyles';
 import strings from './LanguagePicker.i18n';
+
+// The design's pill buttons.
+const PILL_HEIGHT = 44;
 
 // Switches the app's language and remembers the choice for the next start.
 const chooseLanguage = async (language: SupportedLanguage): Promise<void> => {
@@ -18,7 +23,8 @@ const chooseLanguage = async (language: SupportedLanguage): Promise<void> => {
 };
 
 /**
- * The language card and one button per supported language, the current one outlined.
+ * The language, as a row of a settings card (#243): its name, a line on what
+ * it does, and a pill per supported language, the current one filled.
  * @returns The rendered picker
  */
 const LanguagePicker = (): ReactElement => {
@@ -28,52 +34,55 @@ const LanguagePicker = (): ReactElement => {
     const styles = createStyles(colors);
 
     return (
-        <>
-            <View style={shared.settingItem}>
-                <View style={shared.settingText}>
-                    <Text style={shared.settingLabel}>{t('label')}</Text>
-                    <Text style={shared.settingDescription}>{t('description')}</Text>
-                </View>
-            </View>
-            <View style={styles.buttonRow}>
+        <View style={shared.cardRow}>
+            <Text style={shared.cardRowTitle}>{t('label')}</Text>
+            <Text style={shared.cardRowHint}>{t('description')}</Text>
+            <View style={styles.pills}>
                 {SUPPORTED_LANGUAGES.map(language => {
                     const isSelected = currentLanguage === language;
                     return (
                         <TouchableOpacity
                             key={language}
-                            style={[shared.settingItem, styles.languageButton, isSelected ? styles.languageButtonSelected : null]}
+                            style={[styles.pill, isSelected ? styles.pillSelected : null]}
                             onPress={() => { void chooseLanguage(language); }}
                             accessibilityRole="button"
                             accessibilityState={{ selected: isSelected }}
                             testID={`language-${language}`}
                         >
-                            <Text style={[shared.settingLabel, styles.languageText]}>{t(language)}</Text>
+                            <Text style={[styles.pillText, isSelected ? styles.pillTextSelected : null]}>{t(language)}</Text>
                         </TouchableOpacity>
                     );
                 })}
             </View>
-        </>
+        </View>
     );
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
-    buttonRow: {
+    pills: {
         flexDirection: 'row',
-        gap: 8,
-        marginTop: 8,
+        gap: 10,
+        marginTop: 12,
     },
-    languageButton: {
-        flex: 1,
+    pill: {
+        height: PILL_HEIGHT,
+        paddingHorizontal: 22,
+        borderRadius: PILL_HEIGHT / 2,
+        borderWidth: SMALL_EDGE_WIDTH,
+        borderColor: colors.edge,
+        backgroundColor: colors.surfaceLight,
         justifyContent: 'center',
-        alignItems: 'center',
-        borderWidth: 2,
-        borderColor: 'transparent',
     },
-    languageButtonSelected: {
+    pillSelected: {
+        backgroundColor: colors.primary,
         borderColor: colors.primary,
     },
-    languageText: {
-        textAlign: 'center',
+    pillText: {
+        ...TEXT.link,
+        color: colors.text,
+    },
+    pillTextSelected: {
+        color: colors.onPrimary,
     },
 });
 
