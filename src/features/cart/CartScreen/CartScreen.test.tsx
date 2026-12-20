@@ -5,9 +5,8 @@ import type { Dish, Ingredient } from '@core/storage/types';
 
 jest.mock('@core/share', () => ({ shareText: jest.fn().mockResolvedValue('shared') }));
 import { shareText } from '@core/share';
-jest.mock('@shared/TopFade', () => ({ setTopFadeHidden: jest.fn() }));
-jest.mock('@shared/pageTint', () => ({ setPageTint: jest.fn() }));
-import { setTopFadeHidden } from '@shared/TopFade';
+jest.mock('@shared/pageTint', () => ({ setRouteTint: jest.fn() }));
+import { setRouteTint } from '@shared/pageTint';
 import CartScreen from './CartScreen';
 import { ThemeProvider } from '@theme/ThemeContext';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -88,13 +87,14 @@ describe('CartScreen', () => {
         jest.mocked(loadAllDishes).mockResolvedValue([riceBowl]);
         jest.mocked(loadAllIngredients).mockResolvedValue([rice]);
 
-        const { findByText, getByTestId } = renderScreen();
+        const { findByText, getByTestId, queryByTestId } = renderScreen();
         await findByText('Rice');
-        expect(setTopFadeHidden).toHaveBeenLastCalledWith(true);
+        expect(queryByTestId('top-fade')).toBeNull();
+        await waitFor(() => expect(setRouteTint).toHaveBeenLastCalledWith('Cart', expect.stringMatching(/^#/)));
 
-        // Scrolled down, the fade stays away: the cart has none at all.
+        // Scrolled down, the fade stays away: the cart has none while its header shows.
         fireEvent.scroll(getByTestId('cart-list'), { nativeEvent: { contentOffset: { y: 400 } } });
-        expect(setTopFadeHidden).toHaveBeenLastCalledWith(true);
+        expect(queryByTestId('top-fade')).toBeNull();
         expect(getByTestId('cart-status-strip')).toHaveStyle({ height: 47 });
     });
 

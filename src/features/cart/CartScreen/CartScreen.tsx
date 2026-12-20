@@ -1,11 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 import { View, Text, StatusBar, ScrollView, TouchableOpacity } from 'react-native';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Edge } from 'react-native-safe-area-context';
-import { setTopFadeHidden } from '@shared/TopFade';
-import { setPageTint } from '@shared/pageTint';
+import { setRouteTint } from '@shared/pageTint';
 import { TOP_FADE_HEIGHT } from '@core/constants';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { useTheme } from '@theme/ThemeContext';
@@ -30,6 +29,7 @@ import { messageAlert } from '@core/utils/confirmAlert';
 import { useDragReorder } from '@shared/useDragReorder';
 import { usePauseTabSwipe } from '@navigation/usePauseTabSwipe';
 import { UNSECTIONED_KEY } from '@core/calculations';
+import TopFade from '@shared/TopFade';
 
 // Bottom padding of the list: room for the bottom nav, or less when the
 // purchase footer already sits above it.
@@ -39,6 +39,9 @@ const LIST_PADDING_WITHOUT_FOOTER = 40;
 const SIDE_EDGES: readonly Edge[] = ['left', 'right'];
 // Extra room between the status bar and the hero's title.
 const HERO_ROOM_UNDER_STATUS_BAR = 12;
+
+// The cart's route in the tab pager, under which it asks for its tint.
+const CART_ROUTE = 'Cart';
 
 /**
  * Shopping cart (#243): what the meals planned for the next seven days need,
@@ -85,24 +88,19 @@ const CartScreen = (): ReactElement => {
     );
 
     // The hero runs up under the status bar. The cart needs no dark fade there:
-    // it is hidden as long as the cart is the shown tab, and the strip under the
-    // status bar is painted in the hero's colour instead (see `statusStrip`).
+    // it draws none while the hero shows, and the strip under the status bar is
+    // painted in the hero's colour instead (see `statusStrip`).
     const insets = useSafeAreaInsets();
     const topInset = insets.top + TOP_FADE_HEIGHT;
     const showsHero = !cart.loading && cart.items.length > 0;
     // iOS tints the status bar's edge from the page, not from the app: in the
     // green while the list's header shows, so no dark band fades into it.
     const heroColor = showsHero ? colors.primary : null;
-    useFocusEffect(
-        useCallback(() => {
-            setTopFadeHidden(true);
-            setPageTint(heroColor);
-            return () => {
-                setTopFadeHidden(false);
-                setPageTint(null);
-            };
-        }, [heroColor]),
-    );
+    // The tab bar applies it while the cart is the page the pager shows.
+    useEffect(() => {
+        setRouteTint(CART_ROUTE, heroColor);
+        return () => setRouteTint(CART_ROUTE, null);
+    }, [heroColor]);
 
     const handleConfirmPurchase = async (): Promise<void> => {
         setConfirmVisible(false);
@@ -267,6 +265,8 @@ const CartScreen = (): ReactElement => {
                 onCancel={() => setConfirmVisible(false)}
             />
 
+            {/* Under the status bar: the list's green header runs up to the edge; without it, content fades out there. */}
+            {showsHero ? null : <TopFade />}
         </SafeAreaView>
     );
 };

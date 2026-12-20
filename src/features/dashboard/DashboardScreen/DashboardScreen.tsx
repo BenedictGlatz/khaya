@@ -29,6 +29,7 @@ import type { HomeCardKey, HomeCards } from '@core/utils/homeCards';
 import WaterCard from '@features/dashboard/WaterCard';
 import { useWater } from '@features/dashboard/useWater';
 import IconButton from '@shared/IconButton';
+import TopFade from '@shared/TopFade';
 
 /**
  * The home screen: a greeting, then the cards the user keeps on Start, in their order
@@ -156,6 +157,8 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                 {homeCards.order.filter(card => !homeCards.hidden.includes(card)).map(renderCard)}
             </ScrollView>
 
+            {/* Content scrolled up fades out under the status bar; drawn by the screen, so it moves with a swipe. */}
+            <TopFade />
         </SafeAreaView>
     );
 };

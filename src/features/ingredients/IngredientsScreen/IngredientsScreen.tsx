@@ -32,6 +32,7 @@ import { dishesUsing, namedDishes } from '@features/ingredients/ingredientUse';
 import { FLOATING_BUTTON_CLEARANCE, TOP_FADE_HEIGHT } from '@core/constants';
 import SearchField, { SearchIcon } from '@shared/SearchField';
 import { matchesSearch } from '@core/utils/search';
+import TopFade from '@shared/TopFade';
 
 // Alphabetical, ignoring case and accents ("apple" next to "Äpfel").
 const byName = (a: Ingredient, b: Ingredient): number => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
@@ -242,6 +243,8 @@ const IngredientsScreen = (): ReactElement => {
                 isEditing={editingIngredient !== null}
             />
 
+            {/* Content scrolled up fades out under the status bar; drawn by the screen, so it moves with a swipe. */}
+            <TopFade />
         </SafeAreaView>
     );
 };

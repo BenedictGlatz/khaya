@@ -13,6 +13,7 @@ import strings from './WelcomeScreen.i18n';
 import { TOP_FADE_HEIGHT } from '@core/constants';
 import { PAGE_PADDING } from '@theme/surfaces';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
+import TopFade from '@shared/TopFade';
 
 // The design's big round chameleon.
 const BADGE_SIZE = 224;
@@ -43,6 +44,8 @@ const WelcomeScreen = ({ navigation }: RootScreenProps<'Welcome'>): ReactElement
             <View style={styles.footer}>
                 <Button title={t('getStarted')} onPress={() => navigation.navigate('ProfileSetup')} testID="welcome-get-started" />
             </View>
+            {/* Content scrolled up fades out under the status bar; drawn by the screen, so it moves with a swipe. */}
+            <TopFade />
         </SafeAreaView>
     );
 };

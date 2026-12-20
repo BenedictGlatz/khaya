@@ -3,7 +3,10 @@ import { render, fireEvent, act } from '@testing-library/react-native';
 import type { MaterialTopTabBarProps } from '@react-navigation/material-top-tabs';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from '@theme/ThemeContext';
+import { setPageTint, setRouteTint } from '@shared/pageTint';
 import PagerTabBar from './PagerTabBar';
+
+jest.mock('@shared/pageTint', () => ({ ...jest.requireActual('@shared/pageTint'), setPageTint: jest.fn() }));
 
 // An iPhone with a home indicator.
 const SAFE_AREA = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 47, left: 0, right: 0, bottom: 34 } };
@@ -51,5 +54,16 @@ describe('PagerTabBar', () => {
         movePager(2.6);
         expect(isHighlighted(getByTestId('tab-dishes'))).toBe(true);
         expect(isHighlighted(getByTestId('tab-home'))).toBe(false);
+    });
+
+    it('tints the strip under the status bar for the cart as soon as a swipe passes halfway to it', () => {
+        act(() => setRouteTint('Cart', '#B5E550'));
+        const { movePager } = renderBar('Diet');
+        expect(setPageTint).toHaveBeenLastCalledWith(null);
+        movePager(0.6);
+        expect(setPageTint).toHaveBeenLastCalledWith('#B5E550');
+        movePager(1.6);
+        expect(setPageTint).toHaveBeenLastCalledWith(null);
+        act(() => setRouteTint('Cart', null));
     });
 });

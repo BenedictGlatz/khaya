@@ -35,6 +35,7 @@ import { useSettings } from './useSettings';
 import { useDataActions } from './useDataActions';
 import strings from './SettingsScreen.i18n';
 import { TOP_FADE_HEIGHT } from '@core/constants';
+import TopFade from '@shared/TopFade';
 
 // The cloud sync, the weight import and Claude work on the web app's account, so only the web app has those pages.
 const HAS_WEB_PAGES = Platform.OS === 'web';
@@ -155,6 +156,8 @@ const SettingsScreen = ({ navigation, route }: RootScreenProps<'Settings'>): Rea
             </ScrollView>
 
             <BottomNav activeTab="home" onTabPress={handleTabPress} />
+            {/* Content scrolled up fades out under the status bar; drawn by the screen, so it moves with a swipe. */}
+            <TopFade />
         </SafeAreaView>
     );
 };

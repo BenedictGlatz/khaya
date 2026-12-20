@@ -27,6 +27,7 @@ import { TOP_FADE_HEIGHT } from '@core/constants';
 import BirthdayField from '@features/profile/BirthdayField';
 import { TEXT } from '@theme/typography';
 import { PAGE_PADDING, SECTION_GAP } from '@theme/surfaces';
+import TopFade from '@shared/TopFade';
 
 /**
  * The profile form (#243), in cards: personal data, the hours of a typical day
@@ -169,6 +170,8 @@ const ProfileSetupScreen = ({ navigation }: RootScreenProps<'ProfileSetup'>): Re
             </View>
 
             {form.isFirstSetup ? null : <BottomNav activeTab="home" onTabPress={handleTabPress} />}
+            {/* Content scrolled up fades out under the status bar; drawn by the screen, so it moves with a swipe. */}
+            <TopFade />
         </SafeAreaView>
     );
 };
