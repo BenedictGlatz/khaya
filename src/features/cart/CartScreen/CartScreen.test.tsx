@@ -6,6 +6,7 @@ import type { Dish, Ingredient } from '@core/storage/types';
 jest.mock('@core/share', () => ({ shareText: jest.fn().mockResolvedValue('shared') }));
 import { shareText } from '@core/share';
 jest.mock('@shared/TopFade', () => ({ setTopFadeHidden: jest.fn() }));
+jest.mock('@shared/pageTint', () => ({ setPageTint: jest.fn() }));
 import { setTopFadeHidden } from '@shared/TopFade';
 import CartScreen from './CartScreen';
 import { ThemeProvider } from '@theme/ThemeContext';

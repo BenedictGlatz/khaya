@@ -5,6 +5,7 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Edge } from 'react-native-safe-area-context';
 import { setTopFadeHidden } from '@shared/TopFade';
+import { setPageTint } from '@shared/pageTint';
 import { TOP_FADE_HEIGHT } from '@core/constants';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { useTheme } from '@theme/ThemeContext';
@@ -88,11 +89,18 @@ const CartScreen = (): ReactElement => {
     const insets = useSafeAreaInsets();
     const topInset = insets.top + TOP_FADE_HEIGHT;
     const showsHero = !cart.loading && cart.items.length > 0;
+    // iOS tints the status bar's edge from the page, not from the app: in the
+    // green while the list's header shows, so no dark band fades into it.
+    const heroColor = showsHero ? colors.primary : null;
     useFocusEffect(
         useCallback(() => {
             setTopFadeHidden(true);
-            return () => setTopFadeHidden(false);
-        }, []),
+            setPageTint(heroColor);
+            return () => {
+                setTopFadeHidden(false);
+                setPageTint(null);
+            };
+        }, [heroColor]),
     );
 
     const handleConfirmPurchase = async (): Promise<void> => {
