@@ -94,7 +94,9 @@ export const initDatabase = async (): Promise<SQLiteDatabase> => {
                 date TEXT NOT NULL UNIQUE,
                 weight REAL NOT NULL,
                 timestamp TEXT NOT NULL,
-                source TEXT
+                source TEXT,
+                body_fat REAL,
+                body_fat_source TEXT
             );
 
             CREATE TABLE IF NOT EXISTS weight_deletions (
@@ -223,11 +225,18 @@ const ensureIngredientSchema = async (database: SQLiteDatabase): Promise<void> =
     }
 };
 
-// Where a weigh-in came from (#259) came after the table.
+// Where a weigh-in came from (#259) and the day's body fat (#319) came after the table.
 const ensureWeightSchema = async (database: SQLiteDatabase): Promise<void> => {
     const tableInfo = await database.getAllAsync<ColumnInfo>('PRAGMA table_info(weight_history)');
-    if (!tableInfo.some((column) => column.name === 'source')) {
+    const columnNames = tableInfo.map((column) => column.name);
+    if (!columnNames.includes('source')) {
         await database.execAsync('ALTER TABLE weight_history ADD COLUMN source TEXT;');
+    }
+    if (!columnNames.includes('body_fat')) {
+        await database.execAsync('ALTER TABLE weight_history ADD COLUMN body_fat REAL;');
+    }
+    if (!columnNames.includes('body_fat_source')) {
+        await database.execAsync('ALTER TABLE weight_history ADD COLUMN body_fat_source TEXT;');
     }
 };
 

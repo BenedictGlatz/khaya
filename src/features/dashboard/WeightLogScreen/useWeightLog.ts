@@ -6,7 +6,7 @@ import { importHealthWeights } from '@core/healthImport';
 import { toLocalISODate } from '@core/utils/dates';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { latestEntry } from '@features/dashboard/weightChartData';
-import { parseWeight } from '@features/dashboard/weightEntry';
+import { INVALID_BODY_FAT, bodyFatToSave, parseWeight } from '@features/dashboard/weightEntry';
 import { groupWeighInsByMonth } from '@features/dashboard/weighInList';
 import type { WeighInMonth } from '@features/dashboard/weighInList';
 
@@ -19,6 +19,8 @@ export interface WeighInDraft {
     date: ISODate;
     weightText: string;
     source: WeightSource;
+    /** The body fat in % as typed (#319); empty for none. */
+    bodyFatText: string;
 }
 
 /** What {@link useWeightLog} hands the weight page. */
@@ -40,9 +42,12 @@ export interface WeightLogState {
     draft: WeighInDraft | null;
     /** Whether the draft's weight is not a weight; shown once Save was tried. */
     invalidWeight: boolean;
+    /** Whether the draft's body fat is neither empty nor a body fat; shown once Save was tried. */
+    invalidBodyFat: boolean;
     startEdit: (entry: WeightEntry) => void;
     setDraftDate: (date: ISODate) => void;
     setDraftWeight: (text: string) => void;
+    setDraftBodyFat: (text: string) => void;
     cancelEdit: () => void;
     /** Saves the draft, moving it when its day changed; false when its weight is not one. */
     saveEdit: () => Promise<boolean>;
@@ -57,6 +62,7 @@ export const useWeightLog = (): WeightLogState => {
     const [history, setHistory] = useState<WeightHistory>({});
     const [draft, setDraft] = useState<WeighInDraft | null>(null);
     const [invalidWeight, setInvalidWeight] = useState(false);
+    const [invalidBodyFat, setInvalidBodyFat] = useState(false);
 
     const reload = useCallback(async (): Promise<void> => {
         try {
@@ -83,18 +89,25 @@ export const useWeightLog = (): WeightLogState => {
 
     const startEdit = (entry: WeightEntry): void => {
         setInvalidWeight(false);
-        setDraft({ original: entry, date: entry.date, weightText: String(entry.weight), source: entry.source ?? 'manual' });
+        setInvalidBodyFat(false);
+        setDraft({
+            original: entry,
+            date: entry.date,
+            weightText: String(entry.weight),
+            source: entry.source ?? 'manual',
+            bodyFatText: entry.bodyFat ? String(entry.bodyFat.percent) : '',
+        });
     };
 
     const saveEdit = async (): Promise<boolean> => {
         if (!draft) return false;
         const weight = parseWeight(draft.weightText);
-        if (weight === null) {
-            setInvalidWeight(true);
-            return false;
-        }
+        const bodyFat = bodyFatToSave(draft.bodyFatText, draft.original.bodyFat);
+        setInvalidWeight(weight === null);
+        setInvalidBodyFat(bodyFat === INVALID_BODY_FAT);
+        if (weight === null || bodyFat === INVALID_BODY_FAT) return false;
         // A corrected weigh-in keeps where it came from; moved to another day, the old day is cleared.
-        const saved = await saveWeightEntry(draft.date, weight, draft.source);
+        const saved = await saveWeightEntry(draft.date, weight, draft.source, bodyFat);
         if (saved && draft.date !== draft.original.date) await deleteWeightEntry(draft.original.date);
         setDraft(null);
         await reload();
@@ -112,9 +125,11 @@ export const useWeightLog = (): WeightLogState => {
         remove,
         draft,
         invalidWeight,
+        invalidBodyFat,
         startEdit,
         setDraftDate: date => setDraft(current => (current ? { ...current, date } : current)),
         setDraftWeight: text => setDraft(current => (current ? { ...current, weightText: text } : current)),
+        setDraftBodyFat: text => setDraft(current => (current ? { ...current, bodyFatText: text } : current)),
         cancelEdit: () => setDraft(null),
         saveEdit,
     };

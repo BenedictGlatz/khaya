@@ -355,7 +355,8 @@ export const TOOLS: readonly Tool[] = withTargetChecks([
         description: 'The user\'s weigh-ins in a range of days (default: the last 90), oldest first, with the latest one, '
             + 'monthly averages and the trend: kg per week over the last 4 weeks before the latest weigh-in, from a '
             + 'straight line through them (negative: losing; null with too few weigh-ins). Includes weigh-ins from '
-            + 'Apple Health the app has not taken in yet. Compare the trend with the phase from get_targets, e.g. a cut '
+            + 'Apple Health the app has not taken in yet. A weigh-in has `bodyFatPercent` on days the body fat was '
+            + 'measured. Compare the trend with the phase from get_targets, e.g. a cut '
             + 'usually aims at about 0.5 to 1 % of the body weight per week.',
         inputSchema: {
             type: 'object',

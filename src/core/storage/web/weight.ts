@@ -1,7 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createLogger } from '@core/logger';
 import { STORAGE_KEYS } from './keys';
-import type { ISODate, ISODateTime, MonthlyWeightAverage, WeightDeletions, WeightEntry, WeightHistory, WeightSource } from '../types';
+import type {
+    BodyFatReading, ISODate, ISODateTime, MonthlyWeightAverage, WeightDeletions, WeightEntry, WeightHistory, WeightRecord, WeightSource,
+} from '../types';
 
 const logger = createLogger('WebDB:weight');
 
@@ -13,6 +15,7 @@ const logger = createLogger('WebDB:weight');
  * @param weight - The weight value
  * @param [timestamp] - ISO timestamp; defaults to now
  * @param [source] - Where the weigh-in came from; typed in unless said otherwise
+ * @param [bodyFat] - The day's body fat; left out keeps the one saved, null removes it
  * @returns True if saved successfully, false on error
  */
 export const saveWeightEntryToDB = async (
@@ -20,11 +23,16 @@ export const saveWeightEntryToDB = async (
     weight: number,
     timestamp: ISODateTime | null = null,
     source: WeightSource = 'manual',
+    bodyFat?: BodyFatReading | null,
 ): Promise<boolean> => {
     try {
         const json = await AsyncStorage.getItem(STORAGE_KEYS.WEIGHT_HISTORY);
         const history: WeightHistory = json ? JSON.parse(json) : {};
-        history[date] = { weight: parseFloat(String(weight)), timestamp: timestamp || new Date().toISOString(), source };
+        const record: WeightRecord = { weight: parseFloat(String(weight)), timestamp: timestamp || new Date().toISOString(), source };
+        // A new weight for the day keeps the body fat measured that day unless told otherwise.
+        const keptBodyFat = bodyFat === undefined ? history[date]?.bodyFat : bodyFat;
+        if (keptBodyFat) record.bodyFat = keptBodyFat;
+        history[date] = record;
         await AsyncStorage.setItem(STORAGE_KEYS.WEIGHT_HISTORY, JSON.stringify(history));
         return true;
     } catch (error) {

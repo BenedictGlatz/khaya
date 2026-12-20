@@ -12,6 +12,7 @@ import {
     normalizeProfileSettings,
 } from './calculations';
 import type { GoalPhase } from './calculations';
+import { calculateKatchMcArdleBMR, fatFreeMass } from './bodyFat';
 import type { UserProfile } from '@core/storage/types';
 
 /** The day's calorie target in kcal, and the least grams of each macro to eat (#318). */
@@ -33,17 +34,27 @@ export const FALLBACK_AGE = 25;
  * @param profile - The stored profile, or null before setup
  * @param weight - Current body weight in kg, or null when unknown
  * @param phase - The goal phase the user is in
+ * @param bodyFatPercent - The current body fat in % (#319), or null when it is not known
  * @returns The targets, or {@link FALLBACK_TARGETS} while the profile or weight is missing
  */
-export const dailyTargets = (profile: UserProfile | null, weight: number | null, phase: GoalPhase): DailyTargets => {
+export const dailyTargets = (
+    profile: UserProfile | null,
+    weight: number | null,
+    phase: GoalPhase,
+    bodyFatPercent: number | null = null,
+): DailyTargets => {
     if (!profile || !weight || !profile.height) return { ...FALLBACK_TARGETS };
 
+    // With a known body fat the BMR comes from the fat-free mass (Katch–McArdle), else from
+    // weight, height, age and gender (Harris–Benedict).
     const age = calculateAge(profile.birthday) || FALLBACK_AGE;
-    const bmr = calculateBMR(weight, profile.height, age, profile.gender ?? 'M');
+    const bmr = bodyFatPercent === null
+        ? calculateBMR(weight, profile.height, age, profile.gender ?? 'M')
+        : calculateKatchMcArdleBMR(fatFreeMass(weight, bodyFatPercent));
     const tdee = calculateTDEE(bmr, profile.activities);
     if (tdee <= 0) return { ...FALLBACK_TARGETS };
 
     const settings = normalizeProfileSettings(profile.settings);
     const calories = calculateTargetCalories(tdee, phase, profile.kcalAdjustment ?? 0, settings.phasePercents);
-    return { calories, ...calculateMacros(calories, weight, phase) };
+    return { calories, ...calculateMacros(calories, weight, phase, bodyFatPercent) };
 };

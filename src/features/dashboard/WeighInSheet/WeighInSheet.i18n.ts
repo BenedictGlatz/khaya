@@ -7,11 +7,17 @@ export default defineTranslations('WeighInSheet', {
         date: 'Date',
         weight: 'Weight',
         invalidWeight: 'Enter a weight in kg, for example 75.5.',
+        bodyFat: 'Body fat',
+        optional: 'Optional',
+        invalidBodyFat: 'Enter a body fat in %, for example 18.5, or leave it empty.',
     },
     de: {
         title: 'Wiegung bearbeiten',
         date: 'Datum',
         weight: 'Gewicht',
         invalidWeight: 'Gib ein Gewicht in kg ein, zum Beispiel 75,5.',
+        bodyFat: 'Körperfett',
+        optional: 'Optional',
+        invalidBodyFat: 'Gib den Körperfettanteil in % ein, zum Beispiel 18,5, oder lass das Feld leer.',
     },
 });

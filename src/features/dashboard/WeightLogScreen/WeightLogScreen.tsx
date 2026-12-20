@@ -148,6 +148,9 @@ const WeightLogScreen = ({ navigation }: RootScreenProps<'WeightLog'>): ReactEle
                         onChangeWeight={log.setDraftWeight}
                         source={draft.source}
                         invalidWeight={log.invalidWeight}
+                        bodyFatText={draft.bodyFatText}
+                        onChangeBodyFat={log.setDraftBodyFat}
+                        invalidBodyFat={log.invalidBodyFat}
                         onPickDate={() => setOpenDialog('date')}
                         onDelete={() => askToDelete(draft.original)}
                         onSave={() => { void saveEdit(); }}

@@ -8,6 +8,7 @@ import { useTranslations } from '@i18n/useTranslations';
 import type { ISODate, WeightSource } from '@core/storage/types';
 import BottomSheet from '@shared/BottomSheet';
 import Button from '@shared/Button';
+import InputField from '@shared/InputField';
 import { TrashIcon } from '@shared/icons';
 import WeightField from '@features/dashboard/WeightField';
 import WeighInDateField from '@features/dashboard/WeighInDateField';
@@ -29,6 +30,11 @@ export interface WeighInSheetProps {
     source: WeightSource;
     /** Shown under the field when the typed weight is not one. */
     invalidWeight: boolean;
+    /** The body fat in % as typed (#319); empty for none. */
+    bodyFatText: string;
+    onChangeBodyFat: (text: string) => void;
+    /** Shown under the body fat field when it holds no plausible body fat. */
+    invalidBodyFat: boolean;
     onPickDate: () => void;
     onDelete: () => void;
     onSave: () => void;
@@ -37,13 +43,14 @@ export interface WeighInSheetProps {
 
 /**
  * The sheet to correct one weigh-in (#259): its day, which opens the date
- * picker, its weight between − and +, and Delete and Save. The draft lives in
+ * picker, its weight between − and +, the day's body fat (#319), and Delete and Save. The draft lives in
  * the page, so it survives the date picker, which opens in its place.
  * @param props - Component props, see {@link WeighInSheetProps}
  * @returns The sheet
  */
 const WeighInSheet = ({
-    visible, date, weightText, onChangeWeight, source, invalidWeight, onPickDate, onDelete, onSave, onClose,
+    visible, date, weightText, onChangeWeight, source, invalidWeight, bodyFatText, onChangeBodyFat, invalidBodyFat,
+    onPickDate, onDelete, onSave, onClose,
 }: WeighInSheetProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
@@ -67,6 +74,18 @@ const WeighInSheet = ({
                 <Text style={styles.label}>{t('weight')}</Text>
                 <WeightField value={weightText} onChangeText={onChangeWeight} />
                 {invalidWeight ? <Text style={styles.problem} accessibilityRole="alert">{t('invalidWeight')}</Text> : null}
+
+                <Text style={styles.label}>{t('bodyFat')}</Text>
+                <InputField
+                    value={bodyFatText}
+                    onChangeText={onChangeBodyFat}
+                    placeholder={t('optional')}
+                    keyboardType="decimal-pad"
+                    suffix="%"
+                    accessibilityLabel={t('bodyFat')}
+                    testID="weigh-in-body-fat"
+                />
+                {invalidBodyFat ? <Text style={styles.problem} accessibilityRole="alert">{t('invalidBodyFat')}</Text> : null}
 
                 <View style={styles.buttons}>
                     <Button

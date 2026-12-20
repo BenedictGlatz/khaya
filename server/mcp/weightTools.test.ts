@@ -69,6 +69,18 @@ describe('get_weight_history', () => {
         expect(result.kgPerWeekLast4Weeks).toBeCloseTo(-0.45, 1);
     });
 
+    it('gives the body fat of the days it was measured (#319)', async () => {
+        await pushRecords(context.db, ME, [{
+            key: DATA_KEYS.weightHistory,
+            part: '2026-12-09',
+            value: JSON.stringify({ weight: 80.5, timestamp: '2026-12-09T07:00:00.000Z', bodyFat: { percent: 18.5, source: 'tape' } }),
+            updatedAt: 1001,
+        }]);
+        const result = await getWeightHistory(context, {}) as { weighIns: unknown[] };
+        expect(result.weighIns).toContainEqual({ date: '2026-12-09', kg: 80.5, bodyFatPercent: 18.5 });
+        expect(result.weighIns).toContainEqual({ date: '2026-12-02', kg: 81 });
+    });
+
     it('leaves out an Apple Health weigh-in of a day the user deleted after it was measured (#259)', async () => {
         await pushRecords(context.db, ME, [
             { key: DATA_KEYS.weightDeletions, part: TODAY, value: JSON.stringify(`${TODAY}T07:00:00.000Z`), updatedAt: 1001 },

@@ -1,4 +1,4 @@
-import { parseWeight, stepWeight } from './weightEntry';
+import { INVALID_BODY_FAT, bodyFatToSave, parseWeight, stepWeight } from './weightEntry';
 
 describe('parseWeight', () => {
     it('reads a dot or a comma as the decimal mark', () => {
@@ -28,5 +28,23 @@ describe('stepWeight', () => {
 
     it('never steps below nothing', () => {
         expect(stepWeight('0.1', -0.1, null)).toBe('0.1');
+    });
+});
+
+describe('bodyFatToSave', () => {
+    const caliper = { percent: 18.5, source: 'caliper' as const };
+
+    it('removes the body fat when the field is emptied', () => {
+        expect(bodyFatToSave(' ', caliper)).toBeNull();
+    });
+
+    it('keeps where an unchanged value came from, and counts a changed one as typed in', () => {
+        expect(bodyFatToSave('18,5', caliper)).toBe(caliper);
+        expect(bodyFatToSave('17', caliper)).toEqual({ percent: 17, source: 'manual' });
+        expect(bodyFatToSave('17', undefined)).toEqual({ percent: 17, source: 'manual' });
+    });
+
+    it('says when the field holds no plausible body fat', () => {
+        expect(bodyFatToSave('90', caliper)).toBe(INVALID_BODY_FAT);
     });
 });

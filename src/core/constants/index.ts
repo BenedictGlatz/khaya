@@ -25,8 +25,32 @@ export const PROTEIN_GRAMS_PER_KG = Object.freeze({
     cut: 2.2,
 } as const);
 
-/** Fat to eat at least, in g per kg of body weight (#318), while the body fat is not known. */
+/**
+ * Protein to eat at least, in g per kg of fat-free mass, by goal phase, once the body fat is
+ * known (#319). The same intake as {@link PROTEIN_GRAMS_PER_KG} at a usual body fat, within
+ * the 2.3–3.1 g/kg of fat-free mass recommended in a cut.
+ */
+export const PROTEIN_GRAMS_PER_KG_FAT_FREE = Object.freeze({
+    bulk: 2.4,
+    maintenance: 2.4,
+    cut: 2.7,
+} as const);
+
+/**
+ * Fat to eat at least, in g per kg (#318): of the fat-free mass once the body fat is known
+ * (#319), else of the body weight.
+ */
 export const FAT_GRAMS_PER_KG = 1.0;
+
+/** Body fat in % below or above which a value is a typing mistake, not a measurement (#319). */
+export const MIN_BODY_FAT_PERCENT = 3;
+export const MAX_BODY_FAT_PERCENT = 60;
+
+/**
+ * How old a body fat value may be, in days, and still count for the targets (#319): an old
+ * one would say little about the body today, so the targets fall back to the weight alone.
+ */
+export const BODY_FAT_MAX_AGE_DAYS = 90;
 
 /** Carbs to eat at least in a day, in g (#318): the usual reference for the brain's glucose need. */
 export const MINIMUM_CARBS_GRAMS = 130;

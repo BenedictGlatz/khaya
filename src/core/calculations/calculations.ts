@@ -6,9 +6,11 @@ import {
     FAT_GRAMS_PER_KG,
     MINIMUM_CARBS_GRAMS,
     PROTEIN_GRAMS_PER_KG,
+    PROTEIN_GRAMS_PER_KG_FAT_FREE,
     MINIMUM_TARGET_CALORIES,
 } from '@core/constants';
 import { parseBirthday } from '@core/utils/dates';
+import { fatFreeMass } from './bodyFat';
 
 /** Biological sex as stored on the profile: 'M' or 'F'. */
 export type Gender = 'M' | 'F';
@@ -251,19 +253,34 @@ export const calculateAge = (birthday: string | null | undefined): number => {
 };
 
 /**
- * The macros to eat at least in a day (#318). Protein and fat follow the body
- * weight, protein a little more in a cut. Carbs are what the calories leave
- * after those two, so a plan a bit over its protein is not short of carbs:
- * their target is the recommended minimum, or what is left when the calories
- * do not reach it.
+ * The macros to eat at least in a day (#318). Protein and fat follow the body:
+ * the fat-free mass when the body fat is known (#319), else the weight, and
+ * protein a little more in a cut. Carbs are what the calories leave after
+ * those two, so a plan a bit over its protein is not short of carbs: their
+ * target is the recommended minimum, or what is left when the calories do not
+ * reach it.
  * @param targetCalories - Daily calorie target in kcal
  * @param weightKg - Body weight in kg
  * @param phase - The goal phase
+ * @param bodyFatPercent - Body fat in %, or null when it is not known
  * @returns The least grams of protein, carbs and fat
  */
-export const calculateMacros = (targetCalories: number, weightKg: number, phase: GoalPhase): MacroTargets => {
-    const protein = Math.round(weightKg * PROTEIN_GRAMS_PER_KG[phase]);
-    const fat = Math.round(weightKg * FAT_GRAMS_PER_KG);
+export const calculateMacros = (
+    targetCalories: number,
+    weightKg: number,
+    phase: GoalPhase,
+    bodyFatPercent: number | null = null,
+): MacroTargets => {
+    let protein: number;
+    let fat: number;
+    if (bodyFatPercent === null) {
+        protein = Math.round(weightKg * PROTEIN_GRAMS_PER_KG[phase]);
+        fat = Math.round(weightKg * FAT_GRAMS_PER_KG);
+    } else {
+        const leanKg = fatFreeMass(weightKg, bodyFatPercent);
+        protein = Math.round(leanKg * PROTEIN_GRAMS_PER_KG_FAT_FREE[phase]);
+        fat = Math.round(leanKg * FAT_GRAMS_PER_KG);
+    }
     const caloriesLeft = targetCalories - protein * CALORIES_PER_GRAM.protein - fat * CALORIES_PER_GRAM.fat;
     const carbsLeft = Math.max(0, Math.floor(caloriesLeft / CALORIES_PER_GRAM.carbs));
     return { protein, carbs: Math.min(MINIMUM_CARBS_GRAMS, carbsLeft), fat };

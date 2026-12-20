@@ -60,6 +60,19 @@ export type UserProfileInput = Partial<Omit<UserProfile, 'settings' | 'activitie
 /** Where a weigh-in came from: typed in, or Apple Health through the Shortcut (ADR 0014). */
 export type WeightSource = 'manual' | 'health';
 
+/**
+ * Where a body fat value came from (#319): typed in, Apple Health (a smart
+ * scale), a tape measure (US Navy formula) or a skinfold caliper (Jackson–Pollock).
+ */
+export type BodyFatSource = 'manual' | 'health' | 'tape' | 'caliper';
+
+/** A body fat measurement, kept with the weigh-in of its day (#319, ADR 0030). */
+export interface BodyFatReading {
+    /** Body fat in %. */
+    percent: number;
+    source: BodyFatSource;
+}
+
 /** One weigh-in. */
 export interface WeightRecord {
     /** Weight in kg. */
@@ -67,6 +80,8 @@ export interface WeightRecord {
     timestamp: ISODateTime;
     /** Where it came from (#259); absent on weigh-ins saved before, which count as typed in. */
     source?: WeightSource;
+    /** The body fat measured that day, if any (#319). */
+    bodyFat?: BodyFatReading;
 }
 
 /**
@@ -299,7 +314,14 @@ export interface StorageBackend {
     saveUserProfileToDB: (profileData: UserProfileInput) => Promise<boolean>;
     loadUserProfileFromDB: () => Promise<UserProfile | null>;
 
-    saveWeightEntryToDB: (date: ISODate, weight: number, timestamp?: ISODateTime | null, source?: WeightSource) => Promise<boolean>;
+    /** `bodyFat` left out keeps the day's body fat, null removes it (#319). */
+    saveWeightEntryToDB: (
+        date: ISODate,
+        weight: number,
+        timestamp?: ISODateTime | null,
+        source?: WeightSource,
+        bodyFat?: BodyFatReading | null,
+    ) => Promise<boolean>;
     deleteWeightEntryFromDB: (date: ISODate) => Promise<boolean>;
     loadWeightDeletionsFromDB: () => Promise<WeightDeletions>;
     loadWeightHistoryFromDB: () => Promise<WeightHistory>;

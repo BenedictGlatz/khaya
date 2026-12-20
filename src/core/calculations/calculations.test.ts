@@ -185,6 +185,12 @@ describe('calculateMacros', () => {
         expect(calculateMacros(3000, 80, 'bulk').carbs).toBe(130);
     });
 
+    it('takes protein and fat from the fat-free mass when the body fat is known (#319)', () => {
+        // 80 kg at 25 % body fat: 60 kg fat-free mass.
+        expect(calculateMacros(3000, 80, 'bulk', 25)).toMatchObject({ protein: 144, fat: 60, carbs: 130 });
+        expect(calculateMacros(2200, 80, 'cut', 25)).toMatchObject({ protein: 162, fat: 60 });
+    });
+
     it('asks only the carbs the calories leave, when that is less than the minimum', () => {
         // 1600 − 176·4 − 80·9 = 176 kcal left: 44 g.
         expect(calculateMacros(1600, 80, 'cut').carbs).toBe(44);

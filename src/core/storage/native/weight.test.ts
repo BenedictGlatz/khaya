@@ -40,6 +40,18 @@ describe('native weigh-ins', () => {
         expect((await weight.getLatestWeightFromDB())?.source).toBe('health');
     });
 
+    it('keeps the day\'s body fat with a new weight unless told otherwise (#319)', async () => {
+        const { connection, weight } = load();
+        await connection.getDatabase();
+        await weight.saveWeightEntryToDB('2026-12-01', 80, null, 'manual', { percent: 18.5, source: 'caliper' });
+        await weight.saveWeightEntryToDB('2026-12-01', 79.8, null, 'health');
+        expect((await weight.loadWeightHistoryFromDB())['2026-12-01']).toMatchObject({
+            weight: 79.8, source: 'health', bodyFat: { percent: 18.5, source: 'caliper' },
+        });
+        await weight.saveWeightEntryToDB('2026-12-01', 79.8, null, 'health', null);
+        expect((await weight.loadWeightHistoryFromDB())['2026-12-01']?.bodyFat).toBeUndefined();
+    });
+
     it('deletes a weigh-in and notes when', async () => {
         const { connection, weight } = load();
         await connection.getDatabase();

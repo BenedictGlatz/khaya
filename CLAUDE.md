@@ -98,7 +98,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **1196 tests across 219 suites, all passing.** A drop in that count means a test file
+Test baseline: **1212 tests across 220 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -293,14 +293,17 @@ with `setState` in a `useEffect`: the `react-hooks/set-state-in-effect` rule mak
 
 The one place with real domain logic, and fully unit-tested. The chain:
 
-1. `calculateBMR(weight, height, age, gender)` — Harris-Benedict.
+1. `calculateBMR(weight, height, age, gender)` — Harris-Benedict; with a recent body fat
+   (`currentBodyFat`, `bodyFat.ts`) `calculateKatchMcArdleBMR` from the fat-free mass instead
+   ([ADR 0030](docs/adr/0030-body-fat-with-the-weigh-in-and-targets-from-fat-free-mass.md)).
 2. `calculateTDEE(bmr, activities)` — PAL weighting over six activity categories. **Returns 0
    unless the six hours sum to 24**; that guard is deliberate, not a bug.
 3. `calculateTargetCalories(tdee, goal, adjustment, phasePercents)` — applies the phase
    (bulk / cut / maintenance), then a manual offset, with a 1200 kcal floor.
 4. `calculateMacros(target, weight, phase)` — minimums ([ADR 0029](docs/adr/0029-macro-targets-as-minimums-from-body-weight.md)):
    protein 2.0 g/kg body weight (2.2 in a cut), fat 1 g/kg, carbs the recommended 130 g or what the
-   calories leave when that is less.
+   calories leave when that is less. With a known body fat, protein 2.4 g/kg fat-free mass (2.7 in a
+   cut) and fat 1 g/kg fat-free mass.
 
 `normalizeProfileSettings()` is the defensive front door for anything read out of storage — every
 screen calls it rather than trusting stored settings, because profiles written by older versions
