@@ -8,6 +8,7 @@ import { TEXT } from '@theme/typography';
 import { useTranslations } from '@i18n/useTranslations';
 import { kcalPerDayFor, rateKgPerWeek, ratePercentPerWeek } from '@core/calculations';
 import type { GoalPhase, RateUnit, TrackerMode } from '@core/calculations';
+import { formatSigned } from '@core/utils/signedNumber';
 import Card from '@shared/Card';
 import SectionHeader from '@shared/SectionHeader';
 import SegmentedControl from '@shared/SegmentedControl';
@@ -41,11 +42,7 @@ const SmartTrackerSection = ({ settings }: SmartTrackerSectionProps): ReactEleme
     const { smartTracker, weight } = settings;
 
     // A signed number with two decimals, in the user's language.
-    const signed = (value: number, decimals = 2): string => {
-        const text = Math.abs(value).toLocaleString(language, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
-        if (value > 0) return `+${text}`;
-        return value < 0 ? `−${text}` : text;
-    };
+    const signed = (value: number, decimals = 2): string => formatSigned(value, language, decimals);
 
     // The other unit and the kcal a day a pace stands for; with no weight yet, only what needs none.
     const equivalent = (phase: GoalPhase): string | null => {

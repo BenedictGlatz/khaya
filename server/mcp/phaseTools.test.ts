@@ -66,6 +66,15 @@ describe('set_phase', () => {
         expect(await storedSettings()).toMatchObject({ goalPhase: 'bulk', phaseStartDate: profile.settings.phaseStartDate });
     });
 
+    it('drops the smart target\'s change for a new phase (#316)', async () => {
+        const smartTracker = { mode: 'auto', adjustment: { phase: 'maintenance', kcal: 100, changedOn: '2026-12-10' } };
+        await pushRecords(context.db, ME, [
+            { ...stored(DATA_KEYS.profile, WHOLE_ENTRY, { ...profile, settings: { ...profile.settings, smartTracker } }), updatedAt: NOW },
+        ]);
+        await setPhase(context, { phase: 'cut' });
+        expect(await storedSettings()).toMatchObject({ goalPhase: 'cut', smartTracker: { mode: 'auto', adjustment: null } });
+    });
+
     it('refuses an unknown phase, an end before the start, or a missing profile', async () => {
         await expect(setPhase(context, { phase: 'shred' })).rejects.toThrow(ToolInputError);
         await expect(setPhase(context, { phase: 'cut', end: '2026-09-01' })).rejects.toThrow('cannot end before it starts');
