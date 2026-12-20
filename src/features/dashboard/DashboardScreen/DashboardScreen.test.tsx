@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
-import { loadUserProfile, getDayNutrition, getLatestWeight, loadHomeCards, saveWaterGlasses } from '@core/storage';
+import { loadUserProfile, getDayNutrition, getLatestWeight, loadHomeCards, saveStressLevel, saveWaterGlasses } from '@core/storage';
 import { normalizeProfileSettings } from '@core/calculations';
 import type { RootScreenProps } from '@navigation/types';
 import { ThemeProvider } from '@theme/ThemeContext';
@@ -83,6 +83,17 @@ describe('DashboardScreen', () => {
         expect(saveWaterGlasses).toHaveBeenCalledWith(expect.any(String), 1);
         fireEvent.press(getByTestId('water-change-goal'));
         expect(navigation.navigate).toHaveBeenCalledWith('Settings', { page: 'appearance' });
+    });
+
+    it('shows the stress card when it is on, and rates today and the week (#317)', async () => {
+        jest.mocked(loadHomeCards).mockResolvedValue({ order: ['stress', 'today', 'phase', 'weight', 'water'], hidden: ['water'] });
+        const { findByTestId, getByTestId } = renderScreen();
+        await findByTestId('stress-card');
+        fireEvent.press(getByTestId('stress-today-3'));
+        expect(saveStressLevel).toHaveBeenLastCalledWith([expect.any(String)], 3);
+        fireEvent.press(getByTestId('stress-open-week'));
+        fireEvent.press(getByTestId('stress-all-5'));
+        expect(jest.mocked(saveStressLevel).mock.calls.at(-1)?.[0]).toHaveLength(7);
     });
 
     it('opens the settings', async () => {

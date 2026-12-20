@@ -28,6 +28,9 @@ import { DEFAULT_HOME_CARDS } from '@core/utils/homeCards';
 import type { HomeCardKey, HomeCards } from '@core/utils/homeCards';
 import WaterCard from '@features/dashboard/WaterCard';
 import { useWater } from '@features/dashboard/useWater';
+import StressCard from '@features/dashboard/StressCard';
+import StressWeekSheet from '@features/dashboard/StressWeekSheet';
+import { useStress } from '@features/dashboard/useStress';
 import IconButton from '@shared/IconButton';
 import TopFade from '@shared/TopFade';
 
@@ -61,6 +64,9 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
 
     const water = useWater(today);
     const { reload: reloadWater } = water;
+    const stress = useStress(today);
+    const { reload: reloadStress } = stress;
+    const [stressWeekOpen, setStressWeekOpen] = useState(false);
     const [homeCards, setHomeCards] = useState<HomeCards>(DEFAULT_HOME_CARDS);
     const reloadHomeCards = useCallback(async (): Promise<void> => {
         setHomeCards(await loadHomeCards());
@@ -71,13 +77,14 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
             void reloadProfile();
             void reloadToday();
             void reloadWater();
+            void reloadStress();
             void reloadHomeCards();
-        }, [reloadProfile, reloadToday, reloadWater, reloadHomeCards]),
+        }, [reloadProfile, reloadToday, reloadWater, reloadStress, reloadHomeCards]),
     );
 
     const handleRefresh = async (): Promise<void> => {
         setRefreshing(true);
-        await Promise.all([reloadProfile(), reloadToday(), reloadWater(), reloadHomeCards()]);
+        await Promise.all([reloadProfile(), reloadToday(), reloadWater(), reloadStress(), reloadHomeCards()]);
         setRefreshing(false);
     };
 
@@ -124,6 +131,15 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                         onChangeGoal={() => navigation.navigate('Settings', { page: 'appearance' })}
                     />
                 );
+            case 'stress':
+                return (
+                    <StressCard
+                        key={card}
+                        level={stress.levels[today] ?? null}
+                        onChange={level => stress.setLevel([today], level)}
+                        onOpenWeek={() => setStressWeekOpen(true)}
+                    />
+                );
         }
     };
 
@@ -156,6 +172,14 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
 
                 {homeCards.order.filter(card => !homeCards.hidden.includes(card)).map(renderCard)}
             </ScrollView>
+
+            <StressWeekSheet
+                visible={stressWeekOpen}
+                days={stress.days}
+                levels={stress.levels}
+                onChange={stress.setLevel}
+                onClose={() => setStressWeekOpen(false)}
+            />
 
             {/* Content scrolled up fades out under the status bar; drawn by the screen, so it moves with a swipe. */}
             <TopFade />

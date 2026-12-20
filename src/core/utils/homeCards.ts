@@ -3,7 +3,7 @@
 import { WATER_GOAL_LIMITS } from '@core/constants';
 
 /** A card Start can show (#257). */
-export type HomeCardKey = 'phase' | 'today' | 'weight' | 'water';
+export type HomeCardKey = 'phase' | 'today' | 'weight' | 'water' | 'stress';
 
 /** Which cards Start shows, and in which order. */
 export interface HomeCards {
@@ -14,10 +14,10 @@ export interface HomeCards {
 }
 
 /** Every card there is, in the order Start shows them at first. */
-export const HOME_CARD_KEYS: readonly HomeCardKey[] = ['phase', 'today', 'weight', 'water'];
+export const HOME_CARD_KEYS: readonly HomeCardKey[] = ['phase', 'today', 'weight', 'water', 'stress'];
 
-/** Start's cards at first: all but the optional water card. */
-export const DEFAULT_HOME_CARDS: Readonly<HomeCards> = { order: [...HOME_CARD_KEYS], hidden: ['water'] };
+/** Start's cards at first: all but the optional water and stress cards (#317). */
+export const DEFAULT_HOME_CARDS: Readonly<HomeCards> = { order: [...HOME_CARD_KEYS], hidden: ['water', 'stress'] };
 
 const isHomeCardKey = (value: unknown): value is HomeCardKey =>
     typeof value === 'string' && (HOME_CARD_KEYS as readonly string[]).includes(value);

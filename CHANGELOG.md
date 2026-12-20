@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- An optional stress card for Start (Settings → Appearance & Start): rate how stressful today was from 1 (relaxed) to 5 (very stressful). *Week* rates the six days before as well, one by one or all at once, for a stressful week. Kept per day and synced. The smart calorie target will use it (#317).
 - Work out the body fat from measurements: *Calculate* beside the body fat of a weigh-in opens a calculator. It uses the US Navy formula with a tape measure (height, neck, waist, and the hip for women), or Jackson–Pollock with a skinfold caliper on three or seven sites. It takes the gender, height and age from the profile, and keeps where the value came from (#319).
 - Settings → Profile & goals: set the protein per kg of body weight for bulk, maintenance and cut, each with the recommended range beside it (bulk and maintenance 1.6–2.2, cut 2.0–2.6 g/kg). The defaults are 1.8, 2.0 and 2.2. With a recent body fat, the value counts for a body of 15 % body fat, so a leaner body gets a little more (#323).
 - The body fat from Apple Health: the Shortcut can send the body fat a smart scale measured with the weight, and the weigh-in takes it along. Add a second *Find Health Samples* for *Body Fat Percentage* to the Shortcut and send it as `bodyFat` with its `bodyFatDate` (see the web hosting guide) (#319).
