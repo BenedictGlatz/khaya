@@ -4,7 +4,10 @@ import type { ReactElement, ReactNode } from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
-import { LIST_ITEM_PADDING, listItemSurface } from '@theme/surfaces';
+import { CARD_EDGE_WIDTH, LIST_ITEM_PADDING, cardSurface, listItemSurface } from '@theme/surfaces';
+
+// The inner room of a tile, and where its selection box sits.
+const TILE_PADDING = 16;
 import HapticPressOverlay, { pressBelowOverlay } from '@shared/HapticPressOverlay';
 import SelectionCheckbox from '@shared/SelectionCheckbox';
 
@@ -25,6 +28,8 @@ export interface SelectableRowProps {
     testID?: string;
     /** Handle of the selection box. */
     checkTestID?: string;
+    /** A tile of a grid instead of a row: the card surface, its content stacked, the box in the top corner. */
+    tile?: boolean;
 }
 
 /**
@@ -36,21 +41,24 @@ export interface SelectableRowProps {
  * @returns The row
  */
 const SelectableRow = ({
-    children, onPress, onLongPress, selecting, checked, label, testID, checkTestID,
+    children, onPress, onLongPress, selecting, checked, label, testID, checkTestID, tile = false,
 }: SelectableRowProps): ReactElement => {
     const { colors, isDarkMode } = useTheme();
     const styles = createStyles(colors, isDarkMode);
     return (
         <TouchableOpacity
             testID={testID}
-            style={styles.row}
+            style={[tile ? styles.tile : styles.row, tile && checked ? styles.tileChecked : null]}
             activeOpacity={0.8}
             // On the web the overlay below handles both and lets swipes through to the pager.
             onPress={pressBelowOverlay(onPress)}
             onLongPress={pressBelowOverlay(onLongPress)}
         >
-            {selecting ? <SelectionCheckbox checked={checked} testID={checkTestID} /> : null}
+            {selecting && !tile ? <SelectionCheckbox checked={checked} testID={checkTestID} /> : null}
             <View style={styles.content}>{children}</View>
+            {selecting && tile ? (
+                <View style={styles.tileCheck}><SelectionCheckbox checked={checked} testID={checkTestID} /></View>
+            ) : null}
             <HapticPressOverlay
                 checked={checked}
                 tapTicks={selecting}
@@ -73,6 +81,23 @@ const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.cr
     },
     content: {
         flex: 1,
+    },
+    tile: {
+        ...cardSurface(colors, isDarkMode),
+        padding: TILE_PADDING,
+        // As tall as the tiles beside it in a grid row.
+        flexGrow: 1,
+        userSelect: 'none',
+    },
+    // Chosen: the tile's edge in the accent, as the box alone is small on a big tile.
+    tileChecked: {
+        borderWidth: CARD_EDGE_WIDTH,
+        borderColor: colors.primary,
+    },
+    tileCheck: {
+        position: 'absolute',
+        top: TILE_PADDING,
+        right: TILE_PADDING,
     },
 });
 

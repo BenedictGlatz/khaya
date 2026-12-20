@@ -66,6 +66,10 @@ appId: com.fitfuel.mobile
 - tapOn:
     id: "tab-dishes"
 - tapOn:
+    id: "dishes-search-open"
+- tapOn:
+    id: "dishes-search-open"
+- tapOn:
     id: "dishes-search"
 - inputText: "Bowl"
 - hideKeyboard
