@@ -9,6 +9,18 @@ import { ThemeProvider } from '@theme/ThemeContext';
 
 jest.mock('@core/haptics', () => ({ tapFeedback: jest.fn() }));
 
+// One setOptions for every render, so a test can see the tab swipe paused and resumed.
+const mockSetOptions = jest.fn();
+jest.mock('@react-navigation/native', () => ({
+    ...jest.requireActual<object>('@react-navigation/native'),
+    // As in jest.setup.js: run the callback once on mount.
+    useFocusEffect: (callback: () => void | (() => void)) => {
+        const ReactModule = jest.requireActual<typeof React>('react');
+        ReactModule.useEffect(() => callback(), []);
+    },
+    useNavigation: () => ({ navigate: jest.fn(), goBack: jest.fn(), setOptions: mockSetOptions }),
+}));
+
 
 const renderScreen = () => render(<ThemeProvider><DishesScreen /></ThemeProvider>);
 
@@ -128,4 +140,15 @@ describe('DishesScreen', () => {
         expect(deleteDish).not.toHaveBeenCalled();
     });
 
+
+    it('keeps a sideways swipe on the meal chips from changing the tab (#342)', async () => {
+        jest.mocked(loadAllDishes).mockResolvedValue([bowl]);
+        const { findByTestId } = renderScreen();
+        const area = await findByTestId('dishes-filter-swipe');
+        mockSetOptions.mockClear();
+        fireEvent(area, 'touchStart');
+        expect(mockSetOptions).toHaveBeenLastCalledWith({ swipeEnabled: false });
+        fireEvent(area, 'touchEnd');
+        expect(mockSetOptions).toHaveBeenLastCalledWith({ swipeEnabled: true });
+    });
 });
