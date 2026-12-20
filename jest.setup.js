@@ -86,6 +86,7 @@ jest.mock('react-native-svg', () => {
         Ellipse: createMockComponent('Ellipse'),
         ClipPath: createMockComponent('ClipPath'),
         Stop: createMockComponent('Stop'),
+        SvgXml: createMockComponent('SvgXml'),
     };
 });
 

@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createLogger } from '@core/logger';
 import { STORAGE_KEYS, nextId } from './keys';
 import type { Dish, DishIngredient, DishInput, Ingredient, SaveResult } from '../types';
+import { storedDishImage } from '../storedDishImage';
 
 const logger = createLogger('WebDB:dishes');
 
@@ -30,6 +31,9 @@ const computeDishTotals = (items: DishIngredient[], allIngredients: Ingredient[]
     return totals;
 };
 
+// Dishes stored before pictures existed have no `image`; they read as having none.
+const withImageField = (dish: Dish): Dish => ({ ...dish, image: dish.image ?? null });
+
 // ==================== DISHES ====================
 
 /**
@@ -53,6 +57,7 @@ export const saveDishToDB = async (dish: DishInput): Promise<SaveResult<number>>
             servings: dish.servings || 1,
             ingredients: dish.ingredients,
             totalCalories, totalProtein, totalCarbs, totalFat, totalPrice,
+            image: storedDishImage(dish.image),
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
         };
@@ -73,7 +78,7 @@ export const saveDishToDB = async (dish: DishInput): Promise<SaveResult<number>>
 export const loadAllDishesFromDB = async (): Promise<Dish[]> => {
     try {
         const json = await AsyncStorage.getItem(STORAGE_KEYS.DISHES);
-        return json ? (JSON.parse(json) as Dish[]) : [];
+        return json ? (JSON.parse(json) as Dish[]).map(withImageField) : [];
     } catch (error) {
         logger.error('Error loading dishes:', error);
         return [];
@@ -90,7 +95,8 @@ export const getDishByIdFromDB = async (id: number): Promise<Dish | null> => {
         const json = await AsyncStorage.getItem(STORAGE_KEYS.DISHES);
         if (!json) return null;
         const dishes = JSON.parse(json) as Dish[];
-        return dishes.find(d => d.id === id) || null;
+        const found = dishes.find(d => d.id === id);
+        return found ? withImageField(found) : null;
     } catch (error) {
         logger.error('Error getting dish:', error);
         return null;
@@ -117,8 +123,11 @@ export const updateDishInDB = async (id: number, dish: DishInput): Promise<boole
 
         const { totalCalories, totalProtein, totalCarbs, totalFat, totalPrice } = computeDishTotals(dish.ingredients, allIngredients);
 
+        const stored = dishes[index] as Dish;
         dishes[index] = {
-            ...(dishes[index] as Dish),
+            ...stored,
+            // Left out, the picture stays as it is; null removes it.
+            image: dish.image === undefined ? (stored.image ?? null) : storedDishImage(dish.image),
             name: dish.name,
             servings: dish.servings || 1,
             ingredients: dish.ingredients,

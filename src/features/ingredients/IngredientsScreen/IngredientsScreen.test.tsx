@@ -30,7 +30,7 @@ describe('IngredientsScreen', () => {
     it('warns before deleting an ingredient that a dish still uses, naming the dish', async () => {
         jest.mocked(loadAllIngredients).mockResolvedValue([ingredient(7, 'Oats'), ingredient(8, 'Rice')]);
         const porridge: Dish = {
-            id: 50, name: 'Porridge', servings: 1, ingredients: [{ ingredientId: 7, grams: 80 }],
+            id: 50, name: 'Porridge', servings: 1, image: null, ingredients: [{ ingredientId: 7, grams: 80 }],
             totalCalories: 0, totalProtein: 0, totalCarbs: 0, totalFat: 0, totalPrice: 0, createdAt: '', updatedAt: '',
         };
         jest.mocked(loadAllDishes).mockResolvedValue([porridge]);

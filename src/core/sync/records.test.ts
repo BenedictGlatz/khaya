@@ -28,6 +28,14 @@ describe('splitEntry and joinEntry', () => {
         expect(JSON.parse(joinEntry(INGREDIENTS, parts) ?? '')).toEqual([list[1], list[0]]);
     });
 
+    it('carries a dish picture inside its dish record, unchanged (#288)', () => {
+        const picture = '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="4" fill="#E2B067"/></svg>';
+        const dishes = [{ id: 7, name: 'Muesli', image: picture }, { id: 8, name: 'Toast', image: null }];
+        const parts = splitEntry('@fit_fuel_dishes', JSON.stringify(dishes));
+        expect(JSON.parse(parts.get('7') ?? '').image).toBe(picture);
+        expect(JSON.parse(joinEntry('@fit_fuel_dishes', parts) ?? '')).toEqual(dishes);
+    });
+
     it('splits a map by key and joins it back', () => {
         const plans = { '2026-12-14': { breakfast: [] }, '2026-12-13': { lunch: [] } };
         const parts = splitEntry(MEAL_PLANS, JSON.stringify(plans));

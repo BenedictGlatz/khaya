@@ -45,6 +45,7 @@ erDiagram
         text name
         int servings
         real total_calories
+        text image "SVG drawn by Claude, ADR 0025"
     }
     dish_ingredients {
         int id PK

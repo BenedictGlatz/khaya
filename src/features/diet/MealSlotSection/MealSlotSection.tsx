@@ -35,6 +35,8 @@ export interface MealSlotSectionProps {
     ingredients?: readonly Ingredient[];
     /** Marks a meal as cooked fresh, or takes it from the meal prep again. */
     onSetFreshlyCooked?: (meal: MealPlanEntry, freshlyCooked: boolean) => void;
+    /** The dishes' pictures by dish id (#288); a dish without one is absent. */
+    dishImages?: ReadonlyMap<number, string>;
 }
 
 /**
@@ -56,6 +58,7 @@ const MealSlotSection = ({
     prepRoles,
     ingredients = [],
     onSetFreshlyCooked,
+    dishImages,
 }: MealSlotSectionProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
@@ -87,6 +90,7 @@ const MealSlotSection = ({
                                 <PlannedMealRow
                                     meal={meal}
                                     slot={slot}
+                                    image={meal.dishId === null ? null : dishImages?.get(meal.dishId) ?? null}
                                     onToggleEaten={() => onToggleEaten(meal)}
                                     onEditServings={() => onEditServings(meal)}
                                 />

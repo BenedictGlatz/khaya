@@ -3,10 +3,11 @@ import { fireEvent, render } from '@testing-library/react-native';
 import { ThemeProvider } from '@theme/ThemeContext';
 import type { Dish } from '@core/storage/types';
 import DishTile from './DishTile';
+import { DISH_IMAGE_REFERENCES } from '@core/dishImage';
 
 const dish: Dish = {
     id: 3, name: 'banana', servings: 2, totalCalories: 1461.4, totalProtein: 72, totalCarbs: 150, totalFat: 40,
-    totalPrice: 4, ingredients: [], createdAt: '', updatedAt: '',
+    totalPrice: 4, image: null, ingredients: [], createdAt: '', updatedAt: '',
 };
 
 const renderTile = (meal: 'dinner' | 'snack', selecting = false) => {
@@ -20,6 +21,17 @@ const renderTile = (meal: 'dinner' | 'snack', selecting = false) => {
 };
 
 describe('DishTile', () => {
+    it('draws the dish\'s own picture in place of the meal\'s', () => {
+        const { getByTestId, queryByText } = render(
+            <ThemeProvider>
+                <DishTile dish={{ ...dish, image: DISH_IMAGE_REFERENCES[3]?.svg ?? null }} meal="snack" selecting={false} checked={false} onPress={jest.fn()} onLongPress={jest.fn()} />
+            </ThemeProvider>,
+        );
+        expect(getByTestId('SvgXml', { includeHiddenElements: true })).toBeTruthy();
+        // The snack's letter gives way to the picture.
+        expect(queryByText('B')).toBeNull();
+    });
+
     it('shows the name, the calories, the protein and the portions, and opens on a tap', () => {
         const { getByText, getByTestId, onPress } = renderTile('dinner');
         expect(getByText('banana')).toBeTruthy();

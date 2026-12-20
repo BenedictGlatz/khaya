@@ -38,6 +38,7 @@ const bolognese: Dish = {
     totalCarbs: 0,
     totalFat: 0,
     totalPrice: 2.6,
+    image: null,
     ingredients: [{ ingredientId: PASTA, grams: 500 }, { ingredientId: SAUCE, grams: 800 }],
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',

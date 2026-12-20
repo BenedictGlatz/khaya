@@ -1,5 +1,5 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import type { ReactElement } from 'react';
 import { View, StyleSheet, ScrollView, StatusBar } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -68,6 +68,14 @@ const DietScreen = (): ReactElement => {
     const { usualMeals, reload: reloadUsualMeals } = useUsualMeals();
     const weekTotals = useWeekAverage(week.map(weekDay => weekDay.date), day.plan);
     const prepRoles = useMealPreps(selectedDate, dishes, day.plan);
+    // The dishes' own pictures (#288), for the planned meals' rows.
+    const dishImages = useMemo(() => {
+        const images = new Map<number, string>();
+        for (const dish of dishes) {
+            if (dish.image) images.set(dish.id, dish.image);
+        }
+        return images;
+    }, [dishes]);
 
     const slotLabel = (slot: MealSlot): string => {
         if (isMainMealSlot(slot)) return t(slot);
@@ -180,6 +188,7 @@ const DietScreen = (): ReactElement => {
                                 setPortionsSlot(slot.key);
                             }}
                             prepRoles={prepRoles}
+                            dishImages={dishImages}
                             ingredients={ingredients}
                             onSetFreshlyCooked={(meal, freshlyCooked) => { void day.setFreshlyCooked(meal, freshlyCooked); }}
                         />

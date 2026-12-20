@@ -29,6 +29,7 @@ const dish: Dish = {
     totalCarbs: 200,
     totalFat: 60,
     totalPrice: 8,
+    image: null,
     ingredients: [],
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
