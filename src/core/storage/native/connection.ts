@@ -93,7 +93,13 @@ export const initDatabase = async (): Promise<SQLiteDatabase> => {
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 date TEXT NOT NULL UNIQUE,
                 weight REAL NOT NULL,
-                timestamp TEXT NOT NULL
+                timestamp TEXT NOT NULL,
+                source TEXT
+            );
+
+            CREATE TABLE IF NOT EXISTS weight_deletions (
+                date TEXT PRIMARY KEY,
+                deleted_at TEXT NOT NULL
             );
 
             CREATE TABLE IF NOT EXISTS daily_data (
@@ -181,6 +187,7 @@ export const initDatabase = async (): Promise<SQLiteDatabase> => {
         await ensureUserProfileSchema(database);
         await ensureIngredientSchema(database);
         await ensureDishSchema(database);
+        await ensureWeightSchema(database);
         await ensureMealPlanSchema(database);
         await ensurePresetDaysSchema(database);
 
@@ -213,6 +220,14 @@ const ensureIngredientSchema = async (database: SQLiteDatabase): Promise<void> =
     const hasStoreSection = tableInfo.some((column) => column.name === 'store_section');
     if (!hasStoreSection) {
         await database.execAsync("ALTER TABLE ingredients ADD COLUMN store_section TEXT DEFAULT 'Sonstiges';");
+    }
+};
+
+// Where a weigh-in came from (#259) came after the table.
+const ensureWeightSchema = async (database: SQLiteDatabase): Promise<void> => {
+    const tableInfo = await database.getAllAsync<ColumnInfo>('PRAGMA table_info(weight_history)');
+    if (!tableInfo.some((column) => column.name === 'source')) {
+        await database.execAsync('ALTER TABLE weight_history ADD COLUMN source TEXT;');
     }
 };
 

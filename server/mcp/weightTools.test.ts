@@ -69,6 +69,15 @@ describe('get_weight_history', () => {
         expect(result.kgPerWeekLast4Weeks).toBeCloseTo(-0.45, 1);
     });
 
+    it('leaves out an Apple Health weigh-in of a day the user deleted after it was measured (#259)', async () => {
+        await pushRecords(context.db, ME, [
+            { key: DATA_KEYS.weightDeletions, part: TODAY, value: JSON.stringify(`${TODAY}T07:00:00.000Z`), updatedAt: 1001 },
+        ]);
+        const result = await getWeightHistory(context, {}) as { latest: unknown; weighIns: unknown[] };
+        expect(result.latest).toEqual({ date: '2026-12-09', kg: 80.5 });
+        expect(result.weighIns).toHaveLength(5);
+    });
+
     it('takes a range of its own, and refuses one the wrong way round', async () => {
         const result = await getWeightHistory(context, { from: '2026-11-20', to: '2026-12-05' }) as { weighIns: unknown[]; latest: unknown };
         expect(result.weighIns).toEqual([{ date: '2026-11-25', kg: 81.5 }, { date: '2026-12-02', kg: 81 }]);

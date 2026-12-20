@@ -7,7 +7,7 @@
  * fails quietly: offline, signed out or before the server is set up, the app
  * simply keeps the weights it has.
  */
-import { loadWeightHistory, saveWeightEntry } from '@core/storage';
+import { loadWeightDeletions, loadWeightHistory, saveWeightEntry } from '@core/storage';
 import { createLogger } from '@core/logger';
 import type { ImportKeyResult } from './shortcutApi';
 import { weighInsToSave } from './weighInsToSave';
@@ -42,10 +42,10 @@ export const importHealthWeights = async (): Promise<number> => {
     }
     if (weights.length === 0) return 0;
 
-    const toSave = weighInsToSave(weights, await loadWeightHistory());
+    const toSave = weighInsToSave(weights, await loadWeightHistory(), await loadWeightDeletions());
     let added = 0;
     for (const { date, weight } of toSave) {
-        if (await saveWeightEntry(date, weight)) added++;
+        if (await saveWeightEntry(date, weight, 'health')) added++;
     }
     if (added > 0) logger.info(`Added ${added} weigh-in(s) from Apple Health`);
     return added;

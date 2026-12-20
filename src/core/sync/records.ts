@@ -28,6 +28,7 @@ const LIST_KEYS: ReadonlySet<DataKey> = new Set([
 /** Entries kept as maps (mostly date → value), split one record per key. */
 const MAP_KEYS: ReadonlySet<DataKey> = new Set([
     '@fit_fuel_weight_history',
+    '@fit_fuel_weight_deletions',
     '@fit_fuel_daily_data',
     '@fit_fuel_meal_plans',
 ]);

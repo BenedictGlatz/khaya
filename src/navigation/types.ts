@@ -26,6 +26,8 @@ export type RootStackParamList = {
     Tabs: NavigatorScreenParams<TabParamList> | undefined;
     /** Without a page: the settings menu; with one: that page of it. */
     Settings: { page?: SettingsPage } | undefined;
+    /** Every weigh-in, to correct or delete (#259); opened from the weight card on Start. */
+    WeightLog: undefined;
 };
 
 /** The name of one of the tab screens. */

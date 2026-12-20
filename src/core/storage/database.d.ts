@@ -13,6 +13,8 @@ export declare const initDatabase: StorageBackend['initDatabase'];
 export declare const saveUserProfileToDB: StorageBackend['saveUserProfileToDB'];
 export declare const loadUserProfileFromDB: StorageBackend['loadUserProfileFromDB'];
 export declare const saveWeightEntryToDB: StorageBackend['saveWeightEntryToDB'];
+export declare const deleteWeightEntryFromDB: StorageBackend['deleteWeightEntryFromDB'];
+export declare const loadWeightDeletionsFromDB: StorageBackend['loadWeightDeletionsFromDB'];
 export declare const loadWeightHistoryFromDB: StorageBackend['loadWeightHistoryFromDB'];
 export declare const getLatestWeightFromDB: StorageBackend['getLatestWeightFromDB'];
 export declare const getWeightHistoryRange: StorageBackend['getWeightHistoryRange'];

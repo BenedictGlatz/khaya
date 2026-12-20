@@ -47,6 +47,14 @@ export default defineTranslations('common', {
         weekday_thu: 'Th',
         weekday_fri: 'Fr',
         weekday_sat: 'Sa',
+        // Full weekday names, Sunday first.
+        weekdayLong_sun: 'Sunday',
+        weekdayLong_mon: 'Monday',
+        weekdayLong_tue: 'Tuesday',
+        weekdayLong_wed: 'Wednesday',
+        weekdayLong_thu: 'Thursday',
+        weekdayLong_fri: 'Friday',
+        weekdayLong_sat: 'Saturday',
         // Full month names, January first.
         monthLong_jan: 'January',
         monthLong_feb: 'February',
@@ -102,6 +110,14 @@ export default defineTranslations('common', {
         weekday_thu: 'Do',
         weekday_fri: 'Fr',
         weekday_sat: 'Sa',
+        // Full weekday names, Sunday first.
+        weekdayLong_sun: 'Sonntag',
+        weekdayLong_mon: 'Montag',
+        weekdayLong_tue: 'Dienstag',
+        weekdayLong_wed: 'Mittwoch',
+        weekdayLong_thu: 'Donnerstag',
+        weekdayLong_fri: 'Freitag',
+        weekdayLong_sat: 'Samstag',
         // Full month names, January first.
         monthLong_jan: 'Januar',
         monthLong_feb: 'Februar',

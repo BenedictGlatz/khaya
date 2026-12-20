@@ -58,6 +58,8 @@ export interface SeedData {
     mealsByDayOffset?: Record<number, Record<string, StoredMeal[]>>;
     /** The store sections' names, by number. */
     sectionNames?: Record<string, string>;
+    /** Weigh-ins by days from today, with where they came from. */
+    weighInsByDayOffset?: Record<number, { weight: number; source?: 'manual' | 'health' }>;
 }
 
 /** A profile, so the app opens on Start instead of the welcome screen. */
@@ -132,14 +134,23 @@ export const openApp = async (page: Page, data: SeedData = {}): Promise<void> =>
         localStorage.setItem('@fit_fuel_ingredients', JSON.stringify(seed.ingredients ?? []));
         localStorage.setItem('@fit_fuel_dishes', JSON.stringify(seed.dishes ?? []));
         // Days from today, as the app names them: the local date, YYYY-MM-DD.
+        const dayFromToday = (offset: number): string => {
+            const date = new Date();
+            date.setDate(date.getDate() + offset);
+            return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+        };
         const plans: Record<string, unknown> = {};
         for (const [offset, day] of Object.entries(seed.mealsByDayOffset ?? {})) {
-            const date = new Date();
-            date.setDate(date.getDate() + Number(offset));
-            const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-            plans[key] = day;
+            plans[dayFromToday(Number(offset))] = day;
         }
         localStorage.setItem('@fit_fuel_meal_plans', JSON.stringify(plans));
+        if (seed.weighInsByDayOffset) {
+            const weights: Record<string, unknown> = {};
+            for (const [offset, weighIn] of Object.entries(seed.weighInsByDayOffset)) {
+                weights[dayFromToday(Number(offset))] = { ...weighIn, timestamp: new Date().toISOString() };
+            }
+            localStorage.setItem('@fit_fuel_weight_history', JSON.stringify(weights));
+        }
         if (seed.sectionNames) localStorage.setItem('@fit_fuel_setting_section_names', JSON.stringify(seed.sectionNames));
     }, [PROFILE, data] as const);
     await page.goto('/');

@@ -5,7 +5,25 @@ import type { AppStateStatus } from 'react-native';
 import { loadWeightHistory, saveWeightEntry } from '@core/storage';
 import { ThemeProvider } from '@theme/ThemeContext';
 import { toLocalISODate } from '@core/utils/dates';
+import type * as ReactModule from 'react';
 import WeightHistory from './WeightHistory';
+
+// The section link navigates; the screen's loading still runs once on mount, as in jest.setup.js.
+const mockNavigate = jest.fn();
+jest.mock('@react-navigation/native', () => {
+    const { useEffect } = jest.requireActual<typeof ReactModule>('react');
+    return {
+        useFocusEffect: (load: () => void | (() => void)) => {
+            useEffect(() => {
+                const cleanup = load();
+                return typeof cleanup === 'function' ? cleanup : undefined;
+            // Once on mount, as a screen is focused once in these tests.
+            // eslint-disable-next-line react-hooks/exhaustive-deps
+            }, []);
+        },
+        useNavigation: () => ({ navigate: mockNavigate }),
+    };
+});
 
 const renderSection = (initialWeight = 0) =>
     render(<ThemeProvider><WeightHistory initialWeight={initialWeight} /></ThemeProvider>);
@@ -37,7 +55,7 @@ describe('WeightHistory', () => {
         const { getByText, getByLabelText } = renderSection();
         await waitFor(() => expect(loadWeightHistory).toHaveBeenCalled());
         fireEvent.press(getByText('WeightHistory:currentWeight'));
-        fireEvent.changeText(getByLabelText('WeightInputModal:weight'), '79,4');
+        fireEvent.changeText(getByLabelText('WeightField:weight'), '79,4');
         fireEvent.press(getByText('common:save'));
         await waitFor(() => expect(saveWeightEntry).toHaveBeenCalledWith(toLocalISODate(new Date()), 79.4));
     });
@@ -49,7 +67,7 @@ describe('WeightHistory', () => {
         const { findByText, getByText, getByLabelText } = renderSection();
         await findByText(/^98.3/);
         fireEvent.press(getByText('WeightHistory:currentWeight'));
-        expect(getByLabelText('WeightInputModal:weight').props.value).toBe('98.3');
+        expect(getByLabelText('WeightField:weight').props.value).toBe('98.3');
     });
 
     it('reloads when the app comes back to the foreground, and once more a little later', async () => {
@@ -77,10 +95,10 @@ describe('WeightHistory', () => {
         expect(await findByText(/^98.3/)).toBeTruthy();
     });
 
-    it('opens the dialog from the section link too', async () => {
-        const { getByText, getByLabelText } = renderSection();
+    it('opens the page with every weigh-in from the section link', async () => {
+        const { getByTestId } = renderSection();
         await waitFor(() => expect(loadWeightHistory).toHaveBeenCalled());
-        fireEvent.press(getByText('WeightHistory:log'));
-        expect(getByLabelText('WeightInputModal:weight')).toBeTruthy();
+        fireEvent.press(getByTestId('weight-adjust'));
+        expect(mockNavigate).toHaveBeenCalledWith('WeightLog');
     });
 });

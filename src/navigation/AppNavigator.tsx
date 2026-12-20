@@ -9,6 +9,7 @@ import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import WelcomeScreen from '@features/profile/WelcomeScreen';
 import ProfileSetupScreen from '@features/profile/ProfileSetupScreen';
 import SettingsScreen from '@features/settings/SettingsScreen';
+import WeightLogScreen from '@features/dashboard/WeightLogScreen';
 import TabsNavigator from './TabsNavigator';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
@@ -110,6 +111,10 @@ const AppNavigator = (): ReactElement => {
                     <Stack.Screen
                         name="Settings"
                         component={SettingsScreen}
+                    />
+                    <Stack.Screen
+                        name="WeightLog"
+                        component={WeightLogScreen}
                     />
                 </Stack.Navigator>
             </NavigationContainer>
