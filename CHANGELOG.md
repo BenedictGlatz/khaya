@@ -133,6 +133,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- On the iPhone the shopping list's status bar is green like its header: iOS tints that strip from the page's colour, which was the app's dark background.
 - The web app shows its new typefaces: the font files were left out of the upload, so the iPhone showed the system font (#243)
 - Meal prep only counts recipes of more than one portion: a muesli, shake or bread of one portion planned every day no longer shows *Meal prep: prepare 7 portions*, since it is made each time
 - The shopping list buys the portions you planned, not a whole recipe for every planned meal: a dish for 2 planned with one portion on Saturday and one on Sunday is bought once, not twice (in the cart and in Claude's shopping list). Ticking a meal off takes the same amounts from the stock (#241)
