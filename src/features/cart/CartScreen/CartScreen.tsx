@@ -14,6 +14,7 @@ import ConfirmModal from '@shared/ConfirmModal';
 import Button from '@shared/Button';
 import Card from '@shared/Card';
 import EmptyState from '@shared/EmptyState';
+import ScreenHeader from '@shared/ScreenHeader';
 import CartHero from '@features/cart/CartHero';
 import CartItemRow from '@features/cart/CartItemRow';
 import InStockList from '@features/cart/InStockList';
@@ -149,6 +150,7 @@ const CartScreen = (): ReactElement => {
         if (cart.items.length === 0) {
             return (
                 <View style={[styles.empty, { paddingTop: topInset }]}>
+                    <ScreenHeader title={t('title')} />
                     <EmptyState
                         title={t('nothingToBuy')}
                         message={t('nothingToBuySubtitle')}

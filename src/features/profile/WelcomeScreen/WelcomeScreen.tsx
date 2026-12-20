@@ -3,109 +3,49 @@ import React from 'react';
 import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, StatusBar } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Path, Circle } from 'react-native-svg';
 import Button from '@shared/Button';
+import ChameleonBadge from '@shared/ChameleonBadge';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
 import type { RootScreenProps } from '@navigation/types';
 import strings from './WelcomeScreen.i18n';
 import { TOP_FADE_HEIGHT } from '@core/constants';
-import { FONT_FAMILY } from '@theme/typography';
+import { PAGE_PADDING } from '@theme/surfaces';
+import { FONT_FAMILY, TEXT } from '@theme/typography';
 
-// Leaf/sprout mark shown above the app name, in the theme's colors.
-const Logo = ({ colors }: { colors: ThemeColors }): ReactElement => (
-    <View style={styles.logoContainer}>
-        <Svg width="60" height="60" viewBox="0 0 60 60" fill="none">
-            {/* Leaf shape */}
-            <Path
-                d="M30 10C30 10 15 20 15 35C15 45 22 52 30 52C38 52 45 45 45 35C45 20 30 10 30 10Z"
-                fill={colors.primary}
-            />
-            {/* Stem, cut out of the leaf in the page colour */}
-            <Path
-                d="M30 35C30 35 25 30 22 25"
-                stroke={colors.background}
-                strokeWidth="3"
-                strokeLinecap="round"
-            />
-            <Circle cx="30" cy="35" r="3" fill={colors.background} />
-        </Svg>
-    </View>
-);
+// The design's big round chameleon.
+const BADGE_SIZE = 224;
 
 /**
- * Welcome screen with app branding and get-started navigation.
+ * The first screen a new user sees (#243): the chameleon, the app's name and
+ * what it is for, and the button that starts setting up the profile.
  * @param props - Screen props from the navigator
  * @returns Rendered welcome screen
  */
 const WelcomeScreen = ({ navigation }: RootScreenProps<'Welcome'>): ReactElement => {
     const { t } = useTranslations(strings);
     const { colors, isDarkMode } = useTheme();
-    const themedStyles = createStyles(colors);
-
-    const handleGetStarted = () => {
-        navigation.navigate('ProfileSetup');
-    };
+    const styles = createStyles(colors);
 
     return (
-        <SafeAreaView testID="screen-welcome" style={themedStyles.container}>
-            <StatusBar
-                barStyle={isDarkMode ? 'light-content' : 'dark-content'}
-                backgroundColor={colors.background}
-            />
+        <SafeAreaView testID="screen-welcome" style={styles.container}>
+            <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
             <View style={styles.content}>
-                {/* Logo and Title */}
-                <View style={styles.header}>
-                    <Logo colors={colors} />
-                    <Text style={themedStyles.title}>{t('title1')}</Text>
-                    <Text style={themedStyles.title}>{t('title2')}</Text>
-                </View>
+                <ChameleonBadge size={BADGE_SIZE} pose="idle" color={colors.primary} washColor={colors.primarySoft} />
+                <Text style={styles.title} accessibilityRole="header">{t('appName')}</Text>
+                <Text style={styles.tagline}>{t('tagline1')}</Text>
+                <Text style={styles.tagline}>{t('tagline2')}</Text>
+                <Text style={styles.subtitle}>{t('subtitle')}</Text>
+            </View>
 
-                {/* Tagline */}
-                <View style={styles.tagline}>
-                    <Text style={themedStyles.taglineTitle}>{t('tagline1')}</Text>
-                    <Text style={themedStyles.taglineTitle}>{t('tagline2')}</Text>
-                    <Text style={themedStyles.taglineSubtitle}>
-                        {t('subtitle')}
-                    </Text>
-                </View>
-
-                {/* Buttons */}
-                <View style={styles.buttons}>
-                    <Button
-                        title={t('getStarted')}
-                        onPress={handleGetStarted}
-                        variant="primary"
-                        testID="welcome-get-started"
-                    />
-                </View>
+            <View style={styles.footer}>
+                <Button title={t('getStarted')} onPress={() => navigation.navigate('ProfileSetup')} testID="welcome-get-started" />
             </View>
         </SafeAreaView>
     );
 };
-
-// Layout only — nothing here depends on the theme, so it is built once.
-const styles = StyleSheet.create({
-    content: {
-        flex: 1,
-        paddingHorizontal: 32,
-        justifyContent: 'center',
-    },
-    header: {
-        marginBottom: 60,
-    },
-    logoContainer: {
-        marginBottom: 24,
-    },
-    tagline: {
-        marginBottom: 60,
-    },
-    buttons: {
-        width: '100%',
-    },
-});
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     // Starts the screen below the fade under the status bar (TopFade).
@@ -114,24 +54,37 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         paddingTop: TOP_FADE_HEIGHT,
         backgroundColor: colors.background,
     },
+    content: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingHorizontal: PAGE_PADDING + 12,
+    },
     title: {
-        fontSize: 40,
-        fontFamily: FONT_FAMILY.display700,
+        ...TEXT.bigNumber,
         color: colors.text,
-        lineHeight: 48,
+        marginTop: 36,
+        marginBottom: 10,
+        textAlign: 'center',
     },
-    taglineTitle: {
+    tagline: {
+        fontFamily: FONT_FAMILY.display700,
         fontSize: 24,
-        fontFamily: FONT_FAMILY.display600,
+        lineHeight: 30,
         color: colors.primaryText,
-        lineHeight: 32,
+        textAlign: 'center',
     },
-    taglineSubtitle: {
-        fontFamily: FONT_FAMILY.body600,
-        fontSize: 14,
+    subtitle: {
+        ...TEXT.secondary,
+        fontSize: 15,
+        lineHeight: 22,
         color: colors.textSecondary,
-        marginTop: 12,
-        lineHeight: 20,
+        textAlign: 'center',
+        marginTop: 20,
+    },
+    footer: {
+        paddingHorizontal: PAGE_PADDING,
+        paddingBottom: 16,
     },
 });
 

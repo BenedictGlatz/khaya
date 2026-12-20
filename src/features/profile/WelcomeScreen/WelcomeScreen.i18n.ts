@@ -3,19 +3,17 @@ import { defineTranslations } from '@i18n/defineTranslations';
 /** Texts of the first screen a new user sees. */
 export default defineTranslations('WelcomeScreen', {
     en: {
-        title1: 'Nutrition',
-        title2: 'Planner',
-        tagline1: 'Smart Planning.',
-        tagline2: 'Better Eating.',
-        subtitle: 'The ultimate companion for your fitness goals.',
-        getStarted: 'Get Started',
+        appName: 'Fit Fuel',
+        tagline1: 'Plan smart.',
+        tagline2: 'Eat better.',
+        subtitle: 'Your companion for your fitness goals: plan meals, shop, see your progress.',
+        getStarted: 'Get started',
     },
     de: {
-        title1: 'Ernährungs',
-        title2: 'planer',
+        appName: 'Fit Fuel',
         tagline1: 'Smart planen.',
         tagline2: 'Besser essen.',
-        subtitle: 'Der ultimative Begleiter für deine Fitnessziele.',
+        subtitle: 'Der Begleiter für deine Fitnessziele: Mahlzeiten planen, einkaufen, Fortschritt sehen.',
         getStarted: 'Loslegen',
     },
 });

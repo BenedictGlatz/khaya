@@ -20,7 +20,8 @@ export const styles = StyleSheet.create({
 
     loading: { flex: 1, justifyContent: 'center', alignItems: 'center' },
     loadingText: { ...TEXT.secondary },
-    empty: { flex: 1, justifyContent: 'center', paddingHorizontal: PAGE_PADDING },
+    // The page's title, and the chameleon's card right under it, as in the design.
+    empty: { flex: 1, paddingHorizontal: PAGE_PADDING, gap: 18 },
 
     footer: { paddingHorizontal: PAGE_PADDING, paddingVertical: 12 },
 });
