@@ -40,6 +40,11 @@ describe('weighInsToSave', () => {
         expect(weighInsToSave(imported, history)).toEqual([{ date: '2026-12-13', weight: 81 }]);
     });
 
+    it('takes along the body fat measured with a weigh-in (#319)', () => {
+        expect(weighInsToSave([{ kg: 80, measuredAt: at(2026, 1, 2, 7), bodyFat: 18.5 }], {}))
+            .toEqual([{ date: '2026-01-02', weight: 80, bodyFat: 18.5 }]);
+    });
+
     it('skips a measurement without a readable time', () => {
         expect(weighInsToSave([{ kg: 80, measuredAt: 'soon' }], {})).toEqual([]);
         expect(toLocalISODate(new Date(at(2026, 1, 2, 0)))).toBe('2026-01-02');

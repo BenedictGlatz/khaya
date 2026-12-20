@@ -81,6 +81,13 @@ describe('get_weight_history', () => {
         expect(result.weighIns).toContainEqual({ date: '2026-12-02', kg: 81 });
     });
 
+    it('gives the body fat Apple Health sent with a weigh-in the app has not taken in yet', async () => {
+        await context.db.prepare('INSERT INTO health_body_fat (user, measured_at, percent) VALUES (?, ?, ?)')
+            .bind(ME, `${TODAY}T06:30:00.000Z`, 19.2).run();
+        const result = await getWeightHistory(context, {}) as { latest: unknown };
+        expect(result.latest).toEqual({ date: TODAY, kg: 80.1, bodyFatPercent: 19.2 });
+    });
+
     it('leaves out an Apple Health weigh-in of a day the user deleted after it was measured (#259)', async () => {
         await pushRecords(context.db, ME, [
             { key: DATA_KEYS.weightDeletions, part: TODAY, value: JSON.stringify(`${TODAY}T07:00:00.000Z`), updatedAt: 1001 },

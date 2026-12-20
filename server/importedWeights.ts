@@ -25,9 +25,25 @@ export const listImportedWeights = async (request: Request, env: ServerEnv, fetc
     if (!user) return json(HTTP.unauthorized, { error: 'not-signed-in' });
 
     await ensureSchema(env.DB);
-    const { results } = await env.DB
-        .prepare('SELECT kg, measured_at AS measuredAt FROM health_weights WHERE user = ? ORDER BY measured_at DESC LIMIT ?')
-        .bind(user, MAX_WEIGHTS)
-        .all<HealthWeight>();
-    return json(HTTP.ok, { weights: results });
+    return json(HTTP.ok, { weights: await loadHealthWeights(env.DB, user, MAX_WEIGHTS) });
+};
+
+/**
+ * The weigh-ins the Shortcut sent for a user, newest first, each with the body
+ * fat measured with it, if any (#319).
+ * @param db - The D1 database, its schema in place
+ * @param user - Whose weigh-ins
+ * @param limit - How many at most
+ * @returns The weigh-ins
+ */
+export const loadHealthWeights = async (db: D1Database, user: string, limit: number): Promise<HealthWeight[]> => {
+    const { results } = await db
+        .prepare(`SELECT w.kg, w.measured_at AS measuredAt, f.percent AS bodyFat
+            FROM health_weights w
+            LEFT JOIN health_body_fat f ON f.user = w.user AND f.measured_at = w.measured_at
+            WHERE w.user = ? ORDER BY w.measured_at DESC LIMIT ?`)
+        .bind(user, limit)
+        .all<{ kg: number; measuredAt: string; bodyFat: number | null }>();
+    // A weigh-in without a body fat leaves the field out, as the app expects.
+    return results.map(({ kg, measuredAt, bodyFat }) => (bodyFat === null ? { kg, measuredAt } : { kg, measuredAt, bodyFat }));
 };

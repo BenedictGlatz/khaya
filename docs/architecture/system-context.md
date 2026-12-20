@@ -77,5 +77,5 @@ flowchart TB
 ```
 
 All of a person's data syncs: profile, weight history, daily data, ingredients, dishes, meal plans,
-presets and settings. Weigh-ins from Apple Health arrive through an iOS Shortcut
+presets and settings. Weigh-ins from Apple Health, with a smart scale's body fat, arrive through an iOS Shortcut
 ([ADR 0014](../adr/0014-weight-from-apple-health-through-a-shortcut.md)). See [claude-integration.md](claude-integration.md) for the details.
