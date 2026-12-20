@@ -52,7 +52,13 @@ export interface ChameleonProps {
     /** The body colour, as #RRGGBB: the accent. */
     color: string;
     pose: ChameleonPose;
+    /** Where the legs are in a step while walking, from -1 to 1; 0 or left out stands still. */
+    step?: number;
 }
+
+// How far a foot moves forward or back in a step, and how high it lifts.
+const FOOT_SWING = 3.5;
+const FOOT_LIFT = 2.5;
 
 /**
  * The chameleon as an SVG group in its own 120 × 112 box ({@link CHAMELEON_VIEW}),
@@ -60,13 +66,18 @@ export interface ChameleonProps {
  * @param props - Component props, see {@link ChameleonProps}
  * @returns The drawing
  */
-const Chameleon = ({ color, pose }: ChameleonProps): ReactElement => {
+const Chameleon = ({ color, pose, step = 0 }: ChameleonProps): ReactElement => {
     const main = color;
     const dark = mixColors(color, INK, SHADE_SHARE);
     const light = mixColors(color, WHITE, BELLY_SHARE);
     const happy = pose === 'happy';
     // Catching: the mouth open for the tongue, the eye on the target in front.
     const catching = pose === 'catch';
+    // In a step the feet swing against each other, the one moving forward lifted.
+    const backFootX = 46 + step * FOOT_SWING;
+    const frontFootX = 76 - step * FOOT_SWING;
+    const backFootLift = Math.max(0, step) * FOOT_LIFT;
+    const frontFootLift = Math.max(0, -step) * FOOT_LIFT;
 
     return (
         <G>
@@ -74,14 +85,14 @@ const Chameleon = ({ color, pose }: ChameleonProps): ReactElement => {
             <Path d="M40 77 C 20 78 8 91 15 101 C 22 110 39 106 38 96 C 37 89 29 89 29 95" fill="none" stroke={main} strokeWidth={9} strokeLinecap="round" />
             <Path d="M40 77 C 20 78 8 91 15 101 C 22 110 39 106 38 96" fill="none" stroke={dark} strokeWidth={2} strokeLinecap="round" strokeDasharray="2 6" opacity={0.55} />
             {/* Back foot, body, belly stripe and spots */}
-            <Ellipse cx={46} cy={91} rx={7} ry={4.5} fill={dark} />
+            <Ellipse cx={backFootX} cy={91 - backFootLift} rx={7} ry={4.5} fill={dark} />
             <Path d="M34 76 C 34 58 50 48 66 50 C 80 52 88 60 88 72 C 88 86 74 92 60 92 C 44 92 34 88 34 76 Z" fill={main} />
             <Path d="M42 84 C 52 91 72 91 84 84" fill="none" stroke={light} strokeWidth={5} strokeLinecap="round" />
             <Circle cx={52} cy={63} r={4} fill={dark} opacity={0.35} />
             <Circle cx={63} cy={58} r={3} fill={dark} opacity={0.35} />
             <Circle cx={46} cy={73} r={3} fill={dark} opacity={0.35} />
             {/* Front foot, crest and head */}
-            <Ellipse cx={76} cy={92} rx={7} ry={4.5} fill={dark} />
+            <Ellipse cx={frontFootX} cy={92 - frontFootLift} rx={7} ry={4.5} fill={dark} />
             <Path d="M70 48 C 72 32 86 26 98 36 C 92 38 88 42 86 46 Z" fill={main} />
             <Circle cx={88} cy={58} r={22} fill={main} />
             <Path d="M74 43 C 78 36 86 33 93 36" fill="none" stroke={dark} strokeWidth={2.5} strokeLinecap="round" opacity={0.5} />

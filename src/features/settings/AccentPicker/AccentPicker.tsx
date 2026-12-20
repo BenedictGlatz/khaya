@@ -8,6 +8,8 @@ import { SMALL_EDGE_WIDTH } from '@theme/surfaces';
 import { DEFAULT_ACCENT_HUE, MAX_ACCENT_HUE, accentName, clampHue, deriveAccent } from '@theme/accent';
 import type { AccentName } from '@theme/accent';
 import Chameleon, { CHAMELEON_MOUTH, TONGUE, WHITE } from '@shared/Chameleon';
+import { MOUTH_OFFSET, WALK_SCALE, mouthX as mouthXOf } from './chameleonWalk';
+import { useChameleonWalk } from './useChameleonWalk';
 
 /** Props of {@link AccentPicker}. */
 export interface AccentPickerProps {
@@ -41,11 +43,15 @@ const TIP_EDGE_WIDTH = 4;
 // The band shows the accent of every 30° of hue.
 const STOP_COUNT = 13;
 const STOP_HUE_STEP = 30;
-// The chameleon stands on the band, at 80 % size, a little before the thumb and facing it.
-const CHAMELEON_SCALE = 0.8;
+// The chameleon stands on the band at 80 % size; it is placed by the middle of its body (its
+// mouth MOUTH_OFFSET in front of it) and by where its feet touch the band.
 const CHAMELEON_GROUND_Y = 66;
-const CHAMELEON_ANCHOR = { x: 108, y: 100 } as const;
-const CHAMELEON_DISTANCE = 46;
+const CHAMELEON_ANCHOR = { x: CHAMELEON_MOUTH.x - MOUTH_OFFSET / WALK_SCALE, y: 100 } as const;
+// While walking it bobs up and down this much with each step; mid-turn it is never drawn thinner
+// than this share, and its tongue only shows once it has turned this far.
+const WALK_BOB = 1.6;
+const THINNEST_TURN = 0.06;
+const TONGUE_FROM_TURN = 0.7;
 // How far a screen reader's swipe moves the hue.
 const ACCESSIBILITY_STEP = 15;
 const GRADIENT_ID = 'accent-band';
@@ -55,8 +61,9 @@ const thumbX = (hue: number): number => BAND_LEFT + THUMB_INSET + (hue / MAX_ACC
 /**
  * The accent colour picker of Settings → Appearance (#256): a band of every hue, and the chameleon
  * standing on it, turned towards the chosen colour and catching it with its tongue. Dragging or
- * tapping along the band picks a hue; the chameleon takes the colour while the finger moves, and
- * the app takes it when the finger lets go.
+ * tapping along the band picks a hue; the chameleon takes the colour while the finger moves, its
+ * tongue stretching after it and the chameleon walking along once it is out of reach
+ * (`chameleonWalk.ts`), and the app takes the colour when the finger lets go.
  * @param props - Component props, see {@link AccentPickerProps}
  * @returns The picker
  */
@@ -105,13 +112,17 @@ const AccentPicker = ({ hue, onPick, accessibilityLabel, colorName, testID }: Ac
         onPick(clampHue(shownHueRef.current + direction * ACCESSIBILITY_STEP));
     };
 
-    // Where the chameleon stands: before the thumb, on the side with more room, facing it.
+    // Where the chameleon is on its way to the thumb: turned, bobbing and its legs mid-step.
     const targetX = thumbX(shownHue);
-    const facing = targetX < VIEW_WIDTH / 2 ? -1 : 1;
-    const standX = targetX - facing * CHAMELEON_DISTANCE;
-    const mouthX = standX + facing * (CHAMELEON_MOUTH.x - CHAMELEON_ANCHOR.x) * CHAMELEON_SCALE;
-    const mouthY = CHAMELEON_GROUND_Y + (CHAMELEON_MOUTH.y - CHAMELEON_ANCHOR.y) * CHAMELEON_SCALE;
-    const placement = `translate(${standX.toFixed(1)} ${CHAMELEON_GROUND_Y}) scale(${facing * CHAMELEON_SCALE} ${CHAMELEON_SCALE}) translate(${-CHAMELEON_ANCHOR.x} ${-CHAMELEON_ANCHOR.y})`;
+    const walk = useChameleonWalk(targetX);
+    const step = walk.walking ? Math.sin(walk.stepPhase) : 0;
+    const groundY = CHAMELEON_GROUND_Y - Math.abs(step) * WALK_BOB;
+    const turnScale = (walk.turn < 0 ? -1 : 1) * Math.max(Math.abs(walk.turn), THINNEST_TURN) * WALK_SCALE;
+    const placement = `translate(${walk.x.toFixed(1)} ${groundY.toFixed(1)}) scale(${turnScale.toFixed(3)} ${WALK_SCALE}) translate(${-CHAMELEON_ANCHOR.x} ${-CHAMELEON_ANCHOR.y})`;
+    // The tongue reaches from the mouth to the thumb once it has turned that way; mid-turn it is in.
+    const mouthX = mouthXOf(walk);
+    const mouthY = groundY + (CHAMELEON_MOUTH.y - CHAMELEON_ANCHOR.y) * WALK_SCALE;
+    const showsTongue = walk.turn * walk.facing >= TONGUE_FROM_TURN && (targetX - mouthX) * walk.facing > 0;
 
     const stops: ReactElement[] = [];
     for (let index = 0; index < STOP_COUNT; index++) {
@@ -138,11 +149,13 @@ const AccentPicker = ({ hue, onPick, accessibilityLabel, colorName, testID }: Ac
                 <Rect x={BAND_LEFT} y={BAND_TOP} width={BAND_WIDTH} height={BAND_HEIGHT} rx={BAND_HEIGHT / 2} fill={`url(#${GRADIENT_ID})`} />
                 <Rect x={BAND_LEFT} y={BAND_TOP} width={BAND_WIDTH} height={BAND_HEIGHT} rx={BAND_HEIGHT / 2} fill="none" stroke={colors.edge} strokeWidth={SMALL_EDGE_WIDTH} />
                 <G transform={placement}>
-                    <Chameleon color={pickedFill} pose="catch" />
+                    <Chameleon color={pickedFill} pose="catch" step={step} />
                 </G>
                 {/* The ring on the chosen colour, the tongue reaching it and the sticky tip holding the colour */}
                 <Circle cx={targetX} cy={THUMB_Y} r={RING_RADIUS} fill="none" stroke={WHITE} strokeWidth={RING_WIDTH} />
-                <Path d={`M${mouthX.toFixed(1)} ${mouthY.toFixed(1)} L ${targetX.toFixed(1)} ${THUMB_Y}`} stroke={TONGUE} strokeWidth={TONGUE_WIDTH} strokeLinecap="round" />
+                {showsTongue ? (
+                    <Path d={`M${mouthX.toFixed(1)} ${mouthY.toFixed(1)} L ${targetX.toFixed(1)} ${THUMB_Y}`} stroke={TONGUE} strokeWidth={TONGUE_WIDTH} strokeLinecap="round" />
+                ) : null}
                 <Circle cx={targetX} cy={THUMB_Y} r={TIP_RADIUS} fill={pickedFill} stroke={TONGUE} strokeWidth={TIP_EDGE_WIDTH} />
             </Svg>
             {/* An empty layer on top takes the touches, so their position is measured from the picker's edge */}
