@@ -94,6 +94,17 @@ describe('SettingsScreen', () => {
         ));
     });
 
+    it('steps the protein per kg of a phase and stores it, beside its recommended range (#323)', async () => {
+        jest.mocked(saveUserProfile).mockClear();
+        const { getByTestId } = renderScreen('goals');
+        await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
+        expect(getByTestId('protein-recommended-cut')).toHaveTextContent('GoalSettings:recommended');
+        fireEvent.press(getByTestId('protein-cut-more'));
+        await waitFor(() => expect(saveUserProfile).toHaveBeenCalledWith(
+            expect.objectContaining({ settings: expect.objectContaining({ proteinPerKg: expect.objectContaining({ cut: 2.3 }) }) }),
+        ));
+    });
+
     it('stores the chosen week start day', async () => {
         jest.mocked(saveUserProfile).mockClear();
         const { getByText } = renderScreen('general');

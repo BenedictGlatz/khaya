@@ -1,6 +1,6 @@
 # 0029. Macro targets are minimums worked out from the body weight
 
-- **Status:** Accepted
+- **Status:** Accepted; the protein per kg amended by [0031](0031-protein-per-kg-as-a-setting.md)
 - **Date:** 2026-12-20
 
 ## Context

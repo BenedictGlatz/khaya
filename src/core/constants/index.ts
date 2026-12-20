@@ -15,26 +15,38 @@ export const DAYS_PER_WEEK = 7;
 export const MINIMUM_TARGET_CALORIES = 1200;
 
 /**
- * Protein to eat at least, in g per kg of body weight (not of fat-free mass), by goal phase
- * (#318), as the usual recommendations (1.6–2.2 g/kg) give it. More in a cut, to keep the
- * muscle while losing weight.
+ * Protein to eat at least, in g per kg of body weight, by goal phase, until the user sets their
+ * own in the settings (#318, #323). Within the recommended ranges below; more in a cut, to keep
+ * the muscle while losing weight.
  */
 export const PROTEIN_GRAMS_PER_KG = Object.freeze({
-    bulk: 2.0,
+    bulk: 1.8,
     maintenance: 2.0,
     cut: 2.2,
 } as const);
 
 /**
- * Protein to eat at least, in g per kg of fat-free mass, by goal phase, once the body fat is
- * known (#319). The same intake as {@link PROTEIN_GRAMS_PER_KG} at a usual body fat, within
- * the 2.3–3.1 g/kg of fat-free mass recommended in a cut.
+ * The recommended protein per kg of body weight by phase (#323), shown beside the setting:
+ * 1.6–2.2 g/kg in a bulk and in maintenance (Morton et al. 2018, Iraki et al. 2019), and in a
+ * cut the 2.3–3.1 g/kg of fat-free mass of Helms et al. 2014 and the ISSN at about 15 % body fat.
  */
-export const PROTEIN_GRAMS_PER_KG_FAT_FREE = Object.freeze({
-    bulk: 2.4,
-    maintenance: 2.4,
-    cut: 2.7,
+export const RECOMMENDED_PROTEIN_PER_KG = Object.freeze({
+    bulk: { min: 1.6, max: 2.2 },
+    maintenance: { min: 1.6, max: 2.2 },
+    cut: { min: 2.0, max: 2.6 },
 } as const);
+
+/** The protein per kg the setting allows, and its step (#323). */
+export const PROTEIN_PER_KG_MIN = 1.0;
+export const PROTEIN_PER_KG_MAX = 3.5;
+export const PROTEIN_PER_KG_STEP = 0.1;
+
+/**
+ * The body fat in % the protein per kg of body weight is meant for (#323). With a known body
+ * fat, the protein follows the fat-free mass as if the body had this much fat: a leaner body
+ * gets a little more, a fatter one a little less.
+ */
+export const REFERENCE_BODY_FAT_PERCENT = 15;
 
 /**
  * Fat to eat at least, in g per kg (#318): of the fat-free mass once the body fat is known

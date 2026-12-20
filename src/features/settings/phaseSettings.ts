@@ -15,8 +15,10 @@ import {
     calculateTDEE,
     normalizePhasePercents,
     normalizeProfileSettings,
+    normalizeProteinPerKg,
     normalizeRangeLimiters,
 } from '@core/calculations';
+import { PROTEIN_PER_KG_STEP } from '@core/constants';
 import type { GoalPhase, PerPhase, ProfileSettings, RawProfileSettings } from '@core/calculations';
 import type { UserProfile, WeightEntry } from '@core/storage/types';
 import { toWeekStartDay } from '@core/utils/dates';
@@ -39,6 +41,8 @@ export interface EditableSettings {
     startCountsPlanned: boolean;
     phasePercents: PerPhase<number>;
     rangeLimiters: PerPhase<number>;
+    /** Protein in g per kg of body weight per phase (#323). */
+    proteinPerKg: PerPhase<number>;
 }
 
 /** A change to the stored settings; percents and limiters may name a single phase. */
@@ -48,6 +52,7 @@ export interface SettingsChange {
     startCountsPlanned?: boolean;
     phasePercents?: Partial<PerPhase<number>>;
     rangeLimiters?: Partial<PerPhase<number>>;
+    proteinPerKg?: Partial<PerPhase<number>>;
 }
 
 /**
@@ -63,6 +68,7 @@ export const toEditableSettings = (settings: RawProfileSettings | null | undefin
         startCountsPlanned: normalized.startCountsPlanned === true,
         phasePercents: normalized.phasePercents,
         rangeLimiters: normalized.rangeLimiters,
+        proteinPerKg: normalized.proteinPerKg,
     };
 };
 
@@ -79,6 +85,7 @@ export const mergeSettings = (current: RawProfileSettings | null | undefined, ch
         ...change,
         phasePercents: normalizePhasePercents({ ...normalized.phasePercents, ...change.phasePercents }),
         rangeLimiters: normalizeRangeLimiters({ ...normalized.rangeLimiters, ...change.rangeLimiters }),
+        proteinPerKg: normalizeProteinPerKg({ ...normalized.proteinPerKg, ...change.proteinPerKg }),
     };
 };
 
@@ -196,3 +203,16 @@ export const stepPhasePercent = (phase: AdjustablePhase, currentPercent: number,
  */
 export const stepRangeLimiter = (currentKcal: number, direction: 1 | -1): number =>
     Math.max(0, currentKcal + direction * RANGE_LIMITER_STEP);
+
+/**
+ * One tap on a phase's protein − or +: a tenth of a gram per kg less or more,
+ * within the allowed range (#323).
+ * @param current - The protein per kg shown now
+ * @param direction - -1 for minus, 1 for plus
+ * @returns The protein per kg to store
+ */
+export const stepProteinPerKg = (current: number, direction: 1 | -1): number => {
+    // Through the normalizer, so the value stays in range and to one decimal.
+    const next = current + direction * PROTEIN_PER_KG_STEP;
+    return normalizeProteinPerKg({ bulk: next }).bulk;
+};

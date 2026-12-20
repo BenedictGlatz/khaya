@@ -62,8 +62,8 @@ describe('get_targets', () => {
                 weight: 80, timestamp: '2027-01-10T07:00:00.000Z', bodyFat: { percent: 20, source: 'caliper' },
             }),
         ]);
-        // 64 kg fat-free mass: 64 × 2.7 g protein and 64 × 1 g fat in a cut.
-        expect(await getTargets(context)).toMatchObject({ weight: 80, bodyFat: 20, protein: 173, fat: 64, profileComplete: true });
+        // 64 kg fat-free mass: 2.2 g protein per kg of the 75.3 kg it would weigh at 15 % body fat, 64 × 1 g fat.
+        expect(await getTargets(context)).toMatchObject({ weight: 80, bodyFat: 20, protein: 166, fat: 64, profileComplete: true });
     });
 });
 

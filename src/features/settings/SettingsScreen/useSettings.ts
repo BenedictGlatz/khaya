@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react';
 import { DEFAULT_WEEK_START_DAY } from '@core/utils/dates';
 import { loadUserProfile, saveUserProfile, getLatestWeight } from '@core/storage';
 import type { UserProfile, WeightEntry } from '@core/storage/types';
-import { DEFAULT_PHASE_PERCENTS, DEFAULT_RANGE_LIMITERS } from '@core/calculations';
-import type { PerPhase, ProfileSettings } from '@core/calculations';
+import { DEFAULT_PHASE_PERCENTS, DEFAULT_RANGE_LIMITERS, normalizeProteinPerKg } from '@core/calculations';
+import type { GoalPhase, PerPhase, ProfileSettings } from '@core/calculations';
 import { createLogger } from '@core/logger';
 import {
     mergeSettings,
     resolvePhasePercent,
     resolveRangeLimiter,
+    stepProteinPerKg,
     sanitizePercentText,
     sanitizeRangeText,
     toEditableSettings,
@@ -31,6 +32,8 @@ export interface SettingsState {
     phasePercents: PerPhase<number>;
     percentTexts: PhaseTexts;
     rangeTexts: PhaseTexts;
+    /** Protein in g per kg of body weight per phase (#323). */
+    proteinPerKg: PerPhase<number>;
     /** The user's TDEE, or null while the profile or a weigh-in is missing. */
     tdee: number | null;
     setNotifications: (enabled: boolean) => void;
@@ -40,6 +43,8 @@ export interface SettingsState {
     commitPercent: (phase: AdjustablePhase, input: number | string) => Promise<void>;
     setRangeText: (phase: AdjustablePhase, text: string) => void;
     commitRange: (phase: AdjustablePhase, text: string) => Promise<void>;
+    /** One tap on a phase's protein − or +, stored at once. */
+    stepProtein: (phase: GoalPhase, direction: 1 | -1) => void;
 }
 
 // The field texts of both adjustable phases for a set of values.
@@ -74,6 +79,7 @@ export const useSettings = (): SettingsState => {
     const [phasePercents, setPhasePercents] = useState<PerPhase<number>>(DEFAULT_PHASE_PERCENTS);
     const [percentTexts, setPercentTexts] = useState<PhaseTexts>(toPhaseTexts(DEFAULT_PHASE_PERCENTS));
     const [rangeTexts, setRangeTexts] = useState<PhaseTexts>(toPhaseTexts(DEFAULT_RANGE_LIMITERS));
+    const [proteinPerKg, setProteinPerKg] = useState<PerPhase<number>>(() => normalizeProteinPerKg(null));
     const [profile, setProfile] = useState<UserProfile | null>(null);
     const [latestWeight, setLatestWeight] = useState<WeightEntry | null>(null);
 
@@ -94,6 +100,7 @@ export const useSettings = (): SettingsState => {
             setPhasePercents(settings.phasePercents);
             setPercentTexts(toPhaseTexts(settings.phasePercents));
             setRangeTexts(toPhaseTexts(settings.rangeLimiters));
+            setProteinPerKg(settings.proteinPerKg);
         };
         load().catch(error => logger.error('Error loading settings:', error));
         return () => {
@@ -140,6 +147,12 @@ export const useSettings = (): SettingsState => {
         setRangeTexts(toPhaseTexts(toEditableSettings(saved).rangeLimiters));
     };
 
+    const stepProtein = (phase: GoalPhase, direction: 1 | -1): void => {
+        const next = stepProteinPerKg(proteinPerKg[phase], direction);
+        setProteinPerKg(current => ({ ...current, [phase]: next }));
+        void saveSettingsChange({ proteinPerKg: { [phase]: next } });
+    };
+
     return {
         notifications,
         weekStartDay,
@@ -147,6 +160,7 @@ export const useSettings = (): SettingsState => {
         phasePercents,
         percentTexts,
         rangeTexts,
+        proteinPerKg,
         tdee: userTdee(profile, latestWeight),
         setNotifications,
         setWeekStartDay,
@@ -155,5 +169,6 @@ export const useSettings = (): SettingsState => {
         commitPercent,
         setRangeText,
         commitRange,
+        stepProtein,
     };
 };
