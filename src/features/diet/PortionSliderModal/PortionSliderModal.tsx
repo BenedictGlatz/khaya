@@ -10,16 +10,18 @@ import { PORTION_STEP } from '@core/constants';
 import { isTuned, plannedMealNutrition } from '@core/calculations';
 import type { MealTuning } from '@core/calculations';
 import type { Dish, Ingredient, MealPlanEntry } from '@core/storage/types';
-import { MinusIcon, PlusIcon, TrashIcon } from '@shared/icons';
+import { CheckIcon, MinusIcon, PlusIcon, TrashIcon } from '@shared/icons';
 import PortionSlider from '@features/diet/PortionSlider';
 import MealTuningList from '@features/diet/MealTuningList';
 import { formatPortion, sliderMaxFor, snapPortion } from '@features/diet/portionMath';
 import { tuningRows, withRowGrams } from '@features/diet/mealTuning';
 import strings from './PortionSliderModal.i18n';
-import Dialog from '@shared/Dialog';
+import BottomSheet from '@shared/BottomSheet';
+import SheetHeader from '@shared/SheetHeader';
 import Button from '@shared/Button';
 import IconButton from '@shared/IconButton';
-import { FONT_FAMILY, TEXT } from '@theme/typography';
+import { FONT_FAMILY } from '@theme/typography';
+import { PAGE_PADDING } from '@theme/surfaces';
 
 /** Props of {@link PortionSliderModal}. */
 export interface PortionSliderModalProps {
@@ -34,18 +36,20 @@ export interface PortionSliderModalProps {
     onSave: (portions: number, tuning: MealTuning | null) => void;
     /** Takes the meal out of the plan. */
     onRemove: () => void;
+    /** Under the dish's name: the meal and the day. */
+    subtitle?: string;
 }
 
 /**
- * A dialog to set a planned meal's portions in steps of 0.1: a slider to drag,
- * and a button either side for one step. Below, a planned dish's ingredients
+ * A sheet to set a planned meal's portions in steps of 0.1 (#243): a slider to
+ * drag, and a button either side for one step. Below, a planned dish's ingredients
  * per portion can be changed for this meal only (ADR 0019). The calories and
- * protein follow live; nothing is stored until Save. The meal can also be
+ * protein follow live; nothing is stored until Done. The meal can also be
  * taken out of the plan here, since its row has no button of its own for it.
  * @param props - Component props, see {@link PortionSliderModalProps}
  * @returns The dialog
  */
-const PortionSliderModal = ({ meal, dish, ingredients, onClose, onSave, onRemove }: PortionSliderModalProps): ReactElement => {
+const PortionSliderModal = ({ meal, dish, ingredients, onClose, onSave, onRemove, subtitle }: PortionSliderModalProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     const styles = createStyles(colors);
@@ -77,103 +81,98 @@ const PortionSliderModal = ({ meal, dish, ingredients, onClose, onSave, onRemove
     const protein = Math.round(nutrition.protein);
 
     return (
-        <Dialog visible={meal !== null} onClose={onClose}>
-            <Text style={styles.title}>{t('title')}</Text>
-            <Text style={styles.dishName} numberOfLines={2}>{meal?.dishName ?? ''}</Text>
+        <BottomSheet visible={meal !== null} onClose={onClose} avoidKeyboard testID="portion-sheet">
+            <SheetHeader title={meal?.dishName ?? ''} subtitle={subtitle} onClose={onClose} closeTestID="portion-close" />
 
-            {/* The number between one-step buttons; the slider below gets the dialog's full width. */}
-            <View style={styles.valueRow}>
-                <IconButton onPress={() => step(-1)} accessibilityLabel={t('fewer')}>
-                    <MinusIcon color={colors.text} size={18} />
-                </IconButton>
-                <Text style={styles.portions} testID="portion-value">{formatPortion(portions, i18n.language)}x</Text>
-                <IconButton onPress={() => step(1)} accessibilityLabel={t('more')}>
-                    <PlusIcon color={colors.text} size={18} />
-                </IconButton>
+            <View style={styles.body}>
+                {/* The portions, big, and what they bring. */}
+                <View style={styles.valueRow}>
+                    <Text style={styles.portions} testID="portion-value">{formatPortion(portions, i18n.language)}x</Text>
+                    <Text style={styles.portionsUnit}>{t('title')}</Text>
+                    <Text style={styles.nutrition} numberOfLines={1}>{t('kcalProtein', { calories, protein })}</Text>
+                </View>
+
+                {/* One step either side of the slider. */}
+                <View style={styles.sliderRow}>
+                    <IconButton onPress={() => step(-1)} accessibilityLabel={t('fewer')}>
+                        <MinusIcon color={colors.text} size={18} />
+                    </IconButton>
+                    <View style={styles.slider}>
+                        <PortionSlider value={portions} max={max} onChange={setPortions} label={t('slider')} />
+                    </View>
+                    <IconButton onPress={() => step(1)} accessibilityLabel={t('more')}>
+                        <PlusIcon color={colors.text} size={18} />
+                    </IconButton>
+                </View>
+
+                {canTune ? (
+                    <ScrollView style={styles.tuning} keyboardShouldPersistTaps="handled">
+                        <MealTuningList
+                            rows={tuningRows(dish, tuning, ingredients)}
+                            onChangeGrams={(row, grams) => setTuning(current => withRowGrams(current, row, grams))}
+                            onReset={() => setTuning({})}
+                        />
+                    </ScrollView>
+                ) : null}
+
+                <Button
+                    title={t('done')}
+                    icon={<CheckIcon color={colors.onPrimary} size={18} strokeWidth={2.6} />}
+                    onPress={() => onSave(portions, isTuned(tuning) ? tuning : null)}
+                    testID="portion-save"
+                />
+                <Button
+                    compact
+                    variant="ghost"
+                    title={t('remove')}
+                    icon={<TrashIcon color={colors.error} size={18} />}
+                    onPress={onRemove}
+                    textStyle={styles.removeText}
+                    testID="portion-remove"
+                />
             </View>
-            <Text style={styles.nutrition}>{t('kcalProtein', { calories, protein })}</Text>
-
-            <View style={styles.slider}>
-                <PortionSlider value={portions} max={max} onChange={setPortions} label={t('slider')} />
-            </View>
-
-            {canTune ? (
-                <ScrollView style={styles.tuning} keyboardShouldPersistTaps="handled">
-                    <MealTuningList
-                        rows={tuningRows(dish, tuning, ingredients)}
-                        onChangeGrams={(row, grams) => setTuning(current => withRowGrams(current, row, grams))}
-                        onReset={() => setTuning({})}
-                    />
-                </ScrollView>
-            ) : null}
-
-            <View style={styles.buttons}>
-                <Button compact variant="secondary" title={t('common:cancel')} onPress={onClose} style={styles.button} />
-                <Button compact title={t('common:save')} onPress={() => onSave(portions, isTuned(tuning) ? tuning : null)} style={styles.button} />
-            </View>
-            <Button
-                compact
-                variant="ghost"
-                title={t('remove')}
-                icon={<TrashIcon color={colors.error} size={18} />}
-                onPress={onRemove}
-                style={styles.remove}
-                textStyle={styles.removeText}
-                testID="portion-remove"
-            />
-        </Dialog>
+        </BottomSheet>
     );
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
-    title: {
-        ...TEXT.label,
-        textAlign: 'center',
-        color: colors.textSecondary,
-    },
-    dishName: {
-        ...TEXT.cardTitle,
-        textAlign: 'center',
-        marginTop: 4,
-        color: colors.text,
+    body: {
+        paddingHorizontal: PAGE_PADDING,
+        gap: 14,
     },
     valueRow: {
         flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 20,
-        marginTop: 16,
+        alignItems: 'baseline',
+        gap: 8,
     },
     portions: {
         fontFamily: FONT_FAMILY.display700,
-        fontSize: 44,
-        lineHeight: 50,
-        minWidth: 110,
-        textAlign: 'center',
-        color: colors.primaryText,
+        fontSize: 40,
+        lineHeight: 46,
+        color: colors.text,
     },
-    nutrition: {
-        ...TEXT.secondary,
-        textAlign: 'center',
-        marginBottom: 16,
+    portionsUnit: {
+        fontFamily: FONT_FAMILY.display600,
+        fontSize: 20,
         color: colors.textSecondary,
     },
-    slider: {
-        marginBottom: 24,
+    nutrition: {
+        flex: 1,
+        textAlign: 'right',
+        fontFamily: FONT_FAMILY.body800,
+        fontSize: 15,
+        color: colors.textSecondary,
     },
-    tuning: {
-        maxHeight: 260,
-        marginBottom: 20,
-    },
-    buttons: {
+    sliderRow: {
         flexDirection: 'row',
-        gap: 10,
+        alignItems: 'center',
+        gap: 12,
     },
-    button: {
+    slider: {
         flex: 1,
     },
-    remove: {
-        marginTop: 8,
+    tuning: {
+        maxHeight: 360,
     },
     removeText: {
         color: colors.error,

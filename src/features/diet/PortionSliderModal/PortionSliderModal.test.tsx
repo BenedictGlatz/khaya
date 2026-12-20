@@ -35,13 +35,13 @@ describe('PortionSliderModal', () => {
 
     it('steps by 0.1 with the buttons and saves the chosen portions', () => {
         const onSave = jest.fn();
-        const { getByLabelText, getByText, getByTestId } = renderModal(bolognese, onSave);
+        const { getByLabelText, getByTestId } = renderModal(bolognese, onSave);
         fireEvent.press(getByLabelText('PortionSliderModal:fewer'));
         fireEvent.press(getByLabelText('PortionSliderModal:fewer'));
         fireEvent.press(getByLabelText('PortionSliderModal:fewer'));
         fireEvent.press(getByLabelText('PortionSliderModal:more'));
         expect(getByTestId('portion-value').props.children.join('')).toBe('0.8x');
-        fireEvent.press(getByText('common:save'));
+        fireEvent.press(getByTestId('portion-save'));
         expect(onSave).toHaveBeenCalledWith(0.8, null);
     });
 
@@ -57,8 +57,8 @@ describe('PortionSliderModal', () => {
     it('closes without saving on Cancel', () => {
         const onSave = jest.fn();
         const onClose = jest.fn();
-        const { getByText } = renderModal(bolognese, onSave, onClose);
-        fireEvent.press(getByText('common:cancel'));
+        const { getByTestId } = renderModal(bolognese, onSave, onClose);
+        fireEvent.press(getByTestId('portion-close'));
         expect(onClose).toHaveBeenCalled();
         expect(onSave).not.toHaveBeenCalled();
     });
@@ -69,26 +69,26 @@ describe('PortionSliderModal', () => {
         expect(getByTestId('tuning-grams-1').props.value).toBe('125');
         fireEvent.changeText(getByTestId('tuning-grams-1'), '80');
         expect(getByText('MealTuningList:changed')).toBeTruthy();
-        fireEvent.press(getByText('common:save'));
+        fireEvent.press(getByTestId('portion-save'));
         expect(onSave).toHaveBeenCalledWith(1, { 1: 80 });
     });
 
     it('leaves an ingredient out', () => {
         const onSave = jest.fn();
-        const { getAllByLabelText, getByText } = renderModal({ ...bolognese, tuning: { 1: 80 } }, onSave, jest.fn(), bologneseDish);
+        const { getAllByLabelText, getByTestId } = renderModal({ ...bolognese, tuning: { 1: 80 } }, onSave, jest.fn(), bologneseDish);
         // The second row is the sauce.
         const sauceCross = getAllByLabelText('MealTuningList:leaveOut')[1];
         if (sauceCross) fireEvent.press(sauceCross);
-        fireEvent.press(getByText('common:save'));
+        fireEvent.press(getByTestId('portion-save'));
         expect(onSave).toHaveBeenCalledWith(1, { 1: 80, 2: 0 });
     });
 
     it('sets everything back to the dish', () => {
         const onSave = jest.fn();
-        const { getByText, queryByText } = renderModal({ ...bolognese, tuning: { 1: 80 } }, onSave, jest.fn(), bologneseDish);
+        const { getByText, queryByText, getByTestId } = renderModal({ ...bolognese, tuning: { 1: 80 } }, onSave, jest.fn(), bologneseDish);
         fireEvent.press(getByText('MealTuningList:reset'));
         expect(queryByText('MealTuningList:changed')).toBeNull();
-        fireEvent.press(getByText('common:save'));
+        fireEvent.press(getByTestId('portion-save'));
         expect(onSave).toHaveBeenCalledWith(1, null);
     });
 
