@@ -14,7 +14,7 @@ import Button from '@shared/Button';
 import Card from '@shared/Card';
 import EmptyState from '@shared/EmptyState';
 import ScreenHeader from '@shared/ScreenHeader';
-import CartHero from '@features/cart/CartHero';
+import CartHero, { CartStatusStrip } from '@features/cart/CartHero';
 import CartItemRow from '@features/cart/CartItemRow';
 import InStockList from '@features/cart/InStockList';
 import CartSectionGroup, { CartGroupHeader, useSectionTitle } from '@features/cart/CartSectionGroup';
@@ -89,7 +89,7 @@ const CartScreen = (): ReactElement => {
 
     // The hero runs up under the status bar. The cart needs no dark fade there:
     // it draws none while the hero shows, and the strip under the status bar is
-    // painted in the hero's colour instead (see `statusStrip`).
+    // painted in the hero's colour instead (`CartStatusStrip`).
     const insets = useSafeAreaInsets();
     const topInset = insets.top + TOP_FADE_HEIGHT;
     const showsHero = !cart.loading && cart.items.length > 0;
@@ -253,7 +253,7 @@ const CartScreen = (): ReactElement => {
 
             {/* The strip under the status bar keeps the hero's colour while the list scrolls under it. */}
             {showsHero ? (
-                <View pointerEvents="none" testID="cart-status-strip" style={[styles.statusStrip, { height: insets.top, backgroundColor: colors.primary }]} />
+                <CartStatusStrip height={insets.top} />
             ) : null}
 
             <ConfirmModal

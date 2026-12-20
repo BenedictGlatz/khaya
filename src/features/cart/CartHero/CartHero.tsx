@@ -9,6 +9,7 @@ import { CARD_RADIUS, MIN_TOUCH_TARGET, PAGE_PADDING, SMALL_EDGE_WIDTH } from '@
 import { formatEuro } from '@core/utils/money';
 import { useTranslations } from '@i18n/useTranslations';
 import { ShareIcon } from '../CartIcons';
+import { useHeroColor } from '@features/cart/useHeroColor';
 import strings from './CartHero.i18n';
 
 // The bar of what is in the cart, and its unfilled rest on the accent.
@@ -48,12 +49,14 @@ const CartHero = ({ title, dateRange, totalCost, itemCount, checkedCount, onShar
     const { colors } = useTheme();
     const { t, language } = useTranslations(strings);
     const styles = createStyles(colors);
+    // The accent, blending into the background as a swipe moves the list away (see useHeroColor).
+    const heroColor = { backgroundColor: useHeroColor() };
     const share = itemCount > 0 ? checkedCount / itemCount : 0;
 
     return (
-        <View style={[styles.hero, { paddingTop: HERO_TOP_PADDING + topInset }]} testID="cart-hero">
+        <View style={[styles.hero, heroColor, { paddingTop: HERO_TOP_PADDING + topInset }]} testID="cart-hero">
             {/* The accent reaches on above the hero, so pulling the list down past its top shows no dark gap. */}
-            <View style={styles.overscroll} pointerEvents="none" />
+            <View style={[styles.overscroll, heroColor]} pointerEvents="none" />
             <View style={styles.titleRow}>
                 <Text style={styles.title} accessibilityRole="header">{title}</Text>
                 {onShare ? (

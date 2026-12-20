@@ -5,7 +5,7 @@ import type { Dish, Ingredient } from '@core/storage/types';
 
 jest.mock('@core/share', () => ({ shareText: jest.fn().mockResolvedValue('shared') }));
 import { shareText } from '@core/share';
-jest.mock('@shared/pageTint', () => ({ setRouteTint: jest.fn() }));
+jest.mock('@shared/pageTint', () => ({ ...jest.requireActual('@shared/pageTint'), setRouteTint: jest.fn() }));
 import { setRouteTint } from '@shared/pageTint';
 import CartScreen from './CartScreen';
 import { ThemeProvider } from '@theme/ThemeContext';

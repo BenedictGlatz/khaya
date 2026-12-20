@@ -110,3 +110,34 @@ export const useRouteTints = (): ReadonlyMap<string, string | null> => useSyncEx
     },
     () => routeTints,
 );
+
+// ==================== HOW MUCH OF EACH TAB IS SHOWN ====================
+
+// How much of each tab page the pager shows, from 0 to 1, by route name: 1 for the settled
+// page, and two shares that add up to 1 mid-swipe. A screen whose top is coloured (the
+// shopping list's green header) blends that colour into the page's background by it, in
+// step with the strip under the status bar, which blends the same way.
+let shownShares: ReadonlyMap<string, number> = new Map();
+const shareListeners = new Set<() => void>();
+
+/**
+ * Says how much of each tab page is on display; the tab bar calls it as the pager moves.
+ * @param shares - The share of each page that shows any part, by route name
+ */
+export const setShownShares = (shares: ReadonlyMap<string, number>): void => {
+    shownShares = shares;
+    for (const listener of shareListeners) listener();
+};
+
+/**
+ * Follows how much of one tab page is on display.
+ * @param routeName - The tab's route, e.g. 'Cart'
+ * @returns From 0 (not shown) to 1 (all of it); 1 while no pager says otherwise
+ */
+export const useShownShare = (routeName: string): number => useSyncExternalStore(
+    (listener) => {
+        shareListeners.add(listener);
+        return () => { shareListeners.delete(listener); };
+    },
+    () => (shownShares.size === 0 ? 1 : shownShares.get(routeName) ?? 0),
+);
