@@ -5,7 +5,7 @@ import { darkTheme } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
 import ChameleonBadge from '@shared/ChameleonBadge';
 import strings from './StartupScreen.i18n';
-import { FONT_FAMILY, TEXT } from '@theme/typography';
+import { FONT_FAMILY } from '@theme/typography';
 
 // Sizes from the design: the round chameleon, and the bar under the name.
 const BADGE_SIZE = 224;
@@ -22,10 +22,13 @@ export interface StartupScreenProps {
 }
 
 /**
- * What the app shows until the database is open (#243): the chameleon, the
- * app's name and a bar sweeping while it loads, or why it failed. It renders
- * before the theme provider, whose saved choice is not read yet, so it always
- * uses the dark theme, the app's default.
+ * What the app shows until the database, the language and the fonts are ready
+ * (#243): the chameleon and a bar sweeping while it loads, or why it failed.
+ * The web page draws the same screen as plain HTML before the script runs
+ * (public/index.html, #301), and this one takes its place without a visible
+ * change, so the two must stay alike. It has no text while loading: the fonts
+ * are not loaded yet. It renders before the theme provider, whose saved
+ * choice is not read yet, so it always uses the dark theme, the app's default.
  * @param props - Component props, see {@link StartupScreenProps}
  * @returns The rendered screen
  */
@@ -50,16 +53,12 @@ const StartupScreen = ({ errorMessage }: StartupScreenProps): ReactElement => {
     return (
         <View style={styles.container} testID="startup-screen">
             <ChameleonBadge size={BADGE_SIZE} pose="idle" color={darkTheme.primary} washColor={darkTheme.primarySoft} />
-            <Text style={styles.appName}>{t('appName')}</Text>
             {errorMessage !== null ? (
                 <Text style={styles.errorText}>{t('databaseError', { error: errorMessage })}</Text>
             ) : (
-                <>
-                    <View style={styles.bar}>
-                        <Animated.View style={[styles.segment, { transform: [{ translateX }] }]} />
-                    </View>
-                    <Text style={styles.loadingText}>{t('initializing')}</Text>
-                </>
+                <View style={styles.bar} accessible accessibilityRole="progressbar" accessibilityLabel={t('initializing')}>
+                    <Animated.View style={[styles.segment, { transform: [{ translateX }] }]} />
+                </View>
             )}
         </View>
     );
@@ -72,11 +71,6 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         padding: 20,
         backgroundColor: darkTheme.background,
-    },
-    appName: {
-        ...TEXT.pageTitle,
-        color: darkTheme.text,
-        marginTop: 36,
     },
     bar: {
         width: BAR_WIDTH,
@@ -91,12 +85,6 @@ const styles = StyleSheet.create({
         height: BAR_HEIGHT,
         borderRadius: BAR_HEIGHT / 2,
         backgroundColor: darkTheme.primary,
-    },
-    loadingText: {
-        marginTop: 14,
-        fontFamily: FONT_FAMILY.body700,
-        fontSize: 15,
-        color: darkTheme.textSecondary,
     },
     errorText: {
         fontFamily: FONT_FAMILY.body600,

@@ -34,8 +34,8 @@
       html,
       body {
         height: 100%;
-        /* Dark like the app's default theme, so nothing white flashes while it loads */
-        background-color: #0f0f0f;
+        /* The dark theme's background, so nothing white flashes while it loads */
+        background-color: #131210;
       }
       /* No zoom on a double tap; taps still count at once */
       html {
@@ -51,6 +51,51 @@
         height: 100%;
         flex: 1;
       }
+      /*
+        The loading screen below, with the sizes and colours of StartupScreen (dark theme):
+        the chameleon on its wash, and the bar with a part sweeping across while it loads.
+      */
+      .boot-splash {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background-color: #131210;
+      }
+      .boot-badge {
+        width: 224px;
+        height: 224px;
+        border-radius: 112px;
+        background-color: rgba(181, 229, 80, 0.16);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .boot-bar {
+        width: 210px;
+        height: 6px;
+        border-radius: 3px;
+        margin-top: 26px;
+        overflow: hidden;
+        background-color: #2a2824;
+      }
+      .boot-segment {
+        width: 90px;
+        height: 6px;
+        border-radius: 3px;
+        background-color: #b5e550;
+        animation: boot-sweep 1.2s ease-in-out infinite;
+      }
+      @keyframes boot-sweep {
+        from { transform: translateX(-90px); }
+        to { transform: translateX(210px); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-segment { animation: none; }
+      }
     </style>
   </head>
 
@@ -59,7 +104,38 @@
       You need to enable JavaScript to run this app.
     </noscript>
     <!-- The root element for your Expo app. -->
-    <div id="root"></div>
+    <!--
+      The loading screen as plain HTML, drawn at once while the app's script downloads and starts:
+      without it the page stays empty and dark for a moment. It is the same as the app's own
+      StartupScreen (src/shared/StartupScreen), which replaces it when React mounts into #root,
+      so the change cannot be seen. Keep the two in step.
+    -->
+    <div id="root">
+      <div class="boot-splash" role="progressbar" aria-label="Fit Fuel">
+        <div class="boot-badge">
+          <svg width="190.4" height="177.71" viewBox="0 0 120 112" fill="none" aria-hidden="true">
+            <path d="M40 77 C 20 78 8 91 15 101 C 22 110 39 106 38 96 C 37 89 29 89 29 95" stroke="#B5E550" stroke-width="9" stroke-linecap="round" />
+            <path d="M40 77 C 20 78 8 91 15 101 C 22 110 39 106 38 96" stroke="#769138" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6" opacity="0.55" />
+            <ellipse cx="46" cy="91" rx="7" ry="4.5" fill="#769138" />
+            <path d="M34 76 C 34 58 50 48 66 50 C 80 52 88 60 88 72 C 88 86 74 92 60 92 C 44 92 34 88 34 76 Z" fill="#B5E550" />
+            <path d="M42 84 C 52 91 72 91 84 84" stroke="#E3F5BC" stroke-width="5" stroke-linecap="round" />
+            <circle cx="52" cy="63" r="4" fill="#769138" opacity="0.35" />
+            <circle cx="63" cy="58" r="3" fill="#769138" opacity="0.35" />
+            <circle cx="46" cy="73" r="3" fill="#769138" opacity="0.35" />
+            <ellipse cx="76" cy="92" rx="7" ry="4.5" fill="#769138" />
+            <path d="M70 48 C 72 32 86 26 98 36 C 92 38 88 42 86 46 Z" fill="#B5E550" />
+            <circle cx="88" cy="58" r="22" fill="#B5E550" />
+            <path d="M74 43 C 78 36 86 33 93 36" stroke="#769138" stroke-width="2.5" stroke-linecap="round" opacity="0.5" />
+            <circle cx="84" cy="69" r="3.6" fill="#FF8FA3" opacity="0.6" />
+            <path d="M96 70 Q 102 73 108 67" stroke="#1E1C18" stroke-width="2.4" stroke-linecap="round" />
+            <circle cx="93" cy="54" r="11" fill="#E3F5BC" stroke="#769138" stroke-width="2" />
+            <circle cx="96" cy="54" r="5" fill="#1E1C18" />
+            <circle cx="97.6" cy="52.2" r="1.7" fill="#FFFFFF" />
+          </svg>
+        </div>
+        <div class="boot-bar"><div class="boot-segment"></div></div>
+      </div>
+    </div>
     <script>
       // Safari on the iPhone ignores user-scalable=no for a two-finger pinch; cancelling its
       // gesture events (which only Safari sends) keeps the app from zooming that way too.
