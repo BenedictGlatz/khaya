@@ -5,117 +5,106 @@ import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
-import InputField from '@shared/InputField';
-import { ACTIVITY_KEYS, DEFAULT_PROFILE_FORM, HOURS_PER_DAY, isFullDay, totalActivityHours } from '../profileForm';
-import type { ActivityKey } from '../profileForm';
-import strings from './ActivityHoursFields.i18n';
+import Card from '@shared/Card';
+import IconButton from '@shared/IconButton';
+import SectionHeader from '@shared/SectionHeader';
+import { MinusIcon, PlusIcon } from '@shared/icons';
+import { ACTIVITY_KEYS, HOURS_PER_DAY, isFullDay, stepActivityHours, totalActivityHours } from '@features/profile/profileForm';
+import type { ActivityKey } from '@features/profile/profileForm';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
+import i18n from '@i18n/i18n';
+import strings from './ActivityHoursFields.i18n';
 
-// The fields come in rows of two.
-const FIELDS_PER_ROW = 2;
+const STEP_ICON_SIZE = 18;
 
 /** Props of {@link ActivityHoursFields}. */
 export interface ActivityHoursFieldsProps {
-    /** The six fields as typed. */
+    /** The six activities' hours as stored in the form. */
     values: Record<ActivityKey, string>;
     onChange: (key: ActivityKey, text: string) => void;
 }
 
 /**
- * The hours a typical day splits into, from sleep to strenuous activity, and
- * their total, green at exactly 24 hours. The energy calculation needs all six.
+ * The hours a typical day splits into, from sleep to strenuous activity (#243):
+ * a row each with − and + for an hour less or more, and the total in the
+ * heading, green at exactly 24 hours. The energy calculation needs all six.
  * @param props - Component props, see {@link ActivityHoursFieldsProps}
- * @returns The fields
+ * @returns The section
  */
 const ActivityHoursFields = ({ values, onChange }: ActivityHoursFieldsProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
     const totalHours = totalActivityHours(values);
-
-    const rows: ActivityKey[][] = [];
-    for (let index = 0; index < ACTIVITY_KEYS.length; index += FIELDS_PER_ROW) {
-        rows.push(ACTIVITY_KEYS.slice(index, index + FIELDS_PER_ROW));
-    }
+    const formatHours = (hours: number): string => hours.toLocaleString(i18n.language, { maximumFractionDigits: 1 });
 
     return (
-        <View style={styles.section}>
-            <Text style={styles.sectionTitle}>{t('title')}</Text>
-            <Text style={styles.sectionSubtitle}>{t('subtitle')}</Text>
-
-            {rows.map(row => (
-                <View key={row.join()} style={styles.activityRow}>
-                    {row.map(key => (
-                        <InputField
-                            key={key}
-                            label={t(key)}
-                            value={values[key]}
-                            onChangeText={text => onChange(key, text)}
-                            placeholder={DEFAULT_PROFILE_FORM.activities[key]}
-                            keyboardType="numeric"
-                            suffix="h"
-                            style={styles.activityInput}
-                        />
-                    ))}
-                </View>
-            ))}
-
-            <View style={styles.totalContainer}>
-                <Text style={styles.totalLabel}>{t('totalHours')}</Text>
-                <Text style={[styles.totalValue, isFullDay(totalHours) ? styles.totalValid : styles.totalInvalid]}>
-                    {totalHours}/{HOURS_PER_DAY}
+        <View>
+            <SectionHeader title={t('title')}>
+                <Text style={[styles.total, isFullDay(totalHours) ? styles.totalValid : styles.totalInvalid]} testID="activity-total">
+                    {t('total', { hours: formatHours(totalHours), day: HOURS_PER_DAY })}
                 </Text>
-            </View>
+            </SectionHeader>
+            <Card>
+                {ACTIVITY_KEYS.map((key, index) => (
+                    <View key={key} style={[styles.row, index > 0 ? styles.divided : null]}>
+                        <Text style={styles.label}>{t(key)}</Text>
+                        <IconButton onPress={() => onChange(key, stepActivityHours(values[key], -1))} accessibilityLabel={t('less', { activity: t(key) })} testID={`activity-${key}-less`}>
+                            <MinusIcon color={colors.text} size={STEP_ICON_SIZE} />
+                        </IconButton>
+                        <Text style={styles.value} testID={`activity-${key}`}>
+                            {formatHours(parseFloat(values[key]) || 0)}
+                            <Text style={styles.unit}> h</Text>
+                        </Text>
+                        <IconButton onPress={() => onChange(key, stepActivityHours(values[key], 1))} accessibilityLabel={t('more', { activity: t(key) })} testID={`activity-${key}-more`}>
+                            <PlusIcon color={colors.text} size={STEP_ICON_SIZE} />
+                        </IconButton>
+                    </View>
+                ))}
+            </Card>
         </View>
     );
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
-    section: {
-        marginBottom: 32,
-    },
-    sectionTitle: {
-        ...TEXT.section,
-        color: colors.text,
-        marginBottom: 8,
-    },
-    sectionSubtitle: {
-        fontFamily: FONT_FAMILY.body600,
-        fontSize: 14,
-        color: colors.textSecondary,
-        marginBottom: 16,
-    },
-    activityRow: {
-        flexDirection: 'row',
-        gap: 12,
-    },
-    activityInput: {
-        flex: 1,
-    },
-    totalContainer: {
-        flexDirection: 'row',
-        justifyContent: 'center',
-        alignItems: 'center',
-        paddingVertical: 16,
-        backgroundColor: colors.surface,
-        borderRadius: 12,
-        marginTop: 8,
-    },
-    totalLabel: {
-        fontFamily: FONT_FAMILY.body600,
-        fontSize: 16,
-        color: colors.textSecondary,
-        marginRight: 8,
-    },
-    totalValue: {
-        fontSize: 18,
-        fontFamily: FONT_FAMILY.body800,
+    // Pushed to the right of the heading.
+    total: {
+        ...TEXT.link,
+        marginLeft: 'auto',
     },
     totalValid: {
-        color: colors.success,
+        color: colors.primaryText,
     },
     totalInvalid: {
         color: colors.warning,
+    },
+    row: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+        paddingVertical: 4,
+    },
+    divided: {
+        borderTopWidth: 1.5,
+        borderTopColor: colors.line,
+    },
+    label: {
+        ...TEXT.listItem,
+        fontSize: 16,
+        flex: 1,
+        color: colors.text,
+    },
+    value: {
+        fontFamily: FONT_FAMILY.display700,
+        fontSize: 20,
+        minWidth: 44,
+        textAlign: 'center',
+        color: colors.text,
+    },
+    unit: {
+        fontFamily: FONT_FAMILY.body700,
+        fontSize: 13,
+        color: colors.textSecondary,
     },
 });
 

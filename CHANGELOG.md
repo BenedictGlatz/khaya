@@ -72,6 +72,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The profile form is laid out in cards as in the redesign: personal data with height and starting weight side by side, the daily activities as rows with − and + an hour at a time and the total in the heading, and the shopping day as round chips; the save button stays below the form. The calorie offset and gym cost are asked only when editing. The shopping day in the settings uses the same round chips.
 - The welcome and loading screens show the chameleon, the name Fit Fuel and, while loading, a sweeping bar, as in the redesign; the empty shopping list has its title above the card.
 - Every question and message of the app (tick off the week, delete, no connection, errors, …) shows in the app's own dialog with an icon, as in the redesign, instead of the browser's grey box.
 - Creating a week preset opens a page of its own, as in the redesign: a back button, the name, the days as round chips, each meal with an "Add" link that opens the dish picker, the chosen dishes with their picture and the calories of a portion, and the save button at the bottom.

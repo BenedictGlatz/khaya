@@ -108,6 +108,22 @@ export const totalActivityHours = (activities: Record<ActivityKey, string>): num
  */
 export const isFullDay = (totalHours: number): boolean => Math.abs(totalHours - HOURS_PER_DAY) <= HOURS_TOLERANCE;
 
+/** How far one tap on an activity's − or + moves it, in hours. */
+export const ACTIVITY_STEP_HOURS = 1;
+
+/**
+ * One tap on an activity's − or +: an hour less or more, never below 0 or
+ * above a whole day. Half hours typed in earlier stay half hours.
+ * @param text - The activity's hours as stored in the form
+ * @param direction - -1 for the minus button, 1 for the plus button
+ * @returns The new hours, as the form stores them
+ */
+export const stepActivityHours = (text: string, direction: 1 | -1): string => {
+    const hours = parseFloat(text) || 0;
+    const next = Math.min(HOURS_PER_DAY, Math.max(0, hours + direction * ACTIVITY_STEP_HOURS));
+    return String(next);
+};
+
 /** The first field that blocks saving, in the order the form shows them. */
 export type ProfileFormProblem = 'missingName' | 'missingHeight' | 'missingWeight' | 'hoursNotFullDay';
 

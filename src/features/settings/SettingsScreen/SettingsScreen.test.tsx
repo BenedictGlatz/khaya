@@ -83,7 +83,7 @@ describe('SettingsScreen', () => {
         jest.mocked(saveUserProfile).mockClear();
         const { getByText } = renderScreen('general');
         await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
-        fireEvent.press(getByText('WeekStartPicker:fri'));
+        fireEvent.press(getByText('common:weekday_fri'));
         await waitFor(() => expect(saveUserProfile).toHaveBeenCalledWith(
             expect.objectContaining({ settings: expect.objectContaining({ weekStartDay: 5 }) }),
         ));

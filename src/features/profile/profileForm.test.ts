@@ -1,6 +1,7 @@
 import {
     DEFAULT_PROFILE_FORM,
     isFullDay,
+    stepActivityHours,
     toProfileFormValues,
     totalActivityHours,
     validateProfileForm,
@@ -32,6 +33,15 @@ describe('activity hours', () => {
     it('accepts 24 hours despite floating-point noise', () => {
         expect(isFullDay(7.1 + 16.9)).toBe(true);
         expect(isFullDay(23.5)).toBe(false);
+    });
+
+    it('steps an activity by an hour, within 0 and 24, keeping half hours', () => {
+        expect(stepActivityHours('8', 1)).toBe('9');
+        expect(stepActivityHours('7.5', -1)).toBe('6.5');
+        expect(stepActivityHours('0', -1)).toBe('0');
+        expect(stepActivityHours('0.5', -1)).toBe('0');
+        expect(stepActivityHours('24', 1)).toBe('24');
+        expect(stepActivityHours('', 1)).toBe('1');
     });
 });
 

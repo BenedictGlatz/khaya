@@ -26,6 +26,18 @@ describe('ProfileSetupScreen', () => {
         await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
     });
 
+    it('leaves the calorie offset and gym cost to editing, where the starting weight is not asked', async () => {
+        const first = renderScreen();
+        await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
+        expect(first.queryByTestId('profile-kcal-adjustment')).toBeNull();
+        first.unmount();
+
+        jest.mocked(loadUserProfile).mockResolvedValueOnce({ name: 'Alex', height: 170, gender: 'M', birthday: '1990-01-01', kcalAdjustment: 100, gymCost: 30 } as Awaited<ReturnType<typeof loadUserProfile>>);
+        const editing = renderScreen();
+        expect(await editing.findByTestId('profile-kcal-adjustment')).toBeTruthy();
+        expect(editing.queryByTestId('profile-weight')).toBeNull();
+    });
+
     it('names the first missing field instead of saving', async () => {
         const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
         const { getByText } = renderScreen();

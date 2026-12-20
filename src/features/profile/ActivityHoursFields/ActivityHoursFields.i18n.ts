@@ -3,25 +3,27 @@ import { defineTranslations } from '@i18n/defineTranslations';
 /** Texts of the daily-activity hours in the profile form. */
 export default defineTranslations('ActivityHoursFields', {
     en: {
-        title: 'Daily Activities',
-        subtitle: 'Hours per day',
+        title: 'Daily activities',
         sleep: 'Sleep',
         sitLie: 'Sit/Lie',
         sit: 'Sit',
         sitWalk: 'Sit/Walk',
         walkStand: 'Walk/Stand',
-        stressful: 'Stressful',
-        totalHours: 'Total Hours:',
+        stressful: 'Strenuous',
+        total: '{{hours}} / {{day}} h',
+        less: 'An hour less {{activity}}',
+        more: 'An hour more {{activity}}',
     },
     de: {
         title: 'Tägliche Aktivitäten',
-        subtitle: 'Stunden pro Tag',
         sleep: 'Schlafen',
         sitLie: 'Sitzen/Liegen',
         sit: 'Sitzen',
         sitWalk: 'Sitzen/Gehen',
         walkStand: 'Gehen/Stehen',
         stressful: 'Anstrengend',
-        totalHours: 'Gesamtstunden:',
+        total: '{{hours}} / {{day}} h',
+        less: 'Eine Stunde weniger {{activity}}',
+        more: 'Eine Stunde mehr {{activity}}',
     },
 });
