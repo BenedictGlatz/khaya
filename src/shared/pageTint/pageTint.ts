@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { Animated } from 'react-native';
 
 /**
  * The colour iOS tints the strip under the status bar with, in the web app.
@@ -53,12 +54,18 @@ const replaceStrip = (color: string | null): void => {
     document.body.appendChild(strip);
 };
 
+// The tint last put on the page. The tab bar calls setPageTint on every frame of a swipe,
+// mostly with the colour already there; replacing the strip each time made the swipe lag (#347).
+let lastPageTint: string | null | undefined;
+
 /**
  * Tints the page under the status bar, or gives it back its own colour.
  * @param color - The colour to show there, or null for the page's default
  */
 export const setPageTint = (color: string | null): void => {
     if (typeof document === 'undefined') return;
+    if (color === lastPageTint) return;
+    lastPageTint = color;
     const targets = [document.documentElement, document.body];
     for (const element of targets) {
         if (element) element.style.backgroundColor = color ?? '';
@@ -120,13 +127,48 @@ export const useRouteTints = (): ReadonlyMap<string, string | null> => useSyncEx
 let shownShares: ReadonlyMap<string, number> = new Map();
 const shareListeners = new Set<() => void>();
 
+// The share of a page as the store holds it: all of it while no pager says otherwise.
+const shareOf = (routeName: string): number => (shownShares.size === 0 ? 1 : shownShares.get(routeName) ?? 0);
+
+// Whether two sets of shares say the same.
+const sameShares = (first: ReadonlyMap<string, number>, second: ReadonlyMap<string, number>): boolean => {
+    if (first.size !== second.size) return false;
+    for (const [routeName, share] of first) {
+        if (second.get(routeName) !== share) return false;
+    }
+    return true;
+};
+
+// The same shares as animated values, by route name, made on first use. A colour
+// interpolated from one follows a swipe without drawing the screen's React tree again,
+// which on every frame of a swipe made moving to and from the shopping list lag (#347).
+const shareValues = new Map<string, Animated.Value>();
+
 /**
  * Says how much of each tab page is on display; the tab bar calls it as the pager moves.
  * @param shares - The share of each page that shows any part, by route name
  */
 export const setShownShares = (shares: ReadonlyMap<string, number>): void => {
+    // Most frames of a swipe repeat the last shares (they move in steps): nothing to tell then.
+    if (sameShares(shares, shownShares)) return;
     shownShares = shares;
+    for (const [routeName, value] of shareValues) value.setValue(shareOf(routeName));
     for (const listener of shareListeners) listener();
+};
+
+/**
+ * How much of one tab page is on display, as an animated value for styles that
+ * follow a swipe frame by frame.
+ * @param routeName - The tab's route, e.g. 'Cart'
+ * @returns A value from 0 (not shown) to 1 (all of it), the same for every caller
+ */
+export const shownShareValue = (routeName: string): Animated.Value => {
+    let value = shareValues.get(routeName);
+    if (!value) {
+        value = new Animated.Value(shareOf(routeName));
+        shareValues.set(routeName, value);
+    }
+    return value;
 };
 
 /**
@@ -139,5 +181,5 @@ export const useShownShare = (routeName: string): number => useSyncExternalStore
         shareListeners.add(listener);
         return () => { shareListeners.delete(listener); };
     },
-    () => (shownShares.size === 0 ? 1 : shownShares.get(routeName) ?? 0),
+    () => shareOf(routeName),
 );

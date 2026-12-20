@@ -1,7 +1,7 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React from 'react';
 import type { ReactElement } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Animated, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
@@ -54,9 +54,9 @@ const CartHero = ({ title, dateRange, totalCost, itemCount, checkedCount, onShar
     const share = itemCount > 0 ? checkedCount / itemCount : 0;
 
     return (
-        <View style={[styles.hero, heroColor, { paddingTop: HERO_TOP_PADDING + topInset }]} testID="cart-hero">
+        <Animated.View style={[styles.hero, heroColor, { paddingTop: HERO_TOP_PADDING + topInset }]} testID="cart-hero">
             {/* The accent reaches on above the hero, so pulling the list down past its top shows no dark gap. */}
-            <View style={[styles.overscroll, heroColor]} pointerEvents="none" />
+            <Animated.View style={[styles.overscroll, heroColor]} pointerEvents="none" />
             <View style={styles.titleRow}>
                 <Text style={styles.title} accessibilityRole="header">{title}</Text>
                 {onShare ? (
@@ -80,7 +80,7 @@ const CartHero = ({ title, dateRange, totalCost, itemCount, checkedCount, onShar
                     </View>
                 </>
             ) : null}
-        </View>
+        </Animated.View>
     );
 };
 

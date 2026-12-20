@@ -31,11 +31,11 @@ describe('CartHero', () => {
             <ThemeProvider><CartHero title="List" dateRange="" totalCost={0} itemCount={0} checkedCount={0} /></ThemeProvider>,
         );
         // On display: the accent (dark theme).
-        expect(getByTestId('cart-hero')).toHaveStyle({ backgroundColor: '#b5e550' });
+        expect(getByTestId('cart-hero')).toHaveStyle({ backgroundColor: 'rgba(181, 229, 80, 1)' });
         act(() => setShownShares(new Map([['Diet', 0.5], ['Cart', 0.5]])));
-        expect(getByTestId('cart-hero')).toHaveStyle({ backgroundColor: '#647c30' });
+        expect(getByTestId('cart-hero')).toHaveStyle({ backgroundColor: 'rgba(100, 124, 48, 1)' });
         act(() => setShownShares(new Map([['Diet', 1]])));
-        expect(getByTestId('cart-hero')).toHaveStyle({ backgroundColor: '#131210' });
+        expect(getByTestId('cart-hero')).toHaveStyle({ backgroundColor: 'rgba(19, 18, 16, 1)' });
         act(() => setShownShares(new Map()));
     });
 });
