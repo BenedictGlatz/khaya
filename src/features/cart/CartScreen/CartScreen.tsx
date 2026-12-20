@@ -224,6 +224,7 @@ const CartScreen = (): ReactElement => {
 
             <ConfirmModal
                 visible={confirmVisible}
+                icon={<CheckIcon color={colors.primaryText} size={24} strokeWidth={2.6} />}
                 title={t('confirmPurchaseTitle')}
                 message={t('confirmPurchaseMessage', { count: cart.checkedItems.length })}
                 onConfirm={handleConfirmPurchase}
