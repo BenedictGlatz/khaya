@@ -111,3 +111,19 @@ test('the fonts load from a path Cloudflare Pages uploads', async ({ page }) => 
     expect(fontUrls.length).toBeGreaterThan(0);
     expect(fontUrls.filter(url => url.includes('node_modules'))).toEqual([]);
 });
+
+test('the water card is switched on in the settings and counts glasses on Start (#257)', async ({ page }) => {
+    await openApp(page);
+    await expect(page.getByTestId('water-card')).toHaveCount(0);
+    await page.getByTestId('dashboard-settings').click();
+    await page.getByTestId('settings-open-appearance').click();
+    await page.getByTestId('home-card-water').click();
+    await expect.poll(async () => (await stored<{ hidden: string[] }>(page, '@fit_fuel_setting_home_cards'))?.hidden).toEqual([]);
+
+    await page.getByTestId('screen-settings-appearance').getByLabel('Back', { exact: true }).click();
+    await page.getByTestId('screen-settings').getByLabel('Back', { exact: true }).click();
+    await page.getByTestId('water-add').click();
+    await page.getByTestId('water-add').click();
+    await expect(page.getByTestId('water-litres')).toHaveText('0.5 l');
+    await expect.poll(async () => JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).toContain('"waterGlasses":2');
+});

@@ -138,3 +138,12 @@ export const CLAUDE_NOTES_SAVE_DELAY_MS = 800;
 
 /** How many kcal a day Claude's plan may be off the calorie target, either way (#242). */
 export const PLAN_CALORIE_TOLERANCE = 50;
+
+/** How much one glass on the water card holds, in ml (#257). */
+export const WATER_GLASS_ML = 250;
+
+/** The daily water goal in glasses until the user sets one: 2 l. */
+export const DEFAULT_WATER_GOAL_GLASSES = 8;
+
+/** The smallest and largest daily water goal the settings offer, in glasses. */
+export const WATER_GOAL_LIMITS = { min: 1, max: 24 } as const;
