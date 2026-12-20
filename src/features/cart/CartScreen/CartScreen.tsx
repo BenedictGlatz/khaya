@@ -1,7 +1,6 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 import { View, Text, StatusBar, ScrollView, TouchableOpacity } from 'react-native';
-import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Edge } from 'react-native-safe-area-context';
@@ -83,31 +82,18 @@ const CartScreen = (): ReactElement => {
         }, [reload]),
     );
 
-    // The hero runs up under the status bar, so the fade drawn there would dim it:
-    // it is hidden while the cart is the shown tab and the hero still in view.
+    // The hero runs up under the status bar. The cart needs no dark fade there:
+    // it is hidden as long as the cart is the shown tab, and the strip under the
+    // status bar is painted in the hero's colour instead (see `statusStrip`).
     const insets = useSafeAreaInsets();
     const topInset = insets.top + TOP_FADE_HEIGHT;
     const showsHero = !cart.loading && cart.items.length > 0;
-    const shown = useRef(false);
-    const heroHeight = useRef(0);
-    const scrolledPastHero = useRef(false);
     useFocusEffect(
         useCallback(() => {
-            shown.current = true;
-            setTopFadeHidden(showsHero && !scrolledPastHero.current);
-            return () => {
-                shown.current = false;
-                setTopFadeHidden(false);
-            };
-        }, [showsHero]),
+            setTopFadeHidden(true);
+            return () => setTopFadeHidden(false);
+        }, []),
     );
-    const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>): void => {
-        scrolledPastHero.current = event.nativeEvent.contentOffset.y > heroHeight.current - topInset;
-        if (shown.current) setTopFadeHidden(!scrolledPastHero.current);
-    };
-    const handleHeroLayout = (event: LayoutChangeEvent): void => {
-        heroHeight.current = event.nativeEvent.layout.height;
-    };
 
     const handleConfirmPurchase = async (): Promise<void> => {
         setConfirmVisible(false);
@@ -169,6 +155,7 @@ const CartScreen = (): ReactElement => {
         return (
             <>
                 <ScrollView
+                    testID="cart-list"
                     style={styles.scrollView}
                     contentContainerStyle={[
                         styles.scrollContent,
@@ -176,8 +163,6 @@ const CartScreen = (): ReactElement => {
                     ]}
                     showsVerticalScrollIndicator={false}
                     scrollEnabled={!dragging}
-                    onScroll={handleScroll}
-                    scrollEventThrottle={16}
                 >
                     <CartHero
                         title={t('title')}
@@ -187,7 +172,6 @@ const CartScreen = (): ReactElement => {
                         checkedCount={cart.checkedItems.length}
                         onShare={cart.buyableItems.length > 0 ? handleShare : undefined}
                         topInset={insets.top + HERO_ROOM_UNDER_STATUS_BAR}
-                        onLayout={handleHeroLayout}
                     />
                     {cart.buyableItems.length > 0 ? (
                         <TouchableOpacity style={styles.selectAll} onPress={cart.toggleAllChecked} accessibilityRole="button" testID="cart-select-all">
@@ -258,6 +242,11 @@ const CartScreen = (): ReactElement => {
             />
 
             {renderContent()}
+
+            {/* The strip under the status bar keeps the hero's colour while the list scrolls under it. */}
+            {showsHero ? (
+                <View pointerEvents="none" testID="cart-status-strip" style={[styles.statusStrip, { height: insets.top, backgroundColor: colors.primary }]} />
+            ) : null}
 
             <ConfirmModal
                 visible={confirmVisible}

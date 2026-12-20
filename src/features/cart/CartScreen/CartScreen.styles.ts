@@ -7,6 +7,9 @@ export const styles = StyleSheet.create({
     // No room at the top: the hero runs up under the status bar.
     container: { flex: 1 },
 
+    // Pinned over the top of the screen, as tall as the status bar.
+    statusStrip: { position: 'absolute', top: 0, left: 0, right: 0 },
+
     scrollView: { flex: 1 },
     scrollContent: { paddingHorizontal: PAGE_PADDING, gap: 16 },
     // The link sits close under the hero, at its right.

@@ -1,5 +1,4 @@
 import React from 'react';
-import { ScrollView } from 'react-native';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import { getRawMealPlansForRange, loadAllDishes, loadAllIngredients, bulkUpdateIngredientStock } from '@core/storage';
 import type { Dish, Ingredient } from '@core/storage/types';
@@ -82,22 +81,19 @@ describe('CartScreen', () => {
         expect(jest.mocked(shareText).mock.calls[0]?.[0]).toContain('- Rice: 1 × 1000 g');
     });
 
-    it('hides the fade at the top while the hero is in view', async () => {
+    it('hides the fade at the top and paints the status bar strip in the hero colour', async () => {
         jest.mocked(getRawMealPlansForRange).mockResolvedValue([{ dishId: 9 }]);
         jest.mocked(loadAllDishes).mockResolvedValue([riceBowl]);
         jest.mocked(loadAllIngredients).mockResolvedValue([rice]);
 
-        const { findByText, getByTestId, UNSAFE_getByType } = renderScreen();
+        const { findByText, getByTestId } = renderScreen();
         await findByText('Rice');
-        fireEvent(getByTestId('cart-hero'), 'layout', { nativeEvent: { layout: { height: 300 } } });
-        const list = UNSAFE_getByType(ScrollView);
-
-        fireEvent.scroll(list, { nativeEvent: { contentOffset: { y: 0 } } });
         expect(setTopFadeHidden).toHaveBeenLastCalledWith(true);
 
-        // Scrolled past the hero, the list runs under the status bar again: fade it.
-        fireEvent.scroll(list, { nativeEvent: { contentOffset: { y: 400 } } });
-        expect(setTopFadeHidden).toHaveBeenLastCalledWith(false);
+        // Scrolled down, the fade stays away: the cart has none at all.
+        fireEvent.scroll(getByTestId('cart-list'), { nativeEvent: { contentOffset: { y: 400 } } });
+        expect(setTopFadeHidden).toHaveBeenLastCalledWith(true);
+        expect(getByTestId('cart-status-strip')).toHaveStyle({ height: 47 });
     });
 
 });
