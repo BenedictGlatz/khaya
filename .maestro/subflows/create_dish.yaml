@@ -55,6 +55,8 @@ appId: com.fitfuel.mobile
     id: "ingredient-save"
 # The list is sorted by name and long after the sample data; search for it.
 - tapOn:
+    id: "ingredients-search-open"
+- tapOn:
     id: "ingredients-search"
 - inputText: ${NAME}
 - hideKeyboard

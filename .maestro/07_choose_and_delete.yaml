@@ -23,6 +23,8 @@ appId: com.fitfuel.mobile
 - tapOn:
     id: "tab-ingredients"
 - tapOn:
+    id: "ingredients-search-open"
+- tapOn:
     id: "ingredients-search"
 - inputText: "Tofu"
 - hideKeyboard

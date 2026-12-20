@@ -50,6 +50,36 @@ describe('IngredientsScreen', () => {
         expect(message).toContain('IngredientsScreen:usedInDishes');
     });
 
+    it('groups by store section, counts low and empty stock, and filters by it', async () => {
+        jest.mocked(loadAllIngredients).mockResolvedValue([
+            { ...ingredient(1, 'Tofu'), storeSection: '2', gramsInStock: 600 },
+            { ...ingredient(2, 'Oats'), gramsInStock: 100 },
+            ingredient(3, 'Milk'),
+        ]);
+        const { findByTestId, getByTestId, queryByTestId } = renderScreen();
+        expect(await findByTestId('ingredient-section-2')).toBeTruthy();
+        expect(getByTestId('ingredient-section-none')).toBeTruthy();
+        expect(getByTestId('ingredient-stock-2')).toHaveTextContent('IngredientRow:low');
+
+        fireEvent.press(getByTestId('ingredients-filter-empty'));
+        expect(queryByTestId('ingredient-row-1')).toBeNull();
+        expect(queryByTestId('ingredient-row-2')).toBeNull();
+        expect(getByTestId('ingredient-row-3')).toBeTruthy();
+
+        // The chosen tile again goes back to all of them.
+        fireEvent.press(getByTestId('ingredients-filter-empty'));
+        expect(getByTestId('ingredient-row-1')).toBeTruthy();
+    });
+
+    it('filters by the search the header button opens', async () => {
+        jest.mocked(loadAllIngredients).mockResolvedValue([ingredient(1, 'Tofu'), ingredient(2, 'Oats')]);
+        const { findByText, getByTestId, queryByText } = renderScreen();
+        await findByText('Tofu');
+        fireEvent.press(getByTestId('ingredients-search-open'));
+        fireEvent.changeText(getByTestId('ingredients-search'), 'oat');
+        expect(queryByText('Tofu')).toBeNull();
+    });
+
     it('shows the empty state without ingredients', async () => {
         const { findByText } = renderScreen();
         expect(await findByText('IngredientsScreen:empty')).toBeTruthy();

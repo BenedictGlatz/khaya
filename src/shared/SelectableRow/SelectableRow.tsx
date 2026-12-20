@@ -30,6 +30,8 @@ export interface SelectableRowProps {
     checkTestID?: string;
     /** A tile of a grid instead of a row: the card surface, its content stacked, the box in the top corner. */
     tile?: boolean;
+    /** A row inside a card: no surface of its own, the card draws it. */
+    flat?: boolean;
 }
 
 /**
@@ -41,14 +43,14 @@ export interface SelectableRowProps {
  * @returns The row
  */
 const SelectableRow = ({
-    children, onPress, onLongPress, selecting, checked, label, testID, checkTestID, tile = false,
+    children, onPress, onLongPress, selecting, checked, label, testID, checkTestID, tile = false, flat = false,
 }: SelectableRowProps): ReactElement => {
     const { colors, isDarkMode } = useTheme();
     const styles = createStyles(colors, isDarkMode);
     return (
         <TouchableOpacity
             testID={testID}
-            style={[tile ? styles.tile : styles.row, tile && checked ? styles.tileChecked : null]}
+            style={[tile ? styles.tile : styles.row, flat ? styles.flat : null, tile && checked ? styles.tileChecked : null]}
             activeOpacity={0.8}
             // On the web the overlay below handles both and lets swipes through to the pager.
             onPress={pressBelowOverlay(onPress)}
@@ -81,6 +83,15 @@ const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.cr
     },
     content: {
         flex: 1,
+    },
+    flat: {
+        backgroundColor: 'transparent',
+        borderWidth: 0,
+        borderRadius: 0,
+        shadowOpacity: 0,
+        elevation: 0,
+        paddingHorizontal: 0,
+        gap: 12,
     },
     tile: {
         ...cardSurface(colors, isDarkMode),
