@@ -16,7 +16,7 @@ import { moveSectionKey } from '@core/storage/api/sectionOrder';
 import { DRAG_LONG_PRESS_MS } from '@core/constants';
 import { nextSectionKey, selectionAfterSectionDelete, sortSectionKeys } from '../ingredientForm';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
-import { PencilIcon } from '../IngredientsIcons';
+import { PencilIcon } from '@shared/icons';
 import strings from './StoreSectionPicker.i18n';
 
 const ICON_HIT_SLOP = { top: 14, bottom: 14, left: 14, right: 14 };
@@ -201,7 +201,7 @@ const StoreSectionPicker = ({ selected, onSelect, onDragChange, onNamesChange }:
                                 accessibilityLabel={t('renameSection')}
                                 testID={`section-rename-${key}`}
                             >
-                                <PencilIcon color={colors.textSecondary} />
+                                <PencilIcon color={colors.textSecondary} size={18} />
                             </TouchableOpacity>
                         )}
                         <CheckCircle checked={isSelected} quiet />

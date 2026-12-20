@@ -76,6 +76,19 @@ const loadHistory = async (context: ToolContext): Promise<WeightHistory> => {
 };
 
 /**
+ * The days whose weigh-in the user deleted in the app (#259), with when.
+ * @param context - Who is asking
+ * @returns Date → when it was deleted
+ */
+const loadDeletions = async (context: ToolContext): Promise<Record<string, string>> => {
+    const deletions: Record<string, string> = {};
+    for (const [date, value] of await readParts(context, DATA_KEYS.weightDeletions)) {
+        if (typeof value === 'string') deletions[date] = value;
+    }
+    return deletions;
+};
+
+/**
  * get_weight_history: the weigh-ins of a range of days, the latest one, the
  * monthly averages and the trend in kg per week.
  * @param context - Who is asking
@@ -93,10 +106,11 @@ export const getWeightHistory = async (context: ToolContext, args: ToolArguments
         .prepare('SELECT kg, measured_at AS measuredAt FROM health_weights WHERE user = ? ORDER BY measured_at DESC LIMIT ?')
         .bind(context.user, MAX_IMPORTED)
         .all<ImportedWeight>();
-    // Weigh-ins from Apple Health the app has not taken in yet count as the app would count them.
+    // Weigh-ins from Apple Health the app has not taken in yet count as the app would count them,
+    // so not on a day whose weigh-in the user deleted after it was measured.
     const merged: Record<string, number> = {};
     for (const [date, record] of Object.entries(history)) merged[date] = record.weight;
-    for (const weighIn of weighInsToSave(results, history)) merged[weighIn.date] = weighIn.weight;
+    for (const weighIn of weighInsToSave(results, history, await loadDeletions(context))) merged[weighIn.date] = weighIn.weight;
 
     const weighIns: WeighIn[] = Object.entries(merged)
         .filter(([date]) => date >= from && date <= to)

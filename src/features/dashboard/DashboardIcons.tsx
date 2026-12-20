@@ -79,3 +79,37 @@ export const WeightIcon = ({ color }: DashboardIconProps): ReactElement => (
         <Path d="M6.5 8.5H17.5L19.5 19.5H4.5Z" stroke={color} strokeWidth="2" strokeLinejoin="round" />
     </Svg>
 );
+
+/** Props of the small icons that say where a weigh-in came from. */
+export interface SourceIconProps {
+    color: string;
+    /** Width and height in points. */
+    size?: number;
+}
+
+const SOURCE_ICON_SIZE = 14;
+
+/**
+ * A filled heart, for a weigh-in from Apple Health (#259).
+ * @param props - Component props, see {@link SourceIconProps}
+ * @returns The icon
+ */
+export const HeartIcon = ({ color, size = SOURCE_ICON_SIZE }: SourceIconProps): ReactElement => (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+        <Path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.1 1.8-1.9 3.3-3.1 5.4-3.1 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z" fill={color} />
+    </Svg>
+);
+
+/**
+ * An open hand, for a weigh-in typed in by hand (#259).
+ * @param props - Component props, see {@link SourceIconProps}
+ * @returns The icon
+ */
+export const HandIcon = ({ color, size = SOURCE_ICON_SIZE }: SourceIconProps): ReactElement => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+        <Path d="M18 11V6a2 2 0 0 0-4 0v5" />
+        <Path d="M14 10V4a2 2 0 0 0-4 0v6" />
+        <Path d="M10 10.5V6a2 2 0 0 0-4 0v8" />
+        <Path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15" />
+    </Svg>
+);

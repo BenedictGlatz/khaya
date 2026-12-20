@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A weight page, opened with Adjust on Start's weight card: every weigh-in by month with where it came from (by hand or Apple Health), each to correct (weight and date) or delete after asking. A deleted weigh-in stays deleted: the Apple Health import and Claude's weight history no longer bring it back (#259).
 - Start's cards can be switched on and off and sorted (hold a card and drag it) in Settings → Appearance & Start. A new, optional water card counts glasses of 250 ml towards a daily goal with a drop that fills up and smiles at the goal; the glasses are kept per day and, like the card setting and the goal, synced (#257).
 - Settings → Appearance: choose dark, light or as the device, and pick the app's accent colour on a band of every hue; the chameleon catches the colour with its tongue, and every screen takes it. The accent is kept with the settings and synced to your other devices; Reset brings back the lime (#256).
 - Dishes can have a picture drawn by Claude: ask Claude in a chat with the Fit Fuel connector, and the picture shows on the dish tiles, in the planner and in the dish picker. The dish sheet can remove it again (#288).

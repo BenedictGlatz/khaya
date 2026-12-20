@@ -4,7 +4,7 @@ import { defineTranslations } from '@i18n/defineTranslations';
 export default defineTranslations('WeightHistory', {
     en: {
         title: 'Weight',
-        log: 'Log',
+        adjust: 'Adjust',
         currentWeight: 'Current Weight',
         noWeight: '--',
         month: 'Month',
@@ -12,7 +12,7 @@ export default defineTranslations('WeightHistory', {
     },
     de: {
         title: 'Gewicht',
-        log: 'Eintragen',
+        adjust: 'Anpassen',
         currentWeight: 'Aktuelles Gewicht',
         noWeight: '--',
         month: 'Monat',

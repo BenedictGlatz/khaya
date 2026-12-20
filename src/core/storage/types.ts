@@ -57,12 +57,23 @@ export type UserProfileInput = Partial<Omit<UserProfile, 'settings' | 'activitie
 
 // ==================== WEIGHT ====================
 
+/** Where a weigh-in came from: typed in, or Apple Health through the Shortcut (ADR 0014). */
+export type WeightSource = 'manual' | 'health';
+
 /** One weigh-in. */
 export interface WeightRecord {
     /** Weight in kg. */
     weight: number;
     timestamp: ISODateTime;
+    /** Where it came from (#259); absent on weigh-ins saved before, which count as typed in. */
+    source?: WeightSource;
 }
+
+/**
+ * The days whose weigh-in was deleted, with when (#259). The Apple Health
+ * import does not bring back a weigh-in measured before it was deleted.
+ */
+export type WeightDeletions = Record<ISODate, ISODateTime>;
 
 /** Every weigh-in, keyed by date. */
 export type WeightHistory = Record<ISODate, WeightRecord>;
@@ -288,7 +299,9 @@ export interface StorageBackend {
     saveUserProfileToDB: (profileData: UserProfileInput) => Promise<boolean>;
     loadUserProfileFromDB: () => Promise<UserProfile | null>;
 
-    saveWeightEntryToDB: (date: ISODate, weight: number, timestamp?: ISODateTime | null) => Promise<boolean>;
+    saveWeightEntryToDB: (date: ISODate, weight: number, timestamp?: ISODateTime | null, source?: WeightSource) => Promise<boolean>;
+    deleteWeightEntryFromDB: (date: ISODate) => Promise<boolean>;
+    loadWeightDeletionsFromDB: () => Promise<WeightDeletions>;
     loadWeightHistoryFromDB: () => Promise<WeightHistory>;
     getLatestWeightFromDB: () => Promise<WeightEntry | null>;
     getWeightHistoryRange: (startDate: ISODate, endDate: ISODate) => Promise<WeightEntry[]>;

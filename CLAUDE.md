@@ -98,7 +98,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **1179 tests across 215 suites, all passing.** A drop in that count means a test file
+Test baseline: **1197 tests across 219 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -137,7 +137,8 @@ renders), awaits `initDatabase()` behind a loading gate, then mounts the provide
 assume the database is open and the theme is available; they never re-check.
 
 `src/navigation/AppNavigator.tsx` is a native-stack navigator with `headerShown: false` and
-`animation: 'none'` globally: `Welcome`, `ProfileSetup`, `Tabs` and `Settings`. Its
+`animation: 'none'` globally: `Welcome`, `ProfileSetup`, `Tabs`, `Settings` and `WeightLog` (every
+weigh-in, opened from the weight card on Start). Its
 `initialRouteName` is chosen at runtime: `Tabs` if a profile with a name exists, otherwise `Welcome`.
 
 `Tabs` is `TabsNavigator.tsx`, a material-top-tabs navigator (a pager; `react-native-pager-view` on
@@ -166,7 +167,7 @@ props with `RootScreenProps<'Diet'>`.
 src/core/storage/
   storage.ts             the only API the app calls  ->  import from '@core/storage'
      ↓ imports './database'
-  database.native.ts     iOS + Android — expo-sqlite, 13 relational tables
+  database.native.ts     iOS + Android — expo-sqlite, 14 relational tables
   database.web.ts        web — AsyncStorage, key-value
   types.ts               the contract: domain types + the StorageBackend interface
   database.d.ts          what './database' means to TypeScript: exactly StorageBackend
@@ -193,7 +194,7 @@ ingredients by joining `meal_plans → dishes → dish_ingredients → ingredien
 the same API over key-value blobs. A query that is one line of SQL on native can be a full
 load-and-filter on web.
 
-The 13 tables: `user_profile`, `user_activities`, `weight_history`, `daily_data`, `ingredients`,
+The 14 tables: `user_profile`, `user_activities`, `weight_history`, `weight_deletions`, `daily_data`, `ingredients`,
 `dishes`, `dish_ingredients`, `meal_plans`, `meal_plan_tuning`, `week_presets`, `week_preset_days`, `dynamic_slots`,
 `app_settings`, plus indexes. Schema changes go in the `CREATE TABLE IF NOT EXISTS` block, and
 column additions to existing tables go through an `ensure*Schema()` migration helper (see
@@ -224,7 +225,8 @@ src/
   features/                                                          -> @features
     dashboard/  DashboardScreen/ TodayCard/ PhaseIndicator/
                 PhasePickerModal/ WeightHistory/ WeightChart/
-                WeightInputModal/ WaterCard/ WaterDrop/
+                WeightInputModal/ WeightField/ WeightLogScreen/ WeighInRow/ WeighInSheet/
+                WaterCard/ WaterDrop/
     diet/       DietScreen/ WeekNavigator/ DayTabs/ PlanTargetCard/ MealSlotSection/
                 PlannedMealRow/ DishPickerModal/ CalendarModal/ MonthCalendar/
                 PresetMenuModal/ PresetMenuHome/ SavePresetPage/ LoadPresetPage/

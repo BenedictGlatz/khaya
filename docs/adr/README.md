@@ -33,6 +33,7 @@ after the conversation that produced it is gone.
 | [0025](0025-dish-pictures-are-svg-drawn-by-claude.md) | Dish pictures are SVG drawn by Claude over MCP, checked against a strict subset and a palette | Accepted |
 | [0026](0026-questions-and-messages-in-the-apps-own-dialog.md) | Questions and messages show in the app's own dialog, through a presenter `@shared/AlertHost` registers | Accepted |
 | [0027](0027-accent-colour-from-a-hue.md) | The accent colour is derived from one hue the user picks, stored as a synced setting | Accepted |
+| [0028](0028-weigh-ins-keep-their-source-and-deletions.md) | Weigh-ins keep where they came from, and a deleted day is remembered so Apple Health does not bring it back | Accepted |
 
 ## Writing one
 

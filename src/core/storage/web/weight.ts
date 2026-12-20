@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createLogger } from '@core/logger';
 import { STORAGE_KEYS } from './keys';
-import type { ISODate, ISODateTime, MonthlyWeightAverage, WeightEntry, WeightHistory } from '../types';
+import type { ISODate, ISODateTime, MonthlyWeightAverage, WeightDeletions, WeightEntry, WeightHistory, WeightSource } from '../types';
 
 const logger = createLogger('WebDB:weight');
 
@@ -12,22 +12,60 @@ const logger = createLogger('WebDB:weight');
  * @param date - The date string (YYYY-MM-DD)
  * @param weight - The weight value
  * @param [timestamp] - ISO timestamp; defaults to now
+ * @param [source] - Where the weigh-in came from; typed in unless said otherwise
  * @returns True if saved successfully, false on error
  */
 export const saveWeightEntryToDB = async (
     date: ISODate,
     weight: number,
     timestamp: ISODateTime | null = null,
+    source: WeightSource = 'manual',
 ): Promise<boolean> => {
     try {
         const json = await AsyncStorage.getItem(STORAGE_KEYS.WEIGHT_HISTORY);
         const history: WeightHistory = json ? JSON.parse(json) : {};
-        history[date] = { weight: parseFloat(String(weight)), timestamp: timestamp || new Date().toISOString() };
+        history[date] = { weight: parseFloat(String(weight)), timestamp: timestamp || new Date().toISOString(), source };
         await AsyncStorage.setItem(STORAGE_KEYS.WEIGHT_HISTORY, JSON.stringify(history));
         return true;
     } catch (error) {
         logger.error('Error saving weight:', error);
         return false;
+    }
+};
+
+/**
+ * Deletes the weigh-in of a day, and notes when, so the Apple Health import
+ * does not bring it back (#259).
+ * @param date - The day (YYYY-MM-DD)
+ * @returns True if deleted (or there was none), false on error
+ */
+export const deleteWeightEntryFromDB = async (date: ISODate): Promise<boolean> => {
+    try {
+        const json = await AsyncStorage.getItem(STORAGE_KEYS.WEIGHT_HISTORY);
+        const history: WeightHistory = json ? JSON.parse(json) : {};
+        delete history[date];
+        await AsyncStorage.setItem(STORAGE_KEYS.WEIGHT_HISTORY, JSON.stringify(history));
+        const deletions = await loadWeightDeletionsFromDB();
+        deletions[date] = new Date().toISOString();
+        await AsyncStorage.setItem(STORAGE_KEYS.WEIGHT_DELETIONS, JSON.stringify(deletions));
+        return true;
+    } catch (error) {
+        logger.error('Error deleting weight:', error);
+        return false;
+    }
+};
+
+/**
+ * Loads the days whose weigh-in was deleted, with when.
+ * @returns Deletion times keyed by date
+ */
+export const loadWeightDeletionsFromDB = async (): Promise<WeightDeletions> => {
+    try {
+        const json = await AsyncStorage.getItem(STORAGE_KEYS.WEIGHT_DELETIONS);
+        return json ? (JSON.parse(json) as WeightDeletions) : {};
+    } catch (error) {
+        logger.error('Error loading weight deletions:', error);
+        return {};
     }
 };
 

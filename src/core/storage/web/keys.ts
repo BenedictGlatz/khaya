@@ -13,6 +13,7 @@ const logger = createLogger('DatabaseWeb');
 export const STORAGE_KEYS = {
     USER_PROFILE: '@fit_fuel_user_profile',
     WEIGHT_HISTORY: '@fit_fuel_weight_history',
+    WEIGHT_DELETIONS: '@fit_fuel_weight_deletions',
     DAILY_DATA: '@fit_fuel_daily_data',
     INGREDIENTS: '@fit_fuel_ingredients',
     DISHES: '@fit_fuel_dishes',

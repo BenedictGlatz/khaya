@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, useWindowDimensions } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
@@ -28,8 +29,8 @@ export interface WeightHistoryProps {
 
 /**
  * The weight section on Start (#243): the current weight, a month/year switch
- * and the weight trend. The current weight and the section's link open the
- * dialog to log a new one.
+ * and the weight trend. The current weight opens the dialog to log a new one;
+ * the section's link, Adjust, the page with every weigh-in (#259).
  * @param props - Component props, see {@link WeightHistoryProps}
  * @returns The rendered weight section
  */
@@ -38,12 +39,13 @@ const WeightHistory = ({ initialWeight = 0 }: WeightHistoryProps): ReactElement 
     const { t } = useTranslations(strings);
     const styles = createStyles(colors);
     const { width: screenWidth } = useWindowDimensions();
+    const navigation = useNavigation();
     const [isLogging, setIsLogging] = useState(false);
     const { view, setView, points, currentWeight, todayWeight, lastEntry, saveEntry } = useWeightHistory(initialWeight);
 
     return (
         <View>
-            <SectionHeader title={t('title')} actionLabel={t('log')} onAction={() => setIsLogging(true)} actionTestID="weight-log" />
+            <SectionHeader title={t('title')} actionLabel={t('adjust')} onAction={() => navigation.navigate('WeightLog')} actionTestID="weight-adjust" />
 
             <Card style={styles.card}>
                 <View style={styles.topRow}>

@@ -4,9 +4,11 @@ import {
     saveWeightEntryToDB,
     getWeightHistoryRange,
     getMonthlyWeightAverages,
+    deleteWeightEntryFromDB,
+    loadWeightDeletionsFromDB,
 } from '../database';
 import { ensureDbInitialized } from './ensureDb';
-import type { ISODate, MonthlyWeightAverage, WeightEntry, WeightHistory } from '../types';
+import type { ISODate, MonthlyWeightAverage, WeightDeletions, WeightEntry, WeightHistory, WeightSource } from '../types';
 
 // ==================== WEIGHT HISTORY ====================
 
@@ -14,11 +16,31 @@ import type { ISODate, MonthlyWeightAverage, WeightEntry, WeightHistory } from '
  * Save a weight entry for a specific date.
  * @param date - Date in 'YYYY-MM-DD' format
  * @param weight - Weight value in kg
+ * @param source - Where it came from; typed in unless said otherwise
  * @returns Save result
  */
-export const saveWeightEntry = async (date: ISODate, weight: number): Promise<boolean> => {
+export const saveWeightEntry = async (date: ISODate, weight: number, source: WeightSource = 'manual'): Promise<boolean> => {
     await ensureDbInitialized();
-    return saveWeightEntryToDB(date, weight);
+    return saveWeightEntryToDB(date, weight, null, source);
+};
+
+/**
+ * Delete the weigh-in of a day; the Apple Health import does not bring it back.
+ * @param date - Date in 'YYYY-MM-DD' format
+ * @returns True if deleted
+ */
+export const deleteWeightEntry = async (date: ISODate): Promise<boolean> => {
+    await ensureDbInitialized();
+    return deleteWeightEntryFromDB(date);
+};
+
+/**
+ * Load the days whose weigh-in was deleted, with when.
+ * @returns Deletion times keyed by date
+ */
+export const loadWeightDeletions = async (): Promise<WeightDeletions> => {
+    await ensureDbInitialized();
+    return loadWeightDeletionsFromDB();
 };
 
 /**

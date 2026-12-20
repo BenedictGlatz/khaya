@@ -20,6 +20,7 @@ const USER_DATA_TABLES = [
     'app_settings',
     'daily_data',
     'weight_history',
+    'weight_deletions',
     'user_activities',
     'user_profile',
 ] as const;

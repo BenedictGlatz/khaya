@@ -11,7 +11,9 @@ import {
     saveOneOffMealToDB,
 } from './mealPlans';
 import { getDayNutritionFromDB, getRawMealPlansForRangeFromDB, setMealsConsumedInDB } from './cart';
-import { getMonthlyWeightAverages, getLatestWeightFromDB, saveWeightEntryToDB } from './weight';
+import {
+    deleteWeightEntryFromDB, getMonthlyWeightAverages, getLatestWeightFromDB, loadWeightDeletionsFromDB, loadWeightHistoryFromDB, saveWeightEntryToDB,
+} from './weight';
 import { getWeekMealDataFromDB, loadAllWeekPresetsFromDB, saveWeekPresetToDB } from './presets';
 import { applyDataEntriesToDB, clearAllDataFromDB, exportAllDataFromDB, importAllDataToDB, resetDataInDB } from './maintenance';
 import { loadAllIngredientsFromDB, saveIngredientToDB, updateIngredientInDB } from './ingredients';
@@ -117,6 +119,15 @@ describe('web check-off and day nutrition', () => {
 });
 
 describe('web weight', () => {
+    it('keeps where a weigh-in came from, and deletes one noting when, like native', async () => {
+        await saveWeightEntryToDB('2026-12-01', 80);
+        await saveWeightEntryToDB('2026-12-02', 79.5, null, 'health');
+        expect((await loadWeightHistoryFromDB())['2026-12-02']?.source).toBe('health');
+        expect(await deleteWeightEntryFromDB('2026-12-02')).toBe(true);
+        expect(Object.keys(await loadWeightHistoryFromDB())).toEqual(['2026-12-01']);
+        expect(Object.keys(await loadWeightDeletionsFromDB())).toEqual(['2026-12-02']);
+    });
+
     it('returns the latest weigh-in with its date', async () => {
         await saveWeightEntryToDB('2026-01-01', 80);
         await saveWeightEntryToDB('2026-02-01', 78);

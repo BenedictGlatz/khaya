@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  */
-import { loadWeightHistory, saveWeightEntry } from '@core/storage';
+import { loadWeightDeletions, loadWeightHistory, saveWeightEntry } from '@core/storage';
 import { createImportKey, importHealthWeights } from './healthImport.web';
 
 const respond = (status: number, body: unknown): Response =>
@@ -14,6 +14,7 @@ describe('healthImport (web)', () => {
         fetchMock.mockReset();
         global.fetch = fetchMock;
         jest.mocked(loadWeightHistory).mockResolvedValue({});
+        jest.mocked(loadWeightDeletions).mockResolvedValue({});
         jest.mocked(saveWeightEntry).mockResolvedValue(true);
         jest.mocked(saveWeightEntry).mockClear();
     });
@@ -22,7 +23,7 @@ describe('healthImport (web)', () => {
         const measuredAt = new Date(2026, 11, 13, 7).toISOString();
         fetchMock.mockResolvedValue(respond(200, { weights: [{ kg: 80.4, measuredAt }, { bogus: true }] }));
         expect(await importHealthWeights()).toBe(1);
-        expect(saveWeightEntry).toHaveBeenCalledWith('2026-12-13', 80.4);
+        expect(saveWeightEntry).toHaveBeenCalledWith('2026-12-13', 80.4, 'health');
     });
 
     it('adds nothing offline, signed out or before the setup', async () => {

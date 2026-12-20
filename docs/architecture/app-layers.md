@@ -28,7 +28,7 @@ flowchart TB
     providers --> nav["AppNavigator<br/>native stack, no tabs"]
     nav -- "profile with name exists" --> dashboard["DashboardScreen"]
     nav -- "otherwise" --> welcome["WelcomeScreen"]
-    nav --> others["Diet, Dishes, Ingredients,<br/>Cart, Settings, ProfileSetup"]
+    nav --> others["Diet, Dishes, Ingredients,<br/>Cart, Settings, WeightLog, ProfileSetup"]
 ```
 
 ## Who may import whom

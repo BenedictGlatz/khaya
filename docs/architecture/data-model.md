@@ -90,8 +90,10 @@ grams per portion) and `oneOff` (`{ name, calories, protein, carbs, fat }`, no `
 preset keeps its meals the same way: a bare dish id for one plain portion, otherwise an object with
 `dishId`, `servingsEaten`, `tuning` or `oneOff`.
 
-Tables with no relations: `weight_history`, `daily_data`, `dynamic_slots` (keyed by date) and
-`app_settings` (key-value).
+Tables with no relations: `weight_history` (with each weigh-in's `source`, typed in or Apple
+Health), `weight_deletions` (the days whose weigh-in was deleted, so the Apple Health import does
+not bring it back, [ADR 0028](../adr/0028-weigh-ins-keep-their-source-and-deletions.md)), `daily_data`,
+`dynamic_slots` (keyed by date) and `app_settings` (key-value).
 
 ## In the browser and in the cloud
 

@@ -126,6 +126,18 @@ export const GripIcon = ({ color, size = DEFAULT_SIZE, strokeWidth = DEFAULT_STR
 );
 
 /**
+ * A pencil, for renaming or correcting an item.
+ * @param props - Component props, see {@link IconProps}
+ * @returns The icon
+ */
+export const PencilIcon = ({ color, size = DEFAULT_SIZE, strokeWidth = DEFAULT_STROKE_WIDTH }: IconProps): ReactElement => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+        <Path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z" />
+        <Path d="M13.5 6.5l4 4" />
+    </Svg>
+);
+
+/**
  * An arrow down onto a tray, for saving a backup file.
  * @param props - Component props, see {@link IconProps}
  * @returns The icon
