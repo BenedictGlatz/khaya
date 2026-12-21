@@ -31,13 +31,13 @@ describe('useDayPlan', () => {
     it('shows no snacks on a day with none stored', async () => {
         const { result } = renderHook(() => useDayPlan(DATE));
         await waitFor(() => expect(loadDynamicSlots).toHaveBeenCalled());
-        expect(result.current.snackKeys).toEqual([]);
+        expect(result.current.slotOrder).toEqual(['breakfast', 'lunch', 'dinner']);
     });
 
     it('shows the snacks stored for the day', async () => {
         jest.mocked(loadDynamicSlots).mockResolvedValue(['snack2', 'snack1']);
         const { result } = renderHook(() => useDayPlan(DATE));
-        await waitFor(() => expect(result.current.snackKeys).toEqual(['snack1', 'snack2']));
+        await waitFor(() => expect(result.current.slotOrder).toEqual(['breakfast', 'lunch', 'dinner', 'snack1', 'snack2']));
     });
 
     it('stores a dish and re-reads the day', async () => {
@@ -97,10 +97,10 @@ describe('useDayPlan', () => {
     it('adds the next snack number and stores the slots', async () => {
         jest.mocked(loadDynamicSlots).mockResolvedValue(['snack1', 'snack2']);
         const { result } = renderHook(() => useDayPlan(DATE));
-        await waitFor(() => expect(result.current.snackKeys).toHaveLength(2));
+        await waitFor(() => expect(result.current.slotOrder).toHaveLength(5));
         act(() => result.current.addSnack());
-        expect(result.current.snackKeys).toEqual(['snack1', 'snack2', 'snack3']);
-        expect(saveDynamicSlots).toHaveBeenCalledWith(DATE, ['snack1', 'snack2', 'snack3']);
+        expect(result.current.slotOrder).toEqual(['breakfast', 'lunch', 'dinner', 'snack1', 'snack2', 'snack3']);
+        expect(saveDynamicSlots).toHaveBeenCalledWith(DATE, ['breakfast', 'lunch', 'dinner', 'snack1', 'snack2', 'snack3']);
     });
 
     it('deletes a snack together with its meals, and stores that', async () => {
@@ -113,7 +113,19 @@ describe('useDayPlan', () => {
             await result.current.deleteSnack('snack2');
         });
         expect(deleteMealPlanItem).toHaveBeenCalledTimes(2);
-        expect(saveDynamicSlots).toHaveBeenLastCalledWith(DATE, ['snack1']);
-        expect(result.current.snackKeys).toEqual(['snack1']);
+        expect(saveDynamicSlots).toHaveBeenLastCalledWith(DATE, ['breakfast', 'lunch', 'dinner', 'snack1']);
+        expect(result.current.slotOrder).toEqual(['breakfast', 'lunch', 'dinner', 'snack1']);
+    });
+
+    it('moves a snack between the main meals and stores the whole order (#345)', async () => {
+        jest.mocked(loadDynamicSlots).mockResolvedValue(['snack1']);
+        const { result } = renderHook(() => useDayPlan(DATE));
+        await waitFor(() => expect(result.current.slotOrder).toHaveLength(4));
+        act(() => result.current.moveSlot(3, 1));
+        expect(result.current.slotOrder).toEqual(['breakfast', 'snack1', 'lunch', 'dinner']);
+        expect(saveDynamicSlots).toHaveBeenLastCalledWith(DATE, ['breakfast', 'snack1', 'lunch', 'dinner']);
+        // A new snack goes to the end, after dinner.
+        act(() => result.current.addSnack());
+        expect(result.current.slotOrder).toEqual(['breakfast', 'snack1', 'lunch', 'dinner', 'snack2']);
     });
 });

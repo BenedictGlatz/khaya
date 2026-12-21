@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Planner: a snack is added after dinner and can then be moved before, between or after the main meals: hold its name and drag it. Each day keeps its own order (#345).
 - Sheets that slide up from the bottom close with a swipe down from their top (grip or header), as the planner's meal sheet, the phase, weigh-in and calendar sheets, and the dish and ingredient forms; a short pull springs back (#348).
 - Dishes: file a dish under a main meal (breakfast, lunch, dinner or snack) in its form; the Dishes page and the dish picker group it there. "Automatic" keeps the meal it is usually planned for (#341).
 - Settings → Profile & goals: the smart calorie target, off, asking first or automatic. Set each phase's pace per week in % of the body weight or in kg; the other unit and the kcal a day show beside it (cut −0.5 %, bulk +0.25 %, maintenance +0.05 % at first) (#316).

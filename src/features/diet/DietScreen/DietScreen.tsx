@@ -7,7 +7,7 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { PAGE_PADDING, SECTION_GAP } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
-import { TOP_FADE_HEIGHT, MEAL_SLOT_ORDER, FLOATING_BUTTON_CLEARANCE } from '@core/constants';
+import { TOP_FADE_HEIGHT, FLOATING_BUTTON_CLEARANCE } from '@core/constants';
 import type { Dish, MealPlanEntry, MealSlot } from '@core/storage/types';
 import { MONTH_KEYS, toLocalISODate } from '@core/utils/dates';
 import { confirmAlert } from '@core/utils/confirmAlert';
@@ -19,6 +19,7 @@ import PlanTargetCard from '@features/diet/PlanTargetCard';
 import type { PlanTargetView } from '@features/diet/PlanTargetCard';
 import MealSlotSection from '@features/diet/MealSlotSection';
 import { useUsualMeals } from '@shared/useUsualMeals';
+import { useDragReorder } from '@shared/useDragReorder';
 import DishPickerModal from '@features/diet/DishPickerModal';
 import PortionSliderModal from '@features/diet/PortionSliderModal';
 import OneOffMealModal from '@features/diet/OneOffMealModal';
@@ -98,7 +99,10 @@ const DietScreen = (): ReactElement => {
         }, undefined, { icon: 'trash' });
     };
 
-    const slots = [...MEAL_SLOT_ORDER, ...day.snackKeys].map(toPlannerSlot);
+    const slots = day.slotOrder.map(toPlannerSlot);
+    // A snack is held by its heading and dragged among the main meals (#345); they stay in their order.
+    const drag = useDragReorder(slots.length, (fromIndex, toIndex) => day.moveSlot(fromIndex, toIndex));
+    const dragging = drag.draggedIndex !== null;
 
     // The day's and the week's check boxes tick all their meals off, or all back
     // when every one is ticked already (#245). The day's acts at once; the week's
@@ -129,7 +133,13 @@ const DietScreen = (): ReactElement => {
               targets, is a sticky header: it stays pinned at the top while the meals
               scroll below it, and a swipe that starts on it scrolls the meals too.
             */}
-            <ScrollView testID="planner-scroll" style={styles.scroll} stickyHeaderIndices={[0]} showsVerticalScrollIndicator={false}>
+            <ScrollView
+                testID="planner-scroll"
+                style={styles.scroll}
+                stickyHeaderIndices={[0]}
+                showsVerticalScrollIndicator={false}
+                scrollEnabled={!dragging}
+            >
                 <View style={styles.pinnedTop}>
                     <ScreenHeader title={t('mealPlanner')}>
                         <IconButton onPress={() => setOpenDialog('presets')} accessibilityLabel={t('presets')} testID="planner-presets">
@@ -171,29 +181,37 @@ const DietScreen = (): ReactElement => {
                         eaten={isWeekView ? weekState : dayState}
                         onToggleEaten={isWeekView ? handleWeekCheck : () => { void day.setDayEaten(dayState !== 'all'); }}
                     />
-                    {slots.map(slot => (
-                        <MealSlotSection
-                            key={slot.key}
-                            slot={slot.key}
-                            label={slotLabel(slot.key)}
-                            meals={day.plan[slot.key] ?? []}
-                            onAddDish={() => {
-                                setPickingFor(slot.key);
-                                // The dishes usually planned for this meal come first in the picker.
-                                void reloadUsualMeals();
-                            }}
-                            onDelete={slot.snackNumber !== null ? () => handleDeleteSnack(slot.key) : undefined}
-                            onToggleEaten={meal => { void day.toggleEaten(meal); }}
-                            onEditServings={meal => {
-                                setPortionsFor(meal);
-                                setPortionsSlot(slot.key);
-                            }}
-                            prepRoles={prepRoles}
-                            dishImages={dishImages}
-                            ingredients={ingredients}
-                            onSetFreshlyCooked={(meal, freshlyCooked) => { void day.setFreshlyCooked(meal, freshlyCooked); }}
-                        />
-                    ))}
+                    <View {...drag.panHandlers}>
+                        {slots.map((slot, index) => (
+                            <MealSlotSection
+                                key={slot.key}
+                                slot={slot.key}
+                                label={slotLabel(slot.key)}
+                                meals={day.plan[slot.key] ?? []}
+                                onAddDish={() => {
+                                    setPickingFor(slot.key);
+                                    // The dishes usually planned for this meal come first in the picker.
+                                    void reloadUsualMeals();
+                                }}
+                                onDelete={slot.snackNumber !== null ? () => handleDeleteSnack(slot.key) : undefined}
+                                onToggleEaten={meal => { void day.toggleEaten(meal); }}
+                                onEditServings={meal => {
+                                    setPortionsFor(meal);
+                                    setPortionsSlot(slot.key);
+                                }}
+                                prepRoles={prepRoles}
+                                dishImages={dishImages}
+                                ingredients={ingredients}
+                                onSetFreshlyCooked={(meal, freshlyCooked) => { void day.setFreshlyCooked(meal, freshlyCooked); }}
+                                pickedUp={drag.draggedIndex === index}
+                                onLongPress={slot.snackNumber !== null ? () => drag.start(index) : undefined}
+                                onPressIn={drag.pressIn}
+                                onPressOut={drag.release}
+                                onLayout={drag.rowLayout(index)}
+                                motion={drag.rowMotion(index)}
+                            />
+                        ))}
+                    </View>
                     <View style={styles.floatingButtonClearance} />
                 </View>
             </ScrollView>
