@@ -1,6 +1,6 @@
 import { MEAL_SLOT_COLORS, SNACK_COLORS } from '@theme/colors';
 import type { DayMealPlan, MealPlanEntry } from '@core/storage/types';
-import { isSnackSlot, nextSnackKey, snackKeysForDay, snackNumber, sortSnackKeys, toPlannerSlot } from './mealSlots';
+import { isSnackSlot, moveSlot, nextSnackKey, slotOrderForDay, snackKeysForDay, snackNumber, sortSnackKeys, toPlannerSlot } from './mealSlots';
 
 const entry = { entryId: '1' } as MealPlanEntry;
 
@@ -38,5 +38,27 @@ describe('snackKeysForDay', () => {
 
     it('shows no snacks on a day with none', () => {
         expect(snackKeysForDay([], { lunch: [entry] })).toEqual([]);
+    });
+});
+
+// The day's order, with snacks moved between the main meals (#345).
+describe('slot order', () => {
+    it('reads an older list of only snacks as coming after dinner', () => {
+        expect(slotOrderForDay(['snack2', 'snack1'], {})).toEqual(['breakfast', 'lunch', 'dinner', 'snack1', 'snack2']);
+        expect(slotOrderForDay([], {})).toEqual(['breakfast', 'lunch', 'dinner']);
+    });
+
+    it('keeps a stored order, and adds what it misses at the end', () => {
+        expect(slotOrderForDay(['snack1', 'breakfast', 'lunch', 'snack2', 'dinner'], {}))
+            .toEqual(['snack1', 'breakfast', 'lunch', 'snack2', 'dinner']);
+        const plan: DayMealPlan = { snack3: [entry] };
+        expect(slotOrderForDay(['breakfast', 'snack1', 'lunch'], plan)).toEqual(['breakfast', 'snack1', 'lunch', 'dinner', 'snack3']);
+    });
+
+    it('moves a slot to another place', () => {
+        const order = ['breakfast', 'lunch', 'dinner', 'snack1'];
+        expect(moveSlot(order, 3, 1)).toEqual(['breakfast', 'snack1', 'lunch', 'dinner']);
+        expect(moveSlot(order, 3, 0)).toEqual(['snack1', 'breakfast', 'lunch', 'dinner']);
+        expect(order).toEqual(['breakfast', 'lunch', 'dinner', 'snack1']);
     });
 });

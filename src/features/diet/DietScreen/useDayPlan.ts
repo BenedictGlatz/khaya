@@ -14,7 +14,7 @@ import {
 } from '@core/storage';
 import type { DayMealPlan, ISODate, MealPlanEntry, MealSlot, MealTuning, OneOffMeal } from '@core/storage/types';
 import { createLogger } from '@core/logger';
-import { nextSnackKey, snackKeysForDay } from '@features/diet/mealSlots';
+import { isSnackSlot, moveSlot, nextSnackKey, slotOrderForDay } from '@features/diet/mealSlots';
 import { tapFeedback } from '@core/haptics';
 
 const logger = createLogger('useDayPlan');
@@ -23,8 +23,8 @@ const logger = createLogger('useDayPlan');
 export interface DayPlan {
     /** The day's meals by slot. */
     plan: DayMealPlan;
-    /** The day's snack slots, sorted by number. */
-    snackKeys: MealSlot[];
+    /** The day's slots, main meals and snacks, in the order the planner shows them (#345). */
+    slotOrder: MealSlot[];
     /** Re-reads the day, e.g. after a preset filled the week. */
     reload: () => Promise<void>;
     addDish: (slot: MealSlot, dishId: number) => Promise<void>;
@@ -41,7 +41,10 @@ export interface DayPlan {
     setFreshlyCooked: (meal: MealPlanEntry, freshlyCooked: boolean) => Promise<void>;
     /** Plans a meal without a dish in a slot. */
     addOneOff: (slot: MealSlot, meal: OneOffMeal) => Promise<void>;
+    /** Adds a snack slot at the end of the day. */
     addSnack: () => void;
+    /** Moves a slot to another place in the day's order. */
+    moveSlot: (fromIndex: number, toIndex: number) => void;
     /** Removes a snack slot and every meal in it. */
     deleteSnack: (slot: MealSlot) => Promise<void>;
 }
@@ -55,12 +58,12 @@ export interface DayPlan {
  */
 export const useDayPlan = (date: ISODate): DayPlan => {
     const [plan, setPlan] = useState<DayMealPlan>({});
-    const [snackKeys, setSnackKeys] = useState<MealSlot[]>([]);
+    const [slotOrder, setSlotOrder] = useState<MealSlot[]>(() => slotOrderForDay([], {}));
 
     const reload = useCallback(async (): Promise<void> => {
-        const [dayPlan, storedSnacks] = await Promise.all([getMealPlanForDate(date), loadDynamicSlots(date)]);
+        const [dayPlan, storedSlots] = await Promise.all([getMealPlanForDate(date), loadDynamicSlots(date)]);
         setPlan(dayPlan);
-        setSnackKeys(snackKeysForDay(storedSnacks, dayPlan));
+        setSlotOrder(slotOrderForDay(storedSlots, dayPlan));
     }, [date]);
 
     // Read the day when it is selected, and again when the planner comes back
@@ -68,10 +71,10 @@ export const useDayPlan = (date: ISODate): DayPlan => {
     useEffect(() => {
         let isCurrent = true;
         Promise.all([getMealPlanForDate(date), loadDynamicSlots(date)])
-            .then(([dayPlan, storedSnacks]) => {
+            .then(([dayPlan, storedSlots]) => {
                 if (!isCurrent) return;
                 setPlan(dayPlan);
-                setSnackKeys(snackKeysForDay(storedSnacks, dayPlan));
+                setSlotOrder(slotOrderForDay(storedSlots, dayPlan));
             })
             .catch(error => logger.error('Failed to load the day:', error));
         return () => {
@@ -85,9 +88,10 @@ export const useDayPlan = (date: ISODate): DayPlan => {
         }, [reload]),
     );
 
-    const storeSnackKeys = (keys: MealSlot[]): void => {
-        setSnackKeys(keys);
-        saveDynamicSlots(date, keys).catch(error => logger.warn('Failed to store the snack slots:', error));
+    // The whole order is stored, main meals too, so a snack keeps its place among them.
+    const storeSlotOrder = (order: MealSlot[]): void => {
+        setSlotOrder(order);
+        saveDynamicSlots(date, order).catch(error => logger.warn('Failed to store the slot order:', error));
     };
 
     const addDish = async (slot: MealSlot, dishId: number): Promise<void> => {
@@ -137,16 +141,20 @@ export const useDayPlan = (date: ISODate): DayPlan => {
     };
 
     const addSnack = (): void => {
-        storeSnackKeys([...snackKeys, nextSnackKey(snackKeys)]);
+        storeSlotOrder([...slotOrder, nextSnackKey(slotOrder.filter(isSnackSlot))]);
+    };
+
+    const moveSlotTo = (fromIndex: number, toIndex: number): void => {
+        storeSlotOrder(moveSlot(slotOrder, fromIndex, toIndex));
     };
 
     const deleteSnack = async (slot: MealSlot): Promise<void> => {
         for (const meal of plan[slot] ?? []) {
             await deleteMealPlanItem(date, slot, meal.entryId);
         }
-        storeSnackKeys(snackKeys.filter(key => key !== slot));
+        storeSlotOrder(slotOrder.filter(key => key !== slot));
         setPlan(await getMealPlanForDate(date));
     };
 
-    return { plan, snackKeys, reload, addDish, removeMeal, toggleEaten, setDayEaten, setMealsEaten, saveMeal, setFreshlyCooked, addOneOff, addSnack, deleteSnack };
+    return { plan, slotOrder, reload, addDish, removeMeal, toggleEaten, setDayEaten, setMealsEaten, saveMeal, setFreshlyCooked, addOneOff, addSnack, moveSlot: moveSlotTo, deleteSnack };
 };

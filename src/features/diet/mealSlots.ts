@@ -83,3 +83,38 @@ export const nextSnackKey = (keys: readonly MealSlot[]): MealSlot => {
     const highest = keys.reduce((max, key) => Math.max(max, snackNumber(key)), 0);
     return `${SNACK_PREFIX}${highest + 1}`;
 };
+
+/**
+ * The order of a day's slots, main meals and snacks. The stored list holds the
+ * whole order once a snack has been moved (#345); an older one holds only the
+ * snacks, which then come after dinner. A main meal the list misses goes last,
+ * and so does a snack that holds meals but is not in the list.
+ * @param storedKeys - The slot keys saved for the day
+ * @param plan - The day's meals by slot
+ * @returns Every slot the day shows, in order
+ */
+export const slotOrderForDay = (storedKeys: readonly MealSlot[], plan: DayMealPlan): MealSlot[] => {
+    const known = [...new Set(storedKeys.filter(key => isMainMealSlot(key) || isSnackSlot(key)))];
+    const order = known.some(isMainMealSlot) ? known : [...MEAL_SLOT_ORDER, ...sortSnackKeys(known)];
+    for (const main of MEAL_SLOT_ORDER) {
+        if (!order.includes(main)) order.push(main);
+    }
+    for (const snack of snackKeysForDay([], plan)) {
+        if (!order.includes(snack)) order.push(snack);
+    }
+    return order;
+};
+
+/**
+ * Moves one slot to another place in the day's order.
+ * @param order - The day's slots in order
+ * @param fromIndex - Where the slot is
+ * @param toIndex - Where it goes
+ * @returns A new order
+ */
+export const moveSlot = (order: readonly MealSlot[], fromIndex: number, toIndex: number): MealSlot[] => {
+    const next = [...order];
+    const [moved] = next.splice(fromIndex, 1);
+    if (moved !== undefined) next.splice(toIndex, 0, moved);
+    return next;
+};

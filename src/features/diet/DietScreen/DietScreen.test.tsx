@@ -75,7 +75,7 @@ describe('DietScreen', () => {
         const { getByLabelText } = renderScreen();
         await waitFor(() => expect(loadDynamicSlots).toHaveBeenCalled());
         fireEvent.press(getByLabelText('DietScreen:addSnack'));
-        await waitFor(() => expect(saveDynamicSlots).toHaveBeenCalledWith(expect.any(String), ['snack1']));
+        await waitFor(() => expect(saveDynamicSlots).toHaveBeenCalledWith(expect.any(String), ['breakfast', 'lunch', 'dinner', 'snack1']));
     });
 
     describe('ticking off a day or the week (#245)', () => {

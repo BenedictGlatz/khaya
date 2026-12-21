@@ -2,7 +2,7 @@
 // meals, checking off, and turning the week with a swipe.
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { BOLOGNESE, MINCE, PASTA, SAUCE, dayKey, openApp, openTab, settled, stored, swipe, swipeDown } from './app';
+import { BOLOGNESE, MINCE, PASTA, SAUCE, dayKey, longPressDrag, openApp, openTab, settled, stored, swipe, swipeDown } from './app';
 import type { StoredMeal } from './app';
 
 type MealPlans = Record<string, Record<string, StoredMeal[]>>;
@@ -191,4 +191,32 @@ test('a swipe on the row of days turns the week, the arrows too', async ({ page 
     // A short drag springs back.
     await swipe(page, page.getByTestId('week-swipe-area'), -25, { from: 0.5 });
     await expect(days).toHaveText(thisWeek);
+});
+
+// A new snack comes after dinner and is dragged by its heading to between the main meals (#345).
+test('a snack is dragged from after dinner to between breakfast and lunch, and keeps its place', async ({ page }) => {
+    await openApp(page, LUNCH_TODAY);
+    await openTab(page, 'planner', 'screen-diet');
+    await page.getByLabel('Add snack').click();
+    const snack = page.getByTestId('slot-heading-snack1');
+    await settled(snack);
+    const slotOrder = () => page.getByTestId(/^slot-(breakfast|lunch|dinner|snack\d+)$/).evaluateAll(
+        elements => elements.map(element => element.getAttribute('data-testid')),
+    );
+    expect(await slotOrder()).toEqual(['slot-breakfast', 'slot-lunch', 'slot-dinner', 'slot-snack1']);
+
+    // The slots start below the targets on this small screen: scrolled to the end first.
+    await page.getByTestId('slot-snack1').evaluate(element => element.scrollIntoView({ block: 'end' }));
+    // Up past dinner and lunch, to just under breakfast.
+    const lunchTop = (await page.getByTestId('slot-lunch').boundingBox())?.y ?? 0;
+    const snackTop = (await page.getByTestId('slot-snack1').boundingBox())?.y ?? 0;
+    await longPressDrag(page, snack, lunchTop - snackTop - 10);
+    await expect.poll(slotOrder).toEqual(['slot-breakfast', 'slot-snack1', 'slot-lunch', 'slot-dinner']);
+    const key = `@fit_fuel_dynamic_slots_${await dayKey(page, 0)}`;
+    expect(await stored<string[]>(page, key)).toEqual(['breakfast', 'snack1', 'lunch', 'dinner']);
+
+    // It stays there after the app opens again.
+    await page.reload();
+    await openTab(page, 'planner', 'screen-diet');
+    await expect.poll(slotOrder).toEqual(['slot-breakfast', 'slot-snack1', 'slot-lunch', 'slot-dinner']);
 });
