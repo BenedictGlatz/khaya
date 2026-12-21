@@ -1,7 +1,7 @@
 // Ingredients, dishes and the shopping list: from a new ingredient to a dish
 // in the planner, and from the shopping list to the stock.
 import { expect, test } from '@playwright/test';
-import { BOLOGNESE, MINCE, PASTA, SAUCE, openApp, openTab, settled, stored } from './app';
+import { BOLOGNESE, MINCE, PASTA, SAUCE, openApp, openTab, settled, stored, swipeDown } from './app';
 import type { StoredDish, StoredIngredient } from './app';
 
 test('a new ingredient becomes a dish that can be planned', async ({ page }) => {
@@ -74,4 +74,16 @@ test('items bought on the shopping list go into the stock', async ({ page }) => 
     await expect(cart.getByRole('checkbox').filter({ hasText: 'Pasta' })).toHaveCount(0);
     await cart.getByTestId('cart-in-stock').click();
     await expect(cart.getByText('in stock 500 g · need 500 g')).toBeVisible();
+});
+
+// The dish form slides up over the page and closes with a swipe down from its header (#348).
+test('the dish form closes with a swipe down from its header', async ({ page }) => {
+    await openApp(page);
+    await openTab(page, 'dishes', 'screen-dishes');
+    await page.getByTestId('dishes-add').click();
+    const dishSheet = page.getByTestId('dish-sheet');
+    await settled(dishSheet.getByLabel('Dish Name'));
+    await swipeDown(page, dishSheet, 300, 30);
+    await expect(dishSheet).toBeHidden();
+    await expect(page.getByTestId('screen-dishes')).toBeVisible();
 });

@@ -1,9 +1,10 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React, { useContext } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { useTheme } from '@theme/ThemeContext';
+import { useSwipeDownToClose } from '@shared/useSwipeDownToClose';
 import type { ThemeColors } from '@theme/colors';
 import { CARD_RADIUS } from '@theme/surfaces';
 
@@ -30,7 +31,8 @@ export interface BottomSheetProps {
 /**
  * A sheet sliding up from the bottom (#243): the page dimmed above it, a grip
  * at its top and rounded top corners, as tall as its content up to most of the
- * screen. The content brings its own header, usually a `SheetHeader`.
+ * screen. The content brings its own header, usually a `SheetHeader`. A swipe
+ * down on its grip or header closes it (#348).
  * @param props - Component props, see {@link BottomSheetProps}
  * @returns The sheet
  */
@@ -41,15 +43,21 @@ const BottomSheet = ({ visible, onClose, children, avoidKeyboard = false, dismis
     const insets = useContext(SafeAreaInsetsContext);
     const bottomPadding = Math.max(MIN_BOTTOM_PADDING, insets?.bottom ?? 0);
     const keyboardBehavior = avoidKeyboard && Platform.OS === 'ios' ? 'padding' : undefined;
+    const swipe = useSwipeDownToClose(onClose, { visible });
 
     return (
         <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
             <KeyboardAvoidingView style={styles.overlay} behavior={keyboardBehavior}>
                 <Pressable style={StyleSheet.absoluteFill} onPress={dismissOnBackdrop ? onClose : undefined} accessible={false} testID={testID ? `${testID}-backdrop` : undefined} />
-                <View style={[styles.sheet, { paddingBottom: bottomPadding }]} testID={testID}>
+                <Animated.View
+                    style={[styles.sheet, { paddingBottom: bottomPadding }, swipe.style]}
+                    testID={testID}
+                    onLayout={swipe.onLayout}
+                    {...swipe.panHandlers}
+                >
                     <View style={styles.handle} />
                     {children}
-                </View>
+                </Animated.View>
             </KeyboardAvoidingView>
         </Modal>
     );

@@ -2,7 +2,7 @@
 // meals, checking off, and turning the week with a swipe.
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { BOLOGNESE, MINCE, PASTA, SAUCE, dayKey, openApp, openTab, settled, stored, swipe } from './app';
+import { BOLOGNESE, MINCE, PASTA, SAUCE, dayKey, openApp, openTab, settled, stored, swipe, swipeDown } from './app';
 import type { StoredMeal } from './app';
 
 type MealPlans = Record<string, Record<string, StoredMeal[]>>;
@@ -64,6 +64,23 @@ test('the week is ticked off in one go after asking, and the stock gives up what
     expect([meals.lunch?.[0]?.consumedAt, meals.dinner?.[0]?.consumedAt]).toEqual([expect.any(String), expect.any(String)]);
     const ingredients = await stored<{ id: number; gramsInStock: number }[]>(page, '@fit_fuel_ingredients');
     expect(ingredients?.find(item => item.id === PASTA.id)?.gramsInStock).toBe(950);
+});
+
+// A sheet sliding up from the bottom closes with a swipe down from its top (#348).
+test('the meal sheet closes with a swipe down, and springs back from a short one', async ({ page }) => {
+    await openApp(page, LUNCH_TODAY);
+    await openTab(page, 'planner', 'screen-diet');
+    await page.getByTestId('planned-meal-open').click();
+    const sheet = page.getByTestId('portion-sheet');
+    await settled(sheet);
+    await swipeDown(page, sheet, 40);
+    await page.waitForTimeout(400);
+    await expect(sheet).toBeVisible();
+    await expect(page.getByTestId('portion-value')).toBeInViewport();
+    await swipeDown(page, sheet, 250);
+    await expect(sheet).toBeHidden();
+    // Nothing changed: still one portion.
+    await expect(page.getByTestId('portion-badge')).toHaveText('1×');
 });
 
 test('the portion dialog sets the portions in steps of 0.1', async ({ page }) => {

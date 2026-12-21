@@ -158,6 +158,21 @@ export const WEEK_SWIPE_DISTANCE_PX = 40;
 /** Speed, in pixels per millisecond, at which a shorter swipe on the week bar still changes the week. */
 export const WEEK_SWIPE_FLICK_SPEED = 0.3;
 
+/** Height of the band at a sheet's top (its grip and header) where a swipe down to close it starts. */
+export const SHEET_DRAG_ZONE_PX = 96;
+
+/** Pixels a finger moves down on a sheet's top before the sheet follows it. */
+export const SHEET_DRAG_START_PX = 8;
+
+/** Pixels a sheet must be pulled down to close when let go, unless it is a flick. */
+export const SHEET_CLOSE_DISTANCE_PX = 120;
+
+/** Speed, in pixels per millisecond, at which a shorter pull still closes a sheet. */
+export const SHEET_CLOSE_SPEED = 0.5;
+
+/** How long a sheet let go of takes to slide out of sight, in ms. */
+export const SHEET_SLIDE_OUT_MS = 180;
+
 /**
  * Pixels (dp) sideways after which the native week swipe takes the move. Below
  * Android's touch slop (8 dp), where the tab pager would take it otherwise.

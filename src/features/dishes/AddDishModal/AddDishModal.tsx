@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import type { ReactElement } from 'react';
-import { Modal, View, Text, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
 import { loadAllIngredients } from '@core/storage';
@@ -20,7 +20,7 @@ import DishPictureField from '@features/dishes/DishPictureField';
 import DishLineRow from '@features/dishes/DishLineRow';
 import SectionHeader from '@shared/SectionHeader';
 import Card from '@shared/Card';
-import useSheetInsets from '@shared/useSheetInsets';
+import PageSheet from '@shared/PageSheet';
 import type { MealArtKind } from '@shared/MealArt';
 import { DISH_SERVINGS_LIMITS } from '@core/constants';
 import { draftTotals, parseGrams, toDishInput, toDraftIngredient, toDraftIngredients } from '../dishDraft';
@@ -52,8 +52,6 @@ export interface AddDishModalProps {
  */
 const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing, kind = 'dinner', onDelete }: AddDishModalProps): ReactElement => {
     const { colors } = useTheme();
-    // Keeps the header (and its close button) out from under the status bar.
-    const sheetInsets = useSheetInsets();
     const { t } = useTranslations(strings);
 
     const [name, setName] = useState('');
@@ -126,113 +124,108 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing, kind =
     };
 
     return (
-        <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-            <KeyboardAvoidingView
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                style={[styles.keyboardAvoider, sheetInsets, { backgroundColor: colors.background }]}
-            >
-                <View testID="dish-sheet" style={[styles.container, { backgroundColor: colors.background }]}>
-                    <View style={styles.header}>
-                        <ScreenHeader
-                            title={isEditing ? t('editDish') : t('createDish')}
-                            leading={<BackButton onPress={onClose} testID="dish-sheet-close" />}
+        <PageSheet visible={visible} onClose={onClose}>
+            <View testID="dish-sheet" style={[styles.container, { backgroundColor: colors.background }]}>
+                <View style={styles.header}>
+                    <ScreenHeader
+                        title={isEditing ? t('editDish') : t('createDish')}
+                        leading={<BackButton onPress={onClose} testID="dish-sheet-close" />}
+                    />
+                </View>
+
+                <ScrollView style={styles.content} contentContainerStyle={styles.contentInner} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+                    <View style={styles.nameRow}>
+                        <DishPictureField image={image} name={name} kind={kind} onRemove={() => setImage(null)} />
+                        <View style={styles.nameField}>
+                            <InputField
+                                label={t('dishName')}
+                                testID="dish-name"
+                                value={name}
+                                onChangeText={setName}
+                                placeholder={t('dishNamePlaceholder')}
+                                style={styles.flatField}
+                            />
+                        </View>
+                    </View>
+                    <Text style={[styles.hint, { color: colors.textMuted }]}>{t('pictureHint')}</Text>
+
+                    <View style={styles.servingsRow}>
+                        <Text style={[styles.servingsLabel, { color: colors.textSecondary }]}>{t('servings')}</Text>
+                        <Stepper
+                            value={String(servings)}
+                            onDecrease={() => setServings(Math.max(DISH_SERVINGS_LIMITS.min, servings - 1))}
+                            onIncrease={() => setServings(Math.min(DISH_SERVINGS_LIMITS.max, servings + 1))}
+                            canDecrease={servings > DISH_SERVINGS_LIMITS.min}
+                            canIncrease={servings < DISH_SERVINGS_LIMITS.max}
+                            decreaseLabel={t('fewerServings')}
+                            increaseLabel={t('moreServings')}
+                            testID="dish-servings"
                         />
                     </View>
 
-                    <ScrollView style={styles.content} contentContainerStyle={styles.contentInner} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-                        <View style={styles.nameRow}>
-                            <DishPictureField image={image} name={name} kind={kind} onRemove={() => setImage(null)} />
-                            <View style={styles.nameField}>
-                                <InputField
-                                    label={t('dishName')}
-                                    testID="dish-name"
-                                    value={name}
-                                    onChangeText={setName}
-                                    placeholder={t('dishNamePlaceholder')}
-                                    style={styles.flatField}
-                                />
-                            </View>
-                        </View>
-                        <Text style={[styles.hint, { color: colors.textMuted }]}>{t('pictureHint')}</Text>
-
-                        <View style={styles.servingsRow}>
-                            <Text style={[styles.servingsLabel, { color: colors.textSecondary }]}>{t('servings')}</Text>
-                            <Stepper
-                                value={String(servings)}
-                                onDecrease={() => setServings(Math.max(DISH_SERVINGS_LIMITS.min, servings - 1))}
-                                onIncrease={() => setServings(Math.min(DISH_SERVINGS_LIMITS.max, servings + 1))}
-                                canDecrease={servings > DISH_SERVINGS_LIMITS.min}
-                                canIncrease={servings < DISH_SERVINGS_LIMITS.max}
-                                decreaseLabel={t('fewerServings')}
-                                increaseLabel={t('moreServings')}
-                                testID="dish-servings"
-                            />
-                        </View>
-
-                        <View style={styles.categorySection}>
-                            <Text style={[styles.servingsLabel, { color: colors.textSecondary }]}>{t('category')}</Text>
-                            <FilterChips
-                                chips={categoryChips}
-                                selected={mealKind ?? 'auto'}
-                                onSelect={key => setMealKind(key === 'auto' ? null : key)}
-                                testIDPrefix="dish-category"
-                            />
-                            <Text style={[styles.hint, { color: colors.textMuted }]}>{t('categoryHint')}</Text>
-                        </View>
-
-                        {lines.length > 0 ? <DishTotalsCard totals={draftTotals(lines)} servings={servings} /> : null}
-
-                        <View style={styles.section}>
-                            <SectionHeader
-                                title={t('ingredients')}
-                                actionLabel={t('addIngredient')}
-                                onAction={() => setPickerVisible(true)}
-                                actionTestID="dish-add-ingredient"
-                            />
-                            {lines.length === 0 ? (
-                                <Text style={[styles.emptyText, { color: colors.textSecondary }]}>{t('noIngredients')}</Text>
-                            ) : (
-                                <Card style={styles.linesCard}>
-                                    {lines.map((line, index) => (
-                                        <DishLineRow
-                                            key={line.ingredientId}
-                                            line={line}
-                                            divided={index > 0}
-                                            onChangeGrams={text => updateGrams(index, text)}
-                                            onRemove={() => removeLine(index)}
-                                        />
-                                    ))}
-                                </Card>
-                            )}
-                        </View>
-                    </ScrollView>
-
-                    <View style={styles.footer}>
-                        {isEditing && onDelete ? (
-                            <Button
-                                variant="secondary"
-                                title={t('common:delete')}
-                                icon={<TrashIcon color={colors.error} size={18} />}
-                                onPress={onDelete}
-                                textStyle={{ color: colors.error }}
-                                style={styles.deleteButton}
-                                testID="dish-delete"
-                            />
-                        ) : null}
-                        <Button title={isEditing ? t('common:save') : t('createDish')} onPress={handleSave} style={styles.saveButton} testID="dish-save" />
+                    <View style={styles.categorySection}>
+                        <Text style={[styles.servingsLabel, { color: colors.textSecondary }]}>{t('category')}</Text>
+                        <FilterChips
+                            chips={categoryChips}
+                            selected={mealKind ?? 'auto'}
+                            onSelect={key => setMealKind(key === 'auto' ? null : key)}
+                            testIDPrefix="dish-category"
+                        />
+                        <Text style={[styles.hint, { color: colors.textMuted }]}>{t('categoryHint')}</Text>
                     </View>
 
-                    {pickerVisible ? (
-                        <IngredientPicker
-                            ingredients={availableIngredients}
-                            addedIds={new Set(lines.map(line => line.ingredientId))}
-                            onPick={addIngredient}
-                            onClose={() => setPickerVisible(false)}
+                    {lines.length > 0 ? <DishTotalsCard totals={draftTotals(lines)} servings={servings} /> : null}
+
+                    <View style={styles.section}>
+                        <SectionHeader
+                            title={t('ingredients')}
+                            actionLabel={t('addIngredient')}
+                            onAction={() => setPickerVisible(true)}
+                            actionTestID="dish-add-ingredient"
+                        />
+                        {lines.length === 0 ? (
+                            <Text style={[styles.emptyText, { color: colors.textSecondary }]}>{t('noIngredients')}</Text>
+                        ) : (
+                            <Card style={styles.linesCard}>
+                                {lines.map((line, index) => (
+                                    <DishLineRow
+                                        key={line.ingredientId}
+                                        line={line}
+                                        divided={index > 0}
+                                        onChangeGrams={text => updateGrams(index, text)}
+                                        onRemove={() => removeLine(index)}
+                                    />
+                                ))}
+                            </Card>
+                        )}
+                    </View>
+                </ScrollView>
+
+                <View style={styles.footer}>
+                    {isEditing && onDelete ? (
+                        <Button
+                            variant="secondary"
+                            title={t('common:delete')}
+                            icon={<TrashIcon color={colors.error} size={18} />}
+                            onPress={onDelete}
+                            textStyle={{ color: colors.error }}
+                            style={styles.deleteButton}
+                            testID="dish-delete"
                         />
                     ) : null}
+                    <Button title={isEditing ? t('common:save') : t('createDish')} onPress={handleSave} style={styles.saveButton} testID="dish-save" />
                 </View>
-            </KeyboardAvoidingView>
-        </Modal>
+
+                {pickerVisible ? (
+                    <IngredientPicker
+                        ingredients={availableIngredients}
+                        addedIds={new Set(lines.map(line => line.ingredientId))}
+                        onPick={addIngredient}
+                        onClose={() => setPickerVisible(false)}
+                    />
+                ) : null}
+            </View>
+        </PageSheet>
     );
 };
 
