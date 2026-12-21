@@ -118,7 +118,8 @@ test('the water card is switched on in the settings and counts glasses on Start 
     await page.getByTestId('dashboard-settings').click();
     await page.getByTestId('settings-open-appearance').click();
     await page.getByTestId('home-card-water').click();
-    await expect.poll(async () => (await stored<{ hidden: string[] }>(page, '@fit_fuel_setting_home_cards'))?.hidden).toEqual([]);
+    // Shown now; other optional cards (the stress card) stay hidden.
+    await expect.poll(async () => (await stored<{ hidden: string[] }>(page, '@fit_fuel_setting_home_cards'))?.hidden).not.toContain('water');
 
     await page.getByTestId('screen-settings-appearance').getByLabel('Back', { exact: true }).click();
     await page.getByTestId('screen-settings').getByLabel('Back', { exact: true }).click();

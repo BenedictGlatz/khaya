@@ -85,6 +85,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Settings → Appearance: the chameleon on the colour band turns round as in the design: it pulls its tongue in, looks round with its head, blinks from the front, its body follows and its tail swings after, then it catches the new colour (#358).
 - Shopping list: the green header and *Select all* stay at the top while the list scrolls under them (#343).
 - The app icon is the chameleon from the profile, on the app's dark background, in place of the lightning bolt (home screen of the web app, and the native icons). An iPhone shows it once the app is added to the home screen anew (#351).
 - Accent colour picker: the chameleon turns round through a front view, instead of a side view squeezed flat (#334).

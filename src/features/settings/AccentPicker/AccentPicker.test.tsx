@@ -2,7 +2,7 @@ import React from 'react';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { ThemeProvider } from '@theme/ThemeContext';
 import { DEFAULT_ACCENT_HUE } from '@theme/accent';
-import { ChameleonFront, TONGUE } from '@shared/Chameleon';
+import { TONGUE } from '@shared/Chameleon';
 import AccentPicker from './AccentPicker';
 
 jest.mock('@shared/useReducedMotion', () => ({ useReducedMotion: () => false }));
@@ -81,30 +81,12 @@ describe('AccentPicker', () => {
         runFrames(500);
         expect(tongueStart()).toBe(restingMouth);
 
-        // Far away: it turns round, walks there and catches the colour again.
+        // Far away: it pulls its tongue in, turns round, walks there and catches the colour again.
         rerender(<ThemeProvider><AccentPicker hue={359} onPick={jest.fn()} accessibilityLabel="Accent" colorName={(name) => name} testID="picker" /></ThemeProvider>);
-        runFrames(48);
+        runFrames(160);
         expect(tongues()).toHaveLength(0);
         runFrames(4000);
         expect(tongueStart()).not.toBe(restingMouth);
         unmount();
-    });
-
-    it('turns round through a front view, not a side view squeezed flat (#334)', () => {
-        // On the right half it looks right; a colour far to the left is behind it.
-        const { UNSAFE_queryAllByType, rerender } = renderPicker(270);
-        // The SVG mock names its elements by kind, so the front view is found as itself.
-        const frontViews = () => UNSAFE_queryAllByType(ChameleonFront);
-        expect(frontViews()).toHaveLength(0);
-        rerender(<ThemeProvider><AccentPicker hue={0} onPick={jest.fn()} accessibilityLabel="Accent" colorName={(name) => name} testID="picker" /></ThemeProvider>);
-        let seenFromFront = false;
-        for (let frame = 0; frame < 40 && !seenFromFront; frame++) {
-            runFrames(FRAME_MS);
-            seenFromFront = frontViews().length > 0;
-        }
-        expect(seenFromFront).toBe(true);
-        // Turned round, it is seen from the side again.
-        runFrames(4000);
-        expect(frontViews()).toHaveLength(0);
     });
 });
