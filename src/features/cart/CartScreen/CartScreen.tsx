@@ -34,6 +34,8 @@ import TopFade from '@shared/TopFade';
 
 // Bottom padding of the list: room for the bottom nav, or less when the
 // purchase footer already sits above it.
+// The first child of the list, the header with its link, sticks to the top (#343).
+const STICKY_HEADER = [0];
 const LIST_PADDING_WITH_FOOTER = 16;
 const LIST_PADDING_WITHOUT_FOOTER = 40;
 // Only the sides: the hero runs up under the status bar and pads its own top.
@@ -176,23 +178,27 @@ const CartScreen = (): ReactElement => {
                     onContentSizeChange={heldInPlace.onContentSizeChange}
                     showsVerticalScrollIndicator={false}
                     scrollEnabled={!dragging}
+                    stickyHeaderIndices={STICKY_HEADER}
                 >
-                    <CartHero
-                        title={t('title')}
-                        dateRange={cart.dateRange}
-                        totalCost={totalCost}
-                        itemCount={cart.buyableItems.length}
-                        checkedCount={cart.checkedItems.length}
-                        onShare={cart.buyableItems.length > 0 ? handleShare : undefined}
-                        topInset={insets.top + HERO_ROOM_UNDER_STATUS_BAR}
-                    />
-                    {cart.buyableItems.length > 0 ? (
-                        <TouchableOpacity style={styles.selectAll} onPress={cart.toggleAllChecked} accessibilityRole="button" testID="cart-select-all">
-                            <Text style={[styles.selectAllText, { color: colors.primaryText }]}>
-                                {cart.allBuyableChecked ? t('deselectAll') : t('selectAll')}
-                            </Text>
-                        </TouchableOpacity>
-                    ) : null}
+                    {/* The header and its link stay at the top while the list scrolls under them (#343). */}
+                    <View style={{ backgroundColor: colors.background }} testID="cart-sticky-header">
+                        <CartHero
+                            title={t('title')}
+                            dateRange={cart.dateRange}
+                            totalCost={totalCost}
+                            itemCount={cart.buyableItems.length}
+                            checkedCount={cart.checkedItems.length}
+                            onShare={cart.buyableItems.length > 0 ? handleShare : undefined}
+                            topInset={insets.top + HERO_ROOM_UNDER_STATUS_BAR}
+                        />
+                        {cart.buyableItems.length > 0 ? (
+                            <TouchableOpacity style={styles.selectAll} onPress={cart.toggleAllChecked} accessibilityRole="button" testID="cart-select-all">
+                                <Text style={[styles.selectAllText, { color: colors.primaryText }]}>
+                                    {cart.allBuyableChecked ? t('deselectAll') : t('selectAll')}
+                                </Text>
+                            </TouchableOpacity>
+                        ) : null}
+                    </View>
                     {heldInPlace.spaceAbove > 0 ? <View style={{ height: heldInPlace.spaceAbove }} /> : null}
                     {cart.buyableItems.length > 0 ? (
                         <Card style={styles.listCard}>

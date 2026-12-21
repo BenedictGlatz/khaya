@@ -62,6 +62,23 @@ test('the last section, reached by scrolling down, can be dragged to the top (#2
     expect(await sectionsOf(page)).toEqual({ Apples: '2', Bread: '3', Milk: '1' });
 });
 
+// The green header and its link stay at the top while the list scrolls (#343).
+test('the shopping list keeps its header and select-all link at the top when scrolled', async ({ page }) => {
+    await openApp(page, STORE);
+    await openTab(page, 'cart', 'screen-cart');
+    const header = page.getByTestId('cart-sticky-header');
+    const before = await header.boundingBox();
+    await page.getByTestId('cart-list').evaluate(element => {
+        const scroller = element.scrollHeight > element.clientHeight ? element : element.firstElementChild as HTMLElement;
+        scroller.scrollTop = 10000;
+    });
+    await page.waitForTimeout(300);
+    await expect(page.getByTestId('cart-section-3')).toBeInViewport();
+    const after = await header.boundingBox();
+    expect(after?.y).toBeCloseTo(before?.y ?? 0, 0);
+    await expect(page.getByTestId('cart-select-all')).toBeInViewport();
+});
+
 test('a section held by its name follows the finger in the sections sheet, and the ingredient keeps it', async ({ page }) => {
     await openApp(page, STORE);
     await openTab(page, 'ingredients', 'screen-ingredients');
