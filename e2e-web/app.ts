@@ -216,6 +216,28 @@ export const swipe = async (page: Page, target: Locator, distance: number, optio
     await send('touchend', startX + distance, y);
 };
 
+/**
+ * Swipes down from a point near an element's top, as when pulling a sheet down by its grip.
+ * @param page - The page
+ * @param target - The element to start on
+ * @param distance - How far to move down, in pixels
+ * @param fromTop - How far below the element's top the finger starts, in pixels
+ */
+export const swipeDown = async (page: Page, target: Locator, distance: number, fromTop = 12): Promise<void> => {
+    const box = await target.boundingBox();
+    if (!box) throw new Error('The element to swipe on is not on the screen.');
+    const x = box.x + box.width / 2;
+    const startY = box.y + fromTop;
+    const steps = 12;
+    const send = await fingerAt(page, x, startY);
+    await send('touchstart', x, startY);
+    for (let step = 1; step <= steps; step++) {
+        await send('touchmove', x, startY + (distance * step) / steps);
+        await page.waitForTimeout(16);
+    }
+    await send('touchend', x, startY + distance);
+};
+
 // A finger put down on whatever is at a point: returns a function sending its
 // touch events, all to that element, as a browser does.
 const fingerAt = async (page: Page, x: number, y: number) => {

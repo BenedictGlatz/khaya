@@ -4,9 +4,6 @@ import { TEXT } from '@theme/typography';
 import { PAGE_PADDING, SECTION_GAP } from '@theme/surfaces';
 
 export const styles = StyleSheet.create({
-    keyboardAvoider: {
-        flex: 1,
-    },
     container: {
         flex: 1,
     },
