@@ -210,6 +210,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The whole app, the bottom bar included, could jump sideways for a moment while a page slid in (#437).
 - A weekly sauna day is ticked on the water card also when today had been ticked and unticked before (#426).
 - Start moves on to the new day when the app stayed open in the background overnight (#426).
 - The bottom bar sits at the same height in the settings and the profile as everywhere else, and content fades out at the bar and under the status bar there too (#423).
