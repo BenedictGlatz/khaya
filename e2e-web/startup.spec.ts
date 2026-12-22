@@ -38,3 +38,24 @@ test('the page shows the loading screen at once, and the app takes it over in th
     // Once the app is ready, the loading screen fades away over it (#304).
     await expect(page.getByTestId('startup-overlay')).toHaveCount(0);
 });
+
+test('the chameleon turns from the lime to the chosen accent before the app shows (#435)', async ({ page }) => {
+    await page.addInitScript(() => {
+        localStorage.setItem('@fit_fuel_setting_accent_hue', '200');
+        const colors: string[] = [];
+        (window as unknown as { bootColors: string[] }).bootColors = colors;
+        new MutationObserver(() => {
+            const badge = document.querySelector('[data-testid="startup-screen"]')?.firstElementChild;
+            if (!badge) return;
+            const color = getComputedStyle(badge).backgroundColor;
+            if (colors[colors.length - 1] !== color) colors.push(color);
+        }).observe(document, { childList: true, subtree: true, attributes: true });
+    });
+    await page.goto('/');
+    await expect(page.getByTestId('startup-overlay')).toHaveCount(0);
+    const colors = await page.evaluate(() => (window as unknown as { bootColors: string[] }).bootColors);
+    expect(colors[0]).toBe('rgba(181, 229, 80, 0.16)');
+    // Over several steps, and at the end the blue of hue 200.
+    expect(colors.length).toBeGreaterThan(3);
+    expect(colors[colors.length - 1]).toBe('rgba(80, 177, 226, 0.16)');
+});

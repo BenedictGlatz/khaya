@@ -1,6 +1,5 @@
 import {
-    AA_CONTRAST, MAX_ACCENT_HUE, accentName, applyAccent, clampHue, contrastRatio, deriveAccent, hslToHex, relativeLuminance,
-} from './accent';
+    AA_CONTRAST, MAX_ACCENT_HUE, accentName, applyAccent, clampHue, contrastRatio, deriveAccent, hslToHex, relativeLuminance, hueBetween } from './accent';
 import { darkTheme, lightTheme } from './colors';
 
 describe('hslToHex', () => {
@@ -80,5 +79,16 @@ describe('the palettes', () => {
             expect(contrastRatio(theme.onPrimary, theme.primary)).toBeGreaterThanOrEqual(AA_CONTRAST);
             expect(contrastRatio(theme.onError, theme.error)).toBeGreaterThanOrEqual(AA_CONTRAST);
         }
+    });
+});
+
+describe('hueBetween (#435)', () => {
+    it('goes the shorter way round the colour wheel', () => {
+        expect(hueBetween(82, 200, 0)).toBe(82);
+        expect(hueBetween(82, 200, 0.5)).toBe(141);
+        expect(hueBetween(82, 200, 1)).toBe(200);
+        // From lime to pink through yellow and red.
+        expect(hueBetween(82, 330, 0.5)).toBe(26);
+        expect(hueBetween(82, 330, 1)).toBe(330);
     });
 });

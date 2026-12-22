@@ -279,6 +279,9 @@ export const CAFFEINE_REFRESH_MS = 60 * 1000;
  */
 export const STARTUP_MIN_VISIBLE_MS = 900;
 
+/** How long the chameleon on the loading screen takes to turn from the app icon's lime to the chosen accent, in ms (#435). */
+export const STARTUP_TINT_MS = 450;
+
 /** How long the loading screen takes to fade out once the app is ready, in ms. */
 export const STARTUP_FADE_MS = 280;
 
