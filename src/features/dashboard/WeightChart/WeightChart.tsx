@@ -9,6 +9,7 @@ import { FONT_FAMILY, TEXT } from '@theme/typography';
 import { formatDayMonthYear, fromLocalISODate } from '@core/utils/dates';
 import { useTranslations } from '@i18n/useTranslations';
 import { CHART_PADDING, chartGeometry, monthKeyOf } from '@features/dashboard/weightChartData';
+import type { ForecastPoint } from '@core/calculations';
 import type { ChartPoint, WeightView } from '@features/dashboard/weightChartData';
 import strings from './WeightChart.i18n';
 
@@ -20,6 +21,10 @@ const LINE_WIDTH = 5.5;
 const AREA_OPACITY = 0.16;
 const END_RING_RADIUS = 9;
 const END_HOLE_RADIUS = 4.5;
+// The forecast: thinner than the trend and dashed, with a small ring where a phase ends (#333).
+const FORECAST_WIDTH = 3;
+const FORECAST_DASH = '1 7';
+const PHASE_END_RADIUS = 4;
 const GRID_WIDTH = 1.5;
 const GRID_DASH = '2 6';
 const AXIS_FONT_SIZE = 11;
@@ -32,6 +37,8 @@ const X_LABEL_BELOW_PLOT = 18;
 export interface WeightChartProps {
     /** The weigh-ins to draw, oldest first. */
     points: ChartPoint[];
+    /** The weight to expect from the end of the trend on, dashed; empty for none. */
+    forecast?: readonly ForecastPoint[];
     view: WeightView;
     /** Width of the chart in points. */
     width: number;
@@ -39,12 +46,13 @@ export interface WeightChartProps {
 
 /**
  * The weight trend: a soft curve of where the weight is heading, not every
- * weigh-in, with a ring for the latest. A hint while there is no data, and a
+ * weigh-in, with a ring for the latest, and a dashed line of where it goes from
+ * there with a dot where each phase ends. A hint while there is no data, and a
  * single big number while there is just one weigh-in.
  * @param props - Component props, see {@link WeightChartProps}
  * @returns The rendered chart
  */
-const WeightChart = ({ points, view, width }: WeightChartProps): ReactElement => {
+const WeightChart = ({ points, forecast = [], view, width }: WeightChartProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     const styles = createStyles(colors);
@@ -71,7 +79,8 @@ const WeightChart = ({ points, view, width }: WeightChartProps): ReactElement =>
     // Day and month in the month view, the month's short name in the year view.
     const labelOf = (point: ChartPoint): string =>
         view === 'year' ? t(`common:month_${monthKeyOf(point.date)}`) : `${point.date.slice(8, 10)}.${point.date.slice(5, 7)}.`;
-    const { linePath, areaPath, yTicks, xTicks, end, plotBottom } = chartGeometry(points, { width, height: CHART_HEIGHT }, labelOf);
+    const { linePath, areaPath, yTicks, xTicks, end, plotBottom, forecastPath, phaseEnds } =
+        chartGeometry(points, { width, height: CHART_HEIGHT }, labelOf, forecast);
     const axisText = { fontSize: AXIS_FONT_SIZE, fill: colors.textMuted, fontFamily: FONT_FAMILY.body700 };
     const plotRight = width - CHART_PADDING.right;
 
@@ -98,6 +107,27 @@ const WeightChart = ({ points, view, width }: WeightChartProps): ReactElement =>
 
             <Path d={areaPath} fill={colors.primary} fillOpacity={AREA_OPACITY} />
             <Path d={linePath} stroke={colors.primary} strokeWidth={LINE_WIDTH} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            {forecastPath ? (
+                <Path
+                    d={forecastPath}
+                    stroke={colors.primaryText}
+                    strokeWidth={FORECAST_WIDTH}
+                    strokeDasharray={FORECAST_DASH}
+                    fill="none"
+                    strokeLinecap="round"
+                />
+            ) : null}
+            {phaseEnds.map(phaseEnd => (
+                <Circle
+                    key={`phase-end-${phaseEnd.x}`}
+                    cx={phaseEnd.x}
+                    cy={phaseEnd.y}
+                    r={PHASE_END_RADIUS}
+                    fill={colors.surface}
+                    stroke={colors.primaryText}
+                    strokeWidth={2}
+                />
+            ))}
             <Circle cx={end.x} cy={end.y} r={END_RING_RADIUS} fill={colors.primary} />
             <Circle cx={end.x} cy={end.y} r={END_HOLE_RADIUS} fill={colors.surface} />
 

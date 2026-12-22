@@ -8,6 +8,7 @@ import { MONTH_KEYS, daysBetween, fromLocalISODate } from '@core/utils/dates';
 import type { MonthKey } from '@core/utils/dates';
 import { smoothWeights, trendCurve } from './weightTrend';
 import type { TrendPoint } from './weightTrend';
+import type { ForecastPoint } from '@core/calculations';
 
 /** The chart shows the last month day by day, or the last year month by month. */
 export type WeightView = 'month' | 'year';
@@ -27,6 +28,11 @@ const MAX_GRID_LINES = 4;
 // Up to this many weigh-ins each gets a date label; more get this many, spread out.
 const MAX_LABELLED_POINTS = 6;
 const SPREAD_LABELS = 5;
+// With a forecast the weigh-ins share the width, so date labels closer than this are left out, in points.
+const MIN_LABEL_DISTANCE = 42;
+
+/** How far ahead each view shows the forecast at most, in days (#333). */
+export const FORECAST_DAYS: Readonly<Record<WeightView, number>> = { month: 14, year: 365 };
 
 /** One weigh-in as the chart draws it. */
 export interface ChartPoint {
@@ -54,6 +60,10 @@ export interface ChartGeometry {
     end: { x: number; y: number };
     /** The y coordinate of the plot's bottom edge. */
     plotBottom: number;
+    /** The dashed line from the curve's end into the future; empty without a forecast. */
+    forecastPath: string;
+    /** Where a phase ends on that line. */
+    phaseEnds: { x: number; y: number }[];
 }
 
 // Every weigh-in, oldest first.
@@ -84,6 +94,23 @@ export const toChartPoints = (history: WeightHistory, view: WeightView, today: D
         lastOfMonth.set(entry.date.slice(0, 7), entry);
     }
     return [...lastOfMonth.values()].slice(-YEAR_VIEW_MONTHS);
+};
+
+// The weigh-ins with x in days from the first.
+const toTrendPoints = (points: readonly ChartPoint[]): TrendPoint[] => {
+    const firstDate = fromLocalISODate(points[0]?.date ?? '');
+    return points.map(point => ({ x: daysBetween(firstDate, fromLocalISODate(point.date)), y: point.weight }));
+};
+
+/**
+ * Where the trend curve ends: the day of the last weigh-in and the smoothed weight there.
+ * @param points - The weigh-ins a view shows, oldest first
+ * @returns The end, or null with fewer than two weigh-ins, which draw no curve
+ */
+export const trendEnd = (points: readonly ChartPoint[]): ChartPoint | null => {
+    const last = points[points.length - 1];
+    if (!last || points.length < 2) return null;
+    return { date: last.date, weight: smoothWeights(toTrendPoints(points)).pop()?.y ?? last.weight };
 };
 
 /**
@@ -155,21 +182,25 @@ const gridWeights = (from: number, to: number): number[] => {
  * @param size.width - Chart width
  * @param size.height - Chart height
  * @param labelOf - Turns a point into its date label
+ * @param forecast - The weight to expect, starting where the curve ends (#333); left out for none
  * @returns The paths, ticks and the end of the curve
  */
 export const chartGeometry = (
     points: ChartPoint[],
     size: { width: number; height: number },
     labelOf: (point: ChartPoint) => string,
+    forecast: readonly ForecastPoint[] = [],
 ): ChartGeometry => {
     const firstDate = fromLocalISODate(points[0]?.date ?? '');
-    const trendPoints: TrendPoint[] = points.map(point => ({ x: daysBetween(firstDate, fromLocalISODate(point.date)), y: point.weight }));
+    const trendPoints = toTrendPoints(points);
+    const forecastPoints = forecast.map(point => ({ x: daysBetween(firstDate, fromLocalISODate(point.date)), y: point.weight, phaseEnd: point.phaseEnd }));
     const weights = points.map(point => point.weight);
     const low = Math.min(...weights);
     const high = Math.max(...weights);
-    const minWeight = low - WEIGHT_MARGIN_KG;
-    const maxWeight = high + WEIGHT_MARGIN_KG;
-    const lastX = trendPoints[trendPoints.length - 1]?.x || 1;
+    const forecastWeights = forecastPoints.map(point => point.y);
+    const minWeight = Math.min(low, ...forecastWeights) - WEIGHT_MARGIN_KG;
+    const maxWeight = Math.max(high, ...forecastWeights) + WEIGHT_MARGIN_KG;
+    const lastX = (forecastPoints[forecastPoints.length - 1] ?? trendPoints[trendPoints.length - 1])?.x || 1;
 
     const plotRight = size.width - CHART_PADDING.right;
     const plotBottom = size.height - CHART_PADDING.bottom;
@@ -196,7 +227,19 @@ export const chartGeometry = (
         const trendPoint = trendPoints[index];
         if (point && trendPoint) xTicks.push({ label: labelOf(point), position: xOf(trendPoint.x) });
     }
+    const forecastEnd = forecast[forecast.length - 1];
+    if (forecastEnd) {
+        // From the forecast's end backwards, only labels with room before the one kept last.
+        const all = [...xTicks, { label: labelOf(forecastEnd), position: xOf(lastX) }];
+        xTicks.length = 0;
+        for (const tick of all.reverse()) {
+            const next = xTicks[0];
+            if (!next || next.position - tick.position >= MIN_LABEL_DISTANCE) xTicks.unshift(tick);
+        }
+    }
 
     const end = lastCurvePoint ? { x: xOf(lastCurvePoint.x), y: yOf(lastCurvePoint.y) } : { x: plotRight, y: plotBottom };
-    return { linePath, areaPath, yTicks, xTicks, end, plotBottom };
+    const forecastPath = forecastPoints.map((point, index) => `${index === 0 ? 'M' : 'L'} ${round(xOf(point.x))} ${round(yOf(point.y))}`).join(' ');
+    const phaseEnds = forecastPoints.filter(point => point.phaseEnd).map(point => ({ x: xOf(point.x), y: yOf(point.y) }));
+    return { linePath, areaPath, yTicks, xTicks, end, plotBottom, forecastPath, phaseEnds };
 };

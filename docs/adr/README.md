@@ -39,6 +39,7 @@ after the conversation that produced it is gone.
 | [0031](0031-protein-per-kg-as-a-setting.md) | The protein per kg of body weight is a setting per phase, converted through a reference body fat | Accepted |
 | [0032](0032-smart-calorie-target.md) | A smart calorie target moves the daily target from the weight trend, in small weekly steps | Accepted |
 | [0033](0033-chameleon-b3-exported-drawing-data-one-logo.md) | Chameleon B3: the drawing is data exported from the design, and there is one logo | Accepted |
+| [0034](0034-weight-forecast-from-phases-planned-ahead.md) | The weight forecast follows phases planned ahead | Accepted |
 
 ## Writing one
 

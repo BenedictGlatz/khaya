@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Weight forecast: the weight curve on Start goes on as a dashed line at the pace of your phase, 14 days ahead in the month view and up to a year in the year view (#333).
+- Phases planned ahead: line up the phases after the current one in Settings → Profile & goals, each with its weeks; the forecast shows where they lead, and switching to the next one starts it with its planned length (#333).
 - Water card: the daily goal is an amount recommended for your body weight (25 ml per kg, at least 1.5 l), shown in litres. Change it in Settings → Appearance & Start, and set it back to the recommendation any time (#368).
 - Water card: hold the drop or the plus to fill up to the goal at once; the glasses run up quickly. The water in the drop now moves in waves (#368).
 - Sauna days: switched on in the water card's settings, the card gets a *Sauna day* button that raises the day's goal by 1 l (#368).

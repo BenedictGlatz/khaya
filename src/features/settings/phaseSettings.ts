@@ -14,13 +14,14 @@ import {
     calculateBMR,
     calculateTDEE,
     normalizePhasePercents,
+    normalizePlannedPhases,
     normalizeProfileSettings,
     normalizeProteinPerKg,
     normalizeRangeLimiters,
     normalizeSmartTracker,
 } from '@core/calculations';
 import { PROTEIN_PER_KG_STEP } from '@core/constants';
-import type { GoalPhase, PerPhase, ProfileSettings, RawProfileSettings, SmartTrackerSettings } from '@core/calculations';
+import type { GoalPhase, PerPhase, PlannedPhase, ProfileSettings, RawProfileSettings, SmartTrackerSettings } from '@core/calculations';
 import type { UserProfile, WeightEntry } from '@core/storage/types';
 import { toWeekStartDay } from '@core/utils/dates';
 
@@ -46,6 +47,8 @@ export interface EditableSettings {
     proteinPerKg: PerPhase<number>;
     /** The smart calorie target's mode, paces and state (#316). */
     smartTracker: SmartTrackerSettings;
+    /** The phases planned after the current one (#333). */
+    plannedPhases: PlannedPhase[];
 }
 
 /** A change to the stored settings; percents and limiters may name a single phase. */
@@ -57,6 +60,7 @@ export interface SettingsChange {
     rangeLimiters?: Partial<PerPhase<number>>;
     proteinPerKg?: Partial<PerPhase<number>>;
     smartTracker?: SmartTrackerSettings;
+    plannedPhases?: PlannedPhase[];
 }
 
 /**
@@ -74,6 +78,7 @@ export const toEditableSettings = (settings: RawProfileSettings | null | undefin
         rangeLimiters: normalized.rangeLimiters,
         proteinPerKg: normalized.proteinPerKg,
         smartTracker: normalizeSmartTracker(normalized.smartTracker),
+        plannedPhases: normalizePlannedPhases(normalized.plannedPhases),
     };
 };
 
