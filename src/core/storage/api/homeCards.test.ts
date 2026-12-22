@@ -1,5 +1,5 @@
 import { loadAppSettingFromDB, saveAppSettingToDB } from '../database';
-import { loadCaffeineSettings, loadHomeCards, loadSaunaDaysOn, loadWaterGoal, saveCaffeineSettings, saveHomeCards, saveWaterGoal } from './homeCards';
+import { loadCaffeineSettings, loadHomeCards, loadUsualSauna, loadWaterGoal, saveCaffeineSettings, saveHomeCards, saveUsualSauna, saveWaterGoal } from './homeCards';
 
 jest.mock('../database', () => ({
     loadAppSettingFromDB: jest.fn(),
@@ -16,7 +16,7 @@ describe('the cards of Start', () => {
         expect(saveAppSettingToDB).toHaveBeenCalledWith('home_cards', { order: ['today', 'phase', 'weight', 'water'], hidden: [] });
 
         jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce({ order: ['today'], hidden: [] });
-        expect(await loadHomeCards()).toEqual({ order: ['today', 'phase', 'weight', 'water', 'stress', 'caffeine', 'activity'], hidden: ['water', 'stress', 'caffeine', 'activity'] });
+        expect(await loadHomeCards()).toEqual({ order: ['today', 'phase', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity'], hidden: ['water', 'sauna', 'stress', 'caffeine', 'activity'] });
     });
 });
 
@@ -34,11 +34,21 @@ describe('the water goal', () => {
         expect(saveAppSettingToDB).toHaveBeenLastCalledWith('water_goal_glasses', null);
     });
 
-    it('offers sauna days only once switched on', async () => {
+});
+
+describe('the sauna card (#433)', () => {
+    it('is there for whoever had sauna days on the water card', async () => {
+        jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce({ order: ['water', 'today'], hidden: [] }).mockResolvedValueOnce(true);
+        const cards = await loadHomeCards();
+        expect(cards.order.slice(0, 2)).toEqual(['water', 'sauna']);
+        expect(cards.hidden).not.toContain('sauna');
+    });
+
+    it('keeps the usual session within the limits', async () => {
         jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce(null);
-        expect(await loadSaunaDaysOn()).toBe(false);
-        jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce(true);
-        expect(await loadSaunaDaysOn()).toBe(true);
+        expect(await loadUsualSauna()).toEqual({ minutes: 20, temperature: 90 });
+        await saveUsualSauna({ minutes: 15, temperature: 200 });
+        expect(saveAppSettingToDB).toHaveBeenLastCalledWith('sauna_usual', { minutes: 15, temperature: 110 });
     });
 });
 

@@ -15,7 +15,7 @@ export default defineTranslations('WaterCard', {
         fillUp: 'Hold to fill up to the goal',
         empty: 'Hold to take all glasses back',
         activity: '{{litres}} l of it for activity',
-        sauna: 'Sauna day +{{litres}} l',
+        sauna: '{{litres}} l of it for the sauna',
     },
     de: {
         title: 'Wasser',
@@ -30,6 +30,6 @@ export default defineTranslations('WaterCard', {
         fillUp: 'Halten füllt bis zum Ziel auf',
         empty: 'Halten nimmt alle Gläser zurück',
         activity: 'davon {{litres}} l für Aktivität',
-        sauna: 'Saunatag +{{litres}} l',
+        sauna: 'davon {{litres}} l für die Sauna',
     },
 });

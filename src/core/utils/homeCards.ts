@@ -2,7 +2,7 @@
 // without the storage layer.
 
 /** A card Start can show (#257). */
-export type HomeCardKey = 'phase' | 'today' | 'weight' | 'water' | 'stress' | 'caffeine' | 'activity';
+export type HomeCardKey = 'phase' | 'today' | 'weight' | 'water' | 'sauna' | 'stress' | 'caffeine' | 'activity';
 
 /** Which cards Start shows, and in which order. */
 export interface HomeCards {
@@ -15,13 +15,13 @@ export interface HomeCards {
 }
 
 /** The cards that also come as a small tile. The goal phase does not: its branch is the card. */
-export const COMPACTABLE_HOME_CARDS: readonly HomeCardKey[] = ['today', 'weight', 'water', 'stress', 'caffeine', 'activity'];
+export const COMPACTABLE_HOME_CARDS: readonly HomeCardKey[] = ['today', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity'];
 
 /** Every card there is, in the order Start shows them at first. */
-export const HOME_CARD_KEYS: readonly HomeCardKey[] = ['phase', 'today', 'weight', 'water', 'stress', 'caffeine', 'activity'];
+export const HOME_CARD_KEYS: readonly HomeCardKey[] = ['phase', 'today', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity'];
 
-/** Start's cards at first: all but the optional water, stress (#317), caffeine (#332) and activity (#401) cards. */
-export const DEFAULT_HOME_CARDS: Readonly<HomeCards> = { order: [...HOME_CARD_KEYS], hidden: ['water', 'stress', 'caffeine', 'activity'] };
+/** Start's cards at first: all but the optional water, sauna (#433), stress (#317), caffeine (#332) and activity (#401) cards. */
+export const DEFAULT_HOME_CARDS: Readonly<HomeCards> = { order: [...HOME_CARD_KEYS], hidden: ['water', 'sauna', 'stress', 'caffeine', 'activity'] };
 
 const isHomeCardKey = (value: unknown): value is HomeCardKey =>
     typeof value === 'string' && (HOME_CARD_KEYS as readonly string[]).includes(value);
@@ -30,9 +30,11 @@ const isHomeCardKey = (value: unknown): value is HomeCardKey =>
  * Makes a stored card setting safe to use: unknown cards dropped, each card once, and cards added
  * since it was saved placed at the end, switched off if they are off at first.
  * @param stored - Whatever was stored, possibly nothing or from an older version
+ * @param hadSaunaDays - Whether the water card offered sauna days before they got a card of their own
+ *   (#433): that card then starts right after the water, shown the same way
  * @returns A complete card setting
  */
-export const normalizeHomeCards = (stored: unknown): HomeCards => {
+export const normalizeHomeCards = (stored: unknown, hadSaunaDays = false): HomeCards => {
     if (typeof stored !== 'object' || stored === null) return { order: [...DEFAULT_HOME_CARDS.order], hidden: [...DEFAULT_HOME_CARDS.hidden] };
     const { order, hidden, compact } = stored as { order?: unknown; hidden?: unknown; compact?: unknown };
 
@@ -41,13 +43,18 @@ export const normalizeHomeCards = (stored: unknown): HomeCards => {
         if (isHomeCardKey(key) && !knownOrder.includes(key)) knownOrder.push(key);
     }
     const knownHidden = (Array.isArray(hidden) ? hidden : []).filter(isHomeCardKey);
+    const compactKeys: unknown[] = Array.isArray(compact) ? [...compact] : [];
+    if (hadSaunaDays && !knownOrder.includes('sauna') && knownOrder.includes('water') && !knownHidden.includes('water')) {
+        knownOrder.splice(knownOrder.indexOf('water') + 1, 0, 'sauna');
+        if (compactKeys.includes('water')) compactKeys.push('sauna');
+    }
     // A card the stored order does not know yet is new: it goes last, as it starts.
     for (const key of HOME_CARD_KEYS) {
         if (knownOrder.includes(key)) continue;
         knownOrder.push(key);
         if (DEFAULT_HOME_CARDS.hidden.includes(key) && !knownHidden.includes(key)) knownHidden.push(key);
     }
-    const knownCompact = Array.isArray(compact) ? COMPACTABLE_HOME_CARDS.filter(key => compact.includes(key)) : [];
+    const knownCompact = COMPACTABLE_HOME_CARDS.filter(key => compactKeys.includes(key));
     return {
         order: knownOrder,
         hidden: knownOrder.filter(key => knownHidden.includes(key)),

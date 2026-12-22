@@ -1,6 +1,6 @@
 import { loadAllDailyDataFromDB, saveDailyDataToDB } from '../database';
 import {
-    addCaffeineIntake, loadCaffeineIntakes, loadSaunaDay, loadStressLevels, loadWaterGlasses, removeCaffeineIntake, saveSaunaDay, saveStressLevel, saveWaterGlasses,
+    addCaffeineIntake, loadCaffeineIntakes, loadSaunaDay, loadSaunaSession, loadStressLevels, loadWaterGlasses, removeCaffeineIntake, saveSaunaDay, saveSaunaSession, saveStressLevel, saveWaterGlasses,
 } from './dailyData';
 
 jest.mock('../database', () => ({
@@ -41,6 +41,12 @@ describe('sauna days', () => {
         await saveSaunaDay('2026-12-20', false);
         expect(await loadSaunaDay('2026-12-20')).toBe(false);
         expect(await loadSaunaDay('2026-12-21')).toBeNull();
+        // A session of the day's own, until it is the usual one again (#433).
+        await saveSaunaSession('2026-12-20', { minutes: 30, temperature: 80 });
+        expect(await loadSaunaSession('2026-12-20')).toEqual({ minutes: 30, temperature: 80 });
+        await saveSaunaSession('2026-12-20', null);
+        expect(await loadSaunaSession('2026-12-20')).toBeNull();
+        expect(days['2026-12-20']).toMatchObject({ waterGlasses: 3, saunaDay: false });
     });
 });
 

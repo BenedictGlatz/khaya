@@ -6,9 +6,9 @@ import WaterCard from './WaterCard';
 
 jest.mock('@core/haptics', () => ({ tapFeedback: jest.fn() }));
 
-const renderCard = (glasses: number, goal = 8, saunaDay: boolean | null = null) => {
-    const handlers = { onAddGlass: jest.fn(), onRemoveGlass: jest.fn(), onChangeGoal: jest.fn(), onFillUp: jest.fn(), onEmpty: jest.fn(), onToggleSaunaDay: jest.fn() };
-    const view = render(<ThemeProvider><WaterCard glasses={glasses} goal={goal} saunaDay={saunaDay} {...handlers} /></ThemeProvider>);
+const renderCard = (glasses: number, goal = 8, saunaExtra = 0) => {
+    const handlers = { onAddGlass: jest.fn(), onRemoveGlass: jest.fn(), onChangeGoal: jest.fn(), onFillUp: jest.fn(), onEmpty: jest.fn() };
+    const view = render(<ThemeProvider><WaterCard glasses={glasses} goal={goal} saunaExtra={saunaExtra} {...handlers} /></ThemeProvider>);
     return { ...view, ...handlers };
 };
 
@@ -39,14 +39,11 @@ describe('WaterCard', () => {
         expect(tapFeedback).toHaveBeenCalledTimes(4);
     });
 
-    it('offers a sauna day only when switched on in the settings (#368)', () => {
+    it('says how much of the goal is for the sauna (#433)', () => {
         const without = renderCard(3);
         expect(without.queryByTestId('water-sauna')).toBeNull();
         without.unmount();
-        const { getByTestId, onToggleSaunaDay } = renderCard(3, 12, true);
-        expect(getByTestId('water-sauna').props.accessibilityState).toEqual(expect.objectContaining({ checked: true }));
-        fireEvent.press(getByTestId('water-sauna'));
-        expect(onToggleSaunaDay).toHaveBeenCalled();
+        expect(renderCard(3, 10, 2).getByTestId('water-sauna')).toBeTruthy();
     });
 
     it('takes a glass back, but not below none', () => {

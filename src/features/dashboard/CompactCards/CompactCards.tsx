@@ -14,8 +14,11 @@ import { formatSigned } from '@core/utils/signedNumber';
 import type { StressLevel } from '@core/utils/stress';
 import { formatLitres } from '@core/utils/water';
 import Card from '@shared/Card';
+import CheckCircle from '@shared/CheckCircle';
 import IconButton from '@shared/IconButton';
 import { ChevronRightIcon, PlusIcon } from '@shared/icons';
+import StressDots, { STRESS_DOTS_HEIGHT } from '@features/dashboard/StressDots';
+import type { SaunaState } from '@features/dashboard/useSauna';
 import scaleStrings from '@features/dashboard/StressScale/StressScale.i18n';
 import { useMomentLabel } from '@features/dashboard/useMomentLabel';
 import { useWeightHistory } from '@features/dashboard/WeightHistory/useWeightHistory';
@@ -27,7 +30,9 @@ const ARROW_SIZE = 14;
 // What every tile is made of: its name, one figure and a line under it.
 interface TileProps {
     title: string;
-    value: string;
+    value?: string;
+    /** In the place of the value, something to tap: a row {@link STRESS_DOTS_HEIGHT} high. */
+    control?: ReactNode;
     note: string;
     /** The note in the accent, for a goal reached. */
     noteAccent?: boolean;
@@ -39,14 +44,14 @@ interface TileProps {
     testID: string;
 }
 
-const Tile = ({ title, value, note, noteAccent = false, noteIcon, action, onPress, testID }: TileProps): ReactElement => {
+const Tile = ({ title, value, control, note, noteAccent = false, noteIcon, action, onPress, testID }: TileProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     return (
         <View style={styles.tile}>
-            <Card compact onPress={onPress} style={[styles.card, action ? styles.withAction : null]} testID={testID}>
+            <Card compact onPress={onPress} style={[styles.card, action ? styles.withAction : null, control ? styles.withControl : null]} testID={testID}>
                 <Text style={styles.title}>{title}</Text>
-                <Text style={styles.value} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
+                {control ? <View style={styles.controlSpace} /> : <Text style={styles.value} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>}
                 <View style={styles.noteRow}>
                     {noteIcon}
                     <Text style={[styles.note, noteAccent ? styles.noteAccent : null]} numberOfLines={1}>{note}</Text>
@@ -54,6 +59,7 @@ const Tile = ({ title, value, note, noteAccent = false, noteIcon, action, onPres
             </Card>
             {/* Beside the card's own press area, not in it: a button in a button is none on the web. */}
             {action ? <View style={styles.action}>{action}</View> : null}
+            {control ? <View style={styles.control} pointerEvents="box-none">{control}</View> : null}
         </View>
     );
 };
@@ -116,24 +122,52 @@ export const WaterTile = ({ glasses, goal, onAddGlass, onPress }: WaterTileProps
 export interface StressTileProps {
     /** Today's level, or null while it is not rated. */
     level: StressLevel | null;
+    onChange: (level: StressLevel | null) => void;
     onPress: () => void;
 }
 
 /**
- * The stress as a tile: today's level and its name. A tap opens the week, today first.
+ * The stress as a tile: five dots to set today's level (#432) and its name. A tap beside them opens the week, today first.
  * @param props - Component props, see {@link StressTileProps}
  * @returns The tile
  */
-export const StressTile = ({ level, onPress }: StressTileProps): ReactElement => {
+export const StressTile = ({ level, onChange, onPress }: StressTileProps): ReactElement => {
     const { t } = useTranslations(strings);
     const { t: tScale } = useTranslations(scaleStrings);
     return (
         <Tile
             title={t('stress')}
-            value={level === null ? t('noStress') : String(level)}
+            control={<StressDots level={level} onChange={onChange} />}
             note={level === null ? t('rate') : tScale(`level_${level}`)}
             onPress={onPress}
             testID="stress-tile"
+        />
+    );
+};
+
+/** Props of {@link SaunaTile}. */
+export interface SaunaTileProps {
+    sauna: SaunaState;
+    onPress: () => void;
+}
+
+/**
+ * The sauna as a tile (#433): today's minutes, the heat with the water it costs, and a tick for
+ * today. A tap opens the time and temperature to change.
+ * @param props - Component props, see {@link SaunaTileProps}
+ * @returns The tile
+ */
+export const SaunaTile = ({ sauna, onPress }: SaunaTileProps): ReactElement => {
+    const { t, language } = useTranslations(strings);
+    const { minutes, temperature } = sauna.session;
+    return (
+        <Tile
+            title={t('sauna')}
+            value={sauna.isOn ? t('minutes', { minutes }) : t('noSauna')}
+            note={sauna.isOn ? t('saunaNote', { temperature, litres: formatLitres(sauna.extraGlasses, language) }) : t('notToday')}
+            action={<CheckCircle checked={sauna.isOn} onToggle={sauna.toggle} label={t('saunaToday')} testID="sauna-tile-on" />}
+            onPress={onPress}
+            testID="sauna-tile"
         />
     );
 };
@@ -237,6 +271,21 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     // Keeps the texts clear of the button.
     withAction: {
         paddingRight: MIN_TOUCH_TARGET + 20,
+    },
+    // Title and note are equally high, so the space between them lies in the tile's middle, under the control.
+    withControl: {
+        justifyContent: 'center',
+    },
+    controlSpace: {
+        height: STRESS_DOTS_HEIGHT,
+    },
+    control: {
+        position: 'absolute',
+        left: 14,
+        right: 14,
+        top: 0,
+        bottom: 0,
+        justifyContent: 'center',
     },
     title: {
         ...TEXT.label,

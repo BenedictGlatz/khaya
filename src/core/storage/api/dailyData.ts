@@ -1,3 +1,5 @@
+import { readSaunaSession } from '@core/utils/sauna';
+import type { SaunaSession } from '@core/utils/sauna';
 import {
     loadAllDailyDataFromDB,
     saveDailyDataToDB,
@@ -93,6 +95,23 @@ export const loadSaunaDay = async (date: ISODate): Promise<boolean | null> => {
  */
 export const saveSaunaDay = (date: ISODate, isSaunaDay: boolean | null): Promise<boolean> =>
     changeDay(date, { saunaDay: isSaunaDay ?? undefined });
+
+/**
+ * A day's own sauna session (#433).
+ * @param date - Date in 'YYYY-MM-DD' format
+ * @returns The session, or null while the day has the usual one
+ */
+export const loadSaunaSession = async (date: ISODate): Promise<SaunaSession | null> =>
+    readSaunaSession((await loadAllDailyData())[date]?.saunaSession);
+
+/**
+ * Note a day's own sauna session.
+ * @param date - Date in 'YYYY-MM-DD' format
+ * @param session - The session, or null for the usual one
+ * @returns Save result
+ */
+export const saveSaunaSession = (date: ISODate, session: SaunaSession | null): Promise<boolean> =>
+    changeDay(date, { saunaSession: session ?? undefined });
 
 // ==================== ACTIVITY ====================
 

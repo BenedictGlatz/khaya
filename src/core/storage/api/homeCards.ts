@@ -4,6 +4,8 @@ import { createLogger } from '@core/logger';
 import { normalizeCaffeineSettings } from '@core/calculations/caffeine';
 import type { CaffeineSettings } from '@core/calculations/caffeine';
 import { normalizeHomeCards } from '@core/utils/homeCards';
+import { normalizeUsualSauna } from '@core/utils/sauna';
+import type { SaunaSession } from '@core/utils/sauna';
 import { clampWaterGoal } from '@core/utils/water';
 import { readWeekdays } from '@core/utils/weekdays';
 import type { HomeCards } from '@core/utils/homeCards';
@@ -14,8 +16,10 @@ const logger = createLogger('Storage:homeCards');
 const HOME_CARDS_SETTING_KEY = 'home_cards';
 const WATER_GOAL_SETTING_KEY = 'water_goal_glasses';
 const WATER_ACTIVITY_SETTING_KEY = 'water_activity';
+// Only read: whether the water card offered sauna days before they got a card of their own (#433).
 const SAUNA_DAYS_SETTING_KEY = 'sauna_days';
 const SAUNA_WEEKDAYS_SETTING_KEY = 'sauna_weekdays';
+const USUAL_SAUNA_SETTING_KEY = 'sauna_usual';
 const CAFFEINE_SETTING_KEY = 'caffeine';
 
 /**
@@ -25,7 +29,10 @@ const CAFFEINE_SETTING_KEY = 'caffeine';
 export const loadHomeCards = async (): Promise<HomeCards> => {
     try {
         await ensureDbInitialized();
-        return normalizeHomeCards(await loadAppSettingFromDB<unknown>(HOME_CARDS_SETTING_KEY));
+        const [stored, saunaDays] = await Promise.all([
+            loadAppSettingFromDB<unknown>(HOME_CARDS_SETTING_KEY), loadAppSettingFromDB<unknown>(SAUNA_DAYS_SETTING_KEY),
+        ]);
+        return normalizeHomeCards(stored, saunaDays === true);
     } catch (error) {
         logger.error('Error loading the cards of Start:', error);
         return normalizeHomeCards(null);
@@ -73,35 +80,6 @@ export const saveWaterGoal = async (glasses: number | null): Promise<boolean> =>
         return await saveAppSettingToDB(WATER_GOAL_SETTING_KEY, glasses === null ? null : clampWaterGoal(glasses));
     } catch (error) {
         logger.error('Error saving the water goal:', error);
-        return false;
-    }
-};
-
-/**
- * Load whether the water card offers to mark a day as a sauna day (#368).
- * @returns True once switched on
- */
-export const loadSaunaDaysOn = async (): Promise<boolean> => {
-    try {
-        await ensureDbInitialized();
-        return await loadAppSettingFromDB<unknown>(SAUNA_DAYS_SETTING_KEY) === true;
-    } catch (error) {
-        logger.error('Error loading the sauna day setting:', error);
-        return false;
-    }
-};
-
-/**
- * Save whether the water card offers to mark a day as a sauna day.
- * @param isOn - Whether it does
- * @returns Success status
- */
-export const saveSaunaDaysOn = async (isOn: boolean): Promise<boolean> => {
-    try {
-        await ensureDbInitialized();
-        return await saveAppSettingToDB(SAUNA_DAYS_SETTING_KEY, isOn);
-    } catch (error) {
-        logger.error('Error saving the sauna day setting:', error);
         return false;
     }
 };
@@ -160,6 +138,35 @@ export const saveSaunaWeekdays = async (weekdays: readonly number[]): Promise<bo
         return await saveAppSettingToDB(SAUNA_WEEKDAYS_SETTING_KEY, readWeekdays(weekdays));
     } catch (error) {
         logger.error('Error saving the weekly sauna days:', error);
+        return false;
+    }
+};
+
+/**
+ * Load the usual sauna session, which a sauna day has until it is changed (#433).
+ * @returns The session, the default one until set
+ */
+export const loadUsualSauna = async (): Promise<SaunaSession> => {
+    try {
+        await ensureDbInitialized();
+        return normalizeUsualSauna(await loadAppSettingFromDB<unknown>(USUAL_SAUNA_SETTING_KEY));
+    } catch (error) {
+        logger.error('Error loading the usual sauna session:', error);
+        return normalizeUsualSauna(null);
+    }
+};
+
+/**
+ * Save the usual sauna session.
+ * @param session - The session
+ * @returns Success status
+ */
+export const saveUsualSauna = async (session: SaunaSession): Promise<boolean> => {
+    try {
+        await ensureDbInitialized();
+        return await saveAppSettingToDB(USUAL_SAUNA_SETTING_KEY, normalizeUsualSauna(session));
+    } catch (error) {
+        logger.error('Error saving the usual sauna session:', error);
         return false;
     }
 };

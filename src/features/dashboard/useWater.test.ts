@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react-native';
-import { loadBodyWeight, loadSaunaDay, loadSaunaDaysOn, loadSaunaWeekdays, loadWaterActivityOn, loadWaterGlasses, loadWaterGoal, saveSaunaDay, saveWaterGlasses } from '@core/storage';
+import { loadBodyWeight, loadWaterActivityOn, loadWaterGlasses, loadWaterGoal, saveWaterGlasses } from '@core/storage';
 import { useWater } from './useWater';
 
 const DATE = '2026-12-20';
@@ -30,20 +30,13 @@ describe('useWater', () => {
         expect(saveWaterGlasses).toHaveBeenLastCalledWith(DATE, 0);
     });
 
-    it('recommends an amount from the body weight, and a litre more on a sauna day (#368)', async () => {
+    it('recommends an amount from the body weight, and more for a sauna session (#368, #433)', async () => {
         jest.mocked(loadBodyWeight).mockResolvedValueOnce(100);
-        jest.mocked(loadSaunaDaysOn).mockResolvedValueOnce(true);
-        const { result } = renderHook(() => useWater(DATE));
+        const { result, rerender } = renderHook(({ sauna }: { sauna: number }) => useWater(DATE, 0, sauna), { initialProps: { sauna: 0 } });
         await act(() => result.current.reload());
         expect(result.current.goal).toBe(10);
-        expect(result.current.saunaDay).toBe(false);
-
-        act(() => result.current.toggleSaunaDay());
-        expect(result.current.goal).toBe(14);
-        expect(saveSaunaDay).toHaveBeenLastCalledWith(DATE, true);
-        // Unticked again, the day follows the settings as before (#426).
-        act(() => result.current.toggleSaunaDay());
-        expect(saveSaunaDay).toHaveBeenLastCalledWith(DATE, null);
+        rerender({ sauna: 2 });
+        expect(result.current.goal).toBe(12);
     });
 
     it('asks for more on a strenuous day, unless switched off (#421)', async () => {
@@ -54,33 +47,6 @@ describe('useWater', () => {
         jest.mocked(loadWaterActivityOn).mockResolvedValueOnce(false);
         await act(() => result.current.reload());
         expect(result.current).toMatchObject({ goal: 8, activityExtra: 0 });
-    });
-
-    it('ignores the mark of a sauna day while the card does not offer them', async () => {
-        jest.mocked(loadSaunaDay).mockResolvedValueOnce(true);
-        const { result } = renderHook(() => useWater(DATE));
-        await act(() => result.current.reload());
-        expect(result.current.saunaDay).toBeNull();
-        expect(result.current.goal).toBe(8);
-    });
-
-    it('ticks a weekly sauna day by itself, unless the day says otherwise (#399)', async () => {
-        // 2026-12-20 is a Sunday.
-        jest.mocked(loadSaunaDaysOn).mockResolvedValue(true);
-        jest.mocked(loadSaunaWeekdays).mockResolvedValue([0]);
-        const { result } = renderHook(() => useWater(DATE));
-        await act(() => result.current.reload());
-        expect(result.current.saunaDay).toBe(true);
-        expect(result.current.goal).toBe(12);
-
-        act(() => result.current.toggleSaunaDay());
-        expect(saveSaunaDay).toHaveBeenCalledWith(DATE, false);
-        jest.mocked(loadSaunaDay).mockResolvedValueOnce(false);
-        await act(() => result.current.reload());
-        expect(result.current.saunaDay).toBe(false);
-
-        jest.mocked(loadSaunaDaysOn).mockResolvedValue(false);
-        jest.mocked(loadSaunaWeekdays).mockResolvedValue([]);
     });
 
     describe('filling up', () => {

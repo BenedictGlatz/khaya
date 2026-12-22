@@ -49,6 +49,7 @@ after the conversation that produced it is gone.
 | [0041](0041-the-plan-line-is-straight.md) | The plan line is straight | Accepted |
 | [0042](0042-todays-activity-and-the-water-goal.md) | Today's hours can be changed, and the water goal follows them | Accepted |
 | [0043](0043-one-bottom-bar-above-all-pages.md) | One bottom bar above all pages | Accepted |
+| [0044](0044-sauna-as-its-own-card.md) | The sauna has its own card, and its water follows time and heat | Accepted |
 
 ## Writing one
 

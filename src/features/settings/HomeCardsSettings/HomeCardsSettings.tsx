@@ -18,6 +18,7 @@ import { GripIcon } from '@shared/icons';
 import { useDragReorder } from '@shared/useDragReorder';
 import { createSettingsStyles, settingsPageStyles } from '@features/settings/settingsStyles';
 import WaterCardSettings from '@features/settings/WaterCardSettings';
+import SaunaCardSettings from '@features/settings/SaunaCardSettings';
 import CaffeineCardSettings from '@features/settings/CaffeineCardSettings';
 import strings from './HomeCardsSettings.i18n';
 import SettingHint from '@shared/SettingHint';
@@ -34,7 +35,7 @@ const moved = (order: HomeCardKey[], fromIndex: number, toIndex: number): HomeCa
 
 /**
  * Settings → Start page (#257): every card Start can show, with a switch each,
- * in Start's order, and whether it is a full card or a small tile (#331). Holding a card picks it up to drag it to another place; the water and
+ * in Start's order, and whether it is a full card or a small tile (#331). Holding a card picks it up to drag it to another place; the water, sauna and
  * caffeine cards also have settings of their own. All are kept with the settings, so the web app syncs them.
  * @returns The section
  */
@@ -135,6 +136,7 @@ const HomeCardsSettings = (): ReactElement => {
                                     </View>
                                 ) : null}
                                 {card === 'water' && shown ? <WaterCardSettings /> : null}
+                                {card === 'sauna' && shown ? <SaunaCardSettings /> : null}
                                 {card === 'caffeine' && shown ? <CaffeineCardSettings /> : null}
                             </Animated.View>
                         );

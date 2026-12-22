@@ -5,10 +5,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
-import { MIN_TOUCH_TARGET, SMALL_EDGE_WIDTH } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
 import i18n from '@i18n/i18n';
-import { SAUNA_EXTRA_GLASSES, WATER_GLASS_ML } from '@core/constants';
+import { WATER_GLASS_ML } from '@core/constants';
 import { formatLitres } from '@core/utils/water';
 import Card from '@shared/Card';
 import SectionHeader from '@shared/SectionHeader';
@@ -30,15 +29,14 @@ export interface WaterCardProps {
     goal: number;
     /** How many glasses of it are for the day's activity (#421). */
     activityExtra?: number;
+    /** How many are for the day's sauna (#433). */
+    saunaExtra?: number;
     onAddGlass: () => void;
     onRemoveGlass: () => void;
     /** Drinks everything up to the goal: a long press on the drop or the button. */
     onFillUp: () => void;
     /** Takes every glass back: a long press on the minus. */
     onEmpty: () => void;
-    /** Whether today is a sauna day, or null when the card does not offer them. */
-    saunaDay: boolean | null;
-    onToggleSaunaDay: () => void;
     /** Opens the settings where the goal is set. */
     onChangeGoal: () => void;
 }
@@ -48,12 +46,12 @@ const DROP_WIDTH = 100;
 /**
  * Start's optional water card (#257): a drop that fills with each glass, the litres drunk against
  * the goal, and buttons for one glass more or back. Tapping the drop drinks a glass too, and
- * holding it or the button fills up to the goal (#368); holding the minus empties it (#386). A sauna day raises the goal.
+ * holding it or the button fills up to the goal (#368); holding the minus empties it (#386).
  * @param props - Component props, see {@link WaterCardProps}
  * @returns The card
  */
 const WaterCard = ({
-    glasses, run = null, goal, activityExtra = 0, onAddGlass, onRemoveGlass, onFillUp, onEmpty, saunaDay, onToggleSaunaDay, onChangeGoal,
+    glasses, run = null, goal, activityExtra = 0, saunaExtra = 0, onAddGlass, onRemoveGlass, onFillUp, onEmpty, onChangeGoal,
 }: WaterCardProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
@@ -89,6 +87,7 @@ const WaterCard = ({
                         <Text style={styles.litres} testID="water-litres">{t('litres', { litres: litres(glasses) })}</Text>
                         <Text style={styles.goal}>{t('ofGoal', { litres: litres(goal) })}</Text>
                         {activityExtra > 0 ? <Text style={styles.note} testID="water-activity">{t('activity', { litres: litres(activityExtra) })}</Text> : null}
+                        {saunaExtra > 0 ? <Text style={styles.note} testID="water-sauna">{t('sauna', { litres: litres(saunaExtra) })}</Text> : null}
                         <Text style={[styles.note, reached ? styles.noteReached : null]} testID="water-note">
                             {reached ? t('reached') : t('progress', { glasses, goal, ml: WATER_GLASS_ML })}
                         </Text>
@@ -116,19 +115,6 @@ const WaterCard = ({
                             testID="water-add"
                         />
                     </View>
-                    {saunaDay === null ? null : (
-                        <Pressable
-                            style={[styles.sauna, saunaDay ? styles.saunaOn : null]}
-                            onPress={onToggleSaunaDay}
-                            accessibilityRole="switch"
-                            accessibilityState={{ checked: saunaDay }}
-                            testID="water-sauna"
-                        >
-                            <Text style={[styles.saunaText, saunaDay ? styles.saunaTextOn : null]}>
-                                {t('sauna', { litres: litres(SAUNA_EXTRA_GLASSES) })}
-                            </Text>
-                        </Pressable>
-                    )}
                 </View>
             </Card>
         </View>
@@ -164,27 +150,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     noteReached: {
         color: colors.primaryText,
-    },
-    // A chip to switch on: outlined, and filled with the accent on a sauna day.
-    sauna: {
-        alignSelf: 'flex-start',
-        minHeight: MIN_TOUCH_TARGET,
-        justifyContent: 'center',
-        paddingHorizontal: 16,
-        borderRadius: MIN_TOUCH_TARGET / 2,
-        borderWidth: SMALL_EDGE_WIDTH,
-        borderColor: colors.line,
-    },
-    saunaOn: {
-        borderColor: colors.primary,
-        backgroundColor: colors.primary,
-    },
-    saunaText: {
-        ...TEXT.label,
-        color: colors.textSecondary,
-    },
-    saunaTextOn: {
-        color: colors.onPrimary,
     },
     buttons: {
         flexDirection: 'row',

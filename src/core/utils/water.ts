@@ -4,7 +4,6 @@ import {
     EXTRA_GLASSES_PER_STRENUOUS_HOUR,
     MAX_ACTIVITY_EXTRA_GLASSES,
     MINIMUM_RECOMMENDED_GLASSES,
-    SAUNA_EXTRA_GLASSES,
     WATER_GLASS_ML,
     WATER_GOAL_LIMITS,
     WATER_ML_PER_KG,
@@ -40,15 +39,15 @@ export const activityExtraGlasses = (strenuousHours: number): number =>
     Math.min(MAX_ACTIVITY_EXTRA_GLASSES, Math.max(0, Math.round(strenuousHours * EXTRA_GLASSES_PER_STRENUOUS_HOUR)));
 
 /**
- * The goal of one day: the user's own, else the recommended one, and more on a sauna day or with strenuous hours.
+ * The goal of one day: the user's own, else the recommended one, and more for a sauna session (#433) or with strenuous hours.
  * @param ownGoal - The goal the user set in glasses, or null to follow the recommendation
  * @param weightKg - Body weight in kg, or null when unknown
- * @param isSaunaDay - Whether the day is marked as a sauna day
+ * @param saunaGlasses - What the day's sauna costs in glasses, 0 without one
  * @param strenuousHours - The day's strenuous hours, 0 to leave its activity out
  * @returns The goal in glasses
  */
-export const waterGoalForDay = (ownGoal: number | null, weightKg: number | null, isSaunaDay: boolean, strenuousHours = 0): number =>
-    (ownGoal ?? recommendedWaterGlasses(weightKg)) + (isSaunaDay ? SAUNA_EXTRA_GLASSES : 0) + activityExtraGlasses(strenuousHours);
+export const waterGoalForDay = (ownGoal: number | null, weightKg: number | null, saunaGlasses = 0, strenuousHours = 0): number =>
+    (ownGoal ?? recommendedWaterGlasses(weightKg)) + saunaGlasses + activityExtraGlasses(strenuousHours);
 
 /**
  * Glasses written in litres, such as "1.75" or "2,0".
