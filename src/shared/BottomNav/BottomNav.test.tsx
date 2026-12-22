@@ -1,6 +1,7 @@
 import React from 'react';
 import type { ReactElement } from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { loadTabOrder } from '@core/storage';
 import BottomNav, { TAB_ROUTES } from './BottomNav';
 import { ThemeProvider } from '@theme/ThemeContext';
@@ -27,6 +28,16 @@ describe('BottomNav', () => {
         expect(queryByText(label('cart'))).toBeNull();
         expect(queryByText(label('home'))).toBeTruthy();
         expect(getByTestId('tab-cart').props.accessibilityState).toEqual({ selected: true });
+        await waitFor(() => expect(loadTabOrder).toHaveBeenCalled());
+    });
+
+    it('keeps the same distance to the home indicator wherever it is drawn (#423)', async () => {
+        const { toJSON } = renderWithTheme(
+            <SafeAreaInsetsContext.Provider value={{ top: 47, bottom: 34, left: 0, right: 0 }}><BottomNav /></SafeAreaInsetsContext.Provider>,
+        );
+        const bar = toJSON();
+        if (!bar || Array.isArray(bar)) throw new Error('one root expected');
+        expect(bar.props.style).toContainEqual({ paddingBottom: 22 });
         await waitFor(() => expect(loadTabOrder).toHaveBeenCalled());
     });
 

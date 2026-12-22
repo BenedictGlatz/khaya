@@ -1,7 +1,10 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useContext, useId, useState, useEffect, useRef } from 'react';
 import type { ReactElement } from 'react';
 import { Animated, View, Text, StyleSheet, TouchableOpacity, PanResponder, Dimensions } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
+import { TOP_FADE_HEIGHT } from '@core/constants';
 import { useTranslations } from '@i18n/useTranslations';
 import type { TabRouteName } from '@navigation/types';
 import { useTheme } from '@theme/ThemeContext';
@@ -44,8 +47,10 @@ const TAB_HEIGHT = 60;
 // The current tab's icon, on the accent circle, is drawn a little larger and bolder.
 const ACTIVE_ICON_SIZE = 26;
 const ACTIVE_ICON_STROKE = 2.3;
-// Below the bar when the caller gives no space of its own (it sits inside a safe area already).
-const DEFAULT_BOTTOM_SPACE = 8;
+// The pill floats this far above the screen's bottom edge, or above the home
+// indicator less this much where there is one (22 pt on an iPhone, as designed).
+const MIN_BOTTOM_GAP = 14;
+const HOME_INDICATOR_OVERLAP = 12;
 
 // Default tab order; the tab id is also its label key in BottomNav.i18n.ts.
 const DEFAULT_TABS: Tab[] = [
@@ -70,19 +75,25 @@ export interface BottomNavProps {
      * circle sits still under the active tab.
      */
     indicatorPosition?: Animated.AnimatedInterpolation<number>;
-    /** Space below the pill, in points. */
-    bottomSpace?: number;
+    /** Whether scrolled content fades out above the bar; off where buttons stand right above it. Defaults to true. */
+    fade?: boolean;
 }
 
 /**
  * Bottom navigation bar with draggable tab reordering: long-press a tab, then
  * drag it sideways. The order is saved and restored on the next start.
+ * It keeps clear of the home indicator by itself, so it sits at the same height on every
+ * screen: a screen drawing it leaves the bottom out of its own safe area.
  * @param props - Component props, see {@link BottomNavProps}
  * @returns Rendered bottom navigation bar
  */
-const BottomNav = ({ activeTab = 'home', onTabPress, onOrderChange, indicatorPosition, bottomSpace = DEFAULT_BOTTOM_SPACE }: BottomNavProps): ReactElement => {
+const BottomNav = ({ activeTab = 'home', onTabPress, onOrderChange, indicatorPosition, fade = true }: BottomNavProps): ReactElement => {
     const { colors, isDarkMode } = useTheme();
     const styles = createStyles(colors, isDarkMode);
+    const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
+    const bottomSpace = Math.max(MIN_BOTTOM_GAP, bottomInset - HOME_INDICATOR_OVERLAP);
+    // An id of its own: on the web the same one in the tabs, hidden under the settings, would be taken and draw nothing.
+    const fadeId = `bottom-fade-${useId().replace(/[^\w-]/g, '')}`;
     const [barWidth, setBarWidth] = useState(0);
     const { t } = useTranslations(strings);
     const [tabs, setTabs] = useState<Tab[]>(DEFAULT_TABS);
@@ -211,6 +222,20 @@ const BottomNav = ({ activeTab = 'home', onTabPress, onOrderChange, indicatorPos
 
     return (
         <View style={[styles.outer, { paddingBottom: bottomSpace }]}>
+            {/* Content scrolled down fades out above the bar instead of ending at a hard edge, as at the top. */}
+            {fade ? (
+                <View pointerEvents="none" style={styles.fade}>
+                    <Svg width="100%" height={TOP_FADE_HEIGHT}>
+                        <Defs>
+                            <LinearGradient id={fadeId} x1="0" y1="0" x2="0" y2="1">
+                                <Stop offset="0" stopColor={colors.background} stopOpacity={0} />
+                                <Stop offset="1" stopColor={colors.background} stopOpacity={1} />
+                            </LinearGradient>
+                        </Defs>
+                        <Rect x="0" y="0" width="100%" height={TOP_FADE_HEIGHT} fill={`url(#${fadeId})`} />
+                    </Svg>
+                </View>
+            ) : null}
             <View
                 style={styles.bar}
                 onLayout={event => setBarWidth(event.nativeEvent.layout.width)}
@@ -258,6 +283,14 @@ const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.cr
     outer: {
         paddingTop: BAR_TOP_GAP,
         paddingHorizontal: NAV_BAR_SIDE_GAP,
+        backgroundColor: colors.background,
+    },
+    fade: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        top: -TOP_FADE_HEIGHT,
+        height: TOP_FADE_HEIGHT,
     },
     bar: {
         ...navBarSurface(colors, isDarkMode),

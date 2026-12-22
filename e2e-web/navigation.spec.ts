@@ -163,3 +163,25 @@ test('the bar highlights the tab opened from the settings, round after round (#4
         await page.waitForTimeout(pause);
     }
 });
+
+test('the bar stays at the same height in the settings and the profile (#423)', async ({ page, browserName }) => {
+    // Chromium can play the iPhone's safe area; WebKit runs without one.
+    if (browserName === 'chromium') {
+        const devtools = await page.context().newCDPSession(page);
+        await devtools.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 47, bottom: 34 } });
+    }
+    await openApp(page);
+    const heightOfBar = async (screen?: string): Promise<number> => {
+        const tab = (screen ? page.getByTestId(screen) : page).getByTestId('tab-home');
+        return (await tab.boundingBox())?.y ?? NaN;
+    };
+    const onStart = await heightOfBar();
+
+    await page.getByTestId('dashboard-settings').click();
+    await expect.poll(() => heightOfBar('screen-settings')).toBeCloseTo(onStart, 0);
+    await page.getByTestId('settings-open-goals').click();
+    await page.getByTestId('goals-edit-profile').click();
+    await expect(page.getByTestId('profile-save')).toBeInViewport();
+    const inProfile = page.getByTestId('tab-home').last();
+    await expect.poll(async () => (await inProfile.boundingBox())?.y).toBeCloseTo(onStart, 0);
+});
