@@ -1,4 +1,5 @@
-import { buildWeek, positionOf, startOfWeek } from './plannerWeek';
+import { startOfWeek } from '@core/utils/dates';
+import { buildWeek, positionOf } from './plannerWeek';
 import { toLocalISODate } from '@core/utils/dates';
 
 // Sunday 13 December 2026, late in the evening.

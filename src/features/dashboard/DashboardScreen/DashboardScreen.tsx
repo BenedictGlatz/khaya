@@ -8,7 +8,7 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { LIST_ITEM_GAP, PAGE_PADDING, SECTION_GAP } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
-import { toLocalISODate } from '@core/utils/dates';
+import { toLocalISODate, toWeekStartDay } from '@core/utils/dates';
 import type { RootScreenProps } from '@navigation/types';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import PhaseIndicator from '@features/dashboard/PhaseIndicator';
@@ -70,7 +70,7 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
 
     const water = useWater(today);
     const { reload: reloadWater } = water;
-    const stress = useStress(today);
+    const stress = useStress(today, toWeekStartDay(dashboard.profile?.settings.weekStartDay));
     const { reload: reloadStress } = stress;
     const [stressWeekOpen, setStressWeekOpen] = useState(false);
     const caffeine = useCaffeine();
@@ -249,7 +249,8 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
 
             <StressWeekSheet
                 visible={stressWeekOpen}
-                days={stress.days}
+                weeks={stress.weeks}
+                today={today}
                 levels={stress.levels}
                 onChange={stress.setLevel}
                 onClose={() => setStressWeekOpen(false)}

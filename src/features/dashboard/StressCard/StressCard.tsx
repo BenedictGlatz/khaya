@@ -40,9 +40,9 @@ const StressCard = ({ level, onChange, onOpenWeek }: StressCardProps): ReactElem
             <Card style={styles.card}>
                 <Text style={styles.question}>{t('question')}</Text>
                 <StressScale level={level} onChange={onChange} testID="stress-today" />
-                <Text style={[styles.note, level !== null && styles.noteSet]} testID="stress-note">
-                    {level === null ? t('none') : t('level', { level, name: tScale(`level_${level}`) })}
-                </Text>
+                {level === null ? null : (
+                    <Text style={styles.note} testID="stress-note">{t('level', { level, name: tScale(`level_${level}`) })}</Text>
+                )}
             </Card>
         </View>
     );
@@ -58,9 +58,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     note: {
         ...TEXT.label,
-        color: colors.textMuted,
-    },
-    noteSet: {
         color: colors.primaryText,
     },
 });

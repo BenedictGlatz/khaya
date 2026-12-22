@@ -6,14 +6,12 @@ export default defineTranslations('StressCard', {
         title: 'Stress',
         week: 'Week',
         question: 'How stressful was today?',
-        none: 'Not rated yet',
         level: '{{level}} · {{name}}',
     },
     de: {
         title: 'Stress',
         week: 'Woche',
         question: 'Wie stressig war heute?',
-        none: 'Noch nicht eingetragen',
         level: '{{level}} · {{name}}',
     },
 });

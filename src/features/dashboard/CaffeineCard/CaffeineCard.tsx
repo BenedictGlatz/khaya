@@ -67,12 +67,9 @@ const CaffeineCard = ({ mgInBody, bedtime, intakes, now, settings, onAdd, onOpen
                     />
                 </View>
                 {mgInBody >= MIN_MG_FOR_CURVE ? <CaffeineChart intakes={intakes} now={now} bedtime={bedtime} settings={settings} /> : null}
-                <View>
-                    <Text style={[styles.bedtime, bedtime ? null : styles.bedtimeNow]} testID="caffeine-bedtime">
-                        {bedtime ? t('bedFrom', { time: momentLabel(bedtime) }) : t('bedAnyTime')}
-                    </Text>
-                    <Text style={styles.note}>{t('estimate', { mg: settings.thresholdMg })}</Text>
-                </View>
+                <Text style={[styles.bedtime, bedtime ? null : styles.bedtimeNow]} testID="caffeine-bedtime">
+                    {bedtime ? t('bedFrom', { time: momentLabel(bedtime) }) : t('bedAnyTime')}
+                </Text>
             </Card>
         </View>
     );
@@ -105,10 +102,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     bedtimeNow: {
         color: colors.primaryText,
-    },
-    note: {
-        ...TEXT.label,
-        color: colors.textMuted,
     },
 });
 
