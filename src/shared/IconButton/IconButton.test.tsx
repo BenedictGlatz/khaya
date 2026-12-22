@@ -22,4 +22,14 @@ describe('IconButton', () => {
         fireEvent.press(getByRole('button', { name: 'Share' }));
         expect(onPress).not.toHaveBeenCalled();
     });
+
+    it('is switched off only once the finger has let go (#388)', () => {
+        const button = (disabled: boolean) => <ThemeProvider><IconButton onPress={jest.fn()} accessibilityLabel="Less" testID="less" disabled={disabled}>{null}</IconButton></ThemeProvider>;
+        const { getByTestId, rerender } = render(button(false));
+        fireEvent(getByTestId('less'), 'pressIn');
+        rerender(button(true));
+        expect(getByTestId('less').props.accessibilityState.disabled).toBe(false);
+        fireEvent(getByTestId('less'), 'pressOut');
+        expect(getByTestId('less').props.accessibilityState.disabled).toBe(true);
+    });
 });

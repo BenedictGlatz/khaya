@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useReducedMotion } from '@shared/useReducedMotion';
-import { BACK_WAVE_MS, DROP, FRONT_WAVE_MS, LEVEL_MS, STRIP_WIDTH, VIEW_HEIGHT, VIEW_WIDTH, WAVE, WAVE_BEND, WAVE_LENGTH, levelY } from './dropShape';
+import { BACK_WAVE_MS, DROP, FRONT_WAVE_MS, STRIP_WIDTH, VIEW_HEIGHT, VIEW_WIDTH, WAVE, WAVE_BEND, WAVE_LENGTH, levelY } from './dropShape';
 import { useWaveDrift } from './waveDrift';
 import { waterColors } from './waterColors';
 
@@ -11,6 +11,8 @@ import { waterColors } from './waterColors';
 export interface DropWaterProps {
     /** How full the drop is, 0 to 1. */
     fill: number;
+    /** How long the water takes to a new level, in ms. */
+    riseMs: number;
     /** The accent colour the water takes. */
     color: string;
     /** The colour of the surface the drop lies on. */
@@ -29,7 +31,7 @@ const AROUND_DROP = `M-1 -1 H${VIEW_WIDTH + 1} V${VIEW_HEIGHT + 1} H-1 Z ${DROP}
  * @param props - Component props, see {@link DropWaterProps}
  * @returns The drop's inside
  */
-const DropWater = ({ fill, color, background, width }: DropWaterProps): ReactElement => {
+const DropWater = ({ fill, riseMs, color, background, width }: DropWaterProps): ReactElement => {
     const reducedMotion = useReducedMotion();
     const shades = waterColors(color, background);
     const unit = width / VIEW_WIDTH;
@@ -37,12 +39,15 @@ const DropWater = ({ fill, color, background, width }: DropWaterProps): ReactEle
     const surfaceY = levelY(fill) * unit;
 
     const level = useRef(new Animated.Value(surfaceY)).current;
+    // Kept aside, so that a run's end, which only changes the duration, does not start the way anew.
+    const duration = useRef(riseMs);
+    useEffect(() => { duration.current = riseMs; }, [riseMs]);
     useEffect(() => {
         if (reducedMotion) {
             level.setValue(surfaceY);
             return undefined;
         }
-        const rise = Animated.timing(level, { toValue: surfaceY, duration: LEVEL_MS, easing: Easing.out(Easing.quad), useNativeDriver: false });
+        const rise = Animated.timing(level, { toValue: surfaceY, duration: duration.current, easing: Easing.out(Easing.quad), useNativeDriver: false });
         rise.start();
         return () => rise.stop();
     }, [level, surfaceY, reducedMotion]);

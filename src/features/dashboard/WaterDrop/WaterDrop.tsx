@@ -5,7 +5,7 @@ import Svg, { Circle, G, Path } from 'react-native-svg';
 import { chameleonTones } from '@shared/Chameleon';
 import { useReducedMotion } from '@shared/useReducedMotion';
 import DropWater from './DropWater';
-import { EYES, EYE_RADIUS, LID_WIDTH, PUPIL_OFFSET, PUPIL_RADIUS, RESTING_SPARKLES, SPARKLE, VIEW_HEIGHT, VIEW_WIDTH, blinkingEye, smilingEye } from './dropShape';
+import { EYES, EYE_RADIUS, LEVEL_MS, LID_WIDTH, PUPIL_OFFSET, PUPIL_RADIUS, RESTING_SPARKLES, SPARKLE, VIEW_HEIGHT, VIEW_WIDTH, blinkingEye, smilingEye } from './dropShape';
 import {
     BLINK_MS, BODY_SWAY, FACE_PIVOT, FACE_TURN, FACE_X, FACE_Y, LIDS, PUPILS, ROCK_PIVOT, SPARKLES, SPARKLE_MS, SWAY_MS,
     WOBBLE_MS, WOBBLE_PIVOT, WOBBLE_PRESS, WOBBLE_TILT, WOBBLE_WIDENS,
@@ -14,10 +14,20 @@ import type { Track } from './dropMotion';
 import { eyeWhite } from './waterColors';
 import { useLoop } from './waveDrift';
 
+/** Filling up or emptying in one go. */
+export interface DropRun {
+    /** How full the drop is at its end, 0 to 1. */
+    fill: number;
+    /** How long it takes, in ms. */
+    durationMs: number;
+}
+
 /** Props of {@link WaterDrop}. */
 export interface WaterDropProps {
     /** How full the drop is, 0 to 1. */
     fill: number;
+    /** While `fill` counts towards a value further off: the water moves there in one go. */
+    run?: DropRun | null;
     /** The accent colour the water takes. */
     color: string;
     /** The colour of the surface the drop lies on: it covers the water outside the drop. */
@@ -44,9 +54,11 @@ const turn = (way: Animated.Value, { times, values }: Track): Animated.AnimatedI
  * @param props - Component props, see {@link WaterDropProps}
  * @returns The drawing
  */
-const WaterDrop = ({ fill, color, background, width }: WaterDropProps): ReactElement => {
+const WaterDrop = ({ fill, run = null, color, background, width }: WaterDropProps): ReactElement => {
     const reducedMotion = useReducedMotion();
-    const reached = fill >= 1;
+    // Its joy waits until a run has arrived, and ends as soon as it is emptied.
+    const isRunning = run !== null;
+    const reached = fill >= 1 && !isRunning;
     const unit = width / VIEW_WIDTH;
     const size = { width, height: VIEW_HEIGHT * unit };
     const tones = chameleonTones(color);
@@ -56,16 +68,18 @@ const WaterDrop = ({ fill, color, background, width }: WaterDropProps): ReactEle
     const rise = useLoop(SPARKLE_MS, reached && !reducedMotion);
     const blink = useLoop(BLINK_MS, !reached && !reducedMotion);
 
-    // It wobbles when it gets fuller, not when it first appears or a glass is taken back.
+    // It wobbles when it gets fuller, not when it first appears or a glass is taken back; after a run
+    // once, when it has arrived, not with every glass on the way (#388).
     const wobble = useRef(new Animated.Value(0)).current;
     const lastFill = useRef(fill);
     useEffect(() => {
+        if (isRunning) return;
         const isFuller = fill > lastFill.current;
         lastFill.current = fill;
         if (!isFuller || reducedMotion) return;
         wobble.setValue(0);
         Animated.timing(wobble, { toValue: 1, duration: WOBBLE_MS, easing: Easing.linear, useNativeDriver: true }).start();
-    }, [fill, reducedMotion, wobble]);
+    }, [fill, isRunning, reducedMotion, wobble]);
 
     const wobbling = {
         ...pivot(WOBBLE_PIVOT),
@@ -88,7 +102,7 @@ const WaterDrop = ({ fill, color, background, width }: WaterDropProps): ReactEle
         <View style={size}>
             <Animated.View style={[size, wobbling]}>
                 <Animated.View style={[size, rocking]}>
-                    <DropWater fill={fill} color={color} background={background} width={width} />
+                    <DropWater fill={run?.fill ?? fill} riseMs={Math.max(LEVEL_MS, run?.durationMs ?? 0)} color={color} background={background} width={width} />
                     <Animated.View style={[styles.layer, size, facing]}>
                         <Svg {...size} viewBox={VIEW_BOX} style={styles.layer}>
                             {EYES.map(({ x, y }) => <Circle key={x} cx={x} cy={y} r={EYE_RADIUS} fill={eyeWhite(color)} />)}

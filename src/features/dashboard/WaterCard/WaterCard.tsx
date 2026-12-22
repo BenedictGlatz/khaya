@@ -17,12 +17,15 @@ import HapticTap, { withTapFeedback } from '@shared/HapticTap';
 import IconButton from '@shared/IconButton';
 import { MinusIcon, PlusIcon } from '@shared/icons';
 import WaterDrop from '@features/dashboard/WaterDrop';
+import type { WaterRun } from '@features/dashboard/useWater';
 import strings from './WaterCard.i18n';
 
 /** Props of {@link WaterCard}. */
 export interface WaterCardProps {
     /** The glasses drunk today. */
     glasses: number;
+    /** While the card fills up or empties: where to and how long, so the water moves there in one go. */
+    run?: WaterRun | null;
     /** The daily goal in glasses. */
     goal: number;
     onAddGlass: () => void;
@@ -48,7 +51,7 @@ const DROP_WIDTH = 100;
  * @returns The card
  */
 const WaterCard = ({
-    glasses, goal, onAddGlass, onRemoveGlass, onFillUp, onEmpty, saunaDay, onToggleSaunaDay, onChangeGoal,
+    glasses, run = null, goal, onAddGlass, onRemoveGlass, onFillUp, onEmpty, saunaDay, onToggleSaunaDay, onChangeGoal,
 }: WaterCardProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
@@ -70,7 +73,13 @@ const WaterCard = ({
                     onAccessibilityAction={event => (event.nativeEvent.actionName === 'longpress' ? onFillUp() : onAddGlass())}
                     testID="water-drop"
                 >
-                    <WaterDrop fill={glasses / goal} color={colors.primary} background={colors.surface} width={DROP_WIDTH} />
+                    <WaterDrop
+                        fill={glasses / goal}
+                        run={run === null ? null : { fill: run.target / goal, durationMs: run.durationMs }}
+                        color={colors.primary}
+                        background={colors.surface}
+                        width={DROP_WIDTH}
+                    />
                     <HapticTap />
                 </Pressable>
                 <View style={styles.side}>
@@ -128,6 +137,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 18,
+        // Its buttons are held: text the iPhone selects under the finger would end the press.
+        userSelect: 'none',
     },
     side: {
         flex: 1,

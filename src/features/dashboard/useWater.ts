@@ -4,10 +4,20 @@ import { DEFAULT_WATER_GOAL_GLASSES, WATER_FILL_STEP_MS } from '@core/constants'
 import type { ISODate } from '@core/storage/types';
 import { waterGoalForDay } from '@core/utils/water';
 
+/** The way to a count further off, up to the goal or down to none, shown glass by glass. */
+export interface WaterRun {
+    /** The glasses it ends at. */
+    target: number;
+    /** How long it takes, in ms. */
+    durationMs: number;
+}
+
 /** What {@link useWater} hands the water card. */
 export interface WaterState {
     /** The glasses drunk on the day. */
     glasses: number;
+    /** While filling up or emptying: where to, else null. */
+    run: WaterRun | null;
     /** The day's goal in glasses: the user's or the recommended one, more on a sauna day. */
     goal: number;
     /** Whether the day is a sauna day, or null while the card does not offer them. */
@@ -45,6 +55,7 @@ const NO_GOAL_PARTS: GoalParts = { ownGoal: DEFAULT_WATER_GOAL_GLASSES, weight: 
 export const useWater = (date: ISODate): WaterState => {
     // The glasses shown; while filling up or emptying they run after the saved count below.
     const [shownGlasses, setShownGlasses] = useState(0);
+    const [run, setRun] = useState<WaterRun | null>(null);
     const [parts, setParts] = useState<GoalParts>(NO_GOAL_PARTS);
     // The latest saved count, so quick taps each build on the one before.
     const glassesRef = useRef(0);
@@ -62,6 +73,7 @@ export const useWater = (date: ISODate): WaterState => {
     const stopFilling = useCallback((): void => {
         if (fillTimer.current !== null) clearInterval(fillTimer.current);
         fillTimer.current = null;
+        setRun(null);
     }, []);
     useEffect(() => stopFilling, [stopFilling]);
 
@@ -91,6 +103,7 @@ export const useWater = (date: ISODate): WaterState => {
         const step = Math.sign(target - shownRef.current);
         save(target);
         if (step === 0) return;
+        setRun({ target, durationMs: Math.abs(target - shownRef.current) * WATER_FILL_STEP_MS });
         fillTimer.current = setInterval(() => {
             show(shownRef.current + step);
             if (shownRef.current === target) stopFilling();
@@ -107,6 +120,7 @@ export const useWater = (date: ISODate): WaterState => {
 
     return {
         glasses: shownGlasses,
+        run,
         goal,
         saunaDay: parts.offersSauna ? parts.saunaDay : null,
         reload,

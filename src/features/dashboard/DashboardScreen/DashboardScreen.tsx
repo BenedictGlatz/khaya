@@ -180,6 +180,7 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                         goal={water.goal}
                         onAddGlass={water.addGlass}
                         onRemoveGlass={water.removeGlass}
+                        run={water.run}
                         onFillUp={water.fillUp}
                         onEmpty={water.empty}
                         saunaDay={water.saunaDay}
