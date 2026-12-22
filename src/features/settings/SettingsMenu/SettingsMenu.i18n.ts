@@ -4,7 +4,7 @@ import { defineTranslations } from '@i18n/defineTranslations';
 export default defineTranslations('SettingsMenu', {
     en: {
         general: 'General',
-        generalHint: 'Week start, planner, notifications',
+        generalHint: 'Start of the week, notifications, hints',
         appearance: 'Appearance',
         appearanceHint: 'Language, dark mode, accent colour',
         home: 'Start page',
@@ -29,7 +29,7 @@ export default defineTranslations('SettingsMenu', {
     },
     de: {
         general: 'Allgemein',
-        generalHint: 'Wochenbeginn, Planer, Benachrichtigungen',
+        generalHint: 'Wochenstart, Benachrichtigungen, Hinweise',
         appearance: 'Darstellung',
         appearanceHint: 'Sprache, Dunkelmodus, Akzentfarbe',
         home: 'Startseite',

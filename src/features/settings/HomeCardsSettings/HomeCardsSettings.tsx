@@ -20,6 +20,7 @@ import { createSettingsStyles, settingsPageStyles } from '@features/settings/set
 import WaterCardSettings from '@features/settings/WaterCardSettings';
 import CaffeineCardSettings from '@features/settings/CaffeineCardSettings';
 import strings from './HomeCardsSettings.i18n';
+import SettingHint from '@shared/SettingHint';
 
 const GRIP_SIZE = 20;
 
@@ -73,7 +74,7 @@ const HomeCardsSettings = (): ReactElement => {
     return (
         <View style={settingsPageStyles.section}>
             <SectionHeader title={t('title')}>
-                <Text style={styles.dragHint}>{t('dragHint')}</Text>
+                <SettingHint style={styles.dragHint}>{t('dragHint')}</SettingHint>
             </SectionHeader>
             <Card style={settingsPageStyles.rowsCard}>
                 <View {...drag.panHandlers}>
@@ -108,7 +109,7 @@ const HomeCardsSettings = (): ReactElement => {
                                     <GripIcon color={colors.textMuted} size={GRIP_SIZE} />
                                     <View style={shared.cardRowText}>
                                         <Text selectable={false} style={shared.cardRowTitle}>{t(card)}</Text>
-                                        <Text selectable={false} style={shared.cardRowHint}>{t(`${card}Hint`)}</Text>
+                                        <SettingHint selectable={false} style={shared.cardRowHint}>{t(`${card}Hint`)}</SettingHint>
                                     </View>
                                 </Pressable>
                                 <Switch
@@ -140,7 +141,7 @@ const HomeCardsSettings = (): ReactElement => {
                     })}
                 </View>
             </Card>
-            <Text style={styles.footnote}>{t('footnote')}</Text>
+            <SettingHint style={styles.footnote}>{t('footnote')}</SettingHint>
         </View>
     );
 };

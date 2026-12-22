@@ -17,6 +17,7 @@ import { onSyncedDataChange, startCloudSync } from '@core/sync';
 import FirstSyncPrompt from '@features/sync/FirstSyncPrompt';
 import { createLogger } from '@core/logger';
 import { useReducedMotion } from '@shared/useReducedMotion';
+import { reloadSettingInfo } from '@shared/useSettingInfo';
 import { RootStack, rootNavigatorProps, rootScreenOptions } from './rootStack';
 
 const logger = createLogger('Navigation');
@@ -45,6 +46,8 @@ const AppNavigator = (): ReactElement => {
     const navigationState = useRef<NavigationState | undefined>(undefined);
 
     useEffect(() => startCloudSync(), []);
+    // Read ahead, so the settings show the right texts from their first frame; again after a sync.
+    useEffect(() => { void reloadSettingInfo(); }, [dataVersion]);
 
     useEffect(() => onSyncedDataChange(({ replaced }) => {
         const remount = async (): Promise<void> => {

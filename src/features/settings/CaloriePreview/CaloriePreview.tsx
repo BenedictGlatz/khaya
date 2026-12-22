@@ -14,6 +14,8 @@ import SectionHeader from '@shared/SectionHeader';
 import { phaseCalories } from '@features/settings/phaseSettings';
 import { createSettingsStyles, settingsPageStyles } from '@features/settings/settingsStyles';
 import strings from './CaloriePreview.i18n';
+import SettingHint from '@shared/SettingHint';
+import StudyNote from '@shared/StudyNote';
 
 // The maintenance phase is shown as a share of the TDEE: 100 % plus its offset.
 const FULL_PERCENT = 100;
@@ -79,12 +81,16 @@ const CaloriePreview = ({ tdee, phasePercents, activePhase }: CaloriePreviewProp
                                 <Text style={[shared.cardRowTitle, isActive ? styles.active : null]}>
                                     {isActive ? t('activeLabel', { label: row.label }) : row.label}
                                 </Text>
-                                <Text style={shared.cardRowHint}>{row.description}</Text>
+                                {/* What the TDEE is gets explained; the percents of a phase are figures and stay. */}
+                                {row.phase === null
+                                    ? <SettingHint style={shared.cardRowHint}>{row.description}</SettingHint>
+                                    : <Text style={shared.cardRowHint}>{row.description}</Text>}
                             </View>
                             <Text style={[styles.calories, isActive ? styles.active : null]}>{row.calories.toLocaleString(i18n.language)}</Text>
                         </View>
                     );
                 })}
+                <StudyNote topic="energy" style={styles.study} />
             </Card>
         </View>
     );
@@ -95,6 +101,9 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         fontFamily: FONT_FAMILY.display700,
         fontSize: 20,
         color: colors.text,
+    },
+    study: {
+        marginBottom: 14,
     },
     active: {
         color: colors.primaryText,

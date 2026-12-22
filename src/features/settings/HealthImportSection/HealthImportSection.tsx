@@ -16,6 +16,7 @@ import IconButton from '@shared/IconButton';
 import { CheckIcon, CopyIcon } from '@shared/icons';
 import { settingsPageStyles } from '@features/settings/settingsStyles';
 import strings from './HealthImportSection.i18n';
+import SettingHint from '@shared/SettingHint';
 
 /** Props of {@link HealthImportSection}. */
 export interface HealthImportSectionProps {
@@ -83,7 +84,7 @@ const HealthImportSection = ({ origin }: HealthImportSectionProps): ReactElement
         <View style={settingsPageStyles.section}>
             <SectionHeader title={t('title')} />
             <Card style={styles.card}>
-                <Text style={styles.description}>{t('description')}</Text>
+                <SettingHint style={styles.description}>{t('description')}</SettingHint>
                 {renderValue('address', t('address'), address)}
                 {key ? renderValue('key', t('key'), key) : null}
 

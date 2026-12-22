@@ -6,6 +6,7 @@ import DayChips, { WEEKDAYS_FROM_MONDAY } from '@shared/DayChips';
 import { useTranslations } from '@i18n/useTranslations';
 import { createSettingsStyles } from '@features/settings/settingsStyles';
 import strings from './WeekStartPicker.i18n';
+import SettingHint from '@shared/SettingHint';
 
 /** Props of {@link WeekStartPicker}. */
 export interface WeekStartPickerProps {
@@ -29,7 +30,7 @@ const WeekStartPicker = ({ value, onChange }: WeekStartPickerProps): ReactElemen
     return (
         <View style={shared.cardRow}>
             <Text style={shared.cardRowTitle}>{t('label')}</Text>
-            <Text style={shared.cardRowHint}>{t('description')}</Text>
+            <SettingHint style={shared.cardRowHint}>{t('description')}</SettingHint>
             <View style={styles.dayRow}>
                 <DayChips days={days} selected={value} onSelect={onChange} />
             </View>

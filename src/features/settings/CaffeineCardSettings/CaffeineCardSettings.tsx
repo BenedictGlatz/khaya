@@ -12,6 +12,8 @@ import { CAFFEINE_HALF_LIFE_LIMITS, CAFFEINE_THRESHOLD_LIMITS } from '@core/cons
 import { loadCaffeineSettings, saveCaffeineSettings } from '@core/storage';
 import Stepper from '@shared/Stepper';
 import strings from './CaffeineCardSettings.i18n';
+import SettingHint from '@shared/SettingHint';
+import StudyNote from '@shared/StudyNote';
 
 /**
  * The caffeine card's own settings (#332): the half-life, which varies from
@@ -56,7 +58,8 @@ const CaffeineCardSettings = (): ReactElement => {
                     testID="caffeine-half-life"
                 />
             </View>
-            <Text style={styles.hint}>{t('halfLifeHint')}</Text>
+            <SettingHint style={styles.hint}>{t('halfLifeHint')}</SettingHint>
+            <StudyNote topic="caffeineHalfLife" />
             <View style={styles.row}>
                 <Text style={styles.label}>{t('threshold')}</Text>
                 <Stepper
@@ -71,7 +74,8 @@ const CaffeineCardSettings = (): ReactElement => {
                     testID="caffeine-threshold"
                 />
             </View>
-            <Text style={styles.hint}>{t('thresholdHint')}</Text>
+            <SettingHint style={styles.hint}>{t('thresholdHint')}</SettingHint>
+            <StudyNote topic="caffeineBedtime" />
         </View>
     );
 };

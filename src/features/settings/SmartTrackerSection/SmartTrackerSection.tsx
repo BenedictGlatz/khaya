@@ -16,6 +16,8 @@ import Stepper from '@shared/Stepper';
 import { createSettingsStyles, settingsPageStyles } from '@features/settings/settingsStyles';
 import type { SettingsState } from '@features/settings/SettingsScreen/useSettings';
 import strings from './SmartTrackerSection.i18n';
+import SettingHint from '@shared/SettingHint';
+import StudyNote from '@shared/StudyNote';
 
 const MODES: readonly TrackerMode[] = ['off', 'confirm', 'auto'];
 const PHASES: readonly GoalPhase[] = ['bulk', 'maintenance', 'cut'];
@@ -59,7 +61,7 @@ const SmartTrackerSection = ({ settings }: SmartTrackerSectionProps): ReactEleme
         <View style={settingsPageStyles.section} testID="smart-tracker">
             <SectionHeader title={t('title')} />
             <Card style={styles.card}>
-                <Text style={styles.description}>{t('description')}</Text>
+                <SettingHint style={styles.description}>{t('description')}</SettingHint>
                 <SegmentedControl
                     options={MODES.map(mode => ({ value: mode, label: t(mode), testID: `smart-tracker-${mode}` }))}
                     selected={smartTracker.mode}
@@ -69,6 +71,7 @@ const SmartTrackerSection = ({ settings }: SmartTrackerSectionProps): ReactEleme
                 {smartTracker.mode !== 'off' ? (
                     <View>
                         <Text style={styles.pace}>{t('pace')}</Text>
+                        <StudyNote topic="pace" />
                         {PHASES.map((phase, index) => {
                             const rate = smartTracker.rates[phase];
                             const other = equivalent(phase);

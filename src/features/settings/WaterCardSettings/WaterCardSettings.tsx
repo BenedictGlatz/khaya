@@ -14,6 +14,8 @@ import { toggleWeekday } from '@core/utils/weekdays';
 import DayChips, { WEEKDAYS_FROM_MONDAY } from '@shared/DayChips';
 import Stepper from '@shared/Stepper';
 import strings from './WaterCardSettings.i18n';
+import SettingHint from '@shared/SettingHint';
+import StudyNote from '@shared/StudyNote';
 
 const WEEKDAY_CHIP_SIZE = 36;
 
@@ -84,10 +86,11 @@ const WaterCardSettings = (): ReactElement => {
                     <Text style={styles.resetText}>{t('reset', { litres: litres(recommended) })}</Text>
                 </TouchableOpacity>
             )}
+            <StudyNote topic="water" />
             <View style={styles.row}>
                 <View style={styles.texts}>
                     <Text style={styles.label}>{t('saunaDays')}</Text>
-                    <Text style={styles.hint}>{t('saunaHint', { litres: litres(SAUNA_EXTRA_GLASSES) })}</Text>
+                    <SettingHint style={styles.hint}>{t('saunaHint', { litres: litres(SAUNA_EXTRA_GLASSES) })}</SettingHint>
                 </View>
                 <Switch
                     value={saunaDaysOn}
@@ -99,6 +102,7 @@ const WaterCardSettings = (): ReactElement => {
                     testID="sauna-days"
                 />
             </View>
+            <StudyNote topic="sauna" />
             {saunaDaysOn ? (
                 <View style={styles.weekdays}>
                     <Text style={styles.label}>{t('everyWeek')}</Text>
@@ -109,7 +113,7 @@ const WaterCardSettings = (): ReactElement => {
                         role="checkbox"
                         size={WEEKDAY_CHIP_SIZE}
                     />
-                    <Text style={styles.hint}>{t('everyWeekHint')}</Text>
+                    <SettingHint style={styles.hint}>{t('everyWeekHint')}</SettingHint>
                 </View>
             ) : null}
         </View>

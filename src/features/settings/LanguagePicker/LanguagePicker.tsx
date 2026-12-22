@@ -12,6 +12,7 @@ import i18n, { LANGUAGE_STORAGE_KEY, SUPPORTED_LANGUAGES } from '@i18n/i18n';
 import type { SupportedLanguage } from '@i18n/i18n';
 import { createSettingsStyles } from '@features/settings/settingsStyles';
 import strings from './LanguagePicker.i18n';
+import SettingHint from '@shared/SettingHint';
 
 // The design's pill buttons.
 const PILL_HEIGHT = 44;
@@ -36,7 +37,7 @@ const LanguagePicker = (): ReactElement => {
     return (
         <View style={shared.cardRow}>
             <Text style={shared.cardRowTitle}>{t('label')}</Text>
-            <Text style={shared.cardRowHint}>{t('description')}</Text>
+            <SettingHint style={shared.cardRowHint}>{t('description')}</SettingHint>
             <View style={styles.pills}>
                 {SUPPORTED_LANGUAGES.map(language => {
                     const isSelected = currentLanguage === language;

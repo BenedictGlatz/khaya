@@ -17,6 +17,7 @@ import Stepper from '@shared/Stepper';
 import { PlusIcon, TrashIcon } from '@shared/icons';
 import { createSettingsStyles, settingsPageStyles } from '@features/settings/settingsStyles';
 import strings from './PlannedPhasesSection.i18n';
+import SettingHint from '@shared/SettingHint';
 
 const PHASES: readonly GoalPhase[] = ['cut', 'maintenance', 'bulk'];
 const ICON_SIZE = 18;
@@ -49,7 +50,7 @@ const PlannedPhasesSection = ({ planned, phaseEnd, onChange }: PlannedPhasesSect
         <View style={settingsPageStyles.section} testID="planned-phases">
             <SectionHeader title={t('title')} />
             <Card style={styles.card}>
-                <Text style={styles.description}>{t('description')}</Text>
+                <SettingHint style={styles.description}>{t('description')}</SettingHint>
                 {datePlannedPhases(planned, phaseEnd, new Date()).map((entry, index) => {
                     const name = t(entry.phase);
                     return (

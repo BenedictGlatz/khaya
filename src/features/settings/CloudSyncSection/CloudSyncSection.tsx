@@ -17,6 +17,7 @@ import Button from '@shared/Button';
 import { CloudIcon, OfflineIcon, SyncIcon, WarningIcon } from '@shared/icons';
 import { settingsPageStyles } from '@features/settings/settingsStyles';
 import strings from './CloudSyncSection.i18n';
+import SettingHint from '@shared/SettingHint';
 
 // Diameter of the round status badge and the icon inside it, as in the design.
 const BADGE_SIZE = 56;
@@ -102,7 +103,7 @@ const CloudSyncSection = (): ReactElement => {
                     </View>
                 </View>
 
-                <Text style={styles.description}>{t('description')}</Text>
+                <SettingHint style={styles.description}>{t('description')}</SettingHint>
                 {snapshot.user ? <Text style={styles.account}>{t('account', { user: snapshot.user })}</Text> : null}
 
                 {snapshot.status === 'needs-decision' ? (

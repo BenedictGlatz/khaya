@@ -6,6 +6,7 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
 import { ChevronRightIcon } from '@shared/icons';
+import { useSettingInfo } from '@shared/useSettingInfo';
 
 // The round wash behind the row's icon, and the row's least height.
 const ICON_CIRCLE = 44;
@@ -18,6 +19,8 @@ export interface SettingsRowProps {
     title: string;
     /** A line under the title on what the row does. */
     hint?: string;
+    /** The hint warns of something, so it stays while hints are switched off (#400); always so for a danger row. */
+    hintWarns?: boolean;
     onPress: () => void;
     /** Deletes something: red wash and title, and no arrow. */
     danger?: boolean;
@@ -36,9 +39,11 @@ export interface SettingsRowProps {
  * @param props - Component props, see {@link SettingsRowProps}
  * @returns The row
  */
-const SettingsRow = ({ icon, title, hint, onPress, danger = false, trailing, divided = false, testID, accessibilityHint }: SettingsRowProps): ReactElement => {
+const SettingsRow = ({ icon, title, hint, hintWarns = false, onPress, danger = false, trailing, divided = false, testID, accessibilityHint }: SettingsRowProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
+    const { hints } = useSettingInfo();
+    const showsHint = hint !== undefined && (hints || hintWarns || danger);
 
     let right: ReactNode = <ChevronRightIcon color={colors.textSecondary} size={20} />;
     if (trailing !== undefined) right = trailing;
@@ -56,7 +61,7 @@ const SettingsRow = ({ icon, title, hint, onPress, danger = false, trailing, div
             <View style={[styles.icon, danger ? styles.dangerIcon : null]}>{icon}</View>
             <View style={styles.text}>
                 <Text style={[styles.title, danger ? styles.dangerTitle : null]}>{title}</Text>
-                {hint ? <Text style={styles.hint}>{hint}</Text> : null}
+                {showsHint ? <Text style={styles.hint}>{hint}</Text> : null}
             </View>
             {right}
         </TouchableOpacity>

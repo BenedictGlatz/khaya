@@ -273,3 +273,27 @@ test('the caffeine card logs a coffee and suggests a bedtime (#332)', async ({ p
     await expect(page.getByTestId('caffeine-mg')).toHaveText('0 mg');
     await expect(chart).toHaveCount(0);
 });
+
+test('hints in the settings can be switched off, and studies on (#400)', async ({ page }, testInfo) => {
+    await openApp(page);
+    await page.getByTestId('dashboard-settings').click();
+    await page.getByTestId('settings-open-general').click();
+    const general = page.getByTestId('screen-settings-general');
+    await expect(general).toContainText('Your meal planner week starts on this day');
+    await general.getByTestId('settings-hints').click();
+    await general.getByTestId('settings-studies').click();
+    await expect(general).not.toContainText('Your meal planner week starts on this day');
+    await expect.poll(() => stored(page, '@fit_fuel_setting_setting_info')).toEqual({ hints: false, studies: true });
+
+    // After a reload the choice holds: no hints, the studies, and the figures all the same.
+    await page.reload();
+    await page.getByTestId('dashboard-settings').click();
+    await page.getByTestId('settings-open-goals').click();
+    const goals = page.getByTestId('screen-settings-goals');
+    await expect(goals.getByTestId('study-protein')).toContainText('Morton et al. 2018');
+    await expect(goals.getByTestId('protein-recommended-bulk')).toBeVisible();
+    await expect(goals).not.toContainText('Compares your weight trend');
+    await goals.getByTestId('study-protein').scrollIntoViewIfNeeded();
+    await testInfo.attach('studies', { body: await page.screenshot(), contentType: 'image/png' });
+    await page.screenshot({ path: testInfo.outputPath('studies.png') });
+});

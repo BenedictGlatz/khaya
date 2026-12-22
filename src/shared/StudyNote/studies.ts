@@ -1,0 +1,35 @@
+/** A publication a study note rests on. */
+export interface StudySource {
+    /** Authors and year, the same in every language. */
+    name: string;
+    url: string;
+}
+
+const MORTON: StudySource = { name: 'Morton et al. 2018', url: 'https://pubmed.ncbi.nlm.nih.gov/28698222/' };
+const HELMS: StudySource = { name: 'Helms et al. 2014', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4033492/' };
+const IRAKI: StudySource = { name: 'Iraki et al. 2019', url: 'https://pubmed.ncbi.nlm.nih.gov/31247944/' };
+const HALL: StudySource = { name: 'Hall 2008', url: 'https://pubmed.ncbi.nlm.nih.gov/17848938/' };
+const FAO: StudySource = { name: 'FAO/WHO/UNU 2004', url: 'https://www.fao.org/4/Y5686e/y5686e07.htm' };
+const EFSA_WATER: StudySource = { name: 'EFSA', url: 'https://www.efsa.europa.eu/en/topics/topic/dietary-reference-values' };
+const MCGILL: StudySource = { name: 'McGill University', url: 'https://www.mcgill.ca/oss/node/8942' };
+const IOM: StudySource = { name: 'Institute of Medicine 2001', url: 'https://www.ncbi.nlm.nih.gov/books/NBK223808/' };
+const PILL: StudySource = { name: 'Abernethy & Todd 1985', url: 'https://pubmed.ncbi.nlm.nih.gov/4029248/' };
+const GARDINER: StudySource = { name: 'Gardiner et al. 2023', url: 'https://pubmed.ncbi.nlm.nih.gov/36870101/' };
+
+/**
+ * What each study note rests on; its text is in StudyNote.i18n.ts under the same key. Only figures
+ * read in the source itself or its abstract go into a text.
+ */
+export const STUDY_SOURCES = {
+    protein: [MORTON, HELMS],
+    phaseCalories: [IRAKI, HELMS],
+    pace: [HELMS, HALL],
+    energy: [FAO],
+    water: [EFSA_WATER],
+    sauna: [MCGILL],
+    caffeineHalfLife: [IOM, PILL],
+    caffeineBedtime: [GARDINER],
+} as const satisfies Record<string, readonly StudySource[]>;
+
+/** The settings studies have something to say about. */
+export type StudyTopic = keyof typeof STUDY_SOURCES;

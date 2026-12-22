@@ -9,6 +9,11 @@ export default defineTranslations('GeneralSettings', {
         notifications: 'Notifications',
         pushNotifications: 'Push notifications',
         pushNotificationsDescription: 'Reminds you to tick off meals and weigh in',
+        inSettings: 'In the settings',
+        hints: 'Show hints',
+        hintsDescription: 'Explains what a setting does, like this line',
+        studies: 'Show studies',
+        studiesDescription: 'What studies say about a setting, with links to them',
     },
     de: {
         planner: 'Planer',
@@ -17,5 +22,10 @@ export default defineTranslations('GeneralSettings', {
         notifications: 'Benachrichtigungen',
         pushNotifications: 'Push-Benachrichtigungen',
         pushNotificationsDescription: 'Erinnert dich ans Abhaken und Wiegen',
+        inSettings: 'In den Einstellungen',
+        hints: 'Hinweise anzeigen',
+        hintsDescription: 'Erklärt, was eine Einstellung bewirkt, so wie diese Zeile',
+        studies: 'Studien anzeigen',
+        studiesDescription: 'Was Studien zu einer Einstellung sagen, mit Links zu den Quellen',
     },
 });

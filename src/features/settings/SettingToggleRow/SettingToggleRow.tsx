@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { View, Text, Switch } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import { createSettingsStyles } from '@features/settings/settingsStyles';
+import SettingHint from '@shared/SettingHint';
 
 /** Props of {@link SettingToggleRow}. */
 export interface SettingToggleRowProps {
@@ -17,7 +18,7 @@ export interface SettingToggleRowProps {
 }
 
 /**
- * A setting in a card (#243): its name, a line on what it does, and an on/off switch.
+ * A setting in a card (#243): its name, a hint on what it does, and an on/off switch.
  * @param props - Component props, see {@link SettingToggleRowProps}
  * @returns The rendered row
  */
@@ -29,7 +30,7 @@ const SettingToggleRow = ({ label, description, value, onValueChange, divided = 
         <View style={[styles.cardRow, styles.cardRowInline, divided ? styles.cardRowDivider : null]}>
             <View style={styles.cardRowText}>
                 <Text style={styles.cardRowTitle}>{label}</Text>
-                <Text style={styles.cardRowHint}>{description}</Text>
+                <SettingHint style={styles.cardRowHint}>{description}</SettingHint>
             </View>
             <Switch
                 value={value}
