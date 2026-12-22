@@ -3,9 +3,9 @@ import { fireEvent, render } from '@testing-library/react-native';
 import { ThemeProvider } from '@theme/ThemeContext';
 import WaterCard from './WaterCard';
 
-const renderCard = (glasses: number, goal = 8) => {
-    const handlers = { onAddGlass: jest.fn(), onRemoveGlass: jest.fn(), onChangeGoal: jest.fn() };
-    const view = render(<ThemeProvider><WaterCard glasses={glasses} goal={goal} {...handlers} /></ThemeProvider>);
+const renderCard = (glasses: number, goal = 8, saunaDay: boolean | null = null) => {
+    const handlers = { onAddGlass: jest.fn(), onRemoveGlass: jest.fn(), onChangeGoal: jest.fn(), onFillUp: jest.fn(), onToggleSaunaDay: jest.fn() };
+    const view = render(<ThemeProvider><WaterCard glasses={glasses} goal={goal} saunaDay={saunaDay} {...handlers} /></ThemeProvider>);
     return { ...view, ...handlers };
 };
 
@@ -16,6 +16,24 @@ describe('WaterCard', () => {
         fireEvent.press(getByTestId('water-add'));
         fireEvent.press(getByTestId('water-drop'));
         expect(onAddGlass).toHaveBeenCalledTimes(2);
+    });
+
+    it('fills up on a long press of the drop or the button (#368)', () => {
+        const { getByTestId, onFillUp, onAddGlass } = renderCard(3);
+        fireEvent(getByTestId('water-drop'), 'longPress');
+        fireEvent(getByTestId('water-add'), 'longPress');
+        expect(onFillUp).toHaveBeenCalledTimes(2);
+        expect(onAddGlass).not.toHaveBeenCalled();
+    });
+
+    it('offers a sauna day only when switched on in the settings (#368)', () => {
+        const without = renderCard(3);
+        expect(without.queryByTestId('water-sauna')).toBeNull();
+        without.unmount();
+        const { getByTestId, onToggleSaunaDay } = renderCard(3, 12, true);
+        expect(getByTestId('water-sauna').props.accessibilityState).toEqual(expect.objectContaining({ checked: true }));
+        fireEvent.press(getByTestId('water-sauna'));
+        expect(onToggleSaunaDay).toHaveBeenCalled();
     });
 
     it('takes a glass back, but not below none', () => {

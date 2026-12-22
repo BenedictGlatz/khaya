@@ -19,6 +19,9 @@ export interface ButtonProps {
     /** Label text, already translated. */
     title: string;
     onPress: () => void;
+    /** Holding the button does something more, which the hint tells a screen reader. */
+    onLongPress?: () => void;
+    accessibilityHint?: string;
     /** Visual variant; defaults to `'primary'`. */
     variant?: ButtonVariant;
     disabled?: boolean;
@@ -45,6 +48,8 @@ export interface ButtonProps {
 const Button = ({
     title,
     onPress,
+    onLongPress,
+    accessibilityHint,
     variant = 'primary',
     disabled = false,
     loading = false,
@@ -84,6 +89,8 @@ const Button = ({
         <TouchableOpacity
             style={buttonStyles}
             onPress={onPress}
+            onLongPress={onLongPress}
+            accessibilityHint={accessibilityHint}
             disabled={disabled || loading}
             activeOpacity={0.8}
             accessibilityRole="button"

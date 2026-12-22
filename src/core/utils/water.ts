@@ -1,0 +1,49 @@
+// How much to drink a day (#257, #368). Pure, so the settings and Start work it out alike.
+import {
+    DEFAULT_WATER_GOAL_GLASSES,
+    MINIMUM_RECOMMENDED_GLASSES,
+    SAUNA_EXTRA_GLASSES,
+    WATER_GLASS_ML,
+    WATER_GOAL_LIMITS,
+    WATER_ML_PER_KG,
+} from '@core/constants';
+
+const ML_PER_LITRE = 1000;
+
+/**
+ * Keeps a water goal within the limits the settings offer.
+ * @param glasses - Any number of glasses
+ * @returns A whole number of glasses within {@link WATER_GOAL_LIMITS}
+ */
+export const clampWaterGoal = (glasses: number): number =>
+    Math.min(WATER_GOAL_LIMITS.max, Math.max(WATER_GOAL_LIMITS.min, Math.round(glasses)));
+
+/**
+ * The recommended amount to drink on an ordinary day, from the body weight.
+ * @param weightKg - Body weight in kg, or null when unknown
+ * @returns The amount in whole glasses
+ */
+export const recommendedWaterGlasses = (weightKg: number | null): number => {
+    if (weightKg === null || !Number.isFinite(weightKg) || weightKg <= 0) return DEFAULT_WATER_GOAL_GLASSES;
+    const glasses = Math.round((weightKg * WATER_ML_PER_KG) / WATER_GLASS_ML);
+    return clampWaterGoal(Math.max(MINIMUM_RECOMMENDED_GLASSES, glasses));
+};
+
+/**
+ * The goal of one day: the user's own, else the recommended one, and more on a sauna day.
+ * @param ownGoal - The goal the user set in glasses, or null to follow the recommendation
+ * @param weightKg - Body weight in kg, or null when unknown
+ * @param isSaunaDay - Whether the day is marked as a sauna day
+ * @returns The goal in glasses
+ */
+export const waterGoalForDay = (ownGoal: number | null, weightKg: number | null, isSaunaDay: boolean): number =>
+    (ownGoal ?? recommendedWaterGlasses(weightKg)) + (isSaunaDay ? SAUNA_EXTRA_GLASSES : 0);
+
+/**
+ * Glasses written in litres, such as "1.75" or "2,0".
+ * @param glasses - The number of glasses
+ * @param language - The language whose decimal mark to use
+ * @returns The litres without a unit
+ */
+export const formatLitres = (glasses: number, language: string): string =>
+    ((glasses * WATER_GLASS_ML) / ML_PER_LITRE).toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 2 });

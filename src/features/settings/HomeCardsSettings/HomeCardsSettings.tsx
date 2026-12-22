@@ -7,16 +7,16 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
 import { useTranslations } from '@i18n/useTranslations';
-import { DEFAULT_WATER_GOAL_GLASSES, DRAG_LONG_PRESS_MS, WATER_GOAL_LIMITS } from '@core/constants';
-import { loadHomeCards, loadWaterGoal, saveHomeCards, saveWaterGoal } from '@core/storage';
-import { DEFAULT_HOME_CARDS, clampWaterGoal } from '@core/utils/homeCards';
+import { DRAG_LONG_PRESS_MS } from '@core/constants';
+import { loadHomeCards, saveHomeCards } from '@core/storage';
+import { DEFAULT_HOME_CARDS } from '@core/utils/homeCards';
 import type { HomeCardKey, HomeCards } from '@core/utils/homeCards';
 import Card from '@shared/Card';
 import SectionHeader from '@shared/SectionHeader';
-import Stepper from '@shared/Stepper';
 import { GripIcon } from '@shared/icons';
 import { useDragReorder } from '@shared/useDragReorder';
 import { createSettingsStyles, settingsPageStyles } from '@features/settings/settingsStyles';
+import WaterCardSettings from '@features/settings/WaterCardSettings';
 import strings from './HomeCardsSettings.i18n';
 
 const GRIP_SIZE = 20;
@@ -32,7 +32,7 @@ const moved = (order: HomeCardKey[], fromIndex: number, toIndex: number): HomeCa
 /**
  * Settings → Appearance → Cards on Start (#257): every card Start can show, with a switch each,
  * in Start's order. Holding a card picks it up to drag it to another place; the water card also
- * sets its daily goal. Both are kept with the settings, so the web app syncs them.
+ * has settings of its own. All are kept with the settings, so the web app syncs them.
  * @returns The section
  */
 const HomeCardsSettings = (): ReactElement => {
@@ -41,14 +41,11 @@ const HomeCardsSettings = (): ReactElement => {
     const shared = createSettingsStyles(colors, isDarkMode);
     const styles = createStyles(colors);
     const [cards, setCards] = useState<HomeCards>(DEFAULT_HOME_CARDS);
-    const [waterGoal, setWaterGoal] = useState(DEFAULT_WATER_GOAL_GLASSES);
 
     useEffect(() => {
         let active = true;
-        void Promise.all([loadHomeCards(), loadWaterGoal()]).then(([storedCards, storedGoal]) => {
-            if (!active) return;
-            setCards(storedCards);
-            setWaterGoal(storedGoal);
+        void loadHomeCards().then(storedCards => {
+            if (active) setCards(storedCards);
         });
         return () => { active = false; };
     }, []);
@@ -65,12 +62,6 @@ const HomeCardsSettings = (): ReactElement => {
         const hidden = shown ? cards.hidden.filter(key => key !== card) : [...cards.hidden, card];
         change({ ...cards, hidden });
     };
-    const stepWaterGoal = (direction: 1 | -1): void => {
-        const next = clampWaterGoal(waterGoal + direction);
-        setWaterGoal(next);
-        void saveWaterGoal(next);
-    };
-
     const drag = useDragReorder(cards.order.length, moveCard);
 
     return (
@@ -123,21 +114,7 @@ const HomeCardsSettings = (): ReactElement => {
                                     accessibilityLabel={t(card)}
                                     testID={`home-card-${card}`}
                                 />
-                                {card === 'water' && shown ? (
-                                    <View style={styles.goalRow}>
-                                        <Text style={styles.goalLabel}>{t('dailyGoal')}</Text>
-                                        <Stepper
-                                            value={t('glasses', { count: waterGoal })}
-                                            onDecrease={() => stepWaterGoal(-1)}
-                                            onIncrease={() => stepWaterGoal(1)}
-                                            decreaseLabel={t('fewerGlasses')}
-                                            increaseLabel={t('moreGlasses')}
-                                            canDecrease={waterGoal > WATER_GOAL_LIMITS.min}
-                                            canIncrease={waterGoal < WATER_GOAL_LIMITS.max}
-                                            testID="water-goal"
-                                        />
-                                    </View>
-                                ) : null}
+                                {card === 'water' && shown ? <WaterCardSettings /> : null}
                             </Animated.View>
                         );
                     })}
@@ -172,17 +149,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,
-    },
-    goalRow: {
-        width: '100%',
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
-        paddingLeft: 32,
-    },
-    goalLabel: {
-        ...TEXT.label,
-        color: colors.textSecondary,
     },
     footnote: {
         ...TEXT.label,

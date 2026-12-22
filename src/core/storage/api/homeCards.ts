@@ -1,15 +1,16 @@
 import { loadAppSettingFromDB, saveAppSettingToDB } from '../database';
 import { ensureDbInitialized } from './ensureDb';
 import { createLogger } from '@core/logger';
-import { DEFAULT_WATER_GOAL_GLASSES } from '@core/constants';
-import { clampWaterGoal, normalizeHomeCards } from '@core/utils/homeCards';
+import { normalizeHomeCards } from '@core/utils/homeCards';
+import { clampWaterGoal } from '@core/utils/water';
 import type { HomeCards } from '@core/utils/homeCards';
 
 const logger = createLogger('Storage:homeCards');
 
-// Both synced as '@fit_fuel_setting_…' on the web, so every device shows the same Start.
+// All synced as '@fit_fuel_setting_…' on the web, so every device shows the same Start.
 const HOME_CARDS_SETTING_KEY = 'home_cards';
 const WATER_GOAL_SETTING_KEY = 'water_goal_glasses';
+const SAUNA_DAYS_SETTING_KEY = 'sauna_days';
 
 /**
  * Load which cards Start shows, and in which order.
@@ -41,31 +42,60 @@ export const saveHomeCards = async (cards: HomeCards): Promise<boolean> => {
 };
 
 /**
- * Load the daily water goal.
- * @returns The goal in glasses, the default when none is stored
+ * Load the daily water goal the user set.
+ * @returns The goal in glasses, or null while it follows the recommendation (#368)
  */
-export const loadWaterGoal = async (): Promise<number> => {
+export const loadWaterGoal = async (): Promise<number | null> => {
     try {
         await ensureDbInitialized();
         const stored = await loadAppSettingFromDB<unknown>(WATER_GOAL_SETTING_KEY);
-        return typeof stored === 'number' && Number.isFinite(stored) ? clampWaterGoal(stored) : DEFAULT_WATER_GOAL_GLASSES;
+        return typeof stored === 'number' && Number.isFinite(stored) ? clampWaterGoal(stored) : null;
     } catch (error) {
         logger.error('Error loading the water goal:', error);
-        return DEFAULT_WATER_GOAL_GLASSES;
+        return null;
     }
 };
 
 /**
  * Save the daily water goal.
- * @param glasses - The goal in glasses
+ * @param glasses - The goal in glasses, or null to follow the recommendation again
  * @returns Success status
  */
-export const saveWaterGoal = async (glasses: number): Promise<boolean> => {
+export const saveWaterGoal = async (glasses: number | null): Promise<boolean> => {
     try {
         await ensureDbInitialized();
-        return await saveAppSettingToDB(WATER_GOAL_SETTING_KEY, clampWaterGoal(glasses));
+        return await saveAppSettingToDB(WATER_GOAL_SETTING_KEY, glasses === null ? null : clampWaterGoal(glasses));
     } catch (error) {
         logger.error('Error saving the water goal:', error);
+        return false;
+    }
+};
+
+/**
+ * Load whether the water card offers to mark a day as a sauna day (#368).
+ * @returns True once switched on
+ */
+export const loadSaunaDaysOn = async (): Promise<boolean> => {
+    try {
+        await ensureDbInitialized();
+        return await loadAppSettingFromDB<unknown>(SAUNA_DAYS_SETTING_KEY) === true;
+    } catch (error) {
+        logger.error('Error loading the sauna day setting:', error);
+        return false;
+    }
+};
+
+/**
+ * Save whether the water card offers to mark a day as a sauna day.
+ * @param isOn - Whether it does
+ * @returns Success status
+ */
+export const saveSaunaDaysOn = async (isOn: boolean): Promise<boolean> => {
+    try {
+        await ensureDbInitialized();
+        return await saveAppSettingToDB(SAUNA_DAYS_SETTING_KEY, isOn);
+    } catch (error) {
+        logger.error('Error saving the sauna day setting:', error);
         return false;
     }
 };

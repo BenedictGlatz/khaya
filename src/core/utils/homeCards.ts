@@ -1,6 +1,5 @@
-// Which cards Start shows and in which order, and the water goal's limits (#257). Pure, so the
-// settings and Start share it without the storage layer.
-import { WATER_GOAL_LIMITS } from '@core/constants';
+// Which cards Start shows and in which order (#257). Pure, so the settings and Start share it
+// without the storage layer.
 
 /** A card Start can show (#257). */
 export type HomeCardKey = 'phase' | 'today' | 'weight' | 'water' | 'stress';
@@ -45,11 +44,3 @@ export const normalizeHomeCards = (stored: unknown): HomeCards => {
     }
     return { order: knownOrder, hidden: knownOrder.filter(key => knownHidden.includes(key)) };
 };
-
-/**
- * Keeps a water goal within the limits the settings offer.
- * @param glasses - Any number of glasses
- * @returns A whole number of glasses within {@link WATER_GOAL_LIMITS}
- */
-export const clampWaterGoal = (glasses: number): number =>
-    Math.min(WATER_GOAL_LIMITS.max, Math.max(WATER_GOAL_LIMITS.min, Math.round(glasses)));

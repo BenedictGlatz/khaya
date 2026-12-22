@@ -5,9 +5,11 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
+import { MIN_TOUCH_TARGET, SMALL_EDGE_WIDTH } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
 import i18n from '@i18n/i18n';
-import { WATER_GLASS_ML } from '@core/constants';
+import { SAUNA_EXTRA_GLASSES, WATER_GLASS_ML } from '@core/constants';
+import { formatLitres } from '@core/utils/water';
 import Card from '@shared/Card';
 import SectionHeader from '@shared/SectionHeader';
 import Button from '@shared/Button';
@@ -24,26 +26,32 @@ export interface WaterCardProps {
     goal: number;
     onAddGlass: () => void;
     onRemoveGlass: () => void;
+    /** Drinks everything up to the goal: a long press on the drop or the button. */
+    onFillUp: () => void;
+    /** Whether today is a sauna day, or null when the card does not offer them. */
+    saunaDay: boolean | null;
+    onToggleSaunaDay: () => void;
     /** Opens the settings where the goal is set. */
     onChangeGoal: () => void;
 }
 
 const DROP_WIDTH = 100;
-const ML_PER_LITRE = 1000;
 
 /**
  * Start's optional water card (#257): a drop that fills with each glass, the litres drunk against
- * the goal, and buttons for one glass more or back. Tapping the drop drinks a glass too.
+ * the goal, and buttons for one glass more or back. Tapping the drop drinks a glass too, and
+ * holding it or the button fills up to the goal (#368). A sauna day raises the goal.
  * @param props - Component props, see {@link WaterCardProps}
  * @returns The card
  */
-const WaterCard = ({ glasses, goal, onAddGlass, onRemoveGlass, onChangeGoal }: WaterCardProps): ReactElement => {
+const WaterCard = ({
+    glasses, goal, onAddGlass, onRemoveGlass, onFillUp, saunaDay, onToggleSaunaDay, onChangeGoal,
+}: WaterCardProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     const styles = createStyles(colors);
     const reached = glasses >= goal;
-    const litres = (count: number): string => ((count * WATER_GLASS_ML) / ML_PER_LITRE)
-        .toLocaleString(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+    const litres = (count: number): string => formatLitres(count, i18n.language);
 
     return (
         <View testID="water-card">
@@ -51,11 +59,15 @@ const WaterCard = ({ glasses, goal, onAddGlass, onRemoveGlass, onChangeGoal }: W
             <Card style={styles.card}>
                 <Pressable
                     onPress={onAddGlass}
+                    onLongPress={onFillUp}
                     accessibilityRole="button"
                     accessibilityLabel={t('drink', { ml: WATER_GLASS_ML })}
+                    accessibilityHint={t('fillUp')}
+                    accessibilityActions={[{ name: 'activate' }, { name: 'longpress', label: t('fillUp') }]}
+                    onAccessibilityAction={event => (event.nativeEvent.actionName === 'longpress' ? onFillUp() : onAddGlass())}
                     testID="water-drop"
                 >
-                    <WaterDrop fill={glasses / goal} color={colors.primary} width={DROP_WIDTH} />
+                    <WaterDrop fill={glasses / goal} color={colors.primary} background={colors.surface} width={DROP_WIDTH} />
                 </Pressable>
                 <View style={styles.side}>
                     <View style={styles.figures}>
@@ -72,11 +84,26 @@ const WaterCard = ({ glasses, goal, onAddGlass, onRemoveGlass, onChangeGoal }: W
                         <Button
                             title={t('glass')}
                             onPress={onAddGlass}
+                            onLongPress={onFillUp}
+                            accessibilityHint={t('fillUp')}
                             compact
                             icon={<PlusIcon color={colors.onPrimary} size={20} />}
                             testID="water-add"
                         />
                     </View>
+                    {saunaDay === null ? null : (
+                        <Pressable
+                            style={[styles.sauna, saunaDay ? styles.saunaOn : null]}
+                            onPress={onToggleSaunaDay}
+                            accessibilityRole="switch"
+                            accessibilityState={{ checked: saunaDay }}
+                            testID="water-sauna"
+                        >
+                            <Text style={[styles.saunaText, saunaDay ? styles.saunaTextOn : null]}>
+                                {t('sauna', { litres: litres(SAUNA_EXTRA_GLASSES) })}
+                            </Text>
+                        </Pressable>
+                    )}
                 </View>
             </Card>
         </View>
@@ -110,6 +137,27 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     noteReached: {
         color: colors.primaryText,
+    },
+    // A chip to switch on: outlined, and filled with the accent on a sauna day.
+    sauna: {
+        alignSelf: 'flex-start',
+        minHeight: MIN_TOUCH_TARGET,
+        justifyContent: 'center',
+        paddingHorizontal: 16,
+        borderRadius: MIN_TOUCH_TARGET / 2,
+        borderWidth: SMALL_EDGE_WIDTH,
+        borderColor: colors.line,
+    },
+    saunaOn: {
+        borderColor: colors.primary,
+        backgroundColor: colors.primary,
+    },
+    saunaText: {
+        ...TEXT.label,
+        color: colors.textSecondary,
+    },
+    saunaTextOn: {
+        color: colors.onPrimary,
     },
     buttons: {
         flexDirection: 'row',
