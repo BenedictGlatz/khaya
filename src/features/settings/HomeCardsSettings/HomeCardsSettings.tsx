@@ -9,10 +9,11 @@ import { TEXT } from '@theme/typography';
 import { useTranslations } from '@i18n/useTranslations';
 import { DRAG_LONG_PRESS_MS } from '@core/constants';
 import { loadHomeCards, saveHomeCards } from '@core/storage';
-import { DEFAULT_HOME_CARDS } from '@core/utils/homeCards';
+import { COMPACTABLE_HOME_CARDS, DEFAULT_HOME_CARDS } from '@core/utils/homeCards';
 import type { HomeCardKey, HomeCards } from '@core/utils/homeCards';
 import Card from '@shared/Card';
 import SectionHeader from '@shared/SectionHeader';
+import SegmentedControl from '@shared/SegmentedControl';
 import { GripIcon } from '@shared/icons';
 import { useDragReorder } from '@shared/useDragReorder';
 import { createSettingsStyles, settingsPageStyles } from '@features/settings/settingsStyles';
@@ -31,7 +32,7 @@ const moved = (order: HomeCardKey[], fromIndex: number, toIndex: number): HomeCa
 
 /**
  * Settings → Appearance → Cards on Start (#257): every card Start can show, with a switch each,
- * in Start's order. Holding a card picks it up to drag it to another place; the water card also
+ * in Start's order, and whether it is a full card or a small tile (#331). Holding a card picks it up to drag it to another place; the water card also
  * has settings of its own. All are kept with the settings, so the web app syncs them.
  * @returns The section
  */
@@ -61,6 +62,10 @@ const HomeCardsSettings = (): ReactElement => {
     const setShown = (card: HomeCardKey, shown: boolean): void => {
         const hidden = shown ? cards.hidden.filter(key => key !== card) : [...cards.hidden, card];
         change({ ...cards, hidden });
+    };
+    const setCompact = (card: HomeCardKey, isCompact: boolean): void => {
+        const others = (cards.compact ?? []).filter(key => key !== card);
+        change({ ...cards, compact: isCompact ? [...others, card] : others });
     };
     const drag = useDragReorder(cards.order.length, moveCard);
 
@@ -114,6 +119,19 @@ const HomeCardsSettings = (): ReactElement => {
                                     accessibilityLabel={t(card)}
                                     testID={`home-card-${card}`}
                                 />
+                                {shown && COMPACTABLE_HOME_CARDS.includes(card) ? (
+                                    <View style={styles.size}>
+                                        <SegmentedControl
+                                            options={[
+                                                { value: 'full', label: t('full'), testID: `home-card-full-${card}` },
+                                                { value: 'compact', label: t('compact'), testID: `home-card-compact-${card}` },
+                                            ]}
+                                            selected={cards.compact?.includes(card) ? 'compact' : 'full'}
+                                            onSelect={size => setCompact(card, size === 'compact')}
+                                            tone="quiet"
+                                        />
+                                    </View>
+                                ) : null}
                                 {card === 'water' && shown ? <WaterCardSettings /> : null}
                             </Animated.View>
                         );
@@ -149,6 +167,11 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,
+    },
+    // In line with the row's texts, past the grip.
+    size: {
+        width: '100%',
+        paddingLeft: GRIP_SIZE + 12,
     },
     footnote: {
         ...TEXT.label,

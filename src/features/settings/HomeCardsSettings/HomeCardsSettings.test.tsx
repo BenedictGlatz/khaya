@@ -30,4 +30,14 @@ describe('HomeCardsSettings', () => {
         fireEvent(getAllByLabelText('HomeCardsSettings:today')[0]!, 'accessibilityAction', { nativeEvent: { actionName: 'moveUp' } });
         expect(saveHomeCards).toHaveBeenLastCalledWith({ order: ['today', 'phase', 'weight', 'water', 'stress'], hidden: ['water', 'stress', 'weight'] });
     });
+
+    it('makes a card a small tile and back; the goal phase has none (#331)', async () => {
+        const { getByTestId, queryByTestId } = renderSection();
+        await waitFor(() => expect(loadHomeCards).toHaveBeenCalled());
+        fireEvent.press(getByTestId('home-card-compact-weight'));
+        expect(saveHomeCards).toHaveBeenLastCalledWith(expect.objectContaining({ compact: ['weight'] }));
+        fireEvent.press(getByTestId('home-card-full-weight'));
+        expect(saveHomeCards).toHaveBeenLastCalledWith(expect.objectContaining({ compact: [] }));
+        expect(queryByTestId('home-card-compact-phase')).toBeNull();
+    });
 });

@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
-import { PAGE_PADDING, SECTION_GAP } from '@theme/surfaces';
+import { LIST_ITEM_GAP, PAGE_PADDING, SECTION_GAP } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
 import { toLocalISODate } from '@core/utils/dates';
 import type { RootScreenProps } from '@navigation/types';
@@ -24,8 +24,9 @@ import { syncAttention } from '@core/sync';
 import { useSyncSnapshot } from '@shared/useSyncSnapshot';
 import ScreenHeader from '@shared/ScreenHeader';
 import { loadHomeCards } from '@core/storage';
-import { DEFAULT_HOME_CARDS } from '@core/utils/homeCards';
+import { DEFAULT_HOME_CARDS, homeCardRows } from '@core/utils/homeCards';
 import type { HomeCardKey, HomeCards } from '@core/utils/homeCards';
+import { StressTile, TodayTile, WaterTile, WeightTile } from '@features/dashboard/CompactCards';
 import WaterCard from '@features/dashboard/WaterCard';
 import { useWater } from '@features/dashboard/useWater';
 import StressCard from '@features/dashboard/StressCard';
@@ -92,6 +93,34 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
         await Promise.all([reloadProfile(), reloadToday(), reloadWater(), reloadStress(), reloadHomeCards(), reloadTracker()]);
         setRefreshing(false);
     };
+
+    // A card as a small tile (#331); null for one that has none.
+    const renderTile = (card: HomeCardKey): ReactElement | null => {
+        switch (card) {
+            case 'today':
+                return <TodayTile key={card} calories={eaten.calories} target={dashboard.targets.calories} onPress={() => navigation.navigate('Diet')} />;
+            case 'weight':
+                return <WeightTile key={card} initialWeight={dashboard.weight ?? 0} onPress={() => navigation.navigate('WeightLog')} />;
+            case 'water':
+                return (
+                    <WaterTile
+                        key={card}
+                        glasses={water.glasses}
+                        goal={water.goal}
+                        onAddGlass={water.addGlass}
+                        onPress={() => navigation.navigate('Settings', { page: 'appearance' })}
+                    />
+                );
+            case 'stress':
+                return <StressTile key={card} level={stress.levels[today] ?? null} onPress={() => setStressWeekOpen(true)} />;
+            case 'phase':
+                return null;
+        }
+    };
+
+    // Whether a row holds small tiles; such rows sit closer together than whole sections.
+    const rows = homeCardRows(homeCards);
+    const isTileRow = (row: HomeCardKey[] | undefined): boolean => row?.some(card => homeCards.compact?.includes(card)) ?? false;
 
     // One card of Start, by its key.
     const renderCard = (card: HomeCardKey): ReactElement => {
@@ -187,7 +216,11 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                     </IconButton>
                 </ScreenHeader>
 
-                {homeCards.order.filter(card => !homeCards.hidden.includes(card)).map(renderCard)}
+                {rows.map((row, index) => (
+                    isTileRow(row)
+                        ? <View key={row.join('-')} style={[styles.tiles, isTileRow(rows[index - 1]) ? styles.tilesBelow : null]}>{row.map(renderTile)}</View>
+                        : row.map(renderCard)
+                ))}
             </ScrollView>
 
             <StressWeekSheet
@@ -219,6 +252,14 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         paddingTop: 16,
         paddingBottom: 20,
         gap: SECTION_GAP,
+    },
+    // Small tiles, two side by side.
+    tiles: {
+        flexDirection: 'row',
+        gap: LIST_ITEM_GAP,
+    },
+    tilesBelow: {
+        marginTop: LIST_ITEM_GAP - SECTION_GAP,
     },
     // Top right on the gear's button, ringed in the button's colour so it stands apart.
     syncDot: {

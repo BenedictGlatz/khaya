@@ -10,7 +10,12 @@ export interface HomeCards {
     order: HomeCardKey[];
     /** The cards switched off. */
     hidden: HomeCardKey[];
+    /** The cards shown as small tiles (#331); absent while every card is full. */
+    compact?: HomeCardKey[];
 }
+
+/** The cards that also come as a small tile. The goal phase does not: its branch is the card. */
+export const COMPACTABLE_HOME_CARDS: readonly HomeCardKey[] = ['today', 'weight', 'water', 'stress'];
 
 /** Every card there is, in the order Start shows them at first. */
 export const HOME_CARD_KEYS: readonly HomeCardKey[] = ['phase', 'today', 'weight', 'water', 'stress'];
@@ -29,7 +34,7 @@ const isHomeCardKey = (value: unknown): value is HomeCardKey =>
  */
 export const normalizeHomeCards = (stored: unknown): HomeCards => {
     if (typeof stored !== 'object' || stored === null) return { order: [...DEFAULT_HOME_CARDS.order], hidden: [...DEFAULT_HOME_CARDS.hidden] };
-    const { order, hidden } = stored as { order?: unknown; hidden?: unknown };
+    const { order, hidden, compact } = stored as { order?: unknown; hidden?: unknown; compact?: unknown };
 
     const knownOrder: HomeCardKey[] = [];
     for (const key of Array.isArray(order) ? order : []) {
@@ -42,5 +47,29 @@ export const normalizeHomeCards = (stored: unknown): HomeCards => {
         knownOrder.push(key);
         if (DEFAULT_HOME_CARDS.hidden.includes(key) && !knownHidden.includes(key)) knownHidden.push(key);
     }
-    return { order: knownOrder, hidden: knownOrder.filter(key => knownHidden.includes(key)) };
+    const knownCompact = Array.isArray(compact) ? COMPACTABLE_HOME_CARDS.filter(key => compact.includes(key)) : [];
+    return {
+        order: knownOrder,
+        hidden: knownOrder.filter(key => knownHidden.includes(key)),
+        ...(knownCompact.length > 0 ? { compact: knownCompact } : {}),
+    };
+};
+
+/**
+ * The rows Start lays its cards out in (#331): a full card has a row of its own, two small
+ * tiles that follow each other share one. A single tile takes the whole width.
+ * @param cards - The card setting
+ * @returns The shown cards, row by row
+ */
+export const homeCardRows = (cards: Readonly<HomeCards>): HomeCardKey[][] => {
+    const isCompact = (key: HomeCardKey): boolean => cards.compact?.includes(key) ?? false;
+    const rows: HomeCardKey[][] = [];
+    for (const key of cards.order) {
+        if (cards.hidden.includes(key)) continue;
+        const lastRow = rows[rows.length - 1];
+        const neighbour = lastRow?.length === 1 ? lastRow[0] : undefined;
+        if (lastRow && neighbour && isCompact(neighbour) && isCompact(key)) lastRow.push(key);
+        else rows.push([key]);
+    }
+    return rows;
 };
