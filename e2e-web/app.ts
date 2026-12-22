@@ -36,6 +36,9 @@ export interface StoredDish {
     totalCarbs: number;
     totalFat: number;
     totalPrice: number;
+    /** The dish's picture, and a new one waiting for the user's yes (#290). */
+    image?: string | null;
+    pendingImage?: string | null;
     createdAt: string;
     updatedAt: string;
 }

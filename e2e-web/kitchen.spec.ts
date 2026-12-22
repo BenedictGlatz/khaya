@@ -87,3 +87,26 @@ test('the dish form closes with a swipe down from its header', async ({ page }) 
     await expect(dishSheet).toBeHidden();
     await expect(page.getByTestId('screen-dishes')).toBeVisible();
 });
+
+test('a new dish picture waits until it is taken or discarded (#290)', async ({ page }) => {
+    const picture = (color: string): string => `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="14" fill="${color}"/></svg>`;
+    const other = { ...BOLOGNESE, id: 101, name: 'Lasagne' };
+    await openApp(page, {
+        ingredients: [PASTA, SAUCE, MINCE],
+        dishes: [
+            { ...BOLOGNESE, image: picture('#E2B067'), pendingImage: picture('#E8665A') },
+            { ...other, image: picture('#E2B067'), pendingImage: picture('#7DB66A') },
+        ],
+    });
+    await openTab(page, 'dishes', 'screen-dishes');
+    await page.getByTestId('new-picture-take-100').click();
+    await expect(page.getByTestId('new-picture-take-100')).toHaveCount(0);
+    await page.getByTestId('new-picture-discard-101').click();
+    await expect(page.getByTestId('new-pictures')).toHaveCount(0);
+
+    const dishes = await stored<StoredDish[]>(page, '@fit_fuel_dishes');
+    const pictureOf = (id: number): StoredDish | undefined => dishes?.find(entry => entry.id === id);
+    expect(pictureOf(100)?.image).toContain('#E8665A');
+    expect(pictureOf(101)?.image).toContain('#E2B067');
+    expect([pictureOf(100)?.pendingImage, pictureOf(101)?.pendingImage]).toEqual([null, null]);
+});

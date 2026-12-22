@@ -97,3 +97,17 @@ describe('native dish meal kind', () => {
         expect((await dishes.getDishByIdFromDB(id))?.mealKind).toBeNull();
     });
 });
+
+// A new picture waits beside the old one until the user takes it (#290).
+describe('native waiting dish picture', () => {
+    it('is stored as checked, kept when left out, and dropped on null', async () => {
+        const { connection, dishes } = load();
+        await connection.getDatabase();
+        const id = idOf(await dishes.saveDishToDB({ name: 'Shake', ingredients: [], pendingImage: SHAKE }));
+        expect((await dishes.getDishByIdFromDB(id))?.pendingImage).toBe(storedShake());
+        await dishes.updateDishInDB(id, { name: 'Shake', ingredients: [] });
+        expect((await dishes.getDishByIdFromDB(id))?.pendingImage).toBe(storedShake());
+        await dishes.updateDishInDB(id, { name: 'Shake', ingredients: [], image: SHAKE, pendingImage: null });
+        expect(await dishes.getDishByIdFromDB(id)).toMatchObject({ image: storedShake(), pendingImage: null });
+    });
+});

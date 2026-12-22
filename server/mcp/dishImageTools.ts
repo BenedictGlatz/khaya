@@ -37,14 +37,15 @@ const dishOf = async (context: ToolContext, args: ToolArguments): Promise<Dish> 
     return dish;
 };
 
-// Stores a dish with its picture, as a changed record every device picks up.
-const saveImage = async (context: ToolContext, dish: Dish, image: string | null): Promise<void> => {
-    const changed: Dish = { ...dish, image, updatedAt: new Date(context.now()).toISOString() };
+// Stores a dish with changed pictures, as a changed record every device picks up.
+const savePictures = async (context: ToolContext, dish: Dish, pictures: Partial<Pick<Dish, 'image' | 'pendingImage'>>): Promise<void> => {
+    const changed: Dish = { ...dish, ...pictures, updatedAt: new Date(context.now()).toISOString() };
     await writeParts(context, DATA_KEYS.dishes, new Map([[String(dish.id), changed]]));
 };
 
 /**
- * set_dish_image: checks a picture and stores it on the dish, rewritten.
+ * set_dish_image: checks a picture and stores it on the dish, rewritten, as one that waits: the
+ * app shows it beside the old one, and only the user's yes there puts it in place (#290).
  * @param context - Who is asking
  * @param args - `dishId` and `svg`
  * @returns The stored picture, or the problems found and nothing stored
@@ -55,19 +56,19 @@ export const setDishImage = async (context: ToolContext, args: ToolArguments): P
     const dish = await dishOf(context, args);
     const check = validateDishImage(svg);
     if (!check.ok) return { saved: false, dishId: dish.id, errors: check.errors };
-    await saveImage(context, dish, check.svg);
-    return { saved: true, dishId: dish.id, name: dish.name, svg: check.svg };
+    await savePictures(context, dish, { pendingImage: check.svg });
+    return { saved: true, waitsForUser: true, dishId: dish.id, name: dish.name, svg: check.svg };
 };
 
 /**
- * clear_dish_image: removes a dish's picture; the app shows its placeholder again.
+ * clear_dish_image: removes a dish's picture, and one still waiting; the app shows its placeholder again.
  * @param context - Who is asking
  * @param args - `dishId`
  * @returns Which dish lost its picture
  */
 export const clearDishImage = async (context: ToolContext, args: ToolArguments): Promise<unknown> => {
     const dish = await dishOf(context, args);
-    await saveImage(context, dish, null);
+    await savePictures(context, dish, { image: null, pendingImage: null });
     return { cleared: true, dishId: dish.id, name: dish.name };
 };
 
@@ -85,7 +86,7 @@ export const DISH_IMAGE_TOOLS: readonly Tool[] = [
     {
         name: 'set_dish_image',
         title: 'Draw a dish picture',
-        description: `Stores a small SVG picture on a dish, shown in the app. ${DISH_IMAGE_STYLE_SUMMARY} `
+        description: `Draws a small SVG picture for a dish. The user sees it at the top of Dishes in the app and takes or discards it there; until then the old picture stays. ${DISH_IMAGE_STYLE_SUMMARY} `
             + 'Call get_dish_image_style first and match the references. A refused picture returns errors and is not stored: '
             + 'fix them and call again. Only draw when the user asks for a picture.',
         inputSchema: {
@@ -103,7 +104,7 @@ export const DISH_IMAGE_TOOLS: readonly Tool[] = [
     {
         name: 'clear_dish_image',
         title: 'Remove a dish picture',
-        description: 'Removes the picture of a dish; the app shows its placeholder again.',
+        description: 'Removes the picture of a dish, and a new one still waiting for the user; the app shows its placeholder again.',
         inputSchema: {
             type: 'object',
             properties: { dishId: { type: 'integer', minimum: 1 } },

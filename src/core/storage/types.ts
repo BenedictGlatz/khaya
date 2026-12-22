@@ -175,6 +175,8 @@ export interface Dish {
      * wrote it (ADR 0025), or null for none. Missing in dishes stored before.
      */
     image: string | null;
+    /** A new picture Claude drew that waits for the user's yes (#290); absent or null when none waits. */
+    pendingImage?: string | null;
     /**
      * The meal the user filed it under, which the dish list groups it by; null
      * leaves that to the meal it is usually planned for. Missing in dishes stored before.
@@ -191,6 +193,8 @@ export interface DishInput {
     ingredients: DishIngredient[];
     /** The picture to store; left out, an update keeps the dish's picture, a new dish has none. */
     image?: string | null;
+    /** The picture waiting for the user's yes; left out, an update keeps it, null drops it. */
+    pendingImage?: string | null;
     /** The meal it is filed under; left out, an update keeps it, a new dish has none. */
     mealKind?: DishMealKind | null;
 }

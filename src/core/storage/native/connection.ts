@@ -138,6 +138,7 @@ export const initDatabase = async (): Promise<SQLiteDatabase> => {
                 total_price REAL DEFAULT 0,
                 image TEXT,
                 meal_kind TEXT,
+                pending_image TEXT,
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL
             );
@@ -249,6 +250,9 @@ const ensureDishSchema = async (database: SQLiteDatabase): Promise<void> => {
     }
     if (!tableInfo.some((column) => column.name === 'meal_kind')) {
         await database.execAsync('ALTER TABLE dishes ADD COLUMN meal_kind TEXT;');
+    }
+    if (!tableInfo.some((column) => column.name === 'pending_image')) {
+        await database.execAsync('ALTER TABLE dishes ADD COLUMN pending_image TEXT;');
     }
 };
 

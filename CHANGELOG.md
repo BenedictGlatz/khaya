@@ -91,6 +91,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- A dish picture Claude draws no longer replaces the old one at once: it waits at the top of Dishes, beside the old picture, until you take or discard it, one by one or all together (#290).
 - The branch of the goal phase is redrawn in the chameleon's style: it narrows towards the bud, and twig and leaves wake up in the accent colour as the way passes them. The progress is full up to the bud at the end, without a brown rest (#364).
 - Accent colour picker: a tongue stretched too far pulls the chameleon along; it hurries, sweats a little and takes a breath when it has arrived (#364).
 - A new chameleon everywhere: a small round body whose tail is a leaf. It walks on the loading screen, greets on the welcome screen, is happy on an empty list, sleeps where there are no presets yet, watches from the profile and the goals, and stands on Start's branch (rounder in a bulk, slimmer in a cut, happy at the goal). It always takes your accent colour (#360).

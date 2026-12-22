@@ -75,6 +75,8 @@ export const listDishes = async (context: ToolContext): Promise<unknown> => {
             servings: dish.servings,
             // Whether it has a picture (set_dish_image); the SVG itself stays out to keep this short.
             hasImage: typeof dish.image === 'string' && dish.image !== '',
+            // A new picture the user has not taken or discarded in the app yet (#290).
+            ...(dish.pendingImage ? { newImageWaiting: true } : {}),
             // The meal the user filed it under (#341), or null: then only its usual slots say.
             mealKind: readDishMealKind(dish.mealKind),
             perServing: roundedMacros(mealEntryNutrition(dish, 1)),

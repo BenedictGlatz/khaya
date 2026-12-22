@@ -157,6 +157,7 @@ jest.mock('./src/core/storage/storage', () => ({
     loadAllIngredients: jest.fn(() => Promise.resolve([])),
     saveDish: jest.fn(() => Promise.resolve({ success: true, id: 1 })),
     updateDish: jest.fn(() => Promise.resolve(true)),
+    answerNewDishPicture: jest.fn(() => Promise.resolve(true)),
     deleteDish: jest.fn(() => Promise.resolve(true)),
     getDishById: jest.fn(() => Promise.resolve(null)),
     getRawMealPlansForRange: jest.fn(() => Promise.resolve([])),
