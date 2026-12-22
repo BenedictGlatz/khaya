@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- - Settings → General: switch the hints in the settings off, and switch on what studies say about protein, calories, pace, water, sauna and caffeine, with links to them (#400).
 - - Sauna days every week: pick the weekdays in the water card's settings and they are ticked by themselves. Untick a day on the card when you do not make it (#399).
 - The chameleon on Start and in the colour picker breathes and moves by itself. On the branch it looks around, wags its leaf, rocks and stretches now and then; in the picker it wags, tugs at its tongue, treads on the spot and lets go for a moment to look at you. With *reduce motion* it keeps still (#393).
 - An optional caffeine card for Start (Settings → Start page): log an espresso, coffee, tea, energy drink, pre-workout, caffeine capsule or your own amount, now or earlier. The card, also as a small tile, shows how much is still in your body and the earliest bedtime that suggests. Set your half-life (5 h at first) and how much may be left at bedtime (35 mg at first) in its settings (#332).

@@ -24,6 +24,8 @@ import type { AdjustablePhase } from '@features/settings/phaseSettings';
 import { createSettingsStyles, settingsPageStyles } from '@features/settings/settingsStyles';
 import type { SettingsState } from '@features/settings/SettingsScreen/useSettings';
 import strings from './GoalSettings.i18n';
+import SettingHint from '@shared/SettingHint';
+import StudyNote from '@shared/StudyNote';
 
 // Maintenance is shown as a share of the TDEE: 100 % plus its fixed offset.
 const FULL_PERCENT = 100;
@@ -113,9 +115,10 @@ const GoalSettings = ({ settings, profile, onEditProfile }: GoalSettingsProps): 
                             onStep={direction => stepPercent(phase, direction)}
                         />
                     ))}
-                    <Text style={styles.note}>
+                    <SettingHint style={styles.note}>
                         {t('maintenanceDescription', { percent: FULL_PERCENT + DEFAULT_PHASE_PERCENTS.maintenance })}
-                    </Text>
+                    </SettingHint>
+                    <StudyNote topic="phaseCalories" />
                 </Card>
             </View>
 
@@ -130,7 +133,7 @@ const GoalSettings = ({ settings, profile, onEditProfile }: GoalSettingsProps): 
             <View style={settingsPageStyles.section}>
                 <SectionHeader title={t('rangeLimiter')} />
                 <Card style={settingsPageStyles.rowsCard}>
-                    <Text style={[shared.cardRowHint, styles.rangeHint]}>{t('rangeLimiterDescription')}</Text>
+                    <SettingHint style={[shared.cardRowHint, styles.rangeHint]}>{t('rangeLimiterDescription')}</SettingHint>
                     {ADJUSTABLE_PHASES.map((phase, index) => (
                         <View key={phase} style={[shared.cardRow, shared.cardRowInline, index > 0 ? shared.cardRowDivider : null]}>
                             <Text style={[shared.cardRowTitle, shared.cardRowText]}>{t(phase)}</Text>
@@ -151,7 +154,8 @@ const GoalSettings = ({ settings, profile, onEditProfile }: GoalSettingsProps): 
             <View style={settingsPageStyles.section}>
                 <SectionHeader title={t('protein')} />
                 <Card style={settingsPageStyles.rowsCard}>
-                    <Text style={[shared.cardRowHint, styles.rangeHint]}>{t('proteinDescription')}</Text>
+                    <SettingHint style={[shared.cardRowHint, styles.rangeHint]}>{t('proteinDescription')}</SettingHint>
+                    <StudyNote topic="protein" style={styles.study} />
                     {PROTEIN_PHASES.map((phase, index) => (
                         <View key={phase} style={[shared.cardRow, shared.cardRowInline, index > 0 ? shared.cardRowDivider : null]}>
                             <View style={styles.proteinLabel}>
@@ -216,6 +220,9 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     rangeHint: {
         paddingTop: 14,
+    },
+    study: {
+        marginTop: 14,
     },
     proteinLabel: {
         flex: 1,

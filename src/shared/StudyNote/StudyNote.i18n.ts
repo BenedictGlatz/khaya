@@ -1,0 +1,29 @@
+import { defineTranslations } from '@i18n/defineTranslations';
+
+/** What studies say about a setting, by the topics of studies.ts. */
+export default defineTranslations('StudyNote', {
+    en: {
+        title: 'What studies say',
+        openSource: 'Opens the source: {{source}}',
+        protein: 'With strength training, more than about 1.6 g per kg a day built no more muscle on average. When cutting, 2.3–3.1 g per kg of fat-free mass are recommended.',
+        phaseCalories: 'For a bulk, about 10–20 % above maintenance is recommended, the lower end if you are advanced. For a cut, enough of a deficit to lose 0.5–1 % of your body weight a week.',
+        pace: 'Losing 0.5–1 % of your body weight a week best keeps the muscle in a cut. The 7700 kcal per kg used here are an approximation: the leaner you are, the fewer they are.',
+        energy: 'The total is the resting burn times an activity factor: 1.40–1.69 for a sedentary life, 1.70–1.99 for an active one and 2.00–2.39 for a very active one.',
+        water: 'Adequate for adults are 2.0 l a day for women and 2.5 l for men, the water in food included.',
+        sauna: 'A typical sauna visit costs about half a litre of sweat; it varies a lot with its length and heat.',
+        caffeineHalfLife: 'About 5 h on average, but 1.5 to 9.5 h from person to person. With the pill it was 7.9 h instead of 5.4 h. Some 99 % is absorbed within 45 minutes.',
+        caffeineBedtime: 'So that sleep does not get shorter: a coffee (107 mg) at least 8.8 h before bed, a pre-workout (217.5 mg) at least 13.2 h. At a half-life of 5 h about 35 mg are then left.',
+    },
+    de: {
+        title: 'Was Studien sagen',
+        openSource: 'Öffnet die Quelle: {{source}}',
+        protein: 'Beim Krafttraining brachten mehr als etwa 1,6 g pro kg am Tag im Schnitt keinen zusätzlichen Muskelaufbau. In der Diät werden 2,3–3,1 g pro kg fettfreier Masse empfohlen.',
+        phaseCalories: 'Für den Aufbau werden etwa 10–20 % über dem Bedarf empfohlen, für Fortgeschrittene eher das untere Ende. In der Diät so viel Defizit, dass du 0,5–1 % deines Gewichts pro Woche verlierst.',
+        pace: '0,5–1 % des Körpergewichts pro Woche erhalten in der Diät die Muskeln am besten. Die 7700 kcal pro kg, mit denen hier gerechnet wird, sind eine Näherung: Je schlanker du bist, desto weniger sind es.',
+        energy: 'Der Gesamtumsatz ist der Grundumsatz mal ein Aktivitätsfaktor: 1,40–1,69 bei sitzendem Alltag, 1,70–1,99 bei aktivem und 2,00–2,39 bei sehr aktivem.',
+        water: 'Angemessen sind für Erwachsene 2,0 l am Tag für Frauen und 2,5 l für Männer, das Wasser im Essen mitgezählt.',
+        sauna: 'Ein üblicher Saunabesuch kostet etwa einen halben Liter Schweiß; je nach Dauer und Hitze schwankt das stark.',
+        caffeineHalfLife: 'Im Schnitt etwa 5 h, je nach Person aber 1,5 bis 9,5 h. Mit der Pille waren es 7,9 statt 5,4 h. Rund 99 % sind nach 45 Minuten aufgenommen.',
+        caffeineBedtime: 'Damit der Schlaf nicht kürzer wird: einen Kaffee (107 mg) mindestens 8,8 h vor dem Schlafen, einen Pre-Workout (217,5 mg) mindestens 13,2 h. Bei 5 h Halbwertszeit sind dann noch etwa 35 mg übrig.',
+    },
+});

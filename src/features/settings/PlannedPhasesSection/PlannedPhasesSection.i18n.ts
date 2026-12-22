@@ -3,7 +3,7 @@ import { defineTranslations } from '@i18n/defineTranslations';
 /** Texts of the phases planned after the current one. */
 export default defineTranslations('PlannedPhasesSection', {
     en: {
-        title: 'Phases planned ahead',
+        title: 'Plan the next phases',
         description: 'What comes after the current phase. The weight chart on Start shows where it leads.',
         bulk: 'Bulk',
         maintenance: 'Maintenance',
@@ -16,7 +16,7 @@ export default defineTranslations('PlannedPhasesSection', {
         add: 'Add {{phase}}',
     },
     de: {
-        title: 'Phasen vorausplanen',
+        title: 'Nächste Phasen planen',
         description: 'Was nach der aktuellen Phase kommt. Die Gewichtskurve auf Start zeigt, wohin das führt.',
         bulk: 'Bulk',
         maintenance: 'Maintenance',

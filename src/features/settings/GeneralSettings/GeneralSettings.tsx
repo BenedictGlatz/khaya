@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { useTranslations } from '@i18n/useTranslations';
 import Card from '@shared/Card';
 import SectionHeader from '@shared/SectionHeader';
+import { changeSettingInfo, useSettingInfo } from '@shared/useSettingInfo';
 import WeekStartPicker from '@features/settings/WeekStartPicker';
 import SettingToggleRow from '@features/settings/SettingToggleRow';
 import { settingsPageStyles } from '@features/settings/settingsStyles';
@@ -18,13 +19,15 @@ export interface GeneralSettingsProps {
 
 /**
  * The general settings page (#243), in cards: the planner's shopping day
- * and what Start counts as eaten, and notifications. The language and the dark
+ * and what Start counts as eaten, notifications, and what the settings
+ * explain (#400). The language and the dark
  * mode are on the page Appearance.
  * @param props - Component props, see {@link GeneralSettingsProps}
  * @returns The rendered page
  */
 const GeneralSettings = ({ settings }: GeneralSettingsProps): ReactElement => {
     const { t } = useTranslations(strings);
+    const info = useSettingInfo();
 
     return (
         <View>
@@ -51,6 +54,27 @@ const GeneralSettings = ({ settings }: GeneralSettingsProps): ReactElement => {
                         description={t('pushNotificationsDescription')}
                         value={settings.notifications}
                         onValueChange={settings.setNotifications}
+                    />
+                </Card>
+            </View>
+
+            <View style={settingsPageStyles.section}>
+                <SectionHeader title={t('inSettings')} />
+                <Card style={settingsPageStyles.rowsCard}>
+                    <SettingToggleRow
+                        label={t('hints')}
+                        description={t('hintsDescription')}
+                        value={info.hints}
+                        onValueChange={hints => { void changeSettingInfo({ hints }); }}
+                        testID="settings-hints"
+                    />
+                    <SettingToggleRow
+                        label={t('studies')}
+                        description={t('studiesDescription')}
+                        value={info.studies}
+                        onValueChange={studies => { void changeSettingInfo({ studies }); }}
+                        testID="settings-studies"
+                        divided
                     />
                 </Card>
             </View>

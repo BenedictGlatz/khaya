@@ -16,6 +16,7 @@ import { MonitorIcon, MoonIcon, SunIcon } from '@features/settings/SettingsIcons
 import type { SettingsIconProps } from '@features/settings/SettingsIcons';
 import { settingsPageStyles } from '@features/settings/settingsStyles';
 import strings from './AppearanceSettings.i18n';
+import SettingHint from '@shared/SettingHint';
 
 // The modes in the order the tiles show them, each with its icon.
 const MODES: ReadonlyArray<[ThemeMode, (props: SettingsIconProps) => ReactElement]> = [
@@ -83,7 +84,7 @@ const AppearanceSettings = (): ReactElement => {
                         colorName={(name) => t(name)}
                         testID="appearance-accent"
                     />
-                    <Text style={styles.hint}>{t('accentHint')}</Text>
+                    <SettingHint style={styles.hint}>{t('accentHint')}</SettingHint>
                 </Card>
             </View>
         </View>

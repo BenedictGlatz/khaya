@@ -13,6 +13,7 @@ import { loadClaudeNotes, saveClaudeNotes } from '@core/storage';
 import { CLAUDE_NOTES_SAVE_DELAY_MS, MAX_CLAUDE_NOTES_LENGTH } from '@core/constants';
 import { createSettingsStyles } from '@features/settings/settingsStyles';
 import strings from './ClaudeNotes.i18n';
+import SettingHint from '@shared/SettingHint';
 
 // The field is at least this tall, and takes this much of a taller screen.
 const MIN_FIELD_HEIGHT = 340;
@@ -73,7 +74,7 @@ const ClaudeNotes = (): ReactElement => {
     return (
         <View style={shared.section}>
             <SectionHeader title={t('title')} />
-            <Text style={[shared.settingDescription, styles.paragraph]}>{t('description')}</Text>
+            <SettingHint style={[shared.settingDescription, styles.paragraph]}>{t('description')}</SettingHint>
             <TextInput
                 testID="claude-notes"
                 style={[styles.input, { minHeight: Math.max(MIN_FIELD_HEIGHT, screenHeight * FIELD_SCREEN_SHARE) }]}

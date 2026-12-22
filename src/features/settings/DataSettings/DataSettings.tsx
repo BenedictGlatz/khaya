@@ -47,6 +47,7 @@ const DataSettings = ({ actions }: DataSettingsProps): ReactElement => {
                         icon={<UploadIcon color={colors.primaryText} size={ICON_SIZE} />}
                         title={t('restoreData')}
                         hint={t('restoreDescription')}
+                        hintWarns
                         onPress={() => { void actions.restoreData(); }}
                         divided
                     />
