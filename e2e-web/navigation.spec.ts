@@ -178,7 +178,8 @@ test('there is one bar, which stands still while pages slide in and out (#423, #
         (window as unknown as { places: Set<string> }).places = places;
         const note = (): void => {
             const bars = Array.from(document.querySelectorAll('[data-testid="tab-home"]'));
-            places.add(bars.map(bar => { const { x, y } = bar.getBoundingClientRect(); return `${Math.round(x)},${Math.round(y)}`; }).join(' '));
+            places.add(bars.map(bar => { const { x, y } = bar.getBoundingClientRect(); return `${Math.round(x)},${Math.round(y)}`; }).join(' ')
+                + ` root ${document.getElementById('root')?.scrollLeft} body ${document.body.scrollLeft} html ${document.documentElement.scrollLeft} win ${window.scrollX},${window.scrollY}`);
             requestAnimationFrame(note);
         };
         note();
@@ -199,5 +200,6 @@ test('there is one bar, which stands still while pages slide in and out (#423, #
     await page.getByTestId('tab-dishes').click();
     await expect(page.getByTestId('screen-dishes')).toBeInViewport({ ratio: 0.9 });
     await expect(page.getByTestId('screen-profile-setup')).toHaveCount(0);
-    expect(await page.evaluate(() => (window as unknown as { places: Set<string> }).places.size)).toBe(1);
+    // The places themselves, so a failure says where it went.
+    expect(await page.evaluate(() => Array.from((window as unknown as { places: Set<string> }).places))).toHaveLength(1);
 });

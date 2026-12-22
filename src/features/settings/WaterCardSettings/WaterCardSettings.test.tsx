@@ -1,7 +1,7 @@
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { ThemeProvider } from '@theme/ThemeContext';
-import { loadBodyWeight, loadWaterGoal, saveWaterActivityOn, saveWaterGoal } from '@core/storage';
+import { loadBodyWeight, loadWaterGoal, saveWaterActivityOn, saveWaterGoal, saveWaterPerHour } from '@core/storage';
 import WaterCardSettings from './WaterCardSettings';
 
 const renderSettings = () => render(<ThemeProvider><WaterCardSettings /></ThemeProvider>);
@@ -29,11 +29,15 @@ describe('WaterCardSettings', () => {
         expect(saveWaterGoal).toHaveBeenLastCalledWith(11);
     });
 
-    it('lets the goal leave out the activity (#421)', async () => {
-        const { findByTestId } = renderSettings();
-        const counts = await findByTestId('water-counts-activity');
+    it('lets the goal leave out the activity (#421), and sets what an hour adds (#438)', async () => {
+        const { findByTestId, getByTestId, queryByTestId } = renderSettings();
+        await findByTestId('water-goal-recommended');
+        fireEvent.press(getByTestId('water-per-hour-more'));
+        expect(saveWaterPerHour).toHaveBeenCalledWith(3);
+        const counts = getByTestId('water-counts-activity');
         expect(counts.props.value).toBe(true);
         fireEvent(counts, 'valueChange', false);
         expect(saveWaterActivityOn).toHaveBeenCalledWith(false);
+        expect(queryByTestId('water-per-hour')).toBeNull();
     });
 });

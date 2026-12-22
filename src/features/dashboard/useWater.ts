@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { loadBodyWeight, loadWaterGlasses, loadWaterActivityOn, loadWaterGoal, saveWaterGlasses } from '@core/storage';
-import { DEFAULT_WATER_GOAL_GLASSES, WATER_FILL_STEP_MS } from '@core/constants';
+import { loadBodyWeight, loadWaterGlasses, loadWaterActivityOn, loadWaterGoal, loadWaterPerHour, saveWaterGlasses } from '@core/storage';
+import { DEFAULT_WATER_GOAL_GLASSES, EXTRA_GLASSES_PER_STRENUOUS_HOUR, WATER_FILL_STEP_MS } from '@core/constants';
 import type { ISODate } from '@core/storage/types';
 import { activityExtraGlasses, waterGoalForDay } from '@core/utils/water';
 
@@ -39,9 +39,11 @@ interface GoalParts {
     ownGoal: number | null;
     weight: number | null;
     countsActivity: boolean;
+    /** What each strenuous hour adds, in glasses (#438). */
+    perHour: number;
 }
 
-const NO_GOAL_PARTS: GoalParts = { ownGoal: DEFAULT_WATER_GOAL_GLASSES, weight: null, countsActivity: false };
+const NO_GOAL_PARTS: GoalParts = { ownGoal: DEFAULT_WATER_GOAL_GLASSES, weight: null, countsActivity: false, perHour: EXTRA_GLASSES_PER_STRENUOUS_HOUR };
 
 /**
  * The water drunk on a day and its goal, for Start's water card (#257, #368). A tap shows at once
@@ -63,7 +65,7 @@ export const useWater = (date: ISODate, strenuousHours = 0, saunaGlasses = 0): W
     const fillTimer = useRef<ReturnType<typeof setInterval> | null>(null);
 
     const countedHours = parts.countsActivity ? strenuousHours : 0;
-    const goal = waterGoalForDay(parts.ownGoal, parts.weight, saunaGlasses, countedHours);
+    const goal = waterGoalForDay(parts.ownGoal, parts.weight, saunaGlasses, countedHours, parts.perHour);
 
     const show = useCallback((glasses: number): void => {
         shownRef.current = glasses;
@@ -77,13 +79,13 @@ export const useWater = (date: ISODate, strenuousHours = 0, saunaGlasses = 0): W
     useEffect(() => stopFilling, [stopFilling]);
 
     const reload = useCallback(async (): Promise<void> => {
-        const [drunk, ownGoal, weight, countsActivity] = await Promise.all([
-            loadWaterGlasses(date), loadWaterGoal(), loadBodyWeight(), loadWaterActivityOn(),
+        const [drunk, ownGoal, weight, countsActivity, perHour] = await Promise.all([
+            loadWaterGlasses(date), loadWaterGoal(), loadBodyWeight(), loadWaterActivityOn(), loadWaterPerHour(),
         ]);
         stopFilling();
         glassesRef.current = drunk;
         show(drunk);
-        setParts({ ownGoal, weight, countsActivity });
+        setParts({ ownGoal, weight, countsActivity, perHour });
     }, [date, show, stopFilling]);
 
     const save = (glasses: number): void => {
@@ -116,7 +118,7 @@ export const useWater = (date: ISODate, strenuousHours = 0, saunaGlasses = 0): W
         glasses: shownGlasses,
         run,
         goal,
-        activityExtra: activityExtraGlasses(countedHours),
+        activityExtra: activityExtraGlasses(countedHours, parts.perHour),
         reload,
         addGlass: () => change(glassesRef.current + 1),
         removeGlass: () => change(glassesRef.current - 1),

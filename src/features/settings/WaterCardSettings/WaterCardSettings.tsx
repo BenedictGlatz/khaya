@@ -7,8 +7,8 @@ import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
 import { MIN_TOUCH_TARGET } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
-import { EXTRA_GLASSES_PER_STRENUOUS_HOUR, WATER_GOAL_LIMITS } from '@core/constants';
-import { loadBodyWeight, loadWaterActivityOn, loadWaterGoal, saveWaterActivityOn, saveWaterGoal } from '@core/storage';
+import { EXTRA_GLASSES_PER_STRENUOUS_HOUR, STRENUOUS_HOUR_GLASSES_LIMITS, WATER_GOAL_LIMITS } from '@core/constants';
+import { loadBodyWeight, loadWaterActivityOn, loadWaterGoal, loadWaterPerHour, saveWaterActivityOn, saveWaterGoal, saveWaterPerHour } from '@core/storage';
 import { clampWaterGoal, formatLitres, recommendedWaterGlasses } from '@core/utils/water';
 import Stepper from '@shared/Stepper';
 import strings from './WaterCardSettings.i18n';
@@ -18,7 +18,7 @@ import StudyNote from '@shared/StudyNote';
 /**
  * The water card's own settings (#368): the daily goal in litres, which follows the amount
  * recommended for the body weight until it is changed and can be set back to it, and whether
- * the day's strenuous hours raise it (#421). Each change is saved at once.
+ * the day's strenuous hours raise it (#421) and by how much each (#438). Each change is saved at once.
  * @returns The rows
  */
 const WaterCardSettings = (): ReactElement => {
@@ -29,14 +29,16 @@ const WaterCardSettings = (): ReactElement => {
     const [ownGoal, setOwnGoal] = useState<number | null>(null);
     const [recommended, setRecommended] = useState(() => recommendedWaterGlasses(null));
     const [activityOn, setActivityOn] = useState(true);
+    const [perHour, setPerHour] = useState<number>(EXTRA_GLASSES_PER_STRENUOUS_HOUR);
 
     useEffect(() => {
         let active = true;
-        void Promise.all([loadWaterGoal(), loadBodyWeight(), loadWaterActivityOn()]).then(([storedGoal, weight, countsActivity]) => {
+        void Promise.all([loadWaterGoal(), loadBodyWeight(), loadWaterActivityOn(), loadWaterPerHour()]).then(([storedGoal, weight, countsActivity, storedPerHour]) => {
             if (!active) return;
             setOwnGoal(storedGoal);
             setRecommended(recommendedWaterGlasses(weight));
             setActivityOn(countsActivity);
+            setPerHour(storedPerHour);
         });
         return () => { active = false; };
     }, []);
@@ -50,6 +52,10 @@ const WaterCardSettings = (): ReactElement => {
     const changeActivity = (isOn: boolean): void => {
         setActivityOn(isOn);
         void saveWaterActivityOn(isOn);
+    };
+    const changePerHour = (next: number): void => {
+        setPerHour(next);
+        void saveWaterPerHour(next);
     };
 
     return (
@@ -78,7 +84,7 @@ const WaterCardSettings = (): ReactElement => {
             <View style={styles.row}>
                 <View style={styles.texts}>
                     <Text style={styles.label}>{t('activity')}</Text>
-                    <SettingHint style={styles.hint}>{t('activityHint', { litres: litres(EXTRA_GLASSES_PER_STRENUOUS_HOUR) })}</SettingHint>
+                    <SettingHint style={styles.hint}>{t('activityHint')}</SettingHint>
                 </View>
                 <Switch
                     value={activityOn}
@@ -90,6 +96,24 @@ const WaterCardSettings = (): ReactElement => {
                     testID="water-counts-activity"
                 />
             </View>
+            {activityOn ? (
+                <>
+                    <View style={styles.row}>
+                        <Text style={[styles.label, styles.texts]}>{t('perHour')}</Text>
+                        <Stepper
+                            value={t('litres', { litres: litres(perHour) })}
+                            onDecrease={() => changePerHour(perHour - 1)}
+                            onIncrease={() => changePerHour(perHour + 1)}
+                            decreaseLabel={t('less')}
+                            increaseLabel={t('more')}
+                            canDecrease={perHour > STRENUOUS_HOUR_GLASSES_LIMITS.min}
+                            canIncrease={perHour < STRENUOUS_HOUR_GLASSES_LIMITS.max}
+                            testID="water-per-hour"
+                        />
+                    </View>
+                    <SettingHint style={styles.hint}>{t('perHourHint')}</SettingHint>
+                </>
+            ) : null}
         </View>
     );
 };

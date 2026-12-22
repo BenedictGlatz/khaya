@@ -1,3 +1,4 @@
+import { EXTRA_GLASSES_PER_STRENUOUS_HOUR } from '@core/constants';
 import { loadAppSettingFromDB, saveAppSettingToDB } from '../database';
 import { ensureDbInitialized } from './ensureDb';
 import { createLogger } from '@core/logger';
@@ -6,7 +7,7 @@ import type { CaffeineSettings } from '@core/calculations/caffeine';
 import { normalizeHomeCards } from '@core/utils/homeCards';
 import { normalizeUsualSauna } from '@core/utils/sauna';
 import type { SaunaSession } from '@core/utils/sauna';
-import { clampWaterGoal } from '@core/utils/water';
+import { clampGlassesPerHour, clampWaterGoal } from '@core/utils/water';
 import { readWeekdays } from '@core/utils/weekdays';
 import type { HomeCards } from '@core/utils/homeCards';
 
@@ -16,6 +17,7 @@ const logger = createLogger('Storage:homeCards');
 const HOME_CARDS_SETTING_KEY = 'home_cards';
 const WATER_GOAL_SETTING_KEY = 'water_goal_glasses';
 const WATER_ACTIVITY_SETTING_KEY = 'water_activity';
+const WATER_PER_HOUR_SETTING_KEY = 'water_per_strenuous_hour';
 // Only read: whether the water card offered sauna days before they got a card of their own (#433).
 const SAUNA_DAYS_SETTING_KEY = 'sauna_days';
 const SAUNA_WEEKDAYS_SETTING_KEY = 'sauna_weekdays';
@@ -109,6 +111,36 @@ export const saveWaterActivityOn = async (isOn: boolean): Promise<boolean> => {
         return await saveAppSettingToDB(WATER_ACTIVITY_SETTING_KEY, isOn);
     } catch (error) {
         logger.error('Error saving whether activity raises the water goal:', error);
+        return false;
+    }
+};
+
+/**
+ * Load how much a strenuous hour adds to the water goal (#438).
+ * @returns The glasses, the rule of thumb until set
+ */
+export const loadWaterPerHour = async (): Promise<number> => {
+    try {
+        await ensureDbInitialized();
+        const stored = await loadAppSettingFromDB<unknown>(WATER_PER_HOUR_SETTING_KEY);
+        return typeof stored === 'number' && Number.isFinite(stored) ? clampGlassesPerHour(stored) : EXTRA_GLASSES_PER_STRENUOUS_HOUR;
+    } catch (error) {
+        logger.error('Error loading what a strenuous hour adds to the water goal:', error);
+        return EXTRA_GLASSES_PER_STRENUOUS_HOUR;
+    }
+};
+
+/**
+ * Save how much a strenuous hour adds to the water goal.
+ * @param glasses - The glasses
+ * @returns Success status
+ */
+export const saveWaterPerHour = async (glasses: number): Promise<boolean> => {
+    try {
+        await ensureDbInitialized();
+        return await saveAppSettingToDB(WATER_PER_HOUR_SETTING_KEY, clampGlassesPerHour(glasses));
+    } catch (error) {
+        logger.error('Error saving what a strenuous hour adds to the water goal:', error);
         return false;
     }
 };

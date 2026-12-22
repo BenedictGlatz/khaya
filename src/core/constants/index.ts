@@ -242,11 +242,14 @@ export const BODY_TEMPERATURE = 37;
 /** The most a sauna adds to the water goal, in glasses: 2 l. */
 export const MAX_SAUNA_EXTRA_GLASSES = 8;
 
-/** How many glasses more to drink per strenuous hour of the day: 0.5 l, a rule of thumb; how much people sweat varies widely (#421). */
+/** How many glasses more to drink per strenuous hour of the day until the user sets their own (#438): 0.5 l, a rule of thumb; how much people sweat varies widely (#421). */
 export const EXTRA_GLASSES_PER_STRENUOUS_HOUR = 2;
 
-/** The most the day's activity adds to the water goal, in glasses: 2 l. */
-export const MAX_ACTIVITY_EXTRA_GLASSES = 8;
+/** The smallest and largest amount a strenuous hour can add, in glasses: 0.25 to 2 l. */
+export const STRENUOUS_HOUR_GLASSES_LIMITS = { min: 1, max: 8 } as const;
+
+/** How many strenuous hours of a day raise the water goal at most: 2 l more at half a litre an hour. */
+export const MAX_COUNTED_STRENUOUS_HOURS = 4;
 
 /** Filling up to the goal on a long press: the time from one glass to the next, in ms. */
 export const WATER_FILL_STEP_MS = 110;
