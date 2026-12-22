@@ -11,6 +11,8 @@ export default defineTranslations('WaterCardSettings', {
         reset: 'Reset to the recommended {{litres}} l',
         saunaDays: 'Sauna days',
         saunaHint: 'Mark a day on the card, for {{litres}} l more',
+        everyWeek: 'Every week on',
+        everyWeekHint: 'Ticked by itself on these days. You can untick it on the card.',
     },
     de: {
         dailyGoal: 'Tagesziel',
@@ -21,5 +23,7 @@ export default defineTranslations('WaterCardSettings', {
         reset: 'Auf empfohlene {{litres}} l zurücksetzen',
         saunaDays: 'Saunatage',
         saunaHint: 'Auf der Karte markieren, für {{litres}} l mehr',
+        everyWeek: 'Jede Woche am',
+        everyWeekHint: 'An diesen Tagen von selbst angehakt. Auf der Karte kannst du das Häkchen entfernen.',
     },
 });

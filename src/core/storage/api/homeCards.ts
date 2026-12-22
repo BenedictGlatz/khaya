@@ -5,6 +5,7 @@ import { normalizeCaffeineSettings } from '@core/calculations/caffeine';
 import type { CaffeineSettings } from '@core/calculations/caffeine';
 import { normalizeHomeCards } from '@core/utils/homeCards';
 import { clampWaterGoal } from '@core/utils/water';
+import { readWeekdays } from '@core/utils/weekdays';
 import type { HomeCards } from '@core/utils/homeCards';
 
 const logger = createLogger('Storage:homeCards');
@@ -13,6 +14,7 @@ const logger = createLogger('Storage:homeCards');
 const HOME_CARDS_SETTING_KEY = 'home_cards';
 const WATER_GOAL_SETTING_KEY = 'water_goal_glasses';
 const SAUNA_DAYS_SETTING_KEY = 'sauna_days';
+const SAUNA_WEEKDAYS_SETTING_KEY = 'sauna_weekdays';
 const CAFFEINE_SETTING_KEY = 'caffeine';
 
 /**
@@ -99,6 +101,35 @@ export const saveSaunaDaysOn = async (isOn: boolean): Promise<boolean> => {
         return await saveAppSettingToDB(SAUNA_DAYS_SETTING_KEY, isOn);
     } catch (error) {
         logger.error('Error saving the sauna day setting:', error);
+        return false;
+    }
+};
+
+/**
+ * Load the weekdays that are sauna days every week (#399).
+ * @returns The weekdays as `Date.getDay()` numbers, none until set
+ */
+export const loadSaunaWeekdays = async (): Promise<number[]> => {
+    try {
+        await ensureDbInitialized();
+        return readWeekdays(await loadAppSettingFromDB<unknown>(SAUNA_WEEKDAYS_SETTING_KEY));
+    } catch (error) {
+        logger.error('Error loading the weekly sauna days:', error);
+        return [];
+    }
+};
+
+/**
+ * Save the weekdays that are sauna days every week.
+ * @param weekdays - The weekdays as `Date.getDay()` numbers
+ * @returns Success status
+ */
+export const saveSaunaWeekdays = async (weekdays: readonly number[]): Promise<boolean> => {
+    try {
+        await ensureDbInitialized();
+        return await saveAppSettingToDB(SAUNA_WEEKDAYS_SETTING_KEY, readWeekdays(weekdays));
+    } catch (error) {
+        logger.error('Error saving the weekly sauna days:', error);
         return false;
     }
 };

@@ -74,20 +74,23 @@ export const saveWaterGlasses = (date: ISODate, glasses: number): Promise<boolea
     changeDay(date, { waterGlasses: Math.max(0, Math.floor(glasses)) });
 
 /**
- * Whether a day is marked as a sauna day, with more to drink (#368).
+ * Whether the user made a day a sauna day, with more to drink (#368), or took one of the weekly ones away (#399).
  * @param date - Date in 'YYYY-MM-DD' format
- * @returns True when marked
+ * @returns Their choice, or null while the day follows the weekly sauna days
  */
-export const loadSaunaDay = async (date: ISODate): Promise<boolean> => (await loadAllDailyData())[date]?.saunaDay === true;
+export const loadSaunaDay = async (date: ISODate): Promise<boolean | null> => {
+    const chosen = (await loadAllDailyData())[date]?.saunaDay;
+    return typeof chosen === 'boolean' ? chosen : null;
+};
 
 /**
- * Mark a day as a sauna day, or take the mark away.
+ * Mark a day as a sauna day or as none, whatever the weekly sauna days say.
  * @param date - Date in 'YYYY-MM-DD' format
  * @param isSaunaDay - Whether it is one
  * @returns Save result
  */
 export const saveSaunaDay = (date: ISODate, isSaunaDay: boolean): Promise<boolean> =>
-    changeDay(date, { saunaDay: isSaunaDay ? true : undefined });
+    changeDay(date, { saunaDay: isSaunaDay });
 
 // ==================== STRESS ====================
 

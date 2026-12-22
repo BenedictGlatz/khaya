@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react-native';
-import { loadBodyWeight, loadSaunaDay, loadSaunaDaysOn, loadWaterGlasses, loadWaterGoal, saveSaunaDay, saveWaterGlasses } from '@core/storage';
+import { loadBodyWeight, loadSaunaDay, loadSaunaDaysOn, loadSaunaWeekdays, loadWaterGlasses, loadWaterGoal, saveSaunaDay, saveWaterGlasses } from '@core/storage';
 import { useWater } from './useWater';
 
 const DATE = '2026-12-20';
@@ -49,6 +49,25 @@ describe('useWater', () => {
         await act(() => result.current.reload());
         expect(result.current.saunaDay).toBeNull();
         expect(result.current.goal).toBe(8);
+    });
+
+    it('ticks a weekly sauna day by itself, unless the day says otherwise (#399)', async () => {
+        // 2026-12-20 is a Sunday.
+        jest.mocked(loadSaunaDaysOn).mockResolvedValue(true);
+        jest.mocked(loadSaunaWeekdays).mockResolvedValue([0]);
+        const { result } = renderHook(() => useWater(DATE));
+        await act(() => result.current.reload());
+        expect(result.current.saunaDay).toBe(true);
+        expect(result.current.goal).toBe(12);
+
+        act(() => result.current.toggleSaunaDay());
+        expect(saveSaunaDay).toHaveBeenCalledWith(DATE, false);
+        jest.mocked(loadSaunaDay).mockResolvedValueOnce(false);
+        await act(() => result.current.reload());
+        expect(result.current.saunaDay).toBe(false);
+
+        jest.mocked(loadSaunaDaysOn).mockResolvedValue(false);
+        jest.mocked(loadSaunaWeekdays).mockResolvedValue([]);
     });
 
     describe('filling up', () => {

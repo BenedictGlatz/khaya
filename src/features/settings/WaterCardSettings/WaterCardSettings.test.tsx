@@ -1,7 +1,7 @@
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { ThemeProvider } from '@theme/ThemeContext';
-import { loadBodyWeight, loadWaterGoal, saveSaunaDaysOn, saveWaterGoal } from '@core/storage';
+import { loadBodyWeight, loadWaterGoal, saveSaunaDaysOn, saveSaunaWeekdays, saveWaterGoal } from '@core/storage';
 import WaterCardSettings from './WaterCardSettings';
 
 const renderSettings = () => render(<ThemeProvider><WaterCardSettings /></ThemeProvider>);
@@ -29,5 +29,18 @@ describe('WaterCardSettings', () => {
         expect(saveWaterGoal).toHaveBeenLastCalledWith(11);
         fireEvent(getByTestId('sauna-days'), 'valueChange', true);
         expect(saveSaunaDaysOn).toHaveBeenCalledWith(true);
+    });
+
+    it('picks the weekly sauna days once they are switched on (#399)', async () => {
+        const { findByTestId, getByTestId, queryByTestId } = renderSettings();
+        await findByTestId('water-goal-recommended');
+        expect(queryByTestId('sauna-weekday-wed')).toBeNull();
+        fireEvent(getByTestId('sauna-days'), 'valueChange', true);
+        fireEvent.press(getByTestId('sauna-weekday-wed'));
+        fireEvent.press(getByTestId('sauna-weekday-sun'));
+        expect(saveSaunaWeekdays).toHaveBeenLastCalledWith([0, 3]);
+        expect(getByTestId('sauna-weekday-wed').props.accessibilityState).toEqual({ checked: true });
+        fireEvent.press(getByTestId('sauna-weekday-sun'));
+        expect(saveSaunaWeekdays).toHaveBeenLastCalledWith([3]);
     });
 });

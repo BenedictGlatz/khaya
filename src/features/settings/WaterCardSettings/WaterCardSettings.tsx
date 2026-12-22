@@ -8,15 +8,19 @@ import { TEXT } from '@theme/typography';
 import { MIN_TOUCH_TARGET } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
 import { SAUNA_EXTRA_GLASSES, WATER_GOAL_LIMITS } from '@core/constants';
-import { loadBodyWeight, loadSaunaDaysOn, loadWaterGoal, saveSaunaDaysOn, saveWaterGoal } from '@core/storage';
+import { loadBodyWeight, loadSaunaDaysOn, loadSaunaWeekdays, loadWaterGoal, saveSaunaDaysOn, saveSaunaWeekdays, saveWaterGoal } from '@core/storage';
 import { clampWaterGoal, formatLitres, recommendedWaterGlasses } from '@core/utils/water';
+import { toggleWeekday } from '@core/utils/weekdays';
+import DayChips, { WEEKDAYS_FROM_MONDAY } from '@shared/DayChips';
 import Stepper from '@shared/Stepper';
 import strings from './WaterCardSettings.i18n';
+
+const WEEKDAY_CHIP_SIZE = 36;
 
 /**
  * The water card's own settings (#368): the daily goal in litres, which follows the amount
  * recommended for the body weight until it is changed and can be set back to it, and whether the
- * card offers sauna days. Each change is saved at once.
+ * card offers sauna days, with the weekdays that are one every week (#399). Each change is saved at once.
  * @returns The rows
  */
 const WaterCardSettings = (): ReactElement => {
@@ -27,14 +31,16 @@ const WaterCardSettings = (): ReactElement => {
     const [ownGoal, setOwnGoal] = useState<number | null>(null);
     const [recommended, setRecommended] = useState(() => recommendedWaterGlasses(null));
     const [saunaDaysOn, setSaunaDaysOn] = useState(false);
+    const [saunaWeekdays, setSaunaWeekdays] = useState<number[]>([]);
 
     useEffect(() => {
         let active = true;
-        void Promise.all([loadWaterGoal(), loadBodyWeight(), loadSaunaDaysOn()]).then(([storedGoal, weight, saunaOn]) => {
+        void Promise.all([loadWaterGoal(), loadBodyWeight(), loadSaunaDaysOn(), loadSaunaWeekdays()]).then(([storedGoal, weight, saunaOn, weekdays]) => {
             if (!active) return;
             setOwnGoal(storedGoal);
             setRecommended(recommendedWaterGlasses(weight));
             setSaunaDaysOn(saunaOn);
+            setSaunaWeekdays(weekdays);
         });
         return () => { active = false; };
     }, []);
@@ -48,6 +54,12 @@ const WaterCardSettings = (): ReactElement => {
     const changeSaunaDays = (isOn: boolean): void => {
         setSaunaDaysOn(isOn);
         void saveSaunaDaysOn(isOn);
+    };
+
+    const changeSaunaWeekday = (weekday: number): void => {
+        const next = toggleWeekday(saunaWeekdays, weekday);
+        setSaunaWeekdays(next);
+        void saveSaunaWeekdays(next);
     };
 
     return (
@@ -87,6 +99,19 @@ const WaterCardSettings = (): ReactElement => {
                     testID="sauna-days"
                 />
             </View>
+            {saunaDaysOn ? (
+                <View style={styles.weekdays}>
+                    <Text style={styles.label}>{t('everyWeek')}</Text>
+                    <DayChips
+                        days={WEEKDAYS_FROM_MONDAY.map(day => ({ value: day.value, label: t(`common:weekday_${day.key}`), testID: `sauna-weekday-${day.key}` }))}
+                        selected={saunaWeekdays}
+                        onSelect={changeSaunaWeekday}
+                        role="checkbox"
+                        size={WEEKDAY_CHIP_SIZE}
+                    />
+                    <Text style={styles.hint}>{t('everyWeekHint')}</Text>
+                </View>
+            ) : null}
         </View>
     );
 };
@@ -107,6 +132,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     // On a narrow phone the buttons go under the label.
     goalRow: {
         flexWrap: 'wrap',
+    },
+    weekdays: {
+        gap: 8,
+        marginTop: 4,
     },
     texts: {
         flex: 1,

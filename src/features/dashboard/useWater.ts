@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { loadBodyWeight, loadSaunaDay, loadSaunaDaysOn, loadWaterGlasses, loadWaterGoal, saveSaunaDay, saveWaterGlasses } from '@core/storage';
+import { loadBodyWeight, loadSaunaDay, loadSaunaDaysOn, loadSaunaWeekdays, loadWaterGlasses, loadWaterGoal, saveSaunaDay, saveWaterGlasses } from '@core/storage';
 import { DEFAULT_WATER_GOAL_GLASSES, WATER_FILL_STEP_MS } from '@core/constants';
 import type { ISODate } from '@core/storage/types';
 import { waterGoalForDay } from '@core/utils/water';
+import { weekdayOf } from '@core/utils/weekdays';
 
 /** The way to a count further off, up to the goal or down to none, shown glass by glass. */
 export interface WaterRun {
@@ -78,13 +79,14 @@ export const useWater = (date: ISODate): WaterState => {
     useEffect(() => stopFilling, [stopFilling]);
 
     const reload = useCallback(async (): Promise<void> => {
-        const [drunk, saunaDay, ownGoal, weight, offersSauna] = await Promise.all([
-            loadWaterGlasses(date), loadSaunaDay(date), loadWaterGoal(), loadBodyWeight(), loadSaunaDaysOn(),
+        const [drunk, chosenSauna, ownGoal, weight, offersSauna, saunaWeekdays] = await Promise.all([
+            loadWaterGlasses(date), loadSaunaDay(date), loadWaterGoal(), loadBodyWeight(), loadSaunaDaysOn(), loadSaunaWeekdays(),
         ]);
         stopFilling();
         glassesRef.current = drunk;
         show(drunk);
-        setParts({ ownGoal, weight, offersSauna, saunaDay });
+        // The day's own choice wins over the weekly sauna days (#399).
+        setParts({ ownGoal, weight, offersSauna, saunaDay: chosenSauna ?? saunaWeekdays.includes(weekdayOf(date)) });
     }, [date, show, stopFilling]);
 
     const save = (glasses: number): void => {
