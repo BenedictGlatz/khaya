@@ -5,6 +5,8 @@ import {
 import { ensureDbInitialized } from './ensureDb';
 import type { DailyData, ISODate } from '../types';
 import { readCaffeineIntakes } from '@core/calculations/caffeine';
+import { readDayType } from '@core/calculations/activityWeek';
+import type { DayType } from '@core/calculations/activityWeek';
 import type { CaffeineIntake } from '@core/calculations/caffeine';
 import { toLocalISODate } from '@core/utils/dates';
 import { readStressLevel } from '@core/utils/stress';
@@ -91,6 +93,30 @@ export const loadSaunaDay = async (date: ISODate): Promise<boolean | null> => {
  */
 export const saveSaunaDay = (date: ISODate, isSaunaDay: boolean): Promise<boolean> =>
     changeDay(date, { saunaDay: isSaunaDay });
+
+// ==================== KIND OF DAY ====================
+
+/**
+ * The days the user made another kind than their weekday is, such as a training left out (#401).
+ * @returns The chosen kind by day
+ */
+export const loadDayTypes = async (): Promise<Partial<Record<ISODate, DayType>>> => {
+    const chosen: Partial<Record<ISODate, DayType>> = {};
+    for (const [date, day] of Object.entries(await loadAllDailyData())) {
+        const type = readDayType(day.dayType);
+        if (type) chosen[date] = type;
+    }
+    return chosen;
+};
+
+/**
+ * Makes a day another kind than its weekday is.
+ * @param date - Date in 'YYYY-MM-DD' format
+ * @param type - The kind, or null to follow the weekday again
+ * @returns Save result
+ */
+export const saveDayType = (date: ISODate, type: DayType | null): Promise<boolean> =>
+    changeDay(date, { dayType: type ?? undefined });
 
 // ==================== STRESS ====================
 

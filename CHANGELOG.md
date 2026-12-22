@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- - Daily activities per weekday: in the profile, make weekdays training or rest days with hours of their own. Calories follow the day, on Start, in the planner and for Claude; forecasts use the week's average (#401).
+- An activity card for Start, large or compact, to turn today into a training, rest or normal day (#401).
 - - Settings → General: switch the hints in the settings off, and switch on what studies say about protein, calories, pace, water, sauna and caffeine, with links to them (#400).
 - - Sauna days every week: pick the weekdays in the water card's settings and they are ticked by themselves. Untick a day on the card when you do not make it (#399).
 - The chameleon on Start and in the colour picker breathes and moves by itself. On the branch it looks around, wags its leaf, rocks and stretches now and then; in the picker it wags, tugs at its tongue, treads on the spot and lets go for a moment to look at you. With *reduce motion* it keeps still (#393).

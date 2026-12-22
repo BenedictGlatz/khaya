@@ -52,6 +52,24 @@ describe('get_targets', () => {
         });
     });
 
+    it('gives each weekday its own targets, and checks a changed day by what it became (#401)', async () => {
+        const hours = { sleep: 8, sitLie: 0, sit: 9, sitWalk: 3, walkStand: 2, stressful: 2 };
+        const days = ['rest', 'training', 'normal', 'training', 'normal', 'training', 'normal'];
+        const activityWeek = { on: true, training: { ...hours, sit: 7, stressful: 4 }, rest: { ...hours, sit: 11, stressful: 0 }, days };
+        await pushRecords(context.db, ME, [
+            stored(DATA_KEYS.profile, '', { name: 'Me', birthday: '1990-01-01', gender: 'M', height: 180, weight: 80, settings: { goalPhase: 'maintenance', activityWeek }, activities: hours }),
+            stored(DATA_KEYS.weightHistory, '2026-12-01', { date: '2026-12-01', weight: 80 }),
+            stored(DATA_KEYS.dailyData, '2026-12-21', { dayType: 'rest' }),
+        ]);
+        const { byWeekday } = await getTargets(context) as unknown as { byWeekday: { weekday: string; dayType: string; calories: number }[] };
+        expect(byWeekday.map(day => day.dayType)).toEqual(days);
+        const [sunday, monday, tuesday] = byWeekday;
+        expect(monday?.calories).toBeGreaterThan(tuesday?.calories ?? Infinity);
+        // 21 Dec 2026 is a Monday whose training was left out, so it counts as a rest day.
+        const checked = await checkPlanTargets(context, { start: '2026-12-21', days: 2 }) as unknown as { days: { targetCalories: number }[] };
+        expect(checked.days.map(day => day.targetCalories)).toEqual([sunday?.calories, tuesday?.calories]);
+    });
+
     it('works from the fat-free mass when a recent body fat is known, as the app does (#319)', async () => {
         await pushRecords(context.db, ME, [
             stored(DATA_KEYS.profile, '', {

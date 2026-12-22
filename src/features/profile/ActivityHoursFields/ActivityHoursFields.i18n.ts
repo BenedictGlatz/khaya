@@ -13,6 +13,11 @@ export default defineTranslations('ActivityHoursFields', {
         total: '{{hours}} / {{day}} h',
         less: 'An hour less {{activity}}',
         more: 'An hour more {{activity}}',
+        perWeekday: 'Different by weekday',
+        perWeekdayHint: 'Training and rest days get hours and calories of their own. Pick a kind of day and tap its weekdays.',
+        normal: 'Normal',
+        training: 'Training',
+        rest: 'Rest day',
     },
     de: {
         title: 'Tägliche Aktivitäten',
@@ -25,5 +30,10 @@ export default defineTranslations('ActivityHoursFields', {
         total: '{{hours}} / {{day}} h',
         less: 'Eine Stunde weniger {{activity}}',
         more: 'Eine Stunde mehr {{activity}}',
+        perWeekday: 'Je Wochentag unterschiedlich',
+        perWeekdayHint: 'Trainings- und Ruhetage bekommen eigene Stunden und Kalorien. Wähle eine Tagesart und tippe ihre Wochentage an.',
+        normal: 'Normal',
+        training: 'Training',
+        rest: 'Ruhetag',
     },
 });

@@ -2,7 +2,7 @@
 // without the storage layer.
 
 /** A card Start can show (#257). */
-export type HomeCardKey = 'phase' | 'today' | 'weight' | 'water' | 'stress' | 'caffeine';
+export type HomeCardKey = 'phase' | 'today' | 'weight' | 'water' | 'stress' | 'caffeine' | 'activity';
 
 /** Which cards Start shows, and in which order. */
 export interface HomeCards {
@@ -15,13 +15,13 @@ export interface HomeCards {
 }
 
 /** The cards that also come as a small tile. The goal phase does not: its branch is the card. */
-export const COMPACTABLE_HOME_CARDS: readonly HomeCardKey[] = ['today', 'weight', 'water', 'stress', 'caffeine'];
+export const COMPACTABLE_HOME_CARDS: readonly HomeCardKey[] = ['today', 'weight', 'water', 'stress', 'caffeine', 'activity'];
 
 /** Every card there is, in the order Start shows them at first. */
-export const HOME_CARD_KEYS: readonly HomeCardKey[] = ['phase', 'today', 'weight', 'water', 'stress', 'caffeine'];
+export const HOME_CARD_KEYS: readonly HomeCardKey[] = ['phase', 'today', 'weight', 'water', 'stress', 'caffeine', 'activity'];
 
-/** Start's cards at first: all but the optional water, stress (#317) and caffeine (#332) cards. */
-export const DEFAULT_HOME_CARDS: Readonly<HomeCards> = { order: [...HOME_CARD_KEYS], hidden: ['water', 'stress', 'caffeine'] };
+/** Start's cards at first: all but the optional water, stress (#317), caffeine (#332) and activity (#401) cards. */
+export const DEFAULT_HOME_CARDS: Readonly<HomeCards> = { order: [...HOME_CARD_KEYS], hidden: ['water', 'stress', 'caffeine', 'activity'] };
 
 const isHomeCardKey = (value: unknown): value is HomeCardKey =>
     typeof value === 'string' && (HOME_CARD_KEYS as readonly string[]).includes(value);

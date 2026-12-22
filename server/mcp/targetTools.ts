@@ -7,10 +7,11 @@
  * every tool that changes a day's meals, so it can fix a day before it says
  * the plan is done.
  */
-import { checkDayAgainstTargets, dailyTargets, normalizeProfileSettings } from '@core/calculations';
-import type { DailyTargets, DayTargetCheck, GoalPhase } from '@core/calculations';
+import { activeActivityWeek, checkDayAgainstTargets, dailyTargets, normalizeProfileSettings, readDayType } from '@core/calculations';
+import type { DailyTargets, DayTargetCheck, DayType, GoalPhase } from '@core/calculations';
 import { PLAN_CALORIE_TOLERANCE } from '@core/constants';
-import type { UserProfile } from '@core/storage/types';
+import type { ISODate, UserProfile } from '@core/storage/types';
+import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
 import { mealPrepsIn } from './mealPrepTools';
 import { MAX_PLAN_DAYS, getWeekPlan, currentBody } from './readTools';
 import { dateArgument, numberArgument } from './toolInput';
@@ -21,6 +22,9 @@ import { DATA_KEYS, WHOLE_ENTRY, readParts } from './userRecords';
 import type { ToolContext } from './userRecords';
 
 const DAYS_PER_WEEK = 7;
+const WEEKDAY_NAMES = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const;
+// A Sunday, to work out each weekday's targets from the seven days after it.
+const ANY_SUNDAY = '2026-12-20';
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -28,12 +32,18 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 /** The user's targets and what they rest on. */
 export interface UserTargets {
     goalPhase: GoalPhase;
+    /** On the average day of the week. */
     targets: DailyTargets;
+    /** On a given day; it differs from the average only while the user's weekdays differ (#401). */
+    targetsOn: (date: ISODate) => DailyTargets;
+    /** The kind of each weekday from Sunday on, or null while every day is the same. */
+    weekdayTypes: readonly DayType[] | null;
     /** The kcal the app's planner still colours as on target (Settings, per phase). */
     plannerCalorieTolerance: number;
     weight: number | null;
     /** Body fat in % the targets work from (#319), or null when there is no recent one. */
     bodyFat: number | null;
+    profile: UserProfile | null;
     /** False: profile, weight or height is missing, so these are the app's fallback targets. */
     profileComplete: boolean;
 }
@@ -44,15 +54,25 @@ export interface UserTargets {
  * @returns The targets
  */
 export const loadTargets = async (context: ToolContext): Promise<UserTargets> => {
-    const [profileParts, body] = await Promise.all([readParts(context, DATA_KEYS.profile), currentBody(context)]);
+    const [profileParts, body, days] = await Promise.all([
+        readParts(context, DATA_KEYS.profile), currentBody(context), readParts(context, DATA_KEYS.dailyData),
+    ]);
     const stored = profileParts.get(WHOLE_ENTRY);
     const profile = isObject(stored) ? (stored as unknown as UserProfile) : null;
     const settings = normalizeProfileSettings(profile?.settings);
     const weight = body.weight ?? profile?.weight ?? null;
+    const targetsOn = (date: ISODate): DailyTargets => {
+        const day = days.get(date);
+        const chosen = readDayType(isObject(day) ? day.dayType : null);
+        return dailyTargets(profile, weight, settings.goalPhase, body.bodyFat, { date, chosen });
+    };
     return {
+        targetsOn,
+        weekdayTypes: activeActivityWeek(profile)?.days ?? null,
         goalPhase: settings.goalPhase,
         targets: dailyTargets(profile, weight, settings.goalPhase, body.bodyFat),
         plannerCalorieTolerance: settings.rangeLimiters[settings.goalPhase],
+        profile,
         weight,
         bodyFat: body.bodyFat,
         profileComplete: Boolean(profile && weight && profile.height),
@@ -65,10 +85,16 @@ export const loadTargets = async (context: ToolContext): Promise<UserTargets> =>
  * @returns The targets for Claude
  */
 export const getTargets = async (context: ToolContext): Promise<unknown> => {
-    const { goalPhase, targets, plannerCalorieTolerance, weight, bodyFat, profileComplete } = await loadTargets(context);
+    const { goalPhase, targets, weekdayTypes, plannerCalorieTolerance, weight, bodyFat, profileComplete, profile } = await loadTargets(context);
+    // Each weekday's targets as planned, without a day the user changed.
+    const byWeekday = weekdayTypes?.map((dayType, weekday) => {
+        const date = toLocalISODate(addDays(fromLocalISODate(ANY_SUNDAY), weekday));
+        return { weekday: WEEKDAY_NAMES[weekday], dayType, ...dailyTargets(profile, weight, goalPhase, bodyFat, { date }) };
+    });
     return {
         goalPhase,
         ...targets,
+        ...(byWeekday ? { byWeekday } : {}),
         calorieTolerance: PLAN_CALORIE_TOLERANCE,
         plannerCalorieTolerance,
         weight,
@@ -89,12 +115,12 @@ const hasMeals = (day: PlanDay): boolean => Object.keys(day.meals).length > 0;
 
 // The days of get_week_plan, each day with meals checked against the targets.
 const checkedPlan = async (context: ToolContext, args: ToolArguments): Promise<PlanDay[]> => {
-    const [plan, { targets }] = await Promise.all([
+    const [plan, { targetsOn }] = await Promise.all([
         getWeekPlan(context, args) as Promise<{ days: PlanDay[] }>,
         loadTargets(context),
     ]);
     for (const day of plan.days) {
-        if (hasMeals(day)) day.targetCheck = checkDayAgainstTargets(day.total, targets, PLAN_CALORIE_TOLERANCE);
+        if (hasMeals(day)) day.targetCheck = checkDayAgainstTargets(day.total, targetsOn(day.date), PLAN_CALORIE_TOLERANCE);
     }
     return plan.days;
 };
@@ -127,13 +153,17 @@ export const getCheckedWeekPlan = async (context: ToolContext, args: ToolArgumen
 export const checkPlanTargets = async (context: ToolContext, args: ToolArguments): Promise<unknown> => {
     const start = dateArgument(args, 'start');
     const days = Math.round(numberArgument(args, 'days', { min: 1, max: MAX_PLAN_DAYS, fallback: DAYS_PER_WEEK }));
-    const [checked, { targets }] = await Promise.all([checkedDays(context, start, days), loadTargets(context)]);
+    const [checked, { targets, targetsOn, weekdayTypes }] = await Promise.all([checkedDays(context, start, days), loadTargets(context)]);
 
     const planned = checked.filter(hasMeals);
     const failingDays = planned.filter(day => !day.targetCheck?.meetsTargets).map(day => day.date);
     return {
+        // While the weekdays differ, each day has a calorie target of its own and the rule names the average.
         rule: { calories: targets.calories, calorieTolerance: PLAN_CALORIE_TOLERANCE, proteinAtLeast: targets.protein },
-        days: planned.map(day => ({ date: day.date, calories: day.total.calories, protein: day.total.protein, ...day.targetCheck })),
+        days: planned.map(day => ({
+            date: day.date, calories: day.total.calories, protein: day.total.protein, ...day.targetCheck,
+            ...(weekdayTypes ? { targetCalories: targetsOn(day.date).calories } : {}),
+        })),
         emptyDays: checked.filter(day => !hasMeals(day)).map(day => day.date),
         failingDays,
         allPlannedDaysMeetTargets: failingDays.length === 0,
@@ -184,7 +214,9 @@ export const TARGET_TOOLS: readonly Tool[] = [
             + 'come from any of them. Plan every day to reach at least the protein target and to come within '
             + '`calorieTolerance` kcal of the calorie target, either way. `plannerCalorieTolerance` is only how the app '
             + 'colours a day. The calorie target already holds the change of the app\'s smart calorie target, which '
-            + 'follows the weight trend.',
+            + 'follows the weight trend. With `byWeekday` the user\'s weekdays differ (training, rest or normal): plan each '
+            + 'day by its own targets there; the ones at the top are the average day. check_plan_targets knows a day the user '
+            + 'changed.',
         inputSchema: NO_ARGUMENTS,
         annotations: { readOnlyHint: true },
         run: getTargets,

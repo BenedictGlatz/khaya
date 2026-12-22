@@ -26,12 +26,13 @@ import ScreenHeader from '@shared/ScreenHeader';
 import { loadHomeCards } from '@core/storage';
 import { DEFAULT_HOME_CARDS, homeCardRows } from '@core/utils/homeCards';
 import type { HomeCardKey, HomeCards } from '@core/utils/homeCards';
-import { CaffeineTile, StressTile, TodayTile, WaterTile, WeightTile } from '@features/dashboard/CompactCards';
+import { ActivityTile, CaffeineTile, StressTile, TodayTile, WaterTile, WeightTile } from '@features/dashboard/CompactCards';
 import WaterCard from '@features/dashboard/WaterCard';
 import { useWater } from '@features/dashboard/useWater';
 import StressCard from '@features/dashboard/StressCard';
 import StressWeekSheet from '@features/dashboard/StressWeekSheet';
 import { useStress } from '@features/dashboard/useStress';
+import ActivityCard, { nextDayType } from '@features/dashboard/ActivityCard';
 import CaffeineCard from '@features/dashboard/CaffeineCard';
 import CaffeineSheet from '@features/dashboard/CaffeineSheet';
 import { useCaffeine } from '@features/dashboard/useCaffeine';
@@ -43,7 +44,7 @@ import TopFade from '@shared/TopFade';
 /**
  * The home screen: a greeting, then the cards the user keeps on Start, in their order
  * (#257): the goal phase, today's meals and what has been eaten, the weight history
- * and the optional water, stress and caffeine cards. Pulling down reloads everything.
+ * and the optional water, stress, caffeine and activity cards. Pulling down reloads everything.
  * @param props - Screen props from the navigator
  * @returns Rendered dashboard screen
  */
@@ -101,6 +102,8 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
         setRefreshing(false);
     };
 
+    const activityType = dashboard.activityDay?.type ?? null;
+
     // A card as a small tile (#331); null for one that has none.
     const renderTile = (card: HomeCardKey): ReactElement | null => {
         switch (card) {
@@ -122,6 +125,15 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                 return <StressTile key={card} level={stress.levels[today] ?? null} onPress={() => setStressWeekOpen(true)} />;
             case 'caffeine':
                 return <CaffeineTile key={card} mgInBody={caffeine.mgInBody} bedtime={caffeine.bedtime} onPress={() => setCaffeineOpen(true)} />;
+            case 'activity':
+                return (
+                    <ActivityTile
+                        key={card}
+                        type={activityType}
+                        target={dashboard.targets.calories}
+                        onPress={() => (activityType ? dashboard.setDayType(nextDayType(activityType)) : navigation.navigate('ProfileSetup'))}
+                    />
+                );
             case 'phase':
                 return null;
         }
@@ -209,6 +221,16 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                         settings={caffeine.settings}
                         onAdd={() => setCaffeineOpen(true)}
                         onOpenSettings={() => navigation.navigate('Settings', { page: 'home' })}
+                    />
+                );
+            case 'activity':
+                return (
+                    <ActivityCard
+                        key={card}
+                        day={dashboard.activityDay}
+                        target={dashboard.targets.calories}
+                        onChange={dashboard.setDayType}
+                        onOpenProfile={() => navigation.navigate('ProfileSetup')}
                     />
                 );
         }

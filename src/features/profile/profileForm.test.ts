@@ -128,6 +128,7 @@ describe('toProfileFormValues', () => {
             gymCost: '',
             weekStartDay: 0,
             activities: { sleep: '7', sitLie: '1', sit: '10', sitWalk: '2', walkStand: '2', stressful: '2' },
+            activityWeek: null,
         });
     });
 

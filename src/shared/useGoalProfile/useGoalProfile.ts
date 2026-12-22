@@ -1,11 +1,11 @@
 import { useCallback, useState } from 'react';
-import { loadUserProfile, getLatestWeight, loadWeightHistory, saveUserProfile } from '@core/storage';
+import { loadUserProfile, getLatestWeight, loadWeightHistory, saveUserProfile, loadDayTypes, saveDayType } from '@core/storage';
 import type { ISODate, UserProfile } from '@core/storage/types';
 import {
-    DEFAULT_GOAL_PHASE, currentBodyFat, datePlannedPhases, weightPlanLine, normalizePlannedPhases, phasePaces, startPlannedPhase, dailyTargets, normalizeProfileSettings, normalizeSmartTracker, resetTrackerChange,
+    DEFAULT_GOAL_PHASE, activeActivityWeek, dayTypeOn, currentBodyFat, datePlannedPhases, weightPlanLine, normalizePlannedPhases, phasePaces, startPlannedPhase, dailyTargets, normalizeProfileSettings, normalizeSmartTracker, resetTrackerChange,
 } from '@core/calculations';
 import { fromLocalISODate, toLocalISODate } from '@core/utils/dates';
-import type { DailyTargets, ForecastPoint, GoalPhase, WeighInPoint } from '@core/calculations';
+import type { DailyTargets, DayType, ForecastPoint, GoalPhase, WeighInPoint } from '@core/calculations';
 import { createLogger } from '@core/logger';
 import { defaultPhaseRange, readStoredDate } from '@core/utils/phaseDates';
 import type { PhaseRange } from '@core/utils/phaseDates';
@@ -21,12 +21,17 @@ export interface GoalProfile {
     bodyFat: number | null;
     phase: GoalPhase;
     range: PhaseRange;
+    /** Today's targets. */
     targets: DailyTargets;
+    /** What kind of day today is, and by its weekday (#401); null while every day is the same. */
+    activityDay: { type: DayType; planned: DayType } | null;
+    /** Makes today another kind of day, stored at once. */
+    setDayType: (type: DayType) => void;
     /** How many kcal off the target still count as on target, in the current phase (Settings → Profile & goals). */
     calorieTolerance: number;
     /** Start counts the day's planned meals as eaten, not only the ticked ones (Settings → General, #245). */
     countsPlanned: boolean;
-    /** The daily calorie target another phase would give, with the same profile and weight. */
+    /** Today's calorie target in another phase, with the same profile and weight. */
     caloriesFor: (phase: GoalPhase) => number;
     /** The weight as planned, from the chart's first day through this phase and the planned ones (#333, #398). */
     planLine: (weighIns: readonly WeighInPoint[], chartStart: ISODate, days: number) => ForecastPoint[];
@@ -48,6 +53,8 @@ export const useGoalProfile = (): GoalProfile => {
     const [profile, setProfile] = useState<UserProfile | null>(null);
     const [weight, setWeight] = useState<number | null>(null);
     const [bodyFat, setBodyFat] = useState<number | null>(null);
+    // The kind the user made today, or null while it follows its weekday (#401).
+    const [chosenDayType, setChosenDayType] = useState<DayType | null>(null);
     const [phase, setPhaseState] = useState<GoalPhase>(DEFAULT_GOAL_PHASE);
     // A phase with no stored dates starts today and runs twelve weeks.
     const [fallbackRange] = useState(() => defaultPhaseRange(new Date()));
@@ -67,7 +74,9 @@ export const useGoalProfile = (): GoalProfile => {
             });
             // The latest weigh-in wins: the profile's weight is the one given at setup.
             setWeight(latest?.weight ?? stored?.weight ?? null);
-            setBodyFat(currentBodyFat(await loadWeightHistory(), toLocalISODate(new Date())));
+            const todayKey = toLocalISODate(new Date());
+            setBodyFat(currentBodyFat(await loadWeightHistory(), todayKey));
+            setChosenDayType((await loadDayTypes())[todayKey] ?? null);
         } catch (error) {
             logger.error('Failed to load the profile:', error);
         }
@@ -132,16 +141,28 @@ export const useGoalProfile = (): GoalProfile => {
         });
     };
 
+    const today = { date: toLocalISODate(new Date()), chosen: chosenDayType };
+    const activityWeek = activeActivityWeek(profile);
+    const plannedType = dayTypeOn(activityWeek, { date: today.date });
+    const setDayType = (type: DayType): void => {
+        // Back to the weekday's own kind, nothing needs to be remembered.
+        const chosen = type === plannedType ? null : type;
+        setChosenDayType(chosen);
+        void saveDayType(today.date, chosen);
+    };
+
     return {
         profile,
         weight,
         bodyFat,
         phase,
         range,
-        targets: dailyTargets(profile, weight, phase, bodyFat),
+        targets: dailyTargets(profile, weight, phase, bodyFat, today),
+        activityDay: activityWeek ? { type: dayTypeOn(activityWeek, today), planned: plannedType } : null,
+        setDayType,
         calorieTolerance: normalizeProfileSettings(profile?.settings).rangeLimiters[phase],
         countsPlanned: profile?.settings.startCountsPlanned === true,
-        caloriesFor: (other: GoalPhase) => dailyTargets(profile, weight, other, bodyFat).calories,
+        caloriesFor: (other: GoalPhase) => dailyTargets(profile, weight, other, bodyFat, today).calories,
         planLine,
         reload,
         setPhase,

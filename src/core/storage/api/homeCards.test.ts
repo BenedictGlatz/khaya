@@ -16,7 +16,7 @@ describe('the cards of Start', () => {
         expect(saveAppSettingToDB).toHaveBeenCalledWith('home_cards', { order: ['today', 'phase', 'weight', 'water'], hidden: [] });
 
         jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce({ order: ['today'], hidden: [] });
-        expect(await loadHomeCards()).toEqual({ order: ['today', 'phase', 'weight', 'water', 'stress', 'caffeine'], hidden: ['water', 'stress', 'caffeine'] });
+        expect(await loadHomeCards()).toEqual({ order: ['today', 'phase', 'weight', 'water', 'stress', 'caffeine', 'activity'], hidden: ['water', 'stress', 'caffeine', 'activity'] });
     });
 });
 
