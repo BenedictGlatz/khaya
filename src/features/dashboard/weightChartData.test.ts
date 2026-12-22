@@ -1,5 +1,5 @@
 import type { WeightHistory } from '@core/storage/types';
-import { chartGeometry, latestChange, latestWeight, monthKeyOf, toChartPoints } from './weightChartData';
+import { chartGeometry, latestChange, latestWeight, monthKeyOf, toChartPoints, trendEnd } from './weightChartData';
 
 const record = (weight: number) => ({ weight, timestamp: '2026-01-01T08:00:00.000Z' });
 
@@ -89,5 +89,31 @@ describe('chartGeometry', () => {
         expect(geometry.xTicks.map(tick => tick.label)).toEqual(['13', '14', '16', '18']);
         const many = Array.from({ length: 30 }, (_, day) => ({ date: `2026-11-${String(day + 1).padStart(2, '0')}`, weight: 96 + (day % 3) / 10 }));
         expect(chartGeometry(many, { width: 320, height: 150 }, point => point.date).xTicks).toHaveLength(5);
+    });
+});
+
+describe('the forecast in the chart (#333)', () => {
+    const points = [{ date: '2026-12-01', weight: 82 }, { date: '2026-12-11', weight: 81 }];
+    const forecast = [
+        { date: '2026-12-11', weight: 81, phaseEnd: false },
+        { date: '2026-12-21', weight: 78, phaseEnd: true },
+    ];
+    const geometry = chartGeometry(points, { width: 320, height: 150 }, point => point.date.slice(8), forecast);
+
+    it('runs from the end of the curve to the right edge, within the grid', () => {
+        expect(geometry.end.x).toBeCloseTo((10 + 286) / 2);
+        expect(geometry.forecastPath).toBe(`M ${geometry.end.x.toFixed(1)} ${geometry.end.y.toFixed(1)} L 286.0 ${geometry.phaseEnds[0]?.y.toFixed(1)}`);
+        expect(geometry.phaseEnds[0]?.y).toBeLessThan(geometry.plotBottom);
+    });
+
+    it('labels its end, and leaves out labels without room', () => {
+        expect(geometry.xTicks.map(tick => tick.label)).toEqual(['01', '11', '21']);
+        const close = chartGeometry([...points, { date: '2026-12-12', weight: 81 }], { width: 320, height: 150 }, point => point.date.slice(8), forecast);
+        expect(close.xTicks.map(tick => tick.label)).toEqual(['01', '12', '21']);
+    });
+
+    it('starts where the trend ends', () => {
+        expect(trendEnd(points)).toEqual({ date: '2026-12-11', weight: 81 });
+        expect(trendEnd(points.slice(0, 1))).toBeNull();
     });
 });

@@ -5,7 +5,7 @@
  * whole; the answer gives the daily target before and after. A new phase drops
  * the smart target's change (#316), as in the app.
  */
-import { dailyTargets, normalizeGoalPhase, normalizeProfileSettings, normalizeSmartTracker, resetTrackerChange } from '@core/calculations';
+import { dailyTargets, normalizeGoalPhase, normalizeProfileSettings, normalizeSmartTracker, resetTrackerChange, startPlannedPhase } from '@core/calculations';
 import type { GoalPhase } from '@core/calculations';
 import type { UserProfile } from '@core/storage/types';
 import { toLocalISODate } from '@core/utils/dates';
@@ -38,7 +38,8 @@ const storedDay = (stored: unknown): string | null => {
 
 /**
  * set_phase: switches the goal phase and, if given, its first and last day;
- * dates left out stay as they are, as when the phase is switched in the app.
+ * dates left out stay as they are, or are the planned ones when the phase was
+ * planned next (#333), as when the phase is switched in the app.
  * @param context - Who is asking
  * @param args - `phase`, and optional `start` and `end` (YYYY-MM-DD)
  * @returns The phase, its dates and the daily calorie target before and after
@@ -57,8 +58,12 @@ export const setPhase = async (context: ToolContext, args: ToolArguments): Promi
     const profile = stored as unknown as UserProfile;
     const settings = normalizeProfileSettings(profile.settings);
 
-    const startDay = start ?? storedDay(settings.phaseStartDate);
-    const endDay = end ?? storedDay(settings.phaseEndDate);
+    // The phase planned next (#333) brings its own dates and leaves the plan, as in the app.
+    const started = startPlannedPhase(settings, phase, new Date(context.now()));
+    const newStart = start ?? started?.start ?? null;
+    const newEnd = end ?? started?.end ?? null;
+    const startDay = newStart ?? storedDay(settings.phaseStartDate);
+    const endDay = newEnd ?? storedDay(settings.phaseEndDate);
     if (startDay && endDay && endDay < startDay) throw new ToolInputError('The phase cannot end before it starts.');
 
     const newPhase = phase !== settings.goalPhase && settings.smartTracker !== undefined;
@@ -68,8 +73,9 @@ export const setPhase = async (context: ToolContext, args: ToolArguments): Promi
             ...settings,
             goalPhase: phase,
             ...(newPhase ? { smartTracker: resetTrackerChange(normalizeSmartTracker(settings.smartTracker)) } : {}),
-            ...(start ? { phaseStartDate: phaseDateToStore(start) } : {}),
-            ...(end ? { phaseEndDate: phaseDateToStore(end) } : {}),
+            ...(started ? { plannedPhases: started.plannedPhases } : {}),
+            ...(newStart ? { phaseStartDate: phaseDateToStore(newStart) } : {}),
+            ...(newEnd ? { phaseEndDate: phaseDateToStore(newEnd) } : {}),
         },
         updatedAt: new Date(context.now()).toISOString(),
     };

@@ -73,3 +73,17 @@ test('works out a body fat with the tape and keeps it with the weigh-in (#319)',
     await expect.poll(async () => (await stored<Record<string, StoredWeighIn & { bodyFat?: unknown }>>(page, '@fit_fuel_weight_history'))?.[yesterday]?.bodyFat)
         .toEqual({ percent: 16.1, source: 'tape' });
 });
+
+test('forecasts the weight through the phases planned ahead (#333)', async ({ page }) => {
+    await openApp(page, { weighInsByDayOffset: { [-3]: { weight: 80, source: 'manual' }, [-1]: { weight: 79.8, source: 'manual' } } });
+    const forecast = page.getByTestId('weight-forecast');
+    await expect(forecast).toContainText('At this pace about');
+
+    await page.getByTestId('dashboard-settings').click();
+    await page.getByTestId('settings-open-goals').click();
+    await page.getByTestId('planned-add-bulk').click();
+    await page.getByTestId('planned-weeks-0-less').click();
+    await expect(page.getByTestId('planned-weeks-0')).toContainText('11');
+    await expect.poll(async () => (await stored<{ settings: { plannedPhases?: unknown } }>(page, '@fit_fuel_user_profile'))?.settings.plannedPhases)
+        .toEqual([{ phase: 'bulk', weeks: 11 }]);
+});

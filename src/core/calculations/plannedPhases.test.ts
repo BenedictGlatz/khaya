@@ -1,0 +1,40 @@
+import { MAX_PLANNED_PHASES, datePlannedPhases, normalizePlannedPhases, startPlannedPhase } from './plannedPhases';
+import { toLocalISODate } from '@core/utils/dates';
+
+const TODAY = new Date(2026, 11, 22);
+
+describe('normalizePlannedPhases', () => {
+    it('drops what is no phase and keeps the weeks within their limits', () => {
+        expect(normalizePlannedPhases(null)).toEqual([]);
+        expect(normalizePlannedPhases([{ phase: 'cut', weeks: 8.4 }, { phase: 'nap', weeks: 3 }, 'cut', { phase: 'bulk', weeks: 99 }, { phase: 'bulk' }]))
+            .toEqual([{ phase: 'cut', weeks: 8 }, { phase: 'bulk', weeks: 52 }]);
+        expect(normalizePlannedPhases(Array.from({ length: 9 }, () => ({ phase: 'cut', weeks: 1 })))).toHaveLength(MAX_PLANNED_PHASES);
+    });
+});
+
+describe('datePlannedPhases', () => {
+    const days = (end: Date): string[] => datePlannedPhases([{ phase: 'cut', weeks: 1 }, { phase: 'bulk', weeks: 2 }], end, TODAY)
+        .flatMap(entry => [toLocalISODate(entry.start), toLocalISODate(entry.end)]);
+
+    it('lines the phases up behind the current one', () => {
+        expect(days(new Date(2026, 11, 31))).toEqual(['2027-01-01', '2027-01-07', '2027-01-08', '2027-01-21']);
+    });
+
+    it('starts today when the current phase is over', () => {
+        expect(days(new Date(2026, 10, 1))[0]).toBe('2026-12-22');
+    });
+});
+
+describe('startPlannedPhase', () => {
+    const settings = { goalPhase: 'cut', plannedPhases: [{ phase: 'bulk', weeks: 2 }, { phase: 'cut', weeks: 4 }] };
+
+    it('runs the next phase from today and takes it off the plan', () => {
+        expect(startPlannedPhase(settings, 'bulk', TODAY)).toEqual({ start: '2026-12-22', end: '2027-01-04', plannedPhases: [{ phase: 'cut', weeks: 4 }] });
+    });
+
+    it('leaves the plan alone for another phase, the running one, or without a plan', () => {
+        expect(startPlannedPhase(settings, 'maintenance', TODAY)).toBeNull();
+        expect(startPlannedPhase({ ...settings, goalPhase: 'bulk' }, 'bulk', TODAY)).toBeNull();
+        expect(startPlannedPhase(null, 'bulk', TODAY)).toBeNull();
+    });
+});

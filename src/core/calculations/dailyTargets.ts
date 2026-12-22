@@ -31,6 +31,24 @@ export const FALLBACK_TARGETS: Readonly<DailyTargets> = Object.freeze({ calories
 export const FALLBACK_AGE = 25;
 
 /**
+ * The user's total daily energy expenditure.
+ * @param profile - The stored profile, or null before setup
+ * @param weight - Current body weight in kg, or null when unknown
+ * @param bodyFatPercent - The current body fat in % (#319), or null when it is not known
+ * @returns kcal a day, or 0 while the profile or weight is missing
+ */
+export const profileTdee = (profile: UserProfile | null, weight: number | null, bodyFatPercent: number | null): number => {
+    if (!profile || !weight || !profile.height) return 0;
+    // With a known body fat the BMR comes from the fat-free mass (Katch–McArdle), else from
+    // weight, height, age and gender (Harris–Benedict).
+    const age = calculateAge(profile.birthday) || FALLBACK_AGE;
+    const bmr = bodyFatPercent === null
+        ? calculateBMR(weight, profile.height, age, profile.gender ?? 'M')
+        : calculateKatchMcArdleBMR(fatFreeMass(weight, bodyFatPercent));
+    return calculateTDEE(bmr, profile.activities);
+};
+
+/**
  * The day's targets for a phase.
  * @param profile - The stored profile, or null before setup
  * @param weight - Current body weight in kg, or null when unknown
@@ -44,16 +62,8 @@ export const dailyTargets = (
     phase: GoalPhase,
     bodyFatPercent: number | null = null,
 ): DailyTargets => {
-    if (!profile || !weight || !profile.height) return { ...FALLBACK_TARGETS };
-
-    // With a known body fat the BMR comes from the fat-free mass (Katch–McArdle), else from
-    // weight, height, age and gender (Harris–Benedict).
-    const age = calculateAge(profile.birthday) || FALLBACK_AGE;
-    const bmr = bodyFatPercent === null
-        ? calculateBMR(weight, profile.height, age, profile.gender ?? 'M')
-        : calculateKatchMcArdleBMR(fatFreeMass(weight, bodyFatPercent));
-    const tdee = calculateTDEE(bmr, profile.activities);
-    if (tdee <= 0) return { ...FALLBACK_TARGETS };
+    const tdee = profileTdee(profile, weight, bodyFatPercent);
+    if (!profile || !weight || tdee <= 0) return { ...FALLBACK_TARGETS };
 
     const settings = normalizeProfileSettings(profile.settings);
     // The smart tracker's change (#316) adds to the manual offset; the 1200 kcal floor applies to both.

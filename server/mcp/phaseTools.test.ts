@@ -82,3 +82,12 @@ describe('set_phase', () => {
         await expect(setPhase(context, { phase: 'cut' })).rejects.toThrow('no profile yet');
     });
 });
+
+describe('set_phase with phases planned ahead (#333)', () => {
+    it('starts the phase planned next with its planned length and takes it off the plan', async () => {
+        const planned = { ...profile, settings: { ...profile.settings, plannedPhases: [{ phase: 'cut', weeks: 2 }, { phase: 'bulk', weeks: 8 }] } };
+        await pushRecords(context.db, ME, [{ ...stored(DATA_KEYS.profile, WHOLE_ENTRY, planned), updatedAt: 2000 }]);
+        expect(await setPhase(context, { phase: 'cut' })).toMatchObject({ start: '2026-12-16', end: '2026-12-29' });
+        expect(await storedSettings()).toMatchObject({ goalPhase: 'cut', plannedPhases: [{ phase: 'bulk', weeks: 8 }] });
+    });
+});

@@ -98,7 +98,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **1357 tests across 243 suites, all passing.** A drop in that count means a test file
+Test baseline: **1378 tests across 246 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -237,7 +237,7 @@ src/
     ingredients/ IngredientsScreen/ AddIngredientModal/ IngredientSectionCard/ IngredientRow/
                 StockFilterTiles/ StoreSectionField/ StoreSectionPicker/
     profile/    WelcomeScreen/ ProfileSetupScreen/
-    settings/   SettingsScreen/ SettingsMenu/ ProfileHero/ WaterCardSettings/
+    settings/   SettingsScreen/ SettingsMenu/ ProfileHero/ WaterCardSettings/ PlannedPhasesSection/
   navigation/  theme/  i18n/
 ```
 

@@ -133,7 +133,7 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                     />
                 );
             case 'weight':
-                return <WeightHistory key={card} initialWeight={dashboard.weight ?? 0} />;
+                return <WeightHistory key={card} initialWeight={dashboard.weight ?? 0} forecastFrom={dashboard.forecastFrom} />;
             case 'water':
                 return (
                     <WaterCard
