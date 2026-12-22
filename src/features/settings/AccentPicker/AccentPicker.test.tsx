@@ -50,6 +50,11 @@ describe('AccentPicker', () => {
         expect(renderPicker(230).getByTestId('picker').props.accessibilityValue).toEqual({ text: 'blue' });
     });
 
+    it('draws past its box, so the leaf swinging above it is not cut off', () => {
+        const svg = renderPicker(null).getByTestId('Svg', { includeHiddenElements: true });
+        expect(svg).toHaveStyle({ overflow: 'visible' });
+    });
+
     it('moves the hue in steps for a screen reader', () => {
         const { getByTestId, onPick } = renderPicker(null);
         fireEvent(getByTestId('picker'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });

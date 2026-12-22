@@ -146,7 +146,8 @@ const AccentPicker = ({ hue, onPick, accessibilityLabel, colorName, testID }: Ac
             onAccessibilityAction={handleAccessibilityAction}
             testID={testID}
         >
-            <Svg width="100%" height="100%" viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}>
+            {/* The leaf swings a little above the box while it walks: drawn past its edge, into the card's padding. */}
+            <Svg width="100%" height="100%" viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`} style={styles.overflowVisible}>
                 <Defs>
                     <LinearGradient id={GRADIENT_ID} x1="0" y1="0" x2="1" y2="0">{stops}</LinearGradient>
                 </Defs>
@@ -185,6 +186,9 @@ const styles = StyleSheet.create({
     box: {
         width: '100%',
         aspectRatio: VIEW_WIDTH / VIEW_HEIGHT,
+    },
+    overflowVisible: {
+        overflow: 'visible',
     },
 });
 
