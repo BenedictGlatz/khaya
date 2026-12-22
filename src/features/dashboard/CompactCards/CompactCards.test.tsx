@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { ThemeProvider } from '@theme/ThemeContext';
 import { loadWeightHistory } from '@core/storage';
-import { StressTile, TodayTile, WaterTile, WeightTile } from './index';
+import { CaffeineTile, StressTile, TodayTile, WaterTile, WeightTile } from './index';
 
 const renderTile = (tile: ReactElement) => render(<ThemeProvider>{tile}</ThemeProvider>);
 
@@ -22,6 +22,12 @@ describe('the small tiles of Start', () => {
     it('names today\'s stress, or asks for it', () => {
         expect(renderTile(<StressTile level={4} onPress={jest.fn()} />).getByText('StressScale:level_4')).toBeTruthy();
         expect(renderTile(<StressTile level={null} onPress={jest.fn()} />).getByText('CompactCards:rate')).toBeTruthy();
+    });
+
+    it('shows the caffeine left and the bedtime, or that it is low enough (#332)', () => {
+        const waiting = renderTile(<CaffeineTile mgInBody={72.6} bedtime={new Date()} onPress={jest.fn()} />);
+        expect(waiting.getByText('CompactCards:bedFrom')).toBeTruthy();
+        expect(renderTile(<CaffeineTile mgInBody={0} bedtime={null} onPress={jest.fn()} />).getByText('CompactCards:bedAnyTime')).toBeTruthy();
     });
 
     it('shows the rounded calories', () => {

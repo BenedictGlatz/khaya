@@ -134,6 +134,8 @@ Fuel's own: no copied layouts, icons, colours or brand elements.
   radii, spacing, type), then screen by screen, with a chameleon as the app's mascot.
 - ✅ Choose the accent colour, and the chameleon follows (#256).
 - ✅ Choose which cards Start shows, with an optional water card (#257).
+- ✅ An optional caffeine card that suggests a bedtime (#332,
+  [ADR 0035](adr/0035-caffeine-from-half-life-and-threshold.md)).
 - ✅ A weight page to see, correct and delete the exact weigh-ins, opened from the trend on Start (#259,
   [ADR 0028](adr/0028-weigh-ins-keep-their-source-and-deletions.md)).
 

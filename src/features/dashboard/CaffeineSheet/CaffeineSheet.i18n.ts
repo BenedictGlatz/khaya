@@ -1,0 +1,41 @@
+import { defineTranslations } from '@i18n/defineTranslations';
+
+/** Texts of the sheet to log caffeine. */
+export default defineTranslations('CaffeineSheet', {
+    en: {
+        title: 'Add caffeine',
+        time: 'Time',
+        invalidTime: 'Enter a time such as 14:30',
+        yesterday: 'Yesterday',
+        drinks: 'Tap what you had',
+        mg: '{{mg}} mg',
+        espresso: 'Espresso',
+        coffee: 'Coffee, 200 ml',
+        blackTea: 'Black tea',
+        energyDrink: 'Energy drink, 250 ml',
+        energyDrinkLarge: 'Energy drink, 500 ml',
+        preWorkout: 'Pre-workout',
+        custom: 'Own amount',
+        invalidAmount: 'Enter 1 to {{max}} mg',
+        logged: 'Last entries',
+        remove: 'Delete {{name}}, {{time}}',
+    },
+    de: {
+        title: 'Koffein eintragen',
+        time: 'Uhrzeit',
+        invalidTime: 'Gib eine Uhrzeit wie 14:30 ein',
+        yesterday: 'Gestern',
+        drinks: 'Tippe an, was du hattest',
+        mg: '{{mg}} mg',
+        espresso: 'Espresso',
+        coffee: 'Kaffee, 200 ml',
+        blackTea: 'Schwarztee',
+        energyDrink: 'Energydrink, 250 ml',
+        energyDrinkLarge: 'Energydrink, 500 ml',
+        preWorkout: 'Pre-Workout',
+        custom: 'Eigene Menge',
+        invalidAmount: 'Gib 1 bis {{max}} mg ein',
+        logged: 'Letzte Einträge',
+        remove: '{{name}}, {{time}} löschen',
+    },
+});

@@ -13,3 +13,4 @@ export * from './bodyFatFormulas';
 export * from './smartTracker';
 export * from './plannedPhases';
 export * from './weightForecast';
+export * from './caffeine';

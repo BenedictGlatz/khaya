@@ -17,6 +17,10 @@ export default defineTranslations('CompactCards', {
         noChange: 'Unchanged',
         noStress: '--',
         rate: 'Rate it',
+        caffeine: 'Caffeine',
+        mg: '{{mg}} mg',
+        bedFrom: 'Bed from {{time}}',
+        bedAnyTime: 'Low enough to sleep',
     },
     de: {
         today: 'Heute',
@@ -33,5 +37,9 @@ export default defineTranslations('CompactCards', {
         noChange: 'Unverändert',
         noStress: '--',
         rate: 'Eintragen',
+        caffeine: 'Koffein',
+        mg: '{{mg}} mg',
+        bedFrom: 'Bett ab {{time}}',
+        bedAnyTime: 'Niedrig genug zum Schlafen',
     },
 });

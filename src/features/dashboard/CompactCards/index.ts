@@ -1,1 +1,1 @@
-export { StressTile, TodayTile, WaterTile, WeightTile } from './CompactCards';
+export { CaffeineTile, StressTile, TodayTile, WaterTile, WeightTile } from './CompactCards';

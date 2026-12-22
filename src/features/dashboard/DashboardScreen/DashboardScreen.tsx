@@ -26,12 +26,15 @@ import ScreenHeader from '@shared/ScreenHeader';
 import { loadHomeCards } from '@core/storage';
 import { DEFAULT_HOME_CARDS, homeCardRows } from '@core/utils/homeCards';
 import type { HomeCardKey, HomeCards } from '@core/utils/homeCards';
-import { StressTile, TodayTile, WaterTile, WeightTile } from '@features/dashboard/CompactCards';
+import { CaffeineTile, StressTile, TodayTile, WaterTile, WeightTile } from '@features/dashboard/CompactCards';
 import WaterCard from '@features/dashboard/WaterCard';
 import { useWater } from '@features/dashboard/useWater';
 import StressCard from '@features/dashboard/StressCard';
 import StressWeekSheet from '@features/dashboard/StressWeekSheet';
 import { useStress } from '@features/dashboard/useStress';
+import CaffeineCard from '@features/dashboard/CaffeineCard';
+import CaffeineSheet from '@features/dashboard/CaffeineSheet';
+import { useCaffeine } from '@features/dashboard/useCaffeine';
 import SmartTargetNote from '@features/dashboard/SmartTargetNote';
 import { useSmartTracker } from '@features/dashboard/useSmartTracker';
 import IconButton from '@shared/IconButton';
@@ -40,7 +43,7 @@ import TopFade from '@shared/TopFade';
 /**
  * The home screen: a greeting, then the cards the user keeps on Start, in their order
  * (#257): the goal phase, today's meals and what has been eaten, the weight history
- * and the optional water card. Pulling down reloads everything.
+ * and the optional water, stress and caffeine cards. Pulling down reloads everything.
  * @param props - Screen props from the navigator
  * @returns Rendered dashboard screen
  */
@@ -70,6 +73,9 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
     const stress = useStress(today);
     const { reload: reloadStress } = stress;
     const [stressWeekOpen, setStressWeekOpen] = useState(false);
+    const caffeine = useCaffeine();
+    const { reload: reloadCaffeine } = caffeine;
+    const [caffeineOpen, setCaffeineOpen] = useState(false);
     const tracker = useSmartTracker(today, reloadProfile);
     const { reload: reloadTracker } = tracker;
     const [homeCards, setHomeCards] = useState<HomeCards>(DEFAULT_HOME_CARDS);
@@ -83,14 +89,15 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
             void reloadToday();
             void reloadWater();
             void reloadStress();
+            void reloadCaffeine();
             void reloadHomeCards();
             void reloadTracker();
-        }, [reloadProfile, reloadToday, reloadWater, reloadStress, reloadHomeCards, reloadTracker]),
+        }, [reloadProfile, reloadToday, reloadWater, reloadStress, reloadCaffeine, reloadHomeCards, reloadTracker]),
     );
 
     const handleRefresh = async (): Promise<void> => {
         setRefreshing(true);
-        await Promise.all([reloadProfile(), reloadToday(), reloadWater(), reloadStress(), reloadHomeCards(), reloadTracker()]);
+        await Promise.all([reloadProfile(), reloadToday(), reloadWater(), reloadStress(), reloadCaffeine(), reloadHomeCards(), reloadTracker()]);
         setRefreshing(false);
     };
 
@@ -113,6 +120,8 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                 );
             case 'stress':
                 return <StressTile key={card} level={stress.levels[today] ?? null} onPress={() => setStressWeekOpen(true)} />;
+            case 'caffeine':
+                return <CaffeineTile key={card} mgInBody={caffeine.mgInBody} bedtime={caffeine.bedtime} onPress={() => setCaffeineOpen(true)} />;
             case 'phase':
                 return null;
         }
@@ -187,6 +196,17 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                         onOpenWeek={() => setStressWeekOpen(true)}
                     />
                 );
+            case 'caffeine':
+                return (
+                    <CaffeineCard
+                        key={card}
+                        mgInBody={caffeine.mgInBody}
+                        bedtime={caffeine.bedtime}
+                        thresholdMg={caffeine.settings.thresholdMg}
+                        onAdd={() => setCaffeineOpen(true)}
+                        onOpenSettings={() => navigation.navigate('Settings', { page: 'home' })}
+                    />
+                );
         }
     };
 
@@ -230,6 +250,13 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                 levels={stress.levels}
                 onChange={stress.setLevel}
                 onClose={() => setStressWeekOpen(false)}
+            />
+            <CaffeineSheet
+                visible={caffeineOpen}
+                intakes={caffeine.intakes}
+                onAdd={caffeine.add}
+                onRemove={caffeine.remove}
+                onClose={() => setCaffeineOpen(false)}
             />
 
             {/* Content scrolled up fades out under the status bar; drawn by the screen, so it moves with a swipe. */}

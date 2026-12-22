@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
-import { loadUserProfile, getDayNutrition, getLatestWeight, loadHomeCards, saveStressLevel, saveWaterGlasses } from '@core/storage';
+import { addCaffeineIntake, loadUserProfile, getDayNutrition, getLatestWeight, loadHomeCards, saveStressLevel, saveWaterGlasses } from '@core/storage';
 import { normalizeProfileSettings } from '@core/calculations';
 import type { RootScreenProps } from '@navigation/types';
 import { ThemeProvider } from '@theme/ThemeContext';
@@ -94,6 +94,16 @@ describe('DashboardScreen', () => {
         fireEvent.press(getByTestId('stress-open-week'));
         fireEvent.press(getByTestId('stress-all-5'));
         expect(jest.mocked(saveStressLevel).mock.calls.at(-1)?.[0]).toHaveLength(7);
+    });
+
+    it('shows the caffeine card when it is on, and logs a drink (#332)', async () => {
+        jest.mocked(loadHomeCards).mockResolvedValue({ order: ['caffeine', 'phase', 'today', 'weight', 'water', 'stress'], hidden: ['water', 'stress'] });
+        const { findByTestId, getByTestId } = renderScreen();
+        await findByTestId('caffeine-card');
+        fireEvent.press(getByTestId('caffeine-add'));
+        fireEvent.press(getByTestId('caffeine-drink-espresso'));
+        expect(addCaffeineIntake).toHaveBeenCalledWith(expect.objectContaining({ mg: 80, drink: 'espresso' }));
+        expect(getByTestId('caffeine-bedtime')).toHaveTextContent('CaffeineCard:bedFrom');
     });
 
     it('opens the settings', async () => {

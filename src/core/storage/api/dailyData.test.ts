@@ -1,5 +1,7 @@
 import { loadAllDailyDataFromDB, saveDailyDataToDB } from '../database';
-import { loadSaunaDay, loadStressLevels, loadWaterGlasses, saveSaunaDay, saveStressLevel, saveWaterGlasses } from './dailyData';
+import {
+    addCaffeineIntake, loadCaffeineIntakes, loadSaunaDay, loadStressLevels, loadWaterGlasses, removeCaffeineIntake, saveSaunaDay, saveStressLevel, saveWaterGlasses,
+} from './dailyData';
 
 jest.mock('../database', () => ({
     loadAllDailyDataFromDB: jest.fn(),
@@ -55,5 +57,27 @@ describe('stress per day', () => {
         expect(saveDailyDataToDB).toHaveBeenCalledWith('2026-12-21', { stressLevel: 5 });
         await saveStressLevel(['2026-12-20'], null);
         expect(saveDailyDataToDB).toHaveBeenLastCalledWith('2026-12-20', { waterGlasses: 3 });
+    });
+});
+
+describe('caffeine per day (#332)', () => {
+    it('files each intake under its day, keeps two added at once, and takes one back', async () => {
+        const days: Record<string, Record<string, unknown>> = { '2026-12-22': { waterGlasses: 3 } };
+        jest.mocked(loadAllDailyDataFromDB).mockImplementation(async () => ({ ...days }));
+        jest.mocked(saveDailyDataToDB).mockImplementation(async (date, data) => {
+            days[date] = data;
+            return true;
+        });
+        const late = { id: 'late', at: new Date(2026, 11, 21, 23, 30).toISOString(), mg: 80 };
+        const morning = { id: 'morning', at: new Date(2026, 11, 22, 8, 0).toISOString(), mg: 90, drink: 'coffee' as const };
+        const noon = { id: 'noon', at: new Date(2026, 11, 22, 12, 0).toISOString(), mg: 80 };
+        await Promise.all([addCaffeineIntake(late), addCaffeineIntake(morning), addCaffeineIntake(noon)]);
+        expect(days['2026-12-21']).toEqual({ caffeineIntakes: [late] });
+        expect(days['2026-12-22']).toEqual({ waterGlasses: 3, caffeineIntakes: [morning, noon] });
+        expect(await loadCaffeineIntakes(['2026-12-22', '2026-12-21'])).toEqual([noon, morning, late]);
+
+        await removeCaffeineIntake(morning);
+        await removeCaffeineIntake(noon);
+        expect(days['2026-12-22']).toEqual({ waterGlasses: 3 });
     });
 });
