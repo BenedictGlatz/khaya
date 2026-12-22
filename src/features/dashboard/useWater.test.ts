@@ -61,10 +61,12 @@ describe('useWater', () => {
             expect(saveWaterGlasses).toHaveBeenCalledTimes(1);
             expect(saveWaterGlasses).toHaveBeenCalledWith(DATE, 8);
             expect(result.current.glasses).toBe(0);
+            expect(result.current.run).toEqual({ target: 8, durationMs: 880 });
             act(() => { jest.advanceTimersByTime(110 * 3); });
             expect(result.current.glasses).toBe(3);
             act(() => { jest.advanceTimersByTime(5000); });
             expect(result.current.glasses).toBe(8);
+            expect(result.current.run).toBeNull();
             // Full already: nothing more to do.
             act(() => result.current.fillUp());
             expect(saveWaterGlasses).toHaveBeenCalledTimes(1);
@@ -77,6 +79,7 @@ describe('useWater', () => {
             act(() => result.current.empty());
             expect(saveWaterGlasses).toHaveBeenLastCalledWith(DATE, 0);
             expect(result.current.glasses).toBe(3);
+            expect(result.current.run).toEqual({ target: 0, durationMs: 330 });
             act(() => { jest.advanceTimersByTime(110); });
             expect(result.current.glasses).toBe(2);
             act(() => { jest.advanceTimersByTime(5000); });
@@ -88,6 +91,7 @@ describe('useWater', () => {
             act(() => result.current.fillUp());
             act(() => result.current.removeGlass());
             expect(result.current.glasses).toBe(7);
+            expect(result.current.run).toBeNull();
             act(() => { jest.advanceTimersByTime(5000); });
             expect(result.current.glasses).toBe(7);
         });

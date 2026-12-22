@@ -3,6 +3,7 @@ import { AccessibilityInfo, Animated } from 'react-native';
 import { act, render } from '@testing-library/react-native';
 import WaterDrop from './WaterDrop';
 import WebWaterDrop from './WaterDrop.web';
+import { levelY } from './dropShape';
 
 type Node = ReturnType<typeof render>['UNSAFE_root'];
 
@@ -57,6 +58,32 @@ describe.each([['iOS and Android', WaterDrop], ['web', WebWaterDrop]])('WaterDro
         expect(parts(UNSAFE_root, 'water-sparkle')).toHaveLength(2);
         expect(movements(UNSAFE_root)).toHaveLength(0);
         expect(timing).not.toHaveBeenCalled();
+    });
+});
+
+describe('a run up to the goal (iOS and Android, #388)', () => {
+    it('moves the water once, over the whole run, and wobbles and smiles once it has arrived', async () => {
+        const { UNSAFE_root, rerender } = await renderDrop(WaterDrop, 0);
+        const timing = jest.spyOn(Animated, 'timing');
+        const durations = () => timing.mock.calls.map(([, config]) => config.duration).filter((duration) => duration === 880 || duration === 350 || duration === 900);
+        const run = { fill: 1, durationMs: 880 };
+        for (const fill of [0, 0.25, 0.5, 0.75]) rerender(<WaterDrop fill={fill} run={run} {...DROP_PROPS} />);
+        expect(durations()).toEqual([880]);
+        expect(parts(UNSAFE_root, 'water-smile')).toHaveLength(0);
+        rerender(<WaterDrop fill={1} run={null} {...DROP_PROPS} />);
+        expect(durations()).toEqual([880, 900]);
+        expect(parts(UNSAFE_root, 'water-smile')).toHaveLength(1);
+    });
+});
+
+describe('a run (web, #388)', () => {
+    it('sends the water straight to the end of the run and takes the whole run for it', async () => {
+        const { UNSAFE_root, rerender } = await renderDrop(WebWaterDrop, 0);
+        const level = () => parts(UNSAFE_root, 'water-level')[0]?.props.style;
+        rerender(<WebWaterDrop fill={0.25} run={{ fill: 1, durationMs: 880 }} {...DROP_PROPS} />);
+        expect(level()).toEqual({ transform: `translateY(${levelY(1)}px)`, transition: 'transform 880ms ease-out' });
+        rerender(<WebWaterDrop fill={1} run={null} {...DROP_PROPS} />);
+        expect(level()).toEqual({ transform: `translateY(${levelY(1)}px)`, transition: 'transform 350ms ease-out' });
     });
 });
 

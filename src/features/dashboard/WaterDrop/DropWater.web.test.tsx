@@ -9,7 +9,7 @@ const byType = (root: ReactTestInstance, type: string): ReactTestInstance[] => r
 
 describe('DropWater (web)', () => {
     it('keeps the water inside the drop: the waves are clipped to its outline (#374)', () => {
-        const { UNSAFE_root } = render(<DropWater fill={0.5} color="#B5E550" background="#1F1D1A" />);
+        const { UNSAFE_root } = render(<DropWater fill={0.5} riseMs={350} color="#B5E550" background="#1F1D1A" />);
         const [clip] = byType(UNSAFE_root, 'clipPath');
         expect(byType(clip as ReactTestInstance, 'path')[0]?.props.d).toBe(DROP);
         const clipped = byType(UNSAFE_root, 'g').find((group: ReactTestInstance) => group.props.clipPath === `url(#${clip?.props.id})`);

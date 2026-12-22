@@ -1,5 +1,5 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
-import React from 'react';
+import React, { useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { StyleSheet, TouchableOpacity } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
@@ -39,21 +39,27 @@ const IconButton = ({
 }: IconButtonProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
+    // A button disabled under the finger never hears it lift in a browser, which then takes the next
+    // press for part of this one (#388). So it is switched off only once it is let go.
+    const [isHeld, setIsHeld] = useState(false);
+    const isOff = disabled && !isHeld;
     return (
         <TouchableOpacity
             style={[styles.button, accent ? styles.accent : null, disabled ? styles.disabled : null]}
             onPress={haptic ? withTapFeedback(onPress) : onPress}
             onLongPress={haptic ? withTapFeedback(onLongPress) : onLongPress}
-            disabled={disabled}
+            onPressIn={() => setIsHeld(true)}
+            onPressOut={() => setIsHeld(false)}
+            disabled={isOff}
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={accessibilityLabel}
             accessibilityHint={accessibilityHint}
-            accessibilityState={{ disabled, busy }}
+            accessibilityState={{ disabled: isOff, busy }}
             testID={testID}
         >
             {children}
-            {haptic && !disabled ? <HapticTap /> : null}
+            {haptic && !isOff ? <HapticTap /> : null}
         </TouchableOpacity>
     );
 };

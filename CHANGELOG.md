@@ -190,6 +190,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Water card: after holding the minus until the drop is empty, the next press counts again; and holding no longer selects text on the card (#388).
+- Water card: holding to fill up or empty moves the water in one smooth go, and the drop wobbles once when it is full, instead of starting over with every glass (#388).
 - Water card on the iPhone: the water fills the drop itself again instead of rising as a block in front of it (#374).
 - Sheets that slide up from the bottom: the page behind now fades dark in place, instead of a dark pane sliding up with the sheet (#375).
 - Sheets close only with a swipe down from their grip or header, as meant: holding a store section and dragging it down pulled the whole sheet closed (#357).
