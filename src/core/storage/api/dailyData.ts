@@ -86,13 +86,13 @@ export const loadSaunaDay = async (date: ISODate): Promise<boolean | null> => {
 };
 
 /**
- * Mark a day as a sauna day or as none, whatever the weekly sauna days say.
+ * Mark a day as a sauna day or as none, whatever the weekly sauna days say, or let it follow them again.
  * @param date - Date in 'YYYY-MM-DD' format
- * @param isSaunaDay - Whether it is one
+ * @param isSaunaDay - Whether it is one, or null to follow the weekly sauna days
  * @returns Save result
  */
-export const saveSaunaDay = (date: ISODate, isSaunaDay: boolean): Promise<boolean> =>
-    changeDay(date, { saunaDay: isSaunaDay });
+export const saveSaunaDay = (date: ISODate, isSaunaDay: boolean | null): Promise<boolean> =>
+    changeDay(date, { saunaDay: isSaunaDay ?? undefined });
 
 // ==================== ACTIVITY ====================
 

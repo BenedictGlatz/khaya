@@ -3,12 +3,13 @@ import React, { useCallback, useState } from 'react';
 import type { ReactElement } from 'react';
 import { View, StyleSheet, ScrollView, StatusBar, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useToday } from '@shared/useToday';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { LIST_ITEM_GAP, PAGE_PADDING, SECTION_GAP } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
-import { toLocalISODate, toWeekStartDay } from '@core/utils/dates';
+import { toWeekStartDay } from '@core/utils/dates';
 import type { RootScreenProps } from '@navigation/types';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import PhaseIndicator from '@features/dashboard/PhaseIndicator';
@@ -62,8 +63,8 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
     const settingsLabel = { none: t('openSettings'), waiting: t('syncWaiting'), action: t('syncAction') }[attention];
     const { reload: reloadProfile } = dashboard;
 
-    // The local calendar day the screen opened on.
-    const [today] = useState(() => toLocalISODate(new Date()));
+    // A new day loads everything below afresh, since the loads depend on it.
+    const today = useToday();
     const todayNutrition = useTodayNutrition(today);
     const { reload: reloadToday } = todayNutrition;
     // What Start counts as eaten: the ticked meals, or the whole plan when the

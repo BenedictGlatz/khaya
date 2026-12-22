@@ -45,10 +45,12 @@ interface GoalParts {
     weight: number | null;
     offersSauna: boolean;
     saunaDay: boolean;
+    /** Whether the day is one of the weekly sauna days. */
+    weeklySauna: boolean;
     countsActivity: boolean;
 }
 
-const NO_GOAL_PARTS: GoalParts = { ownGoal: DEFAULT_WATER_GOAL_GLASSES, weight: null, offersSauna: false, saunaDay: false, countsActivity: false };
+const NO_GOAL_PARTS: GoalParts = { ownGoal: DEFAULT_WATER_GOAL_GLASSES, weight: null, offersSauna: false, saunaDay: false, weeklySauna: false, countsActivity: false };
 
 /**
  * The water drunk on a day and its goal, for Start's water card (#257, #368). A tap shows at once
@@ -90,8 +92,9 @@ export const useWater = (date: ISODate, strenuousHours = 0): WaterState => {
         stopFilling();
         glassesRef.current = drunk;
         show(drunk);
+        const weeklySauna = saunaWeekdays.includes(weekdayOf(date));
         // The day's own choice wins over the weekly sauna days (#399).
-        setParts({ ownGoal, weight, offersSauna, saunaDay: chosenSauna ?? saunaWeekdays.includes(weekdayOf(date)), countsActivity });
+        setParts({ ownGoal, weight, offersSauna, saunaDay: chosenSauna ?? weeklySauna, weeklySauna, countsActivity });
     }, [date, show, stopFilling]);
 
     const save = (glasses: number): void => {
@@ -121,8 +124,11 @@ export const useWater = (date: ISODate, strenuousHours = 0): WaterState => {
     };
 
     const toggleSaunaDay = (): void => {
-        void saveSaunaDay(date, !parts.saunaDay);
-        setParts({ ...parts, saunaDay: !parts.saunaDay });
+        const saunaDay = !parts.saunaDay;
+        // Only a choice against the weekly sauna days is kept: one kept without need
+        // would win over a weekday picked in the settings later (#426).
+        void saveSaunaDay(date, saunaDay === parts.weeklySauna ? null : saunaDay);
+        setParts({ ...parts, saunaDay });
     };
 
     return {
