@@ -14,6 +14,12 @@ const MS_PER_MINUTE = 60 * 1000;
 const MS_PER_HOUR = 60 * MS_PER_MINUTE;
 const BEDTIME_STEP_MS = 5 * MS_PER_MINUTE;
 
+// 99 % of the caffeine is absorbed within 45 minutes (Institute of Medicine, ADR 0036); the rate per
+// hour that follows from it.
+const ABSORBED_SHARE = 0.99;
+const ABSORPTION_HOURS = 0.75;
+const ABSORPTION_PER_HOUR = -Math.log(1 - ABSORBED_SHARE) / ABSORPTION_HOURS;
+
 /** A drink the caffeine sheet offers with a usual amount. */
 export type CaffeineDrink = 'espresso' | 'coffee' | 'blackTea' | 'energyDrink' | 'preWorkout' | 'capsule';
 
@@ -91,34 +97,68 @@ export const readCaffeineIntakes = (value: unknown): CaffeineIntake[] => {
 };
 
 /**
- * The caffeine still in the body: each intake halves once per half-life. It counts in full from the
- * moment it is taken; the up to 45 minutes until the body has absorbed it are left out.
+ * The caffeine in the body: each intake is absorbed over about three quarters of an hour and broken
+ * down from the first minute on, so it rises quickly, peaks after some 40 minutes and then halves
+ * once per half-life (one compartment with first-order absorption, ADR 0036).
  * @param intakes - The intakes, in any order
  * @param now - The moment to work it out for; later intakes do not count
  * @param halfLifeHours - The half-life in hours
  * @returns The amount in mg
  */
 export const caffeineInBody = (intakes: readonly CaffeineIntake[], now: Date, halfLifeHours: number): number => {
+    // Far below the absorption rate for every half-life the settings allow, so the difference is never 0.
+    const breakdownPerHour = Math.LN2 / halfLifeHours;
+    const share = ABSORPTION_PER_HOUR / (ABSORPTION_PER_HOUR - breakdownPerHour);
     let total = 0;
     for (const intake of intakes) {
         const hoursSince = (now.getTime() - Date.parse(intake.at)) / MS_PER_HOUR;
-        if (hoursSince >= 0) total += intake.mg * 0.5 ** (hoursSince / halfLifeHours);
+        if (hoursSince <= 0) continue;
+        const notBrokenDown = Math.exp(-breakdownPerHour * hoursSince);
+        const notAbsorbed = Math.exp(-ABSORPTION_PER_HOUR * hoursSince);
+        total += intake.mg * share * (notBrokenDown - notAbsorbed);
     }
     return total;
 };
 
 /**
- * The earliest bedtime the caffeine suggests: when what is left has fallen to the threshold.
- * @param mgInBody - The caffeine in the body now, in mg
+ * Whether the caffeine in the body is still going up, as an intake is being absorbed.
+ * @param intakes - The intakes
+ * @param now - The current moment
+ * @param halfLifeHours - The half-life in hours
+ * @returns True while it rises
+ */
+export const isCaffeineRising = (intakes: readonly CaffeineIntake[], now: Date, halfLifeHours: number): boolean => {
+    const soon = new Date(now.getTime() + MS_PER_MINUTE);
+    return caffeineInBody(intakes, soon, halfLifeHours) > caffeineInBody(intakes, now, halfLifeHours);
+};
+
+/**
+ * The earliest bedtime the caffeine suggests: when what is left has fallen to the threshold for good.
+ * An intake just taken counts, though little of it is in the body yet.
+ * @param intakes - The intakes
  * @param now - The current moment
  * @param settings - The half-life and the threshold
- * @returns The moment, rounded up to five minutes, or null when it is low enough already
+ * @returns The moment, rounded up to five minutes, or null when it is low enough and stays so
  */
-export const caffeineBedtime = (mgInBody: number, now: Date, settings: Readonly<CaffeineSettings>): Date | null => {
-    if (mgInBody <= settings.thresholdMg) return null;
-    const hoursLeft = settings.halfLifeHours * Math.log2(mgInBody / settings.thresholdMg);
-    const moment = now.getTime() + hoursLeft * MS_PER_HOUR;
-    return new Date(Math.ceil(moment / BEDTIME_STEP_MS) * BEDTIME_STEP_MS);
+export const caffeineBedtime = (intakes: readonly CaffeineIntake[], now: Date, settings: Readonly<CaffeineSettings>): Date | null => {
+    const isTooMuchAt = (moment: number): boolean =>
+        caffeineInBody(intakes, new Date(moment), settings.halfLifeHours) > settings.thresholdMg;
+
+    // Even all of it at once would have fallen to the threshold by the latest bedtime. The hour on top
+    // covers the absorption.
+    let totalMg = 0;
+    for (const intake of intakes) totalMg += intake.mg;
+    if (totalMg <= settings.thresholdMg) return null;
+    const latestHours = settings.halfLifeHours * Math.log2(totalMg / settings.thresholdMg) + 1;
+
+    // Back from there in steps of five minutes to the last one with too much left.
+    let step = Math.ceil((now.getTime() + latestHours * MS_PER_HOUR) / BEDTIME_STEP_MS);
+    while (step * BEDTIME_STEP_MS > now.getTime()) {
+        if (isTooMuchAt((step - 1) * BEDTIME_STEP_MS)) break;
+        step--;
+    }
+    const bedtime = step * BEDTIME_STEP_MS;
+    return bedtime > now.getTime() ? new Date(bedtime) : null;
 };
 
 /**

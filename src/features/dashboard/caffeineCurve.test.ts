@@ -1,4 +1,4 @@
-import { caffeineBedtime, caffeineInBody } from '@core/calculations';
+import { caffeineBedtime } from '@core/calculations';
 import type { CaffeineIntake } from '@core/calculations';
 import { caffeineCurve } from './caffeineCurve';
 
@@ -8,20 +8,21 @@ const SIZE = { width: 320, height: 150 };
 const intakeAt = (hour: number, mg: number): CaffeineIntake => ({ id: `${hour}`, at: new Date(2026, 11, 22, hour, 0).toISOString(), mg });
 
 const curveOf = (intakes: CaffeineIntake[]) => {
-    const bedtime = caffeineBedtime(caffeineInBody(intakes, NOW, SETTINGS.halfLifeHours), NOW, SETTINGS);
+    const bedtime = caffeineBedtime(intakes, NOW, SETTINGS);
     return caffeineCurve({ intakes, now: NOW, bedtime, settings: SETTINGS }, SIZE);
 };
 // The places a path goes through.
 const pointsOf = (path: string) => [...path.matchAll(/[ML]([\d.]+) ([\d.]+)/g)].map(match => ({ x: Number(match[1]), y: Number(match[2]) }));
 
 describe('caffeineCurve', () => {
-    it('rises steeply at an intake and falls from there, on past now (#391)', () => {
+    it('rises over the first half hour after an intake and falls from there, on past now (#391, #397)', () => {
         const { pastPath, forecastPath, now } = curveOf([intakeAt(9, 200)]);
         const past = pointsOf(pastPath);
         const peak = past.reduce((highest, point) => (point.y < highest.y ? point : highest));
-        const before = past[past.indexOf(peak) - 1]!;
-        expect(before.x).toBeCloseTo(peak.x, 1);
-        expect(before.y).toBe(124);
+        // The start of the rise, on the ground, lies some 40 minutes before the peak: 264 points for 20 hours.
+        const start = past.filter(point => point.x < peak.x && point.y === 124).at(-1)!;
+        expect(peak.x - start.x).toBeGreaterThan(6);
+        expect(peak.x - start.x).toBeLessThan(12);
 
         const forecast = pointsOf(forecastPath);
         expect(forecast[0]!.x).toBeCloseTo(now.x, 0);
@@ -48,6 +49,12 @@ describe('caffeineCurve', () => {
             expect(tick.position).toBeLessThanOrEqual(SIZE.width - 46);
         }
         expect(amountTicks.length).toBeLessThanOrEqual(4);
+    });
+
+    it('goes on rising past now while an intake is being absorbed (#397)', () => {
+        const { now, forecastPath } = curveOf([intakeAt(15, 200)]);
+        expect(now.y).toBe(124);
+        expect(Math.min(...pointsOf(forecastPath).map(point => point.y))).toBeLessThan(40);
     });
 
     it('labels full hours of the clock', () => {

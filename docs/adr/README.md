@@ -37,10 +37,11 @@ after the conversation that produced it is gone.
 | [0029](0029-macro-targets-as-minimums-from-body-weight.md) | Macro targets are minimums worked out from the body weight | Accepted, protein amended by 0031 |
 | [0030](0030-body-fat-with-the-weigh-in-and-targets-from-fat-free-mass.md) | Body fat is kept with the weigh-in of its day, and the targets use the fat-free mass when it is recent | Accepted, protein amended by 0031 |
 | [0031](0031-protein-per-kg-as-a-setting.md) | The protein per kg of body weight is a setting per phase, converted through a reference body fat | Accepted |
-| [0032](0032-smart-calorie-target.md) | A smart calorie target moves the daily target from the weight trend, in small weekly steps | Accepted |
+| [0032](0032-smart-calorie-target.md) | A smart calorie target moves the daily target from the weight trend, in small weekly steps | Accepted |
 | [0033](0033-chameleon-b3-exported-drawing-data-one-logo.md) | Chameleon B3: the drawing is data exported from the design, and there is one logo | Accepted |
 | [0034](0034-weight-forecast-from-phases-planned-ahead.md) | The weight forecast follows phases planned ahead | Accepted |
 | [0035](0035-caffeine-from-half-life-and-threshold.md) | The caffeine card suggests a bedtime from a half-life and a threshold | Accepted |
+| [0036](0036-caffeine-is-absorbed-over-three-quarters-of-an-hour.md) | Caffeine is absorbed over three quarters of an hour | Accepted |
 
 ## Writing one
 

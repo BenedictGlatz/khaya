@@ -23,6 +23,8 @@ const MIN_MG_FOR_CURVE = 0.5;
 export interface CaffeineCardProps {
     /** The caffeine in the body now, in mg. */
     mgInBody: number;
+    /** Whether that is still going up, as some was just taken. */
+    rising: boolean;
     /** The earliest bedtime it suggests, or null when it is low enough already. */
     bedtime: Date | null;
     /** What was taken lately, for the curve. */
@@ -43,7 +45,7 @@ export interface CaffeineCardProps {
  * @param props - Component props, see {@link CaffeineCardProps}
  * @returns The card
  */
-const CaffeineCard = ({ mgInBody, bedtime, intakes, now, settings, onAdd, onOpenSettings }: CaffeineCardProps): ReactElement => {
+const CaffeineCard = ({ mgInBody, rising, bedtime, intakes, now, settings, onAdd, onOpenSettings }: CaffeineCardProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
@@ -56,7 +58,7 @@ const CaffeineCard = ({ mgInBody, bedtime, intakes, now, settings, onAdd, onOpen
                 <View style={styles.amountRow}>
                     <View style={styles.amount}>
                         <Text style={styles.mg} testID="caffeine-mg">{t('mg', { mg: Math.round(mgInBody) })}</Text>
-                        <Text style={styles.inBody}>{t('inBody')}</Text>
+                        <Text style={styles.inBody}>{t(rising ? 'rising' : 'inBody')}</Text>
                     </View>
                     <Button
                         title={t('add')}
@@ -66,7 +68,7 @@ const CaffeineCard = ({ mgInBody, bedtime, intakes, now, settings, onAdd, onOpen
                         testID="caffeine-add"
                     />
                 </View>
-                {mgInBody >= MIN_MG_FOR_CURVE ? <CaffeineChart intakes={intakes} now={now} bedtime={bedtime} settings={settings} /> : null}
+                {rising || mgInBody >= MIN_MG_FOR_CURVE ? <CaffeineChart intakes={intakes} now={now} bedtime={bedtime} settings={settings} /> : null}
                 <Text style={[styles.bedtime, bedtime ? null : styles.bedtimeNow]} testID="caffeine-bedtime">
                     {bedtime ? t('bedFrom', { time: momentLabel(bedtime) }) : t('bedAnyTime')}
                 </Text>

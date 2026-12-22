@@ -3,9 +3,9 @@ import { fireEvent, render } from '@testing-library/react-native';
 import { ThemeProvider } from '@theme/ThemeContext';
 import CaffeineCard from './CaffeineCard';
 
-const renderCard = (mgInBody: number, bedtime: Date | null, handlers = { onAdd: jest.fn(), onOpenSettings: jest.fn() }) => render(
+const renderCard = (mgInBody: number, bedtime: Date | null, handlers = { onAdd: jest.fn(), onOpenSettings: jest.fn() }, rising = false) => render(
     <ThemeProvider>
-        <CaffeineCard mgInBody={mgInBody} bedtime={bedtime} intakes={[]} now={new Date()} settings={{ halfLifeHours: 5, thresholdMg: 35 }} {...handlers} />
+        <CaffeineCard mgInBody={mgInBody} rising={rising} bedtime={bedtime} intakes={[]} now={new Date()} settings={{ halfLifeHours: 5, thresholdMg: 35 }} {...handlers} />
     </ThemeProvider>,
 );
 
@@ -18,6 +18,12 @@ describe('CaffeineCard', () => {
     it('shows the curve while there is caffeine in the body (#391)', () => {
         expect(renderCard(80, new Date()).getByTestId('caffeine-chart')).toBeTruthy();
         expect(renderCard(0, null).queryByTestId('caffeine-chart')).toBeNull();
+    });
+
+    it('shows the curve right after an intake too, and says that it still rises (#397)', () => {
+        const { getByTestId, getByText } = renderCard(0, new Date(), undefined, true);
+        expect(getByTestId('caffeine-chart')).toBeTruthy();
+        expect(getByText('CaffeineCard:rising')).toBeTruthy();
     });
 
     it('opens the sheet and the settings', () => {

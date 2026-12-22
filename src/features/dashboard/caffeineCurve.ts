@@ -18,6 +18,9 @@ export const CAFFEINE_CHART_PADDING = { left: 10, right: 46, top: 14, bottom: 26
 
 // The curve is drawn from this many short straight pieces, which look smooth at its size.
 const CURVE_STEPS = 96;
+// After an intake it bends much more: a piece every few minutes until the caffeine is absorbed.
+const RISE_STEP_MS = 5 * 60 * 1000;
+const RISE_STEPS = 18;
 // Room above the highest amount, as a factor.
 const HEADROOM = 1.1;
 // Steps tried in turn; the first with few enough lines or labels wins.
@@ -102,12 +105,15 @@ export const caffeineCurve = (
     const start = nowMs - CAFFEINE_HOURS_BACK * MS_PER_HOUR;
     const end = Math.max(nowMs + CAFFEINE_HOURS_AHEAD * MS_PER_HOUR, (bedtime?.getTime() ?? 0) + HOURS_AFTER_BEDTIME * MS_PER_HOUR);
 
-    // Evenly spread moments, now itself, and each intake with the moment before it, for a steep rise.
+    // Evenly spread moments, now itself, and closer ones while an intake is being absorbed.
     const moments = [nowMs];
     for (let step = 0; step <= CURVE_STEPS; step++) moments.push(start + ((end - start) * step) / CURVE_STEPS);
     for (const intake of intakes) {
         const at = Date.parse(intake.at);
-        if (at > start && at <= nowMs) moments.push(at - 1, at);
+        for (let step = 0; step <= RISE_STEPS; step++) {
+            const moment = at + step * RISE_STEP_MS;
+            if (moment > start && moment < end) moments.push(moment);
+        }
     }
     moments.sort((a, b) => a - b);
 
