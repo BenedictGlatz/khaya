@@ -16,6 +16,8 @@ export const DATA_KEYS = {
     weightHistory: '@fit_fuel_weight_history',
     weightDeletions: '@fit_fuel_weight_deletions',
     weekPresets: '@fit_fuel_week_presets',
+    /** Followed by a date: each day's slot list is an entry of its own. */
+    daySlotsPrefix: '@fit_fuel_dynamic_slots_',
 } as const;
 
 /** The part name of a record holding a whole entry. */
@@ -67,6 +69,28 @@ export const readParts = async (context: ToolContext, key: string, range?: PartR
         if (parsed !== undefined) parts.set(part, parsed);
     }
     return parts;
+};
+
+/**
+ * The stored slot lists of some days: which snacks a day has, and the order of
+ * its slots (#345). A day never changed has none.
+ * @param context - Who is asking
+ * @param range - The first and last day
+ * @returns Date → the slot keys in order
+ */
+export const readDaySlots = async (context: ToolContext, range: PartRange): Promise<Map<string, string[]>> => {
+    const prefix = DATA_KEYS.daySlotsPrefix;
+    const { results } = await context.db
+        .prepare(`SELECT data_key, value FROM sync_records
+            WHERE user = ? AND part = ? AND value IS NOT NULL AND data_key BETWEEN ? AND ?`)
+        .bind(context.user, WHOLE_ENTRY, prefix + range.from, prefix + range.to)
+        .all<{ data_key: string; value: string }>();
+    const slotsByDate = new Map<string, string[]>();
+    for (const { data_key: key, value } of results) {
+        const slots = parse(value);
+        if (Array.isArray(slots)) slotsByDate.set(key.slice(prefix.length), slots.filter(slot => typeof slot === 'string'));
+    }
+    return slotsByDate;
 };
 
 /**

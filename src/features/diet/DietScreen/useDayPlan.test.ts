@@ -98,9 +98,21 @@ describe('useDayPlan', () => {
         jest.mocked(loadDynamicSlots).mockResolvedValue(['snack1', 'snack2']);
         const { result } = renderHook(() => useDayPlan(DATE));
         await waitFor(() => expect(result.current.slotOrder).toHaveLength(5));
-        act(() => result.current.addSnack());
+        await act(() => result.current.addSnack([DATE]));
         expect(result.current.slotOrder).toEqual(['breakfast', 'lunch', 'dinner', 'snack1', 'snack2', 'snack3']);
+        expect(saveDynamicSlots).toHaveBeenCalledTimes(1);
         expect(saveDynamicSlots).toHaveBeenCalledWith(DATE, ['breakfast', 'lunch', 'dinner', 'snack1', 'snack2', 'snack3']);
+    });
+
+    it('adds a snack to every day of a week, each after the ones it has (#367)', async () => {
+        const nextDay = '2026-12-15';
+        jest.mocked(loadDynamicSlots).mockImplementation(async day => (day === nextDay ? ['breakfast', 'snack1', 'lunch', 'dinner'] : []));
+        const { result } = renderHook(() => useDayPlan(DATE));
+        await waitFor(() => expect(loadDynamicSlots).toHaveBeenCalled());
+        await act(() => result.current.addSnack([DATE, nextDay]));
+        expect(saveDynamicSlots).toHaveBeenCalledWith(DATE, ['breakfast', 'lunch', 'dinner', 'snack1']);
+        expect(saveDynamicSlots).toHaveBeenCalledWith(nextDay, ['breakfast', 'snack1', 'lunch', 'dinner', 'snack2']);
+        expect(result.current.slotOrder).toEqual(['breakfast', 'lunch', 'dinner', 'snack1']);
     });
 
     it('deletes a snack together with its meals, and stores that', async () => {
@@ -125,7 +137,7 @@ describe('useDayPlan', () => {
         expect(result.current.slotOrder).toEqual(['breakfast', 'snack1', 'lunch', 'dinner']);
         expect(saveDynamicSlots).toHaveBeenLastCalledWith(DATE, ['breakfast', 'snack1', 'lunch', 'dinner']);
         // A new snack goes to the end, after dinner.
-        act(() => result.current.addSnack());
+        await act(() => result.current.addSnack([DATE]));
         expect(result.current.slotOrder).toEqual(['breakfast', 'snack1', 'lunch', 'dinner', 'snack2']);
     });
 });

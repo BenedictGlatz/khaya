@@ -72,10 +72,20 @@ describe('DietScreen', () => {
     });
 
     it('adds the first snack slot from the floating button', async () => {
-        const { getByLabelText } = renderScreen();
+        const { getByLabelText, getByTestId } = renderScreen();
         await waitFor(() => expect(loadDynamicSlots).toHaveBeenCalled());
         fireEvent.press(getByLabelText('DietScreen:addSnack'));
+        fireEvent.press(getByTestId('add-snack-day'));
         await waitFor(() => expect(saveDynamicSlots).toHaveBeenCalledWith(expect.any(String), ['breakfast', 'lunch', 'dinner', 'snack1']));
+    });
+
+    it('adds a snack to all seven days of the week (#367)', async () => {
+        const { getByLabelText, getByTestId } = renderScreen();
+        await waitFor(() => expect(loadDynamicSlots).toHaveBeenCalled());
+        fireEvent.press(getByLabelText('DietScreen:addSnack'));
+        fireEvent.press(getByTestId('add-snack-week'));
+        await waitFor(() => expect(saveDynamicSlots).toHaveBeenCalledTimes(7));
+        expect(new Set(jest.mocked(saveDynamicSlots).mock.calls.map(([date]) => date)).size).toBe(7);
     });
 
     describe('ticking off a day or the week (#245)', () => {

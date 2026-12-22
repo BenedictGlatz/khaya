@@ -9,7 +9,8 @@ import type { Dish, Ingredient, WeightHistory } from '@core/storage/types';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
 import { dateArgument, numberArgument } from './toolInput';
 import type { ToolArguments } from './toolInput';
-import { DATA_KEYS, WHOLE_ENTRY, readList, readParts } from './userRecords';
+import { slotOrderForDay } from '@core/utils/mealSlotOrder';
+import { DATA_KEYS, WHOLE_ENTRY, readDaySlots, readList, readParts } from './userRecords';
 import type { ToolContext } from './userRecords';
 import { loadDishHabits } from './slotHabits';
 import { readDishMealKind } from '@core/utils/dishMealKind';
@@ -165,8 +166,10 @@ export const getWeekPlan = async (context: ToolContext, args: ToolArguments): Pr
         dates.push(toLocalISODate(addDays(fromLocalISODate(start), offset)));
     }
 
-    const [plans, dishes, ingredients] = await Promise.all([
-        readParts(context, DATA_KEYS.mealPlans, { from: dates[0] ?? start, to: dates[dates.length - 1] ?? start }),
+    const range = { from: dates[0] ?? start, to: dates[dates.length - 1] ?? start };
+    const [plans, daySlots, dishes, ingredients] = await Promise.all([
+        readParts(context, DATA_KEYS.mealPlans, range),
+        readDaySlots(context, range),
         loadDishes(context),
         loadIngredients(context),
     ]);
@@ -177,9 +180,17 @@ export const getWeekPlan = async (context: ToolContext, args: ToolArguments): Pr
         const stored = plans.get(date);
         const meals: Record<string, unknown[]> = {};
         const total: Nutrition = { calories: 0, protein: 0, carbs: 0, fat: 0, price: 0 };
+        // The day's meals by slot; then listed in the order the planner shows them, empty snacks too (#355).
+        const planned = new Map<string, Record<string, unknown>[]>();
         for (const [slot, slotValue] of Object.entries(isObject(stored) ? stored : {})) {
             const entries = slotEntries(slotValue);
-            if (entries.length === 0) continue;
+            if (entries.length > 0) planned.set(slot, entries);
+        }
+        const slots = slotOrderForDay(daySlots.get(date) ?? [], Object.fromEntries(planned));
+        const unknownSlots = [...planned.keys()].filter(slot => !slots.includes(slot));
+        for (const slot of [...slots, ...unknownSlots]) {
+            const entries = planned.get(slot);
+            if (!entries) continue;
             meals[slot] = entries.map(entry => {
                 const oneOff = isOneOff(entry.oneOff) ? entry.oneOff : undefined;
                 const dish = oneOff ? undefined : dishesById.get(entry.dishId as number);
@@ -219,7 +230,7 @@ export const getWeekPlan = async (context: ToolContext, args: ToolArguments): Pr
                 };
             });
         }
-        return { date, meals, total: roundedMacros(total) };
+        return { date, slots, meals, total: roundedMacros(total) };
     });
     return { days };
 };

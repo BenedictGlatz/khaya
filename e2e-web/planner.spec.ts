@@ -209,6 +209,8 @@ test('a snack is dragged from after dinner to between breakfast and lunch, and k
     await openApp(page, LUNCH_TODAY);
     await openTab(page, 'planner', 'screen-diet');
     await page.getByLabel('Add snack').click();
+    await settled(page.getByTestId('add-snack-day'));
+    await page.getByTestId('add-snack-day').click();
     const snack = page.getByTestId('slot-heading-snack1');
     await settled(snack);
     const slotOrder = () => page.getByTestId(/^slot-(breakfast|lunch|dinner|snack\d+)$/).evaluateAll(
@@ -230,4 +232,22 @@ test('a snack is dragged from after dinner to between breakfast and lunch, and k
     await page.reload();
     await openTab(page, 'planner', 'screen-diet');
     await expect.poll(slotOrder).toEqual(['slot-breakfast', 'slot-snack1', 'slot-lunch', 'slot-dinner']);
+});
+
+// Added to the whole week, a snack is deleted day by day (#367).
+test('a snack is added to the whole week, and deleting it leaves the other days alone', async ({ page }) => {
+    await openApp(page, KITCHEN);
+    await openTab(page, 'planner', 'screen-diet');
+    await page.getByLabel('Add snack').click();
+    await settled(page.getByTestId('add-snack-week'));
+    await page.getByTestId('add-snack-week').click();
+    await expect(page.getByTestId('slot-snack1')).toBeVisible();
+    const daysWithSnack = () => page.evaluate(() => Object.keys(localStorage)
+        .filter(key => key.startsWith('@fit_fuel_dynamic_slots_') && localStorage.getItem(key)?.includes('snack1')).length);
+    await expect.poll(daysWithSnack).toBe(7);
+
+    await page.getByLabel('Delete snack').click();
+    await page.getByTestId('alert-confirm').click();
+    await expect(page.getByTestId('slot-snack1')).toHaveCount(0);
+    await expect.poll(daysWithSnack).toBe(6);
 });

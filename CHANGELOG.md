@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Planner: *Add snack* asks whether the snack is for the shown day only or for the whole week. Deleting a snack takes it from the shown day only (#367).
+- Claude sees the order of a day's meals and its empty snacks, as the planner shows them (#355).
 - The chameleon on Start blinks now and then, and is happy when you tap or stroke it: it closes its eyes, snuggles down and little hearts rise (#364).
 - Planner: a snack is added after dinner and can then be moved before, between or after the main meals: hold its name and drag it. Each day keeps its own order (#345).
 - Sheets that slide up from the bottom close with a swipe down from their top (grip or header), as the planner's meal sheet, the phase, weigh-in and calendar sheets, and the dish and ingredient forms; a short pull springs back (#348).

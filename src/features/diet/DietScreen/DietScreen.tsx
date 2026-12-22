@@ -24,12 +24,14 @@ import DishPickerModal from '@features/diet/DishPickerModal';
 import PortionSliderModal from '@features/diet/PortionSliderModal';
 import OneOffMealModal from '@features/diet/OneOffMealModal';
 import CalendarModal from '@features/diet/CalendarModal';
+import AddSnackSheet from '@features/diet/AddSnackSheet';
 import PresetMenuModal from '@features/diet/PresetMenuModal';
 import { LayersIcon } from '@features/diet/DietIcons';
 import ScreenHeader from '@shared/ScreenHeader';
 import IconButton from '@shared/IconButton';
 import FloatingAddButton from '@shared/FloatingAddButton';
-import { isMainMealSlot, toPlannerSlot } from '@features/diet/mealSlots';
+import { isMainMealSlot } from '@core/utils/mealSlotOrder';
+import { toPlannerSlot } from '@features/diet/mealSlots';
 import { eatenState, sumDay } from '@features/diet/plannerTotals';
 import { usePlannerProfile } from './usePlannerProfile';
 import { usePlannerWeek } from './usePlannerWeek';
@@ -40,12 +42,13 @@ import strings from './DietScreen.i18n';
 import TopFade from '@shared/TopFade';
 
 /** Which dialog is open, if any. */
-type OpenDialog = 'calendar' | 'presets' | null;
+type OpenDialog = 'calendar' | 'presets' | 'addSnack' | null;
 
 /**
  * The meal planner: a week of days, the selected day's meals by slot, and the
  * day's and week's totals against their targets. Dishes are added per slot;
- * snack slots are added with the floating button and deleted per day.
+ * snack slots are added with the floating button, to one day or the whole week,
+ * and deleted per day.
  * @returns Rendered planner screen
  */
 const DietScreen = (): ReactElement => {
@@ -216,7 +219,7 @@ const DietScreen = (): ReactElement => {
                 </View>
             </ScrollView>
 
-            <FloatingAddButton onPress={day.addSnack} accessibilityLabel={t('addSnack')} />
+            <FloatingAddButton onPress={() => setOpenDialog('addSnack')} accessibilityLabel={t('addSnack')} />
 
 
             <PortionSliderModal
@@ -263,6 +266,16 @@ const DietScreen = (): ReactElement => {
                 selectedDate={selectedDate}
                 todayDate={toLocalISODate(new Date())}
                 onSelectDate={plannerWeek.goToDate}
+                onClose={() => setOpenDialog(null)}
+            />
+            <AddSnackSheet
+                visible={openDialog === 'addSnack'}
+                date={selectedDate}
+                weekDates={week.map(weekDay => weekDay.date)}
+                onAdd={dates => {
+                    setOpenDialog(null);
+                    void day.addSnack(dates);
+                }}
                 onClose={() => setOpenDialog(null)}
             />
             <PresetMenuModal

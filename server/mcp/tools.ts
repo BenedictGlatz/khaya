@@ -95,7 +95,7 @@ export const TOOLS: readonly Tool[] = withTargetChecks([
         name: 'get_week_plan',
         title: 'Planned meals',
         description: 'The meals planned for some days in a row, by slot, each with its portions, nutrition and whether '
-            + 'it was eaten, plus each day\'s totals. A dish with `tuning` was adjusted for that meal: those ingredients '
+            + 'it was eaten, plus each day\'s totals. `slots` is the order the user\'s planner shows the day in, empty snacks included. A dish with `tuning` was adjusted for that meal: those ingredients '
             + 'have their own grams per portion (0: left out), the rest is as in the dish. A meal with `oneOff` has no dish, '
             + 'only its name and nutrition. mealPreps: dishes cooked once for several days, with what to cook on cookOn.',
         inputSchema: {

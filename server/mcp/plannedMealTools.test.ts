@@ -49,6 +49,23 @@ beforeEach(async () => {
     ]);
 });
 
+describe('get_week_plan and the order of a day', () => {
+    it('lists the slots as the planner shows them, with an empty snack, and the meals in that order (#355)', async () => {
+        await pushRecords(context.db, ME, [
+            stored(`${DATA_KEYS.daySlotsPrefix}${DATE}`, '', ['breakfast', 'snack1', 'lunch', 'snack2', 'dinner']),
+            stored(DATA_KEYS.mealPlans, DATE, {
+                lunch: [{ entryId: 'e1', dishId: 7, servingsEaten: 1, consumedAt: null }],
+                snack1: [{ entryId: 'e2', oneOff: doener, servingsEaten: 1, consumedAt: null }],
+            }),
+        ].map(record => ({ ...record, updatedAt: 2000 })));
+        const result = await getWeekPlan(context, { start: DATE, days: 2 }) as { days: { slots: string[]; meals: Record<string, unknown> }[] };
+        expect(result.days[0]?.slots).toEqual(['breakfast', 'snack1', 'lunch', 'snack2', 'dinner']);
+        expect(Object.keys(result.days[0]?.meals ?? {})).toEqual(['snack1', 'lunch']);
+        // A day never changed has the main meals only.
+        expect(result.days[1]?.slots).toEqual(['breakfast', 'lunch', 'dinner']);
+    });
+});
+
 describe('get_week_plan with tuned and one-off meals', () => {
     it('reports the tuned amounts and the one-off meal, and counts both', async () => {
         const result = await getWeekPlan(context, { start: DATE, days: 1 }) as {

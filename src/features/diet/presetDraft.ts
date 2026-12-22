@@ -7,7 +7,7 @@
  */
 import { MEAL_SLOT_ORDER } from '@core/constants';
 import type { MealSlot, WeekPresetDays } from '@core/storage/types';
-import { nextSnackKey, isSnackSlot, sortSnackKeys } from '@features/diet/mealSlots';
+import { nextSnackKey, isSnackSlot, sortSnackKeys } from '@core/utils/mealSlotOrder';
 
 /** A preset's dishes by day and slot, as one built from scratch holds them: plain dish ids. */
 export type DraftDays = Record<string, Record<MealSlot, number[]>>;
