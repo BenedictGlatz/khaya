@@ -63,17 +63,27 @@ describe('weightPlanLine (#398)', () => {
         expect(Math.abs((line({ weighIns: heavy })[1]?.weight ?? 0) - 79.9)).toBeLessThan(0.05);
     });
 
-    it('starts with the chart in a longer phase, and with the phase in a new one', () => {
+    it('starts with the chart in a longer phase, or without a stored start', () => {
         expect(line({ chartStart: dayOf(10) })[0]).toMatchObject({ date: dayOf(10), weight: expect.closeTo(81.1) });
-        expect(line({ phaseStart: new Date(2026, 11, 10) })[0]?.date).toBe(dayOf(10));
         // Without a stored start it runs through the whole chart.
         expect(line({ phaseStart: null, chartStart: dayOf(3) })[0]?.date).toBe(dayOf(3));
+    });
+
+    it('follows the average weight before the phase, from the first day of the chart (#417)', () => {
+        // Around 84 kg in autumn and 82 kg in November, each with an odd day; the cut begins on 1 December.
+        const autumn = [['2026-09-20', 84], ['2026-09-25', 87], ['2026-09-30', 84], ['2026-11-14', 82], ['2026-11-16', 79], ['2026-11-18', 82]] as const;
+        const points = line({ weighIns: [...autumn.map(([date, weight]) => ({ date, weight })), ...weighIns], chartStart: '2026-09-20' });
+        expect(points.slice(0, 4).map(point => [point.date, Number(point.weight.toFixed(1))])).toEqual([
+            ['2026-09-20', 84], ['2026-11-15', 82], [dayOf(1), 82], [dayOf(22), 79.9],
+        ]);
+        // No weigh-in before the phase on record: level with where the plan starts.
+        expect(line({ chartStart: '2026-11-25' })[0]).toMatchObject({ date: '2026-11-25', weight: expect.closeTo(82) });
     });
 
     it('leans on the latest weigh-ins before a phase that has just begun', () => {
         const flat = [18, 19, 20, 21].map(day => ({ date: dayOf(day), weight: 80 }));
         const points = line({ phaseStart: TODAY, weighIns: [...flat, { date: dayOf(22), weight: 82 }] });
-        expect(points[0]).toMatchObject({ date: dayOf(22), weight: 80 });
+        expect(points.find(point => point.date === dayOf(22))).toMatchObject({ weight: 80 });
     });
 
     it('is empty without weigh-ins or a pace', () => {

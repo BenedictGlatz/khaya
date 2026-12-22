@@ -45,6 +45,7 @@ after the conversation that produced it is gone.
 | [0037](0037-the-weight-plan-is-a-line-among-the-weigh-ins.md) | The weight plan is a line among the weigh-ins | Accepted |
 | [0038](0038-activity-hours-by-kind-of-day.md) | Activity hours by kind of day: normal, training or rest | Accepted |
 | [0039](0039-the-app-is-called-khaya.md) | The app is called Khaya; stored names and addresses keep the first name | Accepted |
+| [0040](0040-the-plan-line-follows-the-average-before-the-phase.md) | The plan line follows the average weight before the phase | Accepted |
 
 ## Writing one
 

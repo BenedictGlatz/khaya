@@ -1,6 +1,6 @@
 # 0037. The weight plan is a line among the weigh-ins
 
-- **Status:** Accepted; replaces where the line of [ADR 0034](0034-weight-forecast-from-phases-planned-ahead.md) starts
+- **Status:** Accepted; replaces where the line of [ADR 0034](0034-weight-forecast-from-phases-planned-ahead.md) starts. Before the phase, see [ADR 0040](0040-the-plan-line-follows-the-average-before-the-phase.md)
 - **Date:** 2026-12-22
 
 ## Context
