@@ -7,7 +7,7 @@ describe('prepareBackup', () => {
     const now = new Date(2026, 11, 13, 12, 0, 0);
 
     it('names the file after the local date', () => {
-        expect(prepareBackup(contents, now, '1.0.0').fileName).toBe('fitfuel-backup-2026-12-13.json');
+        expect(prepareBackup(contents, now, '1.0.0').fileName).toBe('khaya-backup-2026-12-13.json');
     });
 
     it('wraps the data with what a restore needs to recognise it', () => {

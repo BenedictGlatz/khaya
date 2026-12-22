@@ -19,7 +19,7 @@ flowchart LR
         look(["Choose theme and language"])
         shoppingDay(["Set the shopping day<br/>(the planner's week start)"])
         connect(["Connect Claude<br/>(GitHub sign-in)"])
-        planner(["Use the Fit Fuel tools"])
+        planner(["Use the Khaya tools"])
     end
 
     you --- signIn & syncStatus & syncNow & firstSync & backup & clearAll
@@ -33,5 +33,5 @@ flowchart LR
 Notes:
 
 - The native app keeps its data on the device and does not sync (ADR 0013).
-- *Use the Fit Fuel tools* is everything Claude does in the other diagrams; its changes reach a
+- *Use the Khaya tools* is everything Claude does in the other diagrams; its changes reach a
   device on that device's next sync.

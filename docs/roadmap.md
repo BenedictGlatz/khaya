@@ -1,6 +1,6 @@
 # Roadmap
 
-Where Fit Fuel is going, in order. Each milestone has a goal and a "done when" so it is clear when
+Where Khaya is going, in order. Each milestone has a goal and a "done when" so it is clear when
 to move on. The concrete next tasks are GitHub issues in the milestone of the same name; the reasons behind the
 big choices live in [adr/](adr/).
 
@@ -25,7 +25,7 @@ Done when: `npm run lint` shows 0 problems (genuine ones fixed, false positives 
 reason), no source file is over 400 lines, no `.js` file is left in `src/` (`allowJs` off), and
 `npm run typecheck` and all tests pass.
 
-## M2 — Fit Fuel on the iPhone, free ✅
+## M2 — Khaya on the iPhone, free ✅
 
 Goal: the app runs on the owner's iPhone without a Mac and without paying.
 
@@ -121,7 +121,7 @@ Goal: the owner talks to Claude in the Claude app and the meal plan changes. See
 - ✅ Day and week check-off (#245): tick a whole day or week in the planner (and through `check_meal`), eaten meals take from the stock (ADR 0021), and Start can count the plan as eaten.
 
 Done when: "plan next week's dinners from my dishes, around 700 kcal each" in the Claude app results
-in a correct plan in Fit Fuel after a refresh.
+in a correct plan in Khaya after a refresh.
 
 ## M8 — Design refresh ⏳
 

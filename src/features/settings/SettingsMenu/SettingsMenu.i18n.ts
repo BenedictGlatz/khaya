@@ -24,7 +24,7 @@ export default defineTranslations('SettingsMenu', {
         syncDone: 'Up to date',
         syncWaitingShort: 'Waiting',
         syncActionShort: 'Needs you',
-        app: 'Fit Fuel',
+        app: 'Khaya',
         version: 'Version',
     },
     de: {
@@ -49,7 +49,7 @@ export default defineTranslations('SettingsMenu', {
         syncDone: 'Aktuell',
         syncWaitingShort: 'Wartet',
         syncActionShort: 'Braucht dich',
-        app: 'Fit Fuel',
+        app: 'Khaya',
         version: 'Version',
     },
 });

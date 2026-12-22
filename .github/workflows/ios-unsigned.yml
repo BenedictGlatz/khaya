@@ -53,7 +53,7 @@ jobs:
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
-            -archivePath build/FitFuel.xcarchive \
+            -archivePath build/Khaya.xcarchive \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
@@ -63,14 +63,14 @@ jobs:
       - name: Package the .ipa
         run: |
           mkdir -p build/Payload
-          cp -R build/FitFuel.xcarchive/Products/Applications/*.app build/Payload/
+          cp -R build/Khaya.xcarchive/Products/Applications/*.app build/Payload/
           cd build
-          zip -qry FitFuel-unsigned.ipa Payload
-          ls -lh FitFuel-unsigned.ipa
+          zip -qry Khaya-unsigned.ipa Payload
+          ls -lh Khaya-unsigned.ipa
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: FitFuel-unsigned-ipa
-          path: build/FitFuel-unsigned.ipa
+          name: Khaya-unsigned-ipa
+          path: build/Khaya-unsigned.ipa
           retention-days: 30
           if-no-files-found: error

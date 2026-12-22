@@ -121,7 +121,7 @@ export const BIRTHDAY_PICKER_START_AGE = 30;
 /**
  * Milliseconds after returning to the app before the weight is fetched a second
  * time: the Apple Health Shortcut sends a weigh-in about 5 s after the scale app
- * is left, so a quick switch to Fit Fuel would otherwise miss it.
+ * is left, so a quick switch to Khaya would otherwise miss it.
  */
 export const WEIGHT_RECHECK_AFTER_RESUME_MS = 10000;
 

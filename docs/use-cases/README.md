@@ -1,6 +1,6 @@
 # Use cases
 
-What people (and Claude) do with Fit Fuel, one diagram per area of the app. Read them to see what
+What people (and Claude) do with Khaya, one diagram per area of the app. Read them to see what
 exists, what is planned and who does what, before going into the code or the
 [architecture](../architecture/README.md).
 
@@ -13,7 +13,7 @@ exists, what is planned and who does what, before going into the code or the
 
 ## How to read them
 
-- **You** is the person using the app; **Claude** acts through the Fit Fuel connector (MCP, see
+- **You** is the person using the app; **Claude** acts through the Khaya connector (MCP, see
   [claude-integration.md](../architecture/claude-integration.md)) on the same data.
 - A solid box is a use case that works today. A **dashed** box is planned or an idea; it links
   to its issue once there is one.

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "fit-fuel-mobile",
+    "name": "Khaya",
     "slug": "fit-fuel-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -26,8 +26,8 @@
       "edgeToEdgeEnabled": true
     },
     "web": {
-      "name": "Fit Fuel",
-      "shortName": "Fit Fuel",
+      "name": "Khaya",
+      "shortName": "Khaya",
       "favicon": "./assets/favicon.png",
       "themeColor": "#131210",
       "backgroundColor": "#131210"

@@ -1,11 +1,11 @@
 # Architecture diagrams
 
-The big picture of Fit Fuel, as Mermaid diagrams. GitHub and VS Code (with a Mermaid preview
+The big picture of Khaya, as Mermaid diagrams. GitHub and VS Code (with a Mermaid preview
 extension) render them directly.
 
 | Diagram | Shows | Status |
 |---|---|---|
-| [system-context.md](system-context.md) | Fit Fuel, the user, Claude and every outside system it talks to | Current + target |
+| [system-context.md](system-context.md) | Khaya, the user, Claude and every outside system it talks to | Current + target |
 | [app-layers.md](app-layers.md) | How the app is built inside: entry point, providers, features, storage | Current |
 | [data-model.md](data-model.md) | The SQLite tables and how they relate; how the web app and the cloud keep the same data | Current |
 | [claude-integration.md](claude-integration.md) | Claude editing meal plans through the MCP server, syncing each user's data, and who may get in | Target |
