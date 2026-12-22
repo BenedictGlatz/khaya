@@ -107,6 +107,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The loading screen turns from the lime of the app icon to your accent colour before the app opens, through the colours in between (#435).
 - The compact caffeine tile says *Bed any time* instead of a text too long for it (#431).
 - The bottom bar stands still while the settings, the profile and the weight log slide in and out; the weight log has it now too (#429).
 - Pages reach down to the bottom bar: the empty strip above it on the iPhone is gone (#424).

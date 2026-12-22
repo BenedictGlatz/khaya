@@ -130,6 +130,21 @@ export const deriveAccent = (hue: number, isDarkMode: boolean): AccentColors => 
 export const applyAccent = (theme: ThemeColors, hue: number | null, isDarkMode: boolean): ThemeColors =>
     hue === null ? theme : { ...theme, ...deriveAccent(hue, isDarkMode) };
 
+/**
+ * A hue on the way from one to another, the shorter way round the colour wheel: a colour changing
+ * along it stays as bright and full as both ends (#435).
+ * @param from - The hue at 0
+ * @param to - The hue at 1
+ * @param share - How far along, from 0 to 1
+ * @returns The hue in degrees, from 0 up to 360
+ */
+export const hueBetween = (from: number, to: number, share: number): number => {
+    const FULL_CIRCLE = 360;
+    // Between -180 and 180: the turn towards `to`.
+    const turn = ((to - from + FULL_CIRCLE * 1.5) % FULL_CIRCLE) - FULL_CIRCLE / 2;
+    return (from + turn * share + FULL_CIRCLE) % FULL_CIRCLE;
+};
+
 /** The name a hue goes by, as a key of the appearance page's texts. */
 export type AccentName = 'coral' | 'orange' | 'mustard' | 'lime' | 'green' | 'turquoise' | 'skyBlue' | 'blue' | 'purple' | 'violet' | 'pink';
 

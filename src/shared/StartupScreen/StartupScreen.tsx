@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import type { ReactElement } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View, Text } from 'react-native';
 import { darkTheme } from '@theme/colors';
+import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
 import ChameleonBadge from '@shared/ChameleonBadge';
 import strings from './StartupScreen.i18n';
@@ -19,6 +20,8 @@ const SWEEP_DURATION_MS = 1200;
 export interface StartupScreenProps {
     /** Why the database could not be opened, or null while it is still opening. */
     errorMessage: string | null;
+    /** The chameleon's and the bar's colour; the default lime until the chosen accent is known (#435). */
+    accent?: Pick<ThemeColors, 'primary' | 'primarySoft'>;
 }
 
 /**
@@ -28,11 +31,12 @@ export interface StartupScreenProps {
  * (public/index.html, #301), and this one takes its place without a visible
  * change, so the two must stay alike. It has no text while loading: the fonts
  * are not loaded yet. It renders before the theme provider, whose saved
- * choice is not read yet, so it always uses the dark theme, the app's default.
+ * choice is not read yet, so it always uses the dark theme, the app's default;
+ * StartupOverlay turns it to the chosen accent at the end.
  * @param props - Component props, see {@link StartupScreenProps}
  * @returns The rendered screen
  */
-const StartupScreen = ({ errorMessage }: StartupScreenProps): ReactElement => {
+const StartupScreen = ({ errorMessage, accent = darkTheme }: StartupScreenProps): ReactElement => {
     const { t } = useTranslations(strings);
     const sweep = useRef(new Animated.Value(0)).current;
 
@@ -52,12 +56,12 @@ const StartupScreen = ({ errorMessage }: StartupScreenProps): ReactElement => {
 
     return (
         <View style={styles.container} testID="startup-screen">
-            <ChameleonBadge size={BADGE_SIZE} scene="walking" color={darkTheme.primary} washColor={darkTheme.primarySoft} />
+            <ChameleonBadge size={BADGE_SIZE} scene="walking" color={accent.primary} washColor={accent.primarySoft} />
             {errorMessage !== null ? (
                 <Text style={styles.errorText}>{t('databaseError', { error: errorMessage })}</Text>
             ) : (
                 <View style={styles.bar} accessible accessibilityRole="progressbar" accessibilityLabel={t('initializing')}>
-                    <Animated.View style={[styles.segment, { transform: [{ translateX }] }]} />
+                    <Animated.View style={[styles.segment, { backgroundColor: accent.primary, transform: [{ translateX }] }]} />
                 </View>
             )}
         </View>
@@ -84,7 +88,6 @@ const styles = StyleSheet.create({
         width: SEGMENT_WIDTH,
         height: BAR_HEIGHT,
         borderRadius: BAR_HEIGHT / 2,
-        backgroundColor: darkTheme.primary,
     },
     errorText: {
         fontFamily: FONT_FAMILY.body600,
