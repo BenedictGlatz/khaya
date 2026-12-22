@@ -149,17 +149,16 @@ for (const { tab, screen, side } of [
 // The settings opened while the pager was just coming to rest: Start kept the highlight (#415).
 test('the bar highlights the tab opened from the settings, round after round (#415)', async ({ page }) => {
     await openApp(page);
-    // The highlighted tab shows its icon only.
-    const nameless = () => page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('[data-testid^="tab-"]'))
-        .filter(tab => !tab.innerText.trim()).map(tab => tab.dataset.testid));
+    const highlighted = () => page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('[data-testid$="-active-look"]'))
+        .filter(look => Number(getComputedStyle(look).opacity) > 0.01).map(look => look.dataset.testid));
     // The pager rests about this long after the tap on Start, in ms.
     for (const pause of [500, 600, 700, 800, 900]) {
         await page.getByTestId('dashboard-settings').click();
         await page.getByTestId('tab-dishes').click();
         await expect(page.getByTestId('screen-settings')).toHaveCount(0);
-        expect(await nameless()).toEqual(['tab-dishes']);
+        await expect.poll(highlighted).toEqual(['tab-dishes-active-look']);
         await page.getByTestId('tab-home').click();
-        await expect.poll(nameless).toEqual(['tab-home']);
+        await expect.poll(highlighted).toEqual(['tab-home-active-look']);
         await page.waitForTimeout(pause);
     }
 });
