@@ -8,12 +8,12 @@ describe('normalizeHomeCards', () => {
 
     it('keeps a stored order and drops unknown or doubled cards', () => {
         expect(normalizeHomeCards({ order: ['weight', 'radio', 'today', 'weight', 'phase', 'water'], hidden: ['today', 'radio'] }))
-            .toEqual({ order: ['weight', 'today', 'phase', 'water', 'stress'], hidden: ['today', 'stress'] });
+            .toEqual({ order: ['weight', 'today', 'phase', 'water', 'stress', 'caffeine'], hidden: ['today', 'stress', 'caffeine'] });
     });
 
     it('adds cards the stored setting does not know yet at the end, off if they start off', () => {
         expect(normalizeHomeCards({ order: ['today', 'phase', 'weight'], hidden: [] }))
-            .toEqual({ order: ['today', 'phase', 'weight', 'water', 'stress'], hidden: ['water', 'stress'] });
+            .toEqual({ order: ['today', 'phase', 'weight', 'water', 'stress', 'caffeine'], hidden: ['water', 'stress', 'caffeine'] });
     });
 });
 

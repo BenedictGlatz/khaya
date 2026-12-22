@@ -219,3 +219,32 @@ test('two compact cards sit side by side on Start (#331)', async ({ page }) => {
     expect(waterBox?.y).toBeCloseTo(weightBox?.y ?? -1, 0);
     expect(waterBox?.x).toBeGreaterThan((weightBox?.x ?? 0) + (weightBox?.width ?? 0));
 });
+
+test('the caffeine card logs a coffee and suggests a bedtime (#332)', async ({ page }, testInfo) => {
+    await openApp(page);
+    await page.getByTestId('dashboard-settings').click();
+    await page.getByTestId('settings-open-home').click();
+    await page.getByTestId('home-card-caffeine').click();
+    await expect(page.getByTestId('caffeine-half-life')).toContainText('5');
+    await page.getByTestId('caffeine-half-life-more').click();
+    await expect.poll(() => stored(page, '@fit_fuel_setting_caffeine')).toEqual({ halfLifeHours: 5.5, thresholdMg: 35 });
+    await testInfo.attach('caffeine-settings', { body: await page.screenshot(), contentType: 'image/png' });
+    await page.getByTestId('screen-settings-home').getByLabel('Back', { exact: true }).click();
+    await page.getByTestId('screen-settings').getByLabel('Back', { exact: true }).click();
+
+    await expect(page.getByTestId('caffeine-bedtime')).toHaveText('Low enough to sleep');
+    await page.getByTestId('caffeine-add').click();
+    await settled(page.getByTestId('caffeine-drink-coffee'));
+    await page.getByTestId('caffeine-drink-coffee').click();
+    await expect(page.getByTestId('caffeine-mg')).toHaveText(/^(90|89) mg$/);
+    await expect(page.getByTestId('caffeine-bedtime')).toContainText('Bed from');
+    await expect.poll(async () => JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).toContain('"drink":"coffee"');
+
+    // Taken back in the sheet, nothing is left.
+    await page.getByTestId('caffeine-add').click();
+    await settled(page.getByTestId('caffeine-entry'));
+    await testInfo.attach('caffeine-sheet', { body: await page.screenshot(), contentType: 'image/png' });
+    await page.getByTestId('caffeine-entry').getByRole('button').click();
+    await page.getByTestId('caffeine-close').click();
+    await expect(page.getByTestId('caffeine-mg')).toHaveText('0 mg');
+});

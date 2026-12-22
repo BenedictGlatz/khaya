@@ -230,6 +230,24 @@ export const WATER_FILL_STEP_MS = 110;
 /** The smallest and largest daily water goal the settings offer, in glasses. */
 export const WATER_GOAL_LIMITS = { min: 1, max: 24 } as const;
 
+/** How long a healthy adult takes on average to break down half of the caffeine, in hours (#332, ADR 0035). */
+export const DEFAULT_CAFFEINE_HALF_LIFE_HOURS = 5;
+
+/** The half-lives the settings offer: what studies found from person to person, in hours. */
+export const CAFFEINE_HALF_LIFE_LIMITS = { min: 2, max: 10, step: 0.5 } as const;
+
+/** With this much caffeine left, in mg, bedtime is suggested: it fits the cut-off times of sleep studies (ADR 0035). */
+export const DEFAULT_CAFFEINE_THRESHOLD_MG = 35;
+
+/** The thresholds the settings offer, in mg. */
+export const CAFFEINE_THRESHOLD_LIMITS = { min: 10, max: 100, step: 5 } as const;
+
+/** The most caffeine one entry can hold, in mg; more is a typing mistake. */
+export const MAX_CAFFEINE_INTAKE_MG = 1000;
+
+/** How often Start works out again how much caffeine is left, in ms. */
+export const CAFFEINE_REFRESH_MS = 60 * 1000;
+
 /**
  * How long the loading screen stays at least, counted from the moment the page or app opened, in
  * ms. When the app is ready sooner (cached, as when it is opened again), the loading screen would

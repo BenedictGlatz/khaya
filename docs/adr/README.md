@@ -40,6 +40,7 @@ after the conversation that produced it is gone.
 | [0032](0032-smart-calorie-target.md) | A smart calorie target moves the daily target from the weight trend, in small weekly steps | Accepted |
 | [0033](0033-chameleon-b3-exported-drawing-data-one-logo.md) | Chameleon B3: the drawing is data exported from the design, and there is one logo | Accepted |
 | [0034](0034-weight-forecast-from-phases-planned-ahead.md) | The weight forecast follows phases planned ahead | Accepted |
+| [0035](0035-caffeine-from-half-life-and-threshold.md) | The caffeine card suggests a bedtime from a half-life and a threshold | Accepted |
 
 ## Writing one
 

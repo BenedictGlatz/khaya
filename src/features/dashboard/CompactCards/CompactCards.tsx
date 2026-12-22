@@ -15,6 +15,7 @@ import Card from '@shared/Card';
 import IconButton from '@shared/IconButton';
 import { ChevronRightIcon, PlusIcon } from '@shared/icons';
 import scaleStrings from '@features/dashboard/StressScale/StressScale.i18n';
+import { useMomentLabel } from '@features/dashboard/useMomentLabel';
 import { useWeightHistory } from '@features/dashboard/WeightHistory/useWeightHistory';
 import strings from './CompactCards.i18n';
 
@@ -131,6 +132,34 @@ export const StressTile = ({ level, onPress }: StressTileProps): ReactElement =>
             note={level === null ? t('rate') : tScale(`level_${level}`)}
             onPress={onPress}
             testID="stress-tile"
+        />
+    );
+};
+
+/** Props of {@link CaffeineTile}. */
+export interface CaffeineTileProps {
+    /** The caffeine in the body now, in mg. */
+    mgInBody: number;
+    /** The earliest bedtime it suggests, or null when it is low enough already. */
+    bedtime: Date | null;
+    onPress: () => void;
+}
+
+/**
+ * The caffeine as a tile (#332): what is left and the bedtime it suggests. A tap opens the sheet to log some.
+ * @param props - Component props, see {@link CaffeineTileProps}
+ * @returns The tile
+ */
+export const CaffeineTile = ({ mgInBody, bedtime, onPress }: CaffeineTileProps): ReactElement => {
+    const { t } = useTranslations(strings);
+    const momentLabel = useMomentLabel();
+    return (
+        <Tile
+            title={t('caffeine')}
+            value={t('mg', { mg: Math.round(mgInBody) })}
+            note={bedtime ? t('bedFrom', { time: momentLabel(bedtime) }) : t('bedAnyTime')}
+            onPress={onPress}
+            testID="caffeine-tile"
         />
     );
 };

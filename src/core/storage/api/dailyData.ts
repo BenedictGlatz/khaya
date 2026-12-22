@@ -4,6 +4,9 @@ import {
 } from '../database';
 import { ensureDbInitialized } from './ensureDb';
 import type { DailyData, ISODate } from '../types';
+import { readCaffeineIntakes } from '@core/calculations/caffeine';
+import type { CaffeineIntake } from '@core/calculations/caffeine';
+import { toLocalISODate } from '@core/utils/dates';
 import { readStressLevel } from '@core/utils/stress';
 import type { StressLevel } from '@core/utils/stress';
 
@@ -33,10 +36,12 @@ export const loadAllDailyData = async (): Promise<Record<ISODate, DailyData>> =>
 // (a glass and the sauna mark) would otherwise lose one of them.
 let lastChange: Promise<unknown> = Promise.resolve();
 
-// Changes some fields of a day and keeps the rest; undefined removes a field.
-const changeDay = (date: ISODate, changes: DailyData): Promise<boolean> => {
+// Changes some fields of a day and keeps the rest; undefined removes a field. Changes that build
+// on what the day holds are given as a function of it.
+const changeDay = (date: ISODate, changes: DailyData | ((day: DailyData) => DailyData)): Promise<boolean> => {
     const change = lastChange.then(async () => {
-        const day: DailyData = { ...(await loadAllDailyData())[date], ...changes };
+        const stored: DailyData = (await loadAllDailyData())[date] ?? {};
+        const day: DailyData = { ...stored, ...(typeof changes === 'function' ? changes(stored) : changes) };
         for (const key of Object.keys(day)) {
             if (day[key] === undefined) delete day[key];
         }
@@ -114,4 +119,46 @@ export const saveStressLevel = async (dates: readonly ISODate[], level: StressLe
         saved = (await changeDay(date, { stressLevel: level ?? undefined })) && saved;
     }
     return saved;
+};
+
+// ==================== CAFFEINE ====================
+
+// An intake is kept with the local day it was taken on.
+const dayOfIntake = (intake: CaffeineIntake): ISODate => toLocalISODate(new Date(intake.at));
+
+/**
+ * The caffeine taken on some days (#332), kept in the days' tracking data.
+ * @param dates - The days, as 'YYYY-MM-DD'
+ * @returns The intakes of all those days, the latest first
+ */
+export const loadCaffeineIntakes = async (dates: readonly ISODate[]): Promise<CaffeineIntake[]> => {
+    const allDays = await loadAllDailyData();
+    return dates
+        .flatMap(date => readCaffeineIntakes(allDays[date]?.caffeineIntakes))
+        .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+};
+
+/**
+ * Notes some caffeine on the day it was taken, keeping the day's other tracking data.
+ * @param intake - When and how much
+ * @returns Save result
+ */
+export const addCaffeineIntake = (intake: CaffeineIntake): Promise<boolean> =>
+    changeDay(dayOfIntake(intake), day => ({ caffeineIntakes: [...readCaffeineIntakes(day.caffeineIntakes), intake] }));
+
+/**
+ * Takes an intake back.
+ * @param intake - The intake, as loaded
+ * @returns Save result
+ */
+export const removeCaffeineIntake = async (intake: CaffeineIntake): Promise<boolean> => {
+    // Looked up by its id: after a journey its time can fall on another local day than when it was noted.
+    await lastChange;
+    const allDays = await loadAllDailyData();
+    const holds = (date: ISODate): boolean => readCaffeineIntakes(allDays[date]?.caffeineIntakes).some(kept => kept.id === intake.id);
+    const date = Object.keys(allDays).find(holds) ?? dayOfIntake(intake);
+    return changeDay(date, day => {
+        const kept = readCaffeineIntakes(day.caffeineIntakes).filter(other => other.id !== intake.id);
+        return { caffeineIntakes: kept.length > 0 ? kept : undefined };
+    });
 };

@@ -1,6 +1,8 @@
 import { loadAppSettingFromDB, saveAppSettingToDB } from '../database';
 import { ensureDbInitialized } from './ensureDb';
 import { createLogger } from '@core/logger';
+import { normalizeCaffeineSettings } from '@core/calculations/caffeine';
+import type { CaffeineSettings } from '@core/calculations/caffeine';
 import { normalizeHomeCards } from '@core/utils/homeCards';
 import { clampWaterGoal } from '@core/utils/water';
 import type { HomeCards } from '@core/utils/homeCards';
@@ -11,6 +13,7 @@ const logger = createLogger('Storage:homeCards');
 const HOME_CARDS_SETTING_KEY = 'home_cards';
 const WATER_GOAL_SETTING_KEY = 'water_goal_glasses';
 const SAUNA_DAYS_SETTING_KEY = 'sauna_days';
+const CAFFEINE_SETTING_KEY = 'caffeine';
 
 /**
  * Load which cards Start shows, and in which order.
@@ -96,6 +99,35 @@ export const saveSaunaDaysOn = async (isOn: boolean): Promise<boolean> => {
         return await saveAppSettingToDB(SAUNA_DAYS_SETTING_KEY, isOn);
     } catch (error) {
         logger.error('Error saving the sauna day setting:', error);
+        return false;
+    }
+};
+
+/**
+ * Load the half-life and threshold the caffeine card works with (#332).
+ * @returns The settings, the defaults when none are stored
+ */
+export const loadCaffeineSettings = async (): Promise<CaffeineSettings> => {
+    try {
+        await ensureDbInitialized();
+        return normalizeCaffeineSettings(await loadAppSettingFromDB<unknown>(CAFFEINE_SETTING_KEY));
+    } catch (error) {
+        logger.error('Error loading the caffeine settings:', error);
+        return normalizeCaffeineSettings(null);
+    }
+};
+
+/**
+ * Save the half-life and threshold the caffeine card works with.
+ * @param settings - The settings
+ * @returns Success status
+ */
+export const saveCaffeineSettings = async (settings: CaffeineSettings): Promise<boolean> => {
+    try {
+        await ensureDbInitialized();
+        return await saveAppSettingToDB(CAFFEINE_SETTING_KEY, normalizeCaffeineSettings(settings));
+    } catch (error) {
+        logger.error('Error saving the caffeine settings:', error);
         return false;
     }
 };
