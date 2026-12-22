@@ -75,3 +75,17 @@ describe('web dish meal kind', () => {
         expect((await loadAllDishesFromDB())[0]?.mealKind).toBeNull();
     });
 });
+
+// A new picture waits beside the old one until the user takes it (#290).
+describe('web waiting dish picture', () => {
+    it('is stored as checked, kept when left out, and dropped on null', async () => {
+        const saved = await saveDishToDB({ name: 'Shake', ingredients: [], pendingImage: SHAKE });
+        if (!saved.success || saved.id === undefined) throw new Error('not saved');
+        const id = saved.id;
+        expect((await getDishByIdFromDB(id))?.pendingImage).toBe(storedShake());
+        await updateDishInDB(id, { name: 'Shake', ingredients: [] });
+        expect((await getDishByIdFromDB(id))?.pendingImage).toBe(storedShake());
+        await updateDishInDB(id, { name: 'Shake', ingredients: [], image: SHAKE, pendingImage: null });
+        expect(await getDishByIdFromDB(id)).toMatchObject({ image: storedShake(), pendingImage: null });
+    });
+});

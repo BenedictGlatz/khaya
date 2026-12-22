@@ -20,6 +20,8 @@ interface DishRow {
     /** Missing in rows read before the column existed. */
     image?: string | null;
     /** Missing in rows read before the column existed. */
+    pending_image?: string | null;
+    /** Missing in rows read before the column existed. */
     meal_kind?: string | null;
     created_at: string;
     updated_at: string;
@@ -74,6 +76,7 @@ const toDish = (row: DishRow, ingredients: DishIngredient[]): Dish => ({
     totalPrice: row.total_price,
     ingredients,
     image: row.image ?? null,
+    pendingImage: row.pending_image ?? null,
     mealKind: readDishMealKind(row.meal_kind),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -104,10 +107,10 @@ export const saveDishToDB = async (dish: DishInput): Promise<SaveResult<number>>
         const { totalCalories, totalProtein, totalCarbs, totalFat, totalPrice } = await computeDishTotals(dish.ingredients);
 
         const result = await database.runAsync(
-            `INSERT INTO dishes (name, servings, total_calories, total_protein, total_carbs, total_fat, total_price, image, meal_kind, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            `INSERT INTO dishes (name, servings, total_calories, total_protein, total_carbs, total_fat, total_price, image, pending_image, meal_kind, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [dish.name, dish.servings || 1, totalCalories, totalProtein, totalCarbs, totalFat, totalPrice,
-                storedDishImage(dish.image), readDishMealKind(dish.mealKind), new Date().toISOString(), new Date().toISOString()],
+                storedDishImage(dish.image), storedDishImage(dish.pendingImage), readDishMealKind(dish.mealKind), new Date().toISOString(), new Date().toISOString()],
         );
 
         const dishId = result.lastInsertRowId;
@@ -201,6 +204,9 @@ export const updateDishInDB = async (id: number, dish: DishInput): Promise<boole
         // Left out, the picture stays as it is; null removes it.
         if (dish.image !== undefined) {
             await database.runAsync('UPDATE dishes SET image = ? WHERE id = ?', [storedDishImage(dish.image), id]);
+        }
+        if (dish.pendingImage !== undefined) {
+            await database.runAsync('UPDATE dishes SET pending_image = ? WHERE id = ?', [storedDishImage(dish.pendingImage), id]);
         }
         // The same for the meal it is filed under (#341).
         if (dish.mealKind !== undefined) {

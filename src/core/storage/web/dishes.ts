@@ -59,6 +59,7 @@ export const saveDishToDB = async (dish: DishInput): Promise<SaveResult<number>>
             ingredients: dish.ingredients,
             totalCalories, totalProtein, totalCarbs, totalFat, totalPrice,
             image: storedDishImage(dish.image),
+            pendingImage: storedDishImage(dish.pendingImage),
             mealKind: readDishMealKind(dish.mealKind),
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
@@ -130,6 +131,7 @@ export const updateDishInDB = async (id: number, dish: DishInput): Promise<boole
             ...stored,
             // Left out, the picture stays as it is; null removes it.
             image: dish.image === undefined ? (stored.image ?? null) : storedDishImage(dish.image),
+            pendingImage: dish.pendingImage === undefined ? (stored.pendingImage ?? null) : storedDishImage(dish.pendingImage),
             // The same for the meal it is filed under (#341).
             mealKind: readDishMealKind(dish.mealKind === undefined ? stored.mealKind : dish.mealKind),
             name: dish.name,

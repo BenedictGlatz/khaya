@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
-import { loadAllDishes, deleteDish, saveDish, updateDish, getDishById } from '@core/storage';
+import { answerNewDishPicture, loadAllDishes, deleteDish, saveDish, updateDish, getDishById } from '@core/storage';
 import { mainMealOf, useUsualMeals } from '@shared/useUsualMeals';
 import type { Dish, DishInput } from '@core/storage/types';
 import { messageAlert } from '@core/utils/confirmAlert';
@@ -21,6 +21,7 @@ import IconButton from '@shared/IconButton';
 import EmptyState from '@shared/EmptyState';
 import FilterChips from '@shared/FilterChips';
 import type { FilterChip } from '@shared/FilterChips';
+import NewPicturesCard from '@features/dishes/NewPicturesCard';
 import DishGroupSection from '@features/dishes/DishGroupSection';
 import { groupDishesByMeal } from '../dishGroups';
 import type { DishGroupKey } from '../dishGroups';
@@ -105,6 +106,12 @@ const DishesScreen = (): ReactElement => {
         }
         closeModal();
         reloadDishes();
+    };
+
+    // Takes or discards new pictures Claude drew, one after the other: each rewrites the stored dishes.
+    const answerPictures = async (ids: number[], take: boolean): Promise<void> => {
+        for (const id of ids) await answerNewDishPicture(id, take);
+        await reloadDishes();
     };
 
     // The dishes waiting for the answer to "delete?", or null while not asking.
@@ -229,6 +236,13 @@ const DishesScreen = (): ReactElement => {
             ) : null}
 
             <ScrollView testID="dishes-list" style={styles.list} contentContainerStyle={styles.listContent} showsVerticalScrollIndicator={false}>
+                {selection.selecting ? null : (
+                    <NewPicturesCard
+                        dishes={dishes.filter(item => item.pendingImage)}
+                        kindOf={item => mainMealOf(item, usualMeals) ?? 'dinner'}
+                        onAnswer={(ids, take) => { void answerPictures(ids, take); }}
+                    />
+                )}
                 {groups.map(group => (
                     <DishGroupSection
                         key={group.key}

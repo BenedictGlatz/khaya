@@ -29,10 +29,9 @@ beforeEach(async () => {
     await pushRecords(db, ME, [stored(DATA_KEYS.dishes, '7', dish)]);
 });
 
-const storedImage = async (): Promise<unknown> => {
-    const dishes = (await readList(context, DATA_KEYS.dishes)) as { id: number; image?: string | null }[];
-    return dishes.find(entry => entry.id === 7)?.image;
-};
+type StoredPictures = { id: number; image?: string | null; pendingImage?: string | null };
+const storedPictures = async (): Promise<StoredPictures | undefined> =>
+    ((await readList(context, DATA_KEYS.dishes)) as StoredPictures[]).find(entry => entry.id === 7);
 
 describe('get_dish_image_style', () => {
     it('gives the rules, the palette with uses and the four references', async () => {
@@ -44,19 +43,20 @@ describe('get_dish_image_style', () => {
 });
 
 describe('set_dish_image', () => {
-    it('stores the picture rewritten, and list_dishes then says the dish has one', async () => {
-        const result = await setDishImage(context, { dishId: 7, svg: MUESLI }) as { saved: boolean; svg: string };
-        expect(result.saved).toBe(true);
-        expect(await storedImage()).toBe(result.svg);
-        const listed = await listDishes(context) as { dishes: { id: number; hasImage: boolean }[] };
-        expect(listed.dishes.find(entry => entry.id === 7)?.hasImage).toBe(true);
+    it('stores the picture rewritten as one that waits, keeping the old one until the user takes it (#290)', async () => {
+        await pushRecords(context.db, ME, [{ ...stored(DATA_KEYS.dishes, '7', { ...dish, image: 'old' }), updatedAt: 2000 }]);
+        const result = await setDishImage(context, { dishId: 7, svg: MUESLI }) as { saved: boolean; waitsForUser: boolean; svg: string };
+        expect(result).toMatchObject({ saved: true, waitsForUser: true });
+        expect(await storedPictures()).toMatchObject({ image: 'old', pendingImage: result.svg });
+        const listed = await listDishes(context) as { dishes: { id: number }[] };
+        expect(listed.dishes.find(entry => entry.id === 7)).toMatchObject({ hasImage: true, newImageWaiting: true });
     });
 
     it('returns the problems and stores nothing for a refused picture', async () => {
         const result = await setDishImage(context, { dishId: 7, svg: '<svg viewBox="0 0 48 48"><text>Hi</text></svg>' }) as { saved: boolean; errors: string[] };
         expect(result.saved).toBe(false);
         expect(result.errors.join(' ')).toContain('Text');
-        expect(await storedImage()).toBeUndefined();
+        expect((await storedPictures())?.pendingImage).toBeUndefined();
     });
 
     it('refuses a dish that does not exist', async () => {
@@ -65,10 +65,10 @@ describe('set_dish_image', () => {
 });
 
 describe('clear_dish_image', () => {
-    it('removes the picture', async () => {
+    it('removes the picture and one that waits', async () => {
         await setDishImage(context, { dishId: 7, svg: MUESLI });
         expect(await clearDishImage(context, { dishId: 7 })).toMatchObject({ cleared: true });
-        expect(await storedImage()).toBeNull();
+        expect(await storedPictures()).toMatchObject({ image: null, pendingImage: null });
         const listed = await listDishes(context) as { dishes: { id: number; hasImage: boolean }[] };
         expect(listed.dishes.find(entry => entry.id === 7)?.hasImage).toBe(false);
     });

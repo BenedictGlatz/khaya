@@ -33,6 +33,10 @@ Four reference drawings and the style rules come with `get_dish_image_style`, an
 of `set_dish_image` asks Claude to read them first, so pictures drawn in different conversations
 look like one set.
 
+**Amended (#290, 2026-12-22):** `set_dish_image` no longer replaces the picture at once. It stores the
+drawing in a second field, `pendingImage`; the app shows it beside the old one at the top of the
+dishes, and it becomes `image` only when the user takes it there.
+
 ## Consequences
 
 - No image service, API key, cost, file store or new network call: the picture is data like a name.
