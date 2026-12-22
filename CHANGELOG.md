@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The chameleon in the settings' profile card is alive: it lays its head to the side and blinks now and then. Press it and it squeezes its eyes shut and gives way to your finger, then springs back and looks surprised (#382).
+- Pressing the chameleon, in the profile card and on Start, can be felt; on the iPhone as the finger lifts (#382).
 - Compact cards on Start: Today, weight, water and stress also come as small tiles with the essentials, two side by side; choose the size per card in Settings → Start page (#331).
 - Weight forecast: the weight curve on Start goes on as a dashed line at the pace of your phase, 14 days ahead in the month view and up to a year in the year view (#333).
 - Phases planned ahead: line up the phases after the current one in Settings → Profile & goals, each with its weeks; the forecast shows where they lead, and switching to the next one starts it with its planned length (#333).

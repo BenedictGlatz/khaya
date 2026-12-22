@@ -86,6 +86,34 @@ test('switching to German changes the texts, and back', async ({ page }) => {
     await expect(appearance.getByText('Appearance', { exact: true })).toBeVisible();
 });
 
+test('the chameleon in the profile card gives way to the finger and calms down (#382)', async ({ page }) => {
+    await openApp(page);
+    await page.getByTestId('dashboard-settings').click();
+    const chameleon = page.getByTestId('profile-chameleon');
+    await settled(chameleon);
+    const box = await chameleon.boundingBox();
+    if (!box) throw new Error('The chameleon is not shown');
+    const middle = box.y + box.height / 2;
+    // The eyes' places tell where its head is.
+    const eyesX = () => chameleon.locator('circle').evaluateAll(eyes => eyes.reduce((sum, eye) => sum + Number(eye.getAttribute('cx')), 0));
+
+    await page.mouse.move(box.x + 10, middle);
+    await page.mouse.down();
+    await expect(page.getByTestId('profile-chameleon-lid')).toHaveCount(2);
+    await expect.poll(eyesX).toBeGreaterThan(3);
+    await page.mouse.up();
+    await expect(page.getByTestId('profile-chameleon-lid')).toHaveCount(0);
+
+    await page.mouse.move(box.x + box.width - 10, middle);
+    await page.mouse.down();
+    await expect.poll(eyesX).toBeLessThan(-3);
+    await page.mouse.up();
+    // A tap toggles the hidden switch the iPhone ticks for.
+    const wasOn = await chameleon.locator('input').isChecked();
+    await chameleon.click();
+    expect(await chameleon.locator('input').isChecked()).toBe(!wasOn);
+});
+
 test('notes for Claude are saved as typed and kept', async ({ page }) => {
     await openApp(page);
     await page.getByTestId('dashboard-settings').click();
