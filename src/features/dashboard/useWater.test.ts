@@ -70,6 +70,19 @@ describe('useWater', () => {
             expect(saveWaterGlasses).toHaveBeenCalledTimes(1);
         });
 
+        it('empties the same way, running on from what is shown', () => {
+            const { result } = renderHook(() => useWater(DATE));
+            act(() => result.current.fillUp());
+            act(() => { jest.advanceTimersByTime(110 * 3); });
+            act(() => result.current.empty());
+            expect(saveWaterGlasses).toHaveBeenLastCalledWith(DATE, 0);
+            expect(result.current.glasses).toBe(3);
+            act(() => { jest.advanceTimersByTime(110); });
+            expect(result.current.glasses).toBe(2);
+            act(() => { jest.advanceTimersByTime(5000); });
+            expect(result.current.glasses).toBe(0);
+        });
+
         it('a tap meanwhile ends the filling and counts from the goal', () => {
             const { result } = renderHook(() => useWater(DATE));
             act(() => result.current.fillUp());

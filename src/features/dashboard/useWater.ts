@@ -20,6 +20,8 @@ export interface WaterState {
     removeGlass: () => void;
     /** Everything up to the goal: saved at once, shown glass by glass (#368). */
     fillUp: () => void;
+    /** Every glass back: saved at once, shown running down (#386). */
+    empty: () => void;
     /** Marks the day as a sauna day, or takes the mark away. */
     toggleSaunaDay: () => void;
 }
@@ -41,16 +43,22 @@ const NO_GOAL_PARTS: GoalParts = { ownGoal: DEFAULT_WATER_GOAL_GLASSES, weight: 
  * @returns The glasses, the goal and how to change them
  */
 export const useWater = (date: ISODate): WaterState => {
-    // The glasses shown; while filling up they run after the saved count below.
+    // The glasses shown; while filling up or emptying they run after the saved count below.
     const [shownGlasses, setShownGlasses] = useState(0);
     const [parts, setParts] = useState<GoalParts>(NO_GOAL_PARTS);
     // The latest saved count, so quick taps each build on the one before.
     const glassesRef = useRef(0);
+    // The count on screen, so emptying in the middle of filling up runs on from there.
+    const shownRef = useRef(0);
     const fillTimer = useRef<ReturnType<typeof setInterval> | null>(null);
 
     const isSaunaDay = parts.offersSauna && parts.saunaDay;
     const goal = waterGoalForDay(parts.ownGoal, parts.weight, isSaunaDay);
 
+    const show = useCallback((glasses: number): void => {
+        shownRef.current = glasses;
+        setShownGlasses(glasses);
+    }, []);
     const stopFilling = useCallback((): void => {
         if (fillTimer.current !== null) clearInterval(fillTimer.current);
         fillTimer.current = null;
@@ -63,9 +71,9 @@ export const useWater = (date: ISODate): WaterState => {
         ]);
         stopFilling();
         glassesRef.current = drunk;
-        setShownGlasses(drunk);
+        show(drunk);
         setParts({ ownGoal, weight, offersSauna, saunaDay });
-    }, [date, stopFilling]);
+    }, [date, show, stopFilling]);
 
     const save = (glasses: number): void => {
         glassesRef.current = Math.max(0, glasses);
@@ -74,19 +82,22 @@ export const useWater = (date: ISODate): WaterState => {
     const change = (next: number): void => {
         stopFilling();
         save(next);
-        setShownGlasses(glassesRef.current);
+        show(glassesRef.current);
     };
 
-    const fillUp = (): void => {
-        if (glassesRef.current >= goal) return;
+    // Saves the new count at once and shows it glass by glass, up or down.
+    const runTo = (target: number): void => {
         stopFilling();
-        let shown = glassesRef.current;
-        save(goal);
+        const step = Math.sign(target - shownRef.current);
+        save(target);
+        if (step === 0) return;
         fillTimer.current = setInterval(() => {
-            shown += 1;
-            setShownGlasses(shown);
-            if (shown >= goal) stopFilling();
+            show(shownRef.current + step);
+            if (shownRef.current === target) stopFilling();
         }, WATER_FILL_STEP_MS);
+    };
+    const fillUp = (): void => {
+        if (glassesRef.current < goal) runTo(goal);
     };
 
     const toggleSaunaDay = (): void => {
@@ -102,6 +113,7 @@ export const useWater = (date: ISODate): WaterState => {
         addGlass: () => change(glassesRef.current + 1),
         removeGlass: () => change(glassesRef.current - 1),
         fillUp,
+        empty: () => runTo(0),
         toggleSaunaDay,
     };
 };
