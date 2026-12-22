@@ -87,6 +87,72 @@ describe('a run (web, #388)', () => {
     });
 });
 
+// How long its looks at moving water take: after a glass, and over a run of 880 ms.
+const GLASS_LOOK_MS = 1500;
+const RUN_LOOK_MS = 1380;
+const isLook = (duration: unknown): boolean => duration === GLASS_LOOK_MS || duration === RUN_LOOK_MS;
+
+describe('its look at the water (iOS and Android)', () => {
+    const looks = (timing: jest.SpyInstance): number[] => timing.mock.calls.map(([, config]) => config.duration).filter(isLook);
+
+    it('comes with a glass more, not with one taken back', async () => {
+        const { rerender } = await renderDrop(WaterDrop, 0.5);
+        const timing = jest.spyOn(Animated, 'timing');
+        rerender(<WaterDrop fill={0.25} {...DROP_PROPS} />);
+        expect(looks(timing)).toEqual([]);
+        rerender(<WaterDrop fill={0.5} {...DROP_PROPS} />);
+        expect(looks(timing)).toEqual([GLASS_LOOK_MS]);
+    });
+
+    it('goes once over a whole run, not with every glass on the way', async () => {
+        const { rerender } = await renderDrop(WaterDrop, 0.75);
+        const timing = jest.spyOn(Animated, 'timing');
+        for (const fill of [0.75, 0.5, 0.25]) rerender(<WaterDrop fill={fill} run={{ fill: 0, durationMs: 880 }} {...DROP_PROPS} />);
+        rerender(<WaterDrop fill={0} run={null} {...DROP_PROPS} />);
+        expect(looks(timing)).toEqual([RUN_LOOK_MS]);
+    });
+});
+
+describe('its look at the water (web)', () => {
+    // The drawing's nodes, whose animate() the browser would run; only the pupils' group is a "g" with a ref.
+    const renderWebDrop = async (fill: number) => {
+        const moves: { frames: Keyframe[]; duration: number }[] = [];
+        const createNodeMock = ({ type }: React.ReactElement) => ({
+            animate: (frames: Keyframe[], { duration }: { duration: number }) => { if (type === 'g') moves.push({ frames, duration }); },
+            querySelectorAll: () => [],
+        });
+        const screen = render(<WebWaterDrop fill={fill} {...DROP_PROPS} />, { createNodeMock });
+        await act(async () => { await jest.advanceTimersByTimeAsync(0); });
+        return { ...screen, moves };
+    };
+
+    it('comes with a glass more, not with one taken back', async () => {
+        const { rerender, moves } = await renderWebDrop(0.5);
+        rerender(<WebWaterDrop fill={0.25} {...DROP_PROPS} />);
+        expect(moves).toHaveLength(0);
+        rerender(<WebWaterDrop fill={0.5} {...DROP_PROPS} />);
+        expect(moves.map(({ duration }) => duration)).toEqual([GLASS_LOOK_MS]);
+    });
+
+    it('goes once over a whole run, from the level at its start to the one at its end', async () => {
+        const { rerender, moves } = await renderWebDrop(0.9);
+        for (const fill of [0.9, 0.6, 0.3]) rerender(<WebWaterDrop fill={fill} run={{ fill: 0, durationMs: 880 }} {...DROP_PROPS} />);
+        rerender(<WebWaterDrop fill={0} run={null} {...DROP_PROPS} />);
+        expect(moves.map(({ duration }) => duration)).toEqual([RUN_LOOK_MS]);
+        expect(moves[0]?.frames[1]?.transform).toBe('translate(0.00px, -4.60px)');
+        expect(moves[0]?.frames[2]?.transform).toBe('translate(0.00px, 4.60px)');
+    });
+
+    it('stays away when less motion is asked for', async () => {
+        askForLessMotion(true);
+        const { UNSAFE_root, rerender, moves } = await renderWebDrop(0.25);
+        rerender(<WebWaterDrop fill={0.5} {...DROP_PROPS} />);
+        rerender(<WebWaterDrop fill={0.5} run={{ fill: 0, durationMs: 880 }} {...DROP_PROPS} />);
+        expect(moves).toHaveLength(0);
+        expect(movements(UNSAFE_root)).toHaveLength(0);
+    });
+});
+
 describe('the wobble (iOS and Android)', () => {
     it('comes with a glass more, not with one taken back', async () => {
         const { rerender } = await renderDrop(WaterDrop, 0.5);
