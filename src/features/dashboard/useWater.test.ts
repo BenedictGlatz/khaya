@@ -40,7 +40,10 @@ describe('useWater', () => {
 
         act(() => result.current.toggleSaunaDay());
         expect(result.current.goal).toBe(14);
-        expect(saveSaunaDay).toHaveBeenCalledWith(DATE, true);
+        expect(saveSaunaDay).toHaveBeenLastCalledWith(DATE, true);
+        // Unticked again, the day follows the settings as before (#426).
+        act(() => result.current.toggleSaunaDay());
+        expect(saveSaunaDay).toHaveBeenLastCalledWith(DATE, null);
     });
 
     it('asks for more on a strenuous day, unless switched off (#421)', async () => {

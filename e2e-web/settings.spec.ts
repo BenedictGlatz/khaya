@@ -56,7 +56,7 @@ test('with "count the plan as eaten" on, Start shows the day as planned', async 
     await page.getByTestId('settings-open-general').click();
     const general = page.getByTestId('screen-settings-general');
     await general.getByRole('switch', { name: 'Count the plan as eaten' }).click();
-    await expect.poll(async () => (await stored<{ settings: Record<string, unknown> }>(page, '@fit_fuel_user_profile'))?.settings.startCountsPlanned).toBe(true);
+    await expect.poll(async () => (await stored<{ settings?: Record<string, unknown> }>(page, '@fit_fuel_user_profile'))?.settings?.startCountsPlanned).toBe(true);
 
     await general.getByLabel('Back', { exact: true }).click();
     await page.getByTestId('screen-settings').getByLabel('Back', { exact: true }).click();
@@ -173,13 +173,30 @@ test('the water card fills up on a long press, and a sauna day asks for a litre 
     await expect(page.getByTestId('water-goal')).toHaveText('2.0 l');
     await page.getByTestId('sauna-days').click();
     await expect.poll(() => stored<boolean>(page, '@fit_fuel_setting_sauna_days')).toBe(true);
+    // Ticked and unticked on the card first: that must not win over the weekday picked afterwards (#426).
+    const backToStart = async (): Promise<void> => {
+        await page.getByTestId('screen-settings-home').getByLabel('Back', { exact: true }).click();
+        await page.getByTestId('screen-settings').getByLabel('Back', { exact: true }).click();
+    };
+    await backToStart();
+    await page.getByTestId('water-sauna').click();
+    await expect(page.getByTestId('water-card')).toContainText('of 3.0 l');
+    await page.getByTestId('water-sauna').click();
+    await expect(page.getByTestId('water-card')).toContainText('of 2.0 l');
+    // What versions before #426 left behind for such a day.
+    await page.evaluate(() => {
+        const days = JSON.parse(localStorage.getItem('@fit_fuel_daily_data') ?? '{}');
+        for (const day of Object.keys(days)) days[day].saunaDay = false;
+        localStorage.setItem('@fit_fuel_daily_data', JSON.stringify(days));
+    });
+    await page.getByTestId('dashboard-settings').click();
+    await page.getByTestId('settings-open-home').click();
     // Today's weekday as a weekly sauna day: ticked by itself, and it can be unticked (#399).
     const weekday = await page.evaluate(() => ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date().getDay()] ?? '');
     await page.getByTestId(`sauna-weekday-${weekday}`).click();
     await expect.poll(() => stored<number[]>(page, '@fit_fuel_setting_sauna_weekdays')).toHaveLength(1);
     await testInfo.attach('sauna-weekdays', { body: await page.screenshot(), contentType: 'image/png' });
-    await page.getByTestId('screen-settings-home').getByLabel('Back', { exact: true }).click();
-    await page.getByTestId('screen-settings').getByLabel('Back', { exact: true }).click();
+    await backToStart();
 
     await expect(page.getByTestId('water-card')).toContainText('of 3.0 l');
     await page.getByTestId('water-sauna').click();
@@ -189,7 +206,7 @@ test('the water card fills up on a long press, and a sauna day asks for a litre 
     await page.getByTestId('water-add').click({ delay: 700 });
     await expect(page.getByTestId('water-litres')).toHaveText('3.0 l');
     await expect.poll(async () => JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).toContain('"waterGlasses":12');
-    expect(JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).toContain('"saunaDay":true');
+    expect(JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).not.toContain('saunaDay');
 
     // Holding the minus takes every glass back. Held on past the last one, where it is switched off,
     // it is let go all the same, and the next press counts (#388).

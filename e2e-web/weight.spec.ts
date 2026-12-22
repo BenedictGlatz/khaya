@@ -84,6 +84,6 @@ test('forecasts the weight through the phases planned ahead (#333)', async ({ pa
     await page.getByTestId('planned-add-bulk').click();
     await page.getByTestId('planned-weeks-0-less').click();
     await expect(page.getByTestId('planned-weeks-0')).toContainText('11');
-    await expect.poll(async () => (await stored<{ settings: { plannedPhases?: unknown } }>(page, '@fit_fuel_user_profile'))?.settings.plannedPhases)
+    await expect.poll(async () => (await stored<{ settings?: { plannedPhases?: unknown } }>(page, '@fit_fuel_user_profile'))?.settings?.plannedPhases)
         .toEqual([{ phase: 'bulk', weeks: 11 }]);
 });

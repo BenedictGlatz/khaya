@@ -8,8 +8,9 @@ import { TEXT } from '@theme/typography';
 import { MIN_TOUCH_TARGET } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
 import { EXTRA_GLASSES_PER_STRENUOUS_HOUR, SAUNA_EXTRA_GLASSES, WATER_GOAL_LIMITS } from '@core/constants';
-import { loadBodyWeight, loadSaunaDaysOn, loadSaunaWeekdays, loadWaterActivityOn, loadWaterGoal, saveSaunaDaysOn, saveSaunaWeekdays, saveWaterActivityOn, saveWaterGoal } from '@core/storage';
+import { loadBodyWeight, loadSaunaDaysOn, loadSaunaWeekdays, loadWaterActivityOn, loadWaterGoal, saveSaunaDay, saveSaunaDaysOn, saveSaunaWeekdays, saveWaterActivityOn, saveWaterGoal } from '@core/storage';
 import { clampWaterGoal, formatLitres, recommendedWaterGlasses } from '@core/utils/water';
+import { toLocalISODate } from '@core/utils/dates';
 import { toggleWeekday } from '@core/utils/weekdays';
 import DayChips, { WEEKDAYS_FROM_MONDAY } from '@shared/DayChips';
 import Stepper from '@shared/Stepper';
@@ -69,6 +70,9 @@ const WaterCardSettings = (): ReactElement => {
         const next = toggleWeekday(saunaWeekdays, weekday);
         setSaunaWeekdays(next);
         void saveSaunaWeekdays(next);
+        // Today's weekday changed here is the latest word on today: a tick set or taken on the card gives way (#426).
+        const now = new Date();
+        if (weekday === now.getDay()) void saveSaunaDay(toLocalISODate(now), null);
     };
 
     return (

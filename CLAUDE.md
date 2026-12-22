@@ -101,7 +101,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **1553 tests across 278 suites, all passing.** A drop in that count means a test file
+Test baseline: **1555 tests across 279 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -226,7 +226,7 @@ src/
                 MealArt/ DishImage/ DishAvatar/ AlertHost/ StartupOverlay/ BackButton/ MacroLine/ FormSection/ ArcGauge/ Chameleon/ ChameleonBadge/ DayChips/ Stepper/ EmptyState/ FilterChips/ MacroShareBar/ SheetEntry/ BottomSheet/ PageSheet/
                 useLoadWhenShown/ useSelection/ useGoalProfile/ useUsualMeals/
                 SettingHint/ StudyNote/ ActivityHourRows/ useSettingInfo/
-                useSheetInsets/ useSheetMotion/ useAppResume/ useReducedMotion/
+                useSheetInsets/ useSheetMotion/ useAppResume/ useToday/ useReducedMotion/
                 icons/                                               -> @shared
   features/                                                          -> @features
     dashboard/  DashboardScreen/ TodayCard/ PhaseIndicator/
