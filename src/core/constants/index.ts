@@ -170,7 +170,10 @@ export const SHEET_CLOSE_DISTANCE_PX = 120;
 /** Speed, in pixels per millisecond, at which a shorter pull still closes a sheet. */
 export const SHEET_CLOSE_SPEED = 0.5;
 
-/** How long a sheet let go of takes to slide out of sight, in ms. */
+/** How long a sheet takes to slide in while the page behind it fades dark, in ms. */
+export const SHEET_SLIDE_IN_MS = 280;
+
+/** How long a closed sheet takes to slide out of sight, in ms. */
 export const SHEET_SLIDE_OUT_MS = 180;
 
 /**

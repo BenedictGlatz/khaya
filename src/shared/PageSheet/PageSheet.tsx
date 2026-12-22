@@ -3,7 +3,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { Animated, KeyboardAvoidingView, Modal, Platform, StyleSheet } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import useSheetInsets from '@shared/useSheetInsets';
-import { useSwipeDownToClose } from '@shared/useSwipeDownToClose';
+import { useSheetMotion } from '@shared/useSheetMotion';
 import { SHEET_DRAG_ZONE_PX } from '@core/constants';
 
 /** Props of {@link PageSheet}. */
@@ -30,7 +30,7 @@ const PageSheet = ({ visible, onClose, children }: PageSheetProps): ReactElement
     const { colors } = useTheme();
     // Keeps the header (and its close button) out from under the status bar.
     const sheetInsets = useSheetInsets();
-    const swipe = useSwipeDownToClose(onClose, {
+    const motion = useSheetMotion(onClose, {
         visible,
         zoneHeight: sheetInsets.paddingTop + SHEET_DRAG_ZONE_PX,
         enabled: !IS_IOS,
@@ -38,14 +38,16 @@ const PageSheet = ({ visible, onClose, children }: PageSheetProps): ReactElement
 
     return (
         <Modal
-            visible={visible}
-            animationType="slide"
+            visible={motion.mounted}
+            // Off iOS the hook slides the sheet, so the page behind can fade in place.
+            animationType={IS_IOS ? 'slide' : 'none'}
             presentationStyle="pageSheet"
             // Off iOS, see-through, so the page behind shows while the sheet is swiped away.
             transparent={!IS_IOS}
             onRequestClose={onClose}
         >
-            <Animated.View style={[styles.frame, swipe.style]} onLayout={swipe.onLayout} {...swipe.panHandlers}>
+            {IS_IOS ? null : <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }, motion.backdropStyle]} />}
+            <Animated.View style={[styles.frame, motion.style]} onLayout={motion.onLayout} {...motion.panHandlers}>
                 <KeyboardAvoidingView
                     behavior={IS_IOS ? 'padding' : 'height'}
                     style={[styles.frame, sheetInsets, { backgroundColor: colors.background }]}

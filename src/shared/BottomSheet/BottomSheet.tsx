@@ -4,7 +4,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { useTheme } from '@theme/ThemeContext';
-import { useSwipeDownToClose } from '@shared/useSwipeDownToClose';
+import { useSheetMotion } from '@shared/useSheetMotion';
 import type { ThemeColors } from '@theme/colors';
 import { CARD_RADIUS } from '@theme/surfaces';
 
@@ -29,7 +29,7 @@ export interface BottomSheetProps {
 }
 
 /**
- * A sheet sliding up from the bottom (#243): the page dimmed above it, a grip
+ * A sheet sliding up from the bottom (#243) while the page behind fades dark: a grip
  * at its top and rounded top corners, as tall as its content up to most of the
  * screen. The content brings its own header, usually a `SheetHeader`. A swipe
  * down on its grip or header closes it (#348).
@@ -43,17 +43,18 @@ const BottomSheet = ({ visible, onClose, children, avoidKeyboard = false, dismis
     const insets = useContext(SafeAreaInsetsContext);
     const bottomPadding = Math.max(MIN_BOTTOM_PADDING, insets?.bottom ?? 0);
     const keyboardBehavior = avoidKeyboard && Platform.OS === 'ios' ? 'padding' : undefined;
-    const swipe = useSwipeDownToClose(onClose, { visible });
+    const motion = useSheetMotion(onClose, { visible });
 
     return (
-        <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+        <Modal visible={motion.mounted} transparent animationType="none" onRequestClose={onClose}>
+            <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, motion.backdropStyle]} />
             <KeyboardAvoidingView style={styles.overlay} behavior={keyboardBehavior}>
                 <Pressable style={StyleSheet.absoluteFill} onPress={dismissOnBackdrop ? onClose : undefined} accessible={false} testID={testID ? `${testID}-backdrop` : undefined} />
                 <Animated.View
-                    style={[styles.sheet, { paddingBottom: bottomPadding }, swipe.style]}
+                    style={[styles.sheet, { paddingBottom: bottomPadding }, motion.style]}
                     testID={testID}
-                    onLayout={swipe.onLayout}
-                    {...swipe.panHandlers}
+                    onLayout={motion.onLayout}
+                    {...motion.panHandlers}
                 >
                     <View style={styles.handle} />
                     {children}
@@ -67,6 +68,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     overlay: {
         flex: 1,
         justifyContent: 'flex-end',
+    },
+    backdrop: {
         backgroundColor: colors.overlay,
     },
     sheet: {

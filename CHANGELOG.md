@@ -183,6 +183,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Water card on the iPhone: the water fills the drop itself again instead of rising as a block in front of it (#374).
+- Sheets that slide up from the bottom: the page behind now fades dark in place, instead of a dark pane sliding up with the sheet (#375).
 - Sheets close only with a swipe down from their grip or header, as meant: holding a store section and dragging it down pulled the whole sheet closed (#357).
 - Screen readers no longer announce the planner's Add link as disabled (#357).
 - Settings → Appearance: the chameleon's leaf is no longer cut off at the top while it walks on the accent band (#362).
