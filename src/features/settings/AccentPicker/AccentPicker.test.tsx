@@ -77,7 +77,7 @@ describe('AccentPicker', () => {
     it('stretches its tongue first, then walks after a colour out of reach', () => {
         const { queryAllByTestId, rerender, unmount } = renderPicker(0);
         // The tongue is the one line in its colour (the SVG mock names every Path just 'Path').
-        const tongues = () => queryAllByTestId('Path').filter((path) => path.props.stroke === TONGUE && path.props.strokeWidth === 3.6);
+        const tongues = () => queryAllByTestId('Path').filter((path) => path.props.stroke === TONGUE);
         // Where the tongue leaves the mouth along the band (the mouth rises and falls as it breathes).
         const tongueStart = () => String(tongues()[0]?.props.d).split(' ')[0];
         const restingMouth = tongueStart();

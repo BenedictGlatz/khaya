@@ -71,3 +71,12 @@ test('a long press selects no text, while text fields still do', async ({ page }
     await page.evaluate(() => document.querySelector('[data-testid="screen-ingredients"]')?.appendChild(document.createElement('input')));
     expect(await userSelect('[data-testid="screen-ingredients"] input')).toBe('text');
 });
+
+test('a swipe that starts on the chameleon still turns to the next tab (#364)', async ({ page }) => {
+    await openApp(page);
+    const chameleon = page.getByTestId('phase-chameleon');
+    await chameleon.scrollIntoViewIfNeeded();
+    const width = page.viewportSize()?.width ?? 390;
+    await swipe(page, chameleon, width * 0.6);
+    await expect(page.getByTestId('screen-cart')).toBeInViewport({ ratio: 0.9 });
+});

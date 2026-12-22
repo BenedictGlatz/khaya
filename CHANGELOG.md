@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The chameleon on Start blinks now and then, and is happy when you tap or stroke it: it closes its eyes, snuggles down and little hearts rise (#364).
 - Planner: a snack is added after dinner and can then be moved before, between or after the main meals: hold its name and drag it. Each day keeps its own order (#345).
 - Sheets that slide up from the bottom close with a swipe down from their top (grip or header), as the planner's meal sheet, the phase, weigh-in and calendar sheets, and the dish and ingredient forms; a short pull springs back (#348).
 - Dishes: file a dish under a main meal (breakfast, lunch, dinner or snack) in its form; the Dishes page and the dish picker group it there. "Automatic" keeps the meal it is usually planned for (#341).
@@ -85,6 +86,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The branch of the goal phase is redrawn in the chameleon's style: it narrows towards the bud, and twig and leaves wake up in the accent colour as the way passes them. The progress is full up to the bud at the end, without a brown rest (#364).
+- Accent colour picker: a tongue stretched too far pulls the chameleon along; it hurries, sweats a little and takes a breath when it has arrived (#364).
 - A new chameleon everywhere: a small round body whose tail is a leaf. It walks on the loading screen, greets on the welcome screen, is happy on an empty list, sleeps where there are no presets yet, watches from the profile and the goals, and stands on Start's branch (rounder in a bulk, slimmer in a cut, happy at the goal). It always takes your accent colour (#360).
 - A new app icon: the chameleon in lime on dark, the same in light mode. On an iPhone the old icon stays until the web app is removed from the home screen and added again; check first that everything is synced (#360).
 - The accent picker's chameleon walks, turns round through a front view, breathes and blinks; its skin takes the new colour only once its tongue has caught it (#360).

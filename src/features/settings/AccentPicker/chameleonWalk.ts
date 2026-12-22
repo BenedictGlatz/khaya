@@ -1,8 +1,9 @@
 // How the chameleon on the accent band follows the chosen colour: its tongue stretches after a colour
 // in front of it; for one behind it, it pulls the tongue in and turns round through a front view; for
 // one out of reach it walks there, its feet planted while the body passes over them and its leaf
-// swinging behind. Pure arithmetic in the picker's own 308-wide box, so it is tested without React.
-import { STANCE, STRIDE } from './chameleonRig';
+// swinging behind. A tongue stretched too long pulls it along: it hurries, leaning and sweating, and
+// takes a breath once it is there. Pure arithmetic in the picker's own 308-wide box, so it is tested without React.
+import { STANCE, STRIDE, smoothStep } from './chameleonRig';
 import type { RigPose } from './chameleonRig';
 
 /** Where the chameleon is and what it is doing. */
@@ -30,6 +31,12 @@ export interface WalkState {
     blink: number;
     nextBlink: number;
     clock: number;
+    /** How hard the stretched tongue pulls it (0 to 1), and whether it still has to catch its breath. */
+    strain: number;
+    wasPulled: boolean;
+    /** How long it still catches its breath with closed eyes, in seconds. */
+    relief: number;
+    sweatPhase: number;
 }
 
 /** The width of the box it walks in, and the share of its own size it is drawn at. */
@@ -44,6 +51,15 @@ const REST_REACH = 46;
 const MIN_REACH = 26;
 const MAX_REACH = 64;
 const TOP_SPEED = 78;
+// From the first length on the tongue pulls it, at the second as hard as it gets, and it is this much faster.
+const PULL_FROM = 72;
+const PULL_FULL = 108;
+const PULL_SPEED = 92;
+// Pulled along, its feet skid: they take steps this much longer than they would by themselves.
+const SKID = 0.4;
+const STRAIN_IN = 14;
+const STRAIN_OUT = 2.4;
+const RELIEF_SECONDS = 0.6;
 const ARRIVE_EASE = 5.5;
 const SPEED_EASE = 9;
 const TURN_SECONDS = 0.56;
@@ -72,6 +88,7 @@ export const restingState = (targetX: number): WalkState => {
         turn: 0, isTurning: false, turnsBack: false, isWalking: false,
         stepPhase: 0.2, stepAmount: 0, bob: 0, sway: 0, swaySpeed: 0,
         tongue: 1, tongueX: targetX, look: 1, blink: 0, nextBlink: 2.4, clock: 0,
+        strain: 0, wasPulled: false, relief: 0, sweatPhase: 0,
     };
 };
 
@@ -123,7 +140,22 @@ const stepOnce = (before: WalkState, targetX: number, seconds: number): WalkStat
         if (distance > MAX_REACH || distance < MIN_REACH) next.isWalking = true;
         if (Math.abs(goalX - next.x) < 0.5) next.isWalking = false;
     }
-    const wantedSpeed = next.isWalking && mayWalk ? clamp((goalX - next.x) * ARRIVE_EASE, -TOP_SPEED, TOP_SPEED) : 0;
+    // A tongue that is out and stretched long pulls it along.
+    const wantedStrain = mayWalk && next.tongue === 1 ? smoothStep(PULL_FROM, PULL_FULL, distance) : 0;
+    next.strain += (wantedStrain - next.strain) * Math.min(1, (wantedStrain > next.strain ? STRAIN_IN : STRAIN_OUT) * seconds);
+    if (wantedStrain === 0 && next.strain < 0.01) next.strain = 0;
+    next.sweatPhase += seconds * 1.9;
+    if (next.strain > 0.5) next.wasPulled = true;
+    if (next.wasPulled && !next.isWalking && next.strain < 0.3) {
+        next.wasPulled = false;
+        if (mayWalk) {
+            next.relief = RELIEF_SECONDS;
+            next.nextBlink = Math.max(next.nextBlink, 2);
+        }
+    }
+    next.relief = wantedStrain > 0 || !mayWalk ? 0 : Math.max(0, next.relief - seconds);
+    const topSpeed = TOP_SPEED + PULL_SPEED * next.strain;
+    const wantedSpeed = next.isWalking && mayWalk ? clamp((goalX - next.x) * ARRIVE_EASE, -topSpeed, topSpeed) : 0;
     next.speed += (wantedSpeed - next.speed) * Math.min(1, SPEED_EASE * seconds);
     if (wantedSpeed === 0 && Math.abs(next.speed) < 0.8) next.speed = 0;
     next.x = clampToArea(next.x + next.speed * seconds);
@@ -131,15 +163,17 @@ const stepOnce = (before: WalkState, targetX: number, seconds: number): WalkStat
     // One whole step cycle for exactly the way a planted foot travels, so no foot slides.
     const forward = next.speed * next.facing;
     const turnStep = next.isTurning ? Math.sin(Math.PI * next.turn) : 0;
-    const cycleLength = ((STRIDE * WALK_SCALE) / STANCE) * Math.max(0.45, next.stepAmount || 0.45);
+    const cycleLength = ((STRIDE * WALK_SCALE) / STANCE) * Math.max(0.45, next.stepAmount || 0.45) * (1 + SKID * next.strain);
     next.stepPhase += (forward * seconds) / cycleLength + turnStep * seconds * 3.4;
     const wantedSteps = Math.max(Math.min(1, Math.abs(next.speed) / 38), turnStep * 0.55);
     next.stepAmount += (wantedSteps - next.stepAmount) * Math.min(1, 14 * seconds);
     const breathing = Math.sin(next.clock * 2.4) * 0.35;
-    next.bob = -Math.abs(Math.sin(2 * Math.PI * next.stepPhase)) * 1.9 * next.stepAmount + 2.2 * turnStep + breathing;
+    next.bob = -Math.abs(Math.sin(2 * Math.PI * next.stepPhase)) * 1.9 * next.stepAmount + 2.2 * turnStep + breathing
+        // A deep breath out.
+        + 2.4 * Math.sin((Math.PI * next.relief) / RELIEF_SECONDS);
 
     // The leaf hangs behind on a spring: it trails while it walks and swings on when it stops.
-    const pull = -forward * 0.14
+    const pull = -clamp(forward, -TOP_SPEED * 1.8, TOP_SPEED * 1.8) * 0.14
         + Math.sin(4 * Math.PI * next.stepPhase) * 3.2 * next.stepAmount
         + Math.sin(next.clock * 1.7) * 1.1
         - (next.speed - before.speed) * next.facing * 0.5
@@ -182,6 +216,9 @@ export const stepWalk = (state: WalkState, targetX: number, elapsedMs: number): 
 export const walkPose = (state: WalkState): RigPose => {
     // The eyes close while the head swings past the front, and now and then for a blink.
     const closesInTurn = state.isTurning && state.turn > 0.24 && state.turn < 0.5;
-    const { turn, stepPhase, stepAmount, bob, sway, tongue, look } = state;
-    return { turn, stepPhase, stepAmount, bob, sway, tongue, look, eyesOpen: state.blink > 0 || closesInTurn ? 0 : 1 };
+    const { turn, stepPhase, stepAmount, bob, sway, tongue, look, strain, sweatPhase } = state;
+    // Pulled along it is too busy to blink; once there it catches its breath.
+    const blinks = state.blink > 0 && strain < 0.3;
+    const eyesOpen = blinks || closesInTurn || state.relief > 0 ? 0 : 1;
+    return { turn, stepPhase, stepAmount, bob, sway, tongue, look, strain, sweatPhase, eyesOpen };
 };

@@ -1,9 +1,10 @@
 import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import { addDays } from '@core/utils/dates';
 import { ThemeProvider } from '@theme/ThemeContext';
 import type { GoalPhase } from '@core/calculations';
 import { CHAMELEON_ON_BRANCH } from '@shared/Chameleon';
+import { HEART_PATH } from './chameleonPet';
 import PhaseIndicator from './PhaseIndicator';
 
 const CALORIES: Record<GoalPhase, number> = { bulk: 2900.4, cut: 2100.6, maintenance: 2500 };
@@ -118,6 +119,63 @@ describe('PhaseIndicator', () => {
         const done = drawn(addDays(new Date(), -1));
         expect(done).toContain(happyEye);
         expect(done).not.toContain(pupil);
+    });
+
+    describe('stroked and blinking', () => {
+        beforeEach(() => jest.useFakeTimers());
+        afterEach(() => jest.useRealTimers());
+
+        const { watching, happy, blinking } = CHAMELEON_ON_BRANCH.bulk;
+        const pupil = watching.at(-1)?.d;
+        const happyEye = happy.at(-1)?.d;
+        const closedEye = blinking.at(-1)?.d;
+
+        const drawBranch = (end: Date) => {
+            const { screen } = renderIndicator(end);
+            fireEvent(screen.getByLabelText('PhaseIndicator:progress'), 'layout', { nativeEvent: { layout: { width: 311, height: 100, x: 0, y: 0 } } });
+            const paths = (): string[] => screen.getAllByTestId('Path', { includeHiddenElements: true }).map((path) => path.props.d);
+            const chameleon = screen.getByTestId('phase-chameleon', { includeHiddenElements: true });
+            const wait = (ms: number): void => act(() => { jest.advanceTimersByTime(ms); });
+            return { paths, chameleon, wait };
+        };
+
+        it('closes its eyes happily under the finger, with a heart, and looks round again afterwards', () => {
+            const { paths, chameleon, wait } = drawBranch(addDays(new Date(), 20));
+            fireEvent(chameleon, 'pressIn');
+            wait(500);
+            expect(paths()).toContain(happyEye);
+            expect(paths()).toContain(HEART_PATH);
+
+            fireEvent(chameleon, 'pressOut');
+            wait(5000);
+            expect(paths()).not.toContain(happyEye);
+            expect(paths()).not.toContain(HEART_PATH);
+        });
+
+        it('blinks after a while', () => {
+            const { paths, wait } = drawBranch(addDays(new Date(), 20));
+            expect(paths()).toContain(pupil);
+            let hasBlinked = false;
+            // The longest pause between two blinks is under five seconds.
+            for (let waited = 0; waited < 5000 && !hasBlinked; waited += 50) {
+                wait(50);
+                hasBlinked = paths().includes(closedEye ?? '') && !paths().includes(pupil ?? '');
+            }
+            expect(hasBlinked).toBe(true);
+        });
+
+        it('stays happy at the goal, whatever happens', () => {
+            const { paths, chameleon, wait } = drawBranch(addDays(new Date(), -1));
+            for (let waited = 0; waited < 5000; waited += 100) {
+                wait(100);
+                expect(paths()).toContain(happyEye);
+            }
+            fireEvent(chameleon, 'pressIn');
+            wait(300);
+            fireEvent(chameleon, 'pressOut');
+            wait(5000);
+            expect(paths()).toContain(happyEye);
+        });
     });
 
     it('opens the phase picker from the section link too', () => {

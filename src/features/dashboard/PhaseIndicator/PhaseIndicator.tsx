@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
-import Svg, { Circle, G, Path } from 'react-native-svg';
+import Svg from 'react-native-svg';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
@@ -18,22 +18,16 @@ import { ChevronRightIcon } from '@shared/icons';
 import SectionHeader from '@shared/SectionHeader';
 import Card from '@shared/Card';
 import PhasePickerModal from '@features/dashboard/PhasePickerModal';
-import { CHAMELEON_ON_BRANCH, ChameleonShapes } from '@shared/Chameleon';
 import { isPhaseRunning, phaseDay } from '@core/utils/phaseDates';
-import { BRANCH_PATH, BRANCH_VIEW, branchSpot } from '@features/dashboard/phaseBranch';
+import { BRANCH_VIEW, branchSpot } from '@features/dashboard/phaseBranch';
 import type { PhaseRange } from '@core/utils/phaseDates';
+import PettableChameleon from './PettableChameleon';
+import PhaseBranch from './PhaseBranch';
 import strings from './PhaseIndicator.i18n';
 
 const PHASE_ORDER: GoalPhase[] = ['bulk', 'maintenance', 'cut'];
-const BRANCH_WIDTH = 7;
-// The chameleon on the branch, in the branch's drawing units: its scale, how far its feet sink onto
-// the branch, and how far right of its feet the speech bubble starts.
-const CHAMELEON_SCALE = 0.62;
-const CHAMELEON_SINK = 2;
+// How far right of the chameleon's feet the speech bubble starts, in the branch's drawing units.
 const BUBBLE_OFFSET = 40;
-// The bud's centre: yellow when it opens into the flower at the goal.
-const BUD_CENTRE = '#FFF6D6';
-const BLOOM_CENTRE = '#FFD166';
 const DATE_HIT_SLOP = { top: 14, bottom: 14, left: 8, right: 8 };
 
 /** Props of {@link PhaseIndicator}. */
@@ -77,10 +71,6 @@ const PhaseIndicator = ({ phase, range, onPhaseChange, caloriesFor, onStartDateC
     if (today.done) dayText = t('done');
     else if (today.day === 0) dayText = t('startsOn', { date: formatDayMonthYear(range.start, '.') });
 
-    // The chameleon of the phase stands with its feet on the spot; at the goal it looks happy.
-    const figure = CHAMELEON_ON_BRANCH[phase];
-    const chameleonShapes = [...figure.body, ...(today.done ? figure.happy : figure.watching)];
-    const chameleonPlace = `translate(${spot.x} ${spot.y - CHAMELEON_SINK}) scale(${CHAMELEON_SCALE})`;
     const bubbleLeft = `${((spot.x + BUBBLE_OFFSET) / BRANCH_VIEW.width) * 100}%` as const;
 
     // A phase that has not reached its end date is ended early only after a warning
@@ -131,49 +121,12 @@ const PhaseIndicator = ({ phase, range, onPhaseChange, caloriesFor, onStartDateC
                     accessibilityLabel={t('progress', { day: today.day, total: today.total })}
                 >
                     {branchWidth > 0 ? (
-                        <Svg width={branchWidth} height={branchHeight} viewBox={`0 0 ${BRANCH_VIEW.width} ${BRANCH_VIEW.height}`} style={styles.overflowVisible}>
-                            {/* The branch, a twig and three leaves */}
-                            <Path d={BRANCH_PATH} fill="none" stroke={colors.branch} strokeWidth={BRANCH_WIDTH} strokeLinecap="round" />
-                            <Path d="M150 82 C 158 90 166 92 172 92" fill="none" stroke={colors.branch} strokeWidth={4} strokeLinecap="round" />
-                            <G fill={colors.leaf}>
-                                <Path d="M172 92 C 178 84 188 84 192 88 C 187 94 178 96 172 92 Z" />
-                                <Path d="M226 79 C 230 69 240 67 245 70 C 242 78 233 81 226 79 Z" />
-                                <Path d="M104 81 C 100 72 92 69 87 71 C 89 79 97 83 104 81 Z" />
-                            </G>
-                            {/* The way already walked, in the accent */}
-                            <Path
-                                d={BRANCH_PATH}
-                                fill="none"
-                                stroke={colors.primary}
-                                strokeWidth={BRANCH_WIDTH}
-                                strokeLinecap="round"
-                                strokeDasharray={`${spot.filledLength.toFixed(1)} 999`}
-                            />
-                            {today.done ? (
-                                <G>
-                                    <G fill={colors.primary}>
-                                        <Circle cx={301} cy={61} r={6} />
-                                        <Circle cx={310} cy={67} r={6} />
-                                        <Circle cx={307} cy={77} r={6} />
-                                        <Circle cx={295} cy={77} r={6} />
-                                        <Circle cx={292} cy={67} r={6} />
-                                    </G>
-                                    <Circle cx={301} cy={69} r={4.5} fill={BLOOM_CENTRE} />
-                                    <Circle cx={276} cy={14} r={2.4} fill={colors.fat} />
-                                    <Circle cx={296} cy={30} r={2.2} fill={colors.protein} />
-                                    <Circle cx={240} cy={24} r={2.2} fill={colors.carbs} />
-                                    <Circle cx={226} cy={44} r={2} fill={colors.fat} />
-                                </G>
-                            ) : (
-                                <G>
-                                    <Circle cx={303} cy={71} r={6.5} fill={colors.primary} />
-                                    <Circle cx={303} cy={71} r={2.6} fill={BUD_CENTRE} />
-                                </G>
-                            )}
-                            <G transform={chameleonPlace}>
-                                <ChameleonShapes shapes={chameleonShapes} color={colors.primary} />
-                            </G>
-                        </Svg>
+                        <>
+                            <Svg width={branchWidth} height={branchHeight} viewBox={`0 0 ${BRANCH_VIEW.width} ${BRANCH_VIEW.height}`} style={styles.overflowVisible}>
+                                <PhaseBranch colors={colors} fill={spot.fill} isDone={today.done} />
+                            </Svg>
+                            <PettableChameleon phase={phase} spot={spot} isDone={today.done} width={branchWidth} height={branchHeight} />
+                        </>
                     ) : null}
                     {today.day === 1 && !today.done ? (
                         <View style={[styles.bubble, { left: bubbleLeft }]}>
