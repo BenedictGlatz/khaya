@@ -1,10 +1,18 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import type { ReactElement } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
-import { WHITE } from '@shared/Chameleon';
+import { Animated, Easing, StyleSheet, View } from 'react-native';
+import Svg, { Circle, G, Path } from 'react-native-svg';
+import { chameleonTones } from '@shared/Chameleon';
+import { useReducedMotion } from '@shared/useReducedMotion';
 import DropWater from './DropWater';
-import { DROP, VIEW_HEIGHT, VIEW_WIDTH } from './dropShape';
+import { EYES, EYE_RADIUS, LID_WIDTH, PUPIL_OFFSET, PUPIL_RADIUS, RESTING_SPARKLES, SPARKLE, VIEW_HEIGHT, VIEW_WIDTH, blinkingEye, smilingEye } from './dropShape';
+import {
+    BLINK_MS, BODY_SWAY, FACE_PIVOT, FACE_TURN, FACE_X, FACE_Y, LIDS, PUPILS, ROCK_PIVOT, SPARKLES, SPARKLE_MS, SWAY_MS,
+    WOBBLE_MS, WOBBLE_PIVOT, WOBBLE_PRESS, WOBBLE_TILT, WOBBLE_WIDENS,
+} from './dropMotion';
+import type { Track } from './dropMotion';
+import { eyeWhite } from './waterColors';
+import { useLoop } from './waveDrift';
 
 /** Props of {@link WaterDrop}. */
 export interface WaterDropProps {
@@ -18,54 +26,118 @@ export interface WaterDropProps {
     width: number;
 }
 
-// Fixed colours of the face, the outline and the sparkles: the drop is a character, like the chameleon.
-const OUTLINE = '#3A2A24';
-const FACE = '#2B1D1A';
-const MOUTH = '#7A2E2E';
-const CHEEK = '#FF8E9E';
-const SPARKLE = '#FFD166';
+const VIEW_BOX = `0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`;
+// A sparkle's own box reaches this far around its middle.
+const SPARKLE_REACH = 10;
+
+const follow = (way: Animated.Value, { times, values }: Track, change: (value: number) => number = (value) => value): Animated.AnimatedInterpolation<number> =>
+    way.interpolate({ inputRange: times, outputRange: values.map(change) });
+const turn = (way: Animated.Value, { times, values }: Track): Animated.AnimatedInterpolation<string> =>
+    way.interpolate({ inputRange: times, outputRange: values.map((degrees) => `${degrees.toFixed(4)}deg`) });
 
 /**
- * The water card's drop (#257): a drop with a face that fills with water in the accent colour as
- * glasses are drunk, and smiles with sparkles once the goal is reached. The water moves in waves
- * (#368) unless less motion is asked for.
+ * The water card's drop (#257), a relative of the chameleon: flat, with its eyes and a tip that leans
+ * like its leaf (iOS, Android; the web draws its own in WaterDrop.web.tsx). It fills with water in the
+ * accent colour as glasses are drunk, wobbles with each, and blinks. Once the goal is reached it lays
+ * its head from side to side with its eyes happily closed, and sparkles rise beside it. With less
+ * motion asked for it keeps still.
  * @param props - Component props, see {@link WaterDropProps}
  * @returns The drawing
  */
 const WaterDrop = ({ fill, color, background, width }: WaterDropProps): ReactElement => {
+    const reducedMotion = useReducedMotion();
     const reached = fill >= 1;
-    const height = (VIEW_HEIGHT * width) / VIEW_WIDTH;
+    const unit = width / VIEW_WIDTH;
+    const size = { width, height: VIEW_HEIGHT * unit };
+    const tones = chameleonTones(color);
+    const pivot = ({ x, y }: { x: number; y: number }) => ({ transformOrigin: [x * unit, y * unit, 0] });
+
+    const sway = useLoop(SWAY_MS, reached && !reducedMotion);
+    const rise = useLoop(SPARKLE_MS, reached && !reducedMotion);
+    const blink = useLoop(BLINK_MS, !reached && !reducedMotion);
+
+    // It wobbles when it gets fuller, not when it first appears or a glass is taken back.
+    const wobble = useRef(new Animated.Value(0)).current;
+    const lastFill = useRef(fill);
+    useEffect(() => {
+        const isFuller = fill > lastFill.current;
+        lastFill.current = fill;
+        if (!isFuller || reducedMotion) return;
+        wobble.setValue(0);
+        Animated.timing(wobble, { toValue: 1, duration: WOBBLE_MS, easing: Easing.linear, useNativeDriver: true }).start();
+    }, [fill, reducedMotion, wobble]);
+
+    const wobbling = {
+        ...pivot(WOBBLE_PIVOT),
+        transform: [
+            { rotate: turn(wobble, WOBBLE_TILT) },
+            { scaleX: follow(wobble, WOBBLE_PRESS, (press) => 1 + WOBBLE_WIDENS * press) },
+            { scaleY: follow(wobble, WOBBLE_PRESS, (press) => 1 - press) },
+        ],
+    };
+    const rocking = { ...pivot(ROCK_PIVOT), transform: [{ rotate: turn(sway, BODY_SWAY) }] };
+    const facing = {
+        ...pivot(FACE_PIVOT),
+        transform: [{ translateX: follow(sway, FACE_X, (x) => x * unit) }, { translateY: follow(sway, FACE_Y, (y) => y * unit) }, { rotate: turn(sway, FACE_TURN) }],
+    };
+    const lids = (eyeLine: (x: number, y: number) => string): ReactElement[] => EYES.map(({ x, y }) => (
+        <Path key={x} d={eyeLine(x, y)} fill="none" stroke={tones.ink} strokeWidth={LID_WIDTH} strokeLinecap="round" />
+    ));
 
     return (
-        <View style={{ width, height }}>
-            <DropWater fill={fill} color={color} background={background} width={width} />
-            <Svg width={width} height={height} viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`} style={styles.layer}>
-                <Path d={DROP} fill="none" stroke={OUTLINE} strokeWidth={4} strokeLinejoin="round" />
-                {/* The shine on the glass */}
-                <Ellipse cx={28} cy={48} rx={4.2} ry={9} transform="rotate(28 28 48)" fill={WHITE} opacity={0.6} />
-                <Circle cx={35} cy={36} r={2} fill={WHITE} opacity={0.6} />
-                {reached ? (
-                    <G>
-                        <Path d="M24.5 81.5 Q 31 73 37.5 81.5 M62.5 81.5 Q 69 73 75.5 81.5" fill="none" stroke={FACE} strokeWidth={3.2} strokeLinecap="round" />
-                        <Path d="M44 87.5 C 47 86.6 53 86.6 56 87.5 C 55 96.5 45 96.5 44 87.5 Z" fill={MOUTH} stroke={FACE} strokeWidth={2.2} strokeLinejoin="round" />
-                        <Path d="M46.6 92.6 C 48.4 90.6 51.6 90.6 53.4 92.6 C 51.6 94.2 48.4 94.2 46.6 92.6 Z" fill={CHEEK} />
-                        <G fill={SPARKLE} stroke={OUTLINE} strokeWidth={1.8} strokeLinejoin="round">
-                            <Path d="M92 12 l2.4 5.6 5.6 2.4 -5.6 2.4 -2.4 5.6 -2.4 -5.6 -5.6 -2.4 5.6 -2.4 Z" />
-                            <Path d="M8 28 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" />
-                        </G>
-                    </G>
-                ) : (
-                    <G>
-                        <Circle cx={31} cy={80} r={6.5} fill={FACE} />
-                        <Circle cx={69} cy={80} r={6.5} fill={FACE} />
-                        <Circle cx={29} cy={77.6} r={2.4} fill={WHITE} />
-                        <Circle cx={67} cy={77.6} r={2.4} fill={WHITE} />
-                        <Path d="M44.5 89 Q 50 94 55.5 89" fill="none" stroke={FACE} strokeWidth={2.8} strokeLinecap="round" />
-                    </G>
-                )}
-                <Ellipse cx={22.5} cy={90} rx={6} ry={3.6} fill={CHEEK} opacity={0.85} />
-                <Ellipse cx={77.5} cy={90} rx={6} ry={3.6} fill={CHEEK} opacity={0.85} />
-            </Svg>
+        <View style={size}>
+            <Animated.View style={[size, wobbling]}>
+                <Animated.View style={[size, rocking]}>
+                    <DropWater fill={fill} color={color} background={background} width={width} />
+                    <Animated.View style={[styles.layer, size, facing]}>
+                        <Svg {...size} viewBox={VIEW_BOX} style={styles.layer}>
+                            {EYES.map(({ x, y }) => <Circle key={x} cx={x} cy={y} r={EYE_RADIUS} fill={eyeWhite(color)} />)}
+                            {reached ? <G testID="water-smile">{lids(smilingEye)}</G> : null}
+                        </Svg>
+                        {reached ? null : (
+                            <>
+                                <Animated.View style={[styles.layer, size, { opacity: follow(blink, PUPILS) }]}>
+                                    <Svg {...size} viewBox={VIEW_BOX}>
+                                        {EYES.map(({ x, y }) => <Circle key={x} cx={x + PUPIL_OFFSET.x} cy={y + PUPIL_OFFSET.y} r={PUPIL_RADIUS} fill={tones.ink} />)}
+                                    </Svg>
+                                </Animated.View>
+                                <Animated.View style={[styles.layer, size, { opacity: follow(blink, LIDS) }]}>
+                                    <Svg {...size} viewBox={VIEW_BOX}>{lids(blinkingEye)}</Svg>
+                                </Animated.View>
+                            </>
+                        )}
+                    </Animated.View>
+                </Animated.View>
+            </Animated.View>
+            {reached && reducedMotion ? (
+                <Svg {...size} viewBox={VIEW_BOX} style={styles.layer}>
+                    {RESTING_SPARKLES.map(({ x, y, size: scale }) => (
+                        <Path key={x} d={SPARKLE} transform={`translate(${x} ${y}) scale(${scale})`} fill={tones.main} testID="water-sparkle" />
+                    ))}
+                </Svg>
+            ) : null}
+            {reached && !reducedMotion ? SPARKLES.map((sparkle, index) => (
+                <Animated.View
+                    key={index}
+                    style={[styles.layer, {
+                        opacity: follow(rise, sparkle.opacity),
+                        transform: [
+                            { translateX: follow(rise, sparkle.x, (x) => (x - SPARKLE_REACH) * unit) },
+                            { translateY: follow(rise, sparkle.y, (y) => (y - SPARKLE_REACH) * unit) },
+                            { scale: follow(rise, sparkle.scale) },
+                        ],
+                    }]}
+                    testID="water-sparkle"
+                >
+                    <Svg
+                        width={2 * SPARKLE_REACH * unit}
+                        height={2 * SPARKLE_REACH * unit}
+                        viewBox={`${-SPARKLE_REACH} ${-SPARKLE_REACH} ${2 * SPARKLE_REACH} ${2 * SPARKLE_REACH}`}
+                    >
+                        <Path d={SPARKLE} fill={tones.main} />
+                    </Svg>
+                </Animated.View>
+            )) : null}
         </View>
     );
 };

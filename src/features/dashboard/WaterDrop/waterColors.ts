@@ -1,33 +1,36 @@
-import { WHITE } from '@shared/Chameleon';
+import { WHITE, chameleonTones } from '@shared/Chameleon';
 import { mixColors } from '@theme/colorMix';
 
-// How far each part is mixed towards white or dark.
-const WATER_TOP_SHARE = 0.18;
-const WATER_BOTTOM_SHARE = 0.12;
-const BACK_WAVE_SHARE = 0.45;
-const EMPTY_SHARE = 0.82;
-const DEEP = '#1E1C18';
+// How much of the accent the empty drop takes over the surface it lies on: enough for its pale eyes to
+// stand out on a white card, little enough for the water to stand out on a dark one.
+const EMPTY_SHARE = 0.4;
+// Its eyes are whiter than the chameleon's, so that they also show on the pale empty drop of light mode.
+const EYE_WHITER = 0.65;
 
 /** The colours of the drop's inside. */
 export interface WaterColors {
     /** The drop where there is no water. */
     empty: string;
-    /** The paler wave behind. */
+    /** The darker wave behind. */
     back: string;
-    /** The water at its surface. */
-    top: string;
-    /** The water at the bottom. */
-    bottom: string;
+    /** The water. */
+    water: string;
 }
 
 /**
- * The shades of the water, all made from the accent colour.
+ * The shades of the water: flat, and the same ones as the chameleon's skin and leaf.
  * @param color - The accent colour
+ * @param background - The colour of the surface the drop lies on
  * @returns The colours of the drop's inside
  */
-export const waterColors = (color: string): WaterColors => ({
-    empty: mixColors(color, WHITE, EMPTY_SHARE),
-    back: mixColors(color, WHITE, BACK_WAVE_SHARE),
-    top: mixColors(color, WHITE, WATER_TOP_SHARE),
-    bottom: mixColors(color, DEEP, WATER_BOTTOM_SHARE),
-});
+export const waterColors = (color: string, background: string): WaterColors => {
+    const tones = chameleonTones(color);
+    return { empty: mixColors(background, color, EMPTY_SHARE), back: tones.shade, water: tones.main };
+};
+
+/**
+ * The white of the drop's eyes.
+ * @param color - The accent colour
+ * @returns The colour
+ */
+export const eyeWhite = (color: string): string => mixColors(chameleonTones(color).eye, WHITE, EYE_WHITER);
