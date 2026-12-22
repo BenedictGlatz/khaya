@@ -33,38 +33,40 @@ export interface DayChip {
 /** Props of {@link DayChips}. */
 export interface DayChipsProps {
     days: DayChip[];
-    /** The value of the chosen chip. */
-    selected: number;
+    /** The value of the chosen chip, or of all chosen ones (with the role `checkbox`). */
+    selected: number | readonly number[];
     onSelect: (value: number) => void;
     /** Height of a chip in points; 40 unless given. */
     size?: number;
-    /** Tabs switch what the page below shows; radios choose a setting. */
-    role?: 'tab' | 'radio';
+    /** Tabs switch what the page below shows; radios choose a setting; checkboxes choose any number of days. */
+    role?: 'tab' | 'radio' | 'checkbox';
 }
 
 /**
  * A row of round day chips across the width (#243), the chosen one filled in
  * the accent: the shopping day in the profile and settings, the days of a
- * preset being built.
+ * preset being built, the weekly sauna days.
  * @param props - Component props, see {@link DayChipsProps}
  * @returns The row of chips
  */
 const DayChips = ({ days, selected, onSelect, size = DEFAULT_SIZE, role = 'radio' }: DayChipsProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
+    const chosen = typeof selected === 'number' ? [selected] : selected;
+    const rowRole = { tab: 'tablist', radio: 'radiogroup', checkbox: undefined } as const;
     const chipShape = { height: size, borderRadius: size / 2 };
 
     return (
-        <View style={styles.row} accessibilityRole={role === 'tab' ? 'tablist' : 'radiogroup'}>
+        <View style={styles.row} accessibilityRole={rowRole[role]}>
             {days.map(day => {
-                const isSelected = day.value === selected;
+                const isSelected = chosen.includes(day.value);
                 return (
                     <TouchableOpacity
                         key={day.value}
                         style={[styles.chip, chipShape, isSelected ? styles.chipSelected : null]}
                         onPress={() => onSelect(day.value)}
                         accessibilityRole={role}
-                        accessibilityState={{ selected: isSelected }}
+                        accessibilityState={role === 'checkbox' ? { checked: isSelected } : { selected: isSelected }}
                         testID={day.testID}
                     >
                         <Text style={[styles.name, isSelected ? styles.nameSelected : null]}>{day.label}</Text>

@@ -37,8 +37,10 @@ describe('sauna days', () => {
         await Promise.all([saveWaterGlasses('2026-12-20', 3), saveSaunaDay('2026-12-20', true)]);
         expect(days['2026-12-20']).toEqual({ waterGlasses: 3, saunaDay: true });
         expect(await loadSaunaDay('2026-12-20')).toBe(true);
+        // Taken away it stays so, even on a weekly sauna day; a day without a choice follows those (#399).
         await saveSaunaDay('2026-12-20', false);
-        expect(days['2026-12-20']).toEqual({ waterGlasses: 3 });
+        expect(await loadSaunaDay('2026-12-20')).toBe(false);
+        expect(await loadSaunaDay('2026-12-21')).toBeNull();
     });
 });
 
