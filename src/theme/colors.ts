@@ -24,6 +24,9 @@ export interface ThemeColors {
     edge: string;
     /** The empty part of a progress bar. */
     track: string;
+    /** A switch's knob, and its track while it is off. */
+    switchThumb: string;
+    switchTrack: string;
     text: string;
     textSecondary: string;
     textMuted: string;
@@ -71,6 +74,8 @@ export const darkTheme: ThemeColors = {
     line: '#36332D',
     edge: '#3B3832',
     track: '#34312B',
+    switchThumb: '#F6F3EC',
+    switchTrack: '#2A2824',
 
     text: '#F6F3EC',
     textSecondary: '#CFC9BC',
@@ -112,6 +117,8 @@ export const lightTheme: ThemeColors = {
     line: '#ECE4D6',
     edge: '#EFE8DB',
     track: '#F0E9DC',
+    switchThumb: '#FFFFFF',
+    switchTrack: '#DED5C5',
 
     text: '#332E27',
     textSecondary: '#5A5348',

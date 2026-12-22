@@ -31,7 +31,7 @@ const moved = (order: HomeCardKey[], fromIndex: number, toIndex: number): HomeCa
 };
 
 /**
- * Settings → Appearance → Cards on Start (#257): every card Start can show, with a switch each,
+ * Settings → Start page (#257): every card Start can show, with a switch each,
  * in Start's order, and whether it is a full card or a small tile (#331). Holding a card picks it up to drag it to another place; the water card also
  * has settings of its own. All are kept with the settings, so the web app syncs them.
  * @returns The section
@@ -113,9 +113,9 @@ const HomeCardsSettings = (): ReactElement => {
                                 <Switch
                                     value={shown}
                                     onValueChange={value => setShown(card, value)}
-                                    trackColor={{ false: colors.surfaceLight, true: colors.primary }}
-                                    thumbColor={colors.text}
-                                    {...{ activeThumbColor: colors.text }}
+                                    trackColor={{ false: colors.switchTrack, true: colors.primary }}
+                                    thumbColor={colors.switchThumb}
+                                    {...{ activeThumbColor: colors.switchThumb }}
                                     accessibilityLabel={t(card)}
                                     testID={`home-card-${card}`}
                                 />

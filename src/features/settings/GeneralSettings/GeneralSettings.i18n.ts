@@ -3,7 +3,6 @@ import { defineTranslations } from '@i18n/defineTranslations';
 /** Texts of the general settings page. */
 export default defineTranslations('GeneralSettings', {
     en: {
-        language: 'Language',
         planner: 'Planner',
         startCountsPlanned: 'Count the plan as eaten',
         startCountsPlannedDescription: 'Start shows the day as planned, as if every meal were eaten, for ticking off only at the end of the week. The stock still changes only with ticks.',
@@ -12,7 +11,6 @@ export default defineTranslations('GeneralSettings', {
         pushNotificationsDescription: 'Reminds you to tick off meals and weigh in',
     },
     de: {
-        language: 'Sprache',
         planner: 'Planer',
         startCountsPlanned: 'Plan zählt als gegessen',
         startCountsPlannedDescription: 'Start zeigt den Tag nach Plan, als wären alle Mahlzeiten gegessen, wenn du erst am Wochenende abhakst. Den Vorrat ändern weiterhin nur Haken.',

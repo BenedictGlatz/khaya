@@ -28,6 +28,7 @@ import ResetSettings from '@features/settings/ResetSettings';
 import HealthImportSection from '@features/settings/HealthImportSection';
 import CloudSyncSection from '@features/settings/CloudSyncSection';
 import AppearanceSettings from '@features/settings/AppearanceSettings';
+import HomeCardsSettings from '@features/settings/HomeCardsSettings';
 import ClaudeNotes from '@features/settings/ClaudeNotes';
 import type { SettingsPage } from '@features/settings/settingsPages';
 import { useSettings } from './useSettings';
@@ -41,7 +42,7 @@ const HAS_WEB_PAGES = Platform.OS === 'web';
 
 /**
  * Settings. Without a page it shows the menu of pages; with one (the route's
- * `page` param) that page: general, profile and goals, cloud and Claude (web only), data
+ * `page` param) that page: general, appearance, Start's cards, profile and goals, cloud and Claude (web only), data
  * and backup, or resetting data. A page opens as the same route again, so the
  * back arrow, Android's back button and the swipe back return to the menu.
  * @param props - Screen props from the navigator
@@ -70,7 +71,8 @@ const SettingsScreen = ({ navigation, route }: RootScreenProps<'Settings'>): Rea
     const phaseDayShown = goalProfile.phase !== 'maintenance' && today.day > 0 && !today.done ? today : null;
 
     const handleTabPress = (tabId: TabId): void => {
-        navigation.navigate('Tabs', { screen: TAB_ROUTES[tabId] });
+        // Back to the tabs underneath, not a second set of them on top, so this screen slides away.
+        navigation.popTo('Tabs', { screen: TAB_ROUTES[tabId] });
     };
 
     const openPage = (next: SettingsPage): void => {
@@ -84,6 +86,8 @@ const SettingsScreen = ({ navigation, route }: RootScreenProps<'Settings'>): Rea
                 return <GeneralSettings settings={settings} />;
             case 'appearance':
                 return <AppearanceSettings />;
+            case 'home':
+                return <HomeCardsSettings />;
             case 'goals':
                 return (
                     <GoalSettings

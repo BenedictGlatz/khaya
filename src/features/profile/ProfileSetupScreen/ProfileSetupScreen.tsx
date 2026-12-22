@@ -44,7 +44,8 @@ const ProfileSetupScreen = ({ navigation }: RootScreenProps<'ProfileSetup'>): Re
     const { values, setField } = form;
 
     const handleTabPress = (tabId: TabId): void => {
-        navigation.navigate('Tabs', { screen: TAB_ROUTES[tabId] });
+        // Back to the tabs underneath, not a second set of them on top, so this screen slides away.
+        navigation.popTo('Tabs', { screen: TAB_ROUTES[tabId] });
     };
 
     const handleSave = async (): Promise<void> => {

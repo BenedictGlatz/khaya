@@ -6,7 +6,7 @@ import type { RootScreenProps } from '@navigation/types';
 import ProfileSetupScreen from './ProfileSetupScreen';
 import { ThemeProvider } from '@theme/ThemeContext';
 
-const navigation = { navigate: jest.fn(), replace: jest.fn(), goBack: jest.fn(), canGoBack: jest.fn(() => true) };
+const navigation = { navigate: jest.fn(), popTo: jest.fn(), replace: jest.fn(), goBack: jest.fn(), canGoBack: jest.fn(() => true) };
 
 const renderScreen = () => {
     const props = { navigation, route: { key: 'ProfileSetup', name: 'ProfileSetup' } } as unknown as RootScreenProps<'ProfileSetup'>;

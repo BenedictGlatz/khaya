@@ -108,7 +108,7 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                         glasses={water.glasses}
                         goal={water.goal}
                         onAddGlass={water.addGlass}
-                        onPress={() => navigation.navigate('Settings', { page: 'appearance' })}
+                        onPress={() => navigation.navigate('Settings', { page: 'home' })}
                     />
                 );
             case 'stress':
@@ -174,7 +174,7 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                         onFillUp={water.fillUp}
                         saunaDay={water.saunaDay}
                         onToggleSaunaDay={water.toggleSaunaDay}
-                        onChangeGoal={() => navigation.navigate('Settings', { page: 'appearance' })}
+                        onChangeGoal={() => navigation.navigate('Settings', { page: 'home' })}
                     />
                 );
             case 'stress':
