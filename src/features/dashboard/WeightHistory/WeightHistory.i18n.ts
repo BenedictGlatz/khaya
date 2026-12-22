@@ -9,7 +9,7 @@ export default defineTranslations('WeightHistory', {
         noWeight: '--',
         month: 'Month',
         year: 'Year',
-        forecast: 'At this pace about {{weight}} kg on {{date}}',
+        forecast: 'As planned about {{weight}} kg on {{date}}',
     },
     de: {
         title: 'Gewicht',
@@ -18,6 +18,6 @@ export default defineTranslations('WeightHistory', {
         noWeight: '--',
         month: 'Monat',
         year: 'Jahr',
-        forecast: 'In diesem Tempo etwa {{weight}} kg am {{date}}',
+        forecast: 'Nach Plan etwa {{weight}} kg am {{date}}',
     },
 });

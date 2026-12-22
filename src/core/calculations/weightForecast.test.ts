@@ -1,6 +1,6 @@
 import { datePlannedPhases } from './plannedPhases';
-import { forecastWeight, phasePaces } from './weightForecast';
-import type { ForecastInput, PaceOf } from './weightForecast';
+import { forecastWeight, phasePaces, weightPlanLine } from './weightForecast';
+import type { ForecastInput, PaceOf, PlanLineInput } from './weightForecast';
 import type { UserProfile } from '@core/storage/types';
 
 const TODAY = new Date(2026, 11, 22);
@@ -40,6 +40,45 @@ describe('forecastWeight', () => {
 
     it('is empty without a pace', () => {
         expect(forecast({ paceOf: () => null })).toEqual([]);
+    });
+});
+
+describe('weightPlanLine (#398)', () => {
+    // A cut of 0.7 kg a week since 1 December, weighed every day right on the plan: 0.1 kg a day.
+    const dayOf = (day: number): string => `2026-12-${String(day).padStart(2, '0')}`;
+    const weighIns = Array.from({ length: 22 }, (_, index) => ({ date: dayOf(index + 1), weight: 82 - index * 0.1 }));
+    const line = (changes: Partial<PlanLineInput> = {}) => weightPlanLine({
+        weighIns, phaseStart: new Date(2026, 11, 1), chartStart: dayOf(1), today: TODAY, phase: 'cut',
+        phaseEnd: new Date(2027, 0, 5), planned: [], paceOf, days: 14, ...changes,
+    });
+
+    it('runs from the start of the phase through today to the horizon', () => {
+        const points = line();
+        expect(points.map(point => point.date)).toEqual([dayOf(1), dayOf(22), dayOf(29), '2027-01-05']);
+        expect(points.map(point => Number(point.weight.toFixed(1)))).toEqual([82, 79.9, 79.2, 78.5]);
+    });
+
+    it('hardly moves for a day two kilos off', () => {
+        const heavy = weighIns.map(entry => (entry.date === dayOf(22) ? { ...entry, weight: entry.weight + 2 } : entry));
+        expect(Math.abs((line({ weighIns: heavy })[1]?.weight ?? 0) - 79.9)).toBeLessThan(0.05);
+    });
+
+    it('starts with the chart in a longer phase, and with the phase in a new one', () => {
+        expect(line({ chartStart: dayOf(10) })[0]).toMatchObject({ date: dayOf(10), weight: expect.closeTo(81.1) });
+        expect(line({ phaseStart: new Date(2026, 11, 10) })[0]?.date).toBe(dayOf(10));
+        // Without a stored start it runs through the whole chart.
+        expect(line({ phaseStart: null, chartStart: dayOf(3) })[0]?.date).toBe(dayOf(3));
+    });
+
+    it('leans on the latest weigh-ins before a phase that has just begun', () => {
+        const flat = [18, 19, 20, 21].map(day => ({ date: dayOf(day), weight: 80 }));
+        const points = line({ phaseStart: TODAY, weighIns: [...flat, { date: dayOf(22), weight: 82 }] });
+        expect(points[0]).toMatchObject({ date: dayOf(22), weight: 80 });
+    });
+
+    it('is empty without weigh-ins or a pace', () => {
+        expect(line({ weighIns: [] })).toEqual([]);
+        expect(line({ paceOf: () => null })).toEqual([]);
     });
 });
 

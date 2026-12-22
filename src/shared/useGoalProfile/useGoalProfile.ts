@@ -2,10 +2,10 @@ import { useCallback, useState } from 'react';
 import { loadUserProfile, getLatestWeight, loadWeightHistory, saveUserProfile } from '@core/storage';
 import type { ISODate, UserProfile } from '@core/storage/types';
 import {
-    DEFAULT_GOAL_PHASE, currentBodyFat, datePlannedPhases, forecastWeight, normalizePlannedPhases, phasePaces, startPlannedPhase, dailyTargets, normalizeProfileSettings, normalizeSmartTracker, resetTrackerChange,
+    DEFAULT_GOAL_PHASE, currentBodyFat, datePlannedPhases, weightPlanLine, normalizePlannedPhases, phasePaces, startPlannedPhase, dailyTargets, normalizeProfileSettings, normalizeSmartTracker, resetTrackerChange,
 } from '@core/calculations';
 import { fromLocalISODate, toLocalISODate } from '@core/utils/dates';
-import type { DailyTargets, ForecastPoint, GoalPhase } from '@core/calculations';
+import type { DailyTargets, ForecastPoint, GoalPhase, WeighInPoint } from '@core/calculations';
 import { createLogger } from '@core/logger';
 import { defaultPhaseRange, readStoredDate } from '@core/utils/phaseDates';
 import type { PhaseRange } from '@core/utils/phaseDates';
@@ -28,8 +28,8 @@ export interface GoalProfile {
     countsPlanned: boolean;
     /** The daily calorie target another phase would give, with the same profile and weight. */
     caloriesFor: (phase: GoalPhase) => number;
-    /** The weight to expect from a point on, through this phase and the planned ones (#333). */
-    forecastFrom: (from: { date: ISODate; weight: number }, days: number) => ForecastPoint[];
+    /** The weight as planned, from the chart's first day through this phase and the planned ones (#333, #398). */
+    planLine: (weighIns: readonly WeighInPoint[], chartStart: ISODate, days: number) => ForecastPoint[];
     /** Re-reads the profile and the latest weigh-in. */
     reload: () => Promise<void>;
     /** Switches the phase, with its planned dates if it was the next one planned (#333), and drops the smart target's change (#316); resolves once stored. */
@@ -122,10 +122,14 @@ export const useGoalProfile = (): GoalProfile => {
         storeSetting('phaseEndDate', date.toISOString());
     };
 
-    const forecastFrom = (from: { date: ISODate; weight: number }, days: number): ForecastPoint[] => {
+    const planLine = (weighIns: readonly WeighInPoint[], chartStart: ISODate, days: number): ForecastPoint[] => {
         const today = new Date();
         const planned = datePlannedPhases(normalizePlannedPhases(profile?.settings.plannedPhases), range.end, today);
-        return forecastWeight({ from, today, phase, phaseEnd: range.end, planned, paceOf: phasePaces(profile, weight, bodyFat), days });
+        return weightPlanLine({
+            weighIns, chartStart, today, phase, planned, days,
+            phaseStart: profile?.settings.phaseStartDate ? range.start : null, phaseEnd: range.end,
+            paceOf: phasePaces(profile, weight, bodyFat),
+        });
     };
 
     return {
@@ -138,7 +142,7 @@ export const useGoalProfile = (): GoalProfile => {
         calorieTolerance: normalizeProfileSettings(profile?.settings).rangeLimiters[phase],
         countsPlanned: profile?.settings.startCountsPlanned === true,
         caloriesFor: (other: GoalPhase) => dailyTargets(profile, weight, other, bodyFat).calories,
-        forecastFrom,
+        planLine,
         reload,
         setPhase,
         setPhaseStart,

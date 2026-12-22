@@ -21,9 +21,9 @@ const LINE_WIDTH = 5.5;
 const AREA_OPACITY = 0.16;
 const END_RING_RADIUS = 9;
 const END_HOLE_RADIUS = 4.5;
-// The forecast: thinner than the trend and dashed, with a small ring where a phase ends (#333).
-const FORECAST_WIDTH = 3;
-const FORECAST_DASH = '1 7';
+// The plan: thinner than the trend and dashed, with a small ring where a phase ends (#333, #398).
+const PLAN_WIDTH = 2.5;
+const PLAN_DASH = '5 7';
 const PHASE_END_RADIUS = 4;
 const GRID_WIDTH = 1.5;
 const GRID_DASH = '2 6';
@@ -37,8 +37,8 @@ const X_LABEL_BELOW_PLOT = 18;
 export interface WeightChartProps {
     /** The weigh-ins to draw, oldest first. */
     points: ChartPoint[];
-    /** The weight to expect from the end of the trend on, dashed; empty for none. */
-    forecast?: readonly ForecastPoint[];
+    /** The weight as planned, dashed behind the trend and on into the future; empty for none. */
+    plan?: readonly ForecastPoint[];
     view: WeightView;
     /** Width of the chart in points. */
     width: number;
@@ -46,13 +46,13 @@ export interface WeightChartProps {
 
 /**
  * The weight trend: a soft curve of where the weight is heading, not every
- * weigh-in, with a ring for the latest, and a dashed line of where it goes from
- * there with a dot where each phase ends. A hint while there is no data, and a
+ * weigh-in, with a ring for the latest, and behind it a dashed line of the
+ * weight as planned, which goes on with a dot where each phase ends. A hint while there is no data, and a
  * single big number while there is just one weigh-in.
  * @param props - Component props, see {@link WeightChartProps}
  * @returns The rendered chart
  */
-const WeightChart = ({ points, forecast = [], view, width }: WeightChartProps): ReactElement => {
+const WeightChart = ({ points, plan = [], view, width }: WeightChartProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     const styles = createStyles(colors);
@@ -79,8 +79,8 @@ const WeightChart = ({ points, forecast = [], view, width }: WeightChartProps): 
     // Day and month in the month view, the month's short name in the year view.
     const labelOf = (point: ChartPoint): string =>
         view === 'year' ? t(`common:month_${monthKeyOf(point.date)}`) : `${point.date.slice(8, 10)}.${point.date.slice(5, 7)}.`;
-    const { linePath, areaPath, yTicks, xTicks, end, plotBottom, forecastPath, phaseEnds } =
-        chartGeometry(points, { width, height: CHART_HEIGHT }, labelOf, forecast);
+    const { linePath, areaPath, yTicks, xTicks, end, plotBottom, planPath, phaseEnds } =
+        chartGeometry(points, { width, height: CHART_HEIGHT }, labelOf, plan);
     const axisText = { fontSize: AXIS_FONT_SIZE, fill: colors.textMuted, fontFamily: FONT_FAMILY.body700 };
     const plotRight = width - CHART_PADDING.right;
 
@@ -106,17 +106,19 @@ const WeightChart = ({ points, forecast = [], view, width }: WeightChartProps): 
             ))}
 
             <Path d={areaPath} fill={colors.primary} fillOpacity={AREA_OPACITY} />
-            <Path d={linePath} stroke={colors.primary} strokeWidth={LINE_WIDTH} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-            {forecastPath ? (
+            {/* The plan lies behind the curve, in a quiet colour of its own (#398). */}
+            {planPath ? (
                 <Path
-                    d={forecastPath}
-                    stroke={colors.primaryText}
-                    strokeWidth={FORECAST_WIDTH}
-                    strokeDasharray={FORECAST_DASH}
+                    d={planPath}
+                    stroke={colors.textMuted}
+                    strokeWidth={PLAN_WIDTH}
+                    strokeDasharray={PLAN_DASH}
                     fill="none"
                     strokeLinecap="round"
+                    testID="weight-plan"
                 />
             ) : null}
+            <Path d={linePath} stroke={colors.primary} strokeWidth={LINE_WIDTH} fill="none" strokeLinecap="round" strokeLinejoin="round" />
             {phaseEnds.map(phaseEnd => (
                 <Circle
                     key={`phase-end-${phaseEnd.x}`}
@@ -124,7 +126,7 @@ const WeightChart = ({ points, forecast = [], view, width }: WeightChartProps): 
                     cy={phaseEnd.y}
                     r={PHASE_END_RADIUS}
                     fill={colors.surface}
-                    stroke={colors.primaryText}
+                    stroke={colors.textMuted}
                     strokeWidth={2}
                 />
             ))}
