@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { loadBodyWeight, loadSaunaDay, loadSaunaDaysOn, loadSaunaWeekdays, loadWaterGlasses, loadWaterGoal, saveSaunaDay, saveWaterGlasses } from '@core/storage';
+import { loadBodyWeight, loadSaunaDay, loadSaunaDaysOn, loadSaunaWeekdays, loadWaterGlasses, loadWaterActivityOn, loadWaterGoal, saveSaunaDay, saveWaterGlasses } from '@core/storage';
 import { DEFAULT_WATER_GOAL_GLASSES, WATER_FILL_STEP_MS } from '@core/constants';
 import type { ISODate } from '@core/storage/types';
-import { waterGoalForDay } from '@core/utils/water';
+import { activityExtraGlasses, waterGoalForDay } from '@core/utils/water';
 import { weekdayOf } from '@core/utils/weekdays';
 
 /** The way to a count further off, up to the goal or down to none, shown glass by glass. */
@@ -19,8 +19,10 @@ export interface WaterState {
     glasses: number;
     /** While filling up or emptying: where to, else null. */
     run: WaterRun | null;
-    /** The day's goal in glasses: the user's or the recommended one, more on a sauna day. */
+    /** The day's goal in glasses: the user's or the recommended one, more on a sauna day and with strenuous hours. */
     goal: number;
+    /** How many glasses of the goal are for the day's activity (#421). */
+    activityExtra: number;
     /** Whether the day is a sauna day, or null while the card does not offer them. */
     saunaDay: boolean | null;
     /** Reads the day's glasses and the goal again. */
@@ -43,17 +45,19 @@ interface GoalParts {
     weight: number | null;
     offersSauna: boolean;
     saunaDay: boolean;
+    countsActivity: boolean;
 }
 
-const NO_GOAL_PARTS: GoalParts = { ownGoal: DEFAULT_WATER_GOAL_GLASSES, weight: null, offersSauna: false, saunaDay: false };
+const NO_GOAL_PARTS: GoalParts = { ownGoal: DEFAULT_WATER_GOAL_GLASSES, weight: null, offersSauna: false, saunaDay: false, countsActivity: false };
 
 /**
  * The water drunk on a day and its goal, for Start's water card (#257, #368). A tap shows at once
  * and is saved in the background, in the day's tracking data, which the web app syncs.
  * @param date - The day, as 'YYYY-MM-DD'
+ * @param strenuousHours - The day's strenuous hours, which raise the goal unless switched off (#421)
  * @returns The glasses, the goal and how to change them
  */
-export const useWater = (date: ISODate): WaterState => {
+export const useWater = (date: ISODate, strenuousHours = 0): WaterState => {
     // The glasses shown; while filling up or emptying they run after the saved count below.
     const [shownGlasses, setShownGlasses] = useState(0);
     const [run, setRun] = useState<WaterRun | null>(null);
@@ -65,7 +69,8 @@ export const useWater = (date: ISODate): WaterState => {
     const fillTimer = useRef<ReturnType<typeof setInterval> | null>(null);
 
     const isSaunaDay = parts.offersSauna && parts.saunaDay;
-    const goal = waterGoalForDay(parts.ownGoal, parts.weight, isSaunaDay);
+    const countedHours = parts.countsActivity ? strenuousHours : 0;
+    const goal = waterGoalForDay(parts.ownGoal, parts.weight, isSaunaDay, countedHours);
 
     const show = useCallback((glasses: number): void => {
         shownRef.current = glasses;
@@ -79,14 +84,14 @@ export const useWater = (date: ISODate): WaterState => {
     useEffect(() => stopFilling, [stopFilling]);
 
     const reload = useCallback(async (): Promise<void> => {
-        const [drunk, chosenSauna, ownGoal, weight, offersSauna, saunaWeekdays] = await Promise.all([
-            loadWaterGlasses(date), loadSaunaDay(date), loadWaterGoal(), loadBodyWeight(), loadSaunaDaysOn(), loadSaunaWeekdays(),
+        const [drunk, chosenSauna, ownGoal, weight, offersSauna, saunaWeekdays, countsActivity] = await Promise.all([
+            loadWaterGlasses(date), loadSaunaDay(date), loadWaterGoal(), loadBodyWeight(), loadSaunaDaysOn(), loadSaunaWeekdays(), loadWaterActivityOn(),
         ]);
         stopFilling();
         glassesRef.current = drunk;
         show(drunk);
         // The day's own choice wins over the weekly sauna days (#399).
-        setParts({ ownGoal, weight, offersSauna, saunaDay: chosenSauna ?? saunaWeekdays.includes(weekdayOf(date)) });
+        setParts({ ownGoal, weight, offersSauna, saunaDay: chosenSauna ?? saunaWeekdays.includes(weekdayOf(date)), countsActivity });
     }, [date, show, stopFilling]);
 
     const save = (glasses: number): void => {
@@ -124,6 +129,7 @@ export const useWater = (date: ISODate): WaterState => {
         glasses: shownGlasses,
         run,
         goal,
+        activityExtra: activityExtraGlasses(countedHours),
         saunaDay: parts.offersSauna ? parts.saunaDay : null,
         reload,
         addGlass: () => change(glassesRef.current + 1),

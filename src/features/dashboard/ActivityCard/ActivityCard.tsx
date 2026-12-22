@@ -6,59 +6,49 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
 import { useTranslations } from '@i18n/useTranslations';
-import { DAY_TYPES } from '@core/calculations';
-import type { DayType } from '@core/calculations';
+import type { ActivityHours } from '@core/calculations';
 import Button from '@shared/Button';
 import Card from '@shared/Card';
 import SectionHeader from '@shared/SectionHeader';
-import SegmentedControl from '@shared/SegmentedControl';
+import type { TodaysActivity } from '@shared/useGoalProfile';
+import ActivityDay from './ActivityDay';
 import strings from './ActivityCard.i18n';
+
+// What changes from one day to the next: a training left out, a day on the sofa. The sheet has all six.
+const CARD_ACTIVITIES: readonly (keyof ActivityHours)[] = ['stressful', 'walkStand', 'sitLie'];
 
 /** Props of {@link ActivityCard}. */
 export interface ActivityCardProps {
-    /** What kind of day today is, and by its weekday; null while every day is the same. */
-    day: { type: DayType; planned: DayType } | null;
+    /** Today's activity; null without a profile. */
+    activity: TodaysActivity | null;
     /** The kcal target it gives. */
     target: number;
-    onChange: (type: DayType) => void;
-    /** Opens the profile, where the weekdays get their kinds. */
+    /** Opens the sheet with all six activities. */
+    onOpenAll: () => void;
     onOpenProfile: () => void;
 }
 
 /**
- * Start's optional activity card (#401): whether today is a normal, a training or a rest day, to
- * change with one tap when a training is left out, and the calorie target that follows.
+ * Start's optional activity card (#401, #420): today's hours as the profile has them, to change for
+ * today only, with the calorie target that follows at once.
  * @param props - Component props, see {@link ActivityCardProps}
  * @returns The card
  */
-const ActivityCard = ({ day, target, onChange, onOpenProfile }: ActivityCardProps): ReactElement => {
+const ActivityCard = ({ activity, target, onOpenAll, onOpenProfile }: ActivityCardProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
-    const { t, language } = useTranslations(strings);
+    const { t } = useTranslations(strings);
 
     return (
         <View testID="activity-card">
-            <SectionHeader title={t('title')} actionLabel={day ? t('adjust') : undefined} onAction={day ? onOpenProfile : undefined} actionTestID="activity-adjust" />
+            <SectionHeader title={t('title')} actionLabel={activity ? t('allHours') : undefined} onAction={activity ? onOpenAll : undefined} actionTestID="activity-all" />
             <Card style={styles.card}>
-                {day ? (
-                    <>
-                        <SegmentedControl
-                            options={DAY_TYPES.map(type => ({ value: type, label: t(type), testID: `activity-day-${type}` }))}
-                            selected={day.type}
-                            onSelect={onChange}
-                            stretch
-                        />
-                        <View style={styles.line}>
-                            <Text style={styles.target} testID="activity-target">{t('target', { target: target.toLocaleString(language) })}</Text>
-                            {day.type === day.planned ? null : (
-                                <Text style={styles.planned} testID="activity-planned">{t('planned', { type: t(day.planned) })}</Text>
-                            )}
-                        </View>
-                    </>
+                {activity ? (
+                    <ActivityDay activity={activity} target={target} activities={CARD_ACTIVITIES} testIDPrefix="today" />
                 ) : (
                     <>
-                        <Text style={styles.planned}>{t('setUpHint')}</Text>
-                        <Button title={t('setUp')} onPress={onOpenProfile} variant="secondary" compact testID="activity-set-up" />
+                        <Text style={styles.hint}>{t('noProfile')}</Text>
+                        <Button title={t('openProfile')} onPress={onOpenProfile} variant="secondary" compact testID="activity-open-profile" />
                     </>
                 )}
             </Card>
@@ -70,17 +60,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     card: {
         gap: 12,
     },
-    line: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        justifyContent: 'space-between',
-        columnGap: 12,
-    },
-    target: {
-        ...TEXT.listItem,
-        color: colors.text,
-    },
-    planned: {
+    hint: {
         ...TEXT.label,
         color: colors.textMuted,
     },

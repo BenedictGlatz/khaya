@@ -1,31 +1,41 @@
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { ThemeProvider } from '@theme/ThemeContext';
-import ActivityCard, { nextDayType } from './index';
-import type { ActivityCardProps } from './index';
+import type { TodaysActivity } from '@shared/useGoalProfile';
+import ActivityCard from './index';
 
-const renderCard = (day: ActivityCardProps['day']) => {
-    const handlers = { onChange: jest.fn(), onOpenProfile: jest.fn() };
-    return { ...render(<ThemeProvider><ActivityCard day={day} target={2650} {...handlers} /></ThemeProvider>), ...handlers };
+const HOURS = { sleep: 8, sitLie: 0, sit: 9, sitWalk: 3, walkStand: 2, stressful: 2 };
+
+const renderCard = (changes: Partial<TodaysActivity> | null) => {
+    const activity = changes && { hours: HOURS, type: null, changed: false, calorieChange: 0, setType: jest.fn(), setHours: jest.fn(), reset: jest.fn(), ...changes };
+    const handlers = { onOpenAll: jest.fn(), onOpenProfile: jest.fn() };
+    return { activity, ...handlers, ...render(<ThemeProvider><ActivityCard activity={activity} target={2650} {...handlers} /></ThemeProvider>) };
 };
 
-describe('ActivityCard (#401)', () => {
-    it('turns today into another kind of day, and says what was planned', () => {
-        const asPlanned = renderCard({ type: 'training', planned: 'training' });
-        expect(asPlanned.queryByTestId('activity-planned')).toBeNull();
-        fireEvent.press(asPlanned.getByTestId('activity-day-rest'));
-        expect(asPlanned.onChange).toHaveBeenCalledWith('rest');
-        expect(renderCard({ type: 'rest', planned: 'training' }).getByTestId('activity-planned')).toBeTruthy();
+describe('ActivityCard (#401, #420)', () => {
+    it('changes today\'s hours, with sitting making up for it, without kinds of day set up', () => {
+        const { getByTestId, queryByTestId, activity, onOpenAll } = renderCard({});
+        expect(getByTestId('today-stressful')).toHaveTextContent('2 h');
+        expect(queryByTestId('today-day-rest')).toBeNull();
+        expect(queryByTestId('today-reset')).toBeNull();
+        fireEvent.press(getByTestId('today-stressful-less'));
+        expect(activity?.setHours).toHaveBeenCalledWith({ ...HOURS, stressful: 1.5, sit: 9.5 });
+        fireEvent.press(getByTestId('activity-all'));
+        expect(onOpenAll).toHaveBeenCalled();
     });
 
-    it('leads to the profile while every day is the same', () => {
-        const { getByTestId, queryByTestId, onOpenProfile } = renderCard(null);
-        expect(queryByTestId('activity-day-rest')).toBeNull();
-        fireEvent.press(getByTestId('activity-set-up'));
+    it('offers the kinds of day once set up, and the way back from a change', () => {
+        const { getByTestId, activity } = renderCard({ type: 'training', changed: true, calorieChange: -180 });
+        fireEvent.press(getByTestId('today-day-rest'));
+        expect(activity?.setType).toHaveBeenCalledWith('rest');
+        expect(getByTestId('today-change')).toBeTruthy();
+        fireEvent.press(getByTestId('today-reset'));
+        expect(activity?.reset).toHaveBeenCalled();
+    });
+
+    it('leads to the profile while there is none', () => {
+        const { getByTestId, onOpenProfile } = renderCard(null);
+        fireEvent.press(getByTestId('activity-open-profile'));
         expect(onOpenProfile).toHaveBeenCalled();
-    });
-
-    it('goes round the kinds of day on the tile', () => {
-        expect([nextDayType('normal'), nextDayType('training'), nextDayType('rest')]).toEqual(['training', 'rest', 'normal']);
     });
 });

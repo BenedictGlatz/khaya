@@ -1,27 +1,29 @@
 import { defineTranslations } from '@i18n/defineTranslations';
 
-/** Texts of Start's activity card; the kinds of day are also used by its tile. */
+/** Texts of Start's activity card, its tile and its sheet. */
 export default defineTranslations('ActivityCard', {
     en: {
         title: 'Activity',
-        adjust: 'Adjust',
+        allHours: 'All hours',
         normal: 'Normal',
         training: 'Training',
         rest: 'Rest day',
         target: 'Today\'s target {{target}} kcal',
-        planned: 'Planned: {{type}}',
-        setUp: 'Set up weekdays',
-        setUpHint: 'Say in your profile which weekdays are training or rest days.',
+        change: '{{change}} kcal',
+        reset: 'Back to the usual',
+        noProfile: 'Set up your profile to see your day.',
+        openProfile: 'Open the profile',
     },
     de: {
         title: 'Aktivität',
-        adjust: 'Anpassen',
+        allHours: 'Alle Stunden',
         normal: 'Normal',
         training: 'Training',
         rest: 'Ruhetag',
         target: 'Ziel heute {{target}} kcal',
-        planned: 'Geplant: {{type}}',
-        setUp: 'Wochentage einrichten',
-        setUpHint: 'Leg im Profil fest, welche Wochentage Trainings- oder Ruhetage sind.',
+        change: '{{change}} kcal',
+        reset: 'Wie üblich',
+        noProfile: 'Richte dein Profil ein, um deinen Tag zu sehen.',
+        openProfile: 'Profil öffnen',
     },
 });

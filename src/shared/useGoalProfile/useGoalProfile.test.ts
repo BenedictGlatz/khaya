@@ -1,5 +1,5 @@
 import { renderHook, act, waitFor } from '@testing-library/react-native';
-import { loadUserProfile, getLatestWeight, saveUserProfile } from '@core/storage';
+import { loadUserProfile, getLatestWeight, saveDayActivity, saveUserProfile } from '@core/storage';
 import type { UserProfile } from '@core/storage/types';
 import { normalizeProfileSettings } from '@core/calculations';
 import { FALLBACK_TARGETS } from '@core/calculations';
@@ -87,6 +87,26 @@ describe('useGoalProfile', () => {
         expect(saveUserProfile).toHaveBeenCalledWith(expect.objectContaining({
             settings: expect.objectContaining({ goalPhase: 'bulk', smartTracker: expect.objectContaining({ mode: 'auto', adjustment: null }) }),
         }));
+    });
+
+    it('changes today\'s activity hours, and forgets them again (#420)', async () => {
+        jest.mocked(loadUserProfile).mockResolvedValue(storedProfile);
+        const { result } = renderHook(() => useGoalProfile());
+        await act(async () => {
+            await result.current.reload();
+        });
+        const usual = result.current.targets.calories;
+        expect(result.current.activity).toMatchObject({ hours: storedProfile.activities, type: null, changed: false });
+
+        const lazy = { sleep: 8, sitLie: 2, sit: 9, sitWalk: 3, walkStand: 2, stressful: 0 };
+        act(() => result.current.activity?.setHours(lazy));
+        expect(result.current.targets.calories).toBeLessThan(usual);
+        expect(result.current.activity).toMatchObject({ hours: lazy, changed: true, calorieChange: result.current.targets.calories - usual });
+        expect(saveDayActivity).toHaveBeenLastCalledWith(expect.any(String), expect.objectContaining({ hours: lazy }));
+
+        act(() => result.current.activity?.reset());
+        expect(result.current.targets.calories).toBe(usual);
+        expect(saveDayActivity).toHaveBeenLastCalledWith(expect.any(String), {});
     });
 
     it('stores nothing before there is a profile', async () => {

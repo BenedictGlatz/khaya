@@ -298,36 +298,49 @@ test('hints in the settings can be switched off, and studies on (#400)', async (
     await page.screenshot({ path: testInfo.outputPath('studies.png') });
 });
 
-test('a training day has more calories, and a training left out takes them away for today (#401)', async ({ page }, testInfo) => {
+test('today\'s activity can be changed on Start, and calories and water follow (#420, #421)', async ({ page }, testInfo) => {
     await openApp(page, { weighInsByDayOffset: { [-1]: { weight: 80 } } });
+    // The profile's usual day: 2 strenuous hours, and today's weekday is a training day with 3.
     await page.getByTestId('dashboard-settings').click();
     await page.getByTestId('settings-open-home').click();
     await page.getByTestId('home-card-activity').click();
+    await page.getByTestId('home-card-water').click();
     await page.getByTestId('screen-settings-home').getByLabel('Back', { exact: true }).click();
-    await page.getByTestId('screen-settings').getByLabel('Back', { exact: true }).click();
-
-    // Not set up yet, the card leads to the profile. Today's weekday becomes a training day there.
-    await page.getByTestId('activity-set-up').click();
+    await page.getByTestId('settings-open-goals').click();
+    await page.getByTestId('goals-edit-profile').click();
     await page.getByTestId('activity-per-weekday').click();
     await page.getByTestId('activity-type-training').click();
     const weekday = await page.evaluate(() => ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date().getDay()] ?? '');
     await page.getByTestId(`activity-weekday-${weekday}`).click();
     await expect(page.getByTestId('activity-stressful')).toHaveText(/3\s*h/);
-    await testInfo.attach('activity-week', { body: await page.screenshot(), contentType: 'image/png' });
     await page.getByTestId('profile-save').click();
 
-    const target = page.getByTestId('activity-target');
+    const target = page.getByTestId('today-target');
     const calories = async (): Promise<number> => Number((await target.innerText()).replace(/\D/g, ''));
-    await expect(target).toBeVisible();
+    await expect(page.getByTestId('today-stressful')).toHaveText(/3\s*h/);
     const training = await calories();
-    await page.getByTestId('activity-day-rest').click();
+    // 2 l for 80 kg, and half a litre for each strenuous hour.
+    await expect(page.getByTestId('water-card')).toContainText('of 3.5 l');
+
+    // An hour less training: fewer calories, less to drink, and it is kept.
+    await page.getByTestId('today-stressful-less').click();
+    await page.getByTestId('today-stressful-less').click();
     await expect.poll(calories).toBeLessThan(training);
-    await expect(page.getByTestId('activity-planned')).toBeVisible();
-    await expect.poll(async () => JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).toContain('"dayType":"rest"');
+    await expect(page.getByTestId('water-card')).toContainText('of 3.0 l');
+    await expect.poll(async () => JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).toContain('"stressful":2');
     await testInfo.attach('activity-card', { body: await page.screenshot(), contentType: 'image/png' });
 
-    // Back to what was planned, nothing is left to remember.
-    await page.getByTestId('activity-day-training').click();
+    // The sheet has all six, and the kind of day.
+    await page.getByTestId('activity-all').click();
+    await settled(page.getByTestId('sheet-day-rest'));
+    await page.getByTestId('sheet-day-rest').click();
+    await expect(page.getByTestId('sheet-stressful')).toHaveText(/0\s*h/);
+    await testInfo.attach('activity-sheet', { body: await page.screenshot(), contentType: 'image/png' });
+    await page.getByTestId('activity-sheet-close').click();
+    await expect(page.getByTestId('water-card')).toContainText('of 2.0 l');
+
+    // Back to the usual, nothing is left to remember.
+    await page.getByTestId('today-reset').click();
     await expect.poll(calories).toBe(training);
     await expect.poll(async () => JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).not.toContain('dayType');
 });

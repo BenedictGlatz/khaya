@@ -9,8 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The water goal grows with the day's strenuous hours, 0.5 l each, on training days and when you change today's activity. Settings → Start page → Water turns it off (#421).
 - Daily activities per weekday: in the profile, make weekdays training or rest days with hours of their own. Calories follow the day, on Start, in the planner and for Claude; forecasts use the week's average (#401).
-- An activity card for Start, large or compact, to turn today into a training, rest or normal day (#401).
+- An activity card for Start, large or compact: today's hours as your profile has them, to change for today only when a training is left out or you lie down longer. Calories follow at once (#401, #420).
 - Settings → General: switch the hints in the settings off, and switch on what studies say about protein, calories, pace, water, sauna and caffeine, with links to them (#400).
 - Sauna days every week: pick the weekdays in the water card's settings and they are ticked by themselves. Untick a day on the card when you do not make it (#399).
 - The chameleon on Start and in the colour picker breathes and moves by itself. On the branch it looks around, wags its leaf, rocks and stretches now and then; in the picker it wags, tugs at its tongue, treads on the spot and lets go for a moment to look at you. With *reduce motion* it keeps still (#393).
@@ -104,8 +105,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- - Weight chart: the dashed plan line runs through the whole chart. Before the current phase it follows your average weight (#417).
-- - The app is called Khaya: *ikhaya* is Zulu for home, and Khaya is a genus of trees. Data, backups and the web address stay as they are (#410).
+- Weight chart: the dashed plan line is one straight line at the pace of your phase, through the whole month (#417, #419).
+- The app is called Khaya: *ikhaya* is Zulu for home, and Khaya is a genus of trees. Data, backups and the web address stay as they are (#410).
 - The dashed line in the weight chart runs through the whole chart, at the pace of your phase and in a quiet colour behind the curve. It goes by the weigh-ins of the last weeks, so a single day two kilos off no longer moves it (#398).
 - The caffeine card counts an intake as the body takes it up: it rises over about 40 minutes, while some is already broken down, instead of all at once (#397).
 - Stress card: rating the week starts on your start of the week and offers last week too. The stress and caffeine cards lost a line that only repeated what they show (#395).
@@ -203,7 +204,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- - Opening a tab from the settings could leave Start highlighted in the bar, with the new tab's icon and name still grey (#415).
+- Dates under the weight chart no longer run into each other (#419).
+- Opening a tab from the settings could leave Start highlighted in the bar, with the new tab's icon and name still grey (#415).
 - Tapping a tab in the settings or the profile slides towards that tab, as swiping between the tabs does, and no longer stutters: a tab on the right comes in from the right (#396).
 - Water card: after holding the minus until the drop is empty, the next press counts again; and holding no longer selects text on the card (#388).
 - Water card: holding to fill up or empty moves the water in one smooth go, and the drop wobbles once when it is full, instead of starting over with every glass (#388).

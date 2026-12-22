@@ -32,6 +32,8 @@ const AXIS_FONT_SIZE = 11;
 const Y_LABEL_FROM_RIGHT = 22;
 const Y_LABEL_BASELINE_SHIFT = 4;
 const X_LABEL_BELOW_PLOT = 18;
+// Half a date label's width: one closer to the left edge than this would be cut off.
+const HALF_X_LABEL = 17;
 
 /** Props of {@link WeightChart}. */
 export interface WeightChartProps {
@@ -135,7 +137,7 @@ const WeightChart = ({ points, plan = [], view, width }: WeightChartProps): Reac
 
             {xTicks.map((tick, index) => {
                 // The outer labels lean inwards, so they are not cut off at the edges.
-                const anchor = index === 0 ? 'start' : index === xTicks.length - 1 ? 'end' : 'middle';
+                const anchor = tick.position < HALF_X_LABEL ? 'start' : index === xTicks.length - 1 ? 'end' : 'middle';
                 return (
                     <SvgText key={`x-${tick.position}`} {...axisText} x={tick.position} y={plotBottom + X_LABEL_BELOW_PLOT} textAnchor={anchor}>
                         {tick.label}

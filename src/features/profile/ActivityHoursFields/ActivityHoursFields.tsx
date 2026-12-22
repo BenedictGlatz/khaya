@@ -6,11 +6,11 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
 import Card from '@shared/Card';
-import Stepper from '@shared/Stepper';
+import ActivityHourRows from '@shared/ActivityHourRows';
 import SectionHeader from '@shared/SectionHeader';
-import { ACTIVITY_KEYS, HOURS_PER_DAY, isFullDay, stepActivityHours, totalActivityHours } from '@features/profile/profileForm';
+import { HOURS_PER_DAY, isFullDay, stepActivityHours, totalActivityHours } from '@features/profile/profileForm';
 import type { ActivityKey } from '@features/profile/profileForm';
-import { assignWeekday, switchActivityWeek } from '@features/profile/activityWeekForm';
+import { assignWeekday, switchActivityWeek, toActivityHours } from '@features/profile/activityWeekForm';
 import type { ActivityWeekForm } from '@features/profile/activityWeekForm';
 import { DAY_TYPES } from '@core/calculations';
 import type { DayType } from '@core/calculations';
@@ -111,20 +111,7 @@ const ActivityHoursFields = ({ values, onChange, week = null, onWeekChange }: Ac
                         ) : null}
                     </View>
                 ) : null}
-                {ACTIVITY_KEYS.map((key, index) => (
-                    <View key={key} style={[styles.row, index > 0 || onWeekChange ? styles.divided : null]}>
-                        <Text style={styles.label}>{t(key)}</Text>
-                        <Stepper
-                            value={formatHours(parseFloat(shown[key]) || 0)}
-                            unit="h"
-                            onDecrease={() => step(key, -1)}
-                            onIncrease={() => step(key, 1)}
-                            decreaseLabel={t('less', { activity: t(key) })}
-                            increaseLabel={t('more', { activity: t(key) })}
-                            testID={`activity-${key}`}
-                        />
-                    </View>
-                ))}
+                <ActivityHourRows hours={toActivityHours(shown)} onStep={step} dividedFromAbove={onWeekChange !== undefined} testIDPrefix="activity" />
             </Card>
         </View>
     );
@@ -158,10 +145,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         alignItems: 'center',
         gap: 10,
         paddingVertical: 4,
-    },
-    divided: {
-        borderTopWidth: 1.5,
-        borderTopColor: colors.line,
     },
     label: {
         ...TEXT.listItem,

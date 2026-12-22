@@ -32,7 +32,8 @@ import { useWater } from '@features/dashboard/useWater';
 import StressCard from '@features/dashboard/StressCard';
 import StressWeekSheet from '@features/dashboard/StressWeekSheet';
 import { useStress } from '@features/dashboard/useStress';
-import ActivityCard, { nextDayType } from '@features/dashboard/ActivityCard';
+import ActivityCard from '@features/dashboard/ActivityCard';
+import ActivitySheet from '@features/dashboard/ActivitySheet';
 import CaffeineCard from '@features/dashboard/CaffeineCard';
 import CaffeineSheet from '@features/dashboard/CaffeineSheet';
 import { useCaffeine } from '@features/dashboard/useCaffeine';
@@ -69,7 +70,9 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
     // user ticks only at the end of the week (Settings → General, #245).
     const eaten = dashboard.countsPlanned ? todayNutrition.planned : todayNutrition.consumed;
 
-    const water = useWater(today);
+    const { activity } = dashboard;
+    const [activityOpen, setActivityOpen] = useState(false);
+    const water = useWater(today, activity?.hours.stressful);
     const { reload: reloadWater } = water;
     const stress = useStress(today, toWeekStartDay(dashboard.profile?.settings.weekStartDay));
     const { reload: reloadStress } = stress;
@@ -102,8 +105,6 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
         setRefreshing(false);
     };
 
-    const activityType = dashboard.activityDay?.type ?? null;
-
     // A card as a small tile (#331); null for one that has none.
     const renderTile = (card: HomeCardKey): ReactElement | null => {
         switch (card) {
@@ -129,9 +130,8 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                 return (
                     <ActivityTile
                         key={card}
-                        type={activityType}
-                        target={dashboard.targets.calories}
-                        onPress={() => (activityType ? dashboard.setDayType(nextDayType(activityType)) : navigation.navigate('ProfileSetup'))}
+                        activity={activity}
+                        onPress={() => (activity ? setActivityOpen(true) : navigation.navigate('ProfileSetup'))}
                     />
                 );
             case 'phase':
@@ -190,6 +190,7 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                         key={card}
                         glasses={water.glasses}
                         goal={water.goal}
+                        activityExtra={water.activityExtra}
                         onAddGlass={water.addGlass}
                         onRemoveGlass={water.removeGlass}
                         run={water.run}
@@ -227,15 +228,14 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                 return (
                     <ActivityCard
                         key={card}
-                        day={dashboard.activityDay}
+                        activity={activity}
                         target={dashboard.targets.calories}
-                        onChange={dashboard.setDayType}
+                        onOpenAll={() => setActivityOpen(true)}
                         onOpenProfile={() => navigation.navigate('ProfileSetup')}
                     />
                 );
         }
     };
-
 
     return (
         <SafeAreaView testID="screen-dashboard" edges={TAB_SCREEN_EDGES} style={styles.container}>
@@ -277,6 +277,13 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                 levels={stress.levels}
                 onChange={stress.setLevel}
                 onClose={() => setStressWeekOpen(false)}
+            />
+            <ActivitySheet
+                visible={activityOpen}
+                activity={activity}
+                target={dashboard.targets.calories}
+                onOpenProfile={() => { setActivityOpen(false); navigation.navigate('ProfileSetup'); }}
+                onClose={() => setActivityOpen(false)}
             />
             <CaffeineSheet
                 visible={caffeineOpen}

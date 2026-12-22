@@ -7,7 +7,7 @@
  * every tool that changes a day's meals, so it can fix a day before it says
  * the plan is done.
  */
-import { activeActivityWeek, checkDayAgainstTargets, dailyTargets, normalizeProfileSettings, readDayType } from '@core/calculations';
+import { activeActivityWeek, checkDayAgainstTargets, dailyTargets, normalizeProfileSettings, readActivityHours, readDayType } from '@core/calculations';
 import type { DailyTargets, DayTargetCheck, DayType, GoalPhase } from '@core/calculations';
 import { PLAN_CALORIE_TOLERANCE } from '@core/constants';
 import type { ISODate, UserProfile } from '@core/storage/types';
@@ -63,8 +63,8 @@ export const loadTargets = async (context: ToolContext): Promise<UserTargets> =>
     const weight = body.weight ?? profile?.weight ?? null;
     const targetsOn = (date: ISODate): DailyTargets => {
         const day = days.get(date);
-        const chosen = readDayType(isObject(day) ? day.dayType : null);
-        return dailyTargets(profile, weight, settings.goalPhase, body.bodyFat, { date, chosen });
+        const changed = isObject(day) ? { type: readDayType(day.dayType), hours: readActivityHours(day.activityHours) } : {};
+        return dailyTargets(profile, weight, settings.goalPhase, body.bodyFat, { date, ...changed });
     };
     return {
         targetsOn,
@@ -162,7 +162,8 @@ export const checkPlanTargets = async (context: ToolContext, args: ToolArguments
         rule: { calories: targets.calories, calorieTolerance: PLAN_CALORIE_TOLERANCE, proteinAtLeast: targets.protein },
         days: planned.map(day => ({
             date: day.date, calories: day.total.calories, protein: day.total.protein, ...day.targetCheck,
-            ...(weekdayTypes ? { targetCalories: targetsOn(day.date).calories } : {}),
+            // Named where the day's target is not the one of the rule.
+            ...(weekdayTypes || targetsOn(day.date).calories !== targets.calories ? { targetCalories: targetsOn(day.date).calories } : {}),
         })),
         emptyDays: checked.filter(day => !hasMeals(day)).map(day => day.date),
         failingDays,

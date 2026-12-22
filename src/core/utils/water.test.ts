@@ -21,6 +21,12 @@ describe('waterGoalForDay', () => {
         expect(waterGoalForDay(12, 100, true)).toBe(16);
         expect(waterGoalForDay(null, 80, true)).toBe(12);
     });
+
+    it('adds half a litre for each strenuous hour, two litres at most (#421)', () => {
+        expect(waterGoalForDay(null, 80, false, 1.5)).toBe(11);
+        expect(waterGoalForDay(10, 80, true, 1)).toBe(16);
+        expect(waterGoalForDay(null, 80, false, 9)).toBe(16);
+    });
 });
 
 describe('clampWaterGoal and formatLitres', () => {

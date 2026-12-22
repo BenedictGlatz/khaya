@@ -68,6 +68,10 @@ describe('get_targets', () => {
         // 21 Dec 2026 is a Monday whose training was left out, so it counts as a rest day.
         const checked = await checkPlanTargets(context, { start: '2026-12-21', days: 2 }) as unknown as { days: { targetCalories: number }[] };
         expect(checked.days.map(day => day.targetCalories)).toEqual([sunday?.calories, tuesday?.calories]);
+        // Hours of its own win over the kind of day (#420): here those of a training day.
+        await pushRecords(context.db, ME, [stored(DATA_KEYS.dailyData, '2026-12-22', { activityHours: activityWeek.training })]);
+        const again = await checkPlanTargets(context, { start: '2026-12-22', days: 1 }) as unknown as { days: { targetCalories: number }[] };
+        expect(again.days[0]?.targetCalories).toBe(monday?.calories);
     });
 
     it('works from the fat-free mass when a recent body fat is known, as the app does (#319)', async () => {

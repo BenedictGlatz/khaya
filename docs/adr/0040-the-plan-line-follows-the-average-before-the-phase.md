@@ -1,6 +1,6 @@
 # 0040. The plan line follows the average weight before the phase
 
-- **Status:** Accepted; adds to [ADR 0037](0037-the-weight-plan-is-a-line-among-the-weigh-ins.md)
+- **Status:** Superseded by [0041](0041-the-plan-line-is-straight.md); added to [ADR 0037](0037-the-weight-plan-is-a-line-among-the-weigh-ins.md)
 - **Date:** 2026-12-22
 
 ## Context

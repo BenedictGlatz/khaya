@@ -29,7 +29,8 @@ const MAX_GRID_LINES = 4;
 const MAX_LABELLED_POINTS = 6;
 const SPREAD_LABELS = 5;
 // With a plan ahead the weigh-ins share the width, so date labels closer than this are left out, in points.
-const MIN_LABEL_DISTANCE = 42;
+// A label at the edge leans inwards, so its neighbour has to be one and a half labels away.
+const MIN_LABEL_DISTANCE = 52;
 
 /** How far ahead each view shows the plan at most, in days (#333). */
 export const FORECAST_DAYS: Readonly<Record<WeightView, number>> = { month: 14, year: 365 };
