@@ -14,7 +14,7 @@ import {
 } from '@core/storage';
 import type { DayMealPlan, ISODate, MealPlanEntry, MealSlot, MealTuning, OneOffMeal } from '@core/storage/types';
 import { createLogger } from '@core/logger';
-import { isSnackSlot, moveSlot, nextSnackKey, slotOrderForDay } from '@features/diet/mealSlots';
+import { addSnackSlot, moveSlot, slotOrderForDay } from '@core/utils/mealSlotOrder';
 import { tapFeedback } from '@core/haptics';
 
 const logger = createLogger('useDayPlan');
@@ -41,8 +41,8 @@ export interface DayPlan {
     setFreshlyCooked: (meal: MealPlanEntry, freshlyCooked: boolean) => Promise<void>;
     /** Plans a meal without a dish in a slot. */
     addOneOff: (slot: MealSlot, meal: OneOffMeal) => Promise<void>;
-    /** Adds a snack slot at the end of the day. */
-    addSnack: () => void;
+    /** Adds a snack slot at the end of each given day: the shown one, or a whole week (#367). */
+    addSnack: (dates: readonly ISODate[]) => Promise<void>;
     /** Moves a slot to another place in the day's order. */
     moveSlot: (fromIndex: number, toIndex: number) => void;
     /** Removes a snack slot and every meal in it. */
@@ -140,8 +140,16 @@ export const useDayPlan = (date: ISODate): DayPlan => {
         await reload();
     };
 
-    const addSnack = (): void => {
-        storeSlotOrder([...slotOrder, nextSnackKey(slotOrder.filter(isSnackSlot))]);
+    const addSnack = async (dates: readonly ISODate[]): Promise<void> => {
+        for (const day of dates) {
+            // The shown day changes on the screen at once.
+            if (day === date) {
+                storeSlotOrder(addSnackSlot(slotOrder));
+                continue;
+            }
+            const [dayPlan, storedSlots] = await Promise.all([getMealPlanForDate(day), loadDynamicSlots(day)]);
+            await saveDynamicSlots(day, addSnackSlot(slotOrderForDay(storedSlots, dayPlan)));
+        }
     };
 
     const moveSlotTo = (fromIndex: number, toIndex: number): void => {

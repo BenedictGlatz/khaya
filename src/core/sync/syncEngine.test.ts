@@ -226,6 +226,20 @@ describe('runSync', () => {
         expect(await noticeLocalChanges(phone.deps())).toBe(1);
     });
 
+    it('carries a day\'s snack slots and their order to the other device (#355)', async () => {
+        const slotsKey = '@fit_fuel_dynamic_slots_2026-12-22';
+        phone.entries[slotsKey] = '["breakfast","snack1","lunch","dinner"]';
+        await phone.sync();
+        await pc.sync();
+        expect(pc.entries[slotsKey]).toBe('["breakfast","snack1","lunch","dinner"]');
+        // Another day changed on the PC leaves this one alone.
+        pc.entries['@fit_fuel_dynamic_slots_2026-12-23'] = '["breakfast","lunch","dinner","snack1"]';
+        pc.clock += 1000;
+        await pc.sync();
+        await phone.sync();
+        expect(phone.entries).toEqual(pc.entries);
+    });
+
     it('starts over with another account after signing in with it', async () => {
         phone.setIngredients([{ id: 1, name: 'Oats' }]);
         await phone.sync();
