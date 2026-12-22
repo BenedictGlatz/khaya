@@ -41,7 +41,7 @@ const LoadPresetPage = ({ presets, onLoad, onDelete }: LoadPresetPageProps): Rea
     if (presets.length === 0) {
         return (
             <View style={styles.page}>
-                <EmptyState bare title={t('noPresetsTitle')} message={t('noPresetsMessage')} />
+                <EmptyState bare scene="sleeping" title={t('noPresetsTitle')} message={t('noPresetsMessage')} />
             </View>
         );
     }

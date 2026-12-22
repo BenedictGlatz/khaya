@@ -1,39 +1,36 @@
-import { RIG_AXIS_X, rigMouth, rigShapes } from './chameleonRig';
-import type { RigColors, RigPose } from './chameleonRig';
+import { chameleonTones } from '@shared/Chameleon';
+import { rigMouth, rigShapes } from './chameleonRig';
+import type { RigPose } from './chameleonRig';
 
-const COLORS: RigColors = {
-    main: '#b5e550', dark: '#758d39', light: '#e3f5bd', ink: '#1e1c18', white: '#ffffff', blush: '#ff8fa3', mouth: '#5a2230', tongue: '#e8607a',
-};
-const pose = (yaw: number, changes: Partial<RigPose> = {}): RigPose => ({
-    headYaw: yaw, bodyYaw: yaw, tailYaw: yaw, stepPhase: 0, stepAmount: 0, mouthOpen: 0, eyesOpen: 1, ...changes,
+const TONES = chameleonTones('#B5E550');
+const pose = (changes: Partial<RigPose> = {}): RigPose => ({
+    turn: 0, stepPhase: 0.2, stepAmount: 0, bob: 0, sway: 0, tongue: 0, look: 0, eyesOpen: 1, ...changes,
 });
-const withFill = (yaw: number, fill: string, changes?: Partial<RigPose>) =>
-    rigShapes(pose(yaw, changes), COLORS).filter((shape) => shape.fill === fill);
+const withFill = (fill: string, changes: Partial<RigPose>) => rigShapes(pose(changes), TONES).filter((shape) => shape.fill === fill);
 
 describe('chameleonRig', () => {
-    it('has its mouth ahead of it the way it looks, and in the middle seen from the front', () => {
-        expect(rigMouth(pose(0)).x).toBeGreaterThan(RIG_AXIS_X);
-        expect(rigMouth(pose(Math.PI)).x).toBeLessThan(RIG_AXIS_X);
-        expect(rigMouth(pose(Math.PI / 2)).x).toBeCloseTo(RIG_AXIS_X);
+    it('has its mouth on the side it looks to', () => {
+        expect(rigMouth(pose()).x).toBeGreaterThan(0);
+        expect(rigMouth(pose({ turn: 1 })).x).toBeLessThan(0);
     });
 
-    it('shows one eye and one cheek from the side, two of each from the front', () => {
-        // The pupils are the eye shapes in ink; the cheeks are in blush.
-        expect(withFill(0, COLORS.ink)).toHaveLength(1);
-        expect(withFill(0, COLORS.blush)).toHaveLength(1);
-        expect(withFill(Math.PI / 2, COLORS.ink)).toHaveLength(2);
-        expect(withFill(Math.PI / 2, COLORS.blush)).toHaveLength(2);
+    it('shows one eye from the side and both in the middle of the turn', () => {
+        expect(withFill(TONES.eye, {})).toHaveLength(1);
+        expect(withFill(TONES.eye, { turn: 0.42 })).toHaveLength(2);
+        expect(withFill(TONES.eye, { turn: 1 })).toHaveLength(1);
     });
 
-    it('draws closed eyes as lines while blinking, and an open mouth for the tongue', () => {
-        expect(withFill(Math.PI / 2, COLORS.ink, { eyesOpen: 0 })).toHaveLength(0);
-        expect(withFill(0, COLORS.mouth)).toHaveLength(0);
-        expect(withFill(0, COLORS.mouth, { mouthOpen: 1 })).toHaveLength(1);
+    it('has no mouth without the tongue, and closes its eyes as lines', () => {
+        expect(withFill(TONES.deep, {})).toHaveLength(0);
+        expect(withFill(TONES.deep, { tongue: 1 })).toHaveLength(1);
+        expect(withFill(TONES.ink, { eyesOpen: 0 })).toHaveLength(0);
     });
 
-    it('is drawn the same turned left as mirrored turned right', () => {
-        const right = rigShapes(pose(0), COLORS);
-        const left = rigShapes(pose(Math.PI), COLORS);
-        expect(left).toHaveLength(right.length);
+    it('draws only finished numbers at every moment of a turn', () => {
+        for (let turn = 0; turn <= 1; turn += 0.05) {
+            const shapes = rigShapes(pose({ turn, stepAmount: 1, tongue: 0.5, sway: 12 }), TONES);
+            expect(shapes.length).toBeLessThanOrEqual(15);
+            for (const shape of shapes) expect(shape.d).not.toMatch(/NaN|undefined|Infinity/);
+        }
     });
 });

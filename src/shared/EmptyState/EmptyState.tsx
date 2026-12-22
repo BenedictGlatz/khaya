@@ -24,6 +24,8 @@ export interface EmptyStateProps {
     actionTestID?: string;
     /** Without the card and a size smaller, for a sheet that already is the surface. */
     bare?: boolean;
+    /** The chameleon's scene: happy by default, asleep where there is nothing yet. */
+    scene?: 'happy' | 'sleeping';
 }
 
 /**
@@ -33,13 +35,19 @@ export interface EmptyStateProps {
  * @param props - Component props, see {@link EmptyStateProps}
  * @returns The card
  */
-const EmptyState = ({ title, message, actionLabel, onAction, actionTestID, bare = false }: EmptyStateProps): ReactElement => {
+const EmptyState = ({ title, message, actionLabel, onAction, actionTestID, bare = false, scene = 'happy' }: EmptyStateProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
 
     const content = (
         <>
-            <ChameleonBadge size={bare ? BARE_CIRCLE_SIZE : CIRCLE_SIZE} pose="happy" color={colors.primary} washColor={colors.primarySoft} />
+            <ChameleonBadge
+                size={bare ? BARE_CIRCLE_SIZE : CIRCLE_SIZE}
+                scene={scene}
+                color={colors.primary}
+                washColor={colors.primarySoft}
+                markColor={colors.textSecondary}
+            />
             <Text style={[styles.title, bare && styles.bareTitle]} accessibilityRole="header">{title}</Text>
             <Text style={[styles.message, bare && styles.bareMessage]}>{message}</Text>
             {actionLabel && onAction ? (

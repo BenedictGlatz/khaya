@@ -85,6 +85,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- A new chameleon everywhere: a small round body whose tail is a leaf. It walks on the loading screen, greets on the welcome screen, is happy on an empty list, sleeps where there are no presets yet, watches from the profile and the goals, and stands on Start's branch (rounder in a bulk, slimmer in a cut, happy at the goal). It always takes your accent colour (#360).
+- A new app icon: the chameleon in lime on dark, the same in light mode. On an iPhone the old icon stays until the web app is removed from the home screen and added again; check first that everything is synced (#360).
+- The accent picker's chameleon walks, turns round through a front view, breathes and blinks; its skin takes the new colour only once its tongue has caught it (#360).
 - Settings → Appearance: the chameleon on the colour band turns round as in the design: it pulls its tongue in, looks round with its head, blinks from the front, its body follows and its tail swings after, then it catches the new colour (#358).
 - Shopping list: the green header and *Select all* stay at the top while the list scrolls under them (#343).
 - The app icon is the chameleon from the profile, on the app's dark background, in place of the lightning bolt (home screen of the web app, and the native icons). An iPhone shows it once the app is added to the home screen anew (#351).

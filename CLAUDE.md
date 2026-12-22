@@ -98,7 +98,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **1308 tests across 235 suites, all passing.** A drop in that count means a test file
+Test baseline: **1314 tests across 236 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -333,7 +333,7 @@ round tick; without `onToggle` it only shows the state, for a row that takes the
 chosen on a long press, as the dishes and ingredients), `SearchField`, `InputField`, `BackButton` (the round back arrow before a page's title), `MacroLine` (macros as coloured letters and grams), `FormSection` (a form's group of fields: a small capitalised heading over a card), `SheetHeader` (the
 title, a subtitle and round close button of a sheet), `BottomSheet` (a sheet sliding up from the bottom; a swipe down on its grip or header closes it), `PageSheet` (a form sliding up over the whole screen, closed the same way), `Dialog` (every small dialog in the middle of the screen),
 `ArcGauge` (the calorie arc), `MealArt` (a meal's picture), `DishImage` (a dish's own picture, an SVG Claude drew, ADR 0025), `DishAvatar` (a dish in its round frame: its picture, its meal's drawing or a snack's first letter), `FilterChips` (a row of chips filtering a list), `MacroShareBar` (the macros' share of the calories in one bar), `EmptyState` (the chameleon's card on an
-empty page), `ChameleonBadge` (the chameleon on its round wash), `DayChips` (a row of round day chips), `Stepper` (a value between − and + buttons), and the floating `BottomNav`. A look two screens share becomes a part in `@shared` first.
+empty page), `ChameleonBadge` (the chameleon on its round wash, one of four scenes), `ChameleonAvatar` (the chameleon from the front for a round avatar; the drawing itself is exported data in `@shared/Chameleon`, ADR 0033), `DayChips` (a row of round day chips), `Stepper` (a value between − and + buttons), and the floating `BottomNav`. A look two screens share becomes a part in `@shared` first.
 
 `src/i18n/i18n.ts` initialises i18next with `en` and `de` synchronously, starting in the device
 language; an explicit choice saved in the settings is applied right after, and `App.tsx` waits for

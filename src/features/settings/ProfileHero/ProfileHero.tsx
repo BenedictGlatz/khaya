@@ -8,13 +8,13 @@ import { FONT_FAMILY } from '@theme/typography';
 import { CARD_PADDING, CARD_RADIUS, MIN_TOUCH_TARGET, SMALL_EDGE_WIDTH } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
 import type { GoalPhase } from '@core/calculations';
-import { ChameleonFace } from '@shared/Chameleon';
+import { ChameleonAvatar } from '@shared/Chameleon';
 import { ChevronRightIcon } from '@shared/icons';
 import strings from './ProfileHero.i18n';
 
-// Sizes from the design: the dark round frame of the face, the face in it.
+// Sizes from the design: the dark round frame, and the chameleon in it, 66 % of its width.
 const AVATAR = 84;
-const FACE = 64;
+const FIGURE_WIDTH = 55;
 // The soft circle in the top corner, and the wash of the stat tiles, on the accent.
 const GLOW_SIZE = 200;
 const GLOW = 'rgba(255, 255, 255, 0.18)';
@@ -59,7 +59,7 @@ const ProfileHero = ({ name, phase, phaseDay, calories, weight, protein, onEdit 
         <View style={styles.card} testID="settings-profile">
             <View style={styles.glow} />
             <View style={styles.top}>
-                <View style={styles.avatar}><ChameleonFace color={colors.primary} pose="idle" size={FACE} /></View>
+                <View style={styles.avatar}><ChameleonAvatar width={FIGURE_WIDTH} color={colors.primary} /></View>
                 <View style={styles.who}>
                     <Text style={styles.name} numberOfLines={1}>{name}</Text>
                     <View style={styles.phase}><Text style={styles.phaseText}>{phaseText}</Text></View>

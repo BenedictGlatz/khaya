@@ -1,7 +1,7 @@
 import React from 'react';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { ThemeProvider } from '@theme/ThemeContext';
-import { DEFAULT_ACCENT_HUE } from '@theme/accent';
+import { DEFAULT_ACCENT_HUE, deriveAccent } from '@theme/accent';
 import { TONGUE } from '@shared/Chameleon';
 import AccentPicker from './AccentPicker';
 
@@ -73,7 +73,8 @@ describe('AccentPicker', () => {
         const { queryAllByTestId, rerender, unmount } = renderPicker(0);
         // The tongue is the one line in its colour (the SVG mock names every Path just 'Path').
         const tongues = () => queryAllByTestId('Path').filter((path) => path.props.stroke === TONGUE && path.props.strokeWidth === 3.6);
-        const tongueStart = () => String(tongues()[0]?.props.d).split(' L')[0];
+        // Where the tongue leaves the mouth along the band (the mouth rises and falls as it breathes).
+        const tongueStart = () => String(tongues()[0]?.props.d).split(' ')[0];
         const restingMouth = tongueStart();
 
         // Nearby: only the tongue reaches further, the mouth stays where it is.
@@ -87,6 +88,26 @@ describe('AccentPicker', () => {
         expect(tongues()).toHaveLength(0);
         runFrames(4000);
         expect(tongueStart()).not.toBe(restingMouth);
+        unmount();
+    });
+
+    it('keeps its old skin while it walks, and takes the new colour once it has caught it', () => {
+        const { queryAllByTestId, rerender, unmount } = renderPicker(0);
+        // Every fill of the figure: body and leaf are in the skin itself.
+        const fills = () => queryAllByTestId('Path').map((path) => String(path.props.fill).toLowerCase());
+        const oldSkin = deriveAccent(0, true).primary.toLowerCase();
+        const newSkin = deriveAccent(359, true).primary.toLowerCase();
+        expect(fills()).toContain(oldSkin);
+
+        rerender(<ThemeProvider><AccentPicker hue={240} onPick={jest.fn()} accessibilityLabel="Accent" colorName={(name) => name} testID="picker" /></ThemeProvider>);
+        runFrames(400);
+        expect(fills()).toContain(oldSkin);
+        expect(fills()).not.toContain(deriveAccent(240, true).primary.toLowerCase());
+
+        rerender(<ThemeProvider><AccentPicker hue={359} onPick={jest.fn()} accessibilityLabel="Accent" colorName={(name) => name} testID="picker" /></ThemeProvider>);
+        runFrames(7000);
+        expect(fills()).toContain(newSkin);
+        expect(fills()).not.toContain(oldSkin);
         unmount();
     });
 });

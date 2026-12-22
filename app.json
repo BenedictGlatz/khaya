@@ -21,7 +21,7 @@
       "package": "com.fitfuel.mobile",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#131210"
+        "backgroundColor": "#1F1D1A"
       },
       "edgeToEdgeEnabled": true
     },

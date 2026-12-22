@@ -1,268 +1,257 @@
-// The chameleon of the accent picker as a turning figure (#334): its tail, legs, body and head each
-// turn round on their own, about an upright axis, so a turn passes through a real front view
-// instead of a side view squeezed flat. Every part is worked out from the angle it has turned to
-// (its yaw: 0 looks right, π looks left, π/2 looks at the viewer) and drawn as plain SVG shapes.
-// Pure arithmetic in the figure's own units (a 120-wide box, feet on y = 100), as in the design.
+// The chameleon of the accent picker as a figure that turns round and walks: head and body are one
+// outline between worked-out moments of the turn (`chameleonFrames.ts`), the leaf tail, the legs and the
+// eyes are worked out from the angle they have turned to, so a turn passes through a real front view.
+// Pure arithmetic in the figure's own units: feet on y = 0, up is negative, x = 0 is the turning axis.
+import type { ChameleonTone } from '@shared/Chameleon';
 import { mixColors } from '@theme/colorMix';
+import { CHAMELEON_TURN_FRAMES } from './chameleonFrames';
 
-/** How the figure stands at one moment. */
+/** How the figure stands at one moment. It always starts a turn looking right; the picker mirrors it. */
 export interface RigPose {
-    /** How far each part has turned: 0 looks right, π left, π/2 at the viewer. */
-    headYaw: number;
-    bodyYaw: number;
-    tailYaw: number;
-    /** Where the legs are in their step, in radians, and how much they step (0 to 1). */
+    /** How far it has turned round: 0 looks right, 1 left, in between it is seen from the front. */
+    turn: number;
+    /** Where the legs are in their step (whole numbers are full cycles), and how much they step (0 to 1). */
     stepPhase: number;
     stepAmount: number;
-    /** How far the mouth is open for the tongue (0 to 1). */
-    mouthOpen: number;
-    /** 1 with the eyes open, 0 blinking. */
+    /** How far the body is lifted (negative) or lowered. */
+    bob: number;
+    /** How far the leaf swings, in degrees. */
+    sway: number;
+    /** How far the tongue is out (0 to 1): the mouth shows only then. */
+    tongue: number;
+    /** How much it looks down at the colour (0 to 1). */
+    look: number;
+    /** 1 with the eyes open, 0 closed. */
     eyesOpen: number;
 }
 
-/** The colours the figure is drawn in. */
-export interface RigColors {
-    /** Its skin, the accent. */
-    main: string;
-    /** Shade: spots, far legs and outlines. */
-    dark: string;
-    /** The belly and the white of the eyes. */
-    light: string;
-    ink: string;
-    white: string;
-    blush: string;
-    mouth: string;
-    tongue: string;
-}
-
-/** One shape of the figure, ready for an SVG Path. */
+/** One shape of the figure, ready to paint; lines have round caps and joins. */
 export interface RigShape {
     d: string;
     fill: string;
     stroke: string;
     strokeWidth: number;
-    opacity: number;
-    /** A stroke's dash pattern, or 'none'. */
-    dash: string;
+    /** How far to move it down: the body bobs, the feet stay on the ground. */
+    offsetY: number;
 }
 
-/** The upright axis the figure turns about, and the ground its feet stand on. */
-export const RIG_AXIS_X = 64;
-export const RIG_GROUND_Y = 100;
+type Point = readonly [number, number];
 
-// The body's outline seen from the side, as points ahead of the axis and heights; seen from the
-// front it is this share as wide as it is long.
-const BODY: readonly (readonly [number, number])[] = [
-    [-30, 76], [-30, 58], [-14, 48], [2, 50], [16, 52], [24, 60],
-    [24, 72], [24, 86], [10, 92], [-4, 92], [-20, 92], [-30, 88],
+const HEAD_X = 11;
+const NECK_X = 23;
+const HEAD_Y = -55;
+// Seen from the front the head sits this much lower.
+const HEAD_DROP = 11.5;
+// How far the mouth is in front of the head's middle.
+const MOUTH_REACH = 27.5;
+const MOUTH_Y = -45;
+const EYE_RADIUS = 10.4;
+const PUPIL_RADIUS = 4.5;
+
+// The leaf, its foot at 0 0 and its tip up: both edges and the fold between its light and dark half.
+const LEAF_SCALE = 0.95;
+const LEAF_LENGTH = 66;
+const LEAF_LEFT: readonly Point[] = [[0, 0], [-19.4, -9.9], [-25.9, -27.7], [-14, -48.8], [9, -66]];
+const LEAF_RIGHT: readonly Point[] = [[0, 0], [20, -7.9], [28.1, -25.1], [21.6, -46.2], [9, -66]];
+const LEAF_FOLD: readonly Point[] = [[0, 0], [-1.5, -23.8], [1, -46.2], [9, -66]];
+const LEAF_VEIN: readonly Point[] = [[-1.8, 2], [-2.7, -20], [0, -40], [0.3, -20], [1.9, 2]];
+
+/** How far a foot travels in a step, and the share of the step it stands on the ground. */
+export const STRIDE = 19;
+export const STANCE = 0.62;
+// Each leg: how far in front of the axis it stands, its side (1 near, -1 far), its place in the step.
+const LEGS: readonly { along: number; side: 1 | -1; offset: number }[] = [
+    { along: 17.5, side: 1, offset: 0 },
+    { along: -15.5, side: 1, offset: 0.5 },
+    { along: 17.5, side: -1, offset: 0.5 },
+    { along: -15.5, side: -1, offset: 0 },
 ];
-const BODY_FRONT_WIDTH = 0.74;
-// The curled tail; seen from the front it swings out to the side by this share of its length.
-const TAIL: readonly (readonly [number, number])[] = [
-    [-26, 76], [-44, 74], [-55, 64], [-51, 54], [-48, 46], [-36, 48], [-37, 56], [-38, 61], [-44, 60], [-43, 56],
-];
-const TAIL_FRONT_SHARE = -0.72;
-// The crest on the back of the head, relative to the head's middle.
-const CREST: readonly (readonly [number, number])[] = [[-18, -10], [-16, -26], [-2, -32], [10, -22], [4, -20], [0, -16], [-2, -12]];
-const HEAD_Y = 58;
-const HEAD_RADIUS = 22;
-// How far the neck sits ahead of the axis, the head ahead of the neck and the mouth ahead of the head.
-const NECK_AHEAD = 13;
-const HEAD_AHEAD = 11;
-const MOUTH_AHEAD = 13;
-const MOUTH_BELOW = 12;
-// The legs: front and back, on either side, each in its own part of the step.
-const LEGS = [
-    { ahead: 21.5, side: 1, hipIn: 5.5, stagger: 4.5, phase: 0 },
-    { ahead: 21.5, side: -1, hipIn: 5.5, stagger: 4.5, phase: Math.PI },
-    { ahead: -12.5, side: 1, hipIn: -1.5, stagger: 6.5, phase: Math.PI },
-    { ahead: -12.5, side: -1, hipIn: -1.5, stagger: 6.5, phase: 0 },
-] as const;
-const LEG_SIDE = 11;
-const LEG_SWING = 4;
-const LEG_LIFT = 4;
-const HIP_Y = 85;
-// The spots on the body (ahead, height, radius) and the smile's arc, in degrees either side of ahead.
-const SPOTS: readonly (readonly [number, number, number])[] = [[-12, 63, 4], [-1, 58, 3], [-18, 73, 3]];
-const SMILE_DEGREES = 52;
-const SMILE_STEP_DEGREES = 4;
-const SMILE_RADIUS = 17;
 
-const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
+const clamp = (value: number, low: number, high: number): number => Math.min(high, Math.max(low, value));
 
-// A soft step from 0 at `low` to 1 at `high`.
-const smooth = (low: number, high: number, value: number): number => {
-    const share = clamp01((value - low) / (high - low));
+/**
+ * A soft step from 0 to 1 between two values.
+ * @param from - Below this it is 0
+ * @param to - Above this it is 1
+ * @param value - Where it is now
+ * @returns 0 to 1, slow at both ends
+ */
+export const smoothStep = (from: number, to: number, value: number): number => {
+    const share = clamp((value - from) / (to - from), 0, 1);
     return share * share * (3 - 2 * share);
 };
 
-// A number for a path, to two decimals.
-const n = (value: number): string => (Math.round(value * 100) / 100).toString();
+const text = (value: number): string => (Math.round(value * 100) / 100).toString();
+const pair = (x: number, y: number): string => `${text(x)} ${text(y)}`;
 
-const ellipsePath = (cx: number, cy: number, rx: number, ry: number): string =>
-    `M${n(cx - rx)} ${n(cy)}a${n(rx)} ${n(ry)} 0 1 0 ${n(2 * rx)} 0a${n(rx)} ${n(ry)} 0 1 0 ${n(-2 * rx)} 0Z`;
-const filled = (d: string, fill: string, opacity = 1): RigShape => ({ d, fill, stroke: 'none', strokeWidth: 0, opacity, dash: 'none' });
-const lined = (d: string, stroke: string, strokeWidth: number, opacity = 1, dash = 'none'): RigShape =>
-    ({ d, fill: 'none', stroke, strokeWidth, opacity, dash });
+const ellipse = (x: number, y: number, radiusX: number, radiusY: number): string => {
+    const arc = `a${text(radiusX)} ${text(radiusY)} 0 1 0 `;
+    return `M${pair(x - radiusX, y)}${arc}${text(2 * radiusX)} 0${arc}${text(-2 * radiusX)} 0Z`;
+};
 
-const headX = (pose: RigPose): number =>
-    RIG_AXIS_X + NECK_AHEAD * Math.cos(pose.bodyYaw) + HEAD_AHEAD * Math.cos(pose.headYaw);
+const at = (list: readonly number[], index: number): number => list[index] ?? 0;
 
-/**
- * Where the figure's mouth is, where the tongue starts.
- * @param pose - How it stands
- * @returns The mouth's place in the figure's units
- */
-export const rigMouth = (pose: RigPose): { x: number; y: number } =>
-    ({ x: headX(pose) + MOUTH_AHEAD * Math.cos(pose.headYaw), y: HEAD_Y + MOUTH_BELOW });
+// Head and body at a moment of the turn, as one soft closed line through the middles of its points.
+const bodyOutline = (turn: number): string => {
+    const place = clamp(turn, 0, 1) * (CHAMELEON_TURN_FRAMES.length - 1);
+    const index = Math.min(CHAMELEON_TURN_FRAMES.length - 2, Math.floor(place));
+    const share = place - index;
+    const before = CHAMELEON_TURN_FRAMES[index] ?? [];
+    const after = CHAMELEON_TURN_FRAMES[index + 1] ?? [];
+    const now = before.map((value, position) => value + (at(after, position) - value) * share);
+    const count = now.length / 2;
+    const middle = (first: number, second: number): string =>
+        pair((at(now, 2 * first) + at(now, 2 * second)) / 2, (at(now, 2 * first + 1) + at(now, 2 * second + 1)) / 2);
+    let d = `M${middle(0, count - 1)}`;
+    for (let point = 0; point < count; point++) {
+        d += `Q${pair(at(now, 2 * point), at(now, 2 * point + 1))} ${middle(point, (point + 1) % count)}`;
+    }
+    return `${d}Z`;
+};
 
-// The tail follows the body at its root and swings out to the side as it turns.
-const tailShapes = (pose: RigPose, colors: RigColors): RigShape[] => {
-    const cos = Math.cos(pose.tailYaw);
-    const sin = Math.sin(pose.tailYaw);
-    const rootCos = Math.cos(pose.bodyYaw);
-    const at = (index: number): string => {
-        const [ahead, y] = TAIL[index] ?? [0, 0];
-        const x = index === 0 ? ahead * rootCos : ahead * cos + ahead * TAIL_FRONT_SHARE * sin;
-        return `${n(RIG_AXIS_X + x)} ${n(y)}`;
-    };
-    const curl = `M${at(0)}C${at(1)} ${at(2)} ${at(3)}C${at(4)} ${at(5)} ${at(6)}`;
+// The head looks round first, the body follows.
+const yawsAt = (turn: number): { head: number; body: number } => ({
+    head: Math.PI * smoothStep(0, 0.84, turn),
+    body: Math.PI * smoothStep(0.1, 1, turn),
+});
+
+// A smooth line through points (Catmull-Rom as Bézier curves), without its start.
+const smoothThrough = (points: readonly Point[]): string => {
+    let d = '';
+    for (let index = 0; index < points.length - 1; index++) {
+        const from = points[index] as Point;
+        const to = points[index + 1] as Point;
+        const earlier = points[index - 1] ?? from;
+        const later = points[index + 2] ?? to;
+        d += `C${pair(from[0] + (to[0] - earlier[0]) / 6, from[1] + (to[1] - earlier[1]) / 6)} `
+            + `${pair(to[0] - (later[0] - from[0]) / 6, to[1] - (later[1] - from[1]) / 6)} ${pair(to[0], to[1])}`;
+    }
+    return d;
+};
+
+const leafShapes = (yaw: number, sway: number, bob: number, tones: Record<ChameleonTone, string>): RigShape[] => {
+    const cos = Math.cos(yaw);
+    const sin = Math.sin(yaw);
+    const footX = -32.3 * cos + 14 * sin;
+    const footY = -32.7 + 13.7 * sin;
+    const angle = ((-32 * cos + 22 * sin + sway) * Math.PI) / 180;
+    // It turns its other side to the viewer late in the turn, behind the body.
+    const width = LEAF_SCALE * (1 - 2 * smoothStep(0.6, 0.92, yaw / Math.PI));
+    // The tip follows a little later than the foot, so the leaf bends as it swings.
+    const placed = (points: readonly Point[]): Point[] => points.map(([x, y]) => {
+        const across = x * width + sway * 0.264 * (y / LEAF_LENGTH) ** 2;
+        const up = y * LEAF_SCALE;
+        return [footX + across * Math.cos(angle) - up * Math.sin(angle), footY + across * Math.sin(angle) + up * Math.cos(angle)];
+    });
+    const start = `M${pair(footX, footY)}`;
+    const backDown = smoothThrough(placed(LEAF_RIGHT).reverse());
+    const vein = placed(LEAF_VEIN).map(([x, y]) => pair(x, y)).join('L');
+    const shape = (d: string, color: string, strokeWidth: number): RigShape =>
+        ({ d, fill: color, stroke: strokeWidth > 0 ? color : 'none', strokeWidth, offsetY: bob });
     return [
-        lined(`${curl}C${at(7)} ${at(8)} ${at(9)}`, colors.main, 9),
-        lined(curl, colors.dark, 2, 0.55, '2 6'),
+        shape(`${start}${smoothThrough(placed(LEAF_LEFT))}${backDown}Z`, tones.main, 1),
+        shape(`${start}${smoothThrough(placed(LEAF_FOLD))}${backDown}Z`, tones.shade, 0.8),
+        shape(`M${vein}Z`, tones.dark, 0),
     ];
 };
 
-// The four legs, each placed round the axis, stepping, and shaded darker the further back it is.
-// Sorted far to near, with whether each is in front of the body.
-const legShapes = (pose: RigPose, colors: RigColors): { near: boolean; shapes: RigShape[] }[] => {
-    const cos = Math.cos(pose.bodyYaw);
-    const sin = Math.sin(pose.bodyYaw);
-    const legs = LEGS.map((leg) => {
-        const cycle = pose.stepPhase + leg.phase;
-        const swing = Math.sin(cycle) * LEG_SWING * pose.stepAmount;
-        const lift = Math.max(0, Math.cos(cycle)) * LEG_LIFT * pose.stepAmount;
-        const ahead = leg.ahead - leg.side * cos * leg.stagger;
-        const side = leg.side * LEG_SIDE;
-        // How far towards the viewer the foot is: positive in front of the body.
-        const depth = ahead * sin + side * cos;
-        const footX = RIG_AXIS_X + (ahead + swing) * cos - side * sin;
-        const footY = RIG_GROUND_Y - 0.8 + depth * 0.04 - lift;
-        const hipX = RIG_AXIS_X + (ahead - leg.hipIn) * cos - side * 0.8 * sin;
-        const color = mixColors(colors.dark, colors.main, smooth(-10, 0, depth));
-        return {
-            near: depth >= 0,
-            depth,
-            shapes: [
-                lined(`M${n(hipX)} ${HIP_Y}L${n(footX - 2 * cos)} ${n(footY - 0.5)}`, color, 7),
-                { ...filled(ellipsePath(footX, footY, 6, 3), color), stroke: colors.dark, strokeWidth: 1.5 },
-            ],
-        };
+// The legs, far ones first: planted while the body passes over them, lifted while they swing forward.
+const legShapes = (yaw: number, pose: RigPose, tones: Record<ChameleonTone, string>): RigShape[] => {
+    const cos = Math.cos(yaw);
+    const sin = Math.sin(yaw);
+    const legs = LEGS.map(({ along, side, offset }) => {
+        const phase = (((pose.stepPhase + offset) % 1) + 1) % 1;
+        const planted = phase < STANCE;
+        const swing = planted ? 0.5 - phase / STANCE : -0.5 + smoothStep(STANCE, 1, phase);
+        const lift = planted ? 0 : Math.sin((Math.PI * (phase - STANCE)) / (1 - STANCE));
+        const isFront = along > 0;
+        const place = along - 2 - side * cos * 6.5;
+        const out = side * (isFront ? 9 : 18);
+        const depth = along * sin + side * 14 * cos;
+        const footX = (place + swing * STRIDE * pose.stepAmount) * cos - out * sin;
+        const footY = -4.4 - lift * 5.5 * pose.stepAmount;
+        const hipX = (place - (isFront ? 3 : -2) * Math.abs(cos)) * cos - out * 0.7 * sin;
+        const hipY = (isFront && side * cos < 0 ? -27 : -20) + pose.bob;
+        // A soft tapering leg with a round foot; its top is lost in the body.
+        const length = Math.hypot(footX - hipX, footY - hipY) || 1;
+        const sideX = -(footY - hipY) / length;
+        const sideY = (footX - hipX) / length;
+        const kneeX = (hipX + footX) / 2 - swing * 2.5 * pose.stepAmount * cos;
+        const kneeY = (hipY + footY) / 2;
+        const edge = (x: number, y: number, width: number): string => pair(x + sideX * width, y + sideY * width);
+        const d = `M${edge(hipX, hipY, 5.4)}Q${edge(kneeX, kneeY, 4.2)} ${edge(footX, footY, 4.7)}`
+            + `A4.7 4.7 0 0 0 ${edge(footX, footY, -4.7)}Q${edge(kneeX, kneeY, -4.2)} ${edge(hipX, hipY, -5.4)}Z`;
+        const fill = mixColors(tones.dark, tones.main, smoothStep(-9, 0, depth));
+        return { depth, shape: { d, fill, stroke: 'none', strokeWidth: 0, offsetY: 0 } };
     });
-    legs.sort((first, second) => first.depth - second.depth);
-    return legs;
+    return legs.sort((one, other) => one.depth - other.depth).map((leg) => leg.shape);
 };
 
-// The body: its outline narrowed towards the front view, the belly stripe from the side and the
-// round belly from the front, and the spots on whichever flank faces the viewer.
-const bodyShapes = (pose: RigPose, colors: RigColors): RigShape[] => {
-    const cos = Math.cos(pose.bodyYaw);
-    const sin = Math.sin(pose.bodyYaw);
-    const width = Math.hypot(cos, BODY_FRONT_WIDTH * sin);
-    const outline = BODY.map(([x, y], index) => {
-        // Each point and its mirror on the other half of the outline: their middle leans with the turn.
-        const [mirroredX, mirroredY] = BODY[(18 - index) % BODY.length] ?? [x, y];
-        const evenX = (x - mirroredX) / 2;
-        const leanX = (x + mirroredX) / 2;
-        return `${n(RIG_AXIS_X + evenX * width + leanX * cos)} ${n((y + mirroredY) / 2 + ((y - mirroredY) / 2) * cos)}`;
-    });
-    const point = (index: number): string => outline[index] ?? '';
-    const shapes = [filled(
-        `M${point(0)}C${point(1)} ${point(2)} ${point(3)}C${point(4)} ${point(5)} ${point(6)}C${point(7)} ${point(8)} ${point(9)}C${point(10)} ${point(11)} ${point(0)}Z`,
-        colors.main,
-    )];
-    const stripe = (x: number): string => n(RIG_AXIS_X + x * width - cos);
-    shapes.push(lined(`M${stripe(-21)} 84C${stripe(-11)} 91 ${stripe(9)} 91 ${stripe(21)} 84`, colors.light, 5, smooth(0.1, 0.6, Math.abs(cos))));
-    if (sin > 0.02) shapes.push(filled(ellipsePath(RIG_AXIS_X + 9 * cos, 81, 11 * sin, 8), colors.light, smooth(0.5, 0.9, sin)));
-    for (const side of [1, -1]) {
-        for (const [ahead, y, radius] of SPOTS) {
-            const seen = smooth(0.3, 0.95, side * cos);
-            if (seen > 0.02) shapes.push(filled(ellipsePath(RIG_AXIS_X + ahead * cos - side * 9 * sin, y, radius * seen, radius), colors.dark, 0.35));
-        }
-    }
-    return shapes;
-};
-
-// The head: crest from the side, a round dome from the front, cheeks, the smile or the open mouth,
-// and the eyes, each shown as far as it faces the viewer, closed while blinking.
-const headShapes = (pose: RigPose, colors: RigColors): RigShape[] => {
-    const cos = Math.cos(pose.headYaw);
-    const sin = Math.sin(pose.headYaw);
-    const x = headX(pose);
-    const finHeight = smooth(0.15, 0.85, Math.abs(cos));
-    const crestAt = (index: number): string => {
-        const [ahead, up] = CREST[index] ?? [0, 0];
-        return `${n(x + ahead * cos)} ${n(HEAD_Y - 10 + (up + 10) * finHeight)}`;
+const headPlace = (turn: number): { x: number; y: number; facing: number } => {
+    const yaw = yawsAt(turn);
+    return {
+        x: NECK_X * Math.cos(yaw.body) + HEAD_X * Math.cos(yaw.head),
+        y: HEAD_Y + HEAD_DROP * Math.sin(yaw.head),
+        facing: Math.cos(yaw.head),
     };
-    const dome = 18 * smooth(0, 0.8, sin);
-    const domeTop = n(HEAD_Y - 20 - 9 * smooth(0.1, 0.8, sin));
-    const shapes = [
-        filled(`M${crestAt(0)}C${crestAt(1)} ${crestAt(2)} ${crestAt(3)}C${crestAt(4)} ${crestAt(5)} ${crestAt(6)}Z`, colors.main),
-        filled(`M${n(x - dome)} ${HEAD_Y - 12}C${n(x - dome)} ${HEAD_Y - 24} ${n(x - dome * 0.35)} ${domeTop} ${n(x)} ${domeTop}C${n(x + dome * 0.35)} ${domeTop} ${n(x + dome)} ${HEAD_Y - 24} ${n(x + dome)} ${HEAD_Y - 12}Z`, colors.main),
-        filled(ellipsePath(x, HEAD_Y, HEAD_RADIUS + 1.5 * sin, HEAD_RADIUS), colors.main),
-        lined(`M${n(x - 14 * cos)} ${HEAD_Y - 15}C${n(x - 10 * cos)} ${HEAD_Y - 22} ${n(x - 2 * cos)} ${HEAD_Y - 25} ${n(x + 5 * cos)} ${HEAD_Y - 22}`, colors.dark, 2.5, 0.5 * smooth(0.15, 0.6, Math.abs(cos))),
-    ];
-    for (const side of [1, -1]) {
-        const seen = smooth(-6, 6, side * 13 * cos + 5 * sin);
-        if (seen > 0.02) shapes.push(filled(ellipsePath(x - 4 * cos - side * 14 * sin, HEAD_Y + 11, 3.6 * seen, 3.6), colors.blush, 0.6));
-    }
+};
 
-    // The smile: the part of an arc round the head's front that faces the viewer.
-    const smile: string[] = [];
-    for (let degrees = -SMILE_DEGREES; degrees <= SMILE_DEGREES; degrees += SMILE_STEP_DEGREES) {
-        const angle = (degrees * Math.PI) / 180;
-        const ahead = SMILE_RADIUS * Math.cos(angle);
-        const side = SMILE_RADIUS * Math.sin(angle);
-        if (ahead * sin + side * cos < 1) continue;
-        smile.push(`${n(x + ahead * cos - side * sin)} ${n(HEAD_Y + 13 - 4 * (degrees / SMILE_DEGREES) ** 2)}`);
-    }
-    if (smile.length > 1 && pose.mouthOpen < 0.5) shapes.push(lined(`M${smile.join('L')}`, colors.ink, 2.4, 1 - smooth(0, 0.5, pose.mouthOpen)));
-    if (pose.mouthOpen > 0.02) {
-        const gape = pose.mouthOpen;
-        const mouthAt = (ahead: number, down: number): string => `${n(x + ahead * cos)} ${n(HEAD_Y + 11 + (down - 11) * gape)}`;
-        shapes.push({ ...filled(`M${mouthAt(7, 9)}L${mouthAt(22, 6)}Q${mouthAt(18, 18)} ${mouthAt(9, 15)}Z`, colors.mouth), stroke: colors.ink, strokeWidth: 2 });
-        shapes.push(filled(ellipsePath(x + 13 * cos, HEAD_Y + 12, Math.abs(5 * cos), 2.4 * gape), colors.tongue));
-    }
-
-    // The eyes, the far one first.
-    const sides = cos >= 0 ? [-1, 1] : [1, -1];
-    for (const side of sides) {
-        const seen = smooth(-8, 4, side * 15 * cos + 5 * sin);
-        if (seen < 0.03) continue;
-        const eyeX = x + 5 * cos - side * 15.5 * sin;
-        const eyeY = HEAD_Y - 4 - sin;
-        const open = pose.eyesOpen > 0.5;
-        shapes.push({ ...filled(ellipsePath(eyeX, eyeY, 11 * seen, 11), open ? colors.light : colors.main), stroke: colors.dark, strokeWidth: 2 * Math.min(1, seen * 2) });
-        if (seen < 0.25) continue;
-        if (!open) {
-            shapes.push(lined(`M${n(eyeX - 6 * seen)} ${n(eyeY)}Q${n(eyeX)} ${n(eyeY + 4.5)} ${n(eyeX + 6 * seen)} ${n(eyeY)}`, colors.ink, 2.4));
-            continue;
+const eyeShapes = (pose: RigPose, tones: Record<ChameleonTone, string>): RigShape[] => {
+    const yaw = yawsAt(pose.turn).head;
+    const { x: headX, y: headY, facing } = headPlace(pose.turn);
+    const sin = Math.sin(yaw);
+    const shapes: RigShape[] = [];
+    const add = (d: string, fill: string, stroke = 'none', strokeWidth = 0): void => {
+        shapes.push({ d, fill, stroke, strokeWidth, offsetY: pose.bob });
+    };
+    const farFirst: readonly (1 | -1)[] = facing >= 0 ? [-1, 1] : [1, -1];
+    for (const side of farFirst) {
+        // An eye on the far side of the head is hidden, and gets narrow as it comes round.
+        const shown = smoothStep(-8, 4, side * 15 * facing + 5 * sin);
+        if (shown < 0.04) continue;
+        const x = headX + 6 * facing - side * 20 * sin;
+        const y = headY - 3 + sin;
+        add(ellipse(x, y, EYE_RADIUS * shown, EYE_RADIUS), tones.eye);
+        if (shown < 0.3) continue;
+        if (pose.eyesOpen < 0.5) {
+            add(`M${pair(x - 5 * shown, y - 0.6)}Q${pair(x, y + 6)} ${pair(x + 5 * shown, y - 0.6)}`, 'none', tones.ink, 2.7);
+        } else {
+            add(ellipse(x + (3 + 0.6 * pose.look) * facing * shown, y + 0.2 + 2.8 * pose.look, PUPIL_RADIUS * shown, PUPIL_RADIUS * (0.35 + 0.65 * pose.eyesOpen)), tones.ink);
         }
-        const pupilX = eyeX + 5 * cos * seen;
-        shapes.push(filled(ellipsePath(pupilX, eyeY + 3.5 - sin, 5 * seen, 5), colors.ink));
-        shapes.push(filled(ellipsePath(pupilX + (1.5 * cos + 1.2 * sin) * seen, eyeY + 1.7 - sin, 1.7 * seen, 1.7), colors.white));
     }
     return shapes;
 };
 
 /**
- * The figure in one pose, back to front: tail, far legs, body, near legs, head.
- * @param pose - How it stands
- * @param colors - What it is drawn in
- * @returns Its shapes in drawing order
+ * Everything to paint for a moment, back to front.
+ * @param pose - How the figure stands
+ * @param tones - Its colours, from `chameleonTones`
+ * @returns The shapes; there are never more than fifteen
  */
-export const rigShapes = (pose: RigPose, colors: RigColors): RigShape[] => {
-    const legs = legShapes(pose, colors);
-    const legsOn = (near: boolean): RigShape[] => legs.filter((leg) => leg.near === near).flatMap((leg) => leg.shapes);
-    return [...tailShapes(pose, colors), ...legsOn(false), ...bodyShapes(pose, colors), ...legsOn(true), ...headShapes(pose, colors)];
+export const rigShapes = (pose: RigPose, tones: Record<ChameleonTone, string>): RigShape[] => {
+    const bodyYaw = yawsAt(pose.turn).body;
+    const head = headPlace(pose.turn);
+    const shapes = [
+        ...leafShapes(bodyYaw, pose.sway, pose.bob, tones),
+        ...legShapes(bodyYaw, pose, tones),
+        { d: bodyOutline(pose.turn), fill: tones.main, stroke: 'none', strokeWidth: 0, offsetY: pose.bob },
+    ];
+    if (pose.tongue > 0.02) {
+        const mouth = ellipse(head.x + 15.6 * Math.sign(head.facing), head.y + 9.6, 5, 3.5 * Math.min(1, pose.tongue * 4));
+        shapes.push({ d: mouth, fill: tones.deep, stroke: 'none', strokeWidth: 0, offsetY: pose.bob });
+    }
+    return [...shapes, ...eyeShapes(pose, tones)];
+};
+
+/**
+ * Where the tongue leaves the mouth.
+ * @param pose - How the figure stands
+ * @returns The place in the figure's own units
+ */
+export const rigMouth = (pose: Pick<RigPose, 'turn' | 'bob'>): { x: number; y: number } => {
+    const yaw = yawsAt(pose.turn);
+    return {
+        x: NECK_X * Math.cos(yaw.body) + MOUTH_REACH * Math.cos(yaw.head),
+        y: MOUTH_Y + HEAD_DROP * Math.sin(yaw.head) + pose.bob,
+    };
 };
