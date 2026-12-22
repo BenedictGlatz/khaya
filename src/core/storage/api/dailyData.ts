@@ -29,6 +29,23 @@ export const loadAllDailyData = async (): Promise<Record<ISODate, DailyData>> =>
     return loadAllDailyDataFromDB();
 };
 
+// Changes to days, one after the other: each reads the day before it writes, so two at once
+// (a glass and the sauna mark) would otherwise lose one of them.
+let lastChange: Promise<unknown> = Promise.resolve();
+
+// Changes some fields of a day and keeps the rest; undefined removes a field.
+const changeDay = (date: ISODate, changes: DailyData): Promise<boolean> => {
+    const change = lastChange.then(async () => {
+        const day: DailyData = { ...(await loadAllDailyData())[date], ...changes };
+        for (const key of Object.keys(day)) {
+            if (day[key] === undefined) delete day[key];
+        }
+        return saveDailyData(date, day);
+    });
+    lastChange = change.catch(() => undefined);
+    return change;
+};
+
 // ==================== WATER ====================
 
 /**
@@ -48,10 +65,24 @@ export const loadWaterGlasses = async (date: ISODate): Promise<number> => {
  * @param glasses - The glasses drunk that day
  * @returns Save result
  */
-export const saveWaterGlasses = async (date: ISODate, glasses: number): Promise<boolean> => {
-    const day = (await loadAllDailyData())[date] ?? {};
-    return saveDailyData(date, { ...day, waterGlasses: Math.max(0, Math.floor(glasses)) });
-};
+export const saveWaterGlasses = (date: ISODate, glasses: number): Promise<boolean> =>
+    changeDay(date, { waterGlasses: Math.max(0, Math.floor(glasses)) });
+
+/**
+ * Whether a day is marked as a sauna day, with more to drink (#368).
+ * @param date - Date in 'YYYY-MM-DD' format
+ * @returns True when marked
+ */
+export const loadSaunaDay = async (date: ISODate): Promise<boolean> => (await loadAllDailyData())[date]?.saunaDay === true;
+
+/**
+ * Mark a day as a sauna day, or take the mark away.
+ * @param date - Date in 'YYYY-MM-DD' format
+ * @param isSaunaDay - Whether it is one
+ * @returns Save result
+ */
+export const saveSaunaDay = (date: ISODate, isSaunaDay: boolean): Promise<boolean> =>
+    changeDay(date, { saunaDay: isSaunaDay ? true : undefined });
 
 // ==================== STRESS ====================
 
@@ -78,12 +109,9 @@ export const loadStressLevels = async (dates: readonly ISODate[]): Promise<Parti
  * @returns Whether every day was saved
  */
 export const saveStressLevel = async (dates: readonly ISODate[], level: StressLevel | null): Promise<boolean> => {
-    const allDays = await loadAllDailyData();
     let saved = true;
     for (const date of dates) {
-        const { stressLevel: _previous, ...rest } = allDays[date] ?? {};
-        const day = level === null ? rest : { ...rest, stressLevel: level };
-        saved = (await saveDailyData(date, day)) && saved;
+        saved = (await changeDay(date, { stressLevel: level ?? undefined })) && saved;
     }
     return saved;
 };

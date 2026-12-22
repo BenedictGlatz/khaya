@@ -203,8 +203,23 @@ export const PLAN_CALORIE_TOLERANCE = 50;
 /** How much one glass on the water card holds, in ml (#257). */
 export const WATER_GLASS_ML = 250;
 
-/** The daily water goal in glasses until the user sets one: 2 l. */
+/**
+ * How much to drink a day per kg of body weight, in ml (#368): the drinks' share of the 35 ml/kg
+ * of water the D-A-CH reference values give adults, food included (German Sport University Cologne).
+ */
+export const WATER_ML_PER_KG = 25;
+
+/** The least recommended however light someone is, in glasses: 1.5 l, as the DGE advises. */
+export const MINIMUM_RECOMMENDED_GLASSES = 6;
+
+/** The recommended water in glasses while the body weight is unknown: 2 l. */
 export const DEFAULT_WATER_GOAL_GLASSES = 8;
+
+/** How many glasses more to drink on a sauna day: 1 l, a rule of thumb for what is sweated out (#368). */
+export const SAUNA_EXTRA_GLASSES = 4;
+
+/** Filling up to the goal on a long press: the time from one glass to the next, in ms. */
+export const WATER_FILL_STEP_MS = 110;
 
 /** The smallest and largest daily water goal the settings offer, in glasses. */
 export const WATER_GOAL_LIMITS = { min: 1, max: 24 } as const;

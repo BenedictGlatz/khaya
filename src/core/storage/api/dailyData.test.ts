@@ -1,5 +1,5 @@
 import { loadAllDailyDataFromDB, saveDailyDataToDB } from '../database';
-import { loadStressLevels, loadWaterGlasses, saveStressLevel, saveWaterGlasses } from './dailyData';
+import { loadSaunaDay, loadStressLevels, loadWaterGlasses, saveSaunaDay, saveStressLevel, saveWaterGlasses } from './dailyData';
 
 jest.mock('../database', () => ({
     loadAllDailyDataFromDB: jest.fn(),
@@ -21,6 +21,22 @@ describe('water per day', () => {
         jest.mocked(loadAllDailyDataFromDB).mockResolvedValue({ '2026-12-20': { mood: 'good' } });
         await saveWaterGlasses('2026-12-20', 3);
         expect(saveDailyDataToDB).toHaveBeenCalledWith('2026-12-20', { mood: 'good', waterGlasses: 3 });
+    });
+});
+
+describe('sauna days', () => {
+    it('are marked on the day, and two changes at once keep each other', async () => {
+        const days: Record<string, Record<string, unknown>> = {};
+        jest.mocked(loadAllDailyDataFromDB).mockImplementation(async () => ({ ...days }));
+        jest.mocked(saveDailyDataToDB).mockImplementation(async (date, data) => {
+            days[date] = data;
+            return true;
+        });
+        await Promise.all([saveWaterGlasses('2026-12-20', 3), saveSaunaDay('2026-12-20', true)]);
+        expect(days['2026-12-20']).toEqual({ waterGlasses: 3, saunaDay: true });
+        expect(await loadSaunaDay('2026-12-20')).toBe(true);
+        await saveSaunaDay('2026-12-20', false);
+        expect(days['2026-12-20']).toEqual({ waterGlasses: 3 });
     });
 });
 

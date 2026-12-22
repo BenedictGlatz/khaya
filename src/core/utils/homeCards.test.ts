@@ -1,4 +1,4 @@
-import { DEFAULT_HOME_CARDS, clampWaterGoal, normalizeHomeCards } from './homeCards';
+import { DEFAULT_HOME_CARDS, normalizeHomeCards } from './homeCards';
 
 describe('normalizeHomeCards', () => {
     it('gives the default without a stored setting', () => {
@@ -14,13 +14,5 @@ describe('normalizeHomeCards', () => {
     it('adds cards the stored setting does not know yet at the end, off if they start off', () => {
         expect(normalizeHomeCards({ order: ['today', 'phase', 'weight'], hidden: [] }))
             .toEqual({ order: ['today', 'phase', 'weight', 'water', 'stress'], hidden: ['water', 'stress'] });
-    });
-});
-
-describe('clampWaterGoal', () => {
-    it('keeps the goal a whole number within the limits', () => {
-        expect(clampWaterGoal(0)).toBe(1);
-        expect(clampWaterGoal(7.6)).toBe(8);
-        expect(clampWaterGoal(99)).toBe(24);
     });
 });

@@ -1,5 +1,5 @@
 import { loadAppSettingFromDB, saveAppSettingToDB } from '../database';
-import { loadHomeCards, loadWaterGoal, saveHomeCards, saveWaterGoal } from './homeCards';
+import { loadHomeCards, loadSaunaDaysOn, loadWaterGoal, saveHomeCards, saveWaterGoal } from './homeCards';
 
 jest.mock('../database', () => ({
     loadAppSettingFromDB: jest.fn(),
@@ -23,12 +23,21 @@ describe('the cards of Start', () => {
 describe('the water goal', () => {
     beforeEach(() => jest.clearAllMocks());
 
-    it('is 8 glasses until set, and kept within the limits', async () => {
+    it('follows the recommendation (null) until set, and is kept within the limits', async () => {
         jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce(null);
-        expect(await loadWaterGoal()).toBe(8);
+        expect(await loadWaterGoal()).toBeNull();
         jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce(12);
         expect(await loadWaterGoal()).toBe(12);
         await saveWaterGoal(40);
         expect(saveAppSettingToDB).toHaveBeenCalledWith('water_goal_glasses', 24);
+        await saveWaterGoal(null);
+        expect(saveAppSettingToDB).toHaveBeenLastCalledWith('water_goal_glasses', null);
+    });
+
+    it('offers sauna days only once switched on', async () => {
+        jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce(null);
+        expect(await loadSaunaDaysOn()).toBe(false);
+        jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce(true);
+        expect(await loadSaunaDaysOn()).toBe(true);
     });
 });

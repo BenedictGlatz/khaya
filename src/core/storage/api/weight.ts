@@ -8,6 +8,7 @@ import {
     loadWeightDeletionsFromDB,
 } from '../database';
 import { ensureDbInitialized } from './ensureDb';
+import { loadUserProfile } from './profile';
 import type { BodyFatReading, ISODate, MonthlyWeightAverage, WeightDeletions, WeightEntry, WeightHistory, WeightSource } from '../types';
 
 // ==================== WEIGHT HISTORY ====================
@@ -65,6 +66,16 @@ export const loadWeightHistory = async (): Promise<WeightHistory> => {
 export const getLatestWeight = async (): Promise<WeightEntry | null> => {
     await ensureDbInitialized();
     return getLatestWeightFromDB();
+};
+
+/**
+ * The current body weight: the latest weigh-in, else the weight given at setup.
+ * @returns The weight in kg, or null when neither is known
+ */
+export const loadBodyWeight = async (): Promise<number | null> => {
+    const latest = await getLatestWeight();
+    if (latest) return latest.weight;
+    return (await loadUserProfile())?.weight ?? null;
 };
 
 /**

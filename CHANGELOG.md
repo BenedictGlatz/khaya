@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Water card: the daily goal is an amount recommended for your body weight (25 ml per kg, at least 1.5 l), shown in litres. Change it in Settings → Appearance & Start, and set it back to the recommendation any time (#368).
+- Water card: hold the drop or the plus to fill up to the goal at once; the glasses run up quickly. The water in the drop now moves in waves (#368).
+- Sauna days: switched on in the water card's settings, the card gets a *Sauna day* button that raises the day's goal by 1 l (#368).
 - Planner: *Add snack* asks whether the snack is for the shown day only or for the whole week. Deleting a snack takes it from the shown day only (#367).
 - Claude sees the order of a day's meals and its empty snacks, as the planner shows them (#355).
 - The chameleon on Start blinks now and then, and is happy when you tap or stroke it: it closes its eyes, snuggles down and little hearts rise (#364).

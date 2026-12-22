@@ -128,3 +128,27 @@ test('the water card is switched on in the settings and counts glasses on Start 
     await expect(page.getByTestId('water-litres')).toHaveText('0.5 l');
     await expect.poll(async () => JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).toContain('"waterGlasses":2');
 });
+
+test('the water card fills up on a long press, and a sauna day asks for a litre more (#368)', async ({ page }) => {
+    await openApp(page);
+    await page.getByTestId('dashboard-settings').click();
+    await page.getByTestId('settings-open-appearance').click();
+    await page.getByTestId('home-card-water').click();
+    // 80 kg: 2 l recommended. Changed, it can be set back.
+    await expect(page.getByTestId('water-goal')).toHaveText('2.0 l');
+    await page.getByTestId('water-goal-more').click();
+    await expect(page.getByTestId('water-goal')).toHaveText('2.25 l');
+    await page.getByTestId('water-goal-reset').click();
+    await expect(page.getByTestId('water-goal')).toHaveText('2.0 l');
+    await page.getByTestId('sauna-days').click();
+    await expect.poll(() => stored<boolean>(page, '@fit_fuel_setting_sauna_days')).toBe(true);
+    await page.getByTestId('screen-settings-appearance').getByLabel('Back', { exact: true }).click();
+    await page.getByTestId('screen-settings').getByLabel('Back', { exact: true }).click();
+
+    await page.getByTestId('water-sauna').click();
+    await expect(page.getByTestId('water-card')).toContainText('of 3.0 l');
+    await page.getByTestId('water-add').click({ delay: 700 });
+    await expect(page.getByTestId('water-litres')).toHaveText('3.0 l');
+    await expect.poll(async () => JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).toContain('"waterGlasses":12');
+    expect(JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).toContain('"saunaDay":true');
+});
