@@ -80,9 +80,9 @@ const WaterCardSettings = (): ReactElement => {
                 <Switch
                     value={saunaDaysOn}
                     onValueChange={changeSaunaDays}
-                    trackColor={{ false: colors.surfaceLight, true: colors.primary }}
-                    thumbColor={colors.text}
-                    {...{ activeThumbColor: colors.text }}
+                    trackColor={{ false: colors.switchTrack, true: colors.primary }}
+                    thumbColor={colors.switchThumb}
+                    {...{ activeThumbColor: colors.switchThumb }}
                     accessibilityLabel={t('saunaDays')}
                     testID="sauna-days"
                 />

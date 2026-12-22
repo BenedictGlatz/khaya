@@ -1,6 +1,6 @@
 // Moving around the app as on the iPhone: the bottom bar, and swiping between tabs.
 import { expect, test } from '@playwright/test';
-import { BOLOGNESE, MINCE, PASTA, SAUCE, openApp, openTab, swipe } from './app';
+import { BOLOGNESE, MINCE, PASTA, SAUCE, openApp, openTab, settled, swipe } from './app';
 
 test('the bottom bar opens every tab', async ({ page }) => {
     await openApp(page);
@@ -48,6 +48,34 @@ test('settings open from the gear on Start and lead back', async ({ page }) => {
     await expect(page.getByTestId('screen-settings')).toBeVisible();
     await page.getByLabel('Back', { exact: true }).click();
     await expect(page.getByTestId('screen-dashboard')).toBeVisible();
+});
+
+test('a settings page slides in from the right, and a tab slides the settings away (#378)', async ({ page }) => {
+    await openApp(page);
+    await page.getByTestId('dashboard-settings').click();
+    await settled(page.getByTestId('settings-open-general'));
+    // Note where the page's left edge is on every frame while it opens.
+    await page.evaluate(() => {
+        const lefts: number[] = [];
+        (window as unknown as { lefts: number[] }).lefts = lefts;
+        const note = (): void => {
+            const opened = document.querySelector('[data-testid="screen-settings-general"]');
+            if (opened) lefts.push(opened.getBoundingClientRect().left);
+            requestAnimationFrame(note);
+        };
+        note();
+    });
+    await page.getByTestId('settings-open-general').click();
+    const general = page.getByTestId('screen-settings-general');
+    await expect.poll(async () => (await general.boundingBox())?.x).toBe(0);
+    const lefts = await page.evaluate(() => (window as unknown as { lefts: number[] }).lefts);
+    expect(lefts.some(left => left > 20)).toBe(true);
+
+    // The tab bar leads back to the tabs underneath: the settings leave, and there is one planner.
+    await general.getByTestId('tab-planner').click();
+    await expect(page.getByTestId('screen-diet')).toBeInViewport({ ratio: 0.9 });
+    await expect(page.getByTestId('screen-settings-general')).toHaveCount(0);
+    await expect(page.getByTestId('screen-diet')).toHaveCount(1);
 });
 
 // Zooming got in the way while editing text: iOS zoomed in on every focused field.

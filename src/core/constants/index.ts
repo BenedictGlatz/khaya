@@ -170,6 +170,9 @@ export const SHEET_CLOSE_DISTANCE_PX = 120;
 /** Speed, in pixels per millisecond, at which a shorter pull still closes a sheet. */
 export const SHEET_CLOSE_SPEED = 0.5;
 
+/** How long a screen, such as a settings page, takes to slide in or out on the web, in ms. */
+export const SCREEN_SLIDE_MS = 280;
+
 /** How long a sheet takes to slide in while the page behind it fades dark, in ms. */
 export const SHEET_SLIDE_IN_MS = 280;
 

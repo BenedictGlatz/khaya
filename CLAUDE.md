@@ -98,7 +98,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **1391 tests across 248 suites, all passing.** A drop in that count means a test file
+Test baseline: **1393 tests across 248 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -136,8 +136,11 @@ renders), awaits `initDatabase()` behind a loading gate, then mounts the provide
 `GestureHandlerRootView → SafeAreaProvider → ThemeProvider → AppNavigator`. Screens can therefore
 assume the database is open and the theme is available; they never re-check.
 
-`src/navigation/AppNavigator.tsx` is a native-stack navigator with `headerShown: false` and
-`animation: 'none'` globally: `Welcome`, `ProfileSetup`, `Tabs`, `Settings` and `WeightLog` (every
+`src/navigation/AppNavigator.tsx` is a stack navigator without headers whose screens slide in from the
+right (the start screens `Welcome` and `Tabs` stand still). `rootStack.ts` makes it the native stack;
+`rootStack.web.ts` the JavaScript stack, since the native one cannot animate on the web. From a stack
+screen, go back to the tabs with `popTo('Tabs', { screen: 'Cart' })`, so no second set of tabs is mounted.
+Its screens: `Welcome`, `ProfileSetup`, `Tabs`, `Settings` and `WeightLog` (every
 weigh-in, opened from the weight card on Start). Its
 `initialRouteName` is chosen at runtime: `Tabs` if a profile with a name exists, otherwise `Welcome`.
 
@@ -149,8 +152,7 @@ with the finger and shows the neighbour moving in; all five are mounted at the s
 (`lazy: false`), so none mounts mid-swipe. Its tab bar is `PagerTabBar`, which wraps `BottomNav` (a floating pill) and slides its
 accent circle with the pager. Tab screens do **not** render `BottomNav` themselves and pad only the top
 of the safe area (`TAB_SCREEN_EDGES`); they load their data through `useLoadWhenShown` (`@shared`), on mount and whenever their page becomes the shown one, so a neighbour has its content mid-swipe.
-Inside a tab screen, `navigation.navigate('Cart')` reaches a sibling tab; from a stack screen it is
-`navigate('Tabs', { screen: 'Cart' })`. `TAB_ROUTES` in `BottomNav.tsx` says which route each tab opens.
+Inside a tab screen, `navigation.navigate('Cart')` reaches a sibling tab. `TAB_ROUTES` in `BottomNav.tsx` says which route each tab opens.
 `Settings` and `ProfileSetup` still draw a plain `BottomNav` of their own. Each screen draws its own
 `TopFade` (the fade under the status bar) as the last child of its root, so it moves with a swipe;
 the shopping list leaves it out while its green header runs up to the edge, and asks for its tint

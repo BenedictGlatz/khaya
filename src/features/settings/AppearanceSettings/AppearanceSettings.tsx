@@ -11,7 +11,7 @@ import { useTranslations } from '@i18n/useTranslations';
 import Card from '@shared/Card';
 import SectionHeader from '@shared/SectionHeader';
 import AccentPicker from '@features/settings/AccentPicker';
-import HomeCardsSettings from '@features/settings/HomeCardsSettings';
+import LanguagePicker from '@features/settings/LanguagePicker';
 import { MonitorIcon, MoonIcon, SunIcon } from '@features/settings/SettingsIcons';
 import type { SettingsIconProps } from '@features/settings/SettingsIcons';
 import { settingsPageStyles } from '@features/settings/settingsStyles';
@@ -26,9 +26,9 @@ const MODES: ReadonlyArray<[ThemeMode, (props: SettingsIconProps) => ReactElemen
 const MODE_ICON_SIZE = 22;
 
 /**
- * Settings → Appearance & Start (#256, #257): dark, light or as the device, the accent colour
- * picked on a band of every hue, and the cards Start shows. The mode stays on this device; the
- * accent and the cards are synced with the settings.
+ * Settings → Appearance (#256): dark, light or as the device, the accent colour picked on a band of
+ * every hue, and the language. The mode and the language stay on this device; the accent is synced
+ * with the settings.
  * @returns The page
  */
 const AppearanceSettings = (): ReactElement => {
@@ -80,7 +80,12 @@ const AppearanceSettings = (): ReactElement => {
                 </Card>
             </View>
 
-            <HomeCardsSettings />
+            <View style={settingsPageStyles.section}>
+                <SectionHeader title={t('language')} />
+                <Card style={settingsPageStyles.rowsCard}>
+                    <LanguagePicker />
+                </Card>
+            </View>
         </View>
     );
 };

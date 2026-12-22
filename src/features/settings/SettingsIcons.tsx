@@ -24,6 +24,17 @@ export const GearIcon = ({ color, size = DEFAULT_SIZE }: SettingsIconProps): Rea
 );
 
 /**
+ * Four tiles, for the cards of the start page.
+ * @param props - Component props, see {@link SettingsIconProps}
+ * @returns The icon
+ */
+export const TilesIcon = ({ color, size = DEFAULT_SIZE }: SettingsIconProps): ReactElement => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={STROKE_WIDTH} strokeLinecap="round" strokeLinejoin="round">
+        <Path d="M5.5 3.5h3a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2zM15.5 3.5h3a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2zM15.5 11.5h3a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2zM5.5 15.5h3a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2z" />
+    </Svg>
+);
+
+/**
  * A speech bubble, for Claude.
  * @param props - Component props, see {@link SettingsIconProps}
  * @returns The icon

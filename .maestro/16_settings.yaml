@@ -13,16 +13,12 @@ appId: com.fitfuel.mobile
     id: "appearance-mode-dark"
 - assertVisible:
     id: "screen-settings-appearance"
-- back
-- tapOn:
-    id: "settings-open-general"
-
 - scrollUntilVisible:
     element:
       id: "language-de"
 - tapOn:
     id: "language-de"
-- assertVisible: "Allgemein"
+- assertVisible: "Darstellung"
 - tapOn:
     id: "language-en"
-- assertVisible: "General"
+- assertVisible: "Appearance"

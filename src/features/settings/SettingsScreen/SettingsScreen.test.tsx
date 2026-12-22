@@ -21,7 +21,7 @@ jest.mock('@core/utils/seedDatabase', () => ({
     seedDatabase: jest.fn(() => Promise.resolve({ success: true, ingredientsAdded: 3, dishesAdded: 2 })),
 }));
 
-const navigation = { navigate: jest.fn(), push: jest.fn(), goBack: jest.fn(), reset: jest.fn() };
+const navigation = { navigate: jest.fn(), popTo: jest.fn(), push: jest.fn(), goBack: jest.fn(), reset: jest.fn() };
 
 // Without a page: the settings menu; with one: that page.
 const renderScreen = (page?: SettingsPage) => {
@@ -61,10 +61,26 @@ describe('SettingsScreen', () => {
         expect(getByText('SettingsScreen:header')).toBeTruthy();
         // The cloud page needs the web app's server, so the phone app does not list it.
         expect(queryByTestId('settings-open-cloud')).toBeNull();
-        for (const page of ['general', 'appearance', 'goals', 'data', 'reset'] as const) {
+        for (const page of ['general', 'appearance', 'home', 'goals', 'data', 'reset'] as const) {
             fireEvent.press(getByTestId(`settings-open-${page}`));
             expect(navigation.push).toHaveBeenLastCalledWith('Settings', { page });
         }
+    });
+
+    it('goes back to the tabs underneath from the tab bar (#378)', async () => {
+        const { getByTestId } = renderScreen('general');
+        await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
+        fireEvent.press(getByTestId('tab-planner'));
+        expect(navigation.popTo).toHaveBeenCalledWith('Tabs', { screen: 'Diet' });
+    });
+
+    it('has the language under Appearance and the cards of Start on a page of their own (#377)', async () => {
+        const appearance = renderScreen('appearance');
+        expect(appearance.getByTestId('language-de')).toBeTruthy();
+        expect(appearance.queryByTestId('home-card-row-water')).toBeNull();
+        appearance.unmount();
+        const home = renderScreen('home');
+        expect(await home.findByTestId('home-card-row-water')).toBeTruthy();
     });
 
     it('titles a page with its name from the menu', async () => {

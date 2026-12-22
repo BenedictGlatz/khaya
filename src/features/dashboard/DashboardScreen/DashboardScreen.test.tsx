@@ -82,7 +82,7 @@ describe('DashboardScreen', () => {
         fireEvent.press(getByTestId('water-add'));
         expect(saveWaterGlasses).toHaveBeenCalledWith(expect.any(String), 1);
         fireEvent.press(getByTestId('water-change-goal'));
-        expect(navigation.navigate).toHaveBeenCalledWith('Settings', { page: 'appearance' });
+        expect(navigation.navigate).toHaveBeenCalledWith('Settings', { page: 'home' });
     });
 
     it('shows the stress card when it is on, and rates today and the week (#317)', async () => {

@@ -4,4 +4,4 @@
  * `cloud` and `claude` exist only in the web app, the one that syncs with the
  * account Claude works on.
  */
-export type SettingsPage = 'general' | 'appearance' | 'goals' | 'cloud' | 'claude' | 'data' | 'reset';
+export type SettingsPage = 'general' | 'appearance' | 'home' | 'goals' | 'cloud' | 'claude' | 'data' | 'reset';

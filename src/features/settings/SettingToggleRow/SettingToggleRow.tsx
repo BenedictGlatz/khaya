@@ -34,10 +34,10 @@ const SettingToggleRow = ({ label, description, value, onValueChange, divided = 
             <Switch
                 value={value}
                 onValueChange={onValueChange}
-                trackColor={{ false: colors.surfaceLight, true: colors.primary }}
-                thumbColor={colors.text}
+                trackColor={{ false: colors.switchTrack, true: colors.primary }}
+                thumbColor={colors.switchThumb}
                 // Web only: the thumb of a switched-on switch, teal by default there.
-                {...{ activeThumbColor: colors.text }}
+                {...{ activeThumbColor: colors.switchThumb }}
                 accessibilityLabel={label}
                 testID={testID}
             />

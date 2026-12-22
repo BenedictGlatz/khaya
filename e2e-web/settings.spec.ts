@@ -39,6 +39,7 @@ test('an accent picked on the band is stored and can be reset', async ({ page })
 
     // A tap near the band's right end picks a pink hue, kept with the synced settings.
     const band = page.getByTestId('appearance-accent-band');
+    await settled(band);
     const box = await band.boundingBox();
     if (!box) throw new Error('The colour band is not shown');
     await page.mouse.click(box.x + box.width * 0.9, box.y + box.height * 0.75);
@@ -64,24 +65,25 @@ test('with "count the plan as eaten" on, Start shows the day as planned', async 
 test('switching to German changes the texts, and back', async ({ page }) => {
     await openApp(page);
     await page.getByTestId('dashboard-settings').click();
-    await page.getByTestId('settings-open-general').click();
-    const general = page.getByTestId('screen-settings-general');
-    await general.getByText('Deutsch', { exact: true }).click();
-    await expect(general.getByText('Allgemein', { exact: true })).toBeVisible();
+    await page.getByTestId('settings-open-appearance').click();
+    const appearance = page.getByTestId('screen-settings-appearance');
+    await appearance.getByText('Deutsch', { exact: true }).click();
+    await expect(appearance.getByText('Darstellung', { exact: true })).toBeVisible();
 
     // Back to the menu, now in German, and on to Start.
-    await general.getByLabel('Zurück', { exact: true }).click();
+    await appearance.getByLabel('Zurück', { exact: true }).click();
     const menu = page.getByTestId('screen-settings');
     await expect(menu.getByText('Einstellungen', { exact: true })).toBeVisible();
     await expect(menu.getByText('Daten zurücksetzen', { exact: true })).toBeVisible();
     await menu.getByLabel('Zurück', { exact: true }).click();
+    await expect(menu).toHaveCount(0);
     // The current tab shows only its icon; its name is what a screen reader reads.
     await expect(page.getByTestId('tab-home')).toHaveAccessibleName('Start');
 
     await page.getByTestId('dashboard-settings').click();
-    await page.getByTestId('settings-open-general').click();
-    await general.getByText('English', { exact: true }).click();
-    await expect(general.getByText('General', { exact: true })).toBeVisible();
+    await page.getByTestId('settings-open-appearance').click();
+    await appearance.getByText('English', { exact: true }).click();
+    await expect(appearance.getByText('Appearance', { exact: true })).toBeVisible();
 });
 
 test('notes for Claude are saved as typed and kept', async ({ page }) => {
@@ -116,12 +118,12 @@ test('the water card is switched on in the settings and counts glasses on Start 
     await openApp(page);
     await expect(page.getByTestId('water-card')).toHaveCount(0);
     await page.getByTestId('dashboard-settings').click();
-    await page.getByTestId('settings-open-appearance').click();
+    await page.getByTestId('settings-open-home').click();
     await page.getByTestId('home-card-water').click();
     // Shown now; other optional cards (the stress card) stay hidden.
     await expect.poll(async () => (await stored<{ hidden: string[] }>(page, '@fit_fuel_setting_home_cards'))?.hidden).not.toContain('water');
 
-    await page.getByTestId('screen-settings-appearance').getByLabel('Back', { exact: true }).click();
+    await page.getByTestId('screen-settings-home').getByLabel('Back', { exact: true }).click();
     await page.getByTestId('screen-settings').getByLabel('Back', { exact: true }).click();
     await page.getByTestId('water-add').click();
     await page.getByTestId('water-add').click();
@@ -132,7 +134,7 @@ test('the water card is switched on in the settings and counts glasses on Start 
 test('the water card fills up on a long press, and a sauna day asks for a litre more (#368)', async ({ page }) => {
     await openApp(page);
     await page.getByTestId('dashboard-settings').click();
-    await page.getByTestId('settings-open-appearance').click();
+    await page.getByTestId('settings-open-home').click();
     await page.getByTestId('home-card-water').click();
     // 80 kg: 2 l recommended. Changed, it can be set back.
     await expect(page.getByTestId('water-goal')).toHaveText('2.0 l');
@@ -142,7 +144,7 @@ test('the water card fills up on a long press, and a sauna day asks for a litre 
     await expect(page.getByTestId('water-goal')).toHaveText('2.0 l');
     await page.getByTestId('sauna-days').click();
     await expect.poll(() => stored<boolean>(page, '@fit_fuel_setting_sauna_days')).toBe(true);
-    await page.getByTestId('screen-settings-appearance').getByLabel('Back', { exact: true }).click();
+    await page.getByTestId('screen-settings-home').getByLabel('Back', { exact: true }).click();
     await page.getByTestId('screen-settings').getByLabel('Back', { exact: true }).click();
 
     await page.getByTestId('water-sauna').click();
@@ -156,12 +158,12 @@ test('the water card fills up on a long press, and a sauna day asks for a litre 
 test('two compact cards sit side by side on Start (#331)', async ({ page }) => {
     await openApp(page);
     await page.getByTestId('dashboard-settings').click();
-    await page.getByTestId('settings-open-appearance').click();
+    await page.getByTestId('settings-open-home').click();
     await page.getByTestId('home-card-water').click();
     await page.getByTestId('home-card-compact-water').click();
     await page.getByTestId('home-card-compact-weight').click();
     await expect.poll(async () => (await stored<{ compact?: string[] }>(page, '@fit_fuel_setting_home_cards'))?.compact).toEqual(['water', 'weight']);
-    await page.getByTestId('screen-settings-appearance').getByLabel('Back', { exact: true }).click();
+    await page.getByTestId('screen-settings-home').getByLabel('Back', { exact: true }).click();
     await page.getByTestId('screen-settings').getByLabel('Back', { exact: true }).click();
 
     const water = page.getByTestId('water-tile');

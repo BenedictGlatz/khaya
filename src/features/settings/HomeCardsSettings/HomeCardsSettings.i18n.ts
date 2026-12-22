@@ -1,6 +1,6 @@
 import { defineTranslations } from '@i18n/defineTranslations';
 
-/** Texts of Settings → Appearance → Cards on Start. */
+/** Texts of Settings → Start page. */
 export default defineTranslations('HomeCardsSettings', {
     en: {
         title: 'Cards on Start',

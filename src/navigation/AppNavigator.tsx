@@ -3,7 +3,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import type { ReactElement } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import type { NavigationState } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
 
 import WelcomeScreen from '@features/profile/WelcomeScreen';
@@ -17,11 +16,10 @@ import { loadUserProfile } from '@core/storage';
 import { onSyncedDataChange, startCloudSync } from '@core/sync';
 import FirstSyncPrompt from '@features/sync/FirstSyncPrompt';
 import { createLogger } from '@core/logger';
-import type { RootStackParamList } from './types';
+import { useReducedMotion } from '@shared/useReducedMotion';
+import { RootStack, rootScreenOptions } from './rootStack';
 
 const logger = createLogger('Navigation');
-
-const Stack = createNativeStackNavigator<RootStackParamList>();
 
 /**
  * Root navigation stack: the welcome and profile screens, the tab pager
@@ -35,6 +33,9 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
  */
 const AppNavigator = (): ReactElement => {
     const { colors } = useTheme();
+    const reducedMotion = useReducedMotion();
+    // The welcome screen and the tabs are where the app starts; everything opened from them slides in.
+    const still = rootScreenOptions(colors.background, false);
     const styles = createStyles(colors);
     const [isLoading, setIsLoading] = useState(true);
     const [hasProfile, setHasProfile] = useState(false);
@@ -88,35 +89,33 @@ const AppNavigator = (): ReactElement => {
                 initialState={navigationState.current}
                 onStateChange={state => { navigationState.current = state; }}
             >
-                <Stack.Navigator
+                <RootStack.Navigator
                     initialRouteName={hasProfile ? 'Tabs' : 'Welcome'}
-                    screenOptions={{
-                        headerShown: false,
-                        contentStyle: { backgroundColor: colors.background },
-                        animation: 'none',
-                    }}
+                    screenOptions={rootScreenOptions(colors.background, !reducedMotion)}
                 >
-                    <Stack.Screen
+                    <RootStack.Screen
                         name="Welcome"
+                        options={still}
                         component={WelcomeScreen}
                     />
-                    <Stack.Screen
+                    <RootStack.Screen
                         name="ProfileSetup"
                         component={ProfileSetupScreen}
                     />
-                    <Stack.Screen
+                    <RootStack.Screen
                         name="Tabs"
+                        options={still}
                         component={TabsNavigator}
                     />
-                    <Stack.Screen
+                    <RootStack.Screen
                         name="Settings"
                         component={SettingsScreen}
                     />
-                    <Stack.Screen
+                    <RootStack.Screen
                         name="WeightLog"
                         component={WeightLogScreen}
                     />
-                </Stack.Navigator>
+                </RootStack.Navigator>
             </NavigationContainer>
             <FirstSyncPrompt />
         </>
