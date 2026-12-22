@@ -13,9 +13,9 @@ import Card from '@shared/Card';
 import SegmentedControl from '@shared/SegmentedControl';
 import WeightChart from '@features/dashboard/WeightChart';
 import WeightInputModal from '@features/dashboard/WeightInputModal';
-import { FORECAST_DAYS, trendEnd } from '@features/dashboard/weightChartData';
+import { FORECAST_DAYS } from '@features/dashboard/weightChartData';
 import type { WeightView } from '@features/dashboard/weightChartData';
-import type { ForecastPoint } from '@core/calculations';
+import type { ForecastPoint, WeighInPoint } from '@core/calculations';
 import type { ISODate } from '@core/storage/types';
 import { formatDayMonthYear, fromLocalISODate } from '@core/utils/dates';
 import { useWeightHistory } from './useWeightHistory';
@@ -29,28 +29,29 @@ const VIEWS: WeightView[] = ['month', 'year'];
 export interface WeightHistoryProps {
     /** Shown as the current weight until the first weigh-in, in kg. */
     initialWeight?: number;
-    /** The weight to expect from a point on, at most so many days ahead (#333); left out, none is drawn. */
-    forecastFrom?: (from: { date: ISODate; weight: number }, days: number) => ForecastPoint[];
+    /** The weight as planned from the chart's first day to at most so many days ahead (#333, #398); left out, none is drawn. */
+    planLine?: (weighIns: readonly WeighInPoint[], chartStart: ISODate, days: number) => ForecastPoint[];
 }
 
 /**
  * The weight section on Start (#243): the current weight, a month/year switch
- * and the weight trend, which goes on as a dashed forecast. The current weight opens the dialog to log a new one;
+ * and the weight trend, with the plan as a dashed line behind it that goes on into the future. The current weight opens the dialog to log a new one;
  * the section's link, Adjust, the page with every weigh-in (#259).
  * @param props - Component props, see {@link WeightHistoryProps}
  * @returns The rendered weight section
  */
-const WeightHistory = ({ initialWeight = 0, forecastFrom }: WeightHistoryProps): ReactElement => {
+const WeightHistory = ({ initialWeight = 0, planLine }: WeightHistoryProps): ReactElement => {
     const { colors } = useTheme();
     const { t, language } = useTranslations(strings);
     const styles = createStyles(colors);
     const { width: screenWidth } = useWindowDimensions();
     const navigation = useNavigation();
     const [isLogging, setIsLogging] = useState(false);
-    const { view, setView, points, currentWeight, todayWeight, lastEntry, saveEntry, refresh } = useWeightHistory(initialWeight);
-    const trend = trendEnd(points);
-    const forecast = trend && forecastFrom ? forecastFrom(trend, FORECAST_DAYS[view]) : [];
-    const expected = forecast[forecast.length - 1];
+    const { view, setView, points, weighIns, currentWeight, todayWeight, lastEntry, saveEntry, refresh } = useWeightHistory(initialWeight);
+    const firstPoint = points[0];
+    // A single weigh-in draws no chart, so no line either.
+    const plan = firstPoint && points.length > 1 && planLine ? planLine(weighIns, firstPoint.date, FORECAST_DAYS[view]) : [];
+    const expected = plan[plan.length - 1];
     // Loaded again on opening, so a weigh-in Apple Health just sent fills the field.
     const openLog = (): void => {
         setIsLogging(true);
@@ -78,7 +79,7 @@ const WeightHistory = ({ initialWeight = 0, forecastFrom }: WeightHistoryProps):
                     />
                 </View>
 
-                <WeightChart points={points} forecast={forecast} view={view} width={screenWidth - CHART_HORIZONTAL_INSET} />
+                <WeightChart points={points} plan={plan} view={view} width={screenWidth - CHART_HORIZONTAL_INSET} />
                 {expected ? (
                     <Text style={styles.weightLabel} testID="weight-forecast">
                         {t('forecast', {

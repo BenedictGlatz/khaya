@@ -237,7 +237,9 @@ test('the caffeine card logs a coffee and suggests a bedtime (#332)', async ({ p
     await page.getByTestId('caffeine-add').click();
     await settled(page.getByTestId('caffeine-drink-coffee'));
     await page.getByTestId('caffeine-drink-coffee').click();
-    await expect(page.getByTestId('caffeine-mg')).toHaveText(/^(90|89) mg$/);
+    // The body has yet to absorb it, so the amount starts near 0 while the bedtime already counts it (#397).
+    await expect(page.getByTestId('caffeine-mg')).toHaveText(/^\d mg$/);
+    await expect(page.getByTestId('caffeine-card')).toContainText('still rising');
     await expect(page.getByTestId('caffeine-bedtime')).toContainText('Bed from');
     await expect.poll(async () => JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).toContain('"drink":"coffee"');
 

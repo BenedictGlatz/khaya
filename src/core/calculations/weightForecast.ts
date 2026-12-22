@@ -1,6 +1,7 @@
 /**
- * Where the weight is heading (#333, ADR 0034): from the trend's end through
- * the current phase and the phases planned after it, each at its own pace.
+ * Where the weight should be and is heading (#333, #398, ADR 0034, ADR 0037):
+ * a line at the pace of the current phase, placed among the weigh-ins, which
+ * goes on through the phases planned after it, each at its own pace.
  */
 import { calculateTargetCalories, normalizeProfileSettings } from './calculations';
 import type { GoalPhase } from './calculations';
@@ -8,7 +9,7 @@ import { profileTdee } from './dailyTargets';
 import { KCAL_PER_KG, normalizeSmartTracker, rateKgPerWeek } from './smartTracker';
 import type { DatedPhase } from './plannedPhases';
 import { MINIMUM_TARGET_CALORIES } from '@core/constants';
-import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
+import { addDays, daysBetween, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
 import type { ISODate, UserProfile } from '@core/storage/types';
 
 const DAYS_PER_WEEK = 7;
@@ -55,7 +56,7 @@ export interface ForecastPoint {
 
 /** What {@link forecastWeight} works from. */
 export interface ForecastInput {
-    /** Where the forecast starts: the end of the weight trend. */
+    /** Where the forecast starts. */
     from: { date: ISODate; weight: number };
     today: Date;
     phase: GoalPhase;
@@ -99,4 +100,70 @@ export const forecastWeight = ({ from, today, phase, phaseEnd, planned, paceOf, 
         if (isPhaseEnd || date === horizon || day % DAYS_PER_WEEK === 0) points.push({ date, weight, phaseEnd: isPhaseEnd });
     }
     return points.length > 1 ? points : [];
+};
+
+// The line's height comes from the weigh-ins of the last four weeks of the phase; a phase with fewer than
+// three so far borrows the latest ones from before it, so a single odd weigh-in does not place it.
+const ANCHOR_DAYS = 28;
+const MIN_ANCHOR_WEIGH_INS = 3;
+const BORROWED_WEIGH_INS = 5;
+
+/** A weigh-in. */
+export interface WeighInPoint {
+    date: ISODate;
+    /** In kg. */
+    weight: number;
+}
+
+/** What {@link weightPlanLine} works from. */
+export interface PlanLineInput extends Omit<ForecastInput, 'from'> {
+    /** Every weigh-in, in any order. */
+    weighIns: readonly WeighInPoint[];
+    /** The first day of the current phase, or null when none is stored. */
+    phaseStart: Date | null;
+    /** The first day the chart shows; the line does not start before it. */
+    chartStart: ISODate;
+}
+
+const median = (values: readonly number[]): number => {
+    const sorted = [...values].sort((a, b) => a - b);
+    const middle = Math.floor(sorted.length / 2);
+    const upper = sorted[middle] ?? 0;
+    return sorted.length % 2 === 1 ? upper : ((sorted[middle - 1] ?? upper) + upper) / 2;
+};
+
+/**
+ * The weight as planned (#398): a straight line at the current phase's pace from its start to today,
+ * going on as the forecast. Half of the weigh-ins lie above it and half below (their median), so one
+ * day two kilos off hardly moves it.
+ * @param input - The weigh-ins, the phases and their pace
+ * @returns The points, oldest first; empty without weigh-ins or a pace
+ */
+export const weightPlanLine = ({ weighIns, phaseStart, chartStart, ...ahead }: PlanLineInput): ForecastPoint[] => {
+    const { today, phase, paceOf } = ahead;
+    const todayKey = toLocalISODate(today);
+    const phaseStartKey = phaseStart ? toLocalISODate(phaseStart) : chartStart;
+    const start = [phaseStartKey, todayKey].sort()[0] ?? todayKey;
+
+    const latest = weighIns.filter(entry => entry.date <= todayKey).sort((a, b) => b.date.localeCompare(a.date));
+    const oldestAnchor = toLocalISODate(addDays(today, -ANCHOR_DAYS));
+    const ofPhase = latest.filter(entry => entry.date >= start && entry.date >= oldestAnchor);
+    const anchors = ofPhase.length >= MIN_ANCHOR_WEIGH_INS ? ofPhase : latest.slice(0, BORROWED_WEIGH_INS);
+    if (anchors.length === 0) return [];
+
+    const pace = paceOf(phase, median(anchors.map(entry => entry.weight)));
+    if (pace === null) return [];
+    // What the plan has changed between a day and today; before the phase it changed nothing.
+    const changeUntilToday = (date: ISODate): number => {
+        const from = date < start ? start : date;
+        return (pace / DAYS_PER_WEEK) * daysBetween(fromLocalISODate(from), today);
+    };
+    const weightToday = median(anchors.map(entry => entry.weight + changeUntilToday(entry.date)));
+
+    const forecast = forecastWeight({ ...ahead, from: { date: todayKey, weight: weightToday } });
+    const todayPoint: ForecastPoint = { date: todayKey, weight: weightToday, phaseEnd: false };
+    const line = forecast.length > 0 ? forecast : [todayPoint];
+    const lineStart = start < chartStart ? chartStart : start;
+    if (lineStart >= todayKey) return line.length > 1 ? line : [];
+    return [{ date: lineStart, weight: weightToday - changeUntilToday(lineStart), phaseEnd: false }, ...line];
 };

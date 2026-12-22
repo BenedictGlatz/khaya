@@ -77,7 +77,7 @@ test('works out a body fat with the tape and keeps it with the weigh-in (#319)',
 test('forecasts the weight through the phases planned ahead (#333)', async ({ page }) => {
     await openApp(page, { weighInsByDayOffset: { [-3]: { weight: 80, source: 'manual' }, [-1]: { weight: 79.8, source: 'manual' } } });
     const forecast = page.getByTestId('weight-forecast');
-    await expect(forecast).toContainText('At this pace about');
+    await expect(forecast).toContainText('As planned about');
 
     await page.getByTestId('dashboard-settings').click();
     await page.getByTestId('settings-open-goals').click();

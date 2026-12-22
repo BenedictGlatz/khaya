@@ -7,7 +7,7 @@ import { createLogger } from '@core/logger';
 import { importHealthWeights } from '@core/healthImport';
 import { WEIGHT_RECHECK_AFTER_RESUME_MS } from '@core/constants';
 import { useAppResume } from '@shared/useAppResume';
-import { latestChange, latestEntry, latestWeight, toChartPoints } from '@features/dashboard/weightChartData';
+import { latestChange, latestEntry, latestWeight, sortedEntries, toChartPoints } from '@features/dashboard/weightChartData';
 import type { ChartPoint, WeightView } from '@features/dashboard/weightChartData';
 
 const logger = createLogger('useWeightHistory');
@@ -18,6 +18,8 @@ export interface WeightHistoryState {
     setView: (view: WeightView) => void;
     /** The weigh-ins the current view shows, oldest first. */
     points: ChartPoint[];
+    /** Every weigh-in, oldest first. */
+    weighIns: ChartPoint[];
     /** The latest weigh-in, or the fallback while there is none; 0 when neither exists. */
     currentWeight: number;
     /** Change from the previous weigh-in, in kg. */
@@ -81,6 +83,7 @@ export const useWeightHistory = (fallbackWeight: number): WeightHistoryState => 
         view,
         setView,
         points: toChartPoints(history, view, new Date()),
+        weighIns: sortedEntries(history),
         currentWeight: latestWeight(history) ?? fallbackWeight,
         change: latestChange(history),
         todayWeight: history[toLocalISODate(new Date())]?.weight ?? null,
