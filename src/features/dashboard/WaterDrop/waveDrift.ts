@@ -7,7 +7,7 @@ export type WaveDriftStyle = Animated.WithAnimatedValue<ViewStyle>;
 
 /**
  * Lets a wave drift sideways by one wavelength over and over, which looks endless (iOS, Android).
- * It runs on the native side, so it costs JavaScript nothing. On web waveDrift.web.ts takes over.
+ * It runs on the native side, so it costs JavaScript nothing. The web draws its waves in DropWater.web.tsx.
  * @param distance - One wavelength in points; negative drifts to the left
  * @param periodMs - How long that takes
  * @param enabled - Off where less motion is asked for
