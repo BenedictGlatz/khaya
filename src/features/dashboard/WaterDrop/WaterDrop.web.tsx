@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { chameleonTones } from '@shared/Chameleon';
 import { useReducedMotion } from '@shared/useReducedMotion';
 import DropWater from './DropWater.web';
-import { EYES, EYE_RADIUS, LID_WIDTH, PUPIL_OFFSET, PUPIL_RADIUS, RESTING_SPARKLES, SPARKLE, VIEW_HEIGHT, VIEW_WIDTH, blinkingEye, smilingEye } from './dropShape';
+import { EYES, EYE_RADIUS, LEVEL_MS, LID_WIDTH, PUPIL_OFFSET, PUPIL_RADIUS, RESTING_SPARKLES, SPARKLE, VIEW_HEIGHT, VIEW_WIDTH, blinkingEye, smilingEye } from './dropShape';
 import {
     BLINK_MS, BODY_SWAY, FACE_PIVOT, FACE_TURN, FACE_X, FACE_Y, LIDS, PUPILS, ROCK_PIVOT, SPARKLES, SPARKLE_MS, SWAY_MS,
     WOBBLE_MS, WOBBLE_PIVOT, WOBBLE_PRESS, WOBBLE_TILT, WOBBLE_WIDENS,
@@ -46,20 +46,24 @@ const WOBBLE: Keyframe[] = WOBBLE_PRESS.values.map((press, index) => ({
  * @param props - Component props, see {@link WaterDropProps}
  * @returns The drawing
  */
-const WaterDrop = ({ fill, color, background, width }: WaterDropProps): ReactElement => {
+const WaterDrop = ({ fill, run = null, color, background, width }: WaterDropProps): ReactElement => {
     const reducedMotion = useReducedMotion();
-    const reached = fill >= 1;
+    // Its joy waits until a run has arrived, and ends as soon as it is emptied.
+    const isRunning = run !== null;
+    const reached = fill >= 1 && !isRunning;
     const celebrates = reached && !reducedMotion;
     const tones = chameleonTones(color);
     const drawing = useRef<SVGSVGElement>(null);
 
-    // It wobbles when it gets fuller, not when it first appears or a glass is taken back.
+    // It wobbles when it gets fuller, not when it first appears or a glass is taken back; after a run
+    // once, when it has arrived, not with every glass on the way (#388).
     const lastFill = useRef(fill);
     useEffect(() => {
+        if (isRunning) return;
         const isFuller = fill > lastFill.current;
         lastFill.current = fill;
         if (isFuller && !reducedMotion) drawing.current?.animate?.(WOBBLE, { duration: WOBBLE_MS });
-    }, [fill, reducedMotion]);
+    }, [fill, isRunning, reducedMotion]);
 
     // Swaying and sparkles start from their beginning at the goal, not somewhere in the middle.
     useEffect(() => {
@@ -82,7 +86,7 @@ const WaterDrop = ({ fill, color, background, width }: WaterDropProps): ReactEle
         >
             <g>
                 {celebrates ? <Move kind="rotate" times={BODY_SWAY.times} values={turns(BODY_SWAY, ROCK_PIVOT)} periodMs={SWAY_MS} /> : null}
-                <DropWater fill={fill} color={color} background={background} />
+                <DropWater fill={run?.fill ?? fill} riseMs={Math.max(LEVEL_MS, run?.durationMs ?? 0)} color={color} background={background} />
                 <g>
                     {celebrates ? <Move kind="translate" times={FACE_X.times} values={pairs(FACE_X, FACE_Y)} periodMs={SWAY_MS} /> : null}
                     <g>

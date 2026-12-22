@@ -182,7 +182,17 @@ test('the water card fills up on a long press, and a sauna day asks for a litre 
     await expect.poll(async () => JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).toContain('"waterGlasses":12');
     expect(JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).toContain('"saunaDay":true');
 
-    // Holding the minus takes every glass back; a tap on the drop is one glass, not two.
+    // Holding the minus takes every glass back. Held on past the last one, where it is switched off,
+    // it is let go all the same, and the next press counts (#388).
+    await page.getByTestId('water-remove').hover();
+    await page.mouse.down();
+    await expect(page.getByTestId('water-litres')).toHaveText('0.0 l');
+    await page.mouse.up();
+    await expect(page.getByTestId('water-remove')).toBeDisabled();
+    await page.getByTestId('water-drop').click({ delay: 700 });
+    await expect(page.getByTestId('water-litres')).toHaveText('3.0 l');
+
+    // A tap on the drop is one glass, not two.
     await page.getByTestId('water-remove').click({ delay: 700 });
     await expect(page.getByTestId('water-litres')).toHaveText('0.0 l');
     await expect.poll(async () => JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).toContain('"waterGlasses":0');

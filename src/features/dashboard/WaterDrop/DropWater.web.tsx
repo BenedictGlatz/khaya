@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 import type { ReactElement } from 'react';
 import { useReducedMotion } from '@shared/useReducedMotion';
-import { BACK_WAVE_MS, DROP, FRONT_WAVE_MS, LEVEL_MS, WAVE, WAVE_LENGTH, levelY } from './dropShape';
+import { BACK_WAVE_MS, DROP, FRONT_WAVE_MS, WAVE, WAVE_LENGTH, levelY } from './dropShape';
 import type { DropWaterProps } from './DropWater';
 import { waterColors } from './waterColors';
 
@@ -13,7 +13,7 @@ import { waterColors } from './waterColors';
  * @param props - Component props, see {@link DropWaterProps}
  * @returns The drop's inside
  */
-const DropWater = ({ fill, color, background }: Omit<DropWaterProps, 'width'>): ReactElement => {
+const DropWater = ({ fill, riseMs, color, background }: Omit<DropWaterProps, 'width'>): ReactElement => {
     const reducedMotion = useReducedMotion();
     const shades = waterColors(color, background);
     // Ids count for the whole page, so each drop has its own; colons would not work in url(#…).
@@ -32,7 +32,7 @@ const DropWater = ({ fill, color, background }: Omit<DropWaterProps, 'width'>): 
                 <path d={DROP} fill={shades.empty} />
                 <g
                     data-testid="water-level"
-                    style={{ transform: `translateY(${levelY(fill)}px)`, transition: reducedMotion ? undefined : `transform ${LEVEL_MS}ms ease-out` }}
+                    style={{ transform: `translateY(${levelY(fill)}px)`, transition: reducedMotion ? undefined : `transform ${riseMs}ms ease-out` }}
                 >
                     {/* The back wave drifts right, the front wave left, each by one wavelength over and over. */}
                     <g transform={`translate(${-WAVE_LENGTH} 0)`}>
