@@ -1,6 +1,6 @@
 # 0015. The five bottom-bar screens live side by side in a pager
 
-- **Status:** Accepted
+- **Status:** Accepted; the bar is now drawn above all pages, see [ADR 0043](0043-one-bottom-bar-above-all-pages.md)
 - **Date:** 2026-12-14
 
 ## Context

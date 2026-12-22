@@ -4,6 +4,7 @@ import type { MaterialTopTabBarProps } from '@react-navigation/material-top-tabs
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from '@theme/ThemeContext';
 import { setPageTint, setRouteTint, useShownShare } from '@shared/pageTint';
+import BottomBar from './BottomBar';
 import PagerTabBar from './PagerTabBar';
 
 jest.mock('@shared/pageTint', () => ({ ...jest.requireActual('@shared/pageTint'), setPageTint: jest.fn() }));
@@ -22,16 +23,23 @@ const renderBar = (focused: string) => {
         addListener: (listener: typeof positionListener) => { positionListener = listener; return 'listener'; },
         removeListener: jest.fn(),
     };
+    const rootStack = { popTo: jest.fn() };
     const props = { state, navigation, position, onOrderChange: jest.fn() } as unknown as MaterialTopTabBarProps & {
         onOrderChange: () => void;
     };
-    const bar = (index: number) => (
-        <SafeAreaProvider initialMetrics={SAFE_AREA}><ThemeProvider><PagerTabBar {...props} state={{ ...props.state, index }} /></ThemeProvider></SafeAreaProvider>
+    // The bar itself floats above the pages and gets what it draws from the pager's side.
+    const bar = (index: number, place: 'tabs' | 'covered' = 'tabs') => (
+        <SafeAreaProvider initialMetrics={SAFE_AREA}>
+            <ThemeProvider>
+                <PagerTabBar {...props} state={{ ...props.state, index }} tabsShown={place === 'tabs'} />
+                <BottomBar place={place} navigation={rootStack} />
+            </ThemeProvider>
+        </SafeAreaProvider>
     );
     // The listener as it is now, for a report that arrives after the page has changed.
     const currentListener = () => positionListener;
     const movePager = (value: number) => act(() => positionListener({ value }));
-    return { navigation, movePager, bar, currentListener, ...render(bar(state.index)) };
+    return { navigation, rootStack, movePager, bar, currentListener, ...render(bar(state.index)) };
 };
 
 const isHighlighted = (tab: { props: { accessibilityState?: { selected?: boolean } } }): boolean =>
@@ -42,6 +50,15 @@ describe('PagerTabBar', () => {
         const { getByText, navigation } = renderBar('Dashboard');
         fireEvent.press(getByText('BottomNav:planner'));
         expect(navigation.navigate).toHaveBeenCalledWith('Diet');
+    });
+
+    it('goes back to the tabs underneath from a page over them (#378)', () => {
+        const { getByTestId, rerender, bar, rootStack, navigation } = renderBar('Dashboard');
+        rerender(bar(2, 'covered'));
+        expect(isHighlighted(getByTestId('tab-home'))).toBe(true);
+        fireEvent.press(getByTestId('tab-planner'));
+        expect(rootStack.popTo).toHaveBeenCalledWith('Tabs', { screen: 'Diet' });
+        expect(navigation.navigate).not.toHaveBeenCalled();
     });
 
     it('highlights the tab whose screen is on display', () => {

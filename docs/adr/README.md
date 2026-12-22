@@ -48,6 +48,7 @@ after the conversation that produced it is gone.
 | [0040](0040-the-plan-line-follows-the-average-before-the-phase.md) | The plan line follows the average weight before the phase | Superseded by 0041 |
 | [0041](0041-the-plan-line-is-straight.md) | The plan line is straight | Accepted |
 | [0042](0042-todays-activity-and-the-water-goal.md) | Today's hours can be changed, and the water goal follows them | Accepted |
+| [0043](0043-one-bottom-bar-above-all-pages.md) | One bottom bar above all pages | Accepted |
 
 ## Writing one
 

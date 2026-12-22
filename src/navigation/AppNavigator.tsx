@@ -1,7 +1,7 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React, { useState, useEffect, useRef } from 'react';
 import type { ReactElement } from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, StackActions, useNavigationContainerRef } from '@react-navigation/native';
 import type { NavigationState } from '@react-navigation/native';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
 
@@ -10,6 +10,11 @@ import ProfileSetupScreen from '@features/profile/ProfileSetupScreen';
 import SettingsScreen from '@features/settings/SettingsScreen';
 import WeightLogScreen from '@features/dashboard/WeightLogScreen';
 import TabsNavigator from './TabsNavigator';
+import BottomBar from './BottomBar';
+import { barPlaceOf } from './barPlace';
+import type { BarPlace } from './barPlace';
+import type { TabsNavigation } from './openTab';
+import type { RootStackParamList } from './types';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { loadUserProfile } from '@core/storage';
@@ -44,6 +49,12 @@ const AppNavigator = (): ReactElement => {
     const [dataVersion, setDataVersion] = useState(0);
     // Where the user is, so the fresh screens open in the same place.
     const navigationState = useRef<NavigationState | undefined>(undefined);
+
+    const navigation = useNavigationContainerRef<RootStackParamList>();
+    const [barPlace, setBarPlace] = useState<BarPlace>('hidden');
+    const rootNavigation: TabsNavigation = {
+        popTo: (name, params) => navigation.dispatch(StackActions.popTo(name, params)),
+    };
 
     useEffect(() => startCloudSync(), []);
     // Read ahead, so the settings show the right texts from their first frame; again after a sync.
@@ -89,8 +100,13 @@ const AppNavigator = (): ReactElement => {
         <>
             <NavigationContainer
                 key={dataVersion}
+                ref={navigation}
                 initialState={navigationState.current}
-                onStateChange={state => { navigationState.current = state; }}
+                onReady={() => setBarPlace(barPlaceOf(navigation.getRootState()))}
+                onStateChange={state => {
+                    navigationState.current = state;
+                    setBarPlace(barPlaceOf(state));
+                }}
             >
                 <RootStack.Navigator
                     {...rootNavigatorProps}
@@ -121,6 +137,8 @@ const AppNavigator = (): ReactElement => {
                     />
                 </RootStack.Navigator>
             </NavigationContainer>
+            {/* Above all pages, so it stands still while they slide (ADR 0043). */}
+            <BottomBar key={`bar-${dataVersion}`} place={barPlace} navigation={rootNavigation} />
             <FirstSyncPrompt />
         </>
     );

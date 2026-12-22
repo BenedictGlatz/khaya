@@ -1,12 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import type { ReactElement } from 'react';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import type { MaterialTopTabBarProps } from '@react-navigation/material-top-tabs';
-import BottomNav, { TAB_ROUTES } from '@shared/BottomNav';
+import BottomBarSpace from '@shared/BottomBarSpace';
+import { TAB_ROUTES } from '@shared/BottomNav';
 import type { TabId } from '@shared/BottomNav';
 import { useTheme } from '@theme/ThemeContext';
 import { setPageTint, setShownShares, useRouteTints } from '@shared/pageTint';
 import { mixColors } from '@theme/colorMix';
+import { showPagerBar } from './pagerBar';
 
 /** Props of {@link PagerTabBar}: what the tab navigator passes, plus the order callback. */
 export interface PagerTabBarProps extends MaterialTopTabBarProps {
@@ -29,11 +30,11 @@ const focusedTab = (routeName: string | undefined): TabId => {
 };
 
 /**
- * The floating tab bar under the tab pager: highlights the screen on display
- * (already while a swipe passes halfway) with an accent circle that slides with
- * the finger, opens a tab when it is pressed, and keeps clear of the home indicator.
+ * The pager's side of the bottom bar: tells the bar above all pages (`BottomBar`) which screen is
+ * on display (already while a swipe passes halfway) and where the pager is, tints the strip under
+ * the status bar, and leaves room for the bar below the pages.
  * @param props - Component props, see {@link PagerTabBarProps}
- * @returns The bar
+ * @returns The room for the bar
  */
 const PagerTabBar = ({ state, navigation, position, onOrderChange, tabsShown = true }: PagerTabBarProps): ReactElement => {
     const { colors } = useTheme();
@@ -93,18 +94,14 @@ const PagerTabBar = ({ state, navigation, position, onOrderChange, tabsShown = t
     const shownRoute = state.routes[shownIndex]?.name ?? state.routes[state.index]?.name;
     const activeTab = focusedTab(shownRoute);
 
-    // The accent circle slides with the finger. Drawing the position is also what
-    // makes the web's Animated report it to the listener above.
-    return (
-        <SafeAreaView edges={['left', 'right']} style={{ backgroundColor: colors.background }}>
-            <BottomNav
-                activeTab={activeTab}
-                onTabPress={tabId => navigation.navigate(TAB_ROUTES[tabId])}
-                onOrderChange={onOrderChange}
-                indicatorPosition={position}
-            />
-        </SafeAreaView>
-    );
+    // Drawing the position in the bar is also what makes the web's Animated report it to the listener above.
+    useLayoutEffect(() => {
+        // Covered, the tabs stay what they were; a second set of them must not take the bar.
+        if (!tabsShown) return;
+        showPagerBar({ activeTab, position, openTab: tabId => navigation.navigate(TAB_ROUTES[tabId]), onOrderChange });
+    }, [activeTab, position, navigation, onOrderChange, tabsShown]);
+
+    return <BottomBarSpace />;
 };
 
 export default PagerTabBar;

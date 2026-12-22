@@ -105,6 +105,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The bottom bar stands still while the settings, the profile and the weight log slide in and out; the weight log has it now too (#429).
+- Pages reach down to the bottom bar: the empty strip above it on the iPhone is gone (#424).
 - Weight chart: the dashed plan line is one straight line at the pace of your phase, through the whole month (#417, #419).
 - The app is called Khaya: *ikhaya* is Zulu for home, and Khaya is a genus of trees. Data, backups and the web address stay as they are (#410).
 - The dashed line in the weight chart runs through the whole chart, at the pace of your phase and in a quiet colour behind the curve. It goes by the weigh-ins of the last weeks, so a single day two kilos off no longer moves it (#398).
