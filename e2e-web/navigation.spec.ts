@@ -145,3 +145,21 @@ for (const { tab, screen, side } of [
         await expect(page.getByTestId(screen)).toBeInViewport({ ratio: 0.9 });
     });
 }
+
+// The settings opened while the pager was just coming to rest: Start kept the highlight (#415).
+test('the bar highlights the tab opened from the settings, round after round (#415)', async ({ page }) => {
+    await openApp(page);
+    // The highlighted tab shows its icon only.
+    const nameless = () => page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('[data-testid^="tab-"]'))
+        .filter(tab => !tab.innerText.trim()).map(tab => tab.dataset.testid));
+    // The pager rests about this long after the tap on Start, in ms.
+    for (const pause of [500, 600, 700, 800, 900]) {
+        await page.getByTestId('dashboard-settings').click();
+        await page.getByTestId('screen-settings').getByTestId('tab-dishes').click();
+        await expect(page.getByTestId('screen-settings')).toHaveCount(0);
+        expect(await nameless()).toEqual(['tab-dishes']);
+        await page.getByTestId('tab-home').click();
+        await expect.poll(nameless).toEqual(['tab-home']);
+        await page.waitForTimeout(pause);
+    }
+});

@@ -48,13 +48,16 @@ const PagerTabBar = ({ state, navigation, position, onOrderChange, tabsShown = t
 
     // The page the pager shows most of, following the finger: the highlight moves
     // as soon as a swipe passes halfway, not only once the page has settled.
-    const [shownIndex, setShownIndex] = useState(state.index);
+    // Each report says which settled page it was made on: one still queued while a screen covered
+    // the tabs is applied after the jump to another tab, and must not take the highlight back (#415).
+    const [shown, setShown] = useState({ page: state.index, settledOn: state.index });
     const [settledIndex, setSettledIndex] = useState(state.index);
     if (settledIndex !== state.index) {
         // A tab press or a finished swipe: follow the navigator.
         setSettledIndex(state.index);
-        setShownIndex(state.index);
+        setShown({ page: state.index, settledOn: state.index });
     }
+    const shownIndex = shown.settledOn === state.index ? shown.page : state.index;
 
     // The strip under the status bar takes the tint a page asks for (the cart's green), and
     // the theme's background otherwise, also while a screen covers the tabs; always set, so
@@ -80,7 +83,9 @@ const PagerTabBar = ({ state, navigation, position, onOrderChange, tabsShown = t
         setPageTint(tintOf(state.index));
         shareShown(state.index, 0);
         const listener = position.addListener(({ value }) => {
-            setShownIndex(Math.round(value));
+            const page = Math.round(value);
+            // The same page again needs no render.
+            setShown(last => (last.page === page && last.settledOn === state.index ? last : { page, settledOn: state.index }));
             const left = Math.floor(value);
             const share = Math.round((value - left) * TINT_STEPS) / TINT_STEPS;
             setPageTint(mixColors(tintOf(left), tintOf(left + 1), share));
