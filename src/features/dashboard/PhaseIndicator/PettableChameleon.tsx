@@ -4,6 +4,7 @@ import { Pressable, StyleSheet } from 'react-native';
 import Svg, { G } from 'react-native-svg';
 import { useTheme } from '@theme/ThemeContext';
 import { tapFeedback } from '@core/haptics';
+import HapticTap from '@shared/HapticTap';
 import type { GoalPhase } from '@core/calculations';
 import { BRANCH_VIEW } from '@features/dashboard/phaseBranch';
 import type { BranchPoint } from '@features/dashboard/phaseBranch';
@@ -72,7 +73,9 @@ const PettableChameleon = ({ phase, spot, isDone, width, height }: PettableChame
                 focusable={false}
                 aria-hidden
                 testID="phase-chameleon"
-            />
+            >
+                <HapticTap />
+            </Pressable>
         </>
     );
 };
