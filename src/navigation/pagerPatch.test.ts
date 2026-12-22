@@ -22,4 +22,13 @@ describe('react-native-tab-view pager patch', () => {
         expect(source).toContain('const TURN_DISTANCE_SHARE = 0.3;');
         expect(source).toContain('!flickedBack && (swipedFar || flickedForward)');
     });
+
+    it.each([
+        'node_modules/react-native-tab-view/lib/module/TabView.js',
+        'node_modules/react-native-tab-view/src/TabView.tsx',
+    ])('is applied to %s', file => {
+        const source = readFileSync(join(__dirname, '..', '..', file), 'utf8');
+        // A covered pager measures 0 and keeps its pages all the same (#396).
+        expect(source).toContain('if (width === 0) return;');
+    });
 });

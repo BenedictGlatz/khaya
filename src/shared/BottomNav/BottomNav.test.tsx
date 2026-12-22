@@ -42,7 +42,7 @@ describe('BottomNav', () => {
         const onTabPress = jest.fn();
         const { getByText } = renderWithTheme(<BottomNav onTabPress={onTabPress} />);
         fireEvent.press(getByText(label('cart')));
-        expect(onTabPress).toHaveBeenCalledWith('cart');
+        expect(onTabPress).toHaveBeenCalledWith('cart', ['planner', 'cart', 'home', 'dishes', 'ingredients']);
         await waitFor(() => expect(loadTabOrder).toHaveBeenCalled());
     });
 
