@@ -10,6 +10,7 @@ import {
     PHASE_PERCENT_MAX_CUT,
     PHASE_PERCENT_MIN_BULK,
     PHASE_PERCENT_MIN_CUT,
+    activityHoursFor,
     calculateAge,
     calculateBMR,
     calculateTDEE,
@@ -180,7 +181,7 @@ export const phaseCalories = (tdee: number, percent: number): { total: number; c
 });
 
 /**
- * The user's TDEE from the profile and the latest weigh-in.
+ * The user's TDEE from the profile and the latest weigh-in, on the average day of the week.
  * @param profile - The stored profile
  * @param latestWeight - The latest weigh-in
  * @returns TDEE in kcal, or null when the profile or weight is missing or incomplete
@@ -189,7 +190,7 @@ export const userTdee = (profile: UserProfile | null, latestWeight: WeightEntry 
     if (!profile || !latestWeight || !profile.height || !profile.birthday) return null;
     const age = calculateAge(profile.birthday);
     const bmr = calculateBMR(latestWeight.weight, profile.height, age, profile.gender ?? 'M');
-    const tdee = calculateTDEE(bmr, profile.activities);
+    const tdee = calculateTDEE(bmr, activityHoursFor(profile, null));
     return tdee > 0 ? tdee : null;
 };
 

@@ -15,7 +15,7 @@ describe('HomeCardsSettings', () => {
         expect(queryByTestId('water-goal-more')).toBeNull();
 
         fireEvent(getByTestId('home-card-water'), 'valueChange', true);
-        expect(saveHomeCards).toHaveBeenCalledWith({ order: ['phase', 'today', 'weight', 'water', 'stress', 'caffeine'], hidden: ['stress', 'caffeine'] });
+        expect(saveHomeCards).toHaveBeenCalledWith({ order: ['phase', 'today', 'weight', 'water', 'stress', 'caffeine', 'activity'], hidden: ['stress', 'caffeine', 'activity'] });
         fireEvent.press(getByTestId('water-goal-more'));
         expect(saveWaterGoal).toHaveBeenCalledWith(9);
     });
@@ -24,11 +24,11 @@ describe('HomeCardsSettings', () => {
         const { getByTestId, getAllByLabelText } = renderSection();
         await waitFor(() => expect(loadHomeCards).toHaveBeenCalled());
         fireEvent(getByTestId('home-card-weight'), 'valueChange', false);
-        expect(saveHomeCards).toHaveBeenLastCalledWith({ order: ['phase', 'today', 'weight', 'water', 'stress', 'caffeine'], hidden: ['water', 'stress', 'caffeine', 'weight'] });
+        expect(saveHomeCards).toHaveBeenLastCalledWith({ order: ['phase', 'today', 'weight', 'water', 'stress', 'caffeine', 'activity'], hidden: ['water', 'stress', 'caffeine', 'activity', 'weight'] });
 
         // The row's handle comes first; the switch carries the same name.
         fireEvent(getAllByLabelText('HomeCardsSettings:today')[0]!, 'accessibilityAction', { nativeEvent: { actionName: 'moveUp' } });
-        expect(saveHomeCards).toHaveBeenLastCalledWith({ order: ['today', 'phase', 'weight', 'water', 'stress', 'caffeine'], hidden: ['water', 'stress', 'caffeine', 'weight'] });
+        expect(saveHomeCards).toHaveBeenLastCalledWith({ order: ['today', 'phase', 'weight', 'water', 'stress', 'caffeine', 'activity'], hidden: ['water', 'stress', 'caffeine', 'activity', 'weight'] });
     });
 
     it('makes a card a small tile and back; the goal phase has none (#331)', async () => {

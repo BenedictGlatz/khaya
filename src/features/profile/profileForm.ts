@@ -2,8 +2,10 @@
  * The profile form, free of React: the fields as typed, the defaults of a
  * first setup, the activity-hours total, and validation into what storage saves.
  */
-import type { ActivityHours, RawProfileSettings } from '@core/calculations';
+import type { RawProfileSettings } from '@core/calculations';
 import type { UserProfile, UserProfileInput } from '@core/storage/types';
+import { toActivityHours, toActivityWeek, toActivityWeekForm } from './activityWeekForm';
+import type { ActivityWeekForm } from './activityWeekForm';
 import { DEFAULT_WEEK_START_DAY, parseBirthday, toLocalISODate, toWeekStartDay } from '@core/utils/dates';
 
 /** Hours the six activity categories must add up to. */
@@ -37,7 +39,10 @@ export interface ProfileFormValues {
      * the settings screen edits too.
      */
     weekStartDay: number;
+    /** The hours of a day; of a normal one, when the weekdays differ. */
     activities: Record<ActivityKey, string>;
+    /** Training and rest days (#401); null when never set up. */
+    activityWeek: ActivityWeekForm | null;
 }
 
 /** The form on a first setup: a typical office day that adds up to 24 hours. */
@@ -51,6 +56,7 @@ export const DEFAULT_PROFILE_FORM: ProfileFormValues = {
     gymCost: '',
     weekStartDay: DEFAULT_WEEK_START_DAY,
     activities: { sleep: '8', sitLie: '0', sit: '9', sitWalk: '3', walkStand: '2', stressful: '2' },
+    activityWeek: null,
 };
 
 // A stored birthday as 'YYYY-MM-DD'. Older versions stored what was typed
@@ -85,6 +91,7 @@ export const toProfileFormValues = (profile: UserProfile): ProfileFormValues => 
         gymCost: numberField(profile.gymCost, ''),
         weekStartDay: toWeekStartDay(profile.settings?.weekStartDay),
         activities,
+        activityWeek: toActivityWeekForm(profile.settings),
     };
 };
 
@@ -154,10 +161,8 @@ export const validateProfileForm = (
     if (isFirstSetup && !values.initialWeight) return { problem: 'missingWeight' };
     if (!isFullDay(totalActivityHours(values.activities))) return { problem: 'hoursNotFullDay' };
 
-    const activities: ActivityHours = { sleep: 0, sitLie: 0, sit: 0, sitWalk: 0, walkStand: 0, stressful: 0 };
-    for (const key of ACTIVITY_KEYS) {
-        activities[key] = parseFloat(values.activities[key]) || 0;
-    }
+    const week = values.activityWeek;
+    if (week?.on && ![week.training, week.rest].every(hours => isFullDay(totalActivityHours(hours)))) return { problem: 'hoursNotFullDay' };
 
     const timestamp = now.toISOString();
     return {
@@ -169,8 +174,8 @@ export const validateProfileForm = (
             kcalAdjustment: parseFloat(values.kcalAdjustment) || 0,
             gymCost: parseFloat(values.gymCost) || 0,
             // Saving replaces the whole settings object, so the other settings are carried over.
-            settings: { ...storedSettings, weekStartDay: values.weekStartDay },
-            activities,
+            settings: { ...storedSettings, weekStartDay: values.weekStartDay, ...(week ? { activityWeek: toActivityWeek(week) } : {}) },
+            activities: toActivityHours(values.activities),
             createdAt: timestamp,
             updatedAt: timestamp,
         },

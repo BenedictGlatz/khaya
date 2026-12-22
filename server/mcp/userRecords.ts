@@ -15,6 +15,7 @@ export const DATA_KEYS = {
     profile: '@fit_fuel_user_profile',
     weightHistory: '@fit_fuel_weight_history',
     weightDeletions: '@fit_fuel_weight_deletions',
+    dailyData: '@fit_fuel_daily_data',
     weekPresets: '@fit_fuel_week_presets',
     /** Followed by a date: each day's slot list is an entry of its own. */
     daySlotsPrefix: '@fit_fuel_dynamic_slots_',

@@ -33,6 +33,7 @@ import FloatingAddButton from '@shared/FloatingAddButton';
 import { isMainMealSlot } from '@core/utils/mealSlotOrder';
 import { toPlannerSlot } from '@features/diet/mealSlots';
 import { eatenState, sumDay } from '@features/diet/plannerTotals';
+import { averageTargets } from '@core/calculations';
 import { usePlannerProfile } from './usePlannerProfile';
 import { usePlannerWeek } from './usePlannerWeek';
 import { useDayPlan } from './useDayPlan';
@@ -66,7 +67,7 @@ const DietScreen = (): ReactElement => {
     // Whether the target card sums up the selected day or the week.
     const [targetView, setTargetView] = useState<PlanTargetView>('day');
 
-    const { weekStartDay, targets, calorieTolerance, dishes, ingredients } = usePlannerProfile();
+    const { weekStartDay, targetsOn, calorieTolerance, dishes, ingredients } = usePlannerProfile();
     const plannerWeek = usePlannerWeek(weekStartDay);
     const { week, selectedDate } = plannerWeek;
     const day = useDayPlan(selectedDate);
@@ -179,7 +180,7 @@ const DietScreen = (): ReactElement => {
                         view={targetView}
                         onChangeView={setTargetView}
                         totals={isWeekView ? weekTotals.average : sumDay(day.plan)}
-                        targets={targets}
+                        targets={isWeekView ? averageTargets(week.map(weekDay => targetsOn(weekDay.date))) : targetsOn(selectedDate)}
                         calorieTolerance={calorieTolerance}
                         eaten={isWeekView ? weekState : dayState}
                         onToggleEaten={isWeekView ? handleWeekCheck : () => { void day.setDayEaten(dayState !== 'all'); }}

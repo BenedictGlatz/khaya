@@ -2,6 +2,7 @@ export * from './calculations';
 export * from './mealNutrition';
 export * from './plannedMeal';
 export * from './dailyTargets';
+export * from './activityWeek';
 export * from './shoppingList';
 export * from './planTargets';
 export * from './mealStock';

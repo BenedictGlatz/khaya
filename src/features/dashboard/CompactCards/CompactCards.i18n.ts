@@ -21,6 +21,10 @@ export default defineTranslations('CompactCards', {
         mg: '{{mg}} mg',
         bedFrom: 'Bed from {{time}}',
         bedAnyTime: 'Low enough to sleep',
+        activity: 'Activity',
+        noActivity: '--',
+        setUp: 'Set up',
+        targetKcal: 'Target {{target}} kcal',
     },
     de: {
         today: 'Heute',
@@ -41,5 +45,9 @@ export default defineTranslations('CompactCards', {
         mg: '{{mg}} mg',
         bedFrom: 'Bett ab {{time}}',
         bedAnyTime: 'Niedrig genug zum Schlafen',
+        activity: 'Aktivität',
+        noActivity: '--',
+        setUp: 'Einrichten',
+        targetKcal: 'Ziel {{target}} kcal',
     },
 });

@@ -136,6 +136,8 @@ Fuel's own: no copied layouts, icons, colours or brand elements.
 - ✅ Choose which cards Start shows, with an optional water card (#257).
 - ✅ An optional caffeine card that suggests a bedtime (#332,
   [ADR 0035](adr/0035-caffeine-from-half-life-and-threshold.md)).
+- ✅ Training and rest days with hours and calories of their own (#401,
+  [ADR 0038](adr/0038-activity-hours-by-kind-of-day.md)).
 - ✅ A weight page to see, correct and delete the exact weigh-ins, opened from the trend on Start (#259,
   [ADR 0028](adr/0028-weigh-ins-keep-their-source-and-deletions.md)).
 

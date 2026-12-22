@@ -297,3 +297,37 @@ test('hints in the settings can be switched off, and studies on (#400)', async (
     await testInfo.attach('studies', { body: await page.screenshot(), contentType: 'image/png' });
     await page.screenshot({ path: testInfo.outputPath('studies.png') });
 });
+
+test('a training day has more calories, and a training left out takes them away for today (#401)', async ({ page }, testInfo) => {
+    await openApp(page, { weighInsByDayOffset: { [-1]: { weight: 80 } } });
+    await page.getByTestId('dashboard-settings').click();
+    await page.getByTestId('settings-open-home').click();
+    await page.getByTestId('home-card-activity').click();
+    await page.getByTestId('screen-settings-home').getByLabel('Back', { exact: true }).click();
+    await page.getByTestId('screen-settings').getByLabel('Back', { exact: true }).click();
+
+    // Not set up yet, the card leads to the profile. Today's weekday becomes a training day there.
+    await page.getByTestId('activity-set-up').click();
+    await page.getByTestId('activity-per-weekday').click();
+    await page.getByTestId('activity-type-training').click();
+    const weekday = await page.evaluate(() => ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date().getDay()] ?? '');
+    await page.getByTestId(`activity-weekday-${weekday}`).click();
+    await expect(page.getByTestId('activity-stressful')).toHaveText(/3\s*h/);
+    await testInfo.attach('activity-week', { body: await page.screenshot(), contentType: 'image/png' });
+    await page.getByTestId('profile-save').click();
+
+    const target = page.getByTestId('activity-target');
+    const calories = async (): Promise<number> => Number((await target.innerText()).replace(/\D/g, ''));
+    await expect(target).toBeVisible();
+    const training = await calories();
+    await page.getByTestId('activity-day-rest').click();
+    await expect.poll(calories).toBeLessThan(training);
+    await expect(page.getByTestId('activity-planned')).toBeVisible();
+    await expect.poll(async () => JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).toContain('"dayType":"rest"');
+    await testInfo.attach('activity-card', { body: await page.screenshot(), contentType: 'image/png' });
+
+    // Back to what was planned, nothing is left to remember.
+    await page.getByTestId('activity-day-training').click();
+    await expect.poll(calories).toBe(training);
+    await expect.poll(async () => JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).not.toContain('dayType');
+});

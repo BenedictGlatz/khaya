@@ -98,7 +98,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **1523 tests across 273 suites, all passing.** A drop in that count means a test file
+Test baseline: **1537 tests across 276 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -229,7 +229,7 @@ src/
     dashboard/  DashboardScreen/ TodayCard/ PhaseIndicator/
                 PhasePickerModal/ WeightHistory/ WeightChart/
                 WeightInputModal/ WeightField/ WeightLogScreen/ WeighInRow/ WeighInSheet/ BodyFatCalculator/
-                WaterCard/ WaterDrop/ CompactCards/ StressCard/ StressScale/ StressWeekSheet/ CaffeineCard/ CaffeineChart/ CaffeineSheet/ SmartTargetNote/
+                WaterCard/ WaterDrop/ CompactCards/ StressCard/ StressScale/ StressWeekSheet/ CaffeineCard/ CaffeineChart/ CaffeineSheet/ ActivityCard/ SmartTargetNote/
     diet/       DietScreen/ WeekNavigator/ DayTabs/ PlanTargetCard/ MealSlotSection/
                 PlannedMealRow/ DishPickerModal/ CalendarModal/ MonthCalendar/
                 PresetMenuModal/ PresetMenuHome/ SavePresetPage/ LoadPresetPage/
@@ -299,7 +299,9 @@ The one place with real domain logic, and fully unit-tested. The chain:
 1. `calculateBMR(weight, height, age, gender)` — Harris-Benedict; with a recent body fat
    (`currentBodyFat`, `bodyFat.ts`) `calculateKatchMcArdleBMR` from the fat-free mass instead
    ([ADR 0030](docs/adr/0030-body-fat-with-the-weigh-in-and-targets-from-fat-free-mass.md)).
-2. `calculateTDEE(bmr, activities)` — PAL weighting over six activity categories. **Returns 0
+2. `calculateTDEE(bmr, activities)` — PAL weighting over six activity categories; the hours are the day's own
+   (`activityHoursFor`, `activityWeek.ts`: normal, training or rest day) or the week's average
+   ([ADR 0038](docs/adr/0038-activity-hours-by-kind-of-day.md)). **Returns 0
    unless the six hours sum to 24**; that guard is deliberate, not a bug.
 3. `calculateTargetCalories(tdee, goal, adjustment, phasePercents)` — applies the phase
    (bulk / cut / maintenance), then a manual offset plus the smart tracker's change

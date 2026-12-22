@@ -94,7 +94,8 @@ Tables with no relations: `weight_history` (with each weigh-in's `source`, typed
 Health, and the day's body fat with where it came from, `body_fat` and `body_fat_source`,
 [ADR 0030](../adr/0030-body-fat-with-the-weigh-in-and-targets-from-fat-free-mass.md)), `weight_deletions` (the days whose weigh-in was deleted, so the Apple Health import does
 not bring it back, [ADR 0028](../adr/0028-weigh-ins-keep-their-source-and-deletions.md)), `daily_data` (a day's water glasses,
-stress level and caffeine, `waterGlasses`, `stressLevel` and `caffeineIntakes`, among its tracking data),
+stress level and caffeine, `waterGlasses`, `stressLevel` and `caffeineIntakes`, among its tracking data,
+and `dayType` when the user made it another kind of day than its weekday, [ADR 0038](../adr/0038-activity-hours-by-kind-of-day.md)),
 `dynamic_slots` (keyed by date) and `app_settings` (key-value).
 
 ## In the browser and in the cloud

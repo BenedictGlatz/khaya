@@ -8,6 +8,8 @@ import { TEXT } from '@theme/typography';
 import { MIN_TOUCH_TARGET } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
 import { WATER_GLASS_ML } from '@core/constants';
+import type { DayType } from '@core/calculations';
+import activityStrings from '@features/dashboard/ActivityCard/ActivityCard.i18n';
 import { formatSigned } from '@core/utils/signedNumber';
 import type { StressLevel } from '@core/utils/stress';
 import { formatLitres } from '@core/utils/water';
@@ -160,6 +162,34 @@ export const CaffeineTile = ({ mgInBody, bedtime, onPress }: CaffeineTileProps):
             note={bedtime ? t('bedFrom', { time: momentLabel(bedtime) }) : t('bedAnyTime')}
             onPress={onPress}
             testID="caffeine-tile"
+        />
+    );
+};
+
+/** Props of {@link ActivityTile}. */
+export interface ActivityTileProps {
+    /** What kind of day today is, or null while every day is the same. */
+    type: DayType | null;
+    /** The kcal target it gives. */
+    target: number;
+    onPress: () => void;
+}
+
+/**
+ * The kind of day as a tile (#401): training, rest or normal, and the day's target. A tap turns to the next kind.
+ * @param props - Component props, see {@link ActivityTileProps}
+ * @returns The tile
+ */
+export const ActivityTile = ({ type, target, onPress }: ActivityTileProps): ReactElement => {
+    const { t, language } = useTranslations(strings);
+    const { t: tActivity } = useTranslations(activityStrings);
+    return (
+        <Tile
+            title={t('activity')}
+            value={type === null ? t('noActivity') : tActivity(type)}
+            note={type === null ? t('setUp') : t('targetKcal', { target: target.toLocaleString(language) })}
+            onPress={onPress}
+            testID="activity-tile"
         />
     );
 };

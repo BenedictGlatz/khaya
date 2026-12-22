@@ -43,6 +43,7 @@ after the conversation that produced it is gone.
 | [0035](0035-caffeine-from-half-life-and-threshold.md) | The caffeine card suggests a bedtime from a half-life and a threshold | Accepted |
 | [0036](0036-caffeine-is-absorbed-over-three-quarters-of-an-hour.md) | Caffeine is absorbed over three quarters of an hour | Accepted |
 | [0037](0037-the-weight-plan-is-a-line-among-the-weigh-ins.md) | The weight plan is a line among the weigh-ins | Accepted |
+| [0038](0038-activity-hours-by-kind-of-day.md) | Activity hours by kind of day: normal, training or rest | Accepted |
 
 ## Writing one
 
