@@ -26,8 +26,8 @@ const MODES: ReadonlyArray<[ThemeMode, (props: SettingsIconProps) => ReactElemen
 const MODE_ICON_SIZE = 22;
 
 /**
- * Settings → Appearance (#256): dark, light or as the device, the accent colour picked on a band of
- * every hue, and the language. The mode and the language stay on this device; the accent is synced
+ * Settings → Appearance (#256): the language, dark, light or as the device, and the accent colour
+ * picked on a band of every hue. The mode and the language stay on this device; the accent is synced
  * with the settings.
  * @returns The page
  */
@@ -38,6 +38,13 @@ const AppearanceSettings = (): ReactElement => {
 
     return (
         <View>
+            <View style={settingsPageStyles.section}>
+                <SectionHeader title={t('language')} />
+                <Card style={settingsPageStyles.rowsCard}>
+                    <LanguagePicker />
+                </Card>
+            </View>
+
             <View style={settingsPageStyles.section}>
                 <SectionHeader title={t('mode')} />
                 <Card style={styles.modes}>
@@ -77,13 +84,6 @@ const AppearanceSettings = (): ReactElement => {
                         testID="appearance-accent"
                     />
                     <Text style={styles.hint}>{t('accentHint')}</Text>
-                </Card>
-            </View>
-
-            <View style={settingsPageStyles.section}>
-                <SectionHeader title={t('language')} />
-                <Card style={settingsPageStyles.rowsCard}>
-                    <LanguagePicker />
                 </Card>
             </View>
         </View>

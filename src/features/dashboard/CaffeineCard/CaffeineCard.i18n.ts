@@ -9,7 +9,6 @@ export default defineTranslations('CaffeineCard', {
         inBody: 'still in your body',
         bedFrom: 'Bed from {{time}}',
         bedAnyTime: 'Low enough to sleep',
-        estimate: 'Estimate: at {{mg}} mg or less',
         add: 'Add',
     },
     de: {
@@ -19,7 +18,6 @@ export default defineTranslations('CaffeineCard', {
         inBody: 'noch im Körper',
         bedFrom: 'Ins Bett ab {{time}}',
         bedAnyTime: 'Niedrig genug zum Schlafen',
-        estimate: 'Schätzung: ab {{mg}} mg oder weniger',
         add: 'Eintragen',
     },
 });

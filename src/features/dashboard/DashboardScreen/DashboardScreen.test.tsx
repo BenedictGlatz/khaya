@@ -92,6 +92,7 @@ describe('DashboardScreen', () => {
         fireEvent.press(getByTestId('stress-today-3'));
         expect(saveStressLevel).toHaveBeenLastCalledWith([expect.any(String)], 3);
         fireEvent.press(getByTestId('stress-open-week'));
+        fireEvent.press(getByTestId('stress-week-previous'));
         fireEvent.press(getByTestId('stress-all-5'));
         expect(jest.mocked(saveStressLevel).mock.calls.at(-1)?.[0]).toHaveLength(7);
     });

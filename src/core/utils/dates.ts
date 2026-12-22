@@ -6,6 +6,7 @@
  * helpers instead.
  */
 import type { ISODate } from '@core/storage/types';
+import { DAYS_PER_WEEK } from '@core/constants';
 
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -133,4 +134,16 @@ export const parseBirthday = (stored: string | null | undefined): Date | null =>
     const date = new Date(year, month - 1, day);
     const isRealDay = date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
     return isRealDay ? date : null;
+};
+
+/**
+ * The first day of the week a date belongs to.
+ * @param date - Any date
+ * @param weekStartDay - The weekday weeks start on, 0 = Sunday … 6 = Saturday
+ * @returns Local midnight of that week's first day
+ */
+export const startOfWeek = (date: Date, weekStartDay: number): Date => {
+    const midnight = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    const daysSinceStart = (midnight.getDay() - weekStartDay + DAYS_PER_WEEK) % DAYS_PER_WEEK;
+    return addDays(midnight, -daysSinceStart);
 };

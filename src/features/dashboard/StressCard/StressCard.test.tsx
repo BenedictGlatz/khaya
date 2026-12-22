@@ -12,8 +12,8 @@ const renderCard = (level: 1 | 2 | 3 | 4 | 5 | null, onChange = jest.fn(), onOpe
 describe('StressCard', () => {
     it('rates today, and a tap on the chosen level clears it (#317)', () => {
         const onChange = jest.fn();
-        const { getByTestId, rerender } = renderCard(null, onChange);
-        expect(getByTestId('stress-note')).toHaveTextContent('StressCard:none');
+        const { getByTestId, queryByTestId, rerender } = renderCard(null, onChange);
+        expect(queryByTestId('stress-note')).toBeNull();
         fireEvent.press(getByTestId('stress-today-4'));
         expect(onChange).toHaveBeenLastCalledWith(4);
 

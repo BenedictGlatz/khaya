@@ -1,7 +1,7 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React, { useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, TextInput, StyleSheet } from 'react-native';
+import { View, Text, TextInput, StyleSheet, useWindowDimensions } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
@@ -13,6 +13,10 @@ import { loadClaudeNotes, saveClaudeNotes } from '@core/storage';
 import { CLAUDE_NOTES_SAVE_DELAY_MS, MAX_CLAUDE_NOTES_LENGTH } from '@core/constants';
 import { createSettingsStyles } from '@features/settings/settingsStyles';
 import strings from './ClaudeNotes.i18n';
+
+// The field is at least this tall, and takes this much of a taller screen.
+const MIN_FIELD_HEIGHT = 340;
+const FIELD_SCREEN_SHARE = 0.5;
 
 // Whether what is typed is stored: shown below the field.
 type SaveState = 'saved' | 'saving' | 'failed';
@@ -28,6 +32,7 @@ const ClaudeNotes = (): ReactElement => {
     const { t } = useTranslations(strings);
     const shared = createSettingsStyles(colors, isDarkMode);
     const styles = createStyles(colors, isDarkMode);
+    const { height: screenHeight } = useWindowDimensions();
     // Null until the stored notes are read, so a slow read never overwrites typing.
     const [notes, setNotes] = useState<string | null>(null);
     const [saveState, setSaveState] = useState<SaveState>('saved');
@@ -71,7 +76,7 @@ const ClaudeNotes = (): ReactElement => {
             <Text style={[shared.settingDescription, styles.paragraph]}>{t('description')}</Text>
             <TextInput
                 testID="claude-notes"
-                style={styles.input}
+                style={[styles.input, { minHeight: Math.max(MIN_FIELD_HEIGHT, screenHeight * FIELD_SCREEN_SHARE) }]}
                 value={text}
                 onChangeText={handleChange}
                 onBlur={() => { if (pendingSave.current) void save(text); }}
@@ -103,10 +108,9 @@ const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.cr
         marginBottom: 12,
         paddingHorizontal: 4,
     },
-    // Tall enough for a few sentences; 16 px text keeps iOS from zooming in.
+    // 16 px text keeps iOS from zooming in.
     input: {
         ...cardSurface(colors, isDarkMode),
-        minHeight: 220,
         padding: CARD_PADDING,
         fontFamily: FONT_FAMILY.body600,
         fontSize: 16,

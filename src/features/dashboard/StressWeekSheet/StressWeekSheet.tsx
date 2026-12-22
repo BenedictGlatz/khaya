@@ -1,5 +1,5 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
-import React from 'react';
+import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
@@ -11,14 +11,19 @@ import type { ISODate } from '@core/storage/types';
 import { WEEKDAY_KEYS, fromLocalISODate } from '@core/utils/dates';
 import type { StressLevel } from '@core/utils/stress';
 import BottomSheet from '@shared/BottomSheet';
+import SegmentedControl from '@shared/SegmentedControl';
 import StressScale from '@features/dashboard/StressScale';
+import type { StressWeek } from '@features/dashboard/useStress';
 import strings from './StressWeekSheet.i18n';
+
+const WEEKS: readonly StressWeek[] = ['previous', 'current'];
 
 /** Props of {@link StressWeekSheet}. */
 export interface StressWeekSheetProps {
     visible: boolean;
-    /** The days to rate, oldest first; the last is today. */
-    days: readonly ISODate[];
+    /** The seven days of this week and the one before, from the day the user's weeks start on. */
+    weeks: Record<StressWeek, readonly ISODate[]>;
+    today: ISODate;
     levels: Partial<Record<ISODate, StressLevel>>;
     /** Sets one level for some days, or clears it with null. */
     onChange: (dates: readonly ISODate[], level: StressLevel | null) => void;
@@ -26,16 +31,18 @@ export interface StressWeekSheetProps {
 }
 
 /**
- * The stress of the last seven days (#317): one row for all of them at once,
- * for a stressful week, and a row per day, today first.
+ * The stress of a week (#317): one row for all of its days at once, for a
+ * stressful week, and a row per day, from the day the user's weeks start on
+ * (#395). Days still to come are not there yet; the week before can be rated afterwards.
  * @param props - Component props, see {@link StressWeekSheetProps}
  * @returns The sheet
  */
-const StressWeekSheet = ({ visible, days, levels, onChange, onClose }: StressWeekSheetProps): ReactElement => {
+const StressWeekSheet = ({ visible, weeks, today, levels, onChange, onClose }: StressWeekSheetProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
-    const today = days[days.length - 1];
+    const [week, setWeek] = useState<StressWeek>('current');
+    const days = weeks[week].filter(day => day <= today);
 
     // The week's level shows only while every day has the same one.
     const firstLevel = days[0] ? levels[days[0]] ?? null : null;
@@ -53,11 +60,17 @@ const StressWeekSheet = ({ visible, days, levels, onChange, onClose }: StressWee
             <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
                 <Text style={styles.title}>{t('title')}</Text>
                 <Text style={styles.hint}>{t('hint')}</Text>
+                <SegmentedControl
+                    options={WEEKS.map(value => ({ value, label: t(value), testID: `stress-week-${value}` }))}
+                    selected={week}
+                    onSelect={setWeek}
+                    stretch
+                />
                 <View style={[styles.row, styles.allRow]}>
                     <Text style={styles.allLabel}>{t('allDays')}</Text>
                     <StressScale level={weekLevel} onChange={level => onChange(days, level)} small testID="stress-all" />
                 </View>
-                {[...days].reverse().map(date => (
+                {days.map(date => (
                     <View key={date} style={styles.row}>
                         <Text style={styles.dayLabel}>{dayName(date)}</Text>
                         <StressScale

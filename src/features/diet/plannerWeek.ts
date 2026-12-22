@@ -5,7 +5,7 @@
  */
 import { DAYS_PER_WEEK } from '@core/constants';
 import type { ISODate } from '@core/storage/types';
-import { addDays, daysBetween, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
+import { addDays, daysBetween, fromLocalISODate, startOfWeek, toLocalISODate } from '@core/utils/dates';
 
 /** One day of the planner week. */
 export interface PlannerDay {
@@ -25,18 +25,6 @@ export interface WeekPosition {
     weekOffset: number;
     dayIndex: number;
 }
-
-/**
- * The first day of the week a date belongs to.
- * @param date - Any date
- * @param weekStartDay - The weekday weeks start on, 0 = Sunday … 6 = Saturday
- * @returns Local midnight of that week's first day
- */
-export const startOfWeek = (date: Date, weekStartDay: number): Date => {
-    const midnight = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-    const daysSinceStart = (midnight.getDay() - weekStartDay + DAYS_PER_WEEK) % DAYS_PER_WEEK;
-    return addDays(midnight, -daysSinceStart);
-};
 
 /**
  * The seven days the planner shows.
