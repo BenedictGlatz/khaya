@@ -87,12 +87,12 @@ const MealSlotSection = ({
 
     return (
         <Animated.View style={[pickedUp ? styles.pickedUp : null, motion]} onLayout={onLayout} testID={`slot-${slot}`}>
+            {/* Not `disabled` for a main meal: on web that would mark its Add link as disabled too (#357). */}
             <Pressable
                 onLongPress={onLongPress}
                 onPressOut={onPressOut}
                 onPressIn={onPressIn}
                 delayLongPress={DRAG_LONG_PRESS_MS}
-                disabled={!onLongPress}
                 testID={`slot-heading-${slot}`}
             >
                 <SectionHeader title={label} actionLabel={t('add')} onAction={onAddDish} actionTestID="slot-add-dish">

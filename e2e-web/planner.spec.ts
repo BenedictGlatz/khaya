@@ -83,6 +83,17 @@ test('the meal sheet closes with a swipe down, and springs back from a short one
     await expect(page.getByTestId('portion-badge')).toHaveText('1×');
 });
 
+test('a swipe down in the middle of a sheet leaves it open (#357)', async ({ page }) => {
+    await openApp(page, LUNCH_TODAY);
+    await openTab(page, 'planner', 'screen-diet');
+    await page.getByTestId('planned-meal-open').click();
+    const sheet = page.getByTestId('portion-sheet');
+    await settled(sheet);
+    await swipeDown(page, sheet, 200, 200);
+    await page.waitForTimeout(400);
+    await expect(page.getByTestId('portion-value')).toBeInViewport();
+});
+
 test('the portion dialog sets the portions in steps of 0.1', async ({ page }) => {
     await openApp(page, LUNCH_TODAY);
     await openTab(page, 'planner', 'screen-diet');

@@ -102,7 +102,6 @@ const CartSectionGroup = ({
                 onPressOut={onPressOut}
                 onPressIn={onPressIn}
                 delayLongPress={DRAG_LONG_PRESS_MS}
-                disabled={!onLongPress}
                 testID={`cart-section-${section.key}`}
             >
                 <CartGroupHeader title={title} note={note} />

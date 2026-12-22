@@ -174,6 +174,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Sheets close only with a swipe down from their grip or header, as meant: holding a store section and dragging it down pulled the whole sheet closed (#357).
+- Screen readers no longer announce the planner's Add link as disabled (#357).
 - Settings → Appearance: the chameleon's leaf is no longer cut off at the top while it walks on the accent band (#362).
 - Swiping to and from the shopping list is smooth again: its green header follows the swipe without being drawn anew on every frame, and the strip under the status bar changes only when its colour does (#347).
 - Dishes: a sideways swipe on the meal chips (All, Breakfast, Lunch, …) scrolls them and no longer moves to the next tab (#342).
