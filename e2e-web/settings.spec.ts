@@ -327,6 +327,11 @@ test('today\'s activity can be changed on Start, and calories and water follow (
     await page.getByTestId('settings-open-home').click();
     await page.getByTestId('home-card-activity').click();
     await page.getByTestId('home-card-water').click();
+    // The user's own amount per strenuous hour (#438).
+    await page.getByTestId('water-per-hour-more').click();
+    await expect.poll(() => stored<number>(page, '@fit_fuel_setting_water_per_strenuous_hour')).toBe(3);
+    await testInfo.attach('water-per-hour', { body: await page.screenshot(), contentType: 'image/png' });
+    await page.getByTestId('water-per-hour-less').click();
     await page.getByTestId('screen-settings-home').getByLabel('Back', { exact: true }).click();
     await page.getByTestId('settings-open-goals').click();
     await page.getByTestId('goals-edit-profile').click();

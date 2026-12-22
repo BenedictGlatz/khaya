@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react-native';
-import { loadBodyWeight, loadWaterActivityOn, loadWaterGlasses, loadWaterGoal, saveWaterGlasses } from '@core/storage';
+import { loadBodyWeight, loadWaterActivityOn, loadWaterGlasses, loadWaterGoal, loadWaterPerHour, saveWaterGlasses } from '@core/storage';
 import { useWater } from './useWater';
 
 const DATE = '2026-12-20';
@@ -43,6 +43,11 @@ describe('useWater', () => {
         const { result } = renderHook(() => useWater(DATE, 1.5));
         await act(() => result.current.reload());
         expect(result.current).toMatchObject({ goal: 11, activityExtra: 3 });
+
+        // The user's own amount per hour (#438).
+        jest.mocked(loadWaterPerHour).mockResolvedValueOnce(4);
+        await act(() => result.current.reload());
+        expect(result.current).toMatchObject({ goal: 14, activityExtra: 6 });
 
         jest.mocked(loadWaterActivityOn).mockResolvedValueOnce(false);
         await act(() => result.current.reload());

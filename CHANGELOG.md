@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Water: set how much a strenuous hour adds to the goal, 0.25 to 2 l, in Settings → Start page, with a hint how to find your amount with the scales (#438).
 - The compact stress tile has five dots to set today's stress right on Start. A tap beside them opens this and last week as before (#432).
 - A sauna card for Start, large or compact: switch today on and set how long and how hot. The water goal rises by what that costs, 0.5 l for 20 minutes at 90 °C. Its settings hold your usual session, the weekly sauna days and what studies say. It replaces the *Sauna day* button on the water card, which added a flat litre (#433).
 - The water goal grows with the day's strenuous hours, 0.5 l each, on training days and when you change today's activity. Settings → Start page → Water turns it off (#421).

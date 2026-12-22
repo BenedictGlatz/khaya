@@ -1,4 +1,4 @@
-import { clampWaterGoal, formatLitres, recommendedWaterGlasses, waterGoalForDay } from './water';
+import { clampGlassesPerHour, clampWaterGoal, formatLitres, recommendedWaterGlasses, waterGoalForDay } from './water';
 
 describe('recommendedWaterGlasses', () => {
     it('follows the body weight in whole glasses', () => {
@@ -26,6 +26,13 @@ describe('waterGoalForDay', () => {
         expect(waterGoalForDay(null, 80, 0, 1.5)).toBe(11);
         expect(waterGoalForDay(10, 80, 4, 1)).toBe(16);
         expect(waterGoalForDay(null, 80, 0, 9)).toBe(16);
+    });
+
+    it('adds the user\'s own amount per strenuous hour (#438)', () => {
+        expect(waterGoalForDay(null, 80, 0, 1.5, 4)).toBe(14);
+        expect(waterGoalForDay(null, 80, 0, 9, 4)).toBe(24);
+        expect(clampGlassesPerHour(0)).toBe(1);
+        expect(clampGlassesPerHour(20)).toBe(8);
     });
 });
 

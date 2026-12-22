@@ -1,5 +1,5 @@
 import { loadAppSettingFromDB, saveAppSettingToDB } from '../database';
-import { loadCaffeineSettings, loadHomeCards, loadUsualSauna, loadWaterGoal, saveCaffeineSettings, saveHomeCards, saveUsualSauna, saveWaterGoal } from './homeCards';
+import { loadCaffeineSettings, loadHomeCards, loadUsualSauna, loadWaterGoal, loadWaterPerHour, saveCaffeineSettings, saveHomeCards, saveUsualSauna, saveWaterGoal, saveWaterPerHour } from './homeCards';
 
 jest.mock('../database', () => ({
     loadAppSettingFromDB: jest.fn(),
@@ -34,6 +34,17 @@ describe('the water goal', () => {
         expect(saveAppSettingToDB).toHaveBeenLastCalledWith('water_goal_glasses', null);
     });
 
+});
+
+describe('the water for a strenuous hour (#438)', () => {
+    it('is half a litre until set, and kept within the limits', async () => {
+        jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce(null);
+        expect(await loadWaterPerHour()).toBe(2);
+        jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce(4);
+        expect(await loadWaterPerHour()).toBe(4);
+        await saveWaterPerHour(20);
+        expect(saveAppSettingToDB).toHaveBeenLastCalledWith('water_per_strenuous_hour', 8);
+    });
 });
 
 describe('the sauna card (#433)', () => {
