@@ -1,7 +1,8 @@
 import React from 'react';
 import type { ReactElement } from 'react';
 import Svg, { ClipPath, Defs, Ellipse, G, LinearGradient, Path, Circle, Stop } from 'react-native-svg';
-import { mixColors, WHITE } from '@shared/Chameleon';
+import { WHITE } from '@shared/Chameleon';
+import { mixColors } from '@theme/colorMix';
 
 /** Props of {@link WaterDrop}. */
 export interface WaterDropProps {

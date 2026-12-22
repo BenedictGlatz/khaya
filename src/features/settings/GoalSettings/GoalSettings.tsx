@@ -14,7 +14,7 @@ import Button from '@shared/Button';
 import Card from '@shared/Card';
 import SectionHeader from '@shared/SectionHeader';
 import Stepper from '@shared/Stepper';
-import { ChameleonFace } from '@shared/Chameleon';
+import { ChameleonAvatar } from '@shared/Chameleon';
 import PhaseCard from '@features/settings/PhaseCard';
 import CaloriePreview from '@features/settings/CaloriePreview';
 import SmartTrackerSection from '@features/settings/SmartTrackerSection';
@@ -28,9 +28,9 @@ import strings from './GoalSettings.i18n';
 const FULL_PERCENT = 100;
 const ADJUSTABLE_PHASES: AdjustablePhase[] = ['bulk', 'cut'];
 const PROTEIN_PHASES: GoalPhase[] = ['bulk', 'maintenance', 'cut'];
-// The round chameleon face beside the name.
+// The round frame beside the name, and the chameleon in it, 66 % of its width.
 const AVATAR = 64;
-const FACE = 52;
+const FIGURE_WIDTH = 42;
 
 /** Who the page is about, for its top card. */
 export interface GoalProfileSummary {
@@ -91,7 +91,7 @@ const GoalSettings = ({ settings, profile, onEditProfile }: GoalSettingsProps): 
     return (
         <View>
             <Card style={[styles.profile, settingsPageStyles.section]}>
-                <View style={styles.avatar}><ChameleonFace color={colors.primary} pose="idle" size={FACE} /></View>
+                <View style={styles.avatar}><ChameleonAvatar width={FIGURE_WIDTH} color={colors.primary} /></View>
                 <View style={styles.who}>
                     <Text style={styles.name} numberOfLines={1}>{profile.name}</Text>
                     {facts ? <Text style={styles.facts}>{facts}</Text> : null}

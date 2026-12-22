@@ -18,7 +18,7 @@ import { ChevronRightIcon } from '@shared/icons';
 import SectionHeader from '@shared/SectionHeader';
 import Card from '@shared/Card';
 import PhasePickerModal from '@features/dashboard/PhasePickerModal';
-import Chameleon, { CHAMELEON_FOOT, CHAMELEON_VIEW } from '@shared/Chameleon';
+import { CHAMELEON_ON_BRANCH, ChameleonShapes } from '@shared/Chameleon';
 import { isPhaseRunning, phaseDay } from '@core/utils/phaseDates';
 import { BRANCH_PATH, BRANCH_VIEW, branchSpot } from '@features/dashboard/phaseBranch';
 import type { PhaseRange } from '@core/utils/phaseDates';
@@ -26,9 +26,11 @@ import strings from './PhaseIndicator.i18n';
 
 const PHASE_ORDER: GoalPhase[] = ['bulk', 'maintenance', 'cut'];
 const BRANCH_WIDTH = 7;
-// The chameleon's width in the branch's drawing units, and how far it sinks onto the branch.
-const CHAMELEON_WIDTH = 80;
-const CHAMELEON_SINK = 3;
+// The chameleon on the branch, in the branch's drawing units: its scale, how far its feet sink onto
+// the branch, and how far right of its feet the speech bubble starts.
+const CHAMELEON_SCALE = 0.62;
+const CHAMELEON_SINK = 2;
+const BUBBLE_OFFSET = 40;
 // The bud's centre: yellow when it opens into the flower at the goal.
 const BUD_CENTRE = '#FFF6D6';
 const BLOOM_CENTRE = '#FFD166';
@@ -75,12 +77,11 @@ const PhaseIndicator = ({ phase, range, onPhaseChange, caloriesFor, onStartDateC
     if (today.done) dayText = t('done');
     else if (today.day === 0) dayText = t('startsOn', { date: formatDayMonthYear(range.start, '.') });
 
-    // The chameleon stands with its feet on the branch, its middle over the spot.
-    const chameleonScale = CHAMELEON_WIDTH / CHAMELEON_VIEW.width;
-    const chameleonHeight = CHAMELEON_VIEW.height * chameleonScale;
-    const chameleonLeft = spot.x - CHAMELEON_WIDTH * CHAMELEON_FOOT.x;
-    const chameleonTop = spot.y - chameleonHeight * CHAMELEON_FOOT.y + CHAMELEON_SINK;
-    const bubbleLeft = `${((spot.x + CHAMELEON_WIDTH / 2) / BRANCH_VIEW.width) * 100}%` as const;
+    // The chameleon of the phase stands with its feet on the spot; at the goal it looks happy.
+    const figure = CHAMELEON_ON_BRANCH[phase];
+    const chameleonShapes = [...figure.body, ...(today.done ? figure.happy : figure.watching)];
+    const chameleonPlace = `translate(${spot.x} ${spot.y - CHAMELEON_SINK}) scale(${CHAMELEON_SCALE})`;
+    const bubbleLeft = `${((spot.x + BUBBLE_OFFSET) / BRANCH_VIEW.width) * 100}%` as const;
 
     // A phase that has not reached its end date is ended early only after a warning
     // saying what changes: the daily target. The dates stay; nothing is deleted.
@@ -169,8 +170,8 @@ const PhaseIndicator = ({ phase, range, onPhaseChange, caloriesFor, onStartDateC
                                     <Circle cx={303} cy={71} r={2.6} fill={BUD_CENTRE} />
                                 </G>
                             )}
-                            <G transform={`translate(${chameleonLeft.toFixed(1)} ${chameleonTop.toFixed(1)}) scale(${chameleonScale})`}>
-                                <Chameleon color={colors.primary} pose={today.done ? 'happy' : 'idle'} />
+                            <G transform={chameleonPlace}>
+                                <ChameleonShapes shapes={chameleonShapes} color={colors.primary} />
                             </G>
                         </Svg>
                     ) : null}

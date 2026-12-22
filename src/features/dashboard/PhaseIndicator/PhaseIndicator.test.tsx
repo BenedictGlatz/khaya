@@ -3,6 +3,7 @@ import { fireEvent, render } from '@testing-library/react-native';
 import { addDays } from '@core/utils/dates';
 import { ThemeProvider } from '@theme/ThemeContext';
 import type { GoalPhase } from '@core/calculations';
+import { CHAMELEON_ON_BRANCH } from '@shared/Chameleon';
 import PhaseIndicator from './PhaseIndicator';
 
 const CALORIES: Record<GoalPhase, number> = { bulk: 2900.4, cut: 2100.6, maintenance: 2500 };
@@ -99,6 +100,24 @@ describe('PhaseIndicator', () => {
         const { screen } = renderIndicator(addDays(new Date(), 20));
         const branch = screen.getByLabelText('PhaseIndicator:progress');
         expect(() => fireEvent(branch, 'layout', { nativeEvent: { layout: { width: 311, height: 100, x: 0, y: 0 } } })).not.toThrow();
+    });
+
+    it('shows the chameleon of the phase watching, and happy once the goal is reached', () => {
+        const drawn = (end: Date): string[] => {
+            const { screen } = renderIndicator(end);
+            fireEvent(screen.getByLabelText('PhaseIndicator:progress'), 'layout', { nativeEvent: { layout: { width: 311, height: 100, x: 0, y: 0 } } });
+            return screen.getAllByTestId('Path', { includeHiddenElements: true }).map((path) => path.props.d);
+        };
+        const running = drawn(addDays(new Date(), 20));
+        expect(running).toContain(CHAMELEON_ON_BRANCH.bulk.body[0]?.d);
+        // The eye's white is the same in both; the pupil and the closed, happy eye differ.
+        const pupil = CHAMELEON_ON_BRANCH.bulk.watching.at(-1)?.d;
+        const happyEye = CHAMELEON_ON_BRANCH.bulk.happy.at(-1)?.d;
+        expect(running).toContain(pupil);
+        expect(running).not.toContain(happyEye);
+        const done = drawn(addDays(new Date(), -1));
+        expect(done).toContain(happyEye);
+        expect(done).not.toContain(pupil);
     });
 
     it('opens the phase picker from the section link too', () => {

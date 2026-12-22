@@ -83,7 +83,7 @@ const SmartTargetNote = ({ suggestion, unseenChange, onAccept, onDismiss, onSeen
     return (
         <Card style={styles.card} testID="smart-target-note">
             <View style={styles.heading}>
-                <ChameleonBadge size={BADGE_SIZE} pose="idle" color={colors.primary} washColor={colors.primarySoft} />
+                <ChameleonBadge size={BADGE_SIZE} scene="front" color={colors.primary} washColor={colors.primarySoft} />
                 <Text style={styles.title}>{t('title')}</Text>
             </View>
             {body}

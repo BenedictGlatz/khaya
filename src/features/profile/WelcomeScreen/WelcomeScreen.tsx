@@ -34,7 +34,7 @@ const WelcomeScreen = ({ navigation }: RootScreenProps<'Welcome'>): ReactElement
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
             <View style={styles.content}>
-                <ChameleonBadge size={BADGE_SIZE} pose="idle" color={colors.primary} washColor={colors.primarySoft} />
+                <ChameleonBadge size={BADGE_SIZE} scene="front" color={colors.primary} washColor={colors.primarySoft} />
                 <Text style={styles.title} accessibilityRole="header">{t('appName')}</Text>
                 <Text style={styles.tagline}>{t('tagline1')}</Text>
                 <Text style={styles.tagline}>{t('tagline2')}</Text>

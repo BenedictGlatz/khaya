@@ -52,7 +52,7 @@ const StartupScreen = ({ errorMessage }: StartupScreenProps): ReactElement => {
 
     return (
         <View style={styles.container} testID="startup-screen">
-            <ChameleonBadge size={BADGE_SIZE} pose="idle" color={darkTheme.primary} washColor={darkTheme.primarySoft} />
+            <ChameleonBadge size={BADGE_SIZE} scene="walking" color={darkTheme.primary} washColor={darkTheme.primarySoft} />
             {errorMessage !== null ? (
                 <Text style={styles.errorText}>{t('databaseError', { error: errorMessage })}</Text>
             ) : (
