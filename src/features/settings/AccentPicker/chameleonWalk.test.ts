@@ -46,7 +46,8 @@ describe('chameleonWalk', () => {
                     expect(Math.abs(moment.x - lastX)).toBeLessThan(4);
                     lastX = moment.x;
                 });
-                expect(state.tongue).toBe(1);
+                // It has the colour, unless it is just looking round at you.
+                expect(state.tongue === 1 || state.fidget === 'peek').toBe(true);
                 expect(state.x).toBeGreaterThanOrEqual(WALK_EDGE);
                 expect(state.x).toBeLessThanOrEqual(WALK_AREA_WIDTH - WALK_EDGE);
             }

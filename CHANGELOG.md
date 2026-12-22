@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The chameleon on Start and in the colour picker breathes and moves by itself. On the branch it looks around, wags its leaf, rocks and stretches now and then; in the picker it wags, tugs at its tongue, treads on the spot and lets go for a moment to look at you. With *reduce motion* it keeps still (#393).
 - An optional caffeine card for Start (Settings → Start page): log an espresso, coffee, tea, energy drink, pre-workout, caffeine capsule or your own amount, now or earlier. The card, also as a small tile, shows how much is still in your body and the earliest bedtime that suggests. Set your half-life (5 h at first) and how much may be left at bedtime (35 mg at first) in its settings (#332).
 - Caffeine card: the full card draws the caffeine in your body as a curve, from the last hours to your bedtime (#391).
 - Water card: tapping the drop, the plus or the minus can be felt, also on the small tile. Hold the minus to take all glasses back; the drop runs empty (#386).

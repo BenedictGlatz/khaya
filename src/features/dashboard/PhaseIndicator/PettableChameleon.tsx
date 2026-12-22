@@ -8,6 +8,7 @@ import HapticTap from '@shared/HapticTap';
 import type { GoalPhase } from '@core/calculations';
 import { BRANCH_VIEW } from '@features/dashboard/phaseBranch';
 import type { BranchPoint } from '@features/dashboard/phaseBranch';
+import Breathing from './Breathing';
 import PhaseChameleon from './PhaseChameleon';
 import { usePhaseChameleon } from './usePhaseChameleon';
 
@@ -38,7 +39,7 @@ export interface PettableChameleonProps {
  */
 const PettableChameleon = ({ phase, spot, isDone, width, height }: PettableChameleonProps): ReactElement => {
     const { colors } = useTheme();
-    const { isBlinking, pet, onPressIn, onPressOut } = usePhaseChameleon();
+    const { isBlinking, pet, idle, onPressIn, onPressOut } = usePhaseChameleon();
     const unit = width / BRANCH_VIEW.width;
     const touchArea = {
         left: (spot.x - TOUCH.left) * unit,
@@ -52,18 +53,21 @@ const PettableChameleon = ({ phase, spot, isDone, width, height }: PettableChame
     };
     return (
         <>
-            <Svg width={width} height={height} viewBox={`0 0 ${BRANCH_VIEW.width} ${BRANCH_VIEW.height}`} style={styles.layer} pointerEvents="none">
-                <G transform={`translate(${spot.x} ${spot.y - CHAMELEON_SINK}) scale(${CHAMELEON_SCALE})`}>
-                    <PhaseChameleon
-                        phase={phase}
-                        color={colors.primary}
-                        heartColor={colors.protein}
-                        isDone={isDone}
-                        isBlinking={isBlinking}
-                        pet={pet}
-                    />
-                </G>
-            </Svg>
+            <Breathing width={width} height={height} feet={{ x: spot.x * unit, y: (spot.y - CHAMELEON_SINK) * unit }}>
+                <Svg width={width} height={height} viewBox={`0 0 ${BRANCH_VIEW.width} ${BRANCH_VIEW.height}`} style={styles.layer} pointerEvents="none">
+                    <G transform={`translate(${spot.x} ${spot.y - CHAMELEON_SINK}) scale(${CHAMELEON_SCALE})`}>
+                        <PhaseChameleon
+                            phase={phase}
+                            color={colors.primary}
+                            heartColor={colors.protein}
+                            isDone={isDone}
+                            isBlinking={isBlinking}
+                            pet={pet}
+                            idle={idle}
+                        />
+                    </G>
+                </Svg>
+            </Breathing>
             {/* Pure decoration: a screen reader and the keyboard pass over it. */}
             <Pressable
                 style={[styles.touch, touchArea]}

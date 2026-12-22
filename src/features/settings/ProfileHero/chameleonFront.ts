@@ -2,7 +2,7 @@
 // to one side and blinks; poked, it shuts its eyes, gives way to the finger and wobbles back. Head and
 // body are one outline, so the head is not turned but the outline bent, the more the higher up. Pure
 // arithmetic in the figure's own units (feet on y = 0, up is negative), so it is tested without React.
-import { CHAMELEON_FRONT } from '@shared/Chameleon';
+import { CHAMELEON_FRONT, pathPoints } from '@shared/Chameleon';
 
 /** How it is at one moment. Angles are in degrees, times in seconds. */
 export interface FrontState {
@@ -222,24 +222,10 @@ export const bendPoint = ({ x, y }: FrontPoint, tilt: number): FrontPoint => {
     };
 };
 
-// The outline as points: its path in chameleonArt.ts is one start and then steps from point to point.
-const readOutline = (path: string): FrontPoint[] => {
-    const numbers = (path.match(/-?(?:\d+\.?\d*|\.\d+)/g) ?? []).map(Number);
-    const points: FrontPoint[] = [];
-    let x = 0;
-    let y = 0;
-    for (let index = 0; index + 1 < numbers.length; index += 2) {
-        x += numbers[index] ?? 0;
-        y += numbers[index + 1] ?? 0;
-        points.push({ x, y });
-    }
-    return points;
-};
-
 /** The leaf (its two halves and the vein) and the feet, as drawn; the outline comes last in the art. */
 export const FRONT_LEAF = CHAMELEON_FRONT.body.slice(0, 3);
 export const FRONT_FEET = CHAMELEON_FRONT.body.slice(3, -1);
-const OUTLINE = readOutline(CHAMELEON_FRONT.body[CHAMELEON_FRONT.body.length - 1]?.d ?? '');
+const OUTLINE = pathPoints(CHAMELEON_FRONT.body[CHAMELEON_FRONT.body.length - 1]?.d ?? '');
 
 /**
  * Head and body as one outline.
