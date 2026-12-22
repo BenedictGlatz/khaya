@@ -31,14 +31,13 @@ const settingsButton = async (page: Page, settingsPage: 'data' | 'reset', testId
 };
 
 /**
- * Leaves the reset page of Settings through its own bar for a tab. The settings
- * menu below it has a bar too, so the tab is looked up on the page in front.
+ * Leaves the reset page of Settings through the bottom bar for a tab.
  * @param page - The page
  * @param tab - The tab's name, as in its test id
  * @param screen - The test id of the tab's screen
  */
 const leaveResetPageTo = async (page: Page, tab: string, screen: string): Promise<void> => {
-    await page.getByTestId('screen-settings-reset').getByTestId(`tab-${tab}`).click();
+    await page.getByTestId(`tab-${tab}`).click();
     const target = page.getByTestId(screen);
     await expect.poll(async () => Math.round((await target.boundingBox())?.x ?? -1)).toBe(0);
 };

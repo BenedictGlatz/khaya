@@ -3,7 +3,6 @@ import type { ReactElement } from 'react';
 import { View, Text, StatusBar, ScrollView, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { Edge } from 'react-native-safe-area-context';
 import { setRouteTint } from '@shared/pageTint';
 import { TOP_FADE_HEIGHT } from '@core/constants';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
@@ -28,6 +27,7 @@ import { styles } from './CartScreen.styles';
 import strings from './CartScreen.i18n';
 import { messageAlert } from '@core/utils/confirmAlert';
 import { useDragReorder } from '@shared/useDragReorder';
+import { SIDE_EDGES } from '@navigation/tabScreenEdges';
 import { usePauseTabSwipe } from '@navigation/usePauseTabSwipe';
 import { UNSECTIONED_KEY } from '@core/calculations';
 import TopFade from '@shared/TopFade';
@@ -38,10 +38,10 @@ import TopFade from '@shared/TopFade';
 const STICKY_HEADER = [0];
 const LIST_PADDING_WITH_FOOTER = 16;
 const LIST_PADDING_WITHOUT_FOOTER = 40;
-// Only the sides: the hero runs up under the status bar and pads its own top.
-const SIDE_EDGES: readonly Edge[] = ['left', 'right'];
 // Extra room between the status bar and the hero's title.
 const HERO_ROOM_UNDER_STATUS_BAR = 12;
+// Above the title of the empty list, as on the other tabs.
+const HEADER_GAP = 16;
 
 // The cart's route in the tab pager, under which it asks for its tint.
 const CART_ROUTE = 'Cart';
@@ -152,7 +152,7 @@ const CartScreen = (): ReactElement => {
 
         if (cart.items.length === 0) {
             return (
-                <View style={[styles.empty, { paddingTop: topInset }]}>
+                <View style={[styles.empty, { paddingTop: topInset + HEADER_GAP }]}>
                     <ScreenHeader title={t('title')} />
                     <EmptyState
                         title={t('nothingToBuy')}
@@ -261,6 +261,7 @@ const CartScreen = (): ReactElement => {
     };
 
     return (
+        // Only the sides: the hero runs up under the status bar and pads its own top.
         <SafeAreaView testID="screen-cart" edges={SIDE_EDGES} style={[styles.container, { backgroundColor: colors.background }]}>
             <StatusBar
                 barStyle={isDarkMode ? 'light-content' : 'dark-content'}

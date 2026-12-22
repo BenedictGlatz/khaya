@@ -67,13 +67,6 @@ describe('SettingsScreen', () => {
         }
     });
 
-    it('goes back to the tabs underneath from the tab bar (#378)', async () => {
-        const { getByTestId } = renderScreen('general');
-        await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
-        fireEvent.press(getByTestId('tab-planner'));
-        expect(navigation.popTo).toHaveBeenCalledWith('Tabs', { screen: 'Diet' });
-    });
-
     it('has the language under Appearance and the cards of Start on a page of their own (#377)', async () => {
         const appearance = renderScreen('appearance');
         expect(appearance.getByTestId('language-de')).toBeTruthy();

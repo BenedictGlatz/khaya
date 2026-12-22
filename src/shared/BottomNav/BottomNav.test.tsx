@@ -37,7 +37,7 @@ describe('BottomNav', () => {
         );
         const bar = toJSON();
         if (!bar || Array.isArray(bar)) throw new Error('one root expected');
-        expect(bar.props.style).toContainEqual({ paddingBottom: 22 });
+        expect(bar.props.style).toContainEqual({ paddingBottom: 56 });
         await waitFor(() => expect(loadTabOrder).toHaveBeenCalled());
     });
 

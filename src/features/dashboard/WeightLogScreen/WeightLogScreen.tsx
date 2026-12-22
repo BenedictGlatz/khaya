@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
+import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import type { RootScreenProps } from '@navigation/types';
 import type { WeightEntry } from '@core/storage/types';
 import { TOP_FADE_HEIGHT } from '@core/constants';
@@ -18,6 +19,7 @@ import Card from '@shared/Card';
 import SectionHeader from '@shared/SectionHeader';
 import EmptyState from '@shared/EmptyState';
 import DatePickerModal from '@shared/DatePickerModal';
+import BottomBarSpace from '@shared/BottomBarSpace';
 import TopFade from '@shared/TopFade';
 import { PlusIcon } from '@shared/icons';
 import WeighInRow from '@features/dashboard/WeighInRow';
@@ -86,7 +88,7 @@ const WeightLogScreen = ({ navigation }: RootScreenProps<'WeightLog'>): ReactEle
     const subtitle = log.lastEntry ? t('subtitle', { count: log.count, weight: formatWeight(log.lastEntry.weight) }) : undefined;
 
     return (
-        <SafeAreaView testID="screen-weight-log" style={styles.container}>
+        <SafeAreaView edges={TAB_SCREEN_EDGES} testID="screen-weight-log" style={styles.container}>
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
             <View style={styles.header}>
@@ -97,7 +99,7 @@ const WeightLogScreen = ({ navigation }: RootScreenProps<'WeightLog'>): ReactEle
                 />
             </View>
 
-            <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+            <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
                 <Button
                     title={t('add')}
                     icon={<PlusIcon color={colors.onPrimary} size={22} strokeWidth={2.6} />}
@@ -131,6 +133,7 @@ const WeightLogScreen = ({ navigation }: RootScreenProps<'WeightLog'>): ReactEle
                     <Text style={styles.footnote}>{t('footnote')}</Text>
                 )}
             </ScrollView>
+            <BottomBarSpace />
 
             <WeightInputModal
                 visible={openDialog === 'add'}
@@ -197,6 +200,9 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         paddingHorizontal: PAGE_PADDING,
         paddingTop: 16,
         paddingBottom: 16,
+    },
+    scroll: {
+        flex: 1,
     },
     content: {
         paddingHorizontal: PAGE_PADDING,

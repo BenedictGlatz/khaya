@@ -11,8 +11,7 @@ import Card from '@shared/Card';
 import SectionHeader from '@shared/SectionHeader';
 import SegmentedControl from '@shared/SegmentedControl';
 import BackButton from '@shared/BackButton';
-import BottomNav from '@shared/BottomNav';
-import { tabOpener } from '@navigation/openTab';
+import BottomBarSpace from '@shared/BottomBarSpace';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
@@ -43,8 +42,6 @@ const ProfileSetupScreen = ({ navigation }: RootScreenProps<'ProfileSetup'>): Re
     const styles = createStyles(colors);
     const form = useProfileForm();
     const { values, setField } = form;
-
-    const handleTabPress = tabOpener(navigation, 'home');
 
     const handleSave = async (): Promise<void> => {
         const outcome = await form.save();
@@ -170,7 +167,7 @@ const ProfileSetupScreen = ({ navigation }: RootScreenProps<'ProfileSetup'>): Re
                 <Button title={t('saveAndContinue')} onPress={handleSave} loading={form.saving} testID="profile-save" />
             </View>
 
-            {form.isFirstSetup ? null : <BottomNav activeTab="home" fade={false} onTabPress={handleTabPress} />}
+            {form.isFirstSetup ? null : <BottomBarSpace fade={false} />}
             {/* Content scrolled up fades out under the status bar; drawn by the screen, so it moves with a swipe. */}
             <TopFade />
         </SafeAreaView>

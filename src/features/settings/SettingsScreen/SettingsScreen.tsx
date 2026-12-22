@@ -10,8 +10,7 @@ import { useTranslations } from '@i18n/useTranslations';
 import { versionLabel } from '@core/constants/appVersion';
 import { syncAttention } from '@core/sync';
 import { useSyncSnapshot } from '@shared/useSyncSnapshot';
-import BottomNav from '@shared/BottomNav';
-import { tabOpener } from '@navigation/openTab';
+import BottomBarSpace from '@shared/BottomBarSpace';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import type { RootScreenProps } from '@navigation/types';
 import ScreenHeader from '@shared/ScreenHeader';
@@ -71,7 +70,6 @@ const SettingsScreen = ({ navigation, route }: RootScreenProps<'Settings'>): Rea
     const today = phaseDay(goalProfile.range, new Date());
     const phaseDayShown = goalProfile.phase !== 'maintenance' && today.day > 0 && !today.done ? today : null;
 
-    const handleTabPress = tabOpener(navigation, 'home');
 
     const openPage = (next: SettingsPage): void => {
         navigation.push('Settings', { page: next });
@@ -154,7 +152,7 @@ const SettingsScreen = ({ navigation, route }: RootScreenProps<'Settings'>): Rea
                 {renderContent()}
             </ScrollView>
 
-            <BottomNav activeTab="home" onTabPress={handleTabPress} />
+            <BottomBarSpace />
             {/* Content scrolled up fades out under the status bar; drawn by the screen, so it moves with a swipe. */}
             <TopFade />
         </SafeAreaView>

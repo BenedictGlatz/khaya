@@ -72,7 +72,7 @@ test('a settings page slides in from the right, and a tab slides the settings aw
     expect(lefts.some(left => left > 20)).toBe(true);
 
     // The tab bar leads back to the tabs underneath: the settings leave, and there is one planner.
-    await general.getByTestId('tab-planner').click();
+    await page.getByTestId('tab-planner').click();
     await expect(page.getByTestId('screen-diet')).toBeInViewport({ ratio: 0.9 });
     await expect(page.getByTestId('screen-settings-general')).toHaveCount(0);
     await expect(page.getByTestId('screen-diet')).toHaveCount(1);
@@ -130,7 +130,7 @@ for (const { tab, screen, side } of [
                 seen.push({ tab: leftOf(screenId) ?? NaN, settings: left });
                 requestAnimationFrame(look);
             };
-            document.querySelector<HTMLElement>(`[data-testid="screen-settings"] [data-testid="tab-${tabId}"]`)?.click();
+            document.querySelector<HTMLElement>(`[data-testid="tab-${tabId}"]`)?.click();
             requestAnimationFrame(look);
         }), { tabId: tab, screenId: screen });
 
@@ -155,7 +155,7 @@ test('the bar highlights the tab opened from the settings, round after round (#4
     // The pager rests about this long after the tap on Start, in ms.
     for (const pause of [500, 600, 700, 800, 900]) {
         await page.getByTestId('dashboard-settings').click();
-        await page.getByTestId('screen-settings').getByTestId('tab-dishes').click();
+        await page.getByTestId('tab-dishes').click();
         await expect(page.getByTestId('screen-settings')).toHaveCount(0);
         expect(await nameless()).toEqual(['tab-dishes']);
         await page.getByTestId('tab-home').click();
@@ -164,24 +164,40 @@ test('the bar highlights the tab opened from the settings, round after round (#4
     }
 });
 
-test('the bar stays at the same height in the settings and the profile (#423)', async ({ page, browserName }) => {
+test('there is one bar, which stands still while pages slide in and out (#423, #429)', async ({ page, browserName }) => {
     // Chromium can play the iPhone's safe area; WebKit runs without one.
-    if (browserName === 'chromium') {
+    const isChromium = browserName === 'chromium';
+    if (isChromium) {
         const devtools = await page.context().newCDPSession(page);
         await devtools.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 47, bottom: 34 } });
     }
     await openApp(page);
-    const heightOfBar = async (screen?: string): Promise<number> => {
-        const tab = (screen ? page.getByTestId(screen) : page).getByTestId('tab-home');
-        return (await tab.boundingBox())?.y ?? NaN;
-    };
-    const onStart = await heightOfBar();
-
+    // Every place the bar takes from here on, frame by frame.
+    await page.evaluate(() => {
+        const places = new Set<string>();
+        (window as unknown as { places: Set<string> }).places = places;
+        const note = (): void => {
+            const bars = Array.from(document.querySelectorAll('[data-testid="tab-home"]'));
+            places.add(bars.map(bar => { const { x, y } = bar.getBoundingClientRect(); return `${Math.round(x)},${Math.round(y)}`; }).join(' '));
+            requestAnimationFrame(note);
+        };
+        note();
+    });
     await page.getByTestId('dashboard-settings').click();
-    await expect.poll(() => heightOfBar('screen-settings')).toBeCloseTo(onStart, 0);
+    await settled(page.getByTestId('screen-settings'));
     await page.getByTestId('settings-open-goals').click();
     await page.getByTestId('goals-edit-profile').click();
-    await expect(page.getByTestId('profile-save')).toBeInViewport();
-    const inProfile = page.getByTestId('tab-home').last();
-    await expect.poll(async () => (await inProfile.boundingBox())?.y).toBeCloseTo(onStart, 0);
+    await settled(page.getByTestId('profile-save'));
+
+    // The page ends above the bar: the save button is not under it.
+    const save = await page.getByTestId('profile-save').boundingBox();
+    const tab = await page.getByTestId('tab-home').boundingBox();
+    expect((save?.y ?? 0) + (save?.height ?? 0)).toBeLessThanOrEqual(tab?.y ?? 0);
+    // 56 points above the edge of an iPhone; the tab is 5 points inside the bar.
+    if (isChromium) expect((page.viewportSize()?.height ?? 0) - (tab?.y ?? 0) - (tab?.height ?? 0)).toBeCloseTo(56 + 5, 0);
+
+    await page.getByTestId('tab-dishes').click();
+    await expect(page.getByTestId('screen-dishes')).toBeInViewport({ ratio: 0.9 });
+    await expect(page.getByTestId('screen-profile-setup')).toHaveCount(0);
+    expect(await page.evaluate(() => (window as unknown as { places: Set<string> }).places.size)).toBe(1);
 });
