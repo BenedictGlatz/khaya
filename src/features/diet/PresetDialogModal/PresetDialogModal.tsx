@@ -45,7 +45,7 @@ const PresetDialogModal = ({ dialog, onDismiss }: PresetDialogModalProps): React
     const styles = createStyles(colors);
     const kind = dialog?.kind ?? 'notice';
     const danger = kind === 'delete';
-    const iconColor = danger ? colors.error : colors.primaryText;
+    const iconColor = danger ? colors.errorText : colors.primaryText;
     let icon: ReactElement | undefined;
     if (kind === 'load') icon = <LoadIcon color={iconColor} size={24} />;
     else if (kind === 'delete') icon = <TrashIcon color={iconColor} size={24} />;

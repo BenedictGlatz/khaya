@@ -48,9 +48,9 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         fontFamily: FONT_FAMILY.body800,
         fontSize: 15,
     },
-    protein: { color: colors.protein },
-    carbs: { color: colors.carbs },
-    fat: { color: colors.fat },
+    protein: { color: colors.proteinText },
+    carbs: { color: colors.carbsText },
+    fat: { color: colors.fatText },
 });
 
 export default MacroLine;

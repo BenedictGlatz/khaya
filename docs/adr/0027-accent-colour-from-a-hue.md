@@ -35,6 +35,15 @@ text on a fill or an accent text on a card must stay readable (WCAG AA, 4.5 : 1)
 - Colours that never were the accent (macros, phases, warnings) are fixed and may sit close to
   some accents (a pink accent near the protein colour). That is accepted.
 
+## Amendment (2026-12-22, #376): light mode is pastel
+
+The light palette was too strong next to its cream page, so in light mode the derived fill is a
+pastel (saturation 61 %, lightness from 72 %, lifted until its luminance reaches 0.52, since blue
+and red look darker than lime at the same lightness) and the accent text is less saturated. The same split into a
+soft fill and a deeper text shade now exists for the warning, the error and the macros
+(`warningText`, `errorText`, `proteinText`, …); in dark mode both are the same colour, so nothing
+changes there. A unit test checks every text shade for AA contrast in both modes.
+
 ## Alternatives considered
 
 - **Four preset accents** (the first idea in #256): simpler, but not what the design asks for.

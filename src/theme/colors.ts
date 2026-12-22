@@ -28,17 +28,28 @@ export interface ThemeColors {
     textSecondary: string;
     textMuted: string;
     success: string;
-    /** "Too much": over the calorie target. */
+    /** "Too much" or "running low", as a fill: the bar over the calorie target, a low stock. */
     warning: string;
+    /** The warning as text or an icon on a card. */
+    warningText: string;
     /** A soft wash of the warning colour, behind an amber icon. */
     warningSoft: string;
-    /** Errors and delete buttons. */
+    /** Errors and delete buttons, as a fill. */
     error: string;
+    /** The error as text, an icon or a line on a card. */
+    errorText: string;
+    /** Text drawn on an `error` fill. */
+    onError: string;
     /** A soft wash of the error colour, behind a red icon. */
     errorSoft: string;
+    /** The macros as fills: their bars. */
     protein: string;
     carbs: string;
     fat: string;
+    /** The macros as text on a card. In dark mode the fills read well enough to be the same. */
+    proteinText: string;
+    carbsText: string;
+    fatText: string;
     overlay: string;
     /** The branch the chameleon walks along on the goal-phase card. */
     branch: string;
@@ -67,13 +78,19 @@ export const darkTheme: ThemeColors = {
 
     success: '#22C55E',
     warning: '#F2B455',
+    warningText: '#F2B455',
     warningSoft: 'rgba(242, 180, 85, 0.16)',
     error: '#FF8A80',
+    errorText: '#FF8A80',
+    onError: '#131210',
     errorSoft: 'rgba(255, 138, 128, 0.16)',
 
     protein: '#F59DBB',
     carbs: '#8DB7FF',
     fat: '#F2C46D',
+    proteinText: '#F59DBB',
+    carbsText: '#8DB7FF',
+    fatText: '#F2C46D',
 
     overlay: 'rgba(0, 0, 0, 0.55)',
 
@@ -81,39 +98,45 @@ export const darkTheme: ThemeColors = {
     leaf: '#7FA372',
 };
 
-/** Light theme color palette. */
+/** Light theme color palette: pastel fills on cream, with deeper shades of them for text (#376). */
 export const lightTheme: ThemeColors = {
-    primary: '#9BD23C', // Lime, a shade deeper for a light page
-    primaryText: '#3D6A00',
-    onPrimary: '#172200',
-    primarySoft: 'rgba(155, 210, 60, 0.24)',
+    primary: '#C8E38C', // Pastel lime
+    primaryText: '#527021',
+    onPrimary: '#29380B',
+    primarySoft: 'rgba(200, 227, 140, 0.36)',
 
-    background: '#F4F1EA',
-    surface: '#FFFFFF',
-    surfaceLight: '#F3F0E9',
-    navBar: '#FFFFFF',
-    line: '#E6E1D7',
-    edge: '#EAE6DD',
-    track: '#ECE7DC',
+    background: '#F9F4EA',
+    surface: '#FFFDF9',
+    surfaceLight: '#F7F1E6',
+    navBar: '#FFFDF9',
+    line: '#ECE4D6',
+    edge: '#EFE8DB',
+    track: '#F0E9DC',
 
-    text: '#1C1A16',
-    textSecondary: '#4A463E',
-    textMuted: '#6B665B',
+    text: '#332E27',
+    textSecondary: '#5A5348',
+    textMuted: '#736B5E',
 
-    success: '#16A34A',
-    warning: '#9A5A00',
-    warningSoft: 'rgba(154, 90, 0, 0.12)',
-    error: '#B42318',
-    errorSoft: 'rgba(180, 35, 24, 0.12)',
+    success: '#A9D8B0',
+    warning: '#F5C99A',
+    warningText: '#99592B',
+    warningSoft: 'rgba(245, 201, 154, 0.32)',
+    error: '#F2B0A8',
+    errorText: '#AD4A44',
+    onError: '#4A1A16',
+    errorSoft: 'rgba(242, 176, 168, 0.30)',
 
-    protein: '#B8336A',
-    carbs: '#2D63C8',
-    fat: '#9A6200',
+    protein: '#F3B3C8',
+    carbs: '#B0C9F2',
+    fat: '#F4D698',
+    proteinText: '#A64A6D',
+    carbsText: '#486CAB',
+    fatText: '#85641F',
 
-    overlay: 'rgba(28, 26, 22, 0.35)',
+    overlay: 'rgba(51, 46, 39, 0.38)',
 
-    branch: '#A88466',
-    leaf: '#6E9A62',
+    branch: '#C2A48A',
+    leaf: '#A5C79A',
 };
 
 // Deliberately no default export. A frozen `colors = darkTheme` used to be

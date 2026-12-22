@@ -50,7 +50,7 @@ const WeighInRow = ({ entry, divided, onEdit, onDelete }: WeighInRowProps): Reac
             <View style={styles.dayColumn}>
                 <Text style={styles.day}>{dayText}</Text>
                 <View style={styles.sourceRow}>
-                    {source === 'health' ? <HeartIcon color={colors.error} /> : <HandIcon color={colors.textSecondary} />}
+                    {source === 'health' ? <HeartIcon color={colors.errorText} /> : <HandIcon color={colors.textSecondary} />}
                     <Text style={styles.source}>{t(source)}</Text>
                     {entry.bodyFat ? (
                         <Text style={styles.source} testID={`weigh-in-body-fat-${entry.date}`}>

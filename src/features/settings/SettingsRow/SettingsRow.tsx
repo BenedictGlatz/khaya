@@ -13,7 +13,7 @@ const ROW_MIN_HEIGHT = 72;
 
 /** Props of {@link SettingsRow}. */
 export interface SettingsRowProps {
-    /** The icon on the round wash, drawn in `colors.primaryText`, or `colors.error` for a danger row. */
+    /** The icon on the round wash, drawn in `colors.primaryText`, or `colors.errorText` for a danger row. */
     icon: ReactNode;
     title: string;
     /** A line under the title on what the row does. */
@@ -96,7 +96,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         color: colors.text,
     },
     dangerTitle: {
-        color: colors.error,
+        color: colors.errorText,
     },
     hint: {
         fontFamily: FONT_FAMILY.body700,

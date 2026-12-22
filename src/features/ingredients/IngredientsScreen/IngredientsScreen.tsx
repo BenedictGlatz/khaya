@@ -229,7 +229,7 @@ const IngredientsScreen = (): ReactElement => {
             <ConfirmModal
                 visible={pendingDelete !== null}
                 danger
-                icon={<TrashIcon color={colors.error} size={24} />}
+                icon={<TrashIcon color={colors.errorText} size={24} />}
                 title={t('deleteTitle', { count: pendingDelete?.ids.length ?? 0 })}
                 message={pendingDelete?.message ?? ''}
                 confirmText={t('common:delete')}

@@ -148,7 +148,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         color: colors.textMuted,
     },
     problem: {
-        color: colors.warning,
+        color: colors.warningText,
     },
 });
 

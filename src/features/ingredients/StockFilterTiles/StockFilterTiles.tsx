@@ -69,7 +69,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     tileSelected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
     count: { fontFamily: FONT_FAMILY.display700, fontSize: 28, lineHeight: 32, color: colors.text },
-    countWarning: { color: colors.warning },
+    countWarning: { color: colors.warningText },
     label: { fontFamily: FONT_FAMILY.body800, fontSize: 13, color: colors.textSecondary },
 });
 

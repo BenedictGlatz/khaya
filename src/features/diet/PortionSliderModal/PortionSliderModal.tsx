@@ -125,7 +125,7 @@ const PortionSliderModal = ({ meal, dish, ingredients, onClose, onSave, onRemove
                     compact
                     variant="ghost"
                     title={t('remove')}
-                    icon={<TrashIcon color={colors.error} size={18} />}
+                    icon={<TrashIcon color={colors.errorText} size={18} />}
                     onPress={onRemove}
                     textStyle={styles.removeText}
                     testID="portion-remove"
@@ -175,7 +175,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         maxHeight: 360,
     },
     removeText: {
-        color: colors.error,
+        color: colors.errorText,
     },
 });
 

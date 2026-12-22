@@ -58,8 +58,8 @@ const SettingsMenu = ({ onOpen, showWebPages, cloudAttention, version }: Setting
     // How the sync stands, in the colour of the cloud row's dot.
     const syncState = {
         none: { color: colors.primaryText, label: t('syncDone') },
-        waiting: { color: colors.warning, label: t('syncWaitingShort') },
-        action: { color: colors.error, label: t('syncActionShort') },
+        waiting: { color: colors.warningText, label: t('syncWaitingShort') },
+        action: { color: colors.errorText, label: t('syncActionShort') },
     }[cloudAttention];
 
     // One row: the page's icon, title, what it holds, and an arrow (the cloud
@@ -77,7 +77,7 @@ const SettingsMenu = ({ onOpen, showWebPages, cloudAttention, version }: Setting
             <SettingsRow
                 key={page}
                 testID={`settings-open-${page}`}
-                icon={<Icon color={danger ? colors.error : colors.primaryText} size={22} />}
+                icon={<Icon color={danger ? colors.errorText : colors.primaryText} size={22} />}
                 title={t(page)}
                 hint={danger ? undefined : t(`${page}Hint`)}
                 onPress={() => onOpen(page)}

@@ -41,7 +41,7 @@ const ResetSettings = ({ actions }: ResetSettingsProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     const styles = createStyles(colors);
-    const trash = <TrashIcon color={colors.error} size={ICON_SIZE} />;
+    const trash = <TrashIcon color={colors.errorText} size={ICON_SIZE} />;
 
     return (
         <View>

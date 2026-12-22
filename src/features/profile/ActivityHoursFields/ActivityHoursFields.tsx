@@ -72,7 +72,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         color: colors.primaryText,
     },
     totalInvalid: {
-        color: colors.warning,
+        color: colors.warningText,
     },
     row: {
         flexDirection: 'row',
