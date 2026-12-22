@@ -8,7 +8,8 @@ const HOURS_PER_DAY = 24;
 // Floating-point slack when comparing a day's hours with 24.
 const HOURS_TOLERANCE = 0.001;
 const DAYS_IN_WEEK = 7;
-const ACTIVITY_NAMES = ['sleep', 'sitLie', 'sit', 'sitWalk', 'walkStand', 'stressful'] as const satisfies readonly (keyof ActivityHours)[];
+/** The six activities a day's hours are split into. */
+export const ACTIVITY_NAMES = ['sleep', 'sitLie', 'sit', 'sitWalk', 'walkStand', 'stressful'] as const satisfies readonly (keyof ActivityHours)[];
 
 /** The kinds of day, in the order the app offers them. */
 export const DAY_TYPES = ['normal', 'training', 'rest'] as const;
@@ -26,11 +27,17 @@ export interface ActivityWeek {
     days: DayType[];
 }
 
-/** A day whose target is asked for: its date, and the kind the user made it, if they did. */
-export interface TargetDay {
+/** What the user changed about a day's activity, each null while it follows the profile. */
+export interface DayActivity {
+    /** The kind of day, wins over the weekday's kind, such as a training left out. */
+    type?: DayType | null;
+    /** The day's own hours, win over those of its kind (#420). */
+    hours?: ActivityHours | null;
+}
+
+/** A day whose target is asked for: its date, and what the user changed about it. */
+export interface TargetDay extends DayActivity {
     date: ISODate;
-    /** Wins over the weekday's kind, such as a training left out. */
-    chosen?: DayType | null;
 }
 
 /**
@@ -40,8 +47,12 @@ export interface TargetDay {
  */
 export const readDayType = (value: unknown): DayType | null => DAY_TYPES.find(type => type === value) ?? null;
 
-// Stored hours that make up a whole day, or null.
-const readHours = (stored: unknown): ActivityHours | null => {
+/**
+ * Reads stored activity hours.
+ * @param stored - Whatever was stored
+ * @returns The hours, or null when they do not make up a whole day
+ */
+export const readActivityHours = (stored: unknown): ActivityHours | null => {
     if (typeof stored !== 'object' || stored === null) return null;
     const hours: ActivityHours = { sleep: 0, sitLie: 0, sit: 0, sitWalk: 0, walkStand: 0, stressful: 0 };
     let total = 0;
@@ -62,8 +73,8 @@ const readHours = (stored: unknown): ActivityHours | null => {
 export const readActivityWeek = (stored: unknown): ActivityWeek | null => {
     if (typeof stored !== 'object' || stored === null) return null;
     const { on, training, rest, days } = stored as Record<string, unknown>;
-    const trainingHours = readHours(training);
-    const restHours = readHours(rest);
+    const trainingHours = readActivityHours(training);
+    const restHours = readActivityHours(rest);
     if (!trainingHours || !restHours) return null;
     const kinds: DayType[] = [];
     for (let weekday = 0; weekday < DAYS_IN_WEEK; weekday++) {
@@ -89,7 +100,7 @@ export const activeActivityWeek = (profile: UserProfile | null): ActivityWeek | 
  * @returns What the user made of it, else its weekday's kind
  */
 export const dayTypeOn = (week: ActivityWeek | null, day: TargetDay): DayType =>
-    (week ? day.chosen ?? week.days[weekdayOf(day.date)] ?? 'normal' : 'normal');
+    (week ? day.type ?? week.days[weekdayOf(day.date)] ?? 'normal' : 'normal');
 
 /**
  * The activity hours to work a target out from.
@@ -99,6 +110,7 @@ export const dayTypeOn = (week: ActivityWeek | null, day: TargetDay): DayType =>
  */
 export const activityHoursFor = (profile: UserProfile, day: TargetDay | null): ActivityHours | null => {
     const week = activeActivityWeek(profile);
+    if (day?.hours) return day.hours;
     const normal = profile.activities;
     if (!week || !normal) return normal;
     const hoursOf = (type: DayType): ActivityHours => (type === 'normal' ? normal : week[type]);
@@ -110,3 +122,47 @@ export const activityHoursFor = (profile: UserProfile, day: TargetDay | null): A
     }
     return average;
 };
+
+/** How far one tap on today's − or + moves an activity, in hours. */
+export const DAY_ACTIVITY_STEP_HOURS = 0.5;
+const SITTING_NAMES = ['sit', 'sitLie', 'sitWalk'] as const;
+
+// Where the time for an activity comes from and goes to: the most of the other sitting, else, when there
+// is none left to take, the most of any other activity.
+const partnerOf = (hours: ActivityHours, name: keyof ActivityHours, takesTime: boolean): keyof ActivityHours | null => {
+    const mostOf = (names: readonly (keyof ActivityHours)[]): keyof ActivityHours | null => {
+        let most: keyof ActivityHours | null = null;
+        for (const other of names) {
+            if (other !== name && (most === null || hours[other] > hours[most])) most = other;
+        }
+        return most;
+    };
+    const sitting = mostOf(SITTING_NAMES);
+    if (!takesTime || (sitting && hours[sitting] > 0)) return sitting;
+    const any = mostOf(ACTIVITY_NAMES);
+    return any && hours[any] > 0 ? any : null;
+};
+
+/**
+ * Changes one activity of a day by a step (#420). The day stays 24 hours long: the time comes from
+ * sitting, or goes there.
+ * @param hours - The day's hours
+ * @param name - The activity
+ * @param direction - 1 for more of it, -1 for less
+ * @returns The new hours, the same ones when there is nothing to move
+ */
+export const stepDayActivity = (hours: ActivityHours, name: keyof ActivityHours, direction: 1 | -1): ActivityHours => {
+    const partner = partnerOf(hours, name, direction === 1);
+    if (!partner) return hours;
+    const moved = Math.min(DAY_ACTIVITY_STEP_HOURS, direction === 1 ? hours[partner] : hours[name]) * direction;
+    return moved === 0 ? hours : { ...hours, [name]: hours[name] + moved, [partner]: hours[partner] - moved };
+};
+
+/**
+ * Whether two days are split into the same hours.
+ * @param one - A day's hours
+ * @param other - Another day's hours
+ * @returns True when every activity takes as long
+ */
+export const sameActivityHours = (one: ActivityHours, other: ActivityHours): boolean =>
+    ACTIVITY_NAMES.every(name => Math.abs(one[name] - other[name]) <= HOURS_TOLERANCE);

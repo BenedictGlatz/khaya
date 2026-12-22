@@ -5,8 +5,8 @@ import {
 import { ensureDbInitialized } from './ensureDb';
 import type { DailyData, ISODate } from '../types';
 import { readCaffeineIntakes } from '@core/calculations/caffeine';
-import { readDayType } from '@core/calculations/activityWeek';
-import type { DayType } from '@core/calculations/activityWeek';
+import { readActivityHours, readDayType } from '@core/calculations/activityWeek';
+import type { DayActivity } from '@core/calculations/activityWeek';
 import type { CaffeineIntake } from '@core/calculations/caffeine';
 import { toLocalISODate } from '@core/utils/dates';
 import { readStressLevel } from '@core/utils/stress';
@@ -94,29 +94,29 @@ export const loadSaunaDay = async (date: ISODate): Promise<boolean | null> => {
 export const saveSaunaDay = (date: ISODate, isSaunaDay: boolean): Promise<boolean> =>
     changeDay(date, { saunaDay: isSaunaDay });
 
-// ==================== KIND OF DAY ====================
+// ==================== ACTIVITY ====================
 
 /**
- * The days the user made another kind than their weekday is, such as a training left out (#401).
- * @returns The chosen kind by day
+ * What the user changed about days' activity: another kind of day (#401), or hours of their own (#420).
+ * @returns The changes by day; a day without any is left out
  */
-export const loadDayTypes = async (): Promise<Partial<Record<ISODate, DayType>>> => {
-    const chosen: Partial<Record<ISODate, DayType>> = {};
+export const loadDayActivities = async (): Promise<Partial<Record<ISODate, DayActivity>>> => {
+    const changed: Partial<Record<ISODate, DayActivity>> = {};
     for (const [date, day] of Object.entries(await loadAllDailyData())) {
-        const type = readDayType(day.dayType);
-        if (type) chosen[date] = type;
+        const activity = { type: readDayType(day.dayType), hours: readActivityHours(day.activityHours) };
+        if (activity.type || activity.hours) changed[date] = activity;
     }
-    return chosen;
+    return changed;
 };
 
 /**
- * Makes a day another kind than its weekday is.
+ * Saves what the user changed about a day's activity.
  * @param date - Date in 'YYYY-MM-DD' format
- * @param type - The kind, or null to follow the weekday again
+ * @param activity - The kind and the hours, each null to follow the profile
  * @returns Save result
  */
-export const saveDayType = (date: ISODate, type: DayType | null): Promise<boolean> =>
-    changeDay(date, { dayType: type ?? undefined });
+export const saveDayActivity = (date: ISODate, activity: DayActivity): Promise<boolean> =>
+    changeDay(date, { dayType: activity.type ?? undefined, activityHours: activity.hours ?? undefined });
 
 // ==================== STRESS ====================
 

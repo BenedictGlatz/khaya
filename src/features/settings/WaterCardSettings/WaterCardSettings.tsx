@@ -7,8 +7,8 @@ import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
 import { MIN_TOUCH_TARGET } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
-import { SAUNA_EXTRA_GLASSES, WATER_GOAL_LIMITS } from '@core/constants';
-import { loadBodyWeight, loadSaunaDaysOn, loadSaunaWeekdays, loadWaterGoal, saveSaunaDaysOn, saveSaunaWeekdays, saveWaterGoal } from '@core/storage';
+import { EXTRA_GLASSES_PER_STRENUOUS_HOUR, SAUNA_EXTRA_GLASSES, WATER_GOAL_LIMITS } from '@core/constants';
+import { loadBodyWeight, loadSaunaDaysOn, loadSaunaWeekdays, loadWaterActivityOn, loadWaterGoal, saveSaunaDaysOn, saveSaunaWeekdays, saveWaterActivityOn, saveWaterGoal } from '@core/storage';
 import { clampWaterGoal, formatLitres, recommendedWaterGlasses } from '@core/utils/water';
 import { toggleWeekday } from '@core/utils/weekdays';
 import DayChips, { WEEKDAYS_FROM_MONDAY } from '@shared/DayChips';
@@ -21,7 +21,8 @@ const WEEKDAY_CHIP_SIZE = 36;
 
 /**
  * The water card's own settings (#368): the daily goal in litres, which follows the amount
- * recommended for the body weight until it is changed and can be set back to it, and whether the
+ * recommended for the body weight until it is changed and can be set back to it, whether
+ * the day's strenuous hours raise it (#421), and whether the
  * card offers sauna days, with the weekdays that are one every week (#399). Each change is saved at once.
  * @returns The rows
  */
@@ -32,17 +33,19 @@ const WaterCardSettings = (): ReactElement => {
     // Null while the goal follows the recommendation.
     const [ownGoal, setOwnGoal] = useState<number | null>(null);
     const [recommended, setRecommended] = useState(() => recommendedWaterGlasses(null));
+    const [activityOn, setActivityOn] = useState(true);
     const [saunaDaysOn, setSaunaDaysOn] = useState(false);
     const [saunaWeekdays, setSaunaWeekdays] = useState<number[]>([]);
 
     useEffect(() => {
         let active = true;
-        void Promise.all([loadWaterGoal(), loadBodyWeight(), loadSaunaDaysOn(), loadSaunaWeekdays()]).then(([storedGoal, weight, saunaOn, weekdays]) => {
+        void Promise.all([loadWaterGoal(), loadBodyWeight(), loadSaunaDaysOn(), loadSaunaWeekdays(), loadWaterActivityOn()]).then(([storedGoal, weight, saunaOn, weekdays, countsActivity]) => {
             if (!active) return;
             setOwnGoal(storedGoal);
             setRecommended(recommendedWaterGlasses(weight));
             setSaunaDaysOn(saunaOn);
             setSaunaWeekdays(weekdays);
+            setActivityOn(countsActivity);
         });
         return () => { active = false; };
     }, []);
@@ -52,6 +55,10 @@ const WaterCardSettings = (): ReactElement => {
     const changeGoal = (next: number | null): void => {
         setOwnGoal(next);
         void saveWaterGoal(next);
+    };
+    const changeActivity = (isOn: boolean): void => {
+        setActivityOn(isOn);
+        void saveWaterActivityOn(isOn);
     };
     const changeSaunaDays = (isOn: boolean): void => {
         setSaunaDaysOn(isOn);
@@ -87,6 +94,21 @@ const WaterCardSettings = (): ReactElement => {
                 </TouchableOpacity>
             )}
             <StudyNote topic="water" />
+            <View style={styles.row}>
+                <View style={styles.texts}>
+                    <Text style={styles.label}>{t('activity')}</Text>
+                    <SettingHint style={styles.hint}>{t('activityHint', { litres: litres(EXTRA_GLASSES_PER_STRENUOUS_HOUR) })}</SettingHint>
+                </View>
+                <Switch
+                    value={activityOn}
+                    onValueChange={changeActivity}
+                    trackColor={{ false: colors.switchTrack, true: colors.primary }}
+                    thumbColor={colors.switchThumb}
+                    {...{ activeThumbColor: colors.switchThumb }}
+                    accessibilityLabel={t('activity')}
+                    testID="water-counts-activity"
+                />
+            </View>
             <View style={styles.row}>
                 <View style={styles.texts}>
                     <Text style={styles.label}>{t('saunaDays')}</Text>

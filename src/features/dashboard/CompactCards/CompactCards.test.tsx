@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { ThemeProvider } from '@theme/ThemeContext';
 import { loadWeightHistory } from '@core/storage';
-import { CaffeineTile, StressTile, TodayTile, WaterTile, WeightTile } from './index';
+import { ActivityTile, CaffeineTile, StressTile, TodayTile, WaterTile, WeightTile } from './index';
 
 const renderTile = (tile: ReactElement) => render(<ThemeProvider>{tile}</ThemeProvider>);
 
@@ -39,5 +39,17 @@ describe('the small tiles of Start', () => {
         const { findByText, getByText } = renderTile(<WeightTile initialWeight={0} onPress={jest.fn()} />);
         expect(await findByText('80 common:kg')).toBeTruthy();
         expect(getByText('CompactCards:change')).toBeTruthy();
+    });
+
+    it('shows the strenuous hours or the kind of day, and what a change does (#420)', () => {
+        const usual = {
+            hours: { sleep: 8, sitLie: 0, sit: 9, sitWalk: 3, walkStand: 2, stressful: 2 },
+            type: null, changed: false, calorieChange: 0, setType: jest.fn(), setHours: jest.fn(), reset: jest.fn(),
+        };
+        expect(renderTile(<ActivityTile activity={usual} onPress={jest.fn()} />).getByText('CompactCards:strenuous')).toBeTruthy();
+        const changed = renderTile(<ActivityTile activity={{ ...usual, type: 'rest', changed: true, calorieChange: -200 }} onPress={jest.fn()} />);
+        expect(changed.getByText('ActivityCard:rest')).toBeTruthy();
+        expect(changed.getByText('CompactCards:kcalToday')).toBeTruthy();
+        expect(renderTile(<ActivityTile activity={null} onPress={jest.fn()} />).getByText('CompactCards:noActivity')).toBeTruthy();
     });
 });

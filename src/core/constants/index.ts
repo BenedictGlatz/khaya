@@ -224,6 +224,12 @@ export const DEFAULT_WATER_GOAL_GLASSES = 8;
 /** How many glasses more to drink on a sauna day: 1 l, a rule of thumb for what is sweated out (#368). */
 export const SAUNA_EXTRA_GLASSES = 4;
 
+/** How many glasses more to drink per strenuous hour of the day: 0.5 l, a rule of thumb; how much people sweat varies widely (#421). */
+export const EXTRA_GLASSES_PER_STRENUOUS_HOUR = 2;
+
+/** The most the day's activity adds to the water goal, in glasses: 2 l. */
+export const MAX_ACTIVITY_EXTRA_GLASSES = 8;
+
 /** Filling up to the goal on a long press: the time from one glass to the next, in ms. */
 export const WATER_FILL_STEP_MS = 110;
 

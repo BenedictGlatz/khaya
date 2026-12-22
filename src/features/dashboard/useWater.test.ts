@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react-native';
-import { loadBodyWeight, loadSaunaDay, loadSaunaDaysOn, loadSaunaWeekdays, loadWaterGlasses, loadWaterGoal, saveSaunaDay, saveWaterGlasses } from '@core/storage';
+import { loadBodyWeight, loadSaunaDay, loadSaunaDaysOn, loadSaunaWeekdays, loadWaterActivityOn, loadWaterGlasses, loadWaterGoal, saveSaunaDay, saveWaterGlasses } from '@core/storage';
 import { useWater } from './useWater';
 
 const DATE = '2026-12-20';
@@ -41,6 +41,16 @@ describe('useWater', () => {
         act(() => result.current.toggleSaunaDay());
         expect(result.current.goal).toBe(14);
         expect(saveSaunaDay).toHaveBeenCalledWith(DATE, true);
+    });
+
+    it('asks for more on a strenuous day, unless switched off (#421)', async () => {
+        const { result } = renderHook(() => useWater(DATE, 1.5));
+        await act(() => result.current.reload());
+        expect(result.current).toMatchObject({ goal: 11, activityExtra: 3 });
+
+        jest.mocked(loadWaterActivityOn).mockResolvedValueOnce(false);
+        await act(() => result.current.reload());
+        expect(result.current).toMatchObject({ goal: 8, activityExtra: 0 });
     });
 
     it('ignores the mark of a sauna day while the card does not offer them', async () => {

@@ -1,4 +1,4 @@
-import { activityHoursFor, dayTypeOn, readActivityWeek } from './activityWeek';
+import { activityHoursFor, dayTypeOn, readActivityWeek, sameActivityHours, stepDayActivity } from './activityWeek';
 import { dailyTargets, profileTdee } from './dailyTargets';
 import { normalizeProfileSettings } from './calculations';
 import type { UserProfile } from '@core/storage/types';
@@ -30,16 +30,16 @@ describe('the hours of a day', () => {
         const profile = profileWith(WEEK);
         expect(activityHoursFor(profile, { date: MONDAY })).toEqual(TRAINING);
         expect(activityHoursFor(profile, { date: SUNDAY })).toEqual(REST);
-        expect(activityHoursFor(profile, { date: MONDAY, chosen: 'rest' })).toEqual(REST);
-        expect(activityHoursFor(profile, { date: MONDAY, chosen: 'normal' })).toEqual(NORMAL);
+        expect(activityHoursFor(profile, { date: MONDAY, type: 'rest' })).toEqual(REST);
+        expect(activityHoursFor(profile, { date: MONDAY, type: 'normal' })).toEqual(NORMAL);
     });
 
     it('are the same every day without a week, or with it switched off', () => {
         for (const week of [undefined, { ...WEEK, on: false }]) {
-            expect(activityHoursFor(profileWith(week), { date: MONDAY, chosen: 'rest' })).toEqual(NORMAL);
+            expect(activityHoursFor(profileWith(week), { date: MONDAY, type: 'rest' })).toEqual(NORMAL);
             expect(activityHoursFor(profileWith(week), null)).toEqual(NORMAL);
         }
-        expect(dayTypeOn(null, { date: MONDAY, chosen: 'training' })).toBe('normal');
+        expect(dayTypeOn(null, { date: MONDAY, type: 'training' })).toBe('normal');
     });
 });
 
@@ -53,5 +53,27 @@ describe('the targets of a day', () => {
         const average = week.reduce((sum, calories) => sum + calories, 0) / 7;
         expect(Math.abs(dailyTargets(profile, 80, 'maintenance').calories - average)).toBeLessThan(3);
         expect(profileTdee(profile, 80, null)).toBeGreaterThan(0);
+    });
+});
+
+describe('the hours of a single day (#420)', () => {
+    it('win over the weekday and its kind, also without a week', () => {
+        const lazy = { ...NORMAL, sit: 11, stressful: 0 };
+        expect(activityHoursFor(profileWith(WEEK), { date: MONDAY, type: 'training', hours: lazy })).toEqual(lazy);
+        expect(activityHoursFor(profileWith(), { date: MONDAY, hours: lazy })).toEqual(lazy);
+        const caloriesWith = (hours: typeof NORMAL | null): number => dailyTargets(profileWith(), 80, 'maintenance', null, { date: MONDAY, hours }).calories;
+        expect(caloriesWith(lazy)).toBeLessThan(caloriesWith(null));
+    });
+
+    it('stay 24 when one is changed: the time comes from sitting or goes there', () => {
+        expect(stepDayActivity(NORMAL, 'stressful', -1)).toEqual({ ...NORMAL, stressful: 1.5, sit: 9.5 });
+        expect(stepDayActivity(NORMAL, 'sitLie', 1)).toEqual({ ...NORMAL, sitLie: 0.5, sit: 8.5 });
+        // Sitting itself trades with the most of the other sitting.
+        expect(stepDayActivity(NORMAL, 'sit', 1)).toEqual({ ...NORMAL, sit: 9.5, sitWalk: 2.5 });
+        // Nothing sat: sleep gives the time.
+        const busy = { sleep: 8, sitLie: 0, sit: 0, sitWalk: 0, walkStand: 8, stressful: 8 };
+        expect(stepDayActivity(busy, 'stressful', 1)).toEqual({ ...busy, stressful: 8.5, sleep: 7.5 });
+        expect(stepDayActivity(NORMAL, 'sitLie', -1)).toBe(NORMAL);
+        expect(sameActivityHours(stepDayActivity(stepDayActivity(NORMAL, 'stressful', -1), 'stressful', 1), NORMAL)).toBe(true);
     });
 });

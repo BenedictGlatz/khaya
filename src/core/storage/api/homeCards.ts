@@ -13,6 +13,7 @@ const logger = createLogger('Storage:homeCards');
 // All synced as '@fit_fuel_setting_…' on the web, so every device shows the same Start.
 const HOME_CARDS_SETTING_KEY = 'home_cards';
 const WATER_GOAL_SETTING_KEY = 'water_goal_glasses';
+const WATER_ACTIVITY_SETTING_KEY = 'water_activity';
 const SAUNA_DAYS_SETTING_KEY = 'sauna_days';
 const SAUNA_WEEKDAYS_SETTING_KEY = 'sauna_weekdays';
 const CAFFEINE_SETTING_KEY = 'caffeine';
@@ -101,6 +102,35 @@ export const saveSaunaDaysOn = async (isOn: boolean): Promise<boolean> => {
         return await saveAppSettingToDB(SAUNA_DAYS_SETTING_KEY, isOn);
     } catch (error) {
         logger.error('Error saving the sauna day setting:', error);
+        return false;
+    }
+};
+
+/**
+ * Load whether the day's strenuous hours raise the water goal (#421).
+ * @returns True until switched off
+ */
+export const loadWaterActivityOn = async (): Promise<boolean> => {
+    try {
+        await ensureDbInitialized();
+        return await loadAppSettingFromDB<unknown>(WATER_ACTIVITY_SETTING_KEY) !== false;
+    } catch (error) {
+        logger.error('Error loading whether activity raises the water goal:', error);
+        return true;
+    }
+};
+
+/**
+ * Save whether the day's strenuous hours raise the water goal.
+ * @param isOn - Whether they do
+ * @returns Success status
+ */
+export const saveWaterActivityOn = async (isOn: boolean): Promise<boolean> => {
+    try {
+        await ensureDbInitialized();
+        return await saveAppSettingToDB(WATER_ACTIVITY_SETTING_KEY, isOn);
+    } catch (error) {
+        logger.error('Error saving whether activity raises the water goal:', error);
         return false;
     }
 };

@@ -1,7 +1,7 @@
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { ThemeProvider } from '@theme/ThemeContext';
-import { loadBodyWeight, loadWaterGoal, saveSaunaDaysOn, saveSaunaWeekdays, saveWaterGoal } from '@core/storage';
+import { loadBodyWeight, loadWaterGoal, saveSaunaDaysOn, saveSaunaWeekdays, saveWaterActivityOn, saveWaterGoal } from '@core/storage';
 import WaterCardSettings from './WaterCardSettings';
 
 const renderSettings = () => render(<ThemeProvider><WaterCardSettings /></ThemeProvider>);
@@ -29,6 +29,14 @@ describe('WaterCardSettings', () => {
         expect(saveWaterGoal).toHaveBeenLastCalledWith(11);
         fireEvent(getByTestId('sauna-days'), 'valueChange', true);
         expect(saveSaunaDaysOn).toHaveBeenCalledWith(true);
+    });
+
+    it('lets the goal leave out the activity (#421)', async () => {
+        const { findByTestId } = renderSettings();
+        const counts = await findByTestId('water-counts-activity');
+        expect(counts.props.value).toBe(true);
+        fireEvent(counts, 'valueChange', false);
+        expect(saveWaterActivityOn).toHaveBeenCalledWith(false);
     });
 
     it('picks the weekly sauna days once they are switched on (#399)', async () => {

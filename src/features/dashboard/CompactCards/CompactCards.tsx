@@ -8,7 +8,7 @@ import { TEXT } from '@theme/typography';
 import { MIN_TOUCH_TARGET } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
 import { WATER_GLASS_ML } from '@core/constants';
-import type { DayType } from '@core/calculations';
+import type { TodaysActivity } from '@shared/useGoalProfile';
 import activityStrings from '@features/dashboard/ActivityCard/ActivityCard.i18n';
 import { formatSigned } from '@core/utils/signedNumber';
 import type { StressLevel } from '@core/utils/stress';
@@ -168,30 +168,28 @@ export const CaffeineTile = ({ mgInBody, bedtime, onPress }: CaffeineTileProps):
 
 /** Props of {@link ActivityTile}. */
 export interface ActivityTileProps {
-    /** What kind of day today is, or null while every day is the same. */
-    type: DayType | null;
-    /** The kcal target it gives. */
-    target: number;
+    /** Today's activity; null without a profile. */
+    activity: TodaysActivity | null;
     onPress: () => void;
 }
 
 /**
- * The kind of day as a tile (#401): training, rest or normal, and the day's target. A tap turns to the next kind.
+ * Today's activity as a tile (#401, #420): the kind of day, or the strenuous hours while every day is the
+ * same, and what a change does to the calories. A tap opens the hours to change.
  * @param props - Component props, see {@link ActivityTileProps}
  * @returns The tile
  */
-export const ActivityTile = ({ type, target, onPress }: ActivityTileProps): ReactElement => {
+export const ActivityTile = ({ activity, onPress }: ActivityTileProps): ReactElement => {
     const { t, language } = useTranslations(strings);
     const { t: tActivity } = useTranslations(activityStrings);
-    return (
-        <Tile
-            title={t('activity')}
-            value={type === null ? t('noActivity') : tActivity(type)}
-            note={type === null ? t('setUp') : t('targetKcal', { target: target.toLocaleString(language) })}
-            onPress={onPress}
-            testID="activity-tile"
-        />
-    );
+    const hours = (activity?.hours.stressful ?? 0).toLocaleString(language, { maximumFractionDigits: 1 });
+    const describe = (): { value: string; note: string } => {
+        if (!activity) return { value: t('noActivity'), note: t('setUp') };
+        const note = activity.changed ? t('kcalToday', { change: formatSigned(activity.calorieChange, language, 0) }) : null;
+        if (activity.type) return { value: tActivity(activity.type), note: note ?? t('strenuousHours', { hours }) };
+        return { value: t('hours', { hours }), note: note ?? t('strenuous') };
+    };
+    return <Tile title={t('activity')} {...describe()} onPress={onPress} testID="activity-tile" />;
 };
 
 /** Props of {@link WeightTile}. */

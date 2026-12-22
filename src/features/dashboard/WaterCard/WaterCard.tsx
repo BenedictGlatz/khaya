@@ -28,6 +28,8 @@ export interface WaterCardProps {
     run?: WaterRun | null;
     /** The daily goal in glasses. */
     goal: number;
+    /** How many glasses of it are for the day's activity (#421). */
+    activityExtra?: number;
     onAddGlass: () => void;
     onRemoveGlass: () => void;
     /** Drinks everything up to the goal: a long press on the drop or the button. */
@@ -51,7 +53,7 @@ const DROP_WIDTH = 100;
  * @returns The card
  */
 const WaterCard = ({
-    glasses, run = null, goal, onAddGlass, onRemoveGlass, onFillUp, onEmpty, saunaDay, onToggleSaunaDay, onChangeGoal,
+    glasses, run = null, goal, activityExtra = 0, onAddGlass, onRemoveGlass, onFillUp, onEmpty, saunaDay, onToggleSaunaDay, onChangeGoal,
 }: WaterCardProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
@@ -86,6 +88,7 @@ const WaterCard = ({
                     <View style={styles.figures}>
                         <Text style={styles.litres} testID="water-litres">{t('litres', { litres: litres(glasses) })}</Text>
                         <Text style={styles.goal}>{t('ofGoal', { litres: litres(goal) })}</Text>
+                        {activityExtra > 0 ? <Text style={styles.note} testID="water-activity">{t('activity', { litres: litres(activityExtra) })}</Text> : null}
                         <Text style={[styles.note, reached ? styles.noteReached : null]} testID="water-note">
                             {reached ? t('reached') : t('progress', { glasses, goal, ml: WATER_GLASS_ML })}
                         </Text>

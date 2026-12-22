@@ -24,7 +24,10 @@ export default defineTranslations('CompactCards', {
         activity: 'Activity',
         noActivity: '--',
         setUp: 'Set up',
-        targetKcal: 'Target {{target}} kcal',
+        hours: '{{hours}} h',
+        strenuous: 'strenuous',
+        strenuousHours: '{{hours}} h strenuous',
+        kcalToday: '{{change}} kcal today',
     },
     de: {
         today: 'Heute',
@@ -48,6 +51,9 @@ export default defineTranslations('CompactCards', {
         activity: 'Aktivität',
         noActivity: '--',
         setUp: 'Einrichten',
-        targetKcal: 'Ziel {{target}} kcal',
+        hours: '{{hours}} h',
+        strenuous: 'anstrengend',
+        strenuousHours: '{{hours}} h anstrengend',
+        kcalToday: '{{change}} kcal heute',
     },
 });

@@ -69,15 +69,20 @@ describe('weightPlanLine (#398)', () => {
         expect(line({ phaseStart: null, chartStart: dayOf(3) })[0]?.date).toBe(dayOf(3));
     });
 
-    it('follows the average weight before the phase, from the first day of the chart (#417)', () => {
-        // Around 84 kg in autumn and 82 kg in November, each with an odd day; the cut begins on 1 December.
-        const autumn = [['2026-09-20', 84], ['2026-09-25', 87], ['2026-09-30', 84], ['2026-11-14', 82], ['2026-11-16', 79], ['2026-11-18', 82]] as const;
-        const points = line({ weighIns: [...autumn.map(([date, weight]) => ({ date, weight })), ...weighIns], chartStart: '2026-09-20' });
-        expect(points.slice(0, 4).map(point => [point.date, Number(point.weight.toFixed(1))])).toEqual([
-            ['2026-09-20', 84], ['2026-11-15', 82], [dayOf(1), 82], [dayOf(22), 79.9],
-        ]);
-        // No weigh-in before the phase on record: level with where the plan starts.
-        expect(line({ chartStart: '2026-11-25' })[0]).toMatchObject({ date: '2026-11-25', weight: expect.closeTo(82) });
+    it('is one straight line at the pace of the phase, also before it (#419)', () => {
+        // A bulk since three days, after weeks of losing weight: the line rises from the first day on.
+        const falling = weighIns.map(entry => ({ ...entry, weight: entry.weight - 2 }));
+        const points = line({ phase: 'bulk', phaseStart: new Date(2026, 11, 19), weighIns: falling });
+        expect(points[0]?.date).toBe(dayOf(1));
+        const [first, todayPoint, nextWeek] = points;
+        expect((todayPoint?.weight ?? 0) - (first?.weight ?? 0)).toBeCloseTo(0.35 * 3);
+        expect((nextWeek?.weight ?? 0) - (todayPoint?.weight ?? 0)).toBeCloseTo(0.35);
+    });
+
+    it('reaches back a month in the year, or to the start of a longer phase (#419)', () => {
+        const year = { chartStart: '2026-01-10' };
+        expect(line({ ...year, phaseStart: new Date(2026, 11, 19) })[0]?.date).toBe('2026-11-21');
+        expect(line({ ...year, phaseStart: new Date(2026, 8, 1) })[0]?.date).toBe('2026-09-01');
     });
 
     it('leans on the latest weigh-ins before a phase that has just begun', () => {
