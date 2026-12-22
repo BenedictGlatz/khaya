@@ -100,6 +100,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- - The caffeine card counts an intake as the body takes it up: it rises over about 40 minutes, while some is already broken down, instead of all at once (#397).
 - Stress card: rating the week starts on your start of the week and offers last week too. The stress and caffeine cards lost a line that only repeated what they show (#395).
 - *Shopping day* is now called *Start of the week*. Appearance shows the language first, and the field for Claude's notes is larger (#395).
 - Water card: the drop is drawn in the chameleon's style, flat and with its eyes. It blinks, wobbles like jelly with each glass, and at the goal closes its eyes happily and sways while little stars rise beside it (#384).

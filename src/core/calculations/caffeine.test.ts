@@ -1,5 +1,5 @@
 import {
-    DEFAULT_CAFFEINE_SETTINGS, caffeineBedtime, caffeineDays, caffeineInBody, formatClockTime,
+    DEFAULT_CAFFEINE_SETTINGS, caffeineBedtime, caffeineDays, caffeineInBody, formatClockTime, isCaffeineRising,
     normalizeCaffeineSettings, parseCaffeineMg, parsePastClockTime, readCaffeineIntakes,
 } from './caffeine';
 import type { CaffeineIntake } from './caffeine';
@@ -9,11 +9,26 @@ const hoursAgo = (hours: number, mg: number): CaffeineIntake =>
     ({ id: `${hours}-${mg}`, at: new Date(NOW.getTime() - hours * 3600000).toISOString(), mg });
 
 describe('caffeineInBody', () => {
-    it('halves each intake once per half-life and adds them up', () => {
+    it('rises while it is absorbed, peaks after some 40 minutes and never reaches the full amount', () => {
+        const espresso = [hoursAgo(0, 80)];
+        const after = (minutes: number): number => caffeineInBody(espresso, new Date(NOW.getTime() + minutes * 60000), 5);
+        expect(after(0)).toBe(0);
+        expect(after(10)).toBeGreaterThan(45);
+        expect(after(20)).toBeGreaterThan(after(10));
+        // Broken down from the start: at the peak some 8 % are gone already.
+        expect(after(38)).toBeGreaterThan(after(20));
+        expect(after(38)).toBeGreaterThan(after(60));
+        expect(after(38) / 80).toBeCloseTo(0.92, 1);
+        expect(isCaffeineRising(espresso, NOW, 5)).toBe(true);
+        expect(isCaffeineRising(espresso, new Date(NOW.getTime() + 60 * 60000), 5)).toBe(false);
+    });
+
+    it('then halves each intake once per half-life and adds them up', () => {
         expect(caffeineInBody([], NOW, 5)).toBe(0);
-        expect(caffeineInBody([hoursAgo(0, 80)], NOW, 5)).toBe(80);
-        expect(caffeineInBody([hoursAgo(5, 80), hoursAgo(10, 200)], NOW, 5)).toBeCloseTo(90);
-        expect(caffeineInBody([hoursAgo(10, 200)], NOW, 10)).toBeCloseTo(100);
+        const early = caffeineInBody([hoursAgo(3, 80)], NOW, 5);
+        expect(caffeineInBody([hoursAgo(8, 80)], NOW, 5)).toBeCloseTo(early / 2);
+        // 2 % above the plain halving, as the absorption delays it a little.
+        expect(caffeineInBody([hoursAgo(5, 80), hoursAgo(10, 200)], NOW, 5) / 90).toBeCloseTo(1.02, 2);
     });
 
     it('leaves out an intake still to come', () => {
@@ -23,21 +38,21 @@ describe('caffeineInBody', () => {
 
 describe('caffeineBedtime', () => {
     it('is when the caffeine has fallen to the threshold', () => {
-        // 140 mg halves twice to 35 mg: ten hours.
-        expect(caffeineBedtime(140, NOW, { halfLifeHours: 5, thresholdMg: 35 })).toEqual(new Date(2026, 11, 23, 1, 0));
+        // 140 mg halves twice to 35 mg: ten hours, and ten minutes for the absorption.
+        expect(caffeineBedtime([hoursAgo(0, 140)], NOW, { halfLifeHours: 5, thresholdMg: 35 })).toEqual(new Date(2026, 11, 23, 1, 10));
     });
 
-    it('rounds up to five minutes, and is null once low enough', () => {
-        const bedtime = caffeineBedtime(100, NOW, DEFAULT_CAFFEINE_SETTINGS);
-        // 5 h × log2(100 / 35) = 7 h 34 min
-        expect(bedtime).toEqual(new Date(2026, 11, 22, 22, 35));
-        expect(caffeineBedtime(35, NOW, DEFAULT_CAFFEINE_SETTINGS)).toBeNull();
+    it('is null when it is low enough and stays so', () => {
+        expect(caffeineBedtime([], NOW, DEFAULT_CAFFEINE_SETTINGS)).toBeNull();
+        expect(caffeineBedtime([hoursAgo(12, 100)], NOW, DEFAULT_CAFFEINE_SETTINGS)).toBeNull();
+        // Its peak stays below 35 mg.
+        expect(caffeineBedtime([hoursAgo(0, 36)], NOW, DEFAULT_CAFFEINE_SETTINGS)).toBeNull();
     });
 
     it('comes close to the cut-off times found in studies with the default settings', () => {
         // Gardiner et al. 2023: 107 mg at least 8.8 h, 217.5 mg at least 13.2 h before bed.
         const hoursUntilBed = (mg: number): number =>
-            ((caffeineBedtime(mg, NOW, DEFAULT_CAFFEINE_SETTINGS)?.getTime() ?? 0) - NOW.getTime()) / 3600000;
+            ((caffeineBedtime([hoursAgo(0, mg)], NOW, DEFAULT_CAFFEINE_SETTINGS)?.getTime() ?? 0) - NOW.getTime()) / 3600000;
         expect(Math.abs(hoursUntilBed(107) - 8.8)).toBeLessThan(1);
         expect(Math.abs(hoursUntilBed(217.5) - 13.2)).toBeLessThan(1);
     });

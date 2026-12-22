@@ -202,6 +202,7 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                     <CaffeineCard
                         key={card}
                         mgInBody={caffeine.mgInBody}
+                        rising={caffeine.rising}
                         bedtime={caffeine.bedtime}
                         intakes={caffeine.intakes}
                         now={caffeine.now}

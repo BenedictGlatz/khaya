@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { addCaffeineIntake, loadCaffeineIntakes, loadCaffeineSettings, removeCaffeineIntake } from '@core/storage';
-import { DEFAULT_CAFFEINE_SETTINGS, caffeineBedtime, caffeineDays, caffeineInBody } from '@core/calculations';
+import { DEFAULT_CAFFEINE_SETTINGS, caffeineBedtime, caffeineDays, caffeineInBody, isCaffeineRising } from '@core/calculations';
 import type { CaffeineDrink, CaffeineIntake, CaffeineSettings } from '@core/calculations';
 import { CAFFEINE_REFRESH_MS } from '@core/constants';
 import { useAppResume } from '@shared/useAppResume';
@@ -14,6 +14,8 @@ export interface CaffeineState {
     now: Date;
     /** The caffeine in the body now, in mg. */
     mgInBody: number;
+    /** Whether that is still going up, as an intake is being absorbed. */
+    rising: boolean;
     /** The earliest bedtime it suggests, or null when it is low enough already. */
     bedtime: Date | null;
     /** Reads the intakes and settings again. */
@@ -62,5 +64,6 @@ export const useCaffeine = (): CaffeineState => {
     };
 
     const mgInBody = caffeineInBody(intakes, now, settings.halfLifeHours);
-    return { intakes, settings, now, mgInBody, bedtime: caffeineBedtime(mgInBody, now, settings), reload, add, remove };
+    const rising = isCaffeineRising(intakes, now, settings.halfLifeHours);
+    return { intakes, settings, now, mgInBody, rising, bedtime: caffeineBedtime(intakes, now, settings), reload, add, remove };
 };

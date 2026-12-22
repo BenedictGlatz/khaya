@@ -17,19 +17,23 @@ describe('useCaffeine', () => {
         const { result } = renderHook(() => useCaffeine());
         await act(() => result.current.reload());
         expect(loadCaffeineIntakes).toHaveBeenCalledWith(['2026-12-22', '2026-12-21', '2026-12-20']);
-        expect(result.current.mgInBody).toBeCloseTo(80);
-        expect(result.current.bedtime).toEqual(new Date(2026, 11, 22, 19, 0));
+        expect(result.current.mgInBody).toBeCloseTo(82.3, 1);
+        expect(result.current.rising).toBe(false);
+        expect(result.current.bedtime).toEqual(new Date(2026, 11, 22, 19, 10));
     });
 
     it('adds and removes an intake at once, and lets it wear off as time passes', () => {
         const { result } = renderHook(() => useCaffeine());
         act(() => result.current.add(NOW, 80, 'espresso'));
-        expect(result.current.mgInBody).toBeCloseTo(80);
+        // It has yet to be absorbed, but the bedtime already counts it.
+        expect(result.current.mgInBody).toBe(0);
+        expect(result.current.rising).toBe(true);
+        expect(result.current.bedtime).not.toBeNull();
         const intake = result.current.intakes[0]!;
         expect(addCaffeineIntake).toHaveBeenCalledWith(intake);
 
         act(() => { jest.advanceTimersByTime(5 * 60 * 60 * 1000); });
-        expect(result.current.mgInBody).toBeCloseTo(40);
+        expect(result.current.mgInBody).toBeCloseTo(40.9, 1);
 
         act(() => result.current.remove(intake));
         expect(removeCaffeineIntake).toHaveBeenCalledWith(intake);
