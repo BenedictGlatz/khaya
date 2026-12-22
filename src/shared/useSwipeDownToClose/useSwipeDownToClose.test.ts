@@ -3,7 +3,8 @@ import type { Animated } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 import { closesOnRelease, isSwipeDownFromTop, useSwipeDownToClose } from './useSwipeDownToClose';
 
-const move = (y0: number, dy: number, dx = 0, vy = 0) => ({ y0, dx, dy, vy });
+// A finger that came down at startY and has moved since, as the PanResponder reports it before the sheet has taken it.
+const move = (startY: number, dy: number, dx = 0, vy = 0) => ({ moveY: startY + dy, dx, dy, vy });
 
 describe('isSwipeDownFromTop', () => {
     it('takes a downward move that starts on the sheet\'s top band', () => {

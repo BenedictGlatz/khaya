@@ -29,8 +29,8 @@ export interface SwipeDownToClose {
     style: { transform: { translateY: Animated.Value }[] };
 }
 
-/** The part of a finger's move that decides on a sheet's swipe: from where, how far and how fast. */
-export type SheetGesture = Pick<PanResponderGestureState, 'y0' | 'dx' | 'dy' | 'vy'>;
+/** The part of a finger's move that decides on a sheet's swipe: where it is, how far it came and how fast. */
+export type SheetGesture = Pick<PanResponderGestureState, 'moveY' | 'dx' | 'dy' | 'vy'>;
 
 /**
  * Whether a finger's move is a swipe down that started on the sheet's top band.
@@ -40,7 +40,9 @@ export type SheetGesture = Pick<PanResponderGestureState, 'y0' | 'dx' | 'dy' | '
  * @returns True when the sheet should follow the finger
  */
 export const isSwipeDownFromTop = (gesture: SheetGesture, sheetTop: number, zoneHeight: number): boolean => {
-    const startsInTopBand = gesture.y0 - sheetTop < zoneHeight;
+    // Not `y0`: that is 0 until the sheet has taken the gesture, which is what is decided here (#357).
+    const startY = gesture.moveY - gesture.dy;
+    const startsInTopBand = startY - sheetTop < zoneHeight;
     const downwards = gesture.dy > SHEET_DRAG_START_PX && gesture.dy > Math.abs(gesture.dx);
     return startsInTopBand && downwards;
 };
