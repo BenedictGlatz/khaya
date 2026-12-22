@@ -10,6 +10,8 @@ export interface CaffeineState {
     /** The intakes of today and the two days before, the latest first. */
     intakes: CaffeineIntake[];
     settings: Readonly<CaffeineSettings>;
+    /** The moment the figures below are worked out for. */
+    now: Date;
     /** The caffeine in the body now, in mg. */
     mgInBody: number;
     /** The earliest bedtime it suggests, or null when it is low enough already. */
@@ -60,5 +62,5 @@ export const useCaffeine = (): CaffeineState => {
     };
 
     const mgInBody = caffeineInBody(intakes, now, settings.halfLifeHours);
-    return { intakes, settings, mgInBody, bedtime: caffeineBedtime(mgInBody, now, settings), reload, add, remove };
+    return { intakes, settings, now, mgInBody, bedtime: caffeineBedtime(mgInBody, now, settings), reload, add, remove };
 };

@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- An optional caffeine card for Start (Settings → Start page): log an espresso, coffee, tea, energy drink, pre-workout or your own amount, now or earlier. The card, also as a small tile, shows how much is still in your body and the earliest bedtime that suggests. Set your half-life (5 h at first) and how much may be left at bedtime (35 mg at first) in its settings (#332).
+- An optional caffeine card for Start (Settings → Start page): log an espresso, coffee, tea, energy drink, pre-workout, caffeine capsule or your own amount, now or earlier. The card, also as a small tile, shows how much is still in your body and the earliest bedtime that suggests. Set your half-life (5 h at first) and how much may be left at bedtime (35 mg at first) in its settings (#332).
+- Caffeine card: the full card draws the caffeine in your body as a curve, from the last hours to your bedtime (#391).
 - Water card: tapping the drop, the plus or the minus can be felt, also on the small tile. Hold the minus to take all glasses back; the drop runs empty (#386).
 - The chameleon in the settings' profile card is alive: it lays its head to the side and blinks now and then. Press it and it squeezes its eyes shut and gives way to your finger, then springs back and looks surprised (#382).
 - Pressing the chameleon, in the profile card and on Start, can be felt; on the iPhone as the finger lifts (#382).

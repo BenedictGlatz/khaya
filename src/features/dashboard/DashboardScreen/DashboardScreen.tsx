@@ -203,7 +203,9 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                         key={card}
                         mgInBody={caffeine.mgInBody}
                         bedtime={caffeine.bedtime}
-                        thresholdMg={caffeine.settings.thresholdMg}
+                        intakes={caffeine.intakes}
+                        now={caffeine.now}
+                        settings={caffeine.settings}
                         onAdd={() => setCaffeineOpen(true)}
                         onOpenSettings={() => navigation.navigate('Settings', { page: 'home' })}
                     />

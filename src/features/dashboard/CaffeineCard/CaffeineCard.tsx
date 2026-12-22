@@ -6,14 +6,18 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
 import { useTranslations } from '@i18n/useTranslations';
+import type { CaffeineIntake, CaffeineSettings } from '@core/calculations';
 import Button from '@shared/Button';
 import Card from '@shared/Card';
 import SectionHeader from '@shared/SectionHeader';
 import { PlusIcon } from '@shared/icons';
+import CaffeineChart from '@features/dashboard/CaffeineChart';
 import { useMomentLabel } from '@features/dashboard/useMomentLabel';
 import strings from './CaffeineCard.i18n';
 
 const PLUS_SIZE = 20;
+// Below this the figure reads 0 mg.
+const MIN_MG_FOR_CURVE = 0.5;
 
 /** Props of {@link CaffeineCard}. */
 export interface CaffeineCardProps {
@@ -21,8 +25,11 @@ export interface CaffeineCardProps {
     mgInBody: number;
     /** The earliest bedtime it suggests, or null when it is low enough already. */
     bedtime: Date | null;
-    /** What counts as low enough, in mg. */
-    thresholdMg: number;
+    /** What was taken lately, for the curve. */
+    intakes: readonly CaffeineIntake[];
+    /** The moment the amount is worked out for. */
+    now: Date;
+    settings: Readonly<CaffeineSettings>;
     /** Opens the sheet to log caffeine. */
     onAdd: () => void;
     /** Opens the settings with the half-life and the threshold. */
@@ -30,12 +37,13 @@ export interface CaffeineCardProps {
 }
 
 /**
- * Start's optional caffeine card (#332): how much is still in the body, the
- * earliest bedtime that suggests, and a button to log some.
+ * Start's optional caffeine card (#332): how much is still in the body, its
+ * curve over the day (#391), the earliest bedtime that suggests, and a button to
+ * log some. With next to nothing in the body there is no curve to show.
  * @param props - Component props, see {@link CaffeineCardProps}
  * @returns The card
  */
-const CaffeineCard = ({ mgInBody, bedtime, thresholdMg, onAdd, onOpenSettings }: CaffeineCardProps): ReactElement => {
+const CaffeineCard = ({ mgInBody, bedtime, intakes, now, settings, onAdd, onOpenSettings }: CaffeineCardProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
@@ -58,11 +66,12 @@ const CaffeineCard = ({ mgInBody, bedtime, thresholdMg, onAdd, onOpenSettings }:
                         testID="caffeine-add"
                     />
                 </View>
+                {mgInBody >= MIN_MG_FOR_CURVE ? <CaffeineChart intakes={intakes} now={now} bedtime={bedtime} settings={settings} /> : null}
                 <View>
                     <Text style={[styles.bedtime, bedtime ? null : styles.bedtimeNow]} testID="caffeine-bedtime">
                         {bedtime ? t('bedFrom', { time: momentLabel(bedtime) }) : t('bedAnyTime')}
                     </Text>
-                    <Text style={styles.note}>{t('estimate', { mg: thresholdMg })}</Text>
+                    <Text style={styles.note}>{t('estimate', { mg: settings.thresholdMg })}</Text>
                 </View>
             </Card>
         </View>
