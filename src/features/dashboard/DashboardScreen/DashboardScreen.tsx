@@ -172,6 +172,7 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                         onAddGlass={water.addGlass}
                         onRemoveGlass={water.removeGlass}
                         onFillUp={water.fillUp}
+                        onEmpty={water.empty}
                         saunaDay={water.saunaDay}
                         onToggleSaunaDay={water.toggleSaunaDay}
                         onChangeGoal={() => navigation.navigate('Settings', { page: 'home' })}

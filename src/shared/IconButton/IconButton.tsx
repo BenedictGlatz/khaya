@@ -4,6 +4,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { StyleSheet, TouchableOpacity } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
+import HapticTap, { withTapFeedback } from '@shared/HapticTap';
 import { MIN_TOUCH_TARGET, smallSurface } from '@theme/surfaces';
 
 /** Props of {@link IconButton}. */
@@ -11,6 +12,8 @@ export interface IconButtonProps {
     /** The icon, and anything laid over it such as a badge dot. */
     children: ReactNode;
     onPress: () => void;
+    /** Holding the button does something more, which the hint tells a screen reader. */
+    onLongPress?: () => void;
     /** What a screen reader says, since the button has no text. */
     accessibilityLabel: string;
     accessibilityHint?: string;
@@ -20,6 +23,8 @@ export interface IconButtonProps {
     busy?: boolean;
     /** Filled with the accent: the page's main action, such as adding. */
     accent?: boolean;
+    /** Whether a press can be felt, for a small action repeated often, such as a glass of water. */
+    haptic?: boolean;
 }
 
 /**
@@ -29,13 +34,16 @@ export interface IconButtonProps {
  * @param props - Component props, see {@link IconButtonProps}
  * @returns The button
  */
-const IconButton = ({ children, onPress, accessibilityLabel, accessibilityHint, testID, disabled = false, busy = false, accent = false }: IconButtonProps): ReactElement => {
+const IconButton = ({
+    children, onPress, onLongPress, accessibilityLabel, accessibilityHint, testID, disabled = false, busy = false, accent = false, haptic = false,
+}: IconButtonProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     return (
         <TouchableOpacity
             style={[styles.button, accent ? styles.accent : null, disabled ? styles.disabled : null]}
-            onPress={onPress}
+            onPress={haptic ? withTapFeedback(onPress) : onPress}
+            onLongPress={haptic ? withTapFeedback(onLongPress) : onLongPress}
             disabled={disabled}
             activeOpacity={0.7}
             accessibilityRole="button"
@@ -45,6 +53,7 @@ const IconButton = ({ children, onPress, accessibilityLabel, accessibilityHint, 
             testID={testID}
         >
             {children}
+            {haptic && !disabled ? <HapticTap /> : null}
         </TouchableOpacity>
     );
 };

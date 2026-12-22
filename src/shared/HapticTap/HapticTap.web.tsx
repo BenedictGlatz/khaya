@@ -40,6 +40,8 @@ export default function HapticTap(): ReactElement {
             // An HTML attribute React does not know yet; an empty string sets it.
             switch: '',
             tabIndex: -1,
+            // The label's click clicks the switch too; let through, it would press the button a second time.
+            onClick: (event: SyntheticEvent) => event.stopPropagation(),
             // Tiny, so no finger lands on it and drags it.
             style: { position: 'absolute', top: 0, left: 0, width: 1, height: 1, margin: 0, opacity: NEAR_INVISIBLE },
         }),

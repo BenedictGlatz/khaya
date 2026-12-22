@@ -99,7 +99,7 @@ export const WaterTile = ({ glasses, goal, onAddGlass, onPress }: WaterTileProps
             note={reached ? t('reached') : t('litresOf', { litres: formatLitres(goal, language) })}
             noteAccent={reached}
             action={(
-                <IconButton accent onPress={onAddGlass} accessibilityLabel={t('drink', { ml: WATER_GLASS_ML })} testID="water-tile-add">
+                <IconButton accent haptic onPress={onAddGlass} accessibilityLabel={t('drink', { ml: WATER_GLASS_ML })} testID="water-tile-add">
                     <PlusIcon color={colors.onPrimary} size={PLUS_SIZE} />
                 </IconButton>
             )}

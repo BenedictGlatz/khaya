@@ -13,6 +13,7 @@ import { formatLitres } from '@core/utils/water';
 import Card from '@shared/Card';
 import SectionHeader from '@shared/SectionHeader';
 import Button from '@shared/Button';
+import HapticTap, { withTapFeedback } from '@shared/HapticTap';
 import IconButton from '@shared/IconButton';
 import { MinusIcon, PlusIcon } from '@shared/icons';
 import WaterDrop from '@features/dashboard/WaterDrop';
@@ -28,6 +29,8 @@ export interface WaterCardProps {
     onRemoveGlass: () => void;
     /** Drinks everything up to the goal: a long press on the drop or the button. */
     onFillUp: () => void;
+    /** Takes every glass back: a long press on the minus. */
+    onEmpty: () => void;
     /** Whether today is a sauna day, or null when the card does not offer them. */
     saunaDay: boolean | null;
     onToggleSaunaDay: () => void;
@@ -40,12 +43,12 @@ const DROP_WIDTH = 100;
 /**
  * Start's optional water card (#257): a drop that fills with each glass, the litres drunk against
  * the goal, and buttons for one glass more or back. Tapping the drop drinks a glass too, and
- * holding it or the button fills up to the goal (#368). A sauna day raises the goal.
+ * holding it or the button fills up to the goal (#368); holding the minus empties it (#386). A sauna day raises the goal.
  * @param props - Component props, see {@link WaterCardProps}
  * @returns The card
  */
 const WaterCard = ({
-    glasses, goal, onAddGlass, onRemoveGlass, onFillUp, saunaDay, onToggleSaunaDay, onChangeGoal,
+    glasses, goal, onAddGlass, onRemoveGlass, onFillUp, onEmpty, saunaDay, onToggleSaunaDay, onChangeGoal,
 }: WaterCardProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
@@ -58,8 +61,8 @@ const WaterCard = ({
             <SectionHeader title={t('title')} actionLabel={t('changeGoal')} onAction={onChangeGoal} actionTestID="water-change-goal" />
             <Card style={styles.card}>
                 <Pressable
-                    onPress={onAddGlass}
-                    onLongPress={onFillUp}
+                    onPress={withTapFeedback(onAddGlass)}
+                    onLongPress={withTapFeedback(onFillUp)}
                     accessibilityRole="button"
                     accessibilityLabel={t('drink', { ml: WATER_GLASS_ML })}
                     accessibilityHint={t('fillUp')}
@@ -68,6 +71,7 @@ const WaterCard = ({
                     testID="water-drop"
                 >
                     <WaterDrop fill={glasses / goal} color={colors.primary} background={colors.surface} width={DROP_WIDTH} />
+                    <HapticTap />
                 </Pressable>
                 <View style={styles.side}>
                     <View style={styles.figures}>
@@ -78,7 +82,15 @@ const WaterCard = ({
                         </Text>
                     </View>
                     <View style={styles.buttons}>
-                        <IconButton onPress={onRemoveGlass} accessibilityLabel={t('undo')} disabled={glasses === 0} testID="water-remove">
+                        <IconButton
+                            onPress={onRemoveGlass}
+                            onLongPress={onEmpty}
+                            accessibilityLabel={t('undo')}
+                            accessibilityHint={t('empty')}
+                            disabled={glasses === 0}
+                            haptic
+                            testID="water-remove"
+                        >
                             <MinusIcon color={colors.textSecondary} size={20} />
                         </IconButton>
                         <Button
@@ -87,6 +99,7 @@ const WaterCard = ({
                             onLongPress={onFillUp}
                             accessibilityHint={t('fillUp')}
                             compact
+                            haptic
                             icon={<PlusIcon color={colors.onPrimary} size={20} />}
                             testID="water-add"
                         />

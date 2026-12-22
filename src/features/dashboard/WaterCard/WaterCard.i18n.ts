@@ -13,6 +13,7 @@ export default defineTranslations('WaterCard', {
         drink: 'Drink a glass, {{ml}} ml',
         undo: 'Take a glass back',
         fillUp: 'Hold to fill up to the goal',
+        empty: 'Hold to take all glasses back',
         sauna: 'Sauna day +{{litres}} l',
     },
     de: {
@@ -26,6 +27,7 @@ export default defineTranslations('WaterCard', {
         drink: 'Ein Glas trinken, {{ml}} ml',
         undo: 'Ein Glas zurücknehmen',
         fillUp: 'Halten füllt bis zum Ziel auf',
+        empty: 'Halten nimmt alle Gläser zurück',
         sauna: 'Saunatag +{{litres}} l',
     },
 });

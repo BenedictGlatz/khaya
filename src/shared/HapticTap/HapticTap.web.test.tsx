@@ -14,7 +14,8 @@ describe('HapticTap (web)', () => {
         document.body.appendChild(container);
         const root = createRoot(container);
         const onMouseDown = jest.fn();
-        act(() => root.render(createElement('div', { onMouseDown }, createElement(HapticTap))));
+        const onClick = jest.fn();
+        act(() => root.render(createElement('div', { onMouseDown, onClick }, createElement(HapticTap))));
         const label = container.querySelector('label') as HTMLLabelElement;
         const input = container.querySelector('input') as HTMLInputElement;
         expect(input.hasAttribute('switch')).toBe(true);
@@ -24,6 +25,8 @@ describe('HapticTap (web)', () => {
             label.click();
         });
         expect(onMouseDown).toHaveBeenCalledTimes(1);
+        // The switch's own click stays inside: one tap is one press.
+        expect(onClick).toHaveBeenCalledTimes(1);
         expect(input.checked).toBe(true);
         act(() => label.click());
         expect(input.checked).toBe(false);

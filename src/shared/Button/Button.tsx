@@ -6,6 +6,7 @@ import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
+import HapticTap, { withTapFeedback } from '@shared/HapticTap';
 import { MIN_TOUCH_TARGET, SMALL_EDGE_WIDTH, smallSurface } from '@theme/surfaces';
 
 /** The look of a button: filled, on a surface, outlined, or only its text (a way out: Later). */
@@ -29,6 +30,8 @@ export interface ButtonProps {
     loading?: boolean;
     /** A smaller button, for a footer or next to other content. */
     compact?: boolean;
+    /** Whether a press can be felt, for a small action repeated often, such as a glass of water. */
+    haptic?: boolean;
     /** An icon before the title, drawn in the title's colour by the caller. */
     icon?: ReactNode;
     /** Extra styles for the button itself. */
@@ -54,6 +57,7 @@ const Button = ({
     disabled = false,
     loading = false,
     compact = false,
+    haptic = false,
     icon,
     style,
     textStyle,
@@ -88,8 +92,8 @@ const Button = ({
     return (
         <TouchableOpacity
             style={buttonStyles}
-            onPress={onPress}
-            onLongPress={onLongPress}
+            onPress={haptic ? withTapFeedback(onPress) : onPress}
+            onLongPress={haptic ? withTapFeedback(onLongPress) : onLongPress}
             accessibilityHint={accessibilityHint}
             disabled={disabled || loading}
             activeOpacity={0.8}
@@ -105,6 +109,7 @@ const Button = ({
                     <Text style={textStyles}>{title}</Text>
                 </View>
             )}
+            {haptic && !disabled && !loading ? <HapticTap /> : null}
         </TouchableOpacity>
     );
 };

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Water card: tapping the drop, the plus or the minus can be felt, also on the small tile. Hold the minus to take all glasses back; the drop runs empty (#386).
 - The chameleon in the settings' profile card is alive: it lays its head to the side and blinks now and then. Press it and it squeezes its eyes shut and gives way to your finger, then springs back and looks surprised (#382).
 - Pressing the chameleon, in the profile card and on Start, can be felt; on the iPhone as the finger lifts (#382).
 - Compact cards on Start: Today, weight, water and stress also come as small tiles with the essentials, two side by side; choose the size per card in Settings → Start page (#331).
