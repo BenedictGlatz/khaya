@@ -7,8 +7,8 @@ import { useReducedMotion } from '@shared/useReducedMotion';
 import DropWater from './DropWater';
 import { EYES, EYE_RADIUS, LEVEL_MS, LID_WIDTH, PUPIL_OFFSET, PUPIL_RADIUS, RESTING_SPARKLES, SPARKLE, VIEW_HEIGHT, VIEW_WIDTH, blinkingEye, smilingEye } from './dropShape';
 import {
-    BLINK_MS, BODY_SWAY, FACE_PIVOT, FACE_TURN, FACE_X, FACE_Y, LIDS, PUPILS, ROCK_PIVOT, SPARKLES, SPARKLE_MS, SWAY_MS,
-    WOBBLE_MS, WOBBLE_PIVOT, WOBBLE_PRESS, WOBBLE_TILT, WOBBLE_WIDENS,
+    BLINK_MS, BODY_SWAY, FACE_PIVOT, FACE_TURN, FACE_X, FACE_Y, LIDS, PUPILS, ROCK_PIVOT,
+    RUN_WATCH_EXTRA_MS, SPARKLES, SPARKLE_MS, SWAY_MS, WATCH, WATCH_MS, WOBBLE_MS, WOBBLE_PIVOT, WOBBLE_PRESS, WOBBLE_TILT, WOBBLE_WIDENS, gazeAt, glanceTracks,
 } from './dropMotion';
 import type { Track } from './dropMotion';
 import { eyeWhite } from './waterColors';
@@ -45,12 +45,18 @@ const follow = (way: Animated.Value, { times, values }: Track, change: (value: n
 const turn = (way: Animated.Value, { times, values }: Track): Animated.AnimatedInterpolation<string> =>
     way.interpolate({ inputRange: times, outputRange: values.map((degrees) => `${degrees.toFixed(4)}deg`) });
 
+const play = (way: Animated.Value, duration: number): void => {
+    way.setValue(0);
+    Animated.timing(way, { toValue: 1, duration, easing: Easing.linear, useNativeDriver: true }).start();
+};
+
 /**
  * The water card's drop (#257), a relative of the chameleon: flat, with its eyes and a tip that leans
  * like its leaf (iOS, Android; the web draws its own in WaterDrop.web.tsx). It fills with water in the
- * accent colour as glasses are drunk, wobbles with each, and blinks. Once the goal is reached it lays
- * its head from side to side with its eyes happily closed, and sparkles rise beside it. With less
- * motion asked for it keeps still.
+ * accent colour as glasses are drunk, and wobbles with each while it watches the water rise. In
+ * between it blinks and glances at the water. Once the goal is reached it lays its head from side to
+ * side with its eyes happily closed, and sparkles rise beside it. With less motion asked for it
+ * keeps still.
  * @param props - Component props, see {@link WaterDropProps}
  * @returns The drawing
  */
@@ -58,6 +64,7 @@ const WaterDrop = ({ fill, run = null, color, background, width }: WaterDropProp
     const reducedMotion = useReducedMotion();
     // Its joy waits until a run has arrived, and ends as soon as it is emptied.
     const isRunning = run !== null;
+    const runMs = run?.durationMs;
     const reached = fill >= 1 && !isRunning;
     const unit = width / VIEW_WIDTH;
     const size = { width, height: VIEW_HEIGHT * unit };
@@ -71,15 +78,21 @@ const WaterDrop = ({ fill, run = null, color, background, width }: WaterDropProp
     // It wobbles when it gets fuller, not when it first appears or a glass is taken back; after a run
     // once, when it has arrived, not with every glass on the way (#388).
     const wobble = useRef(new Animated.Value(0)).current;
+    const watch = useRef(new Animated.Value(0)).current;
     const lastFill = useRef(fill);
     useEffect(() => {
         if (isRunning) return;
         const isFuller = fill > lastFill.current;
         lastFill.current = fill;
         if (!isFuller || reducedMotion) return;
-        wobble.setValue(0);
-        Animated.timing(wobble, { toValue: 1, duration: WOBBLE_MS, easing: Easing.linear, useNativeDriver: true }).start();
-    }, [fill, isRunning, reducedMotion, wobble]);
+        play(wobble, WOBBLE_MS);
+        play(watch, WATCH_MS);
+    }, [fill, isRunning, reducedMotion, watch, wobble]);
+
+    // In one go up or down it watches all the way.
+    useEffect(() => {
+        if (runMs !== undefined && !reducedMotion) play(watch, runMs + RUN_WATCH_EXTRA_MS);
+    }, [reducedMotion, runMs, watch]);
 
     const wobbling = {
         ...pivot(WOBBLE_PIVOT),
@@ -94,6 +107,14 @@ const WaterDrop = ({ fill, run = null, color, background, width }: WaterDropProp
         ...pivot(FACE_PIVOT),
         transform: [{ translateX: follow(sway, FACE_X, (x) => x * unit) }, { translateY: follow(sway, FACE_Y, (y) => y * unit) }, { rotate: turn(sway, FACE_TURN) }],
     };
+    // Watching the water rise comes before the glances, so that the two never add up.
+    const glance = glanceTracks(fill);
+    const rising = gazeAt(fill, 0);
+    const lookAway = (idle: Track, watched: number): Animated.AnimatedNode => Animated.add(
+        Animated.multiply(follow(blink, idle, (value) => value * unit), follow(watch, WATCH, (share) => 1 - share)),
+        follow(watch, WATCH, (share) => share * watched * unit),
+    );
+    const looking = { transform: [{ translateX: lookAway(glance.x, rising.x) }, { translateY: lookAway(glance.y, rising.y) }] };
     const lids = (eyeLine: (x: number, y: number) => string): ReactElement[] => EYES.map(({ x, y }) => (
         <Path key={x} d={eyeLine(x, y)} fill="none" stroke={tones.ink} strokeWidth={LID_WIDTH} strokeLinecap="round" />
     ));
@@ -110,7 +131,7 @@ const WaterDrop = ({ fill, run = null, color, background, width }: WaterDropProp
                         </Svg>
                         {reached ? null : (
                             <>
-                                <Animated.View style={[styles.layer, size, { opacity: follow(blink, PUPILS) }]}>
+                                <Animated.View style={[styles.layer, size, { opacity: follow(blink, PUPILS) }, looking]}>
                                     <Svg {...size} viewBox={VIEW_BOX}>
                                         {EYES.map(({ x, y }) => <Circle key={x} cx={x + PUPIL_OFFSET.x} cy={y + PUPIL_OFFSET.y} r={PUPIL_RADIUS} fill={tones.ink} />)}
                                     </Svg>

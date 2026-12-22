@@ -5,8 +5,8 @@ import { useReducedMotion } from '@shared/useReducedMotion';
 import DropWater from './DropWater.web';
 import { EYES, EYE_RADIUS, LEVEL_MS, LID_WIDTH, PUPIL_OFFSET, PUPIL_RADIUS, RESTING_SPARKLES, SPARKLE, VIEW_HEIGHT, VIEW_WIDTH, blinkingEye, smilingEye } from './dropShape';
 import {
-    BLINK_MS, BODY_SWAY, FACE_PIVOT, FACE_TURN, FACE_X, FACE_Y, LIDS, PUPILS, ROCK_PIVOT, SPARKLES, SPARKLE_MS, SWAY_MS,
-    WOBBLE_MS, WOBBLE_PIVOT, WOBBLE_PRESS, WOBBLE_TILT, WOBBLE_WIDENS,
+    BLINK_MS, BODY_SWAY, FACE_PIVOT, FACE_TURN, FACE_X, FACE_Y, LIDS, PUPILS, ROCK_PIVOT,
+    RUN_WATCH_EXTRA_MS, SPARKLES, SPARKLE_MS, SWAY_MS, WATCH, WATCH_MS, WOBBLE_MS, WOBBLE_PIVOT, WOBBLE_PRESS, WOBBLE_TILT, WOBBLE_WIDENS, gazeAt, glanceTracks,
 } from './dropMotion';
 import type { Track } from './dropMotion';
 import type { WaterDropProps } from './WaterDrop';
@@ -22,10 +22,12 @@ interface MoveProps {
     times: readonly number[];
     values: readonly (number | string)[];
     periodMs: number;
+    /** When it starts; left out it starts with the page. */
+    begin?: string;
 }
 
-const Move = ({ kind, times, values, periodMs }: MoveProps): ReactElement => (
-    <animateTransform attributeName="transform" type={kind} keyTimes={list(times)} values={list(values)} dur={`${periodMs}ms`} begin={AT_GOAL} repeatCount="indefinite" />
+const Move = ({ kind, times, values, periodMs, begin }: MoveProps): ReactElement => (
+    <animateTransform attributeName="transform" type={kind} keyTimes={list(times)} values={list(values)} dur={`${periodMs}ms`} begin={begin} repeatCount="indefinite" />
 );
 
 const Fade = ({ track, periodMs, begin }: { track: Track; periodMs: number; begin?: string }): ReactElement => (
@@ -38,6 +40,17 @@ const turns = (track: Track, { x, y }: { x: number; y: number }): string[] => tr
 const WOBBLE: Keyframe[] = WOBBLE_PRESS.values.map((press, index) => ({
     transform: `rotate(${(WOBBLE_TILT.values[index] ?? 0).toFixed(3)}deg) scale(${(1 + WOBBLE_WIDENS * press).toFixed(4)}, ${(1 - press).toFixed(4)})`,
 }));
+
+// Its look at the rising water, as a movement of the pupils.
+// The gaze goes from the level at the start to the one at the end.
+const watchFrames = (fromFill: number, toFill: number): Keyframe[] => {
+    const spots = [fromFill, fromFill, toFill, toFill, toFill].map((fill) => gazeAt(fill, 0));
+    return WATCH.times.map((offset, index) => {
+        const { x, y } = spots[index] ?? { x: 0, y: 0 };
+        const share = WATCH.values[index] ?? 0;
+        return { offset, transform: `translate(${(x * share).toFixed(2)}px, ${(y * share).toFixed(2)}px)` };
+    });
+};
 
 /**
  * The water card's drop (web), see WaterDrop.tsx for what it does. It is one SVG, so that no part can
@@ -54,6 +67,8 @@ const WaterDrop = ({ fill, run = null, color, background, width }: WaterDropProp
     const celebrates = reached && !reducedMotion;
     const tones = chameleonTones(color);
     const drawing = useRef<SVGSVGElement>(null);
+    const pupils = useRef<SVGGElement>(null);
+    const glance = glanceTracks(fill);
 
     // It wobbles when it gets fuller, not when it first appears or a glass is taken back; after a run
     // once, when it has arrived, not with every glass on the way (#388).
@@ -62,8 +77,21 @@ const WaterDrop = ({ fill, run = null, color, background, width }: WaterDropProp
         if (isRunning) return;
         const isFuller = fill > lastFill.current;
         lastFill.current = fill;
-        if (isFuller && !reducedMotion) drawing.current?.animate?.(WOBBLE, { duration: WOBBLE_MS });
+        if (!isFuller || reducedMotion) return;
+        drawing.current?.animate?.(WOBBLE, { duration: WOBBLE_MS });
+        // While this runs it takes the place of the glances, so that the two never add up.
+        pupils.current?.animate?.(watchFrames(fill, fill), { duration: WATCH_MS });
     }, [fill, isRunning, reducedMotion]);
+
+    // In one go up or down it watches all the way; where it starts from is where it is then.
+    const runFill = run?.fill;
+    const runMs = run?.durationMs;
+    const shownFill = useRef(fill);
+    useEffect(() => {
+        if (runFill === undefined || runMs === undefined || reducedMotion) return;
+        pupils.current?.animate?.(watchFrames(shownFill.current, runFill), { duration: runMs + RUN_WATCH_EXTRA_MS });
+    }, [reducedMotion, runFill, runMs]);
+    useEffect(() => { shownFill.current = fill; }, [fill]);
 
     // Swaying and sparkles start from their beginning at the goal, not somewhere in the middle.
     useEffect(() => {
@@ -85,16 +113,17 @@ const WaterDrop = ({ fill, run = null, color, background, width }: WaterDropProp
             aria-hidden
         >
             <g>
-                {celebrates ? <Move kind="rotate" times={BODY_SWAY.times} values={turns(BODY_SWAY, ROCK_PIVOT)} periodMs={SWAY_MS} /> : null}
+                {celebrates ? <Move kind="rotate" times={BODY_SWAY.times} values={turns(BODY_SWAY, ROCK_PIVOT)} periodMs={SWAY_MS} begin={AT_GOAL} /> : null}
                 <DropWater fill={run?.fill ?? fill} riseMs={Math.max(LEVEL_MS, run?.durationMs ?? 0)} color={color} background={background} />
                 <g>
-                    {celebrates ? <Move kind="translate" times={FACE_X.times} values={pairs(FACE_X, FACE_Y)} periodMs={SWAY_MS} /> : null}
+                    {celebrates ? <Move kind="translate" times={FACE_X.times} values={pairs(FACE_X, FACE_Y)} periodMs={SWAY_MS} begin={AT_GOAL} /> : null}
                     <g>
-                        {celebrates ? <Move kind="rotate" times={FACE_TURN.times} values={turns(FACE_TURN, FACE_PIVOT)} periodMs={SWAY_MS} /> : null}
+                        {celebrates ? <Move kind="rotate" times={FACE_TURN.times} values={turns(FACE_TURN, FACE_PIVOT)} periodMs={SWAY_MS} begin={AT_GOAL} /> : null}
                         {EYES.map(({ x, y }) => <circle key={x} cx={x} cy={y} r={EYE_RADIUS} fill={eyeWhite(color)} />)}
                         {reached ? <g data-testid="water-smile">{lids(smilingEye)}</g> : (
                             <>
-                                <g>
+                                <g ref={pupils}>
+                                    {reducedMotion ? null : <Move kind="translate" times={glance.x.times} values={pairs(glance.x, glance.y)} periodMs={BLINK_MS} />}
                                     {reducedMotion ? null : <Fade track={PUPILS} periodMs={BLINK_MS} />}
                                     {EYES.map(({ x, y }) => <circle key={x} cx={x + PUPIL_OFFSET.x} cy={y + PUPIL_OFFSET.y} r={PUPIL_RADIUS} fill={tones.ink} />)}
                                 </g>
@@ -113,9 +142,9 @@ const WaterDrop = ({ fill, run = null, color, background, width }: WaterDropProp
             {celebrates ? SPARKLES.map((sparkle, index) => (
                 <g key={index} opacity={0} data-testid="water-sparkle">
                     <Fade track={sparkle.opacity} periodMs={SPARKLE_MS} begin={AT_GOAL} />
-                    <Move kind="translate" times={sparkle.x.times} values={pairs(sparkle.x, sparkle.y)} periodMs={SPARKLE_MS} />
+                    <Move kind="translate" times={sparkle.x.times} values={pairs(sparkle.x, sparkle.y)} periodMs={SPARKLE_MS} begin={AT_GOAL} />
                     <path d={SPARKLE} fill={tones.main}>
-                        <Move kind="scale" times={sparkle.scale.times} values={sparkle.scale.values} periodMs={SPARKLE_MS} />
+                        <Move kind="scale" times={sparkle.scale.times} values={sparkle.scale.values} periodMs={SPARKLE_MS} begin={AT_GOAL} />
                     </path>
                 </g>
             )) : null}
