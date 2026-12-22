@@ -23,6 +23,10 @@ export interface RigPose {
     look: number;
     /** 1 with the eyes open, 0 closed. */
     eyesOpen: number;
+    /** How hard the stretched tongue pulls it along (0 to 1): it leans, widens its eye and sweats. */
+    strain: number;
+    /** Where the drops of sweat are on their way (whole numbers are full rounds). */
+    sweatPhase: number;
 }
 
 /** One shape of the figure, ready to paint; lines have round caps and joins. */
@@ -47,6 +51,15 @@ const MOUTH_REACH = 27.5;
 const MOUTH_Y = -45;
 const EYE_RADIUS = 10.4;
 const PUPIL_RADIUS = 4.5;
+// Pulled along it leans forward by this much of its height, a little lower on its legs; the feet stay.
+const LEAN = 0.2;
+const CROUCH = 0.05;
+// Its eye gets wider and the pupil smaller.
+const EYE_WIDENS = 0.13;
+const PUPIL_SHRINKS = 0.24;
+const SWEAT_COLOR = '#7CC4FF';
+// Below this much strain there is no sweat.
+const SWEAT_FROM = 0.15;
 
 // The leaf, its foot at 0 0 and its tip up: both edges and the fold between its light and dark half.
 const LEAF_SCALE = 0.95;
@@ -211,22 +224,41 @@ const eyeShapes = (pose: RigPose, tones: Record<ChameleonTone, string>): RigShap
         if (shown < 0.04) continue;
         const x = headX + 6 * facing - side * 20 * sin;
         const y = headY - 3 + sin;
-        add(ellipse(x, y, EYE_RADIUS * shown, EYE_RADIUS), tones.eye);
+        const radius = EYE_RADIUS * (1 + EYE_WIDENS * pose.strain);
+        const pupil = PUPIL_RADIUS * (1 - PUPIL_SHRINKS * pose.strain);
+        add(ellipse(x, y, radius * shown, radius), tones.eye);
         if (shown < 0.3) continue;
         if (pose.eyesOpen < 0.5) {
             add(`M${pair(x - 5 * shown, y - 0.6)}Q${pair(x, y + 6)} ${pair(x + 5 * shown, y - 0.6)}`, 'none', tones.ink, 2.7);
         } else {
-            add(ellipse(x + (3 + 0.6 * pose.look) * facing * shown, y + 0.2 + 2.8 * pose.look, PUPIL_RADIUS * shown, PUPIL_RADIUS * (0.35 + 0.65 * pose.eyesOpen)), tones.ink);
+            add(ellipse(x + (3 + 0.6 * pose.look) * facing * shown, y + 0.2 + 2.8 * pose.look, pupil * shown, pupil * (0.35 + 0.65 * pose.eyesOpen)), tones.ink);
         }
     }
     return shapes;
+};
+
+// Two small drops flying off the back of its head, one after the other.
+const sweatShapes = (pose: RigPose): RigShape[] => {
+    if (pose.strain < SWEAT_FROM) return [];
+    const { x: headX, y: headY } = headPlace(pose.turn);
+    return [0, 0.5].map((offset) => {
+        const way = (((pose.sweatPhase + offset) % 1) + 1) % 1;
+        const size = 6 * Math.min(1, 1.3 * pose.strain) * Math.sin(Math.PI * Math.min(1, 0.15 + way * 0.85));
+        const x = headX - 21 - 24 * way;
+        const y = headY - 15 - 13 * Math.sin(Math.PI * 0.75 * way) + (offset > 0 ? 9 : 0);
+        // A drop with its tip pointing back the way it came.
+        const d = `M${pair(x + size * 1.9, y + size * 0.7)}C${pair(x + size * 0.9, y - size * 0.2)} ${pair(x + size * 0.5, y - size)} ${pair(x - size * 0.2, y - size)}`
+            + `C${pair(x - size * 1.5, y - size)} ${pair(x - size * 1.4, y + size)} ${pair(x - size * 0.1, y + size)}`
+            + `C${pair(x + size * 0.6, y + size)} ${pair(x + size, y + size * 0.7)} ${pair(x + size * 1.9, y + size * 0.7)}Z`;
+        return { d, fill: SWEAT_COLOR, stroke: 'none', strokeWidth: 0, offsetY: pose.bob };
+    });
 };
 
 /**
  * Everything to paint for a moment, back to front.
  * @param pose - How the figure stands
  * @param tones - Its colours, from `chameleonTones`
- * @returns The shapes; there are never more than fifteen
+ * @returns The shapes; there are never more than seventeen
  */
 export const rigShapes = (pose: RigPose, tones: Record<ChameleonTone, string>): RigShape[] => {
     const bodyYaw = yawsAt(pose.turn).body;
@@ -240,18 +272,26 @@ export const rigShapes = (pose: RigPose, tones: Record<ChameleonTone, string>): 
         const mouth = ellipse(head.x + 15.6 * Math.sign(head.facing), head.y + 9.6, 5, 3.5 * Math.min(1, pose.tongue * 4));
         shapes.push({ d: mouth, fill: tones.deep, stroke: 'none', strokeWidth: 0, offsetY: pose.bob });
     }
-    return [...shapes, ...eyeShapes(pose, tones)];
+    return [...shapes, ...eyeShapes(pose, tones), ...sweatShapes(pose)];
 };
 
 /**
- * Where the tongue leaves the mouth.
+ * How the whole figure leans while it is pulled along: its feet stay where they are.
+ * @param strain - How hard it is pulled (0 to 1)
+ * @returns The SVG transform for the group of all its shapes
+ */
+export const rigLean = (strain: number): string => `matrix(1 0 ${(-LEAN * strain).toFixed(3)} ${(1 - CROUCH * strain).toFixed(3)} 0 0)`;
+
+/**
+ * Where the tongue leaves the mouth, the lean included.
  * @param pose - How the figure stands
  * @returns The place in the figure's own units
  */
-export const rigMouth = (pose: Pick<RigPose, 'turn' | 'bob'>): { x: number; y: number } => {
+export const rigMouth = (pose: Pick<RigPose, 'turn' | 'bob' | 'strain'>): { x: number; y: number } => {
     const yaw = yawsAt(pose.turn);
+    const y = MOUTH_Y + HEAD_DROP * Math.sin(yaw.head) + pose.bob;
     return {
-        x: NECK_X * Math.cos(yaw.body) + MOUTH_REACH * Math.cos(yaw.head),
-        y: MOUTH_Y + HEAD_DROP * Math.sin(yaw.head) + pose.bob,
+        x: NECK_X * Math.cos(yaw.body) + MOUTH_REACH * Math.cos(yaw.head) - LEAN * pose.strain * y,
+        y: y * (1 - CROUCH * pose.strain),
     };
 };

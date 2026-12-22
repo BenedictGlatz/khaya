@@ -43,7 +43,7 @@ describe('chameleonWalk', () => {
             for (let to = 26; to <= 282; to += 16) {
                 let lastX = restingState(from).x;
                 const state = follow(restingState(from), to, 7000, (moment) => {
-                    expect(Math.abs(moment.x - lastX)).toBeLessThan(2);
+                    expect(Math.abs(moment.x - lastX)).toBeLessThan(4);
                     lastX = moment.x;
                 });
                 expect(state.tongue).toBe(1);
@@ -51,5 +51,28 @@ describe('chameleonWalk', () => {
                 expect(state.x).toBeLessThanOrEqual(WALK_AREA_WIDTH - WALK_EDGE);
             }
         }
+    });
+
+    it('is pulled along by a tongue stretched too long, hurries, and catches its breath', () => {
+        let topSpeed = 0;
+        let mostStrain = 0;
+        let breathes = false;
+        const state = follow(restingState(282), 26, 6000, (moment) => {
+            topSpeed = Math.max(topSpeed, Math.abs(moment.speed));
+            mostStrain = Math.max(mostStrain, moment.strain);
+            if (moment.relief > 0 && walkPose(moment).eyesOpen === 0) breathes = true;
+        });
+        expect(topSpeed).toBeGreaterThan(120);
+        expect(mostStrain).toBeGreaterThan(0.7);
+        expect(breathes).toBe(true);
+        expect(state).toMatchObject({ strain: 0, relief: 0, tongue: 1 });
+    });
+
+    it('walks calmly to a colour only a little too far away', () => {
+        let mostStrain = 0;
+        follow(restingState(200), 224, 3000, (moment) => {
+            mostStrain = Math.max(mostStrain, moment.strain);
+        });
+        expect(mostStrain).toBe(0);
     });
 });
