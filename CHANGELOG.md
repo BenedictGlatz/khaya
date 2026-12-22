@@ -202,6 +202,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- - Opening a tab from the settings could leave Start highlighted in the bar, with the new tab's icon and name still grey (#415).
 - Tapping a tab in the settings or the profile slides towards that tab, as swiping between the tabs does, and no longer stutters: a tab on the right comes in from the right (#396).
 - Water card: after holding the minus until the drop is empty, the next press counts again; and holding no longer selects text on the card (#388).
 - Water card: holding to fill up or empty moves the water in one smooth go, and the drop wobbles once when it is full, instead of starting over with every glass (#388).
