@@ -152,3 +152,23 @@ test('the water card fills up on a long press, and a sauna day asks for a litre 
     await expect.poll(async () => JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).toContain('"waterGlasses":12');
     expect(JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).toContain('"saunaDay":true');
 });
+
+test('two compact cards sit side by side on Start (#331)', async ({ page }) => {
+    await openApp(page);
+    await page.getByTestId('dashboard-settings').click();
+    await page.getByTestId('settings-open-appearance').click();
+    await page.getByTestId('home-card-water').click();
+    await page.getByTestId('home-card-compact-water').click();
+    await page.getByTestId('home-card-compact-weight').click();
+    await expect.poll(async () => (await stored<{ compact?: string[] }>(page, '@fit_fuel_setting_home_cards'))?.compact).toEqual(['water', 'weight']);
+    await page.getByTestId('screen-settings-appearance').getByLabel('Back', { exact: true }).click();
+    await page.getByTestId('screen-settings').getByLabel('Back', { exact: true }).click();
+
+    const water = page.getByTestId('water-tile');
+    await expect(water).toContainText('0.0 l');
+    await page.getByTestId('water-tile-add').click();
+    await expect(water).toContainText('0.25 l');
+    const [weightBox, waterBox] = [await page.getByTestId('weight-tile').boundingBox(), await water.boundingBox()];
+    expect(waterBox?.y).toBeCloseTo(weightBox?.y ?? -1, 0);
+    expect(waterBox?.x).toBeGreaterThan((weightBox?.x ?? 0) + (weightBox?.width ?? 0));
+});

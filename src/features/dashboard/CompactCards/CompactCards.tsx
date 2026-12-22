@@ -1,0 +1,212 @@
+/* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
+import React from 'react';
+import type { ReactElement, ReactNode } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { useTheme } from '@theme/ThemeContext';
+import type { ThemeColors } from '@theme/colors';
+import { TEXT } from '@theme/typography';
+import { MIN_TOUCH_TARGET } from '@theme/surfaces';
+import { useTranslations } from '@i18n/useTranslations';
+import { WATER_GLASS_ML } from '@core/constants';
+import { formatSigned } from '@core/utils/signedNumber';
+import type { StressLevel } from '@core/utils/stress';
+import { formatLitres } from '@core/utils/water';
+import Card from '@shared/Card';
+import IconButton from '@shared/IconButton';
+import { ChevronRightIcon, PlusIcon } from '@shared/icons';
+import scaleStrings from '@features/dashboard/StressScale/StressScale.i18n';
+import { useWeightHistory } from '@features/dashboard/WeightHistory/useWeightHistory';
+import strings from './CompactCards.i18n';
+
+const PLUS_SIZE = 20;
+const ARROW_SIZE = 14;
+
+// What every tile is made of: its name, one figure and a line under it.
+interface TileProps {
+    title: string;
+    value: string;
+    note: string;
+    /** The note in the accent, for a goal reached. */
+    noteAccent?: boolean;
+    /** Before the note, such as the trend's arrow. */
+    noteIcon?: ReactNode;
+    /** A button at the right edge. */
+    action?: ReactNode;
+    onPress: () => void;
+    testID: string;
+}
+
+const Tile = ({ title, value, note, noteAccent = false, noteIcon, action, onPress, testID }: TileProps): ReactElement => {
+    const { colors } = useTheme();
+    const styles = createStyles(colors);
+    return (
+        <View style={styles.tile}>
+            <Card compact onPress={onPress} style={[styles.card, action ? styles.withAction : null]} testID={testID}>
+                <Text style={styles.title}>{title}</Text>
+                <Text style={styles.value} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
+                <View style={styles.noteRow}>
+                    {noteIcon}
+                    <Text style={[styles.note, noteAccent ? styles.noteAccent : null]} numberOfLines={1}>{note}</Text>
+                </View>
+            </Card>
+            {/* Beside the card's own press area, not in it: a button in a button is none on the web. */}
+            {action ? <View style={styles.action}>{action}</View> : null}
+        </View>
+    );
+};
+
+/** Props of {@link TodayTile}. */
+export interface TodayTileProps {
+    /** The kcal eaten today and the day's target. */
+    calories: number;
+    target: number;
+    onPress: () => void;
+}
+
+/**
+ * Today as a tile: the calories eaten against the target. A tap opens the planner.
+ * @param props - Component props, see {@link TodayTileProps}
+ * @returns The tile
+ */
+export const TodayTile = ({ calories, target, onPress }: TodayTileProps): ReactElement => {
+    const { t, language } = useTranslations(strings);
+    const number = (value: number): string => Math.round(value).toLocaleString(language);
+    return <Tile title={t('today')} value={number(calories)} note={t('caloriesOf', { target: number(target) })} onPress={onPress} testID="today-tile" />;
+};
+
+/** Props of {@link WaterTile}. */
+export interface WaterTileProps {
+    /** The glasses drunk today, and the day's goal in glasses. */
+    glasses: number;
+    goal: number;
+    onAddGlass: () => void;
+    onPress: () => void;
+}
+
+/**
+ * The water as a tile: the litres drunk, the goal, and a button for one more glass.
+ * @param props - Component props, see {@link WaterTileProps}
+ * @returns The tile
+ */
+export const WaterTile = ({ glasses, goal, onAddGlass, onPress }: WaterTileProps): ReactElement => {
+    const { colors } = useTheme();
+    const { t, language } = useTranslations(strings);
+    const reached = glasses >= goal;
+    return (
+        <Tile
+            title={t('water')}
+            value={t('litres', { litres: formatLitres(glasses, language) })}
+            note={reached ? t('reached') : t('litresOf', { litres: formatLitres(goal, language) })}
+            noteAccent={reached}
+            action={(
+                <IconButton accent onPress={onAddGlass} accessibilityLabel={t('drink', { ml: WATER_GLASS_ML })} testID="water-tile-add">
+                    <PlusIcon color={colors.onPrimary} size={PLUS_SIZE} />
+                </IconButton>
+            )}
+            onPress={onPress}
+            testID="water-tile"
+        />
+    );
+};
+
+/** Props of {@link StressTile}. */
+export interface StressTileProps {
+    /** Today's level, or null while it is not rated. */
+    level: StressLevel | null;
+    onPress: () => void;
+}
+
+/**
+ * The stress as a tile: today's level and its name. A tap opens the week, today first.
+ * @param props - Component props, see {@link StressTileProps}
+ * @returns The tile
+ */
+export const StressTile = ({ level, onPress }: StressTileProps): ReactElement => {
+    const { t } = useTranslations(strings);
+    const { t: tScale } = useTranslations(scaleStrings);
+    return (
+        <Tile
+            title={t('stress')}
+            value={level === null ? t('noStress') : String(level)}
+            note={level === null ? t('rate') : tScale(`level_${level}`)}
+            onPress={onPress}
+            testID="stress-tile"
+        />
+    );
+};
+
+/** Props of {@link WeightTile}. */
+export interface WeightTileProps {
+    /** Shown until the first weigh-in, in kg. */
+    initialWeight: number;
+    onPress: () => void;
+}
+
+/**
+ * The weight as a tile: the latest weigh-in, and an arrow with the change from the one before.
+ * A tap opens the page with every weigh-in.
+ * @param props - Component props, see {@link WeightTileProps}
+ * @returns The tile
+ */
+export const WeightTile = ({ initialWeight, onPress }: WeightTileProps): ReactElement => {
+    const { colors } = useTheme();
+    const { t, language } = useTranslations(strings);
+    const { currentWeight, change } = useWeightHistory(initialWeight);
+    const arrow = change === 0 ? undefined : (
+        <View style={{ transform: [{ rotate: change > 0 ? '-90deg' : '90deg' }] }}>
+            <ChevronRightIcon color={colors.textSecondary} size={ARROW_SIZE} strokeWidth={3} />
+        </View>
+    );
+    return (
+        <Tile
+            title={t('weight')}
+            value={currentWeight > 0 ? `${currentWeight.toLocaleString(language)} ${t('common:kg')}` : t('noWeight')}
+            note={change === 0 ? t('noChange') : t('change', { kg: formatSigned(change, language, 1) })}
+            noteIcon={arrow}
+            onPress={onPress}
+            testID="weight-tile"
+        />
+    );
+};
+
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
+    tile: {
+        flex: 1,
+    },
+    card: {
+        flex: 1,
+        gap: 2,
+    },
+    // Keeps the texts clear of the button.
+    withAction: {
+        paddingRight: MIN_TOUCH_TARGET + 20,
+    },
+    title: {
+        ...TEXT.label,
+        color: colors.textSecondary,
+    },
+    value: {
+        ...TEXT.cardTitle,
+        color: colors.text,
+    },
+    noteRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+    },
+    note: {
+        ...TEXT.label,
+        flexShrink: 1,
+        color: colors.textMuted,
+    },
+    noteAccent: {
+        color: colors.primaryText,
+    },
+    action: {
+        position: 'absolute',
+        right: 14,
+        top: 0,
+        bottom: 0,
+        justifyContent: 'center',
+    },
+});

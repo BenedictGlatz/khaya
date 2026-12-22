@@ -52,7 +52,7 @@ const WaterCardSettings = (): ReactElement => {
 
     return (
         <View style={styles.rows}>
-            <View style={styles.row}>
+            <View style={[styles.row, styles.goalRow]}>
                 <Text style={styles.label}>{t('dailyGoal')}</Text>
                 <Stepper
                     value={t('litres', { litres: litres(goal) })}
@@ -103,6 +103,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'space-between',
         gap: 12,
+    },
+    // On a narrow phone the buttons go under the label.
+    goalRow: {
+        flexWrap: 'wrap',
     },
     texts: {
         flex: 1,
