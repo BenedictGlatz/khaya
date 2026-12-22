@@ -190,7 +190,7 @@ const StoreSectionPicker = ({ selected, onSelect, onDragChange, onNamesChange }:
                                 accessibilityLabel={t('deleteSection')}
                                 testID={`section-delete-${key}`}
                             >
-                                <TrashIcon color={colors.error} size={18} />
+                                <TrashIcon color={colors.errorText} size={18} />
                             </TouchableOpacity>
                         ) : (
                             <TouchableOpacity
@@ -232,7 +232,7 @@ const StoreSectionPicker = ({ selected, onSelect, onDragChange, onNamesChange }:
             <ConfirmModal
                 visible={sectionToDelete !== null}
                 danger
-                icon={<TrashIcon color={colors.error} size={24} />}
+                icon={<TrashIcon color={colors.errorText} size={24} />}
                 confirmText={t('common:delete')}
                 title={t('deleteSection')}
                 message={t('deleteSectionMessage', {

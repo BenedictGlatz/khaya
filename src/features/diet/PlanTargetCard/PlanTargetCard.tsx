@@ -130,7 +130,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         color: colors.primaryText,
     },
     statusOver: {
-        color: colors.warning,
+        color: colors.warningText,
     },
     tickPill: {
         height: TICK_PILL_HEIGHT,

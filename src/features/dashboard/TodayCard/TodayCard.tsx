@@ -225,7 +225,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         color: colors.primaryText,
     },
     statusOver: {
-        color: colors.warning,
+        color: colors.warningText,
     },
 });
 

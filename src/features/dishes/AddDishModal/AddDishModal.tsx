@@ -206,9 +206,9 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing, kind =
                         <Button
                             variant="secondary"
                             title={t('common:delete')}
-                            icon={<TrashIcon color={colors.error} size={18} />}
+                            icon={<TrashIcon color={colors.errorText} size={18} />}
                             onPress={onDelete}
-                            textStyle={{ color: colors.error }}
+                            textStyle={{ color: colors.errorText }}
                             style={styles.deleteButton}
                             testID="dish-delete"
                         />

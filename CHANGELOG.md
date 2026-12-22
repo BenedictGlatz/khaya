@@ -94,6 +94,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Light mode has a pastel palette on cream: the accent (any colour you pick), protein, carbs and fat, low and empty stock, warnings and delete buttons are softer. Coloured text stays dark enough to read. The dark mode is unchanged (#376).
 - A dish picture Claude draws no longer replaces the old one at once: it waits at the top of Dishes, beside the old picture, until you take or discard it, one by one or all together (#290).
 - The branch of the goal phase is redrawn in the chameleon's style: it narrows towards the bud, and twig and leaves wake up in the accent colour as the way passes them. The progress is full up to the bud at the end, without a brown rest (#364).
 - Accent colour picker: a tongue stretched too far pulls the chameleon along; it hurries, sweats a little and takes a breath when it has arrived (#364).

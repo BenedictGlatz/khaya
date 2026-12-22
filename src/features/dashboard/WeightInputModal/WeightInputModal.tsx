@@ -185,7 +185,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     problem: {
         ...TEXT.label,
-        color: colors.error,
+        color: colors.errorText,
         textAlign: 'center',
         marginTop: 10,
     },

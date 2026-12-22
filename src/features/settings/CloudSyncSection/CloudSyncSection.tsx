@@ -75,7 +75,7 @@ const CloudSyncSection = (): ReactElement => {
     };
 
     const look = lookOf(snapshot);
-    const toneColor = look.tone === 'good' ? colors.primaryText : colors.warning;
+    const toneColor = look.tone === 'good' ? colors.primaryText : colors.warningText;
     const washColor = look.tone === 'good' ? colors.primarySoft : colors.warningSoft;
     const iconProps = { color: toneColor, size: BADGE_ICON_SIZE };
 

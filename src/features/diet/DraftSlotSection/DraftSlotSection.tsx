@@ -57,7 +57,7 @@ const DraftSlotSection = ({ label, slot, dishIds, dishes, isSnack, onAdd, onRemo
                         accessibilityRole="button"
                         accessibilityLabel={t('deleteSnack')}
                     >
-                        <TrashIcon color={colors.error} size={20} />
+                        <TrashIcon color={colors.errorText} size={20} />
                     </TouchableOpacity>
                 )}
             </SectionHeader>

@@ -38,7 +38,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     // The macro fields name their macro in its colour, as everywhere else in the app.
-    const macroLabel = { protein: { color: colors.protein }, carbs: { color: colors.carbs }, fat: { color: colors.fat } };
+    const macroLabel = { protein: { color: colors.proteinText }, carbs: { color: colors.carbsText }, fat: { color: colors.fatText } };
     const initialForm = (): IngredientFormValues => (initialData ? toFormValues(initialData) : EMPTY_INGREDIENT_FORM);
     const [form, setForm] = useState<IngredientFormValues>(initialForm);
 

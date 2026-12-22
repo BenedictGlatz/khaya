@@ -75,9 +75,9 @@ const InputField = ({
         inputContainer: { backgroundColor: onCard ? colors.surfaceLight : colors.surface, borderColor: colors.edge },
         input: { color: colors.text },
         inputFocused: { borderColor: colors.primary },
-        inputError: { borderColor: colors.error },
+        inputError: { borderColor: colors.errorText },
         suffix: { color: colors.textSecondary },
-        errorText: { color: colors.error },
+        errorText: { color: colors.errorText },
     };
 
     return (

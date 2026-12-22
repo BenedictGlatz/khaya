@@ -129,7 +129,7 @@ const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.cr
         color: colors.primaryText,
     },
     failed: {
-        color: colors.error,
+        color: colors.errorText,
     },
 });
 

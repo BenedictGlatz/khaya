@@ -77,8 +77,8 @@ const AlertHost = (): ReactElement | null => {
     if (request.danger) tone = 'danger';
     else if (request.icon === 'warning' || request.icon === 'offline') tone = 'warning';
     let iconColor = colors.primaryText;
-    if (tone === 'danger') iconColor = colors.error;
-    if (tone === 'warning') iconColor = colors.warning;
+    if (tone === 'danger') iconColor = colors.errorText;
+    if (tone === 'warning') iconColor = colors.warningText;
     const icon = request.icon ? renderIcon(request.icon, iconColor) : undefined;
 
     if (request.onConfirm) {

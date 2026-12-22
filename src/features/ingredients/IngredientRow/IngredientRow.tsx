@@ -84,7 +84,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     details: { fontFamily: FONT_FAMILY.body700, fontSize: 13.5, color: colors.textSecondary, marginTop: 2 },
     stock: { alignItems: 'flex-end', gap: 8 },
     stockText: { fontFamily: FONT_FAMILY.body800, fontSize: 15, color: colors.text },
-    stockWarning: { color: colors.warning },
+    stockWarning: { color: colors.warningText },
     bar: { flexDirection: 'row', gap: PIECE_GAP },
     piece: {
         width: PIECE_WIDTH,

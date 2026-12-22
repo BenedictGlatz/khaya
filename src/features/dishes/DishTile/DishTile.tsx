@@ -150,7 +150,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     protein: {
         fontFamily: FONT_FAMILY.body800,
         fontSize: 13,
-        color: colors.protein,
+        color: colors.proteinText,
     },
 });
 

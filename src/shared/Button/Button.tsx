@@ -143,7 +143,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     secondaryText: { color: colors.text },
     outlineText: { color: colors.primaryText },
     ghostText: { color: colors.textSecondary },
-    dangerText: { color: colors.background },
+    dangerText: { color: colors.onError },
     disabledText: { color: colors.textMuted },
 });
 

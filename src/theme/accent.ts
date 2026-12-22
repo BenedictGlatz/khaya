@@ -13,20 +13,22 @@ export const MAX_ACCENT_HUE = 359;
 /** The contrast WCAG AA asks of normal text. */
 export const AA_CONTRAST = 4.5;
 
-// Saturation and starting lightness (in %) of the derived colours, from the design.
-const FILL_SATURATION = { dark: 72, light: 68 } as const;
-const FILL_LIGHTNESS = { dark: 60, light: 55 } as const;
-const TEXT_SATURATION = 80;
+// Saturation and starting lightness (in %) of the derived colours: the design's in dark mode, pastel in light mode (#376).
+const FILL_SATURATION = { dark: 72, light: 61 } as const;
+const FILL_LIGHTNESS = { dark: 60, light: 72 } as const;
+const TEXT_SATURATION = { dark: 80, light: 48 } as const;
 const TEXT_LIGHTNESS = { dark: 70, light: 42 } as const;
 const ON_FILL_SATURATION = 60;
-const ON_FILL_LIGHTNESS = 10;
+const ON_FILL_LIGHTNESS = { dark: 10, light: 14 } as const;
 // How far the lightness moves per step, and where it stops trying.
 const LIGHTNESS_STEP = 2;
 const MAX_FILL_LIGHTNESS = 85;
+// Blue and red look darker than lime at the same lightness; light mode lifts them until all are as pastel.
+const MIN_FILL_LUMINANCE = { dark: 0, light: 0.52 } as const;
 const MIN_TEXT_LIGHTNESS = 5;
 const MAX_TEXT_LIGHTNESS = 95;
 // How strong the faint wash of the accent is.
-const SOFT_ALPHA = { dark: 0.16, light: 0.24 } as const;
+const SOFT_ALPHA = { dark: 0.16, light: 0.36 } as const;
 
 /** The accent's four colour roles, as a theme holds them. */
 export type AccentColors = Pick<ThemeColors, 'primary' | 'primaryText' | 'onPrimary' | 'primarySoft'>;
@@ -96,21 +98,22 @@ const withAlpha = (hex: string, alpha: number): string => {
 export const deriveAccent = (hue: number, isDarkMode: boolean): AccentColors => {
     const mode = isDarkMode ? 'dark' : 'light';
     const card = isDarkMode ? darkTheme.surface : lightTheme.surface;
-    const onPrimary = hslToHex(hue, ON_FILL_SATURATION, ON_FILL_LIGHTNESS);
+    const onPrimary = hslToHex(hue, ON_FILL_SATURATION, ON_FILL_LIGHTNESS[mode]);
 
     let fillLightness: number = FILL_LIGHTNESS[mode];
     let primary = hslToHex(hue, FILL_SATURATION[mode], fillLightness);
-    while (contrastRatio(onPrimary, primary) < AA_CONTRAST && fillLightness < MAX_FILL_LIGHTNESS) {
+    const isTooDark = (): boolean => contrastRatio(onPrimary, primary) < AA_CONTRAST || relativeLuminance(primary) < MIN_FILL_LUMINANCE[mode];
+    while (isTooDark() && fillLightness < MAX_FILL_LIGHTNESS) {
         fillLightness += LIGHTNESS_STEP;
         primary = hslToHex(hue, FILL_SATURATION[mode], fillLightness);
     }
 
     // On a dark card the text gets lighter, on a light card darker.
     let textLightness: number = TEXT_LIGHTNESS[mode];
-    let primaryText = hslToHex(hue, TEXT_SATURATION, textLightness);
+    let primaryText = hslToHex(hue, TEXT_SATURATION[mode], textLightness);
     while (contrastRatio(primaryText, card) < AA_CONTRAST && textLightness > MIN_TEXT_LIGHTNESS && textLightness < MAX_TEXT_LIGHTNESS) {
         textLightness += isDarkMode ? LIGHTNESS_STEP : -LIGHTNESS_STEP;
-        primaryText = hslToHex(hue, TEXT_SATURATION, textLightness);
+        primaryText = hslToHex(hue, TEXT_SATURATION[mode], textLightness);
     }
 
     return { primary, primaryText, onPrimary, primarySoft: withAlpha(primary, SOFT_ALPHA[mode]) };

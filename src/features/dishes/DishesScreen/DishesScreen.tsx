@@ -266,7 +266,7 @@ const DishesScreen = (): ReactElement => {
             <ConfirmModal
                 visible={pendingDelete !== null}
                 danger
-                icon={<TrashIcon color={colors.error} size={24} />}
+                icon={<TrashIcon color={colors.errorText} size={24} />}
                 title={t('deleteTitle', { count: pendingDelete?.length ?? 0 })}
                 message={t('deleteSelectedConfirm', { count: pendingDelete?.length ?? 0 })}
                 confirmText={t('common:delete')}

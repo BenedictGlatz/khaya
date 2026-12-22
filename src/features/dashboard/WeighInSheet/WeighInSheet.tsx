@@ -65,7 +65,7 @@ const WeighInSheet = ({
                 <View style={styles.titleRow}>
                     <Text style={styles.title}>{t('title')}</Text>
                     <View style={styles.sourceRow}>
-                        {source === 'health' ? <HeartIcon color={colors.error} /> : <HandIcon color={colors.textSecondary} />}
+                        {source === 'health' ? <HeartIcon color={colors.errorText} /> : <HandIcon color={colors.textSecondary} />}
                         <Text style={styles.source}>{tSource(source)}</Text>
                     </View>
                 </View>
@@ -103,7 +103,7 @@ const WeighInSheet = ({
                     <Button
                         variant="secondary"
                         title={t('common:delete')}
-                        icon={<TrashIcon color={colors.error} size={18} />}
+                        icon={<TrashIcon color={colors.errorText} size={18} />}
                         textStyle={styles.deleteText}
                         onPress={onDelete}
                         style={styles.deleteButton}
@@ -165,7 +165,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     problem: {
         ...TEXT.label,
-        color: colors.error,
+        color: colors.errorText,
         textAlign: 'center',
         marginTop: 10,
     },
@@ -178,7 +178,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         flex: 2,
     },
     deleteText: {
-        color: colors.error,
+        color: colors.errorText,
     },
     saveButton: {
         flex: 3,

@@ -80,9 +80,9 @@ const DishPickerModal = ({ visible, slot, slotLabel, dishes, usualMeals, onSelec
                     <Text style={styles.name} numberOfLines={2}>{dish.name}</Text>
                     <Text style={styles.macros}>
                         {t('kcal', { calories: Math.round(dish.totalCalories) })}
-                        {' • '}<Text style={{ color: colors.protein }}>{t('protein', { grams: Math.round(dish.totalProtein) })}</Text>
-                        {' • '}<Text style={{ color: colors.carbs }}>{t('carbs', { grams: Math.round(dish.totalCarbs) })}</Text>
-                        {' • '}<Text style={{ color: colors.fat }}>{t('fat', { grams: Math.round(dish.totalFat) })}</Text>
+                        {' • '}<Text style={{ color: colors.proteinText }}>{t('protein', { grams: Math.round(dish.totalProtein) })}</Text>
+                        {' • '}<Text style={{ color: colors.carbsText }}>{t('carbs', { grams: Math.round(dish.totalCarbs) })}</Text>
+                        {' • '}<Text style={{ color: colors.fatText }}>{t('fat', { grams: Math.round(dish.totalFat) })}</Text>
                     </Text>
                 </View>
                 <View style={styles.add}><PlusIcon color={colors.primaryText} size={20} strokeWidth={2.6} /></View>
