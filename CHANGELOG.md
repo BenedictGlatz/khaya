@@ -96,6 +96,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Water card: the drop is drawn in the chameleon's style, flat and with its eyes. It blinks, wobbles like jelly with each glass, and at the goal closes its eyes happily and sways while little stars rise beside it (#384).
 - Settings: the cards of Start have a page of their own, *Start page*, and the language moved from General to Appearance (#377).
 - Settings, its pages, the profile and the weight page slide in from the right and back out, also when you go from them to a tab (#378).
 - Light mode has a pastel palette on cream: the accent (any colour you pick), protein, carbs and fat, low and empty stock, warnings and delete buttons are softer. Coloured text stays dark enough to read. The dark mode is unchanged (#376).
