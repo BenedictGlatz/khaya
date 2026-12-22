@@ -5,7 +5,7 @@ import CaffeineCard from './CaffeineCard';
 
 const renderCard = (mgInBody: number, bedtime: Date | null, handlers = { onAdd: jest.fn(), onOpenSettings: jest.fn() }) => render(
     <ThemeProvider>
-        <CaffeineCard mgInBody={mgInBody} bedtime={bedtime} thresholdMg={35} {...handlers} />
+        <CaffeineCard mgInBody={mgInBody} bedtime={bedtime} intakes={[]} now={new Date()} settings={{ halfLifeHours: 5, thresholdMg: 35 }} {...handlers} />
     </ThemeProvider>,
 );
 
@@ -13,6 +13,11 @@ describe('CaffeineCard', () => {
     it('names the bedtime, or says the caffeine is low enough (#332)', () => {
         expect(renderCard(80, new Date()).getByTestId('caffeine-bedtime')).toHaveTextContent('CaffeineCard:bedFrom');
         expect(renderCard(10, null).getByTestId('caffeine-bedtime')).toHaveTextContent('CaffeineCard:bedAnyTime');
+    });
+
+    it('shows the curve while there is caffeine in the body (#391)', () => {
+        expect(renderCard(80, new Date()).getByTestId('caffeine-chart')).toBeTruthy();
+        expect(renderCard(0, null).queryByTestId('caffeine-chart')).toBeNull();
     });
 
     it('opens the sheet and the settings', () => {

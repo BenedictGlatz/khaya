@@ -240,11 +240,25 @@ test('the caffeine card logs a coffee and suggests a bedtime (#332)', async ({ p
     await expect(page.getByTestId('caffeine-bedtime')).toContainText('Bed from');
     await expect.poll(async () => JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).toContain('"drink":"coffee"');
 
+    // An earlier capsule as well, for a curve with two rises.
+    await page.getByTestId('caffeine-add').click();
+    await settled(page.getByTestId('caffeine-time'));
+    const earlier = await page.evaluate(() => new Date(Date.now() - 4 * 60 * 60 * 1000).toTimeString().slice(0, 5));
+    await page.getByTestId('caffeine-time').fill(earlier);
+    await page.getByTestId('caffeine-drink-capsule').click();
+    await expect(page.getByTestId('caffeine-entry')).toHaveCount(0);
+    const chart = page.getByTestId('caffeine-chart');
+    await chart.scrollIntoViewIfNeeded();
+    await expect(chart.locator('svg')).toBeVisible();
+    await testInfo.attach('caffeine-card', { body: await page.getByTestId('caffeine-card').screenshot(), contentType: 'image/png' });
+
     // Taken back in the sheet, nothing is left.
     await page.getByTestId('caffeine-add').click();
-    await settled(page.getByTestId('caffeine-entry'));
+    await settled(page.getByTestId('caffeine-entry').first());
     await testInfo.attach('caffeine-sheet', { body: await page.screenshot(), contentType: 'image/png' });
+    await page.getByTestId('caffeine-entry').first().getByRole('button').click();
     await page.getByTestId('caffeine-entry').getByRole('button').click();
     await page.getByTestId('caffeine-close').click();
     await expect(page.getByTestId('caffeine-mg')).toHaveText('0 mg');
+    await expect(chart).toHaveCount(0);
 });

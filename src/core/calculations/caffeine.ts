@@ -15,19 +15,20 @@ const MS_PER_HOUR = 60 * MS_PER_MINUTE;
 const BEDTIME_STEP_MS = 5 * MS_PER_MINUTE;
 
 /** A drink the caffeine sheet offers with a usual amount. */
-export type CaffeineDrink = 'espresso' | 'coffee' | 'blackTea' | 'energyDrink' | 'energyDrinkLarge' | 'preWorkout';
+export type CaffeineDrink = 'espresso' | 'coffee' | 'blackTea' | 'energyDrink' | 'preWorkout' | 'capsule';
 
 /**
  * The usual amounts in mg. Espresso (60 ml), filter coffee (200 ml), tea (220 ml) and energy drink
- * (250 ml, 320 mg per litre) are EFSA's figures; pre-workouts vary a lot, 200 mg is a common serving.
+ * (250 ml, 320 mg per litre) are EFSA's figures; pre-workouts vary a lot, 200 mg is a common serving,
+ * and so it is for a capsule.
  */
 export const CAFFEINE_DRINKS: readonly { key: CaffeineDrink; mg: number }[] = [
     { key: 'espresso', mg: 80 },
     { key: 'coffee', mg: 90 },
     { key: 'blackTea', mg: 50 },
     { key: 'energyDrink', mg: 80 },
-    { key: 'energyDrinkLarge', mg: 160 },
     { key: 'preWorkout', mg: 200 },
+    { key: 'capsule', mg: 200 },
 ];
 
 /** Some caffeine taken at one moment. */
