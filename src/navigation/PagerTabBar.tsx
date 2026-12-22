@@ -1,9 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { TOP_FADE_HEIGHT } from '@core/constants';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import type { MaterialTopTabBarProps } from '@react-navigation/material-top-tabs';
 import BottomNav, { TAB_ROUTES } from '@shared/BottomNav';
 import type { TabId } from '@shared/BottomNav';
@@ -19,11 +16,6 @@ export interface PagerTabBarProps extends MaterialTopTabBarProps {
     tabsShown?: boolean;
 }
 
-// The pill floats this far above the screen's bottom edge, or above the home
-// indicator less this much where there is one (22 pt on an iPhone, as designed).
-const MIN_BOTTOM_GAP = 14;
-const HOME_INDICATOR_OVERLAP = 12;
-const BOTTOM_FADE_ID = 'bottom-fade-gradient';
 // The blend under the status bar changes in steps of 1/32 of a page: smooth to the eye,
 // without replacing the tint for every pixel the finger moves.
 const TINT_STEPS = 32;
@@ -103,42 +95,16 @@ const PagerTabBar = ({ state, navigation, position, onOrderChange, tabsShown = t
 
     // The accent circle slides with the finger. Drawing the position is also what
     // makes the web's Animated report it to the listener above.
-    const insets = useSafeAreaInsets();
-    const bottomSpace = Math.max(MIN_BOTTOM_GAP, insets.bottom - HOME_INDICATOR_OVERLAP);
-
     return (
         <SafeAreaView edges={['left', 'right']} style={{ backgroundColor: colors.background }}>
-            {/* Content scrolled down fades out above the bar instead of ending at a hard edge, as at the top. */}
-            <View pointerEvents="none" style={styles.bottomFade}>
-                <Svg width="100%" height={TOP_FADE_HEIGHT}>
-                    <Defs>
-                        <LinearGradient id={BOTTOM_FADE_ID} x1="0" y1="0" x2="0" y2="1">
-                            <Stop offset="0" stopColor={colors.background} stopOpacity={0} />
-                            <Stop offset="1" stopColor={colors.background} stopOpacity={1} />
-                        </LinearGradient>
-                    </Defs>
-                    <Rect x="0" y="0" width="100%" height={TOP_FADE_HEIGHT} fill={`url(#${BOTTOM_FADE_ID})`} />
-                </Svg>
-            </View>
             <BottomNav
                 activeTab={activeTab}
                 onTabPress={tabId => navigation.navigate(TAB_ROUTES[tabId])}
                 onOrderChange={onOrderChange}
                 indicatorPosition={position}
-                bottomSpace={bottomSpace}
             />
         </SafeAreaView>
     );
 };
-
-const styles = StyleSheet.create({
-    bottomFade: {
-        position: 'absolute',
-        left: 0,
-        right: 0,
-        top: -TOP_FADE_HEIGHT,
-        height: TOP_FADE_HEIGHT,
-    },
-});
 
 export default PagerTabBar;

@@ -101,7 +101,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **1552 tests across 278 suites, all passing.** A drop in that count means a test file
+Test baseline: **1553 tests across 278 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -156,7 +156,7 @@ with the finger and shows the neighbour moving in; all five are mounted at the s
 accent circle with the pager. Tab screens do **not** render `BottomNav` themselves and pad only the top
 of the safe area (`TAB_SCREEN_EDGES`); they load their data through `useLoadWhenShown` (`@shared`), on mount and whenever their page becomes the shown one, so a neighbour has its content mid-swipe.
 Inside a tab screen, `navigation.navigate('Cart')` reaches a sibling tab. `TAB_ROUTES` in `BottomNav.tsx` says which route each tab opens.
-`Settings` and `ProfileSetup` still draw a plain `BottomNav` of their own. Each screen draws its own
+`Settings` and `ProfileSetup` still draw a plain `BottomNav` of their own; the bar works out its space above the home indicator itself, so every screen with it uses `TAB_SCREEN_EDGES`. Each screen draws its own
 `TopFade` (the fade under the status bar) as the last child of its root, so it moves with a swipe;
 the shopping list leaves it out while its green header runs up to the edge, and asks for its tint
 under the iOS status bar with `setRouteTint`, which `PagerTabBar` applies, blending between two pages' tints mid-swipe.

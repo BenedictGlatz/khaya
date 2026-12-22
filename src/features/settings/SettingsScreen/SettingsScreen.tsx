@@ -12,6 +12,7 @@ import { syncAttention } from '@core/sync';
 import { useSyncSnapshot } from '@shared/useSyncSnapshot';
 import BottomNav from '@shared/BottomNav';
 import { tabOpener } from '@navigation/openTab';
+import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import type { RootScreenProps } from '@navigation/types';
 import ScreenHeader from '@shared/ScreenHeader';
 import BackButton from '@shared/BackButton';
@@ -135,7 +136,7 @@ const SettingsScreen = ({ navigation, route }: RootScreenProps<'Settings'>): Rea
     };
 
     return (
-        <SafeAreaView testID={page ? `screen-settings-${page}` : 'screen-settings'} style={styles.container}>
+        <SafeAreaView edges={TAB_SCREEN_EDGES} testID={page ? `screen-settings-${page}` : 'screen-settings'} style={styles.container}>
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
             <View style={styles.header}>

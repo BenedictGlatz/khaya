@@ -13,6 +13,7 @@ import SegmentedControl from '@shared/SegmentedControl';
 import BackButton from '@shared/BackButton';
 import BottomNav from '@shared/BottomNav';
 import { tabOpener } from '@navigation/openTab';
+import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import type { RootScreenProps } from '@navigation/types';
@@ -55,7 +56,7 @@ const ProfileSetupScreen = ({ navigation }: RootScreenProps<'ProfileSetup'>): Re
     };
 
     return (
-        <SafeAreaView testID="screen-profile-setup" style={styles.container}>
+        <SafeAreaView edges={form.isFirstSetup ? undefined : TAB_SCREEN_EDGES} testID="screen-profile-setup" style={styles.container}>
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
             <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -169,7 +170,7 @@ const ProfileSetupScreen = ({ navigation }: RootScreenProps<'ProfileSetup'>): Re
                 <Button title={t('saveAndContinue')} onPress={handleSave} loading={form.saving} testID="profile-save" />
             </View>
 
-            {form.isFirstSetup ? null : <BottomNav activeTab="home" onTabPress={handleTabPress} />}
+            {form.isFirstSetup ? null : <BottomNav activeTab="home" fade={false} onTabPress={handleTabPress} />}
             {/* Content scrolled up fades out under the status bar; drawn by the screen, so it moves with a swipe. */}
             <TopFade />
         </SafeAreaView>

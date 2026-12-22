@@ -204,6 +204,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The bottom bar sits at the same height in the settings and the profile as everywhere else, and content fades out at the bar and under the status bar there too (#423).
 - Dates under the weight chart no longer run into each other (#419).
 - Opening a tab from the settings could leave Start highlighted in the bar, with the new tab's icon and name still grey (#415).
 - Tapping a tab in the settings or the profile slides towards that tab, as swiping between the tabs does, and no longer stutters: a tab on the right comes in from the right (#396).
