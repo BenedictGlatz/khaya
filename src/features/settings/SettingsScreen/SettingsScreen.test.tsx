@@ -173,7 +173,7 @@ describe('SettingsScreen', () => {
         await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
         fireEvent.press(getByTestId('settings-export-data'));
         await waitFor(() => expect(shareBackupFile).toHaveBeenCalledWith(
-            { fileName: expect.stringMatching(/^fitfuel-backup-\d{4}-\d{2}-\d{2}\.json$/), json: expect.stringContaining('"platform": "web"') },
+            { fileName: expect.stringMatching(/^khaya-backup-\d{4}-\d{2}-\d{2}\.json$/), json: expect.stringContaining('"platform": "web"') },
             'SettingsScreen:exportData',
         ));
     });

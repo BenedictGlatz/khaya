@@ -1,5 +1,8 @@
 # Web hosting: the app in the browser, behind a login
 
+> The app is called Khaya since #410. Its address and the entries at Cloudflare and GitHub keep the first name,
+> Fit Fuel ([ADR 0039](../adr/0039-the-app-is-called-khaya.md)), so that is what this guide says too.
+
 Why: [ADR 0011](../adr/0011-web-app-on-cloudflare-pages-behind-access.md). The web build is
 published to **Cloudflare Pages** after every merge to `main` and opens at
 `https://fit-fuel-mobile.pages.dev`. **Cloudflare Access** sits in front: only the owner gets in,

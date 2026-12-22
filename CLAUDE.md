@@ -2,6 +2,9 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+The app is called **Khaya**. Its first name, Fit Fuel, lives on in storage keys, the database, bundle ids and the
+web address, on purpose: do not rename those ([ADR 0039](docs/adr/0039-the-app-is-called-khaya.md)).
+
 ## Start here
 
 This project is developed AI-first: you start every session without memory, so the plan lives in

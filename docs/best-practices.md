@@ -1,4 +1,4 @@
-# Best practices used in Fit Fuel
+# Best practices used in Khaya
 
 A short tour of the practices this codebase follows: what each one is, why it is here, and where it
 is written down or enforced. The binding rules for day-to-day work are in
@@ -8,7 +8,7 @@ is written down or enforced. The binding rules for day-to-day work are in
 
 ```mermaid
 mindmap
-  root((Fit Fuel))
+  root((Khaya))
     Code
       TypeScript strict
       Feature folders

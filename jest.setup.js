@@ -1,4 +1,4 @@
-// Jest setup file for fit-fuel-mobile
+// Jest setup file for Khaya
 
 // 20 s per test instead of Jest's 5 s. React Native loads many of its modules
 // lazily, on first use, so the first test of a heavy screen or modal suite is

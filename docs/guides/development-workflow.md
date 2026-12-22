@@ -18,8 +18,8 @@ flowchart LR
 ## First-time setup on a machine
 
 ```bash
-git clone https://github.com/BenedictGlatz/fit-fuel-mobile.git
-cd fit-fuel-mobile
+git clone https://github.com/BenedictGlatz/khaya.git
+cd khaya
 npm install          # also activates the pre-push hook (core.hooksPath = .githooks)
 npm run check        # lint + typecheck + tests; should be green on a fresh clone
 ```

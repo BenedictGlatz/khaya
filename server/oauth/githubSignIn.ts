@@ -30,8 +30,8 @@ const MAX_STATE_LENGTH = 500;
 const page = (status: number, message: string): Response =>
     new Response(
         `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">`
-        + `<title>Fit Fuel</title><body style="font-family:system-ui;padding:2rem;max-width:32rem">`
-        + `<h1>Fit Fuel</h1><p>${message}</p></body>`,
+        + `<title>Khaya</title><body style="font-family:system-ui;padding:2rem;max-width:32rem">`
+        + `<h1>Khaya</h1><p>${message}</p></body>`,
         { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } },
     );
 
@@ -65,7 +65,7 @@ export const handleAuthorize = async (request: Request, env: ServerEnv, now: () 
 
     // Until the client and its address are known, errors can only be shown here.
     const client = await findClient(env.DB, query.get('client_id') ?? '');
-    if (!client) return page(HTTP.badRequest, 'This app is not registered with Fit Fuel. Add the connector again.');
+    if (!client) return page(HTTP.badRequest, 'This app is not registered with Khaya. Add the connector again.');
     const redirectUri = query.get('redirect_uri') ?? (client.redirectUris.length === 1 ? client.redirectUris[0] : undefined);
     if (redirectUri === undefined || !client.redirectUris.includes(redirectUri)) {
         return page(HTTP.badRequest, 'The address to return to does not belong to this app.');
@@ -114,7 +114,7 @@ const githubEmails = async (code: string, env: ServerEnv, redirectUri: string, f
         headers: {
             Authorization: `Bearer ${tokenBody.access_token}`,
             Accept: 'application/vnd.github+json',
-            'User-Agent': 'fit-fuel',
+            'User-Agent': 'khaya',
         },
     });
     const emails = (await emailsResponse.json().catch(() => null)) as unknown;
@@ -163,7 +163,7 @@ export const handleCallback = async (
     }
     return page(
         HTTP.forbidden,
-        'This GitHub account has no Fit Fuel data yet. Open the Fit Fuel web app once, signed in with the same '
+        'This GitHub account has no Khaya data yet. Open the Khaya web app once, signed in with the same '
         + 'GitHub account, then connect Claude again.',
     );
 };

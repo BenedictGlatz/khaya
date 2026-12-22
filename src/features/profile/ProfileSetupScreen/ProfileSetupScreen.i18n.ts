@@ -4,7 +4,7 @@ import { defineTranslations } from '@i18n/defineTranslations';
 export default defineTranslations('ProfileSetupScreen', {
     en: {
         title: 'Set up your profile',
-        subtitle: 'Enter your details so Fit Fuel can work out your daily target.',
+        subtitle: 'Enter your details so Khaya can work out your daily target.',
         personalData: 'Personal data',
         goalAndCost: 'Target and costs',
         name: 'Name',
@@ -26,7 +26,7 @@ export default defineTranslations('ProfileSetupScreen', {
     },
     de: {
         title: 'Profil einrichten',
-        subtitle: 'Gib deine Daten ein, damit Fit Fuel dein Tagesziel berechnen kann.',
+        subtitle: 'Gib deine Daten ein, damit Khaya dein Tagesziel berechnen kann.',
         personalData: 'Persönliche Daten',
         goalAndCost: 'Ziel und Kosten',
         name: 'Name',

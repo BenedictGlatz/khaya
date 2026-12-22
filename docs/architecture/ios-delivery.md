@@ -10,7 +10,7 @@ flowchart LR
     dev["Merge to main"] --> ci["GitHub Actions<br/>Web deploy"]
     ci --> pages["Cloudflare Pages<br/>fit-fuel-mobile.pages.dev"]
     pages --> access["Cloudflare Access<br/>GitHub or e-mail code"]
-    access --> phone["Fit Fuel on the iPhone<br/>home-screen web app"]
+    access --> phone["Khaya on the iPhone<br/>home-screen web app"]
 ```
 
 ## Deferred: native stages
@@ -27,12 +27,12 @@ flowchart LR
     dev["Commit on main<br/>(release merge)"] --> ci["Cloud build<br/>GitHub Actions macOS runner<br/>or EAS Build"]
     ci --> ipa["Unsigned .ipa<br/>(build artifact)"]
     ipa --> ss["SideStore on the iPhone<br/>signs with your free Apple ID"]
-    ss --> phone["Fit Fuel on iPhone"]
+    ss --> phone["Khaya on iPhone"]
     ss -. "re-signs every 7 days<br/>automatically in the background" .-> phone
 ```
 
 How: on GitHub, Actions → **iOS unsigned build** → *Run workflow* (it also runs for a `v*` tag).
-The `.ipa` is attached to the run as the artifact `FitFuel-unsigned-ipa` for 30 days. The workflow
+The `.ipa` is attached to the run as the artifact `Khaya-unsigned-ipa` for 30 days. The workflow
 is `.github/workflows/ios-unsigned.yml`.
 
 Limits: signing expires after 7 days (SideStore refreshes it), at most 3 sideloaded apps, and some
@@ -44,7 +44,7 @@ capabilities (for example push notifications) are not available.
 flowchart LR
     dev["Commit on main"] --> eas["EAS Build<br/>manages certificates<br/>and signing"]
     eas --> tf["TestFlight<br/>internal testing,<br/>no App Review"]
-    tf --> phone["Fit Fuel on iPhone"]
+    tf --> phone["Khaya on iPhone"]
     eas -. "alternative" .-> adhoc["Ad-hoc build<br/>for your registered device"] -.-> phone
 ```
 
@@ -65,7 +65,7 @@ flowchart LR
     eas --> submit["EAS Submit<br/>→ App Store Connect"]
     submit --> review["App Review<br/>(reviewer gets a demo<br/>account for cloud features)"]
     review --> store["App Store<br/>unlisted distribution"]
-    store --> phone["Fit Fuel on iPhone<br/>installed like any app,<br/>never expires"]
+    store --> phone["Khaya on iPhone<br/>installed like any app,<br/>never expires"]
 ```
 
 The $99 membership still has to be renewed every year, or the app is taken off the store. A copy

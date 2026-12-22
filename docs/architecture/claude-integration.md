@@ -15,7 +15,7 @@ sequenceDiagram
     participant M as Pages Function /api/mcp
     participant D as D1 database
     participant S as Pages Function /api/sync
-    participant A as Fit Fuel app
+    participant A as Khaya app
 
     You->>CA: "Plan pasta for Tuesday dinner"
     CA->>C: message

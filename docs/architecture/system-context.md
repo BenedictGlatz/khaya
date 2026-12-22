@@ -1,6 +1,6 @@
 # System context
 
-Who and what Fit Fuel talks to. Read this first.
+Who and what Khaya talks to. Read this first.
 
 ## Current — local first, the web app synced with your account
 
@@ -12,7 +12,7 @@ works offline, and `@core/sync` keeps that copy in step with your records in D1 
 flowchart LR
     user([You])
     subgraph device["iPhone home screen / browser"]
-        app["Fit Fuel web app"]
+        app["Khaya web app"]
         local[("Local copy<br/>AsyncStorage")]
     end
     subgraph cloudflare["Cloudflare"]
@@ -56,7 +56,7 @@ flowchart TB
     subgraph device["iPhone or PC"]
         health["Apple Health<br/>filled by the scale app"]
         shortcut["iOS Shortcut<br/>runs when the scale app is left"]
-        app["Fit Fuel web app<br/>(home screen)"]
+        app["Khaya web app<br/>(home screen)"]
         local[("Local copy<br/>works offline")]
     end
 

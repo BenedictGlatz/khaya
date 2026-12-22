@@ -1,5 +1,5 @@
 /**
- * Custom Logger for fit-fuel-mobile
+ * Custom Logger for Khaya
  *
  * Provides structured, leveled logging with module tagging and timestamps.
  * Usage:

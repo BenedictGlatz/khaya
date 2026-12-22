@@ -107,7 +107,7 @@ describe('/api/mcp', () => {
 
     it('starts a session in the version the client asks for, and lists the tools', async () => {
         const init = await rpc('initialize', { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 't', version: '1' } });
-        expect(init.result).toMatchObject({ protocolVersion: '2025-03-26', capabilities: { tools: {} }, serverInfo: { name: 'fit-fuel' } });
+        expect(init.result).toMatchObject({ protocolVersion: '2025-03-26', capabilities: { tools: {} }, serverInfo: { name: 'khaya' } });
         const unknownVersion = await rpc('initialize', { protocolVersion: '1999-01-01' });
         expect(unknownVersion.result?.protocolVersion).toBe('2025-06-18');
 

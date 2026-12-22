@@ -7,7 +7,7 @@
 import type { BackupContents } from '@core/storage/types';
 import { toLocalISODate } from '@core/utils/dates';
 
-/** Marks a file as one of this app's backups. */
+/** Marks a file as one of this app's backups. Still the app's first name, so older backups stay valid (ADR 0039). */
 export const BACKUP_APP_ID = 'fit-fuel-mobile';
 
 /** Raised when the file layout changes in a way older app versions cannot read. */
@@ -38,7 +38,7 @@ export interface PreparedBackup {
  * @param contents - Every piece of user data, as the backend returned it
  * @param now - The time the backup is made; also names the file
  * @param appVersion - The running app's version
- * @returns The file name, e.g. 'fitfuel-backup-2026-12-13.json', and the file's text
+ * @returns The file name, e.g. 'khaya-backup-2026-12-13.json', and the file's text
  */
 export const prepareBackup = (contents: BackupContents, now: Date, appVersion: string): PreparedBackup => {
     const file: BackupFile = {
@@ -49,7 +49,7 @@ export const prepareBackup = (contents: BackupContents, now: Date, appVersion: s
         contents,
     };
     // Indented, so a person (or Claude) can read the file.
-    return { fileName: `fitfuel-backup-${toLocalISODate(now)}.json`, json: JSON.stringify(file, null, 2) };
+    return { fileName: `khaya-backup-${toLocalISODate(now)}.json`, json: JSON.stringify(file, null, 2) };
 };
 
 /** Why a file cannot be restored. */

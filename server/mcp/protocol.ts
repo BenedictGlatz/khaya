@@ -34,7 +34,7 @@ const METHOD_NOT_FOUND = -32601;
 const INVALID_PARAMS = -32602;
 const INTERNAL_ERROR = -32603;
 
-const INSTRUCTIONS = 'Fit Fuel is the user\'s meal planner. Plan with the user\'s own dishes (list_dishes) and aim at '
+const INSTRUCTIONS = 'Khaya is the user\'s meal planner. Plan with the user\'s own dishes (list_dishes) and aim at '
     + 'their daily targets (get_targets). The rule for every planned day: protein at least the target, and kcal within '
     + `${PLAN_CALORIE_TOLERANCE} of the target, either way. The tools that change meals answer with \`targetCheck\` for the `
     + 'changed days; before you say a plan is done, call check_plan_targets for its days and fix every failing day with '
@@ -125,7 +125,7 @@ const answer = async (context: ToolContext, message: RpcMessage, id: RequestId):
             return rpcResult(id, {
                 protocolVersion: supported ? asked : LATEST_PROTOCOL_VERSION,
                 capabilities: { tools: { listChanged: false } },
-                serverInfo: { name: 'fit-fuel', title: 'Fit Fuel', version: SERVER_VERSION },
+                serverInfo: { name: 'khaya', title: 'Khaya', version: SERVER_VERSION },
                 instructions: INSTRUCTIONS + await userInstructions(context),
             });
         }

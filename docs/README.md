@@ -1,4 +1,4 @@
-# Fit Fuel docs
+# Khaya docs
 
 Everything about where the project stands and where it is going. Written for humans and for Claude
 Code sessions alike: a session starts with no memory, so what is not written here is lost.
@@ -6,7 +6,7 @@ Code sessions alike: a session starts with no memory, so what is not written her
 | Read | When |
 |---|---|
 | [roadmap.md](roadmap.md) | You want to know the plan: milestones M0–M7 and what "done" means for each |
-| [GitHub Issues](https://github.com/BenedictGlatz/fit-fuel-mobile/issues) | You are about to start work: the queue of concrete tasks, grouped by milestone |
+| [GitHub Issues](https://github.com/BenedictGlatz/khaya/issues) | You are about to start work: the queue of concrete tasks, grouped by milestone |
 | [guides/development-workflow.md](guides/development-workflow.md) | You want to make a change or release a version: issue → branch → PR → merge → tag |
 | [guides/testing.md](guides/testing.md) | You want to test: automatic tests, end-to-end, and trying the app by hand with a checklist |
 | [guides/web-hosting.md](guides/web-hosting.md) | You want the app in the browser on any device, behind the owner-only login: Cloudflare Pages and Access setup |

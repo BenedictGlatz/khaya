@@ -58,7 +58,7 @@ export const handleResourceMetadata = (request: Request): Response => {
         authorization_servers: [origin],
         scopes_supported: [MCP_SCOPE],
         bearer_methods_supported: ['header'],
-        resource_name: 'Fit Fuel',
+        resource_name: 'Khaya',
     });
 };
 
