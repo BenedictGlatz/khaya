@@ -10,8 +10,8 @@ import { useTranslations } from '@i18n/useTranslations';
 import { versionLabel } from '@core/constants/appVersion';
 import { syncAttention } from '@core/sync';
 import { useSyncSnapshot } from '@shared/useSyncSnapshot';
-import BottomNav, { TAB_ROUTES } from '@shared/BottomNav';
-import type { TabId } from '@shared/BottomNav';
+import BottomNav from '@shared/BottomNav';
+import { tabOpener } from '@navigation/openTab';
 import type { RootScreenProps } from '@navigation/types';
 import ScreenHeader from '@shared/ScreenHeader';
 import BackButton from '@shared/BackButton';
@@ -70,10 +70,7 @@ const SettingsScreen = ({ navigation, route }: RootScreenProps<'Settings'>): Rea
     const today = phaseDay(goalProfile.range, new Date());
     const phaseDayShown = goalProfile.phase !== 'maintenance' && today.day > 0 && !today.done ? today : null;
 
-    const handleTabPress = (tabId: TabId): void => {
-        // Back to the tabs underneath, not a second set of them on top, so this screen slides away.
-        navigation.popTo('Tabs', { screen: TAB_ROUTES[tabId] });
-    };
+    const handleTabPress = tabOpener(navigation, 'home');
 
     const openPage = (next: SettingsPage): void => {
         navigation.push('Settings', { page: next });

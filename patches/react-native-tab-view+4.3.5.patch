@@ -100,6 +100,20 @@ index 22c1705..a434710 100644
        nextIndex = Math.round(Math.min(Math.max(0, layoutDirection === 'rtl' ? currentIndex + gestureState.dx / Math.abs(gestureState.dx) : currentIndex - gestureState.dx / Math.abs(gestureState.dx)), routes.length - 1));
        currentIndexRef.current = nextIndex;
      }
+diff --git a/node_modules/react-native-tab-view/lib/module/TabView.js b/node_modules/react-native-tab-view/lib/module/TabView.js
+index 89040b5..7aaeabb 100644
+--- a/node_modules/react-native-tab-view/lib/module/TabView.js
++++ b/node_modules/react-native-tab-view/lib/module/TabView.js
+@@ -50,6 +50,9 @@ export function TabView({
+       height,
+       width
+     } = e.nativeEvent.layout;
++    // Covered by another screen the pager is not laid out (display: none on the web) and measures 0.
++    // Taking that for its width would unmount every page but the current one (fit-fuel-mobile #396).
++    if (width === 0) return;
+     setLayout(prevLayout => {
+       if (prevLayout.width === width && prevLayout.height === height) {
+         return prevLayout;
 diff --git a/node_modules/react-native-tab-view/src/PanResponderAdapter.tsx b/node_modules/react-native-tab-view/src/PanResponderAdapter.tsx
 index 69a98f5..faf1fa3 100644
 --- a/node_modules/react-native-tab-view/src/PanResponderAdapter.tsx
@@ -215,3 +229,17 @@ index 69a98f5..faf1fa3 100644
        nextIndex = Math.round(
          Math.min(
            Math.max(
+diff --git a/node_modules/react-native-tab-view/src/TabView.tsx b/node_modules/react-native-tab-view/src/TabView.tsx
+index 0ddccf5..bc6bcef 100644
+--- a/node_modules/react-native-tab-view/src/TabView.tsx
++++ b/node_modules/react-native-tab-view/src/TabView.tsx
+@@ -95,6 +95,9 @@ export function TabView<T extends Route>({
+ 
+   const handleLayout = (e: LayoutChangeEvent) => {
+     const { height, width } = e.nativeEvent.layout;
++    // Covered by another screen the pager is not laid out (display: none on the web) and measures 0.
++    // Taking that for its width would unmount every page but the current one (fit-fuel-mobile #396).
++    if (width === 0) return;
+ 
+     setLayout((prevLayout) => {
+       if (prevLayout.width === width && prevLayout.height === height) {

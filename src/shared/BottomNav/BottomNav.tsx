@@ -60,8 +60,8 @@ const DEFAULT_TABS: Tab[] = [
 export interface BottomNavProps {
     /** The highlighted tab; defaults to `'home'`. */
     activeTab?: TabId;
-    /** Called with the pressed tab; the screen navigates, usually to `TAB_ROUTES[tabId]`. */
-    onTabPress?: (tabId: TabId) => void;
+    /** Called with the pressed tab and the bar's order; the screen navigates, usually to `TAB_ROUTES[tabId]`. */
+    onTabPress?: (tabId: TabId, order: readonly TabId[]) => void;
     /** Called with the new order after a tab was dragged to another place. */
     onOrderChange?: (order: TabId[]) => void;
     /**
@@ -155,7 +155,7 @@ const BottomNav = ({ activeTab = 'home', onTabPress, onOrderChange, indicatorPos
             return;
         }
         if (onTabPress) {
-            onTabPress(tabId);
+            onTabPress(tabId, tabs.map(tab => tab.id));
         }
     };
 

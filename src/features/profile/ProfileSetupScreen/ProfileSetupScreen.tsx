@@ -11,8 +11,8 @@ import Card from '@shared/Card';
 import SectionHeader from '@shared/SectionHeader';
 import SegmentedControl from '@shared/SegmentedControl';
 import BackButton from '@shared/BackButton';
-import BottomNav, { TAB_ROUTES } from '@shared/BottomNav';
-import type { TabId } from '@shared/BottomNav';
+import BottomNav from '@shared/BottomNav';
+import { tabOpener } from '@navigation/openTab';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import type { RootScreenProps } from '@navigation/types';
@@ -43,10 +43,7 @@ const ProfileSetupScreen = ({ navigation }: RootScreenProps<'ProfileSetup'>): Re
     const form = useProfileForm();
     const { values, setField } = form;
 
-    const handleTabPress = (tabId: TabId): void => {
-        // Back to the tabs underneath, not a second set of them on top, so this screen slides away.
-        navigation.popTo('Tabs', { screen: TAB_ROUTES[tabId] });
-    };
+    const handleTabPress = tabOpener(navigation, 'home');
 
     const handleSave = async (): Promise<void> => {
         const outcome = await form.save();

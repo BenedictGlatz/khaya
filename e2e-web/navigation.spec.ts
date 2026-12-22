@@ -108,3 +108,39 @@ test('a swipe that starts on the chameleon still turns to the next tab (#364)', 
     await swipe(page, chameleon, width * 0.6);
     await expect(page.getByTestId('screen-cart')).toBeInViewport({ ratio: 0.9 });
 });
+
+// Leaving the settings always slid to the right, and the pager moved on its own underneath (#396).
+for (const { tab, screen, side } of [
+    { tab: 'dishes', screen: 'screen-dishes', side: 1 },
+    { tab: 'cart', screen: 'screen-cart', side: -1 },
+]) {
+    test(`from the settings, ${tab} comes in from its own side (#396)`, async ({ page }) => {
+        await openApp(page);
+        await page.getByTestId('dashboard-settings').click();
+        const settings = page.getByTestId('screen-settings');
+        await settled(settings);
+
+        // Where the tab and the settings are, frame by frame, until the settings are gone.
+        const frames = await page.evaluate(({ tabId, screenId }) => new Promise<{ tab: number; settings: number }[]>(resolve => {
+            const seen: { tab: number; settings: number }[] = [];
+            const leftOf = (id: string) => document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect().left;
+            const look = (): void => {
+                const left = leftOf('screen-settings');
+                if (left === undefined) { resolve(seen); return; }
+                seen.push({ tab: leftOf(screenId) ?? NaN, settings: left });
+                requestAnimationFrame(look);
+            };
+            document.querySelector<HTMLElement>(`[data-testid="screen-settings"] [data-testid="tab-${tabId}"]`)?.click();
+            requestAnimationFrame(look);
+        }), { tabId: tab, screenId: screen });
+
+        const moving = frames.filter(frame => Math.abs(frame.settings) > 5);
+        expect(moving.length).toBeGreaterThan(2);
+        const width = page.viewportSize()?.width ?? 390;
+        for (const frame of moving) {
+            // The tab stands right beside the settings, on its side, and both move as one.
+            expect(Math.abs(frame.tab - frame.settings - side * width)).toBeLessThan(3);
+        }
+        await expect(page.getByTestId(screen)).toBeInViewport({ ratio: 0.9 });
+    });
+}

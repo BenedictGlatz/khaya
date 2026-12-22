@@ -29,6 +29,9 @@ A second change (issue #160) decides at release whether a swipe turns the page: 
 only at the speed of the very last touch move and otherwise wanted 57 % of the width, so natural
 flicks, which slow down just before the finger lifts, snapped back. The page now turns after 30 % of
 the width, or after a flick faster than 0.2 px/ms over the last 100 ms, unless that flick went back.
+A third change (issue #396) ignores a measured width of 0: covered by the settings, the pager is taken
+out of the web page's layout, and the library then unmounted every page but the current one, only to
+build them again while the settings slid away.
 
 ## Consequences
 

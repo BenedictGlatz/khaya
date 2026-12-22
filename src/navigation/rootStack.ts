@@ -8,6 +8,9 @@ import type { RootStackParamList } from './types';
  */
 export const RootStack = createNativeStackNavigator<RootStackParamList>();
 
+/** What the navigator itself takes; the web's stack needs more (rootStack.web.ts). */
+export const rootNavigatorProps = {};
+
 /**
  * How the root stack's screens look and move: no header, on the page's colour, sliding in from the
  * right and back out (#378).

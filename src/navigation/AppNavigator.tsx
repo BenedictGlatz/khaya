@@ -17,7 +17,7 @@ import { onSyncedDataChange, startCloudSync } from '@core/sync';
 import FirstSyncPrompt from '@features/sync/FirstSyncPrompt';
 import { createLogger } from '@core/logger';
 import { useReducedMotion } from '@shared/useReducedMotion';
-import { RootStack, rootScreenOptions } from './rootStack';
+import { RootStack, rootNavigatorProps, rootScreenOptions } from './rootStack';
 
 const logger = createLogger('Navigation');
 
@@ -90,6 +90,7 @@ const AppNavigator = (): ReactElement => {
                 onStateChange={state => { navigationState.current = state; }}
             >
                 <RootStack.Navigator
+                    {...rootNavigatorProps}
                     initialRouteName={hasProfile ? 'Tabs' : 'Welcome'}
                     screenOptions={rootScreenOptions(colors.background, !reducedMotion)}
                 >

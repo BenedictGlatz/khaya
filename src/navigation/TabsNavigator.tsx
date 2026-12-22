@@ -8,6 +8,7 @@ import DietScreen from '@features/diet/DietScreen';
 import CartScreen from '@features/cart/CartScreen';
 import DishesScreen from '@features/dishes/DishesScreen';
 import IngredientsScreen from '@features/ingredients/IngredientsScreen';
+import { SCREEN_SLIDE_MS } from '@core/constants';
 import type { TabId } from '@shared/BottomNav';
 import { orderTabIds } from '@shared/BottomNav/tabOrder';
 import { loadTabOrder } from '@core/storage';
@@ -46,6 +47,15 @@ const renderTabScreen = (tabId: TabId): ReactElement => {
 const TabsNavigator = (): ReactElement => {
     // Covered by Settings or another screen pushed over the tabs, the cart's tint must not stay.
     const tabsShown = useIsFocused();
+    // A tab opened from a covering screen must stand in its place while that screen slides away, so the
+    // pager turns its pages without a motion of its own until the slide is over.
+    const [slideOver, setSlideOver] = useState(true);
+    if (!tabsShown && slideOver) setSlideOver(false);
+    useEffect(() => {
+        if (!tabsShown) return undefined;
+        const timer = setTimeout(() => setSlideOver(true), SCREEN_SLIDE_MS);
+        return () => clearTimeout(timer);
+    }, [tabsShown]);
     const { colors } = useTheme();
     const [order, setOrder] = useState<TabId[] | null>(null);
     // Web: the browser must not shift the pager sideways when something gets the focus.
@@ -74,6 +84,7 @@ const TabsNavigator = (): ReactElement => {
                 // (with its storage load) while a swipe is still moving took a
                 // frame or two and made the swipe stutter now and then.
                 lazy: false,
+                animationEnabled: slideOver,
                 sceneStyle: { backgroundColor: colors.background },
             }}
         >

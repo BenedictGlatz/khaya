@@ -39,6 +39,7 @@ test('an accent picked on the band is stored and can be reset', async ({ page })
 
     // A tap near the band's right end picks a pink hue, kept with the synced settings.
     const band = page.getByTestId('appearance-accent-band');
+    await band.scrollIntoViewIfNeeded();
     await settled(band);
     const box = await band.boundingBox();
     if (!box) throw new Error('The colour band is not shown');
