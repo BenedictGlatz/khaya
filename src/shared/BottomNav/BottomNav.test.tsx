@@ -1,5 +1,6 @@
 import React from 'react';
 import type { ReactElement } from 'react';
+import { Animated, StyleSheet } from 'react-native';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { loadTabOrder } from '@core/storage';
@@ -10,6 +11,10 @@ const renderWithTheme = (ui: ReactElement) => render(<ThemeProvider>{ui}</ThemeP
 
 // The jest mock of react-i18next returns `<namespace>:<key>` instead of the text.
 const label = (tabId: string): string => `BottomNav:${tabId}`;
+
+// How much of a tab's active look shows, 0 to 1.
+const activeLookOf = (look: { props: { style?: unknown } }): unknown =>
+    (StyleSheet.flatten(look.props.style as object) as { opacity?: unknown }).opacity;
 
 describe('BottomNav', () => {
     afterEach(() => {
@@ -24,10 +29,21 @@ describe('BottomNav', () => {
     });
 
     it('shows the current tab as its icon only, its name for screen readers', async () => {
-        const { getByTestId, queryByText } = renderWithTheme(<BottomNav activeTab="cart" />);
-        expect(queryByText(label('cart'))).toBeNull();
-        expect(queryByText(label('home'))).toBeTruthy();
+        const { getByTestId } = renderWithTheme(<BottomNav activeTab="cart" />);
+        expect(activeLookOf(getByTestId('tab-cart-active-look'))).toBe(1);
+        expect(activeLookOf(getByTestId('tab-home-active-look'))).toBe(0);
         expect(getByTestId('tab-cart').props.accessibilityState).toEqual({ selected: true });
+        await waitFor(() => expect(loadTabOrder).toHaveBeenCalled());
+    });
+
+    it('draws the active icon where the circle is, whatever tab it was told (#440)', async () => {
+        const { getByTestId, rerender } = renderWithTheme(<BottomNav activeTab="cart" indicatorPosition={new Animated.Value(2)} />);
+        expect(activeLookOf(getByTestId('tab-home-active-look'))).toBe(1);
+        expect(activeLookOf(getByTestId('tab-cart-active-look'))).toBe(0);
+        // Halfway between two tabs both are half turned.
+        rerender(<ThemeProvider><BottomNav activeTab="home" indicatorPosition={new Animated.Value(2.5)} /></ThemeProvider>);
+        expect(activeLookOf(getByTestId('tab-home-active-look'))).toBeCloseTo(0.5);
+        expect(activeLookOf(getByTestId('tab-dishes-active-look'))).toBeCloseTo(0.5);
         await waitFor(() => expect(loadTabOrder).toHaveBeenCalled());
     });
 

@@ -36,10 +36,8 @@ const renderBar = (focused: string) => {
             </ThemeProvider>
         </SafeAreaProvider>
     );
-    // The listener as it is now, for a report that arrives after the page has changed.
-    const currentListener = () => positionListener;
     const movePager = (value: number) => act(() => positionListener({ value }));
-    return { navigation, rootStack, movePager, bar, currentListener, ...render(bar(state.index)) };
+    return { navigation, rootStack, movePager, bar, ...render(bar(state.index)) };
 };
 
 const isHighlighted = (tab: { props: { accessibilityState?: { selected?: boolean } } }): boolean =>
@@ -64,24 +62,6 @@ describe('PagerTabBar', () => {
     it('highlights the tab whose screen is on display', () => {
         const { getByTestId } = renderBar('Cart');
         expect(isHighlighted(getByTestId('tab-cart'))).toBe(true);
-        expect(isHighlighted(getByTestId('tab-home'))).toBe(false);
-    });
-
-    it('moves the highlight once a swipe passes halfway', () => {
-        const { getByTestId, movePager } = renderBar('Dashboard');
-        movePager(2.4);
-        expect(isHighlighted(getByTestId('tab-home'))).toBe(true);
-        movePager(2.6);
-        expect(isHighlighted(getByTestId('tab-dishes'))).toBe(true);
-        expect(isHighlighted(getByTestId('tab-home'))).toBe(false);
-    });
-
-    it('ignores a report from before the jump to another tab (#415)', () => {
-        const { getByTestId, rerender, bar, currentListener } = renderBar('Dashboard');
-        const beforeTheJump = currentListener();
-        rerender(bar(3));
-        act(() => beforeTheJump({ value: 2 }));
-        expect(isHighlighted(getByTestId('tab-dishes'))).toBe(true);
         expect(isHighlighted(getByTestId('tab-home'))).toBe(false);
     });
 

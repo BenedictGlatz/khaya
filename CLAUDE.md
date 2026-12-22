@@ -101,7 +101,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **1582 tests across 288 suites, all passing.** A drop in that count means a test file
+Test baseline: **1581 tests across 288 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -152,7 +152,7 @@ native, a pan responder on web) holding the five bottom-bar screens side by side
 user gave the bar ([ADR 0015](docs/adr/0015-tab-screens-in-a-pager.md)). On web the pager is react-native-tab-view's `PanResponderAdapter`, which carries a
 `patch-package` patch (`patches/`, applied by `postinstall`, [ADR 0018](docs/adr/0018-patch-dependencies-with-patch-package.md)): an upgrade of that package needs a look at it. A swipe drags the screen
 with the finger and shows the neighbour moving in; all five are mounted at the start
-(`lazy: false`), so none mounts mid-swipe. The one bottom bar, `BottomBar` (it wraps `BottomNav`, a floating pill), is drawn by `AppNavigator` above all pages and stands still while they slide ([ADR 0043](docs/adr/0043-one-bottom-bar-above-all-pages.md)); `PagerTabBar` hands it the shown tab and the pager's position, so its accent circle slides with the pager. Tab screens do **not** render `BottomNav` themselves and pad only the top
+(`lazy: false`), so none mounts mid-swipe. The one bottom bar, `BottomBar` (it wraps `BottomNav`, a floating pill), is drawn by `AppNavigator` above all pages and stands still while they slide ([ADR 0043](docs/adr/0043-one-bottom-bar-above-all-pages.md)); `PagerTabBar` hands it the shown tab and the pager's position, so its accent circle and the active icon move with the pager, both drawn from that one position (#440). Tab screens do **not** render `BottomNav` themselves and pad only the top
 of the safe area (`TAB_SCREEN_EDGES`); they load their data through `useLoadWhenShown` (`@shared`), on mount and whenever their page becomes the shown one, so a neighbour has its content mid-swipe.
 Inside a tab screen, `navigation.navigate('Cart')` reaches a sibling tab. `TAB_ROUTES` in `BottomNav.tsx` says which route each tab opens.
 A page over the tabs (`Settings`, `ProfileSetup`, `WeightLog`) leaves room for the bar with `BottomBarSpace` (`@shared`) and uses `TAB_SCREEN_EDGES`, which names every edge because the library pads unnamed ones on the web. Each screen draws its own

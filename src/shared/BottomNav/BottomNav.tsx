@@ -45,6 +45,9 @@ const TAB_HEIGHT = 60;
 // The current tab's icon, on the accent circle, is drawn a little larger and bolder.
 const ACTIVE_ICON_SIZE = 26;
 const ACTIVE_ICON_STROKE = 2.3;
+// The icon turns from the usual to the active look while the circle is between 0.65 and 0.35 tabs away.
+const LOOK_CHANGE_FAR = 0.65;
+const LOOK_CHANGE_NEAR = 0.35;
 
 // Default tab order; the tab id is also its label key in BottomNav.i18n.ts.
 const DEFAULT_TABS: Tab[] = [
@@ -57,7 +60,7 @@ const DEFAULT_TABS: Tab[] = [
 
 /** Props of {@link BottomNav}. */
 export interface BottomNavProps {
-    /** The highlighted tab; defaults to `'home'`. */
+    /** The tab whose screen is on display, for screen readers; defaults to `'home'`. Without `indicatorPosition` it is also drawn as such. */
     activeTab?: TabId;
     /** Called with the pressed tab and the bar's order; the screen navigates, usually to `TAB_ROUTES[tabId]`. */
     onTabPress?: (tabId: TabId, order: readonly TabId[]) => void;
@@ -65,8 +68,8 @@ export interface BottomNavProps {
     onOrderChange?: (order: TabId[]) => void;
     /**
      * Where the accent circle is, as a tab index that may lie between two tabs:
-     * the pager's position, so the circle slides with the finger. Left out, the
-     * circle sits still under the active tab.
+     * the pager's position, so the circle slides with the finger. The active icon is drawn from it
+     * too, so the two can never disagree (#440). Left out, both stay with the active tab.
      */
     indicatorPosition?: Animated.AnimatedInterpolation<number> | Animated.Value;
 }
@@ -208,6 +211,15 @@ const BottomNav = ({ activeTab = 'home', onTabPress, onOrderChange, indicatorPos
     const circleX = indicatorPosition
         ? indicatorPosition.interpolate({ inputRange: [0, lastIndex], outputRange: [circleLeftOf(0), circleLeftOf(lastIndex)], extrapolate: 'clamp' })
         : circleLeftOf(activeIndex);
+    // How much of a tab's look is the active one (away 0, under 1) or the usual one (away 1, under 0), by how near the circle is.
+    const lookShare = (index: number, away: number, under: number): Animated.AnimatedInterpolation<number> | number => {
+        if (!indicatorPosition) return index === activeIndex ? under : away;
+        return indicatorPosition.interpolate({
+            inputRange: [index - LOOK_CHANGE_FAR, index - LOOK_CHANGE_NEAR, index + LOOK_CHANGE_NEAR, index + LOOK_CHANGE_FAR],
+            outputRange: [away, under, under, away],
+            extrapolate: 'clamp',
+        });
+    };
 
     return (
         <View pointerEvents="box-none" style={[styles.outer, { paddingBottom: bottomSpace }]}>
@@ -225,7 +237,7 @@ const BottomNav = ({ activeTab = 'home', onTabPress, onOrderChange, indicatorPos
                     const IconComponent = tab.Icon;
                     const isDragging = draggedIndex === index;
 
-                    // The current tab shows only its icon, on the accent circle; its name is read out instead.
+                    // Every tab has both looks, one over the other: icon and name, and on the accent circle the icon only.
                     return (
                         <TouchableOpacity
                             key={tab.id}
@@ -239,14 +251,17 @@ const BottomNav = ({ activeTab = 'home', onTabPress, onOrderChange, indicatorPos
                             accessibilityState={{ selected: isActive }}
                             accessibilityLabel={t(tab.id)}
                         >
-                            {isActive ? (
+                            <Animated.View style={[styles.look, { opacity: lookShare(index, 1, 0) }]}>
+                                <IconComponent color={colors.textSecondary} />
+                                <Text style={styles.label} numberOfLines={1}>{t(tab.id)}</Text>
+                            </Animated.View>
+                            <Animated.View
+                                pointerEvents="none"
+                                style={[styles.look, styles.activeLook, { opacity: lookShare(index, 0, 1) }]}
+                                testID={`tab-${tab.id}-active-look`}
+                            >
                                 <IconComponent color={colors.onPrimary} size={ACTIVE_ICON_SIZE} strokeWidth={ACTIVE_ICON_STROKE} />
-                            ) : (
-                                <>
-                                    <IconComponent color={colors.textSecondary} />
-                                    <Text style={styles.label} numberOfLines={1}>{t(tab.id)}</Text>
-                                </>
-                            )}
+                            </Animated.View>
                         </TouchableOpacity>
                     );
                 })}
@@ -279,7 +294,14 @@ const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.cr
         height: TAB_HEIGHT,
         alignItems: 'center',
         justifyContent: 'center',
+    },
+    look: {
+        alignItems: 'center',
+        justifyContent: 'center',
         gap: 3,
+    },
+    activeLook: {
+        ...StyleSheet.absoluteFillObject,
     },
     draggingTab: {
         opacity: 0.8,

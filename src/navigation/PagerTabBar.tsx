@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect } from 'react';
 import type { ReactElement } from 'react';
 import type { MaterialTopTabBarProps } from '@react-navigation/material-top-tabs';
 import BottomBarSpace from '@shared/BottomBarSpace';
@@ -31,26 +31,13 @@ const focusedTab = (routeName: string | undefined): TabId => {
 
 /**
  * The pager's side of the bottom bar: tells the bar above all pages (`BottomBar`) which screen is
- * on display (already while a swipe passes halfway) and where the pager is, tints the strip under
+ * on display and where the pager is, which moves the bar's highlight, tints the strip under
  * the status bar, and leaves room for the bar below the pages.
  * @param props - Component props, see {@link PagerTabBarProps}
  * @returns The room for the bar
  */
 const PagerTabBar = ({ state, navigation, position, onOrderChange, tabsShown = true }: PagerTabBarProps): ReactElement => {
     const { colors } = useTheme();
-
-    // The page the pager shows most of, following the finger: the highlight moves
-    // as soon as a swipe passes halfway, not only once the page has settled.
-    // Each report says which settled page it was made on: one still queued while a screen covered
-    // the tabs is applied after the jump to another tab, and must not take the highlight back (#415).
-    const [shown, setShown] = useState({ page: state.index, settledOn: state.index });
-    const [settledIndex, setSettledIndex] = useState(state.index);
-    if (settledIndex !== state.index) {
-        // A tab press or a finished swipe: follow the navigator.
-        setSettledIndex(state.index);
-        setShown({ page: state.index, settledOn: state.index });
-    }
-    const shownIndex = shown.settledOn === state.index ? shown.page : state.index;
 
     // The strip under the status bar takes the tint a page asks for (the cart's green), and
     // the theme's background otherwise, also while a screen covers the tabs; always set, so
@@ -76,9 +63,6 @@ const PagerTabBar = ({ state, navigation, position, onOrderChange, tabsShown = t
         setPageTint(tintOf(state.index));
         shareShown(state.index, 0);
         const listener = position.addListener(({ value }) => {
-            const page = Math.round(value);
-            // The same page again needs no render.
-            setShown(last => (last.page === page && last.settledOn === state.index ? last : { page, settledOn: state.index }));
             const left = Math.floor(value);
             const share = Math.round((value - left) * TINT_STEPS) / TINT_STEPS;
             setPageTint(mixColors(tintOf(left), tintOf(left + 1), share));
@@ -91,8 +75,8 @@ const PagerTabBar = ({ state, navigation, position, onOrderChange, tabsShown = t
         setShownShares(new Map());
     }, []);
 
-    const shownRoute = state.routes[shownIndex]?.name ?? state.routes[state.index]?.name;
-    const activeTab = focusedTab(shownRoute);
+    // Mid-swipe the bar draws its highlight from the position; this one follows once the page has settled.
+    const activeTab = focusedTab(state.routes[state.index]?.name);
 
     // Drawing the position in the bar is also what makes the web's Animated report it to the listener above.
     useLayoutEffect(() => {

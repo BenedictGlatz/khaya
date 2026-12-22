@@ -211,6 +211,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The bottom bar could highlight the cart while its circle was on Start. Icon and circle now follow the same position, and the icon changes smoothly as you swipe (#440).
 - The whole app, the bottom bar included, could jump sideways for a moment while a page slid in (#437).
 - A weekly sauna day is ticked on the water card also when today had been ticked and unticked before (#426).
 - Start moves on to the new day when the app stayed open in the background overnight (#426).
