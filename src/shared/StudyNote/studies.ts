@@ -12,6 +12,13 @@ const HALL: StudySource = { name: 'Hall 2008', url: 'https://pubmed.ncbi.nlm.nih
 const FAO: StudySource = { name: 'FAO/WHO/UNU 2004', url: 'https://www.fao.org/4/Y5686e/y5686e07.htm' };
 const EFSA_WATER: StudySource = { name: 'EFSA', url: 'https://www.efsa.europa.eu/en/topics/topic/dietary-reference-values' };
 const MCGILL: StudySource = { name: 'McGill University', url: 'https://www.mcgill.ca/oss/node/8942' };
+const LAUKKANEN: StudySource = { name: 'Laukkanen et al. 2015', url: 'https://pubmed.ncbi.nlm.nih.gov/25705824/' };
+const JOHNSON: StudySource = { name: 'Bryan Johnson, Blueprint', url: 'https://blueprint.bryanjohnson.com/blogs/news/sauna-protocol' };
+const IGUCHI: StudySource = { name: 'Iguchi et al. 2012', url: 'https://pubmed.ncbi.nlm.nih.gov/22488284/' };
+const BORACZYNSKI: StudySource = {
+    name: 'Boraczyński et al. 2018',
+    url: 'https://scielo.br/j/rbme/a/338DDxbrDj3tFhZ889DG7Lc/abstract/?lang=en',
+};
 const IOM: StudySource = { name: 'Institute of Medicine 2001', url: 'https://www.ncbi.nlm.nih.gov/books/NBK223808/' };
 const PILL: StudySource = { name: 'Abernethy & Todd 1985', url: 'https://pubmed.ncbi.nlm.nih.gov/4029248/' };
 const GARDINER: StudySource = { name: 'Gardiner et al. 2023', url: 'https://pubmed.ncbi.nlm.nih.gov/36870101/' };
@@ -26,7 +33,8 @@ export const STUDY_SOURCES = {
     pace: [HELMS, HALL],
     energy: [FAO],
     water: [EFSA_WATER],
-    sauna: [MCGILL],
+    sauna: [LAUKKANEN, IGUCHI, JOHNSON],
+    saunaWater: [BORACZYNSKI, MCGILL, JOHNSON],
     caffeineHalfLife: [IOM, PILL],
     caffeineBedtime: [GARDINER],
 } as const satisfies Record<string, readonly StudySource[]>;

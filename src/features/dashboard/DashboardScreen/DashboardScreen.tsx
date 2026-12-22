@@ -27,12 +27,15 @@ import ScreenHeader from '@shared/ScreenHeader';
 import { loadHomeCards } from '@core/storage';
 import { DEFAULT_HOME_CARDS, homeCardRows } from '@core/utils/homeCards';
 import type { HomeCardKey, HomeCards } from '@core/utils/homeCards';
-import { ActivityTile, CaffeineTile, StressTile, TodayTile, WaterTile, WeightTile } from '@features/dashboard/CompactCards';
+import { ActivityTile, CaffeineTile, SaunaTile, StressTile, TodayTile, WaterTile, WeightTile } from '@features/dashboard/CompactCards';
 import WaterCard from '@features/dashboard/WaterCard';
 import { useWater } from '@features/dashboard/useWater';
 import StressCard from '@features/dashboard/StressCard';
 import StressWeekSheet from '@features/dashboard/StressWeekSheet';
 import { useStress } from '@features/dashboard/useStress';
+import SaunaCard from '@features/dashboard/SaunaCard';
+import SaunaSheet from '@features/dashboard/SaunaSheet';
+import { useSauna } from '@features/dashboard/useSauna';
 import ActivityCard from '@features/dashboard/ActivityCard';
 import ActivitySheet from '@features/dashboard/ActivitySheet';
 import CaffeineCard from '@features/dashboard/CaffeineCard';
@@ -46,7 +49,7 @@ import TopFade from '@shared/TopFade';
 /**
  * The home screen: a greeting, then the cards the user keeps on Start, in their order
  * (#257): the goal phase, today's meals and what has been eaten, the weight history
- * and the optional water, stress, caffeine and activity cards. Pulling down reloads everything.
+ * and the optional water, sauna, stress, caffeine and activity cards. Pulling down reloads everything.
  * @param props - Screen props from the navigator
  * @returns Rendered dashboard screen
  */
@@ -73,7 +76,16 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
 
     const { activity } = dashboard;
     const [activityOpen, setActivityOpen] = useState(false);
-    const water = useWater(today, activity?.hours.stressful);
+    const [homeCards, setHomeCards] = useState<HomeCards>(DEFAULT_HOME_CARDS);
+    const reloadHomeCards = useCallback(async (): Promise<void> => {
+        setHomeCards(await loadHomeCards());
+    }, []);
+    const sauna = useSauna(today);
+    const { reload: reloadSauna } = sauna;
+    const [saunaOpen, setSaunaOpen] = useState(false);
+    // Without its card there is no telling why the water goal is higher, so it counts only with it.
+    const saunaGlasses = homeCards.hidden.includes('sauna') ? 0 : sauna.extraGlasses;
+    const water = useWater(today, activity?.hours.stressful, saunaGlasses);
     const { reload: reloadWater } = water;
     const stress = useStress(today, toWeekStartDay(dashboard.profile?.settings.weekStartDay));
     const { reload: reloadStress } = stress;
@@ -83,28 +95,27 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
     const [caffeineOpen, setCaffeineOpen] = useState(false);
     const tracker = useSmartTracker(today, reloadProfile);
     const { reload: reloadTracker } = tracker;
-    const [homeCards, setHomeCards] = useState<HomeCards>(DEFAULT_HOME_CARDS);
-    const reloadHomeCards = useCallback(async (): Promise<void> => {
-        setHomeCards(await loadHomeCards());
-    }, []);
 
     useLoadWhenShown(
         useCallback(() => {
             void reloadProfile();
             void reloadToday();
             void reloadWater();
+            void reloadSauna();
             void reloadStress();
             void reloadCaffeine();
             void reloadHomeCards();
             void reloadTracker();
-        }, [reloadProfile, reloadToday, reloadWater, reloadStress, reloadCaffeine, reloadHomeCards, reloadTracker]),
+        }, [reloadProfile, reloadToday, reloadWater, reloadSauna, reloadStress, reloadCaffeine, reloadHomeCards, reloadTracker]),
     );
 
     const handleRefresh = async (): Promise<void> => {
         setRefreshing(true);
-        await Promise.all([reloadProfile(), reloadToday(), reloadWater(), reloadStress(), reloadCaffeine(), reloadHomeCards(), reloadTracker()]);
+        await Promise.all([reloadProfile(), reloadToday(), reloadWater(), reloadSauna(), reloadStress(), reloadCaffeine(), reloadHomeCards(), reloadTracker()]);
         setRefreshing(false);
     };
+
+    const openCardSettings = (): void => navigation.navigate('Settings', { page: 'home' });
 
     // A card as a small tile (#331); null for one that has none.
     const renderTile = (card: HomeCardKey): ReactElement | null => {
@@ -120,11 +131,20 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                         glasses={water.glasses}
                         goal={water.goal}
                         onAddGlass={water.addGlass}
-                        onPress={() => navigation.navigate('Settings', { page: 'home' })}
+                        onPress={openCardSettings}
                     />
                 );
+            case 'sauna':
+                return <SaunaTile key={card} sauna={sauna} onPress={() => setSaunaOpen(true)} />;
             case 'stress':
-                return <StressTile key={card} level={stress.levels[today] ?? null} onPress={() => setStressWeekOpen(true)} />;
+                return (
+                    <StressTile
+                        key={card}
+                        level={stress.levels[today] ?? null}
+                        onChange={level => stress.setLevel([today], level)}
+                        onPress={() => setStressWeekOpen(true)}
+                    />
+                );
             case 'caffeine':
                 return <CaffeineTile key={card} mgInBody={caffeine.mgInBody} bedtime={caffeine.bedtime} onPress={() => setCaffeineOpen(true)} />;
             case 'activity':
@@ -192,16 +212,17 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                         glasses={water.glasses}
                         goal={water.goal}
                         activityExtra={water.activityExtra}
+                        saunaExtra={saunaGlasses}
                         onAddGlass={water.addGlass}
                         onRemoveGlass={water.removeGlass}
                         run={water.run}
                         onFillUp={water.fillUp}
                         onEmpty={water.empty}
-                        saunaDay={water.saunaDay}
-                        onToggleSaunaDay={water.toggleSaunaDay}
-                        onChangeGoal={() => navigation.navigate('Settings', { page: 'home' })}
+                        onChangeGoal={openCardSettings}
                     />
                 );
+            case 'sauna':
+                return <SaunaCard key={card} sauna={sauna} onOpenSettings={openCardSettings} />;
             case 'stress':
                 return (
                     <StressCard
@@ -222,7 +243,7 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                         now={caffeine.now}
                         settings={caffeine.settings}
                         onAdd={() => setCaffeineOpen(true)}
-                        onOpenSettings={() => navigation.navigate('Settings', { page: 'home' })}
+                        onOpenSettings={openCardSettings}
                     />
                 );
             case 'activity':
@@ -278,6 +299,12 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                 levels={stress.levels}
                 onChange={stress.setLevel}
                 onClose={() => setStressWeekOpen(false)}
+            />
+            <SaunaSheet
+                visible={saunaOpen}
+                sauna={sauna}
+                onOpenSettings={() => { setSaunaOpen(false); openCardSettings(); }}
+                onClose={() => setSaunaOpen(false)}
             />
             <ActivitySheet
                 visible={activityOpen}

@@ -221,8 +221,26 @@ export const MINIMUM_RECOMMENDED_GLASSES = 6;
 /** The recommended water in glasses while the body weight is unknown: 2 l. */
 export const DEFAULT_WATER_GOAL_GLASSES = 8;
 
-/** How many glasses more to drink on a sauna day: 1 l, a rule of thumb for what is sweated out (#368). */
-export const SAUNA_EXTRA_GLASSES = 4;
+/** How long a day's sauna may be, all rounds together, in minutes (#433). */
+export const SAUNA_MINUTES = { min: 5, max: 90, step: 5 } as const;
+
+/** How hot a sauna may be, in °C. */
+export const SAUNA_TEMPERATURE = { min: 60, max: 110, step: 5 } as const;
+
+/** The usual sauna session until the user sets their own. */
+export const USUAL_SAUNA_SESSION = { minutes: 20, temperature: 90 } as const;
+
+/** What a minute in the sauna costs at {@link SAUNA_REFERENCE_TEMPERATURE}, in ml: about half a litre in 20 minutes (ADR 0044). */
+export const SAUNA_SWEAT_ML_PER_MINUTE = 25;
+
+/** The heat {@link SAUNA_SWEAT_ML_PER_MINUTE} holds for, in °C. */
+export const SAUNA_REFERENCE_TEMPERATURE = 90;
+
+/** The body's own temperature in °C; how much hotter the air is than this decides how fast a sauna heats it up. */
+export const BODY_TEMPERATURE = 37;
+
+/** The most a sauna adds to the water goal, in glasses: 2 l. */
+export const MAX_SAUNA_EXTRA_GLASSES = 8;
 
 /** How many glasses more to drink per strenuous hour of the day: 0.5 l, a rule of thumb; how much people sweat varies widely (#421). */
 export const EXTRA_GLASSES_PER_STRENUOUS_HOUR = 2;

@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The compact stress tile has five dots to set today's stress right on Start. A tap beside them opens this and last week as before (#432).
+- A sauna card for Start, large or compact: switch today on and set how long and how hot. The water goal rises by what that costs, 0.5 l for 20 minutes at 90 °C. Its settings hold your usual session, the weekly sauna days and what studies say. It replaces the *Sauna day* button on the water card, which added a flat litre (#433).
 - The water goal grows with the day's strenuous hours, 0.5 l each, on training days and when you change today's activity. Settings → Start page → Water turns it off (#421).
 - Daily activities per weekday: in the profile, make weekdays training or rest days with hours of their own. Calories follow the day, on Start, in the planner and for Claude; forecasts use the week's average (#401).
 - An activity card for Start, large or compact: today's hours as your profile has them, to change for today only when a training is left out or you lie down longer. Calories follow at once (#401, #420).
@@ -105,6 +107,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The compact caffeine tile says *Bed any time* instead of a text too long for it (#431).
 - The bottom bar stands still while the settings, the profile and the weight log slide in and out; the weight log has it now too (#429).
 - Pages reach down to the bottom bar: the empty strip above it on the iPhone is gone (#424).
 - Weight chart: the dashed plan line is one straight line at the pace of your phase, through the whole month (#417, #419).

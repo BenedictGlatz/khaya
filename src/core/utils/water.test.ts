@@ -15,17 +15,17 @@ describe('recommendedWaterGlasses', () => {
 });
 
 describe('waterGoalForDay', () => {
-    it('prefers the own goal and adds a litre on a sauna day', () => {
-        expect(waterGoalForDay(null, 100, false)).toBe(10);
-        expect(waterGoalForDay(12, 100, false)).toBe(12);
-        expect(waterGoalForDay(12, 100, true)).toBe(16);
-        expect(waterGoalForDay(null, 80, true)).toBe(12);
+    it('prefers the own goal and adds what a sauna costs', () => {
+        expect(waterGoalForDay(null, 100)).toBe(10);
+        expect(waterGoalForDay(12, 100)).toBe(12);
+        expect(waterGoalForDay(12, 100, 2)).toBe(14);
+        expect(waterGoalForDay(null, 80, 4)).toBe(12);
     });
 
     it('adds half a litre for each strenuous hour, two litres at most (#421)', () => {
-        expect(waterGoalForDay(null, 80, false, 1.5)).toBe(11);
-        expect(waterGoalForDay(10, 80, true, 1)).toBe(16);
-        expect(waterGoalForDay(null, 80, false, 9)).toBe(16);
+        expect(waterGoalForDay(null, 80, 0, 1.5)).toBe(11);
+        expect(waterGoalForDay(10, 80, 4, 1)).toBe(16);
+        expect(waterGoalForDay(null, 80, 0, 9)).toBe(16);
     });
 });
 

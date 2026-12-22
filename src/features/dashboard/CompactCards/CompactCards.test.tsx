@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { ThemeProvider } from '@theme/ThemeContext';
 import { loadWeightHistory } from '@core/storage';
-import { ActivityTile, CaffeineTile, StressTile, TodayTile, WaterTile, WeightTile } from './index';
+import { ActivityTile, CaffeineTile, SaunaTile, StressTile, TodayTile, WaterTile, WeightTile } from './index';
 
 const renderTile = (tile: ReactElement) => render(<ThemeProvider>{tile}</ThemeProvider>);
 
@@ -20,8 +20,28 @@ describe('the small tiles of Start', () => {
     });
 
     it('names today\'s stress, or asks for it', () => {
-        expect(renderTile(<StressTile level={4} onPress={jest.fn()} />).getByText('StressScale:level_4')).toBeTruthy();
-        expect(renderTile(<StressTile level={null} onPress={jest.fn()} />).getByText('CompactCards:rate')).toBeTruthy();
+        expect(renderTile(<StressTile level={4} onChange={jest.fn()} onPress={jest.fn()} />).getByText('StressScale:level_4')).toBeTruthy();
+        expect(renderTile(<StressTile level={null} onChange={jest.fn()} onPress={jest.fn()} />).getByText('CompactCards:rate')).toBeTruthy();
+    });
+
+    it('sets the stress with a dot, and opens the week beside them (#432)', () => {
+        const onChange = jest.fn();
+        const onPress = jest.fn();
+        const { getByTestId } = renderTile(<StressTile level={null} onChange={onChange} onPress={onPress} />);
+        fireEvent.press(getByTestId('stress-dot-2'));
+        expect(onChange).toHaveBeenCalledWith(2);
+        expect(onPress).not.toHaveBeenCalled();
+        fireEvent.press(getByTestId('stress-tile'));
+        expect(onPress).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows today\'s sauna and ticks it (#433)', () => {
+        const sauna = { isOn: true, session: { minutes: 20, temperature: 90 }, extraGlasses: 2, reload: jest.fn(), toggle: jest.fn(), change: jest.fn() };
+        const { getByTestId, getByText } = renderTile(<SaunaTile sauna={sauna} onPress={jest.fn()} />);
+        expect(getByText('CompactCards:minutes')).toBeTruthy();
+        fireEvent.press(getByTestId('sauna-tile-on'));
+        expect(sauna.toggle).toHaveBeenCalled();
+        expect(renderTile(<SaunaTile sauna={{ ...sauna, isOn: false }} onPress={jest.fn()} />).getByText('CompactCards:notToday')).toBeTruthy();
     });
 
     it('shows the caffeine left and the bedtime, or that it is low enough (#332)', () => {
