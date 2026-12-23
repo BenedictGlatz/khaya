@@ -127,6 +127,16 @@ describe('suggestTrackerChange', () => {
         expect(suggestTrackerChange(input({ tracker: tracker({ adjustment: otherPhase }) }))).toMatchObject({ adjustment: { kcal: -150 } });
     });
 
+    it('expects no loss on refeed days, and does not lower the target in the week after one (#446)', () => {
+        // Aimed at −0.4 kg a week; a tenth of the days were refeed days, so 0.36 is on pace.
+        const earlier = ['2026-12-05', '2026-12-06'];
+        const suggestion = suggestTrackerChange(input({ refeedDays: earlier }));
+        expect(suggestion).toMatchObject({ kind: 'change' });
+        if (suggestion.kind === 'change') expect(suggestion.expectedKgPerWeek).toBeCloseTo(-0.36);
+        expect(suggestTrackerChange(input({ refeedDays: ['2026-12-19'] }))).toEqual({ kind: 'none' });
+        expect(suggestTrackerChange(input({ phase: 'bulk', history: historyMoving(0.1), refeedDays: ['2026-12-19'] }))).toMatchObject({ kind: 'change' });
+    });
+
     it('does not lower the target after a stressful week, but would still raise it (#317)', () => {
         const stressful = { [TODAY]: 5 as const, '2026-12-19': 4 as const, '2026-12-18': 4 as const };
         expect(suggestTrackerChange(input({ stress: stressful }))).toMatchObject({ kind: 'stress' });

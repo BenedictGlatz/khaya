@@ -22,6 +22,9 @@ const BORACZYNSKI: StudySource = {
 const IOM: StudySource = { name: 'Institute of Medicine 2001', url: 'https://www.ncbi.nlm.nih.gov/books/NBK223808/' };
 const PILL: StudySource = { name: 'Abernethy & Todd 1985', url: 'https://pubmed.ncbi.nlm.nih.gov/4029248/' };
 const GARDINER: StudySource = { name: 'Gardiner et al. 2023', url: 'https://pubmed.ncbi.nlm.nih.gov/36870101/' };
+const PEOS: StudySource = { name: 'Peos et al. 2021', url: 'https://pubmed.ncbi.nlm.nih.gov/33587549/' };
+const SIEDLER: StudySource = { name: 'Siedler et al. 2023', url: 'https://pubmed.ncbi.nlm.nih.gov/37181269/' };
+const CAMPBELL: StudySource = { name: 'Campbell et al. 2020', url: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7739314/' };
 
 /**
  * What each study note rests on; its text is in StudyNote.i18n.ts under the same key. Only figures
@@ -32,6 +35,7 @@ export const STUDY_SOURCES = {
     phaseCalories: [IRAKI, HELMS],
     pace: [HELMS, HALL],
     energy: [FAO],
+    refeed: [PEOS, SIEDLER, CAMPBELL],
     water: [EFSA_WATER],
     sauna: [LAUKKANEN, IGUCHI, JOHNSON],
     saunaWater: [BORACZYNSKI, MCGILL, JOHNSON],

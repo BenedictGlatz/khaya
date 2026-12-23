@@ -9,6 +9,7 @@ import { CHECK_TOOLS } from './checkTools';
 import { MEAL_PREP_TOOLS } from './mealPrepTools';
 import { getWeightHistory } from './weightTools';
 import { setPhase } from './phaseTools';
+import { REFEED_TOOLS } from './refeedTools';
 import { getPlanningNotes, updatePlanningNotes } from './notesTools';
 import { MAX_CLAUDE_NOTES_LENGTH } from '@core/constants';
 import { MAX_DELETED_DISHES, deleteDishes } from './dishTools';
@@ -389,6 +390,7 @@ export const TOOLS: readonly Tool[] = withTargetChecks([
         annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
         run: setPhase,
     },
+    ...REFEED_TOOLS,
     ...SECTION_TOOLS,
     ...SHOPPING_TOOLS,
     ...DISH_IMAGE_TOOLS,

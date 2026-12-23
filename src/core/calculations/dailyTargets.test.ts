@@ -1,6 +1,6 @@
 import { normalizeProfileSettings } from '@core/calculations';
 import type { UserProfile } from '@core/storage/types';
-import { FALLBACK_TARGETS, dailyTargets } from './dailyTargets';
+import { FALLBACK_TARGETS, dailyTargets, profileTdee } from './dailyTargets';
 
 const profile: UserProfile = {
     name: 'Sam', birthday: '1990-01-01', gender: 'M', height: 180, weight: 80, kcalAdjustment: 0, gymCost: 0,
@@ -45,6 +45,18 @@ describe('dailyTargets', () => {
         const tracked = { ...profile, settings: normalizeProfileSettings({ smartTracker }) };
         expect(dailyTargets(tracked, 80, 'cut').calories).toBe(plain - 150);
         expect(dailyTargets(tracked, 80, 'bulk').calories).toBe(dailyTargets(profile, 80, 'bulk').calories);
+    });
+
+    it('eats at maintenance on a refeed day of a cut, the extra as carbs (#446)', () => {
+        const settings = normalizeProfileSettings({ goalPhase: 'cut', refeedOn: true, refeedDays: ['2026-12-26'] });
+        const onRefeed = { ...profile, settings };
+        const usual = dailyTargets(onRefeed, 80, 'cut', null, { date: '2026-12-25' });
+        const refeed = dailyTargets(onRefeed, 80, 'cut', null, { date: '2026-12-26' });
+        const extra = refeed.calories - usual.calories;
+        expect(refeed.calories).toBe(profileTdee(onRefeed, 80, null));
+        expect(refeed).toMatchObject({ protein: usual.protein, fat: usual.fat, carbs: usual.carbs + Math.floor(extra / 4) });
+        expect(dailyTargets(onRefeed, 80, 'cut')).toEqual(usual);
+        expect(dailyTargets(onRefeed, 80, 'bulk', null, { date: '2026-12-26' })).toEqual(dailyTargets(onRefeed, 80, 'bulk'));
     });
 
     it('follows the weight it is given, not the weight stored at setup', () => {

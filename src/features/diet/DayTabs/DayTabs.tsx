@@ -5,6 +5,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
+import type { ISODate } from '@core/storage/types';
 import { WEEKDAY_KEYS } from '@core/utils/dates';
 import { useTranslations } from '@i18n/useTranslations';
 import type { PlannerDay } from '@features/diet/plannerWeek';
@@ -15,6 +16,8 @@ export interface DayTabsProps {
     week: PlannerDay[];
     selectedIndex: number;
     onSelect: (index: number) => void;
+    /** The refeed days (#446), which stand on a faint wash of the accent. */
+    refeedDays?: readonly ISODate[];
 }
 
 /**
@@ -23,7 +26,7 @@ export interface DayTabsProps {
  * @param props - Component props, see {@link DayTabsProps}
  * @returns The rendered tab row
  */
-const DayTabs = ({ week, selectedIndex, onSelect }: DayTabsProps): ReactElement => {
+const DayTabs = ({ week, selectedIndex, onSelect, refeedDays = [] }: DayTabsProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(common);
     const styles = createStyles(colors);
@@ -36,7 +39,7 @@ const DayTabs = ({ week, selectedIndex, onSelect }: DayTabsProps): ReactElement 
                 return (
                     <TouchableOpacity
                         key={day.date}
-                        style={[styles.tab, isSelected ? styles.tabSelected : null]}
+                        style={[styles.tab, refeedDays.includes(day.date) ? styles.tabRefeed : null, isSelected ? styles.tabSelected : null]}
                         onPress={() => onSelect(index)}
                         accessibilityRole="tab"
                         accessibilityState={{ selected: isSelected }}
@@ -71,6 +74,9 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         paddingBottom: 6,
         gap: 2,
         borderRadius: 22,
+    },
+    tabRefeed: {
+        backgroundColor: colors.primarySoft,
     },
     tabSelected: {
         backgroundColor: colors.primary,

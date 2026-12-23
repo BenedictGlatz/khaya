@@ -73,6 +73,8 @@ export const setPhase = async (context: ToolContext, args: ToolArguments): Promi
             ...settings,
             goalPhase: phase,
             ...(newPhase ? { smartTracker: resetTrackerChange(normalizeSmartTracker(settings.smartTracker)) } : {}),
+            // Refeed days belong to their cut and expire with it (#446), as in the app.
+            ...(phase !== settings.goalPhase && settings.refeedDays !== undefined ? { refeedDays: [] } : {}),
             ...(started ? { plannedPhases: started.plannedPhases } : {}),
             ...(newStart ? { phaseStartDate: phaseDateToStore(newStart) } : {}),
             ...(newEnd ? { phaseEndDate: phaseDateToStore(newEnd) } : {}),

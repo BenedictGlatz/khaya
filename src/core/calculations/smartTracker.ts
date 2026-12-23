@@ -4,6 +4,7 @@
  * in small steps. Pure, so the app and the MCP server work it out alike.
  */
 import type { GoalPhase, PerPhase } from './calculations';
+import { countRefeedDays } from './refeed';
 import type { ISODate, WeightHistory } from '@core/storage/types';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
 import type { StressLevel } from '@core/utils/stress';
@@ -274,6 +275,8 @@ export interface TrackerInput {
     today: ISODate;
     /** Current body weight in kg. */
     weightKg: number;
+    /** The phase's refeed days (#446), on which no change is expected. */
+    refeedDays?: readonly ISODate[];
 }
 
 // Whether a date lies less than the tracker's interval before today.
@@ -298,19 +301,22 @@ const averageStressOfWeek = (stress: Partial<Record<ISODate, StressLevel>>, toda
  * between the pace aimed at and the real one, in kg per week, stands for
  * 7700 kcal per kg; the change is at most 150 kcal, at most once a week, and
  * only when the weigh-ins of the last three weeks span two of them. After a
- * stressful week it does not lower the target.
+ * stressful week it does not lower the target, nor in the week after a refeed
+ * day, whose carbs hold water too (#446).
  * @param input - The tracker, the phase, the weigh-ins, the stress and today
  * @returns The suggestion
  */
 export const suggestTrackerChange = (input: TrackerInput): TrackerSuggestion => {
-    const { tracker, phase, history, stress, today, weightKg } = input;
+    const { tracker, phase, history, stress, today, weightKg, refeedDays = [] } = input;
     if (tracker.mode === 'off' || !(weightKg > 0)) return { kind: 'none' };
     const current = tracker.adjustment?.phase === phase ? tracker.adjustment : null;
     if (withinInterval(current?.changedOn ?? null, today) || withinInterval(tracker.dismissedOn, today)) return { kind: 'none' };
 
     const actualKgPerWeek = weightTrend(history, stress, today);
     if (actualKgPerWeek === null) return { kind: 'none' };
-    const expectedKgPerWeek = rateKgPerWeek(tracker.rates[phase], weightKg);
+    const daysAgo = (days: number): ISODate => toLocalISODate(addDays(fromLocalISODate(today), -days));
+    const refeedShare = countRefeedDays(refeedDays, daysAgo(TREND_WINDOW_DAYS - 1), today) / (TREND_WINDOW_DAYS - 1);
+    const expectedKgPerWeek = rateKgPerWeek(tracker.rates[phase], weightKg) * (1 - refeedShare);
 
     const wanted = kcalPerDayFor(expectedKgPerWeek - actualKgPerWeek);
     if (Math.abs(wanted) < MIN_TRACKER_STEP) return { kind: 'none' };
@@ -318,6 +324,7 @@ export const suggestTrackerChange = (input: TrackerInput): TrackerSuggestion => 
     const step = clamp(roundTo(wanted, KCAL_ROUNDING), -MAX_TRACKER_STEP, MAX_TRACKER_STEP);
     const kcal = clamp(currentKcal + step, -MAX_TRACKER_ADJUSTMENT, MAX_TRACKER_ADJUSTMENT);
     if (kcal === currentKcal) return { kind: 'none' };
+    if (kcal < currentKcal && countRefeedDays(refeedDays, daysAgo(DAYS_PER_WEEK), today) > 0) return { kind: 'none' };
 
     const weekStress = averageStressOfWeek(stress, today);
     if (kcal < currentKcal && weekStress !== null && weekStress >= HIGH_STRESS) {

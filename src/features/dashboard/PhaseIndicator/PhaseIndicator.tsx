@@ -17,6 +17,8 @@ import ConfirmModal from '@shared/ConfirmModal';
 import { ChevronRightIcon } from '@shared/icons';
 import SectionHeader from '@shared/SectionHeader';
 import Card from '@shared/Card';
+import RefeedRow from '@features/dashboard/RefeedRow';
+import type { RefeedState } from '@shared/useGoalProfile';
 import PhasePickerModal from '@features/dashboard/PhasePickerModal';
 import { isPhaseRunning, phaseDay } from '@core/utils/phaseDates';
 import { BRANCH_VIEW, branchSpot } from '@features/dashboard/phaseBranch';
@@ -39,6 +41,8 @@ export interface PhaseIndicatorProps {
     caloriesFor: (phase: GoalPhase) => number;
     onStartDateChange: (date: Date) => void;
     onEndDateChange: (date: Date) => void;
+    /** The cut's refeed days (#446); left out or null, the card says nothing of them. */
+    refeed?: RefeedState | null;
 }
 
 /** Which dialog is open, if any. */
@@ -53,7 +57,7 @@ type OpenDialog = 'phase' | 'start' | 'end' | null;
  * @param props - Component props, see {@link PhaseIndicatorProps}
  * @returns The rendered card
  */
-const PhaseIndicator = ({ phase, range, onPhaseChange, caloriesFor, onStartDateChange, onEndDateChange }: PhaseIndicatorProps): ReactElement => {
+const PhaseIndicator = ({ phase, range, onPhaseChange, caloriesFor, onStartDateChange, onEndDateChange, refeed = null }: PhaseIndicatorProps): ReactElement => {
     const { colors } = useTheme();
     const { t, language } = useTranslations(strings);
     const styles = createStyles(colors);
@@ -157,6 +161,7 @@ const PhaseIndicator = ({ phase, range, onPhaseChange, caloriesFor, onStartDateC
                         <Text style={styles.dateText}>{formatDayMonthYear(range.end, '.')}</Text>
                     </TouchableOpacity>
                 </View>
+                {refeed ? <RefeedRow refeed={refeed} /> : null}
             </Card>
 
             <PhasePickerModal
