@@ -1,4 +1,4 @@
-import { EXPERIENCE_YEARS, HIGHEST_BEST_SETS, bestWeeklySets, experienceYears, trainingLevel, trainingStart } from './bestSets';
+import { EXPERIENCE_YEARS, HIGHEST_BEST_SETS, bestWeeklySets, experienceYears, isBelowMinimum, minimumWeeklySets, trainingLevel, trainingStart } from './bestSets';
 
 const TODAY = new Date(2026, 11, 23);
 
@@ -14,6 +14,21 @@ describe('bestWeeklySets', () => {
         expect(bestWeeklySets('advanced', 'weak')).toEqual({ min: 15, max: HIGHEST_BEST_SETS });
         expect(bestWeeklySets('intermediate', 'strong')).toEqual({ min: 4, max: 12 });
         expect(bestWeeklySets('beginner', 'strong')).toEqual({ min: 1, max: 5 });
+    });
+});
+
+describe('the minimum to keep a muscle', () => {
+    it('is 3 sets, and 4 for advanced lifters or without a level', () => {
+        expect(minimumWeeklySets('beginner')).toBe(3);
+        expect(minimumWeeklySets('intermediate')).toBe(3);
+        expect(minimumWeeklySets('advanced')).toBe(4);
+        expect(minimumWeeklySets(null)).toBe(4);
+    });
+
+    it('counts drop sets, and compares what the app shows', () => {
+        expect(isBelowMinimum({ sets: 2, drops: 1 }, 3)).toBe(false);
+        expect(isBelowMinimum({ sets: 2.9999, drops: 0 }, 3)).toBe(false);
+        expect(isBelowMinimum({ sets: 2.9, drops: 0 }, 3)).toBe(true);
     });
 });
 

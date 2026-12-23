@@ -2,10 +2,11 @@
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
-import { HIGHEST_BEST_SETS, bestWeeklySets } from '@core/training';
-import type { FocusTarget, GroupSets, Muscle, MuscleFocus, MuscleFocuses, MuscleGroup, TrainingLevel } from '@core/training';
+import { HIGHEST_BEST_SETS, bestWeeklySets, isBelowMinimum, minimumWeeklySets } from '@core/training';
+import type { BodyPart, MuscleFocus, MuscleFocuses, PartSets, TrainingLevel } from '@core/training';
 import Card from '@shared/Card';
 import { STUDY_SOURCES } from '@shared/StudyNote';
+import type { StudySource } from '@shared/StudyNote';
 import { useSettingInfo } from '@shared/useSettingInfo';
 import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
@@ -19,117 +20,92 @@ import strings from './WeeklySetsCard.i18n';
 
 // The bars reach a little beyond the highest range, so that its end is seen.
 const SHORTEST_SCALE = HIGHEST_BEST_SETS * 1.05;
-// The legs are several muscle groups of their own for the studies (quads, hamstrings, …), so the range
-// and the focus are each muscle's and not those of their sum.
-const PER_MUSCLE: MuscleGroup = 'legs';
 
 /** Props of {@link WeeklySetsCard}. */
 export interface WeeklySetsCardProps {
-    /** The week's sets by muscle group, as `weeklySets` counts them. */
-    groups: GroupSets[];
+    /** The week's sets by body part, as `weeklySets` counts them. */
+    parts: PartSets[];
     /** The user's training level; null when the profile does not say. */
     level: TrainingLevel | null;
     focuses: MuscleFocuses;
     /** Called with a muscle's new focus, undefined for none. */
-    onFocus: (target: FocusTarget, focus: MuscleFocus | undefined) => void;
+    onFocus: (part: BodyPart, focus: MuscleFocus | undefined) => void;
     /** Opens the profile, to enter the experience. */
     onOpenProfile: () => void;
 }
 
 /**
- * How many sets each muscle group gets in a week, with a frame around the range that builds muscle
- * best for the user's level. A tap on a group shows its muscles, and whether it is a weak or strong point.
+ * How many sets each muscle group and each leg muscle gets in a week, with a line at the minimum that
+ * keeps it and a frame around the range that builds muscle best for the user's level. A tap on a row
+ * shows its muscles, and whether it is a weak or strong point.
  * @param props - Component props, see {@link WeeklySetsCardProps}
  * @returns The card
  */
-const WeeklySetsCard = ({ groups, level, focuses, onFocus, onOpenProfile }: WeeklySetsCardProps): ReactElement => {
+const WeeklySetsCard = ({ parts, level, focuses, onFocus, onOpenProfile }: WeeklySetsCardProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
     const { t: focusWord } = useTranslations(focusStrings);
     const words = useTrainingWords();
     const { studies } = useSettingInfo();
-    const [openGroup, setOpenGroup] = useState<MuscleGroup | null>(null);
-    const [openMuscle, setOpenMuscle] = useState<Muscle | null>(null);
+    const [openPart, setOpenPart] = useState<BodyPart | null>(null);
+    const minimum = minimumWeeklySets(level);
     // The longest bar fills the row; the others are drawn in proportion.
-    const scale = Math.max(SHORTEST_SCALE, ...groups.map(group => group.sets + group.drops));
-    const hasDrops = groups.some(group => group.drops > 0);
+    const scale = Math.max(SHORTEST_SCALE, ...parts.map(part => part.sets + part.drops));
+    const hasDrops = parts.some(part => part.drops > 0);
     // The study covers trained people only, whose range is the advanced one.
     const sources = STUDY_SOURCES.weeklySets.filter(source => (level === null ? source.trainedOnly : level === 'advanced' || !source.trainedOnly));
 
-    const markOf = (target: FocusTarget): string | undefined => {
-        const focus = focuses[target];
-        return focus && focusWord(focus);
-    };
-    const picker = (target: FocusTarget): ReactElement => <FocusPicker focus={focuses[target]} onChange={focus => onFocus(target, focus)} />;
+    const minimumSources = STUDY_SOURCES[level === null || level === 'advanced' ? 'minimumSetsAdvanced' : 'minimumSets'];
 
-    const renderInside = (group: GroupSets): ReactElement => {
-        if (group.group === PER_MUSCLE) {
-            return (
-                <>
-                    {group.muscles.map(count => (
-                        <SetsRow
-                            key={count.muscle}
-                            small
-                            name={words.muscle(count.muscle)}
-                            mark={markOf(count.muscle)}
-                            count={count}
-                            range={bestWeeklySets(level, focuses[count.muscle])}
-                            scale={scale}
-                            open={openMuscle === count.muscle}
-                            onToggle={() => setOpenMuscle(openMuscle === count.muscle ? null : count.muscle)}
-                            testID={`weekly-sets-muscle-${count.muscle}`}
-                        >
-                            {picker(count.muscle)}
-                        </SetsRow>
-                    ))}
-                </>
-            );
-        }
+    const renderSources = (label: string, links: readonly StudySource[], testID: string): ReactElement => (
+        <View style={styles.sources} testID={testID}>
+            <Text style={styles.sourceLabel}>{label}</Text>
+            {links.map(source => (
+                <Text key={source.url} style={styles.link} onPress={() => { void Linking.openURL(source.url); }} accessibilityRole="link">{source.name}</Text>
+            ))}
+        </View>
+    );
+
+    const renderPart = (count: PartSets): ReactElement => {
+        const { part, muscles } = count;
+        const focus = focuses[part];
+        const range = bestWeeklySets(level, focus);
         return (
-            <>
-                {/* A group of one muscle has nothing to break down. */}
-                {group.muscles.length > 1 ? group.muscles.map(count => (
-                    <View key={count.muscle} style={styles.line} testID={`weekly-sets-muscle-${count.muscle}`}>
-                        <Text style={styles.muscle}>{words.muscle(count.muscle)}</Text>
-                        <Text style={styles.muscle}>{words.shortSets(count)}</Text>
+            <SetsRow
+                key={part}
+                name={words.part(part)}
+                mark={focus && focusWord(focus)}
+                count={count}
+                range={range}
+                // A strong point of a beginner grows from the first set on.
+                minimum={Math.min(minimum, range.min)}
+                warning={isBelowMinimum(count, Math.min(minimum, range.min)) ? t('tooFew') : undefined}
+                scale={scale}
+                open={openPart === part}
+                onToggle={() => setOpenPart(openPart === part ? null : part)}
+                testID={`weekly-sets-${part}`}
+            >
+                {/* A part of one muscle has nothing to break down. */}
+                {muscles.length > 1 ? muscles.map(muscle => (
+                    <View key={muscle.muscle} style={styles.line} testID={`weekly-sets-muscle-${muscle.muscle}`}>
+                        <Text style={styles.muscle}>{words.muscle(muscle.muscle)}</Text>
+                        <Text style={styles.muscle}>{words.shortSets(muscle)}</Text>
                     </View>
                 )) : null}
-                {picker(group.group)}
-            </>
+                <FocusPicker focus={focus} onChange={next => onFocus(part, next)} />
+            </SetsRow>
         );
     };
 
     return (
         <Card style={styles.card} testID="weekly-sets">
-            {groups.map(group => {
-                const perMuscle = group.group === PER_MUSCLE;
-                return (
-                    <SetsRow
-                        key={group.group}
-                        name={words.group(group.group)}
-                        mark={perMuscle ? undefined : markOf(group.group)}
-                        count={group}
-                        range={perMuscle ? undefined : bestWeeklySets(level, focuses[group.group])}
-                        scale={scale}
-                        open={openGroup === group.group}
-                        onToggle={() => setOpenGroup(openGroup === group.group ? null : group.group)}
-                        testID={`weekly-sets-${group.group}`}
-                    >
-                        {renderInside(group)}
-                    </SetsRow>
-                );
-            })}
-            <Text style={styles.note} testID="best-range-note">{t(level ?? 'unknown', { ...bestWeeklySets(level) })} {t('legs')}</Text>
+            {parts.map(renderPart)}
+            <Text style={styles.note} testID="minimum-note">{t('minimum', { sets: minimum })}</Text>
+            <Text style={styles.note} testID="best-range-note">{t(level ?? 'unknown', { ...bestWeeklySets(level) })}</Text>
             {level ? null : <Text style={styles.link} onPress={onOpenProfile} accessibilityRole="link" testID="best-range-profile">{t('enterExperience')}</Text>}
-            {studies ? (
-                <View style={styles.sources} testID="best-range-source">
-                    <Text style={styles.sourceLabel}>{t('rangeSource')}</Text>
-                    {sources.map(source => (
-                        <Text key={source.url} style={styles.link} onPress={() => { void Linking.openURL(source.url); }} accessibilityRole="link">{source.name}</Text>
-                    ))}
-                </View>
-            ) : null}
+            {studies ? renderSources(t('rangeSource'), sources, 'best-range-source') : null}
+            {studies ? renderSources(t('minimumSource'), minimumSources, 'minimum-source') : null}
             <Text style={styles.note}>{hasDrops ? `${t('shares')} ${t('drops')}` : t('shares')}</Text>
         </Card>
     );

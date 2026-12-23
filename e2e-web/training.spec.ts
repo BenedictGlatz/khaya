@@ -27,6 +27,10 @@ test('an example plan is added in the settings, and its days and exercises are c
     await expect(page.getByTestId('best-range-note')).toContainText('8–15');
     await page.getByTestId('weekly-sets-chest').click();
     await page.getByTestId('focus-weak').click();
+    // Each leg muscle has a row of its own, and one with too few sets is pointed out.
+    await expect(page.getByTestId('weekly-sets-legs')).toHaveCount(0);
+    await expect(page.getByTestId('weekly-sets-quads-warning')).toHaveCount(0);
+    await expect(page.getByTestId('weekly-sets-hamstrings-minimum')).toBeVisible();
     await expect(page.getByTestId('weekly-sets-chest-mark')).toHaveText('Weak');
     await expect.poll(() => stored(page, '@fit_fuel_setting_muscle_focus')).toEqual({ chest: 'weak' });
 

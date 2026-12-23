@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Weekly sets show the minimum that keeps a muscle as a line, 3 sets (4 for advanced lifters), and point out muscles below it. With studies switched on, the source is named (#463).
 - Training experience in the profile. The framed range of weekly sets follows it: 4–12 for beginners, 8–15 with 1–4 years, 12–20 beyond (after Jeff Nippard). Tap a muscle group to mark it a weak or a strong point; its range then moves up or down (#461).
 - Weekly sets are framed where they build muscle best: 12–20 per muscle group. With studies switched on, the source is named (#459).
 - A Training tab: training plans with their days, from four templates or put together from 72 exercises and your own, with sets, reps and drop sets. It shows how many sets each muscle group gets in a week, and on a tap each muscle (#457).
@@ -118,6 +119,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Weekly sets: quads, hamstrings, glutes, adductors and calves each have a row and a best range of their own instead of one sum for the legs (#463).
 - The Training tab: exercises are listed under headings, by muscle group and within a group by muscle. The list of plans shows only yours, with a plus for an empty one; the example plans are added in Settings under Data & backup (#459).
 - Ingredients and shopping list share one tab, *Pantry*, with a switch at the top. It opens on what you looked at last, and on the list on your shopping day. A bar you have sorted keeps its order (#448).
 - The loading screen turns from the lime of the app icon to your accent colour before the app opens, through the colours in between (#435).

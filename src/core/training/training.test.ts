@@ -37,7 +37,7 @@ describe('weeklySets', () => {
         { id: 'a', name: 'A', exercises: [entry('row', 3, 2), entry('bench', 3)] },
         { id: 'b', name: 'B', exercises: [entry('bench', 2), entry('gone', 5)] },
     ] };
-    const byGroup = new Map(weeklySets(split, musclesOf).map(group => [group.group, group]));
+    const byGroup = new Map(weeklySets(split, musclesOf).map(part => [part.part, part]));
 
     it('adds up the days by share and keeps the drop sets apart', () => {
         expect(byGroup.get('back')).toMatchObject({ sets: 3, drops: 2 });
@@ -47,7 +47,15 @@ describe('weeklySets', () => {
 
     it('lists the trained muscles of a group, and groups without sets', () => {
         expect(byGroup.get('back')?.muscles.map(muscle => muscle.muscle)).toEqual(['lats', 'traps']);
-        expect(byGroup.get('legs')).toEqual({ group: 'legs', sets: 0, drops: 0, muscles: [] });
+        expect(byGroup.get('forearms')).toEqual({ part: 'forearms', sets: 0, drops: 0, muscles: [] });
+    });
+
+    it('counts each leg muscle on its own', () => {
+        const legs = weeklySets({ days: [{ id: 'l', name: 'L', exercises: [entry('squat', 4)] }] }, () => ({ quads: 1, glutes: 0.5 }));
+        expect(legs.map(part => part.part)).toEqual([
+            'chest', 'back', 'shoulders', 'biceps', 'triceps', 'forearms', 'abs', 'quads', 'hamstrings', 'glutes', 'adductors', 'calves',
+        ]);
+        expect(legs.filter(part => part.sets > 0).map(part => [part.part, part.sets])).toEqual([['quads', 4], ['glutes', 2]]);
     });
 
     it('counts sets as entered, and names a day by what it trains most', () => {

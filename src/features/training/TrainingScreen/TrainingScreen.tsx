@@ -102,10 +102,10 @@ const TrainingScreen = (): ReactElement => {
                             <View style={styles.section}>
                                 <SectionHeader title={t('weeklySets')} />
                                 <WeeklySetsCard
-                                    groups={weeklySets(active, id => training.exerciseById.get(id)?.muscles ?? {})}
+                                    parts={weeklySets(active, id => training.exerciseById.get(id)?.muscles ?? {})}
                                     level={training.level}
                                     focuses={training.focuses}
-                                    onFocus={(target, focus) => { void orWarn(training.setFocus(target, focus)); }}
+                                    onFocus={(part, focus) => { void orWarn(training.setFocus(part, focus)); }}
                                     onOpenProfile={() => navigation.navigate('ProfileSetup')}
                                 />
                             </View>

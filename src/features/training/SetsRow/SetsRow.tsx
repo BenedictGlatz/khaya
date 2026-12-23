@@ -16,6 +16,7 @@ const PIECE_GAP = 2;
 const DROPS_OPACITY = 0.45;
 // The frame around the best range stands out this far above and below the bar.
 const RANGE_OVERHANG = 3;
+const MINIMUM_OVERHANG = 4;
 
 /** Props of {@link SetsRow}. */
 export interface SetsRowProps {
@@ -23,12 +24,14 @@ export interface SetsRowProps {
     /** A word after the name, such as "Weak". */
     mark?: string;
     count: SetCount;
-    /** The best range, framed on the bar; left out, there is no frame. */
-    range?: SetRange;
+    /** The best range, framed on the bar. */
+    range: SetRange;
     /** The sets a full bar stands for. */
     scale: number;
-    /** A muscle inside its group: smaller type. */
-    small?: boolean;
+    /** The sets that keep the muscle, a line across the bar. */
+    minimum: number;
+    /** A word after the name when the sets are below the minimum. */
+    warning?: string;
     open: boolean;
     onToggle: () => void;
     /** What the open row shows below its bar. */
@@ -37,17 +40,17 @@ export interface SetsRowProps {
 }
 
 /**
- * A muscle's or a group's weekly sets: name, count and a bar, the drop sets in a paler piece at its end.
+ * A muscle's or a group's weekly sets: name, count and a bar, the drop sets in a paler piece at its end,
+ * a line at the minimum and a frame around the best range.
  * A tap opens it.
  * @param props - Component props, see {@link SetsRowProps}
  * @returns The row
  */
-const SetsRow = ({ name, mark, count, range, scale, small = false, open, onToggle, children, testID }: SetsRowProps): ReactElement => {
+const SetsRow = ({ name, mark, count, range, scale, minimum, warning, open, onToggle, children, testID }: SetsRowProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const words = useTrainingWords();
     const share = (sets: number): `${number}%` => `${(sets / scale) * 100}%`;
-    const textStyle = small ? styles.smallText : styles.text;
 
     return (
         <View>
@@ -55,15 +58,16 @@ const SetsRow = ({ name, mark, count, range, scale, small = false, open, onToggl
                 style={styles.row}
                 onPress={onToggle}
                 accessibilityRole="button"
-                accessibilityLabel={`${name}: ${words.shortSets(count)}`}
+                accessibilityLabel={[`${name}: ${words.shortSets(count)}`, mark, warning].filter(Boolean).join(', ')}
                 accessibilityState={{ expanded: open }}
                 testID={testID}
             >
                 <View style={styles.line}>
-                    <Text style={textStyle}>{name}</Text>
+                    <Text style={styles.text}>{name}</Text>
                     <View style={open ? styles.arrowOpen : null}><ChevronRightIcon color={colors.textMuted} size={14} /></View>
                     {mark ? <Text style={styles.mark} testID={`${testID}-mark`}>{mark}</Text> : null}
-                    <Text style={[textStyle, styles.count]} testID={`${testID}-count`}>{words.shortSets(count)}</Text>
+                    {warning ? <Text style={styles.warning} testID={`${testID}-warning`}>{warning}</Text> : null}
+                    <Text style={[styles.text, styles.count, warning ? styles.countLow : null]} testID={`${testID}-count`}>{words.shortSets(count)}</Text>
                 </View>
                 <View>
                     <View style={styles.track}>
@@ -71,9 +75,8 @@ const SetsRow = ({ name, mark, count, range, scale, small = false, open, onToggl
                         {count.drops > 0 ? <View style={[styles.piece, styles.drops, { flexGrow: count.drops }]} /> : null}
                         <View style={{ flexGrow: Math.max(0, scale - count.sets - count.drops) }} />
                     </View>
-                    {range ? (
-                        <View pointerEvents="none" style={[styles.range, { left: share(range.min), width: share(range.max - range.min) }]} testID={`${testID}-range`} />
-                    ) : null}
+                    <View pointerEvents="none" style={[styles.range, { left: share(range.min), width: share(range.max - range.min) }]} testID={`${testID}-range`} />
+                    <View pointerEvents="none" style={[styles.minimum, { left: share(minimum) }]} testID={`${testID}-minimum`} />
                 </View>
             </Pressable>
             {open ? <View style={styles.inside}>{children}</View> : null}
@@ -85,9 +88,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     row: { minHeight: MIN_TOUCH_TARGET, justifyContent: 'center', gap: 6, paddingVertical: 4 },
     line: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     text: { ...TEXT.link, color: colors.text },
-    smallText: { ...TEXT.secondary, color: colors.textSecondary },
     mark: { ...TEXT.label, color: colors.primaryText },
+    warning: { ...TEXT.label, color: colors.warningText },
     count: { marginLeft: 'auto' },
+    countLow: { color: colors.warningText },
     arrowOpen: { transform: [{ rotate: '90deg' }] },
     track: { flexDirection: 'row', gap: PIECE_GAP, height: BAR_HEIGHT, borderRadius: BAR_HEIGHT / 2, backgroundColor: colors.track, overflow: 'hidden' },
     piece: { flexBasis: 0, backgroundColor: colors.primary },
@@ -99,6 +103,15 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         borderWidth: 1.5,
         borderRadius: BAR_HEIGHT / 2 + RANGE_OVERHANG,
         borderColor: colors.text,
+    },
+    minimum: {
+        position: 'absolute',
+        top: -MINIMUM_OVERHANG,
+        bottom: -MINIMUM_OVERHANG,
+        width: 2,
+        marginLeft: -1,
+        borderRadius: 1,
+        backgroundColor: colors.warningText,
     },
     inside: { gap: 12, paddingLeft: 14, paddingTop: 8, paddingBottom: 12 },
 });
