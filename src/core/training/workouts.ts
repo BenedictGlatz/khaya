@@ -1,0 +1,237 @@
+import { toLocalISODate } from '@core/utils/dates';
+import { createTrainingId } from './splits';
+import type { LoggedExercise, LoggedSet, TrainingDay, Workout } from './types';
+
+/** What starting a workout needs to know about an exercise. */
+export interface ExerciseInfo {
+    name: string;
+    /** The rest after each set, in seconds. */
+    rest: number;
+}
+
+const isDone = (set: LoggedSet): boolean => set.at !== null;
+
+/**
+ * The sets of an exercise in the latest workout it was trained in.
+ * @param history - Every workout, the oldest first
+ * @param exerciseId - The exercise
+ * @returns The confirmed sets, or none when it was never trained
+ */
+export const lastSetsOf = (history: readonly Workout[], exerciseId: string): LoggedSet[] => {
+    for (const workout of [...history].reverse()) {
+        const sets = workout.exercises.filter(exercise => exercise.exerciseId === exerciseId).flatMap(exercise => exercise.sets.filter(isDone));
+        if (sets.length > 0) return sets;
+    }
+    return [];
+};
+
+/**
+ * A workout of a training day, its sets filled in as they were last time and waiting to be confirmed. A set
+ * that is new takes over the last one's weight; an exercise never trained has the planned reps and no weight.
+ * @param day - The day as planned
+ * @param history - Every workout, the oldest first
+ * @param infoOf - The name and rest of a planned exercise
+ * @param now - The time it starts
+ * @returns The workout, ready to store
+ */
+export const startWorkout = (
+    day: TrainingDay,
+    history: readonly Workout[],
+    infoOf: (entry: TrainingDay['exercises'][number]) => ExerciseInfo,
+    now: Date,
+): Workout => ({
+    id: createTrainingId(),
+    date: toLocalISODate(now),
+    startedAt: now.toISOString(),
+    endedAt: null,
+    dayId: day.id,
+    dayName: day.name,
+    exercises: day.exercises.map(entry => {
+        const last = lastSetsOf(history, entry.exerciseId);
+        const fill = (count: number, isDrop: boolean): LoggedSet[] => {
+            const before = last.filter(set => Boolean(set.drop) === isDrop);
+            return Array.from({ length: count }, (_, index) => {
+                const same = before[index] ?? before[before.length - 1];
+                return { kg: same?.kg ?? null, reps: same?.reps ?? entry.reps, at: null, ...(isDrop ? { drop: true as const } : {}) };
+            });
+        };
+        return { id: entry.id, exerciseId: entry.exerciseId, ...infoOf(entry), sets: [...fill(entry.sets, false), ...fill(entry.drops, true)] };
+    }),
+});
+
+const withExercise = (workout: Workout, id: string, change: (exercise: LoggedExercise) => LoggedExercise): Workout =>
+    ({ ...workout, exercises: workout.exercises.map(exercise => (exercise.id === id ? change(exercise) : exercise)) });
+
+/**
+ * The workout with a set's weight or reps changed. A new weight is taken over by the later sets that had
+ * the same one and are not confirmed yet.
+ * @param workout - The workout
+ * @param exerciseId - The exercise's entry in it
+ * @param index - The set's place
+ * @param change - The new weight or reps
+ * @returns A new workout
+ */
+export const withSetChanged = (workout: Workout, exerciseId: string, index: number, change: Partial<Pick<LoggedSet, 'kg' | 'reps'>>): Workout =>
+    withExercise(workout, exerciseId, exercise => {
+        const changed = exercise.sets[index];
+        if (!changed) return exercise;
+        return {
+            ...exercise,
+            sets: exercise.sets.map((set, place) => {
+                if (place === index) return { ...set, ...change };
+                const follows = place > index && !isDone(set) && set.drop === changed.drop && set.kg === changed.kg;
+                return follows && change.kg !== undefined ? { ...set, kg: change.kg } : set;
+            }),
+        };
+    });
+
+/**
+ * The workout with a set confirmed, or open again when it was.
+ * @param workout - The workout
+ * @param exerciseId - The exercise's entry in it
+ * @param index - The set's place
+ * @param now - The time now
+ * @returns A new workout
+ */
+export const withSetToggled = (workout: Workout, exerciseId: string, index: number, now: Date): Workout => {
+    const at = Math.max(0, Math.round((now.getTime() - new Date(workout.startedAt).getTime()) / 1000));
+    return withExercise(workout, exerciseId, exercise => ({
+        ...exercise,
+        sets: exercise.sets.map((set, place) => (place === index ? { ...set, at: isDone(set) ? null : at } : set)),
+    }));
+};
+
+/**
+ * The workout with one set more at an exercise, like its last one.
+ * @param workout - The workout
+ * @param exerciseId - The exercise's entry in it
+ * @returns A new workout
+ */
+export const withSetAdded = (workout: Workout, exerciseId: string): Workout =>
+    withExercise(workout, exerciseId, exercise => {
+        const last = exercise.sets[exercise.sets.length - 1];
+        return { ...exercise, sets: [...exercise.sets, last ? { ...last, at: null } : { kg: null, reps: 0, at: null }] };
+    });
+
+/**
+ * The workout without the last set of an exercise.
+ * @param workout - The workout
+ * @param exerciseId - The exercise's entry in it
+ * @returns A new workout
+ */
+export const withSetRemoved = (workout: Workout, exerciseId: string): Workout =>
+    withExercise(workout, exerciseId, exercise => ({ ...exercise, sets: exercise.sets.slice(0, -1) }));
+
+/**
+ * How many sets of a workout are confirmed.
+ * @param workout - The workout
+ * @returns The confirmed sets, and all of them
+ */
+export const countDoneSets = (workout: Workout): { done: number; total: number } => {
+    const sets = workout.exercises.flatMap(exercise => exercise.sets);
+    return { done: sets.filter(isDone).length, total: sets.length };
+};
+
+/**
+ * When the rest after the latest confirmed set is over. There is none before a drop set, which follows
+ * at once, and none after the last set of the workout.
+ * @param workout - The workout
+ * @returns The time in milliseconds, or null
+ */
+export const restEndsAt = (workout: Workout): number | null => {
+    let latest: { at: number; exercise: LoggedExercise; index: number } | null = null;
+    for (const exercise of workout.exercises) {
+        exercise.sets.forEach((set, index) => {
+            if (set.at !== null && (latest === null || set.at >= latest.at)) latest = { at: set.at, exercise, index };
+        });
+    }
+    // TypeScript does not follow the assignment inside the callback.
+    const last = latest as { at: number; exercise: LoggedExercise; index: number } | null;
+    const { done, total } = countDoneSets(workout);
+    if (last === null || done === total) return null;
+    const next = last.exercise.sets[last.index + 1];
+    if (next?.drop && !isDone(next)) return null;
+    return new Date(workout.startedAt).getTime() + (last.at + last.exercise.rest) * 1000;
+};
+
+/**
+ * The workout as it is kept: only what was done, ended with the last confirmed set, so that one
+ * forgotten and closed days later is not days long.
+ * @param workout - The workout
+ * @returns The finished workout, or null when no set was confirmed
+ */
+export const finishWorkout = (workout: Workout): Workout | null => {
+    const exercises = workout.exercises
+        .map(exercise => ({ ...exercise, sets: exercise.sets.filter(isDone) }))
+        .filter(exercise => exercise.sets.length > 0);
+    if (exercises.length === 0) return null;
+    const lastSet = Math.max(...exercises.flatMap(exercise => exercise.sets.map(set => set.at ?? 0)));
+    return { ...workout, endedAt: new Date(new Date(workout.startedAt).getTime() + lastSet * 1000).toISOString(), exercises };
+};
+
+// A workout left open for longer was forgotten.
+const LONGEST_WORKOUT_MS = 12 * 60 * 60 * 1000;
+
+/**
+ * The workout under way.
+ * @param workouts - Every workout, the oldest first
+ * @param now - The time now
+ * @returns The latest one that is not ended nor forgotten, or null
+ */
+export const openWorkoutOf = (workouts: readonly Workout[], now: Date): Workout | null =>
+    [...workouts].reverse().find(workout => workout.endedAt === null && now.getTime() - new Date(workout.startedAt).getTime() < LONGEST_WORKOUT_MS) ?? null;
+
+/**
+ * Sets one after the other with the same weight, put together.
+ * @param sets - The sets in their order
+ * @returns Each weight with the reps of its sets
+ */
+export const groupByWeight = (sets: readonly LoggedSet[]): { kg: number | null; reps: number[] }[] => {
+    const groups: { kg: number | null; reps: number[] }[] = [];
+    for (const set of sets) {
+        const last = groups[groups.length - 1];
+        if (last && last.kg === set.kg) last.reps.push(set.reps);
+        else groups.push({ kg: set.kg, reps: [set.reps] });
+    }
+    return groups;
+};
+
+/** What an exercise's progress is measured by. */
+export type ProgressMetric = 'kg' | 'reps';
+
+/** An exercise in one workout. */
+export interface ProgressPoint {
+    workoutId: string;
+    date: string;
+    /** The heaviest weight, 0 with bodyweight only. */
+    kg: number;
+    /** The most reps of a set. */
+    reps: number;
+    sets: LoggedSet[];
+}
+
+/**
+ * How an exercise went in every workout it was trained in.
+ * @param history - Every workout, the oldest first
+ * @param exerciseId - The exercise
+ * @returns The workouts, the oldest first
+ */
+export const progressOf = (history: readonly Workout[], exerciseId: string): ProgressPoint[] =>
+    history.flatMap(workout => {
+        const sets = workout.exercises.filter(exercise => exercise.exerciseId === exerciseId).flatMap(exercise => exercise.sets.filter(isDone));
+        if (sets.length === 0) return [];
+        return [{
+            workoutId: workout.id,
+            date: workout.date,
+            kg: Math.max(...sets.map(set => set.kg ?? 0)),
+            reps: Math.max(...sets.map(set => set.reps)),
+            sets,
+        }];
+    });
+
+/**
+ * What to draw for an exercise at first: the weight, or the reps when it was always done with bodyweight.
+ * @param points - Its progress
+ * @returns The measure
+ */
+export const mainMetric = (points: readonly ProgressPoint[]): ProgressMetric => (points.some(point => point.kg > 0) ? 'kg' : 'reps');

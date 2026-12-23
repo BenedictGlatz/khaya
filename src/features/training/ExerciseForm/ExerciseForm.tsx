@@ -2,8 +2,8 @@
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { MUSCLES, createTrainingId } from '@core/training';
-import type { Exercise, Muscle, MuscleShares, StoredExercise } from '@core/training';
+import { MUSCLES, createTrainingId, progressOf } from '@core/training';
+import type { Exercise, Muscle, MuscleShares, StoredExercise, Workout } from '@core/training';
 import { messageAlert } from '@core/utils/confirmAlert';
 import AutoSaveNote from '@shared/AutoSaveNote';
 import BackButton from '@shared/BackButton';
@@ -19,6 +19,7 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
 import { MIN_TOUCH_TARGET, PAGE_PADDING, SECTION_GAP, smallSurface } from '@theme/surfaces';
+import ExerciseProgress from '../ExerciseProgress';
 import { useTrainingWords } from '../useTrainingWords';
 import strings from './ExerciseForm.i18n';
 
@@ -29,6 +30,8 @@ const TENTHS = 10;
 export interface ExerciseFormProps {
     /** The exercise to change, or null for a new one. */
     exercise: Exercise | null;
+    /** Every workout, for how it went so far. */
+    workouts: readonly Workout[];
     /** Saves the exercise: a new one on the button, a changed one after each change. */
     onSave: (exercise: StoredExercise) => unknown;
     /** Deletes an own exercise, or puts a changed one of the library back; left out, there is no such button. */
@@ -41,7 +44,7 @@ export interface ExerciseFormProps {
  * @param props - Component props, see {@link ExerciseFormProps}
  * @returns The form
  */
-const ExerciseForm = ({ exercise: current, onSave, onRemove, onClose }: ExerciseFormProps): ReactElement => {
+const ExerciseForm = ({ exercise: current, workouts, onSave, onRemove, onClose }: ExerciseFormProps): ReactElement => {
     // As it was opened: saving a change makes a library exercise a changed one, while the form is still open.
     const [exercise] = useState(current);
     const { colors } = useTheme();
@@ -51,6 +54,7 @@ const ExerciseForm = ({ exercise: current, onSave, onRemove, onClose }: Exercise
     const [name, setName] = useState(exercise?.name ?? '');
     const [muscles, setMuscles] = useState<MuscleShares>(exercise?.muscles ?? {});
     const trained = MUSCLES.filter(muscle => (muscles[muscle] ?? 0) > 0);
+    const progress = exercise ? progressOf(workouts, exercise.id) : [];
     const others = MUSCLES.filter(muscle => !trained.includes(muscle));
 
     // Whole tenths, so that 0.1 + 0.2 stays 0.3; a muscle at zero is left out.
@@ -77,6 +81,7 @@ const ExerciseForm = ({ exercise: current, onSave, onRemove, onClose }: Exercise
             </View>
             <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
                 <InputField label={t('name')} value={name} onChangeText={setName} style={styles.flatField} testID="exercise-name" />
+                {progress.length > 0 ? <FormSection title={t('progress')}><ExerciseProgress points={progress} /></FormSection> : null}
                 {trained.length > 0 ? (
                     <FormSection title={t('trains')}>
                         {trained.map(muscle => {

@@ -31,6 +31,8 @@ export interface PlannedExercise {
     reps: number;
     /** Drop sets of the whole exercise, on top of the sets. */
     drops: number;
+    /** The rest after each set; left out, the suggested one (`rest.ts`). */
+    restSeconds?: number;
 }
 
 /** One day of a split. */
@@ -46,4 +48,39 @@ export interface TrainingSplit {
     name: string;
     createdAt: string;
     days: TrainingDay[];
+}
+
+/** One set of a workout. */
+export interface LoggedSet {
+    /** The weight, on top of the body's own; null with bodyweight only. */
+    kg: number | null;
+    reps: number;
+    /** When it was confirmed, in seconds after the workout started; null while it is still to do. */
+    at: number | null;
+    drop?: true;
+}
+
+/** One exercise of a workout. */
+export interface LoggedExercise {
+    /** The planned exercise's id. */
+    id: string;
+    exerciseId: string;
+    /** Its name at the time, for when the exercise is deleted later. */
+    name: string;
+    /** The rest meant to follow each set, in seconds. */
+    rest: number;
+    sets: LoggedSet[];
+}
+
+/** A training day as it was done (ADR 0054). It stands on its own: later changes to the plan leave it as it is. */
+export interface Workout {
+    id: string;
+    /** The day it started, 'YYYY-MM-DD'. */
+    date: string;
+    startedAt: string;
+    /** Null while it is under way. */
+    endedAt: string | null;
+    dayId: string;
+    dayName: string;
+    exercises: LoggedExercise[];
 }

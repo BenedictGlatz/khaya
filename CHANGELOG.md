@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Train a day: *Start workout* on a training day opens its exercises to enter weight and reps and tick off each set, filled in from the last time. A rest counts down after each set, with a suggested length you can change per exercise. Tap an exercise to see its weight or reps as a graph (#468).
 - Weekly sets show the minimum that keeps a muscle as a line, 3 sets (4 for advanced lifters), and point out muscles below it. With studies switched on, the source is named (#463).
 - Training experience in the profile. The framed range of weekly sets follows it: 4–12 for beginners, 8–15 with 1–4 years, 12–20 beyond (after Jeff Nippard). Tap a muscle group to mark it a weak or a strong point; its range then moves up or down (#461).
 - Weekly sets are framed where they build muscle best: 12–20 per muscle group. With studies switched on, the source is named (#459).

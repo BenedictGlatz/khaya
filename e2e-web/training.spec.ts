@@ -69,3 +69,47 @@ test('an example plan is added in the settings, and its days and exercises are c
     const hybrid = splits.find(split => split.name === 'Hybrid 4');
     expect(hybrid?.days[2]?.exercises.find(exercise => exercise.exerciseId === 'butterfly')).toMatchObject({ sets: 4, reps: 12 });
 });
+
+interface StoredWorkout { endedAt: string | null; exercises: { exerciseId: string; sets: { kg: number | null; reps: number }[] }[] }
+
+test('a day is trained: weights entered, sets ticked off, left and gone on with, and seen in the progress', async ({ page }) => {
+    await openApp(page);
+    await page.getByTestId('dashboard-settings').click();
+    await page.getByTestId('settings-open-data').click();
+    await page.getByTestId('settings-seed-plans').click();
+    await page.getByText('OK', { exact: true }).click();
+    await openTab(page, 'training', 'screen-training');
+    await page.getByTestId('training-day-3').click();
+    await settled(page.getByTestId('day-start'));
+    await page.getByTestId('day-start').click();
+    await expect(page.getByTestId('day-editor')).toHaveCount(0);
+    await settled(page.getByTestId('workout-butterfly-1-kg'));
+    await page.getByTestId('workout-butterfly-1-kg').fill('42.5');
+    await expect(page.getByTestId('workout-butterfly-2-kg')).toHaveValue('42.5');
+    await page.getByTestId('workout-butterfly-1-done').click();
+    await expect(page.getByTestId('rest-left')).toHaveText(/^(2:00|1:5\d)$/);
+
+    // It goes on where it was, also after the app was closed.
+    await page.reload();
+    await openTab(page, 'training', 'screen-training');
+    await page.getByTestId('training-continue').click();
+    await settled(page.getByTestId('workout-butterfly-2-done'));
+    await expect(page.getByTestId('workout-butterfly-1-kg')).toHaveValue('42.5');
+    await page.getByTestId('workout-butterfly-2-done').click();
+    await page.getByTestId('workout-end').click();
+    await page.getByTestId('alert-confirm').click();
+    await expect(page.getByTestId('screen-workout')).toHaveCount(0);
+    await expect(page.getByTestId('training-continue')).toHaveCount(0);
+    const workouts = Object.values(await stored<Record<string, StoredWorkout>>(page, '@fit_fuel_workouts') ?? {});
+    expect(workouts).toHaveLength(1);
+    expect(workouts[0]?.endedAt).not.toBeNull();
+    expect(workouts[0]?.exercises.map(exercise => [exercise.exerciseId, exercise.sets.length])).toEqual([['butterfly', 2]]);
+
+    // The next workout knows the last one.
+    await page.getByTestId('training-day-3').click();
+    await settled(page.getByTestId('day-start'));
+    await page.getByTestId('day-start').click();
+    await settled(page.getByTestId('workout-butterfly-1-kg'));
+    await expect(page.getByTestId('workout-butterfly-1-kg')).toHaveValue('42.5');
+    await expect(page.getByTestId('workout-butterfly-last')).toContainText('42.5 kg');
+});

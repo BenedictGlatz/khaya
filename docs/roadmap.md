@@ -182,9 +182,11 @@ Goal: plan and log workouts next to the meals (#447,
 - ✅ The minimum that keeps a muscle, and each leg muscle on its own (#463,
   [ADR 0051](adr/0051-a-minimum-of-weekly-sets-and-legs-by-muscle.md)); forearms, adductors and calves are optional
   (#465, [ADR 0052](adr/0052-optional-muscles-have-no-limits.md)).
-- Logging in the gym, and a card on Start.
+- ✅ Logging in the gym: weights, reps and rests, and each exercise's progress as a graph (#468,
+  [ADR 0054](adr/0054-workouts-are-logged-on-their-own.md)).
+- A card on Start, and the list of past workouts.
 - Training days steer activity, calories and water.
-- Progress per exercise, best sets, a body map.
+- Best sets, a body map.
 - Claude's tools for plans and the log.
 
 Done when: a week is planned and logged in the app, without the spreadsheet.

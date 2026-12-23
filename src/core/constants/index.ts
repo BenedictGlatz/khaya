@@ -305,6 +305,12 @@ export const DISH_SERVINGS_LIMITS = { min: 1, max: 20 } as const;
 /** The most sets, reps and drop sets an exercise of a training day can be planned with. */
 export const PLANNED_EXERCISE_LIMITS = { sets: 20, reps: 200, drops: 20 } as const;
 
+/** The heaviest weight a set can be logged with, in kg. */
+export const MAX_SET_KG = 999;
+
+/** How much "+" adds to a running rest between sets, in seconds. */
+export const REST_EXTENSION_SECONDS = 30;
+
 /** How much the weight dialog's − and + change the weight, in kg. */
 export const WEIGHT_STEP_KG = 0.1;
 

@@ -2,12 +2,13 @@
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { countSets, moveItem, planExercise } from '@core/training';
+import { countSets, moveItem, planExercise, suggestedRest } from '@core/training';
 import type { Exercise, PlannedExercise, TrainingDay } from '@core/training';
 import BackButton from '@shared/BackButton';
 import AutoSaveNote from '@shared/AutoSaveNote';
 import Button from '@shared/Button';
 import Card from '@shared/Card';
+import IconButton from '@shared/IconButton';
 import InputField from '@shared/InputField';
 import ScreenHeader from '@shared/ScreenHeader';
 import SectionHeader from '@shared/SectionHeader';
@@ -33,6 +34,10 @@ export interface DayEditorProps {
     /** Saves the day; called after each change. */
     onSave: (day: TrainingDay) => unknown;
     onDelete: () => void;
+    /** Starts a workout of the day as it is in the form, or goes on with it. */
+    onStart: (day: TrainingDay) => void;
+    /** Whether a workout of this day is under way. */
+    underWay: boolean;
     onClose: () => void;
 }
 
@@ -42,7 +47,7 @@ export interface DayEditorProps {
  * @param props - Component props, see {@link DayEditorProps}
  * @returns The form
  */
-const DayEditor = ({ day, catalogue, exerciseById, onSave, onDelete, onClose }: DayEditorProps): ReactElement => {
+const DayEditor = ({ day, catalogue, exerciseById, onSave, onDelete, onStart, underWay, onClose }: DayEditorProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
@@ -53,7 +58,8 @@ const DayEditor = ({ day, catalogue, exerciseById, onSave, onDelete, onClose }: 
     const [picking, setPicking] = useState(false);
 
     const hasName = name.trim() !== '';
-    useAutoSave(day.id, hasName ? { ...day, name: name.trim(), exercises } : null, onSave);
+    const edited: TrainingDay = { ...day, name: name.trim(), exercises };
+    useAutoSave(day.id, hasName ? edited : null, onSave);
 
     const add = (exercise: Exercise): void => setExercises([...exercises, planExercise(exercise.id, exercise.group !== 'other')]);
 
@@ -94,6 +100,7 @@ const DayEditor = ({ day, catalogue, exerciseById, onSave, onDelete, onClose }: 
                                         key={entry.id}
                                         entry={entry}
                                         name={exerciseById.get(entry.exerciseId)?.name ?? t('unknown')}
+                                        suggestedRest={suggestedRest(entry.exerciseId, exerciseById.get(entry.exerciseId)?.muscles ?? {})}
                                         open={openId === entry.id}
                                         onToggle={() => setOpenId(openId === entry.id ? null : entry.id)}
                                         onChange={changed => setExercises(exercises.map(other => (other.id === changed.id ? changed : other)))}
@@ -109,16 +116,18 @@ const DayEditor = ({ day, catalogue, exerciseById, onSave, onDelete, onClose }: 
                     )}
                 </View>
             </ScrollView>
-            <View style={styles.footer}>
+            <AutoSaveNote problem={hasName ? null : t('errorName')} />
+            <View style={[styles.footer, styles.startRow]}>
+                <IconButton onPress={onDelete} accessibilityLabel={t('common:delete')} testID="day-delete">
+                    <TrashIcon color={colors.errorText} size={18} />
+                </IconButton>
                 <Button
-                    variant="secondary"
-                    title={t('common:delete')}
-                    icon={<TrashIcon color={colors.errorText} size={18} />}
-                    onPress={onDelete}
-                    textStyle={{ color: colors.errorText }}
-                    testID="day-delete"
+                    title={underWay ? t('continue') : t('start')}
+                    onPress={() => onStart(edited)}
+                    disabled={!hasName || exercises.length === 0}
+                    style={styles.save}
+                    testID="day-start"
                 />
-                <View style={styles.save}><AutoSaveNote problem={hasName ? null : t('errorName')} /></View>
             </View>
         </View>
     );
@@ -134,6 +143,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     total: { ...TEXT.secondary, color: colors.textSecondary, textAlign: 'center' },
     empty: { ...TEXT.secondary, color: colors.textSecondary, textAlign: 'center', paddingVertical: 24 },
     footer: { flexDirection: 'row', gap: 12, paddingHorizontal: PAGE_PADDING, paddingTop: 12, paddingBottom: 24 },
+    startRow: { alignItems: 'center' },
     save: { flex: 1, justifyContent: 'center' },
 });
 

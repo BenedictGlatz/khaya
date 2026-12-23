@@ -1,8 +1,8 @@
 import type { MuscleFocuses } from '@core/training/bestSets';
-import type { StoredExercise, TrainingSplit } from '@core/training/types';
+import type { StoredExercise, TrainingSplit, Workout } from '@core/training/types';
 import {
-    deleteExerciseFromDB, deleteTrainingSplitFromDB, loadAppSettingFromDB, loadStoredExercisesFromDB, loadTrainingSplitsFromDB,
-    saveAppSettingToDB, saveExerciseToDB, saveTrainingSplitToDB,
+    deleteExerciseFromDB, deleteTrainingSplitFromDB, deleteWorkoutFromDB, loadAppSettingFromDB, loadStoredExercisesFromDB, loadTrainingSplitsFromDB,
+    loadWorkoutsFromDB, saveAppSettingToDB, saveExerciseToDB, saveTrainingSplitToDB, saveWorkoutToDB,
 } from '../database';
 import { ensureDbInitialized } from './ensureDb';
 
@@ -109,4 +109,33 @@ export const loadStoredExercises = async (): Promise<StoredExercise[]> => {
 export const deleteExercise = async (id: string): Promise<boolean> => {
     await ensureDbInitialized();
     return deleteExerciseFromDB(id);
+};
+
+/**
+ * Add a workout, or replace the one with its id.
+ * @param workout - The workout
+ * @returns Success status
+ */
+export const saveWorkout = async (workout: Workout): Promise<boolean> => {
+    await ensureDbInitialized();
+    return saveWorkoutToDB(workout);
+};
+
+/**
+ * Load every workout, also the one under way.
+ * @returns The workouts, the oldest first
+ */
+export const loadWorkouts = async (): Promise<Workout[]> => {
+    await ensureDbInitialized();
+    return loadWorkoutsFromDB();
+};
+
+/**
+ * Delete a workout.
+ * @param id - The workout's id
+ * @returns Success status
+ */
+export const deleteWorkout = async (id: string): Promise<boolean> => {
+    await ensureDbInitialized();
+    return deleteWorkoutFromDB(id);
 };

@@ -7,3 +7,5 @@ export { EXERCISE_LIBRARY } from './exerciseLibrary';
 export type { LibraryExerciseId } from './exerciseLibrary';
 export * from './splitTemplates';
 export * from './splits';
+export * from './rest';
+export * from './workouts';

@@ -29,6 +29,8 @@ const PILL: StudySource = { name: 'Abernethy & Todd 1985', url: 'https://pubmed.
 const GARDINER: StudySource = { name: 'Gardiner et al. 2023', url: 'https://pubmed.ncbi.nlm.nih.gov/36870101/' };
 const PEOS: StudySource = { name: 'Peos et al. 2021', url: 'https://pubmed.ncbi.nlm.nih.gov/33587549/' };
 const SIEDLER: StudySource = { name: 'Siedler et al. 2023', url: 'https://pubmed.ncbi.nlm.nih.gov/37181269/' };
+const SENNA: StudySource = { name: 'Senna et al. 2016', url: 'https://pubmed.ncbi.nlm.nih.gov/26907842/' };
+const SINGER: StudySource = { name: 'Singer et al. 2024', url: 'https://pubmed.ncbi.nlm.nih.gov/39205815/' };
 const CAMPBELL: StudySource = { name: 'Campbell et al. 2020', url: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7739314/' };
 
 /**
@@ -46,6 +48,7 @@ export const STUDY_SOURCES = {
     saunaWater: [BORACZYNSKI, MCGILL, JOHNSON],
     caffeineHalfLife: [IOM, PILL],
     caffeineBedtime: [GARDINER],
+    rest: [SENNA, SINGER],
     weeklySets: [NIPPARD, BAZ_VALLE],
     minimumSets: [BICKEL],
     minimumSetsAdvanced: [NIPPARD],
