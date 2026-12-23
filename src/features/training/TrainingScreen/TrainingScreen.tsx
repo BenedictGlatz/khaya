@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { ScrollView, StatusBar, StyleSheet, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FLOATING_BUTTON_CLEARANCE, TOP_FADE_HEIGHT } from '@core/constants';
 import { createSplit, createTrainingId, weeklySets } from '@core/training';
@@ -32,6 +33,7 @@ import strings from './TrainingScreen.i18n';
 const TrainingScreen = (): ReactElement => {
     const { colors, isDarkMode } = useTheme();
     const { t } = useTranslations(strings);
+    const navigation = useNavigation();
     const training = useTraining();
     const { active } = training;
     const [splitsOpen, setSplitsOpen] = useState(false);
@@ -99,7 +101,13 @@ const TrainingScreen = (): ReactElement => {
                         {active.days.length > 0 ? (
                             <View style={styles.section}>
                                 <SectionHeader title={t('weeklySets')} />
-                                <WeeklySetsCard groups={weeklySets(active, id => training.exerciseById.get(id)?.muscles ?? {})} />
+                                <WeeklySetsCard
+                                    groups={weeklySets(active, id => training.exerciseById.get(id)?.muscles ?? {})}
+                                    level={training.level}
+                                    focuses={training.focuses}
+                                    onFocus={(target, focus) => { void orWarn(training.setFocus(target, focus)); }}
+                                    onOpenProfile={() => navigation.navigate('ProfileSetup')}
+                                />
                             </View>
                         ) : null}
                     </>

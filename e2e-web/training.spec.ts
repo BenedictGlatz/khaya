@@ -16,6 +16,20 @@ test('an example plan is added in the settings, and its days and exercises are c
     const chest = page.getByTestId('weekly-sets-chest-count');
     await expect(chest).toHaveText('12.8 + 2');
 
+    // The range of sets follows the experience in the profile, whose saving leads back here.
+    await page.getByTestId('best-range-profile').click();
+    const more = page.getByTestId('profile-experience-more');
+    for (let tap = 0; tap < 5; tap++) await more.click();
+    await expect(page.getByTestId('profile-level')).toContainText('Intermediate');
+    await page.getByTestId('profile-save').click();
+    await expect(page.getByTestId('screen-profile-setup')).toHaveCount(0);
+    await expect(page.getByTestId('screen-training')).toHaveCount(1);
+    await expect(page.getByTestId('best-range-note')).toContainText('8–15');
+    await page.getByTestId('weekly-sets-chest').click();
+    await page.getByTestId('focus-weak').click();
+    await expect(page.getByTestId('weekly-sets-chest-mark')).toHaveText('Weak');
+    await expect.poll(() => stored(page, '@fit_fuel_setting_muscle_focus')).toEqual({ chest: 'weak' });
+
     // A day: one set more of the butterfly, with 12 reps, and an exercise added.
     await page.getByTestId('training-day-3').click();
     await settled(page.getByTestId('planned-butterfly'));

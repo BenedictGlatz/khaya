@@ -5,7 +5,10 @@ export interface StudySource {
     url: string;
 }
 
-const BAZ_VALLE: StudySource = { name: 'Baz-Valle et al. 2022', url: 'https://pubmed.ncbi.nlm.nih.gov/35291645/' };
+// Only about people who train already.
+const BAZ_VALLE = { name: 'Baz-Valle et al. 2022', url: 'https://pubmed.ncbi.nlm.nih.gov/35291645/', trainedOnly: true } as const;
+// A coach's advice from studies and experience, not a study of its own.
+const NIPPARD = { name: 'Jeff Nippard 2024', url: 'https://jeffnippard.com/blogs/news/how-many-sets-do-you-need', trainedOnly: false } as const;
 const MORTON: StudySource = { name: 'Morton et al. 2018', url: 'https://pubmed.ncbi.nlm.nih.gov/28698222/' };
 const HELMS: StudySource = { name: 'Helms et al. 2014', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4033492/' };
 const IRAKI: StudySource = { name: 'Iraki et al. 2019', url: 'https://pubmed.ncbi.nlm.nih.gov/31247944/' };
@@ -42,7 +45,7 @@ export const STUDY_SOURCES = {
     saunaWater: [BORACZYNSKI, MCGILL, JOHNSON],
     caffeineHalfLife: [IOM, PILL],
     caffeineBedtime: [GARDINER],
-    weeklySets: [BAZ_VALLE],
+    weeklySets: [NIPPARD, BAZ_VALLE],
 } as const satisfies Record<string, readonly StudySource[]>;
 
 /** The settings studies have something to say about; the weekly sets name their source on the Training tab, without a note. */

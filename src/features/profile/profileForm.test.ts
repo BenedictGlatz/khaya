@@ -128,8 +128,16 @@ describe('toProfileFormValues', () => {
             gymCost: '',
             weekStartDay: 0,
             activities: { sleep: '7', sitLie: '1', sit: '10', sitWalk: '2', walkStand: '2', stressful: '2' },
+            trainingSince: null,
             activityWeek: null,
         });
+    });
+
+    it('keeps the start of the training through form and saving', () => {
+        const values = toProfileFormValues({ ...stored, settings: { ...stored.settings, trainingSince: '2022-05-01' } });
+        expect(values.trainingSince).toBe('2022-05-01');
+        const result = validateProfileForm(values, false, NOW);
+        expect('profile' in result && result.profile.settings?.trainingSince).toBe('2022-05-01');
     });
 
     it('falls back to the defaults for missing activities and an unknown week start', () => {

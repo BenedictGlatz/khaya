@@ -177,6 +177,8 @@ Goal: plan and log workouts next to the meals (#447,
 [ADR 0049](adr/0049-training-plans-and-sets-per-muscle.md)).
 
 - ✅ The Training tab: exercises, plans with their days, weekly sets per muscle (#457).
+- ✅ The best range of weekly sets by training experience, weak and strong points (#461,
+  [ADR 0050](adr/0050-best-weekly-sets-by-experience-and-focus.md)).
 - Logging in the gym, and a card on Start.
 - Training days steer activity, calories and water.
 - Progress per exercise, best sets, a body map.

@@ -302,12 +302,6 @@ export const STARTUP_FADE_MS = 280;
 /** The servings a dish's recipe can make, stepped in the dish form. */
 export const DISH_SERVINGS_LIMITS = { min: 1, max: 20 } as const;
 
-/**
- * The weekly sets of a muscle group that build muscle best: "12-20 weekly sets per muscle group may be an optimum
- * standard recommendation" for young, trained men (Baz-Valle et al. 2022, https://pubmed.ncbi.nlm.nih.gov/35291645/).
- */
-export const BEST_WEEKLY_SETS = { min: 12, max: 20 } as const;
-
 /** The most sets, reps and drop sets an exercise of a training day can be planned with. */
 export const PLANNED_EXERCISE_LIMITS = { sets: 20, reps: 200, drops: 20 } as const;
 

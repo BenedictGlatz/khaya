@@ -3,14 +3,24 @@ import { defineTranslations } from '@i18n/defineTranslations';
 /** The notes under the weekly sets. */
 export default defineTranslations('WeeklySetsCard', {
     en: {
-        range: 'Framed: {{min}}–{{max}} sets a week, the best range to build muscle. For the legs it holds for each muscle.',
-        rangeSource: 'Best range by {{source}}',
+        beginner: 'Framed: the best range to build muscle, {{min}}–{{max}} sets a week for beginners.',
+        intermediate: 'Framed: the best range to build muscle, {{min}}–{{max}} sets a week with 1–4 years of experience.',
+        advanced: 'Framed: the best range to build muscle, {{min}}–{{max}} sets a week with more than 4 years of experience.',
+        unknown: 'Framed: the best range to build muscle, {{min}}–{{max}} sets a week.',
+        legs: 'For the legs it holds for each muscle.',
+        enterExperience: 'Enter your training experience to fit it to you',
+        rangeSource: 'Best range by',
         shares: 'Muscles that help count in part: a set of bench press is 1 set for the chest and 0.7 for the triceps.',
         drops: 'After the +: drop sets.',
     },
     de: {
-        range: 'Umrandet: {{min}}–{{max}} Sätze pro Woche, der beste Bereich für Muskelaufbau. Bei den Beinen gilt er je Muskel.',
-        rangeSource: 'Optimale Spanne nach {{source}}',
+        beginner: 'Umrandet: der beste Bereich für Muskelaufbau, für Anfänger {{min}}–{{max}} Sätze pro Woche.',
+        intermediate: 'Umrandet: der beste Bereich für Muskelaufbau, mit 1–4 Jahren Erfahrung {{min}}–{{max}} Sätze pro Woche.',
+        advanced: 'Umrandet: der beste Bereich für Muskelaufbau, ab 4 Jahren Erfahrung {{min}}–{{max}} Sätze pro Woche.',
+        unknown: 'Umrandet: der beste Bereich für Muskelaufbau, {{min}}–{{max}} Sätze pro Woche.',
+        legs: 'Bei den Beinen gilt er je Muskel.',
+        enterExperience: 'Trainingserfahrung angeben, damit er zu dir passt',
+        rangeSource: 'Optimale Spanne nach',
         shares: 'Helfende Muskeln zählen anteilig: 1 Satz Bankdrücken sind 1 Satz für die Brust und 0,7 für den Trizeps.',
         drops: 'Hinter dem +: Dropsätze.',
     },

@@ -1,10 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
-import { buildCatalogue, withDay, withoutExercise } from '@core/training';
-import type { Exercise, StoredExercise, TrainingDay, TrainingSplit } from '@core/training';
+import { buildCatalogue, trainingLevel, withDay, withoutExercise } from '@core/training';
+import type { Exercise, FocusTarget, MuscleFocus, MuscleFocuses, StoredExercise, TrainingDay, TrainingLevel, TrainingSplit } from '@core/training';
 import exerciseNames from '@core/training/exerciseLibrary.i18n';
 import {
-    deleteExercise, deleteTrainingSplit, loadActiveSplitId, loadStoredExercises, loadTrainingSplits,
-    saveActiveSplitId, saveExercise, saveTrainingSplit,
+    deleteExercise, deleteTrainingSplit, loadActiveSplitId, loadMuscleFocuses, loadStoredExercises, loadTrainingSplits, loadUserProfile,
+    saveActiveSplitId, saveExercise, saveMuscleFocuses, saveTrainingSplit,
 } from '@core/storage';
 import { useTranslations } from '@i18n/useTranslations';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
@@ -19,6 +19,11 @@ export interface Training {
     /** Every exercise by name, and by id. */
     catalogue: Exercise[];
     exerciseById: ReadonlyMap<string, Exercise>;
+    /** The level the profile's training experience gives, or null without it. */
+    level: TrainingLevel | null;
+    /** The weak and strong points. */
+    focuses: MuscleFocuses;
+    setFocus: (target: FocusTarget, focus: MuscleFocus | undefined) => Promise<boolean>;
     chooseSplit: (id: string) => Promise<boolean>;
     /** Adds the split and makes it the active one. */
     addSplit: (split: TrainingSplit) => Promise<boolean>;
@@ -45,11 +50,18 @@ export const useTraining = (): Training => {
     const [stored, setStored] = useState<StoredExercise[]>([]);
     const [activeId, setActiveId] = useState<string | null>(null);
 
+    const [level, setLevel] = useState<TrainingLevel | null>(null);
+    const [focuses, setFocuses] = useState<MuscleFocuses>({});
+
     const reload = useCallback(async (): Promise<void> => {
-        const [loadedSplits, loadedExercises, loadedActive] = await Promise.all([loadTrainingSplits(), loadStoredExercises(), loadActiveSplitId()]);
+        const [loadedSplits, loadedExercises, loadedActive, loadedFocuses, profile] = await Promise.all([
+            loadTrainingSplits(), loadStoredExercises(), loadActiveSplitId(), loadMuscleFocuses(), loadUserProfile(),
+        ]);
         setSplits(loadedSplits);
         setStored(loadedExercises);
         setActiveId(loadedActive);
+        setFocuses(loadedFocuses);
+        setLevel(trainingLevel(profile?.settings?.trainingSince, new Date()));
         setLoaded(true);
     }, []);
     useLoadWhenShown(useCallback(() => { void reload(); }, [reload]));
@@ -77,7 +89,16 @@ export const useTraining = (): Training => {
         return deleteExercise(id);
     };
 
+    const setFocus = (target: FocusTarget, focus: MuscleFocus | undefined): Promise<boolean> => {
+        const { [target]: _before, ...others } = focuses;
+        const next: MuscleFocuses = focus ? { ...others, [target]: focus } : others;
+        // Shown at once, so the choice does not lag behind the finger.
+        setFocuses(next);
+        return after(saveMuscleFocuses(next));
+    };
+
     return {
+        level, focuses, setFocus,
         loaded, splits, active, catalogue, exerciseById,
         chooseSplit: id => after(saveActiveSplitId(id)),
         addSplit: split => after(addAndChoose(split)),
