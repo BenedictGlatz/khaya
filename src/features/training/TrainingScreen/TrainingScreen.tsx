@@ -3,8 +3,8 @@ import type { ReactElement } from 'react';
 import { ScrollView, StatusBar, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FLOATING_BUTTON_CLEARANCE, TOP_FADE_HEIGHT } from '@core/constants';
-import { createTrainingId, weeklySets } from '@core/training';
-import type { TrainingDay } from '@core/training';
+import { createSplit, createTrainingId, weeklySets } from '@core/training';
+import type { TrainingDay, TrainingSplit } from '@core/training';
 import { confirmAlert, messageAlert } from '@core/utils/confirmAlert';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import Button from '@shared/Button';
@@ -47,6 +47,11 @@ const TrainingScreen = (): ReactElement => {
         return saved;
     };
 
+    const addSplit = async (): Promise<TrainingSplit | null> => {
+        const split = createSplit(t('newPlanName'), null, day => day);
+        return (await orWarn(training.addSplit(split))) ? split : null;
+    };
+
     const openDay = (day: TrainingDay, isNew = false): void => {
         setEditedDay({ day, isNew });
         setDayOpen(true);
@@ -70,7 +75,14 @@ const TrainingScreen = (): ReactElement => {
                 </ScreenHeader>
 
                 {training.loaded && !active ? (
-                    <EmptyState title={t('emptyTitle')} message={t('empty')} actionLabel={t('newPlan')} onAction={() => setSplitsOpen(true)} actionTestID="training-new-plan" />
+                    <EmptyState
+                        scene="sleeping"
+                        title={t('emptyTitle')}
+                        message={t('empty')}
+                        actionLabel={t('newPlan')}
+                        onAction={() => { void addSplit(); }}
+                        actionTestID="training-new-plan"
+                    />
                 ) : null}
 
                 {active ? (
@@ -102,10 +114,7 @@ const TrainingScreen = (): ReactElement => {
                     setSplitsOpen(false);
                     void orWarn(training.chooseSplit(id));
                 }}
-                onAdd={split => {
-                    setSplitsOpen(false);
-                    void orWarn(training.addSplit(split));
-                }}
+                onAdd={addSplit}
                 onRename={(split, name) => { void orWarn(training.renameSplit(split, name)); }}
                 onDelete={id => { void orWarn(training.removeSplit(id)); }}
                 onClose={() => setSplitsOpen(false)}

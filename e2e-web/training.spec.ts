@@ -1,15 +1,17 @@
-/** The Training tab (#457): a plan from a template, a day changed, an exercise changed, all still there after a reload. */
+/** The Training tab (#457): an example plan, a day changed, an exercise changed, all still there after a reload. */
 import { expect, test } from '@playwright/test';
 import { openApp, openTab, settled, stored } from './app';
 
 interface StoredSplit { name: string; days: { name: string; exercises: { exerciseId: string; sets: number; reps: number }[] }[] }
 
-test('a plan is started from a template, and its days and exercises are changed', async ({ page }) => {
+test('an example plan is added in the settings, and its days and exercises are changed', async ({ page }) => {
     await openApp(page);
+    await page.getByTestId('dashboard-settings').click();
+    await page.getByTestId('settings-open-data').click();
+    await page.getByTestId('settings-seed-plans').click();
+    await page.getByText('OK', { exact: true }).click();
     await openTab(page, 'training', 'screen-training');
-    await page.getByTestId('training-new-plan').click();
-    await settled(page.getByTestId('split-new-hybrid4'));
-    await page.getByTestId('split-new-hybrid4').click();
+    await expect(page.getByTestId('training-plans')).toBeVisible();
     await expect(page.getByTestId('training-day-4')).toContainText('Legs');
     const chest = page.getByTestId('weekly-sets-chest-count');
     await expect(chest).toHaveText('12.8 + 2');
@@ -45,6 +47,7 @@ test('a plan is started from a template, and its days and exercises are changed'
     await openTab(page, 'training', 'screen-training');
     await expect(chest).toHaveText('15.3 + 2');
     const splits = Object.values(await stored<Record<string, StoredSplit>>(page, '@fit_fuel_training_splits') ?? {});
-    expect(splits).toHaveLength(1);
-    expect(splits[0]?.days[2]?.exercises.find(exercise => exercise.exerciseId === 'butterfly')).toMatchObject({ sets: 4, reps: 12 });
+    expect(splits).toHaveLength(4);
+    const hybrid = splits.find(split => split.name === 'Hybrid 4');
+    expect(hybrid?.days[2]?.exercises.find(exercise => exercise.exerciseId === 'butterfly')).toMatchObject({ sets: 4, reps: 12 });
 });

@@ -29,6 +29,11 @@ export default defineTranslations('SettingsScreen', {
         resetDone: 'Done.',
         resetFailed: 'Not everything could be deleted. Please try again.',
         seedSuccess: '✅ Database seeded!\n\n{{ingredientsAdded}} ingredients added\n{{dishesAdded}} dishes created\n\nGo to Ingredients or Dishes to see them!',
+        plansTitle: 'Training plans',
+        plansAdded_one: '{{count}} plan added. You find it in the Training tab under Plans.',
+        plansAdded_other: '{{count}} plans added. You find them in the Training tab under Plans.',
+        plansThere: 'You already have all the example plans.',
+        plansFailed: 'The plans could not be saved.',
         seedError: '❌ Seeding failed:\n{{error}}',
     },
     de: {
@@ -58,6 +63,11 @@ export default defineTranslations('SettingsScreen', {
         resetDone: 'Erledigt.',
         resetFailed: 'Es konnte nicht alles gelöscht werden. Bitte versuche es noch einmal.',
         seedSuccess: '✅ Datenbank befüllt!\n\n{{ingredientsAdded}} Zutaten hinzugefügt\n{{dishesAdded}} Gerichte erstellt\n\nGehe zu Zutaten oder Gerichte, um sie zu sehen!',
+        plansTitle: 'Trainingspläne',
+        plansAdded_one: '{{count}} Plan hinzugefügt. Du findest ihn im Training-Tab unter Pläne.',
+        plansAdded_other: '{{count}} Pläne hinzugefügt. Du findest sie im Training-Tab unter Pläne.',
+        plansThere: 'Du hast schon alle Beispielpläne.',
+        plansFailed: 'Die Pläne konnten nicht gespeichert werden.',
         seedError: '❌ Befüllung fehlgeschlagen:\n{{error}}',
     },
 });

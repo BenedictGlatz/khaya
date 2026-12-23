@@ -1,9 +1,10 @@
 import React from 'react';
-import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor, within } from '@testing-library/react-native';
 import { deleteExercise, loadActiveSplitId, loadStoredExercises, loadTrainingSplits, saveActiveSplitId, saveExercise, saveTrainingSplit } from '@core/storage';
 import type { TrainingSplit } from '@core/training';
 import { setAlertPresenter } from '@core/utils/confirmAlert';
 import type { AlertRequest } from '@core/utils/confirmAlert';
+import { changeSettingInfo } from '@shared/useSettingInfo';
 import { ThemeProvider } from '@theme/ThemeContext';
 import TrainingScreen from './TrainingScreen';
 
@@ -26,13 +27,48 @@ beforeEach(() => {
 });
 
 describe('TrainingScreen', () => {
-    it('starts a plan from a template and makes it the active one', async () => {
+    it('starts with an empty plan and makes it the active one', async () => {
         jest.mocked(loadTrainingSplits).mockResolvedValue([]);
-        const { findByTestId, getByTestId } = open();
-        fireEvent.press(await findByTestId('training-new-plan'));
-        await act(async () => { fireEvent.press(getByTestId('split-new-hybrid4')); });
-        expect(lastSaved()?.days).toHaveLength(4);
+        const { findByTestId } = open();
+        const start = await findByTestId('training-new-plan');
+        await act(async () => { fireEvent.press(start); });
+        expect(lastSaved()?.days).toEqual([]);
         expect(saveActiveSplitId).toHaveBeenCalledWith(lastSaved()?.id);
+    });
+
+    it('adds a plan with the plus of the plans and asks for its name', async () => {
+        const { findByTestId, getByTestId } = open();
+        fireEvent.press(await findByTestId('training-plans'));
+        jest.mocked(saveTrainingSplit).mockImplementationOnce(async added => {
+            jest.mocked(loadTrainingSplits).mockResolvedValue([split, added]);
+            return true;
+        });
+        await act(async () => { fireEvent.press(getByTestId('split-new')); });
+        fireEvent.changeText(getByTestId('split-name'), 'Push pull');
+        await act(async () => { fireEvent.press(getByTestId('split-name-save')); });
+        expect(lastSaved()).toMatchObject({ name: 'Push pull', days: [] });
+    });
+
+    it('lists the exercises by group, and those of one group by muscle', async () => {
+        const { findByTestId, getByTestId, queryByTestId } = open();
+        fireEvent.press(await findByTestId('training-exercises'));
+        expect(within(getByTestId('exercise-section-shoulders')).getByTestId('exercise-lateralRaises')).toBeTruthy();
+        expect(getByTestId('exercise-section-other')).toBeTruthy();
+        fireEvent.press(getByTestId('exercise-filter-shoulders'));
+        expect(queryByTestId('exercise-section-shoulders')).toBeNull();
+        expect(within(getByTestId('exercise-section-rearDelts')).getByTestId('exercise-cableFacepull')).toBeTruthy();
+        expect(within(getByTestId('exercise-section-sideDelts')).getByTestId('exercise-lateralRaises')).toBeTruthy();
+    });
+
+    it('names the study behind the best range only with studies switched on', async () => {
+        const { findByTestId, getAllByTestId, queryByTestId } = open();
+        await findByTestId('weekly-sets');
+        // Every group but the legs, whose muscles have it each.
+        expect(getAllByTestId('best-range')).toHaveLength(7);
+        expect(queryByTestId('best-range-source')).toBeNull();
+        await act(() => changeSettingInfo({ studies: true }));
+        expect(queryByTestId('best-range-source')).toBeTruthy();
+        await act(() => changeSettingInfo({ studies: false }));
     });
 
     it('shows the week\'s sets by group, the muscles on a tap', async () => {

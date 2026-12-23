@@ -7,7 +7,7 @@ import Card from '@shared/Card';
 import SectionHeader from '@shared/SectionHeader';
 import SettingsRow from '@features/settings/SettingsRow';
 import { SproutIcon, UploadIcon } from '@features/settings/SettingsIcons';
-import { DownloadIcon } from '@shared/icons';
+import { CopyIcon, DownloadIcon } from '@shared/icons';
 import { settingsPageStyles } from '@features/settings/settingsStyles';
 import type { DataActions } from '@features/settings/SettingsScreen/useDataActions';
 import strings from './DataSettings.i18n';
@@ -63,6 +63,14 @@ const DataSettings = ({ actions }: DataSettingsProps): ReactElement => {
                         title={t('seedSampleData')}
                         hint={t('seedDescription')}
                         onPress={() => { void actions.seedSampleData(); }}
+                    />
+                    <SettingsRow
+                        testID="settings-seed-plans"
+                        icon={<CopyIcon color={colors.primaryText} size={ICON_SIZE} />}
+                        title={t('seedPlans')}
+                        hint={t('seedPlansDescription')}
+                        onPress={() => { void actions.addExamplePlans(); }}
+                        divided
                     />
                 </Card>
             </View>

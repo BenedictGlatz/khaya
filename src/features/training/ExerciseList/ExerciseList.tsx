@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { MUSCLE_GROUPS } from '@core/training';
+import { MUSCLE_GROUPS, MUSCLES_OF_GROUP, mainMuscleOf } from '@core/training';
 import type { Exercise, MuscleGroup } from '@core/training';
 import { matchesSearch } from '@core/utils/search';
 import FilterChips from '@shared/FilterChips';
@@ -18,6 +18,13 @@ import strings from './ExerciseList.i18n';
 
 type GroupFilter = 'all' | MuscleGroup | 'other';
 
+/** The exercises under one heading. */
+interface Section {
+    key: string;
+    title: string;
+    exercises: Exercise[];
+}
+
 /** Props of {@link ExerciseList}. */
 export interface ExerciseListProps {
     exercises: readonly Exercise[];
@@ -27,7 +34,8 @@ export interface ExerciseListProps {
 }
 
 /**
- * All exercises to look through: a search field, chips for the muscle groups, and the rows.
+ * All exercises to look through: a search field, chips for the muscle groups, and the rows under
+ * headings: the groups, or the muscles of the one group chosen.
  * @param props - Component props, see {@link ExerciseListProps}
  * @returns The list
  */
@@ -43,29 +51,58 @@ const ExerciseList = ({ exercises, onPick, trailing }: ExerciseListProps): React
         ...MUSCLE_GROUPS.map(group => ({ key: group, label: words.group(group) })),
         { key: 'other', label: words.group('other') },
     ];
-    const shown = exercises.filter(exercise => (filter === 'all' || exercise.group === filter) && matchesSearch(exercise.name, search));
+    const matching = exercises.filter(exercise => matchesSearch(exercise.name, search));
+
+    // The muscle an exercise trains most, in the group it is filed under.
+    const muscleOf = (exercise: Exercise): string | null => {
+        const muscle = exercise.group === 'other' ? null : mainMuscleOf(exercise.muscles, exercise.group);
+        return muscle ? words.muscle(muscle) : null;
+    };
+    const sectionOf = (group: MuscleGroup | 'other'): Section =>
+        ({ key: group, title: words.group(group), exercises: matching.filter(exercise => exercise.group === group) });
+    const buildSections = (): Section[] => {
+        if (filter === 'all') return [...MUSCLE_GROUPS, 'other' as const].map(sectionOf);
+        if (filter === 'other') return [sectionOf('other')];
+        const inGroup = sectionOf(filter).exercises;
+        return MUSCLES_OF_GROUP[filter].map(muscle => ({
+            key: muscle,
+            title: words.muscle(muscle),
+            exercises: inGroup.filter(exercise => mainMuscleOf(exercise.muscles, filter) === muscle),
+        }));
+    };
+    const sections = buildSections().filter(section => section.exercises.length > 0);
+
+    const renderRow = (exercise: Exercise, index: number, heading: string): ReactElement => {
+        const muscle = muscleOf(exercise);
+        return (
+            <TouchableOpacity
+                key={exercise.id}
+                style={[styles.row, index > 0 && styles.divider]}
+                onPress={() => onPick(exercise)}
+                accessibilityRole="button"
+                testID={`exercise-${exercise.id}`}
+            >
+                <View style={styles.text}>
+                    <Text style={styles.name}>{exercise.name}</Text>
+                    {muscle && muscle !== heading ? <Text style={styles.muscle}>{muscle}</Text> : null}
+                </View>
+                {trailing(exercise)}
+            </TouchableOpacity>
+        );
+    };
 
     return (
         <View style={styles.container}>
             <SearchField value={search} onChangeText={setSearch} testID="exercise-search" />
             <View style={styles.chips}><FilterChips chips={chips} selected={filter} onSelect={setFilter} testIDPrefix="exercise-filter" /></View>
             <ScrollView contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
-                {shown.map((exercise, index) => (
-                    <TouchableOpacity
-                        key={exercise.id}
-                        style={[styles.row, index > 0 && styles.divider]}
-                        onPress={() => onPick(exercise)}
-                        accessibilityRole="button"
-                        testID={`exercise-${exercise.id}`}
-                    >
-                        <View style={styles.text}>
-                            <Text style={styles.name}>{exercise.name}</Text>
-                            <Text style={styles.group}>{words.group(exercise.group)}</Text>
-                        </View>
-                        {trailing(exercise)}
-                    </TouchableOpacity>
+                {sections.map(section => (
+                    <View key={section.key} style={styles.section} testID={`exercise-section-${section.key}`}>
+                        <Text style={styles.heading} accessibilityRole="header">{section.title}</Text>
+                        {section.exercises.map((exercise, index) => renderRow(exercise, index, section.title))}
+                    </View>
                 ))}
-                {shown.length === 0 ? <Text style={styles.empty}>{t('noMatch')}</Text> : null}
+                {sections.length === 0 ? <Text style={styles.empty}>{t('noMatch')}</Text> : null}
             </ScrollView>
         </View>
     );
@@ -75,11 +112,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     container: { flex: 1 },
     chips: { paddingHorizontal: PAGE_PADDING, paddingVertical: 12 },
     list: { paddingHorizontal: PAGE_PADDING, paddingBottom: 32 },
+    section: { paddingTop: 12, paddingBottom: 8 },
+    heading: { ...TEXT.section, color: colors.text, paddingBottom: 4 },
     row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH_TARGET, paddingVertical: 12 },
     divider: { borderTopWidth: 1, borderTopColor: colors.line },
     text: { flex: 1, gap: 2 },
     name: { ...TEXT.listItem, color: colors.text },
-    group: { ...TEXT.label, color: colors.textSecondary },
+    muscle: { ...TEXT.label, color: colors.textSecondary },
     empty: { ...TEXT.secondary, color: colors.textSecondary, textAlign: 'center', padding: 32 },
 });
 

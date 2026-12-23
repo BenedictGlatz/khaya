@@ -29,6 +29,17 @@ export const groupShare = (muscles: MuscleShares, group: MuscleGroup): number =>
     Math.max(...MUSCLES_OF_GROUP[group].map(muscle => muscles[muscle] ?? 0));
 
 /**
+ * The muscle of a group an exercise trains most, the first of them on a tie.
+ * @param muscles - The exercise's shares
+ * @param group - The group to look in
+ * @returns The muscle, or null when it trains none of the group
+ */
+export const mainMuscleOf = (muscles: MuscleShares, group: MuscleGroup): Muscle | null => {
+    const most = groupShare(muscles, group);
+    return most > 0 ? MUSCLES_OF_GROUP[group].find(muscle => muscles[muscle] === most) ?? null : null;
+};
+
+/**
  * The group an exercise is filed under: the one it trains most, the first of them on a tie.
  * @param muscles - The exercise's shares
  * @returns The group, or `'other'` when it trains no muscle, as a warm-up or cardio
