@@ -168,11 +168,12 @@ export const ACCENT_GRADIENT = Object.freeze({
     pink: '#EC4899',
 } as const);
 
-/** The checkbox color of each main meal in the planner. The same in both themes. */
+/** The checkbox color of each main meal, and of the supplements, in the planner. The same in both themes. */
 export const MEAL_SLOT_COLORS = Object.freeze({
     breakfast: '#9333EA', // Purple
     lunch: '#F59E0B', // Orange
     dinner: '#22C55E', // Green
+    supplements: '#14B8A6', // Teal
 } as const);
 
 /** Snack checkbox colors, used in turn: snack 1 takes the first, snack 7 the first again. */

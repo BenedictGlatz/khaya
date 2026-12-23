@@ -1,5 +1,5 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
-import React from 'react';
+import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
@@ -8,7 +8,7 @@ import { TEXT } from '@theme/typography';
 import { useTranslations } from '@i18n/useTranslations';
 import InputField from '@shared/InputField';
 import { CloseIcon } from '@shared/icons';
-import { lineNutrition } from '../dishDraft';
+import { lineNutrition, parseGrams } from '../dishDraft';
 import type { DraftIngredient } from '../dishDraft';
 import strings from './DishLineRow.i18n';
 
@@ -17,6 +17,8 @@ const GRAMS_FIELD_WIDTH = 104;
 const REMOVE_ICON_SIZE = 18;
 const ROW_PADDING = 12;
 const REMOVE_HIT_SLOP = 10;
+// Of a supplement a dish may hold a few milligrams.
+const GRAMS_FORMAT = { maximumFractionDigits: 3, useGrouping: false } as const;
 
 /** Props of {@link DishLineRow}. */
 export interface DishLineRowProps {
@@ -36,7 +38,10 @@ export interface DishLineRowProps {
  */
 const DishLineRow = ({ line, onChangeGrams, onRemove, divided }: DishLineRowProps): ReactElement => {
     const { colors } = useTheme();
-    const { t } = useTranslations(strings);
+    const { t, language } = useTranslations(strings);
+    // Kept as typed, so that "0," on the way to "0,5" stays, as long as it still means the line's grams.
+    const [typed, setTyped] = useState<string | null>(null);
+    const grams = typed !== null && parseGrams(typed) === line.grams ? typed : line.grams.toLocaleString(language, GRAMS_FORMAT);
     const styles = createStyles(colors);
     const calories = Math.round(lineNutrition(line).calories);
 
@@ -48,9 +53,12 @@ const DishLineRow = ({ line, onChangeGrams, onRemove, divided }: DishLineRowProp
             </View>
             <View style={styles.grams}>
                 <InputField
-                    value={String(line.grams)}
-                    onChangeText={onChangeGrams}
-                    keyboardType="numeric"
+                    value={grams}
+                    onChangeText={text => {
+                        setTyped(text);
+                        onChangeGrams(text);
+                    }}
+                    keyboardType="decimal-pad"
                     suffix="g"
                     onCard
                     style={styles.gramsField}

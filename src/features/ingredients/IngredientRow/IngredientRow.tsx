@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { FONT_FAMILY } from '@theme/typography';
+import { formatGrams } from '@core/utils/amounts';
 import { useTranslations } from '@i18n/useTranslations';
 import type { Ingredient } from '@core/storage/types';
 import SelectableRow from '@shared/SelectableRow';
@@ -37,7 +38,7 @@ const IngredientRow = ({ ingredient, selecting, checked, onPress, onLongPress }:
     const { t, language } = useTranslations(strings);
     const styles = createStyles(colors);
     const status = stockStatus(ingredient);
-    const grams = Math.round(ingredient.gramsInStock).toLocaleString(language);
+    const grams = formatGrams(ingredient.gramsInStock, language);
     const stockText = status === 'empty' ? t('empty') : status === 'low' ? t('low', { grams }) : t('stock', { grams });
     const fillColor = status === 'ok' ? colors.primary : colors.warning;
 

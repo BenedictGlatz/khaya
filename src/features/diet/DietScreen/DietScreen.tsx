@@ -30,6 +30,7 @@ import { LayersIcon } from '@features/diet/DietIcons';
 import ScreenHeader from '@shared/ScreenHeader';
 import IconButton from '@shared/IconButton';
 import FloatingAddButton from '@shared/FloatingAddButton';
+import { SUPPLEMENTS_SLOT } from '@core/constants';
 import { isMainMealSlot } from '@core/utils/mealSlotOrder';
 import { toPlannerSlot } from '@features/diet/mealSlots';
 import { eatenState, sumDay } from '@features/diet/plannerTotals';
@@ -84,7 +85,7 @@ const DietScreen = (): ReactElement => {
     }, [dishes]);
 
     const slotLabel = (slot: MealSlot): string => {
-        if (isMainMealSlot(slot)) return t(slot);
+        if (isMainMealSlot(slot) || slot === SUPPLEMENTS_SLOT) return t(slot);
         return t('snack', { num: toPlannerSlot(slot).snackNumber });
     };
 
@@ -104,7 +105,7 @@ const DietScreen = (): ReactElement => {
     };
 
     const slots = day.slotOrder.map(toPlannerSlot);
-    // A snack is held by its heading and dragged among the main meals (#345); they stay in their order.
+    // A snack or the supplements are held by their heading and dragged among the main meals (#345); those stay in their order.
     const drag = useDragReorder(slots.length, (fromIndex, toIndex) => day.moveSlot(fromIndex, toIndex));
     const dragging = drag.draggedIndex !== null;
 
@@ -210,7 +211,7 @@ const DietScreen = (): ReactElement => {
                                 ingredients={ingredients}
                                 onSetFreshlyCooked={(meal, freshlyCooked) => { void day.setFreshlyCooked(meal, freshlyCooked); }}
                                 pickedUp={drag.draggedIndex === index}
-                                onLongPress={slot.snackNumber !== null ? () => drag.start(index) : undefined}
+                                onLongPress={!isMainMealSlot(slot.key) ? () => drag.start(index) : undefined}
                                 onPressIn={drag.pressIn}
                                 onPressOut={drag.release}
                                 onLayout={drag.rowLayout(index)}

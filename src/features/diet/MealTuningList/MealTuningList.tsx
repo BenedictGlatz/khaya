@@ -7,7 +7,7 @@ import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
 import i18n from '@i18n/i18n';
 import { CloseIcon, PlusIcon } from '@shared/icons';
-import { formatGrams, parseAmount } from '@features/diet/mealTuning';
+import { formatGrams, parseAmount } from '@core/utils/amounts';
 import type { TuningRow } from '@features/diet/mealTuning';
 import strings from './MealTuningList.i18n';
 import { FONT_FAMILY } from '@theme/typography';

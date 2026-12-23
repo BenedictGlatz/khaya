@@ -182,12 +182,12 @@ describe('/api/mcp', () => {
             days: [
                 {
                     date: '2026-12-14',
-                    slots: ['breakfast', 'lunch', 'dinner'],
+                    slots: ['breakfast', 'lunch', 'dinner', 'supplements'],
                     meals: { breakfast: [{ entryId: 'e1', dishId: 10, dish: 'Porridge', servingsEaten: 1, eaten: true, calories: 500, protein: 20, carbs: 70, fat: 15 }] },
                     total: { calories: 500, protein: 20, carbs: 70, fat: 15 },
                     targetCheck: { caloriesOffBy: 500 - targets.calories, proteinMissing: targets.protein - 20, meetsTargets: false },
                 },
-                { date: '2026-12-15', slots: ['breakfast', 'lunch', 'dinner'], meals: {}, total: { calories: 0, protein: 0, carbs: 0, fat: 0 } },
+                { date: '2026-12-15', slots: ['breakfast', 'lunch', 'dinner', 'supplements'], meals: {}, total: { calories: 0, protein: 0, carbs: 0, fat: 0 } },
             ],
             mealPreps: [],
         });

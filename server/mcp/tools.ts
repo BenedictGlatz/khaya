@@ -76,7 +76,7 @@ export const TOOLS: readonly Tool[] = withTargetChecks([
         title: 'List dishes',
         description: 'Every dish the user has saved: its id, name, how many portions the recipe yields, what one '
             + 'portion holds (kcal, protein, carbs, fat) and its ingredients with grams. Meals are planned with these ids. '
-            + 'usualSlots says how often the user planned it for breakfast, lunch, dinner or a snack over the last 8 weeks '
+            + 'usualSlots says how often the user planned it for breakfast, lunch, dinner, a snack or as supplements over the last 8 weeks '
             + 'and the next 2, lastPlanned the latest day (both null: not planned lately). Plan dishes in the meals the user '
             + 'usually has them in, and vary what was planned recently.',
         inputSchema: NO_ARGUMENTS,

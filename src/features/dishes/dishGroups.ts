@@ -9,7 +9,7 @@ import { mainMealOf } from '@shared/useUsualMeals';
 export type DishGroupKey = MealArtKind | 'unplanned';
 
 /** The order of the groups on the page, and of the filter chips. */
-export const DISH_GROUP_ORDER: readonly DishGroupKey[] = ['breakfast', 'lunch', 'dinner', 'snack', 'unplanned'];
+export const DISH_GROUP_ORDER: readonly DishGroupKey[] = ['breakfast', 'lunch', 'dinner', 'snack', 'supplements', 'unplanned'];
 
 /** One group of the dish list. */
 export interface DishGroup {

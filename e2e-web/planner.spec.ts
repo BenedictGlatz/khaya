@@ -226,7 +226,7 @@ test('a snack is dragged from after dinner to between breakfast and lunch, and k
     await longPressDrag(page, snack, lunchTop - snackTop - 10);
     await expect.poll(slotOrder).toEqual(['slot-breakfast', 'slot-snack1', 'slot-lunch', 'slot-dinner']);
     const key = `@fit_fuel_dynamic_slots_${await dayKey(page, 0)}`;
-    expect(await stored<string[]>(page, key)).toEqual(['breakfast', 'snack1', 'lunch', 'dinner']);
+    expect(await stored<string[]>(page, key)).toEqual(['breakfast', 'snack1', 'lunch', 'dinner', 'supplements']);
 
     // It stays there after the app opens again.
     await page.reload();

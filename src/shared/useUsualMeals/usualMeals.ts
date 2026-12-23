@@ -6,7 +6,7 @@ import { mealArtKindOf } from '@shared/MealArt';
 import type { MealArtKind } from '@shared/MealArt';
 
 /** The meals in the order of the day; a tie goes to the earlier one. */
-const MEAL_ORDER: readonly MealArtKind[] = ['breakfast', 'lunch', 'dinner', 'snack'];
+const MEAL_ORDER: readonly MealArtKind[] = ['breakfast', 'lunch', 'dinner', 'snack', 'supplements'];
 
 /**
  * The meal each planned dish is planned for most often. A tie goes to the

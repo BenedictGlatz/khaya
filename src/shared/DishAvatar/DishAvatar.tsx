@@ -16,7 +16,7 @@ const ART_SIZE = 36;
 
 /** Props of {@link DishAvatar}. */
 export interface DishAvatarProps {
-    /** The dish's name: a snack without a picture shows its first letter. */
+    /** The dish's name: a snack or supplement without a picture shows its first letter. */
     name: string;
     /** The dish's own picture (ADR 0025), if it has one. */
     image: string | null | undefined;
@@ -29,8 +29,8 @@ export interface DishAvatarProps {
 /**
  * A dish in its round frame (#243), wherever dishes are listed: the dish's own
  * picture if Claude drew one, else the drawing of its meal. A snack is anything
- * from a shake to a banana, so without a picture it shows its first letter,
- * which says more than a drawing.
+ * from a shake to a banana, and supplements come in rows, so without a picture they show
+ * their first letter, which says more than a drawing.
  * @param props - Component props, see {@link DishAvatarProps}
  * @returns The round picture
  */
@@ -45,7 +45,7 @@ const DishAvatar = ({ name, image, kind, imageTestID }: DishAvatarProps): ReactE
             </View>
         );
     }
-    if (kind === 'snack') {
+    if (kind === 'snack' || kind === 'supplements') {
         return (
             <View style={[styles.circle, styles.letterCircle]}>
                 <Text style={styles.letter}>{name.trim().charAt(0).toUpperCase()}</Text>

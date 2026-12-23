@@ -100,7 +100,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                                 label={t('gramsPerPackage')}
                                 testID="ingredient-package-grams"
                                 placeholder="500"
-                                keyboardType="numeric"
+                                keyboardType="decimal-pad"
                                 suffix="g"
                                 onCard
                                 style={styles.halfField}
@@ -110,7 +110,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                                 label={t('currentStock')}
                                 testID="ingredient-stock"
                                 placeholder="0"
-                                keyboardType="numeric"
+                                keyboardType="decimal-pad"
                                 suffix="g"
                                 onCard
                                 style={styles.halfField}
@@ -129,7 +129,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                                 label={t('common:calories')}
                                 testID="ingredient-calories"
                                 placeholder="165"
-                                keyboardType="numeric"
+                                keyboardType="decimal-pad"
                                 suffix={t('common:kcal')}
                                 onCard
                                 style={styles.halfField}
@@ -140,7 +140,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                                 labelStyle={macroLabel.protein}
                                 testID="ingredient-protein"
                                 placeholder="31"
-                                keyboardType="numeric"
+                                keyboardType="decimal-pad"
                                 suffix="g"
                                 onCard
                                 style={styles.halfField}
@@ -153,7 +153,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                                 labelStyle={macroLabel.carbs}
                                 testID="ingredient-carbs"
                                 placeholder="0"
-                                keyboardType="numeric"
+                                keyboardType="decimal-pad"
                                 suffix="g"
                                 onCard
                                 style={styles.halfField}
@@ -164,7 +164,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                                 labelStyle={macroLabel.fat}
                                 testID="ingredient-fat"
                                 placeholder="3.6"
-                                keyboardType="numeric"
+                                keyboardType="decimal-pad"
                                 suffix="g"
                                 onCard
                                 style={styles.halfField}
@@ -178,7 +178,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                             label={t('pricePerPackage')}
                             testID="ingredient-price"
                             placeholder="6.99"
-                            keyboardType="numeric"
+                            keyboardType="decimal-pad"
                             suffix="€"
                             onCard
                             style={styles.field}

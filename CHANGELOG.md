@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Supplements have a place of their own: a slot at the end of the day in the planner and in week presets, which can be moved like a snack, and a category under Dishes. Enter them as ingredients; ticking off, stock and shopping list work as for meals (#455).
 - The chameleon's tongue can be felt under the finger, with the iPhone on mute too: when you tap or pull it off the screen, and when you pick a colour with it in Settings (#452).
 - More taps can be felt on the iPhone: the shopping list, − and +, the stress numbers, caffeine drinks, the planner's days, switches and the button that confirms or saves (#450).
 - Sounds in the app: ticking off climbs step by step up to a chord with the last one, water gurgles higher the fuller the drop is, and saving a weight, logging caffeine, a sauna, a new phase, a loaded week and a finished purchase have their own. Settings → General turns them off, apart from the chameleon's (#450).
@@ -218,6 +219,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Decimals can be typed: 0.5 g in a dish, and prices and values of an ingredient with a comma, which used to lose what came after it (#455).
 - The bottom bar could highlight the cart while its circle was on Start. Icon and circle now follow the same position, and the icon changes smoothly as you swipe (#440).
 - The whole app, the bottom bar included, could jump sideways for a moment while a page slid in (#437).
 - A weekly sauna day is ticked on the water card also when today had been ticked and unticked before (#426).

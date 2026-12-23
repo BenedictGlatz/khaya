@@ -21,8 +21,8 @@ export const DATE = { type: 'string', format: 'date', description: 'A calendar d
 /** A meal slot argument. */
 export const SLOT = {
     type: 'string',
-    pattern: '^(breakfast|lunch|dinner|snack[1-9][0-9]{0,2})$',
-    description: 'breakfast, lunch, dinner, or a numbered snack: snack1, snack2, …',
+    pattern: '^(breakfast|lunch|dinner|supplements|snack[1-9][0-9]{0,2})$',
+    description: 'breakfast, lunch, dinner, supplements, or a numbered snack: snack1, snack2, …',
 };
 /** The arguments of a tool that takes none. */
 export const NO_ARGUMENTS = { type: 'object', properties: {}, additionalProperties: false };

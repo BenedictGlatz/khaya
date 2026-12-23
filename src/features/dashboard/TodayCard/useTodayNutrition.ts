@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react';
 import { getDayNutrition, setMealsConsumed } from '@core/storage';
 import type { DayNutritionEntry, ISODate } from '@core/storage/types';
 import type { Nutrition } from '@core/calculations';
-import { MEAL_SLOT_ORDER } from '@core/constants';
+import { MEAL_SLOT_ORDER, SUPPLEMENTS_SLOT } from '@core/constants';
 import { createLogger } from '@core/logger';
 import { tapFeedback } from '@core/haptics';
 import { playChoice, tickSound } from '@core/sound';
@@ -15,8 +15,9 @@ const EMPTY_TOTALS: Nutrition = { calories: 0, protein: 0, carbs: 0, fat: 0, pri
 type SlottedEntry = { mealSlot: string; consumedAt?: string | null };
 
 // Sort key for a meal slot: named slots follow the order of the day, and any
-// other slot (the numbered snacks) sorts after them.
+// other slot (the numbered snacks) sorts after them. The supplements come last.
 const slotPosition = (mealSlot: string): number => {
+    if (mealSlot === SUPPLEMENTS_SLOT) return MEAL_SLOT_ORDER.length + 1;
     const index = (MEAL_SLOT_ORDER as readonly string[]).indexOf(mealSlot);
     return index === -1 ? MEAL_SLOT_ORDER.length : index;
 };

@@ -2,7 +2,7 @@
  * The one-off meal form's values, free of React: what was typed, and the meal
  * it makes once it is complete enough to plan.
  */
-import { parseAmount } from '@features/diet/mealTuning';
+import { parseAmount } from '@core/utils/amounts';
 import type { OneOffMeal } from '@core/storage/types';
 
 /** What the form holds, as typed. */

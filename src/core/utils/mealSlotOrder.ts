@@ -1,9 +1,9 @@
 /**
- * The meal slots of a day: the three main meals, and numbered snacks
- * ('snack1', 'snack2', …) the user adds and removes per day, and the order a day
+ * The meal slots of a day: the three main meals, the supplements, and numbered
+ * snacks ('snack1', 'snack2', …) the user adds and removes per day, and the order a day
  * shows them in. Pure, and shared with the MCP server.
  */
-import { MEAL_SLOT_ORDER } from '@core/constants';
+import { MEAL_SLOT_ORDER, SUPPLEMENTS_SLOT } from '@core/constants';
 import type { MainMealSlot } from '@core/constants';
 import type { MealSlot } from '@core/storage/types';
 
@@ -68,14 +68,14 @@ export const nextSnackKey = (keys: readonly MealSlot[]): MealSlot => {
 /**
  * The order of a day's slots, main meals and snacks. The stored list holds the
  * whole order once a snack has been moved (#345); an older one holds only the
- * snacks, which then come after dinner. A main meal the list misses goes last,
- * and so does a snack that holds meals but is not in the list.
+ * snacks, which then come after dinner. What the list misses goes last: a main meal,
+ * a snack that holds meals, and at the very end the supplements (#455).
  * @param storedKeys - The slot keys saved for the day
  * @param plan - The day's meals by slot
  * @returns Every slot the day shows, in order
  */
 export const slotOrderForDay = (storedKeys: readonly MealSlot[], plan: SlotMeals): MealSlot[] => {
-    const known = [...new Set(storedKeys.filter(key => isMainMealSlot(key) || isSnackSlot(key)))];
+    const known = [...new Set(storedKeys.filter(key => isMainMealSlot(key) || isSnackSlot(key) || key === SUPPLEMENTS_SLOT))];
     const order = known.some(isMainMealSlot) ? known : [...MEAL_SLOT_ORDER, ...sortSnackKeys(known)];
     for (const main of MEAL_SLOT_ORDER) {
         if (!order.includes(main)) order.push(main);
@@ -83,6 +83,7 @@ export const slotOrderForDay = (storedKeys: readonly MealSlot[], plan: SlotMeals
     for (const snack of snackKeysForDay([], plan)) {
         if (!order.includes(snack)) order.push(snack);
     }
+    if (!order.includes(SUPPLEMENTS_SLOT)) order.push(SUPPLEMENTS_SLOT);
     return order;
 };
 
@@ -101,8 +102,11 @@ export const moveSlot = (order: readonly MealSlot[], fromIndex: number, toIndex:
 };
 
 /**
- * One more snack at the end of a day.
+ * One more snack at the end of a day, but before the supplements when they are last.
  * @param order - The day's slots in order
  * @returns A new order with the next free snack number last
  */
-export const addSnackSlot = (order: readonly MealSlot[]): MealSlot[] => [...order, nextSnackKey(order.filter(isSnackSlot))];
+export const addSnackSlot = (order: readonly MealSlot[]): MealSlot[] => {
+    const snack = nextSnackKey(order.filter(isSnackSlot));
+    return order.at(-1) === SUPPLEMENTS_SLOT ? [...order.slice(0, -1), snack, SUPPLEMENTS_SLOT] : [...order, snack];
+};

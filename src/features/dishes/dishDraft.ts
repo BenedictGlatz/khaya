@@ -105,11 +105,11 @@ export const draftTotals = (lines: readonly DraftIngredient[]): Nutrition => {
 };
 
 /**
- * Parses a grams field: a decimal number, or 0 when it is not one.
+ * Parses a grams field: a decimal number with a comma or a point, or 0 when it is not one.
  * @param text - What the user typed
  * @returns The grams
  */
-export const parseGrams = (text: string): number => parseFloat(text) || 0;
+export const parseGrams = (text: string): number => parseFloat(text.replace(',', '.')) || 0;
 
 /** Why a draft cannot be saved yet. */
 export type DraftProblem = 'missingName' | 'noIngredients';

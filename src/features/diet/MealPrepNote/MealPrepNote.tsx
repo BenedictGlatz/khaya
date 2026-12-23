@@ -8,6 +8,7 @@ import { FONT_FAMILY, TEXT } from '@theme/typography';
 import type { MealPrepRole } from '@core/calculations';
 import type { Ingredient } from '@core/storage/types';
 import { WEEKDAY_KEYS, fromLocalISODate } from '@core/utils/dates';
+import { formatGrams } from '@core/utils/amounts';
 import { useTranslations } from '@i18n/useTranslations';
 import i18n from '@i18n/i18n';
 import { formatPortion } from '@features/diet/portionMath';
@@ -99,7 +100,7 @@ const MealPrepNote = ({ role, ingredients, onSetFreshlyCooked }: MealPrepNotePro
                     {prep.lines.map(line => (
                         <View key={line.ingredientId} style={styles.amountRow}>
                             <Text style={styles.amountName}>{names.get(line.ingredientId) ?? '–'}</Text>
-                            <Text style={styles.amountGrams}>{t('grams', { grams: Math.round(line.grams) })}</Text>
+                            <Text style={styles.amountGrams}>{t('grams', { grams: formatGrams(line.grams, i18n.language) })}</Text>
                         </View>
                     ))}
                 </View>

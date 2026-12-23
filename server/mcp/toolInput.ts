@@ -4,7 +4,7 @@
  * so Claude can correct itself and call again.
  */
 import { fromLocalISODate, toLocalISODate } from '@core/utils/dates';
-import { MEAL_SLOT_ORDER } from '@core/constants';
+import { MEAL_SLOT_ORDER, SUPPLEMENTS_SLOT } from '@core/constants';
 
 /** A mistake in a tool's arguments; its message goes back to Claude. */
 export class ToolInputError extends Error {}
@@ -41,17 +41,17 @@ export const optionalDateArgument = (args: ToolArguments, name: string): string 
     (args[name] === undefined || args[name] === null ? null : dateArgument(args, name));
 
 /**
- * A required meal slot: breakfast, lunch, dinner or a numbered snack.
+ * A required meal slot: breakfast, lunch, dinner, supplements or a numbered snack.
  * @param args - The tool's arguments
  * @param name - The argument's name
  * @returns The slot key
  */
 export const slotArgument = (args: ToolArguments, name: string): string => {
     const value = args[name];
-    if (typeof value === 'string' && ((MEAL_SLOT_ORDER as readonly string[]).includes(value) || SNACK_SLOT.test(value))) {
+    if (typeof value === 'string' && ((MEAL_SLOT_ORDER as readonly string[]).includes(value) || value === SUPPLEMENTS_SLOT || SNACK_SLOT.test(value))) {
         return value;
     }
-    throw new ToolInputError(`"${name}" must be breakfast, lunch, dinner or snack1, snack2, ….`);
+    throw new ToolInputError(`"${name}" must be breakfast, lunch, dinner, supplements or snack1, snack2, ….`);
 };
 
 /**

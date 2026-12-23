@@ -17,6 +17,7 @@ export default defineTranslations('DietScreen', {
         lunch: 'Lunch',
         dinner: 'Dinner',
         snack: 'Snack {{num}}',
+        supplements: 'Supplements',
         addSnack: 'Add snack',
     },
     de: {
@@ -34,6 +35,7 @@ export default defineTranslations('DietScreen', {
         lunch: 'Mittagessen',
         dinner: 'Abendessen',
         snack: 'Snack {{num}}',
+        supplements: 'Supplements',
         addSnack: 'Snack hinzufügen',
     },
 });

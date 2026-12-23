@@ -40,8 +40,8 @@ describe('draft snacks', () => {
     it('shows main meals first, then the day\'s snacks in order', () => {
         let draft = addDraftSnack(EMPTY_DRAFT, '1');
         draft = addDraftSnack(draft, '1');
-        expect(draftSlots(draft, '1')).toEqual(['breakfast', 'lunch', 'dinner', 'snack1', 'snack2']);
-        expect(draftSlots(draft, '4')).toEqual(['breakfast', 'lunch', 'dinner']);
+        expect(draftSlots(draft, '1')).toEqual(['breakfast', 'lunch', 'dinner', 'snack1', 'snack2', 'supplements']);
+        expect(draftSlots(draft, '4')).toEqual(['breakfast', 'lunch', 'dinner', 'supplements']);
     });
 
     it('removes a snack together with its dishes', () => {
@@ -49,6 +49,6 @@ describe('draft snacks', () => {
         draft = addDraftDish(draft, '1', 'snack1', 3);
         draft = removeDraftSnack(draft, '1', 'snack1');
         expect(draft.days).toEqual({});
-        expect(draftSlots(draft, '1')).toEqual(['breakfast', 'lunch', 'dinner']);
+        expect(draftSlots(draft, '1')).toEqual(['breakfast', 'lunch', 'dinner', 'supplements']);
     });
 });

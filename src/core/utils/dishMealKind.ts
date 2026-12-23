@@ -1,7 +1,7 @@
 import type { DishMealKind } from '@core/storage/types';
 
 /** The meals a dish can be filed under, in the order of the day. */
-export const DISH_MEAL_KINDS: readonly DishMealKind[] = ['breakfast', 'lunch', 'dinner', 'snack'];
+export const DISH_MEAL_KINDS: readonly DishMealKind[] = ['breakfast', 'lunch', 'dinner', 'snack', 'supplements'];
 
 /**
  * A stored meal kind, or null for anything else: dishes stored before it

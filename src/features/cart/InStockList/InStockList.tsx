@@ -8,6 +8,7 @@ import type { ThemeColors } from '@theme/colors';
 import { FONT_FAMILY } from '@theme/typography';
 import { SMALL_EDGE_WIDTH } from '@theme/surfaces';
 import type { ShoppingItem } from '@core/calculations';
+import { formatGrams } from '@core/utils/amounts';
 import { useTranslations } from '@i18n/useTranslations';
 import { CheckIcon } from '@shared/icons';
 import strings from './InStockList.i18n';
@@ -32,7 +33,7 @@ export interface InStockListProps {
  */
 const InStockList = ({ items }: InStockListProps): ReactElement => {
     const { colors } = useTheme();
-    const { t } = useTranslations(strings);
+    const { t, language } = useTranslations(strings);
     const styles = createStyles(colors);
     const [open, setOpen] = useState(false);
 
@@ -64,7 +65,7 @@ const InStockList = ({ items }: InStockListProps): ReactElement => {
                     {items.map(item => (
                         <View key={item.id} style={styles.item} testID={`cart-in-stock-${item.id}`}>
                             <Text style={styles.itemName}>{item.name}</Text>
-                            <Text style={styles.itemStock}>{t('stock', { stock: Math.round(item.gramsInStock), need: Math.round(item.totalGrams) })}</Text>
+                            <Text style={styles.itemStock}>{t('stock', { stock: formatGrams(item.gramsInStock, language), need: formatGrams(item.totalGrams, language) })}</Text>
                         </View>
                     ))}
                 </View>

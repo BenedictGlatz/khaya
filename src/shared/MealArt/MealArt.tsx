@@ -9,16 +9,16 @@ import type { MealSlot } from '@core/storage/types';
 // Their colours are those of the food and the same in both themes.
 
 /** Which picture a meal gets. */
-export type MealArtKind = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+export type MealArtKind = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'supplements';
 
 /**
  * The picture for a meal slot: muesli in the morning, bread at lunch, noodles
- * in the evening, an apple for a snack.
- * @param slot - The meal's slot: breakfast, lunch, dinner or a snack
+ * in the evening, an apple for a snack, a capsule for supplements.
+ * @param slot - The meal's slot: breakfast, lunch, dinner, a snack or the supplements
  * @returns Its picture
  */
 export const mealArtKindOf = (slot: MealSlot): MealArtKind => {
-    if (slot === 'breakfast' || slot === 'lunch' || slot === 'dinner') return slot;
+    if (slot === 'breakfast' || slot === 'lunch' || slot === 'dinner' || slot === 'supplements') return slot;
     return 'snack';
 };
 
@@ -133,6 +133,19 @@ const MealArt = ({ kind, size = 48 }: MealArtProps): ReactElement => {
                     <Path d="M25.5 9.5 C 29 4.5 35 4.5 38 7 C 35 11 29.5 12.5 25.5 9.5 Z" fill={url('leaf')} />
                     <Path d="M27 9 L 35 7" stroke="#4E8A3A" strokeWidth={1} strokeLinecap="round" opacity={0.7} />
                     <Ellipse cx="15" cy="23" rx="2.8" ry="5.5" transform="rotate(12 15 23)" fill={url('shine')} />
+                </G>
+            ) : null}
+
+            {kind === 'supplements' ? (
+                <G>
+                    <G transform="rotate(-45 22 25)">
+                        <Path d="M22 15 H34 a10 10 0 0 1 0 20 H22 Z" fill={url('bowl')} />
+                        <Path d="M22 15 H10 a10 10 0 0 0 0 20 H22 Z" fill={url('leaf')} />
+                        <Path d="M22 15 V35" stroke="#4E8A3A" strokeWidth={1} opacity={0.5} />
+                        <Ellipse cx="22" cy="19.5" rx="14" ry="2.4" fill={url('shine')} />
+                    </G>
+                    <Circle cx="37" cy="37" r="7" fill={url('cereal')} />
+                    <Path d="M32.5 37 H41.5" stroke="#A5652C" strokeWidth={1.4} strokeLinecap="round" opacity={0.7} />
                 </G>
             ) : null}
         </Svg>
