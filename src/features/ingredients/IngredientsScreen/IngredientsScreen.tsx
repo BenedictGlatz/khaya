@@ -95,14 +95,16 @@ const IngredientsScreen = ({ isShown = true, onSelectView }: PantryViewProps): R
                 messageAlert(t('common:error'), t('errorUpdate'), 'warning');
                 return;
             }
+            // The form saves itself while it is open.
+            await reload();
         } else {
             const result = await saveIngredient(ingredient);
             if (!result.success) {
                 messageAlert(t('common:error'), t('errorSave'), 'warning');
                 return;
             }
+            closeModal();
         }
-        closeModal();
     };
 
     // The confirmation text: the question, plus a warning naming the dishes that

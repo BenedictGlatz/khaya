@@ -39,14 +39,16 @@ const ExerciseLibrarySheet = ({ visible, catalogue, onSave, onRemove, onClose }:
     const { t } = useTranslations(strings);
     // The exercise in the form, 'new' for an empty form, or null for the list.
     const [editing, setEditing] = useState<Exercise | 'new' | null>(null);
-    const edited = editing === 'new' ? null : editing;
+    // As it is stored now, since a change is saved while the form is open.
+    const edited = editing === null || editing === 'new' ? null : catalogue.find(exercise => exercise.id === editing.id) ?? editing;
 
     const close = (): void => {
         setEditing(null);
         onClose();
     };
     const save = async (exercise: StoredExercise): Promise<void> => {
-        if (await onSave(exercise)) setEditing(null);
+        const saved = await onSave(exercise);
+        if (saved && editing === 'new') setEditing(null);
     };
     const remove = async (exercise: Exercise): Promise<void> => {
         if (await onRemove(exercise)) setEditing(null);
@@ -76,7 +78,7 @@ const ExerciseLibrarySheet = ({ visible, catalogue, onSave, onRemove, onClose }:
                     <View style={StyleSheet.absoluteFill}>
                         <ExerciseForm
                             exercise={edited}
-                            onSave={exercise => { void save(exercise); }}
+                            onSave={save}
                             onRemove={edited && edited.origin !== 'library' ? () => askToRemove(edited) : undefined}
                             onClose={() => setEditing(null)}
                         />

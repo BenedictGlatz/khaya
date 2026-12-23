@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { DEFAULT_WEEK_START_DAY } from '@core/utils/dates';
 import { loadUserProfile, saveUserProfile, getLatestWeight } from '@core/storage';
 import type { UserProfile, WeightEntry } from '@core/storage/types';
@@ -94,7 +95,7 @@ const saveSettingsChange = async (change: SettingsChange): Promise<ProfileSettin
 
 /**
  * The settings screen's state: loads the stored settings, the profile and the
- * latest weigh-in once, keeps the number fields as text while they are being
+ * latest weigh-in each time the screen is shown, keeps the number fields as text while they are being
  * edited, and stores each change as it is committed.
  * @returns The current values and the handlers that change them
  */
@@ -115,8 +116,8 @@ export const useSettings = (): SettingsState => {
     const [profile, setProfile] = useState<UserProfile | null>(null);
     const [latestWeight, setLatestWeight] = useState<WeightEntry | null>(null);
 
-    // Load once on mount. The flag stops a late answer from updating an unmounted screen.
-    useEffect(() => {
+    // Loaded again on coming back from the profile form, which stores its changes itself. The flag stops a late answer from updating an unmounted screen.
+    useFocusEffect(useCallback(() => {
         let isActive = true;
         const load = async (): Promise<void> => {
             const storedProfile = await loadUserProfile();
@@ -143,7 +144,7 @@ export const useSettings = (): SettingsState => {
         return () => {
             isActive = false;
         };
-    }, []);
+    }, []));
 
     const setNotifications = (enabled: boolean): void => {
         setNotificationsState(enabled);

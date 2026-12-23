@@ -76,11 +76,9 @@ describe('AddDishModal', () => {
         await findByDisplayValue('Porridge');
         expect(getByTestId('dish-category-breakfast').props.accessibilityState).toEqual({ selected: true });
         fireEvent.press(getByTestId('dish-category-lunch'));
-        fireEvent.press(getByTestId('dish-save'));
-        expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ mealKind: 'lunch' }));
+        await waitFor(() => expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ mealKind: 'lunch' })));
         fireEvent.press(getByTestId('dish-category-auto'));
-        fireEvent.press(getByTestId('dish-save'));
-        expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ mealKind: null }));
+        await waitFor(() => expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ mealKind: null })));
     });
 
     it('offers to delete only a dish being edited', async () => {
@@ -128,13 +126,13 @@ describe('AddDishModal', () => {
         await findByDisplayValue('Shake');
         expect(getByText('AddDishModal:pictureHint')).toBeTruthy();
 
-        fireEvent.press(getByTestId('dish-save'));
-        expect(onSave).toHaveBeenLastCalledWith(expect.not.objectContaining({ image: expect.anything() }));
+        fireEvent.press(getByTestId('dish-servings-more'));
+        await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+        expect(onSave.mock.lastCall?.[0]).not.toHaveProperty('image');
 
         fireEvent.press(getByTestId('dish-picture'));
         expect(queryByTestId('dish-picture')).toBeNull();
-        fireEvent.press(getByTestId('dish-save'));
-        expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ image: null }));
+        await waitFor(() => expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ image: null })));
         alertSpy.mockRestore();
     });
 

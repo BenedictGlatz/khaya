@@ -16,6 +16,8 @@ export interface ProfileForm {
     saving: boolean;
     setField: <Field extends Exclude<keyof ProfileFormValues, 'activities'>>(field: Field, value: ProfileFormValues[Field]) => void;
     setActivity: (key: ActivityKey, text: string) => void;
+    /** What keeps the form from being saved, or null. */
+    problem: ProfileFormProblem | null;
     /** Validates and saves; on a first setup also records the starting weight. */
     save: () => Promise<ProfileSaveOutcome>;
 }
@@ -69,5 +71,6 @@ export const useProfileForm = (): ProfileForm => {
         return saved ? 'saved' : 'saveFailed';
     };
 
-    return { values, isFirstSetup, saving, setField, setActivity, save };
+    const check = validateProfileForm(values, isFirstSetup, new Date(), storedSettings);
+    return { problem: 'problem' in check ? check.problem : null, values, isFirstSetup, saving, setField, setActivity, save };
 };

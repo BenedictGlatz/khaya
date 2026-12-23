@@ -5,7 +5,6 @@ export default defineTranslations('AddIngredientModal', {
     en: {
         addIngredient: 'Add Ingredient',
         editIngredient: 'Edit Ingredient',
-        updateIngredient: 'Update',
         basicInformation: 'Basic Information',
         ingredientName: 'Ingredient Name',
         ingredientNamePlaceholder: 'e.g. Chicken Breast',
@@ -26,7 +25,6 @@ export default defineTranslations('AddIngredientModal', {
     de: {
         addIngredient: 'Zutat hinzufügen',
         editIngredient: 'Zutat bearbeiten',
-        updateIngredient: 'Aktualisieren',
         basicInformation: 'Basisinformationen',
         ingredientName: 'Zutatenname',
         ingredientNamePlaceholder: 'z.B. Hähnchenbrust',

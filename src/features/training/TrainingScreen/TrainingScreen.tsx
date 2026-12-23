@@ -39,7 +39,7 @@ const TrainingScreen = (): ReactElement => {
     const [splitsOpen, setSplitsOpen] = useState(false);
     const [libraryOpen, setLibraryOpen] = useState(false);
     // The day in the form. It stays while the sheet slides away, so its content does not vanish mid-slide.
-    const [editedDay, setEditedDay] = useState<{ day: TrainingDay; isNew: boolean } | null>(null);
+    const [editedDay, setEditedDay] = useState<TrainingDay | null>(null);
     const [dayOpen, setDayOpen] = useState(false);
 
     // Tells about a change that could not be saved.
@@ -54,13 +54,14 @@ const TrainingScreen = (): ReactElement => {
         return (await orWarn(training.addSplit(split))) ? split : null;
     };
 
-    const openDay = (day: TrainingDay, isNew = false): void => {
-        setEditedDay({ day, isNew });
+    const openDay = (day: TrainingDay): void => {
+        setEditedDay(day);
         setDayOpen(true);
     };
-    const addDay = (): void => openDay({ id: createTrainingId(), name: t('dayName', { number: (active?.days.length ?? 0) + 1 }), exercises: [] }, true);
-    const saveDay = async (day: TrainingDay): Promise<void> => {
-        if (await orWarn(training.saveDay(day))) setDayOpen(false);
+    // A new day is stored right away, under a name it can keep; its form then saves itself.
+    const addDay = async (): Promise<void> => {
+        const day: TrainingDay = { id: createTrainingId(), name: t('dayName', { number: (active?.days.length ?? 0) + 1 }), exercises: [] };
+        if (await orWarn(training.saveDay(day))) openDay(day);
     };
     const askToDeleteDay = (day: TrainingDay): void =>
         confirmAlert(t('deleteDayTitle'), t('deleteDayMessage', { name: day.name }), () => {
@@ -96,7 +97,7 @@ const TrainingScreen = (): ReactElement => {
                                     <TrainingDayCard key={day.id} day={day} number={index + 1} exerciseById={training.exerciseById} onPress={() => openDay(day)} />
                                 ))}
                             </View>
-                            <Button variant="secondary" title={t('addDay')} onPress={addDay} testID="training-add-day" />
+                            <Button variant="secondary" title={t('addDay')} onPress={() => { void addDay(); }} testID="training-add-day" />
                         </View>
                         {active.days.length > 0 ? (
                             <View style={styles.section}>
@@ -130,13 +131,12 @@ const TrainingScreen = (): ReactElement => {
             <PageSheet visible={dayOpen} onClose={() => setDayOpen(false)}>
                 {editedDay ? (
                     <DayEditor
-                        key={editedDay.day.id}
-                        day={editedDay.day}
-                        isNew={editedDay.isNew}
+                        key={editedDay.id}
+                        day={editedDay}
                         catalogue={training.catalogue}
                         exerciseById={training.exerciseById}
-                        onSave={day => { void saveDay(day); }}
-                        onDelete={() => askToDeleteDay(editedDay.day)}
+                        onSave={day => orWarn(training.saveDay(day))}
+                        onDelete={() => askToDeleteDay(editedDay)}
                         onClose={() => setDayOpen(false)}
                     />
                 ) : null}

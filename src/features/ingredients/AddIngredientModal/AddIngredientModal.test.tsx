@@ -1,7 +1,8 @@
 import React from 'react';
 import type { ReactElement } from 'react';
 import { Alert } from 'react-native';
-import { render, fireEvent, act } from '@testing-library/react-native';
+import { render, fireEvent, act, waitFor } from '@testing-library/react-native';
+import type { Ingredient } from '@core/storage/types';
 import AddIngredientModal from './AddIngredientModal';
 import { ThemeProvider } from '@theme/ThemeContext';
 
@@ -39,6 +40,24 @@ describe('AddIngredientModal', () => {
         fireEvent.changeText(getByPlaceholderText('6.99'), '2.49');
         pressSave(getAllByText);
         expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ name: 'Oats', gramsPerPackage: 1000, pricePerPackage: 2.49 }));
+    });
+
+    it('saves an edited ingredient by itself, but not while a field is invalid', async () => {
+        const onSave = jest.fn();
+        const oats: Ingredient = {
+            id: 4, name: 'Oats', gramsPerPackage: 500, gramsInStock: 0, caloriesPer100g: 380, proteinPer100g: 13, carbsPer100g: 60,
+            fatPer100g: 7, pricePerPackage: 1, pricePerKg: 2, storeSection: null, createdAt: '', updatedAt: '',
+        };
+        const { getByTestId, queryByTestId } = renderWithTheme(
+            <AddIngredientModal visible onClose={jest.fn()} onSave={onSave} initialData={oats} isEditing />,
+        );
+        await settle();
+        expect(queryByTestId('ingredient-save')).toBeNull();
+        fireEvent.changeText(getByTestId('ingredient-price'), '');
+        expect(getByTestId('auto-save-problem')).toBeTruthy();
+        fireEvent.changeText(getByTestId('ingredient-price'), '1,49');
+        await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+        expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ name: 'Oats', pricePerPackage: 1.49 }));
     });
 
     it('names the first invalid field instead of saving', async () => {

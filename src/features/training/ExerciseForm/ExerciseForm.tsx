@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-nati
 import { MUSCLES, createTrainingId } from '@core/training';
 import type { Exercise, Muscle, MuscleShares, StoredExercise } from '@core/training';
 import { messageAlert } from '@core/utils/confirmAlert';
+import AutoSaveNote from '@shared/AutoSaveNote';
 import BackButton from '@shared/BackButton';
 import Button from '@shared/Button';
 import Card from '@shared/Card';
@@ -12,6 +13,7 @@ import FormSection from '@shared/FormSection';
 import InputField from '@shared/InputField';
 import ScreenHeader from '@shared/ScreenHeader';
 import Stepper from '@shared/Stepper';
+import { useAutoSave } from '@shared/useAutoSave';
 import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
@@ -27,7 +29,8 @@ const TENTHS = 10;
 export interface ExerciseFormProps {
     /** The exercise to change, or null for a new one. */
     exercise: Exercise | null;
-    onSave: (exercise: StoredExercise) => void;
+    /** Saves the exercise: a new one on the button, a changed one after each change. */
+    onSave: (exercise: StoredExercise) => unknown;
     /** Deletes an own exercise, or puts a changed one of the library back; left out, there is no such button. */
     onRemove?: () => void;
     onClose: () => void;
@@ -38,7 +41,9 @@ export interface ExerciseFormProps {
  * @param props - Component props, see {@link ExerciseFormProps}
  * @returns The form
  */
-const ExerciseForm = ({ exercise, onSave, onRemove, onClose }: ExerciseFormProps): ReactElement => {
+const ExerciseForm = ({ exercise: current, onSave, onRemove, onClose }: ExerciseFormProps): ReactElement => {
+    // As it was opened: saving a change makes a library exercise a changed one, while the form is still open.
+    const [exercise] = useState(current);
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
@@ -54,15 +59,15 @@ const ExerciseForm = ({ exercise, onSave, onRemove, onClose }: ExerciseFormProps
         setMuscles(tenths > 0 ? { ...rest, [muscle]: tenths / TENTHS } : rest);
     };
 
-    const save = (): void => {
-        const typed = name.trim();
-        if (typed === '') {
-            messageAlert(t('common:error'), t('errorName'), 'warning');
-            return;
-        }
-        // An unchanged name of the library is not stored, so it keeps following the language.
-        const keepsName = exercise?.origin === 'library' && typed === exercise.name;
-        onSave({ id: exercise?.id ?? `own-${createTrainingId()}`, ...(keepsName ? {} : { name: typed }), muscles });
+    const typed = name.trim();
+    // An unchanged name of the library is not stored, so it keeps following the language.
+    const keepsName = exercise?.origin === 'library' && typed === exercise.name;
+    const toStore = (id: string): StoredExercise => ({ id, ...(keepsName ? {} : { name: typed }), muscles });
+    useAutoSave(exercise?.id ?? null, exercise && typed !== '' ? toStore(exercise.id) : null, onSave);
+
+    const create = (): void => {
+        if (typed === '') messageAlert(t('common:error'), t('errorName'), 'warning');
+        else void onSave(toStore(`own-${createTrainingId()}`));
     };
 
     return (
@@ -109,13 +114,15 @@ const ExerciseForm = ({ exercise, onSave, onRemove, onClose }: ExerciseFormProps
                 {onRemove ? (
                     <Button
                         variant="secondary"
-                        title={exercise?.origin === 'own' ? t('common:delete') : t('reset')}
+                        title={current?.origin === 'own' ? t('common:delete') : t('reset')}
                         onPress={onRemove}
-                        textStyle={exercise?.origin === 'own' ? { color: colors.errorText } : undefined}
+                        textStyle={current?.origin === 'own' ? { color: colors.errorText } : undefined}
                         testID="exercise-remove"
                     />
                 ) : null}
-                <Button title={t('common:save')} onPress={save} style={styles.save} testID="exercise-save" />
+                {exercise
+                    ? <View style={styles.save}><AutoSaveNote problem={typed === '' ? t('errorName') : null} /></View>
+                    : <Button title={t('common:add')} onPress={create} style={styles.save} testID="exercise-save" />}
             </View>
         </View>
     );
@@ -134,7 +141,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     chip: { ...smallSurface(colors), minHeight: MIN_TOUCH_TARGET, borderRadius: MIN_TOUCH_TARGET / 2, paddingHorizontal: 14, justifyContent: 'center' },
     chipText: { ...TEXT.label, color: colors.text },
     footer: { flexDirection: 'row', gap: 12, paddingHorizontal: PAGE_PADDING, paddingTop: 12, paddingBottom: 24 },
-    save: { flex: 1 },
+    save: { flex: 1, justifyContent: 'center' },
 });
 
 export default ExerciseForm;

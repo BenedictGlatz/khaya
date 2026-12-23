@@ -103,9 +103,10 @@ const DishesScreen = (): ReactElement => {
                 messageAlert(t('common:error'), t('errorSave'), 'warning');
                 return;
             }
+            closeModal();
         }
-        closeModal();
-        reloadDishes();
+        // A dish being edited saves itself while its form stays open.
+        await reloadDishes();
     };
 
     // Takes or discards new pictures Claude drew, one after the other: each rewrites the stored dishes.

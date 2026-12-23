@@ -21,6 +21,8 @@ import DishLineRow from '@features/dishes/DishLineRow';
 import SectionHeader from '@shared/SectionHeader';
 import Card from '@shared/Card';
 import PageSheet from '@shared/PageSheet';
+import { useAutoSave } from '@shared/useAutoSave';
+import AutoSaveNote from '@shared/AutoSaveNote';
 import type { MealArtKind } from '@shared/MealArt';
 import { DISH_SERVINGS_LIMITS } from '@core/constants';
 import { draftTotals, parseGrams, toDishInput, toDraftIngredient, toDraftIngredients } from '../dishDraft';
@@ -33,8 +35,8 @@ import { messageAlert } from '@core/utils/confirmAlert';
 export interface AddDishModalProps {
     visible: boolean;
     onClose: () => void;
-    /** Called with the finished dish; the caller saves it and closes the modal. */
-    onSave: (dish: DishInput) => void;
+    /** Saves the dish: a new one on the button, after which the caller closes the modal, an edited one after each change. */
+    onSave: (dish: DishInput) => unknown;
     /** The dish to edit, with its ingredient lines; null to create a new one. */
     initialData: Dish | null;
     isEditing: boolean;
@@ -64,6 +66,9 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing, kind =
     // The meal the dish is filed under (#341); null leaves it to the meal it is usually planned for.
     const [mealKind, setMealKind] = useState<DishMealKind | null>(null);
 
+    // The dish the form was last filled from; until it is the one being edited, nothing is saved.
+    const [filledId, setFilledId] = useState<number | null>(null);
+
     // Each time the modal opens: load the ingredients, then fill the form from
     // the dish being edited, or empty it for a new dish.
     useEffect(() => {
@@ -78,6 +83,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing, kind =
             setLines(initialData ? toDraftIngredients(initialData.ingredients, ingredients) : []);
             setImage(initialData?.image ?? null);
             setMealKind(initialData?.mealKind ?? null);
+            setFilledId(initialData?.id ?? null);
         };
         fillForm();
     }, [initialData, visible]);
@@ -105,22 +111,23 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing, kind =
         ...DISH_MEAL_KINDS.map(kind => ({ key: kind, label: t(kind) })),
     ];
 
-    const handleSave = (): void => {
-        const result = toDishInput(name, String(servings), lines);
-        if ('problem' in result) {
-            messageAlert(t('common:error'), t(result.problem === 'missingName' ? 'errorName' : 'errorIngredients'), 'warning');
+    const result = toDishInput(name, String(servings), lines);
+    const problem = 'problem' in result ? t(result.problem === 'missingName' ? 'errorName' : 'errorIngredients') : null;
+    // Only a removed picture is sent: left out, the stored one stays, even one Claude drew meanwhile.
+    const pictureRemoved = Boolean(initialData?.image) && image === null;
+    const dish: DishInput | null = 'problem' in result ? null : { ...result.dish, mealKind, ...(pictureRemoved ? { image: null } : {}) };
+    useAutoSave(visible && initialData && filledId === initialData.id ? initialData.id : null, dish, onSave);
+
+    const handleCreate = (): void => {
+        if (dish === null) {
+            messageAlert(t('common:error'), problem ?? '', 'warning');
             return;
         }
-        // Only a removed picture is sent: left out, the stored one stays, even one Claude drew meanwhile.
-        const pictureRemoved = Boolean(initialData?.image) && image === null;
-        const dish: DishInput = { ...result.dish, mealKind };
-        onSave(pictureRemoved ? { ...dish, image: null } : dish);
-        if (!isEditing) {
-            setName('');
-            setServings(1);
-            setLines([]);
-            setMealKind(null);
-        }
+        void onSave(dish);
+        setName('');
+        setServings(1);
+        setLines([]);
+        setMealKind(null);
     };
 
     return (
@@ -213,7 +220,9 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing, kind =
                             testID="dish-delete"
                         />
                     ) : null}
-                    <Button title={isEditing ? t('common:save') : t('createDish')} onPress={handleSave} style={styles.saveButton} testID="dish-save" />
+                    {isEditing
+                        ? <View style={styles.saveNote}><AutoSaveNote problem={problem} /></View>
+                        : <Button title={t('createDish')} onPress={handleCreate} style={styles.saveButton} testID="dish-save" />}
                 </View>
 
                 {pickerVisible ? (
