@@ -101,7 +101,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **1764 tests across 312 suites, all passing.** A drop in that count means a test file
+Test baseline: **1771 tests across 314 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -226,7 +226,7 @@ src/
                 MealArt/ DishImage/ DishAvatar/ AlertHost/ StartupOverlay/ BackButton/ MacroLine/ FormSection/ ArcGauge/ Chameleon/ ChameleonBadge/ DayChips/ Stepper/ EmptyState/ FilterChips/ MacroShareBar/ SheetEntry/ BottomSheet/ PageSheet/
                 useLoadWhenShown/ useSelection/ useGoalProfile/ useUsualMeals/
                 SettingHint/ StudyNote/ Toggle/ ActivityHourRows/ useSettingInfo/
-                useSheetInsets/ useSheetMotion/ useAppResume/ useToday/ useReducedMotion/
+                useAutoSave/ AutoSaveNote/ useSheetInsets/ useSheetMotion/ useAppResume/ useToday/ useReducedMotion/
                 icons/                                               -> @shared
   features/                                                          -> @features
     dashboard/  DashboardScreen/ TodayCard/ PhaseIndicator/
@@ -293,6 +293,9 @@ same module, since react-native-web's `Alert.alert` shows nothing at all. Both s
 `'warning'`, …); a question is about a loss (red) unless it passes `{ danger: false }`
 ([ADR 0026](docs/adr/0026-questions-and-messages-in-the-apps-own-dialog.md)). Without the host (tests,
 native iOS) they fall back to the platform's dialog.
+
+A form of something that exists saves itself through `useAutoSave` and shows an `AutoSaveNote` instead of a save button; only creating has a button
+([ADR 0053](docs/adr/0053-forms-save-themselves.md)).
 
 State that must follow a prop (a form refilled when a modal opens) is adjusted while rendering, not
 with `setState` in a `useEffect`: the `react-hooks/set-state-in-effect` rule makes the latter a lint

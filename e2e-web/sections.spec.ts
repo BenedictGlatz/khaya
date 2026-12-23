@@ -110,10 +110,10 @@ test('a section held by its name follows the finger in the sections sheet, and t
     await expect.poll(() => stored(page, '@fit_fuel_setting_section_names'))
         .toEqual({ 1: 'Bakery', 2: 'Dairy', 3: 'Fruit & veg' });
 
-    // Back in the form, the field shows the new name; saving keeps Apples in that section, now number 3.
+    // Back in the form, the field shows the new name; Apples stays in that section, now number 3.
     await page.getByTestId('section-sheet-close').click();
     await expect(page.getByTestId('ingredient-section-field')).toContainText('Fruit & veg');
-    await page.getByTestId('ingredient-save').click();
+    await page.getByTestId('ingredient-sheet-close').click();
     await expect.poll(async () => (await sectionsOf(page)).Apples).toBe('3');
 });
 

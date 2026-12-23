@@ -340,7 +340,7 @@ test('today\'s activity can be changed on Start, and calories and water follow (
     const weekday = await page.evaluate(() => ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date().getDay()] ?? '');
     await page.getByTestId(`activity-weekday-${weekday}`).click();
     await expect(page.getByTestId('activity-stressful')).toHaveText(/3\s*h/);
-    await page.getByTestId('profile-save').click();
+    await page.getByTestId('tab-home').click();
 
     const target = page.getByTestId('today-target');
     const calories = async (): Promise<number> => Number((await target.innerText()).replace(/\D/g, ''));

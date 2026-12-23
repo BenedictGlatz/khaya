@@ -133,12 +133,11 @@ describe('TrainingScreen', () => {
         fireEvent.press(getByTestId('exercise-cardio'));
         expect(getByTestId('picked-cardio')).toBeTruthy();
         fireEvent.press(getByTestId('exercise-picker-done'));
-        await act(async () => { fireEvent.press(getByTestId('day-save')); });
-        expect(lastSaved()?.days[0]?.exercises).toEqual([
+        await waitFor(() => expect(lastSaved()?.days[0]?.exercises).toEqual([
             { id: 'e2', exerciseId: 'own-1', sets: 3, reps: 12, drops: 0 },
             split.days[0]?.exercises[0],
             expect.objectContaining({ exerciseId: 'cardio', sets: 0 }),
-        ]);
+        ]));
     });
 
     it('stores only the shares of a changed library exercise, so its name stays translated', async () => {
@@ -147,7 +146,8 @@ describe('TrainingScreen', () => {
         fireEvent.changeText(getByTestId('exercise-search'), 'legpress');
         fireEvent.press(getByTestId('exercise-legpress'));
         fireEvent.press(getByTestId('share-quads-less'));
-        await act(async () => { fireEvent.press(getByTestId('exercise-save')); });
+        await waitFor(() => expect(saveExercise).toHaveBeenCalled());
+        expect(getByTestId('exercise-form')).toBeTruthy();
         const saved = jest.mocked(saveExercise).mock.lastCall?.[0];
         expect(saved).toMatchObject({ id: 'legpress', muscles: { quads: 0.9, glutes: 1 } });
         expect(saved).not.toHaveProperty('name');

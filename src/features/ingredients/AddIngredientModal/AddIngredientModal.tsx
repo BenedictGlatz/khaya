@@ -11,6 +11,8 @@ import ScreenHeader from '@shared/ScreenHeader';
 import BackButton from '@shared/BackButton';
 import FormSection from '@shared/FormSection';
 import PageSheet from '@shared/PageSheet';
+import { useAutoSave } from '@shared/useAutoSave';
+import AutoSaveNote from '@shared/AutoSaveNote';
 import { EMPTY_INGREDIENT_FORM, pricePerKgText, toFormValues, validateIngredientForm } from '../ingredientForm';
 import type { IngredientFormValues } from '../ingredientForm';
 import { styles } from './AddIngredientModal.styles';
@@ -21,8 +23,8 @@ import { messageAlert } from '@core/utils/confirmAlert';
 export interface AddIngredientModalProps {
     visible: boolean;
     onClose: () => void;
-    /** Called with the finished ingredient; the caller saves it and closes the modal. */
-    onSave: (ingredient: IngredientInput) => void;
+    /** Saves the ingredient: a new one on the button, after which the caller closes the modal, an edited one after each change. */
+    onSave: (ingredient: IngredientInput) => unknown;
     /** The ingredient to edit; null to create a new one. */
     initialData: Ingredient | null;
     isEditing: boolean;
@@ -57,18 +59,17 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
         onChangeText: (text: string) => setForm(previous => ({ ...previous, [field]: text })),
     });
 
-    const handleSave = (): void => {
-        const result = validateIngredientForm(form);
+    const result = validateIngredientForm(form);
+    useAutoSave(visible && initialData ? initialData.id : null, 'problem' in result ? null : result.ingredient, onSave);
+
+    const handleCreate = (): void => {
         if ('problem' in result) {
             messageAlert(t('common:error'), t(result.problem), 'warning');
             return;
         }
-        onSave(result.ingredient);
-        if (!isEditing) {
-            setForm(EMPTY_INGREDIENT_FORM);
-        }
+        void onSave(result.ingredient);
+        setForm(EMPTY_INGREDIENT_FORM);
     };
-
 
     return (
         <PageSheet visible={visible} onClose={onClose}>
@@ -191,7 +192,9 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                 </ScrollView>
 
                 <View style={styles.footer}>
-                    <Button title={isEditing ? t('updateIngredient') : t('addIngredient')} onPress={handleSave} testID="ingredient-save" />
+                    {isEditing
+                        ? <AutoSaveNote problem={'problem' in result ? t(result.problem) : null} />
+                        : <Button title={t('addIngredient')} onPress={handleCreate} testID="ingredient-save" />}
                 </View>
             </View>
         </PageSheet>

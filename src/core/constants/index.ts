@@ -307,3 +307,6 @@ export const PLANNED_EXERCISE_LIMITS = { sets: 20, reps: 200, drops: 20 } as con
 
 /** How much the weight dialog's − and + change the weight, in kg. */
 export const WEIGHT_STEP_KG = 0.1;
+
+/** How long a form that saves itself waits after the last change, so not every letter is a save. */
+export const AUTO_SAVE_DELAY_MS = 500;

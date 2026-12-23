@@ -1,7 +1,7 @@
 import React from 'react';
 import { Alert } from 'react-native';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
-import { loadUserProfile } from '@core/storage';
+import { loadUserProfile, saveUserProfile } from '@core/storage';
 import type { UserProfile } from '@core/storage/types';
 import type { RootScreenProps } from '@navigation/types';
 import ProfileSetupScreen from './ProfileSetupScreen';
@@ -58,15 +58,18 @@ describe('ProfileSetupScreen', () => {
         await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith('Tabs', { screen: 'Dashboard' }));
     });
 
-    it('returns to the open tabs after an edit instead of mounting new ones', async () => {
+    it('saves an edit by itself and says what is missing', async () => {
         jest.mocked(loadUserProfile).mockResolvedValue({
             name: 'Alex', gender: 'male', height: 180, birthday: '1995-04-02', settings: {},
             activities: { sleep: 8, relaxed: 16, light: 0, moderate: 0, strenuous: 0, veryStrenuous: 0 },
         } as unknown as UserProfile);
-        const { getByTestId, findByTestId } = renderScreen();
+        const { getByTestId, findByTestId, queryByTestId, getByDisplayValue, getByPlaceholderText } = renderScreen();
         await findByTestId('profile-level');
-        fireEvent.press(getByTestId('profile-save'));
-        await waitFor(() => expect(navigation.popTo).toHaveBeenCalledWith('Tabs'));
+        expect(queryByTestId('profile-save')).toBeNull();
+        fireEvent.changeText(getByDisplayValue('Alex'), '');
+        expect(getByTestId('auto-save-problem')).toBeTruthy();
+        fireEvent.changeText(getByPlaceholderText('ProfileSetupScreen:namePlaceholder'), 'Sam');
+        await waitFor(() => expect(saveUserProfile).toHaveBeenCalledWith(expect.objectContaining({ name: 'Sam' })));
         expect(navigation.replace).not.toHaveBeenCalled();
         jest.mocked(loadUserProfile).mockResolvedValue(null);
     });

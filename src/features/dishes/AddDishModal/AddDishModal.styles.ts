@@ -69,6 +69,10 @@ export const styles = StyleSheet.create({
         paddingTop: 12,
         paddingBottom: 24,
     },
+    saveNote: {
+        flex: 1,
+        justifyContent: 'center',
+    },
     deleteButton: {
         paddingHorizontal: 22,
     },

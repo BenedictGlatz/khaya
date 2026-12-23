@@ -1,5 +1,6 @@
 import { useCallback, useEffect } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
+import { onClosingSave } from '@shared/useAutoSave';
 
 /**
  * What {@link useLoadWhenShown} runs: loads data and may return a cleanup,
@@ -15,11 +16,14 @@ export type ShownLoader = () => void | (() => void);
  * neighbour moving in. Loading only on focus left those neighbours empty
  * until the swipe had ended, and their content then jumped in. Loading on
  * mount fills them ahead; loading on focus picks up what other tabs changed.
+ * It loads once more when a form that saves itself stored its last change as it closed.
  * The screen shown first loads twice at the start, which costs next to nothing.
  * @param load - Loads the data; keep it stable with useCallback
  * @param isShown - For a part of a screen that may be hidden: whether it is on display now
  */
 export const useLoadWhenShown = (load: ShownLoader, isShown = true): void => {
     useEffect(() => load(), [load]);
+    // A form that was just closed may have stored its last change only after the load above.
+    useEffect(() => onClosingSave(() => { load(); }), [load]);
     useFocusEffect(useCallback(() => (isShown ? load() : undefined), [load, isShown]));
 };

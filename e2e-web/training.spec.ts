@@ -16,12 +16,12 @@ test('an example plan is added in the settings, and its days and exercises are c
     const chest = page.getByTestId('weekly-sets-chest-count');
     await expect(chest).toHaveText('12.8 + 2');
 
-    // The range of sets follows the experience in the profile, whose saving leads back here.
+    // The range of sets follows the experience in the profile, which saves itself.
     await page.getByTestId('best-range-profile').click();
     const more = page.getByTestId('profile-experience-more');
     for (let tap = 0; tap < 5; tap++) await more.click();
     await expect(page.getByTestId('profile-level')).toContainText('Intermediate');
-    await page.getByTestId('profile-save').click();
+    await page.getByTestId('profile-back').click();
     await expect(page.getByTestId('screen-profile-setup')).toHaveCount(0);
     await expect(page.getByTestId('screen-training')).toHaveCount(1);
     await expect(page.getByTestId('best-range-note')).toContainText('8–15');
@@ -45,7 +45,7 @@ test('an example plan is added in the settings, and its days and exercises are c
     await page.getByTestId('exercise-pushups').click();
     await expect(page.getByTestId('picked-pushups')).toBeVisible();
     await page.getByTestId('exercise-picker-done').click();
-    await page.getByTestId('day-save').click();
+    await page.getByTestId('day-close').click();
     await expect(page.getByTestId('day-editor')).toHaveCount(0);
     await expect(chest).toHaveText('16.8 + 2');
 
@@ -55,7 +55,7 @@ test('an example plan is added in the settings, and its days and exercises are c
     await page.getByTestId('exercise-filter-chest').click();
     await page.getByTestId('exercise-pushups').click();
     for (let tap = 0; tap < 5; tap++) await page.getByTestId('share-chest-less').click();
-    await page.getByTestId('exercise-save').click();
+    await page.getByTestId('exercise-form-back').click();
     await expect(page.getByTestId('exercise-form')).toHaveCount(0);
     await page.getByTestId('exercise-library-close').click();
     await expect(page.getByTestId('exercise-library')).toHaveCount(0);

@@ -28,6 +28,8 @@ import BirthdayField from '@features/profile/BirthdayField';
 import { TEXT } from '@theme/typography';
 import { PAGE_PADDING, SECTION_GAP } from '@theme/surfaces';
 import TopFade from '@shared/TopFade';
+import { useAutoSave } from '@shared/useAutoSave';
+import AutoSaveNote from '@shared/AutoSaveNote';
 
 /**
  * The profile form (#243), in cards: personal data, the hours of a typical day
@@ -47,13 +49,16 @@ const ProfileSetupScreen = ({ navigation }: RootScreenProps<'ProfileSetup'>): Re
     const handleSave = async (): Promise<void> => {
         const outcome = await form.save();
         if (outcome === 'saved') {
-            // An edit goes back to the tab it came from: a replace would mount a second set of tabs.
-            if (form.isFirstSetup) navigation.replace('Tabs', { screen: 'Dashboard' });
-            else navigation.popTo('Tabs');
+            navigation.replace('Tabs', { screen: 'Dashboard' });
         } else {
             messageAlert(t('common:error'), t(outcome === 'saveFailed' ? 'errorSave' : outcome), 'warning');
         }
     };
+
+    // An edit saves itself; only a first setup, which needs everything filled in, has a button.
+    useAutoSave(form.isFirstSetup ? null : 'profile', form.problem ? null : values, async () => {
+        if (await form.save() === 'saveFailed') messageAlert(t('common:error'), t('errorSave'), 'warning');
+    });
 
     return (
         <SafeAreaView edges={form.isFirstSetup ? undefined : TAB_SCREEN_EDGES} testID="screen-profile-setup" style={styles.container}>
@@ -173,7 +178,9 @@ const ProfileSetupScreen = ({ navigation }: RootScreenProps<'ProfileSetup'>): Re
             </ScrollView>
 
             <View style={styles.saveBar}>
-                <Button title={t('saveAndContinue')} onPress={handleSave} loading={form.saving} testID="profile-save" />
+                {form.isFirstSetup
+                    ? <Button title={t('saveAndContinue')} onPress={handleSave} loading={form.saving} testID="profile-save" />
+                    : <AutoSaveNote problem={form.problem && t(form.problem)} />}
             </View>
 
             {form.isFirstSetup ? null : <BottomBarSpace fade={false} />}

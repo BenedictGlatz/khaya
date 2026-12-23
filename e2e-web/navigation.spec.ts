@@ -188,10 +188,10 @@ test('there is one bar, which stands still while pages slide in and out (#423, #
     await settled(page.getByTestId('screen-settings'));
     await page.getByTestId('settings-open-goals').click();
     await page.getByTestId('goals-edit-profile').click();
-    await settled(page.getByTestId('profile-save'));
+    await settled(page.getByTestId('auto-save-note'));
 
-    // The page ends above the bar: the save button is not under it.
-    const save = await page.getByTestId('profile-save').boundingBox();
+    // The page ends above the bar: its last line is not under it.
+    const save = await page.getByTestId('auto-save-note').boundingBox();
     const tab = await page.getByTestId('tab-home').boundingBox();
     expect((save?.y ?? 0) + (save?.height ?? 0)).toBeLessThanOrEqual(tab?.y ?? 0);
     // 56 points above the edge of an iPhone; the tab is 5 points inside the bar.
