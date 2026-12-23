@@ -41,6 +41,8 @@ export interface ProfileFormValues {
     weekStartDay: number;
     /** The hours of a day; of a normal one, when the weekdays differ. */
     activities: Record<ActivityKey, string>;
+    /** When strength training began, 'YYYY-MM-DD'; null when never said. Stored as `settings.trainingSince`. */
+    trainingSince: string | null;
     /** Training and rest days (#401); null when never set up. */
     activityWeek: ActivityWeekForm | null;
 }
@@ -56,6 +58,7 @@ export const DEFAULT_PROFILE_FORM: ProfileFormValues = {
     gymCost: '',
     weekStartDay: DEFAULT_WEEK_START_DAY,
     activities: { sleep: '8', sitLie: '0', sit: '9', sitWalk: '3', walkStand: '2', stressful: '2' },
+    trainingSince: null,
     activityWeek: null,
 };
 
@@ -91,6 +94,7 @@ export const toProfileFormValues = (profile: UserProfile): ProfileFormValues => 
         gymCost: numberField(profile.gymCost, ''),
         weekStartDay: toWeekStartDay(profile.settings?.weekStartDay),
         activities,
+        trainingSince: typeof profile.settings?.trainingSince === 'string' ? profile.settings.trainingSince : null,
         activityWeek: toActivityWeekForm(profile.settings),
     };
 };
@@ -174,7 +178,12 @@ export const validateProfileForm = (
             kcalAdjustment: parseFloat(values.kcalAdjustment) || 0,
             gymCost: parseFloat(values.gymCost) || 0,
             // Saving replaces the whole settings object, so the other settings are carried over.
-            settings: { ...storedSettings, weekStartDay: values.weekStartDay, ...(week ? { activityWeek: toActivityWeek(week) } : {}) },
+            settings: {
+                ...storedSettings,
+                weekStartDay: values.weekStartDay,
+                ...(values.trainingSince ? { trainingSince: values.trainingSince } : {}),
+                ...(week ? { activityWeek: toActivityWeek(week) } : {}),
+            },
             activities: toActivityHours(values.activities),
             createdAt: timestamp,
             updatedAt: timestamp,

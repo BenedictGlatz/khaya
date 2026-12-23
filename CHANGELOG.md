@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Training experience in the profile. The framed range of weekly sets follows it: 4–12 for beginners, 8–15 with 1–4 years, 12–20 beyond (after Jeff Nippard). Tap a muscle group to mark it a weak or a strong point; its range then moves up or down (#461).
 - Weekly sets are framed where they build muscle best: 12–20 per muscle group. With studies switched on, the source is named (#459).
 - A Training tab: training plans with their days, from four templates or put together from 72 exercises and your own, with sets, reps and drop sets. It shows how many sets each muscle group gets in a week, and on a tap each muscle (#457).
 - Supplements have a place of their own: a slot at the end of the day in the planner and in week presets, which can be moved like a snack, and a category under Dishes. Enter them as ingredients; ticking off, stock and shopping list work as for meals (#455).
@@ -222,6 +223,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Saving an edited profile goes back to the page it was opened from, and no longer loads all pages a second time (#461).
 - Decimals can be typed: 0.5 g in a dish, and prices and values of an ingredient with a comma, which used to lose what came after it (#455).
 - The bottom bar could highlight the cart while its circle was on Start. Icon and circle now follow the same position, and the icon changes smoothly as you swipe (#440).
 - The whole app, the bottom bar included, could jump sideways for a moment while a page slid in (#437).

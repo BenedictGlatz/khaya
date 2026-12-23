@@ -2,6 +2,7 @@ import React from 'react';
 import { Alert } from 'react-native';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import { loadUserProfile } from '@core/storage';
+import type { UserProfile } from '@core/storage/types';
 import type { RootScreenProps } from '@navigation/types';
 import ProfileSetupScreen from './ProfileSetupScreen';
 import { ThemeProvider } from '@theme/ThemeContext';
@@ -55,6 +56,19 @@ describe('ProfileSetupScreen', () => {
         fireEvent.changeText(getByPlaceholderText('80.0'), '65');
         fireEvent.press(getByText('ProfileSetupScreen:saveAndContinue'));
         await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith('Tabs', { screen: 'Dashboard' }));
+    });
+
+    it('returns to the open tabs after an edit instead of mounting new ones', async () => {
+        jest.mocked(loadUserProfile).mockResolvedValue({
+            name: 'Alex', gender: 'male', height: 180, birthday: '1995-04-02', settings: {},
+            activities: { sleep: 8, relaxed: 16, light: 0, moderate: 0, strenuous: 0, veryStrenuous: 0 },
+        } as unknown as UserProfile);
+        const { getByTestId, findByTestId } = renderScreen();
+        await findByTestId('profile-level');
+        fireEvent.press(getByTestId('profile-save'));
+        await waitFor(() => expect(navigation.popTo).toHaveBeenCalledWith('Tabs'));
+        expect(navigation.replace).not.toHaveBeenCalled();
+        jest.mocked(loadUserProfile).mockResolvedValue(null);
     });
 
     it('goes back with the arrow, and shows none when there is nowhere to go back to', async () => {

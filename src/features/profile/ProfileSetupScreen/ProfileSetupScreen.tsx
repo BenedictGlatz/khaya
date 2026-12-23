@@ -17,6 +17,7 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import type { RootScreenProps } from '@navigation/types';
 import ActivityHoursFields from '@features/profile/ActivityHoursFields';
+import TrainingExperienceField from '@features/profile/TrainingExperienceField';
 import ShoppingDayPicker from '@features/profile/ShoppingDayPicker';
 import type { FormGender } from '../profileForm';
 import { useProfileForm } from './useProfileForm';
@@ -46,7 +47,9 @@ const ProfileSetupScreen = ({ navigation }: RootScreenProps<'ProfileSetup'>): Re
     const handleSave = async (): Promise<void> => {
         const outcome = await form.save();
         if (outcome === 'saved') {
-            navigation.replace('Tabs', { screen: 'Dashboard' });
+            // An edit goes back to the tab it came from: a replace would mount a second set of tabs.
+            if (form.isFirstSetup) navigation.replace('Tabs', { screen: 'Dashboard' });
+            else navigation.popTo('Tabs');
         } else {
             messageAlert(t('common:error'), t(outcome === 'saveFailed' ? 'errorSave' : outcome), 'warning');
         }
@@ -148,6 +151,12 @@ const ProfileSetupScreen = ({ navigation }: RootScreenProps<'ProfileSetup'>): Re
                                 testID="profile-gym-cost"
                             />
                         </Card>
+                    </View>
+                )}
+
+                {form.isFirstSetup ? null : (
+                    <View style={styles.section}>
+                        <TrainingExperienceField since={values.trainingSince} onChange={since => setField('trainingSince', since)} />
                     </View>
                 )}
 

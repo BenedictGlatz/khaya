@@ -55,6 +55,7 @@ after the conversation that produced it is gone.
 | [0047](0047-sounds-and-haptics-only-confirm.md) | Sounds and haptics only confirm what the user did | Accepted |
 | [0048](0048-one-pantry-tab.md) | The ingredients and the shopping list share one Pantry tab | Accepted |
 | [0049](0049-training-plans-and-sets-per-muscle.md) | Training plans, and sets counted by the share of each muscle | Accepted |
+| [0050](0050-best-weekly-sets-by-experience-and-focus.md) | The best range of weekly sets by experience and weak points | Accepted |
 
 ## Writing one
 

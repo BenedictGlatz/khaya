@@ -1,6 +1,8 @@
 import React from 'react';
 import { act, fireEvent, render, waitFor, within } from '@testing-library/react-native';
-import { deleteExercise, loadActiveSplitId, loadStoredExercises, loadTrainingSplits, saveActiveSplitId, saveExercise, saveTrainingSplit } from '@core/storage';
+import { deleteExercise, loadActiveSplitId, loadStoredExercises, loadTrainingSplits, loadUserProfile, saveActiveSplitId, saveExercise, saveMuscleFocuses, saveTrainingSplit } from '@core/storage';
+import type { UserProfile } from '@core/storage/types';
+import { trainingStart } from '@core/training';
 import type { TrainingSplit } from '@core/training';
 import { setAlertPresenter } from '@core/utils/confirmAlert';
 import type { AlertRequest } from '@core/utils/confirmAlert';
@@ -60,15 +62,39 @@ describe('TrainingScreen', () => {
         expect(within(getByTestId('exercise-section-sideDelts')).getByTestId('exercise-lateralRaises')).toBeTruthy();
     });
 
-    it('names the study behind the best range only with studies switched on', async () => {
-        const { findByTestId, getAllByTestId, queryByTestId } = open();
+    it('names who the best range is by only with studies switched on', async () => {
+        const { findByTestId, queryByTestId, queryByText } = open();
         await findByTestId('weekly-sets');
-        // Every group but the legs, whose muscles have it each.
-        expect(getAllByTestId('best-range')).toHaveLength(7);
         expect(queryByTestId('best-range-source')).toBeNull();
         await act(() => changeSettingInfo({ studies: true }));
-        expect(queryByTestId('best-range-source')).toBeTruthy();
+        // Without the experience it is the study's range, not Nippard's for a level.
+        expect(queryByText('Baz-Valle et al. 2022')).toBeTruthy();
+        expect(queryByText('Jeff Nippard 2024')).toBeNull();
         await act(() => changeSettingInfo({ studies: false }));
+    });
+
+    it('fits the range to the experience, and asks for it while it is missing', async () => {
+        const first = open();
+        expect(await first.findByTestId('best-range-profile')).toBeTruthy();
+        first.unmount();
+        jest.mocked(loadUserProfile).mockResolvedValue({ settings: { trainingSince: trainingStart(2, new Date()) } } as unknown as UserProfile);
+        const { findByTestId, queryByTestId } = open();
+        expect(await findByTestId('best-range-note')).toHaveTextContent(/WeeklySetsCard:intermediate/);
+        expect(queryByTestId('best-range-profile')).toBeNull();
+        jest.mocked(loadUserProfile).mockResolvedValue(null);
+    });
+
+    it('marks a weak point, and for the legs a single muscle', async () => {
+        const { findByTestId, getByTestId, queryByTestId } = open();
+        fireEvent.press(await findByTestId('weekly-sets-chest'));
+        await act(async () => { fireEvent.press(getByTestId('focus-weak')); });
+        expect(saveMuscleFocuses).toHaveBeenCalledWith({ chest: 'weak' });
+        expect(queryByTestId('weekly-sets-legs-range')).toBeNull();
+        fireEvent.press(getByTestId('weekly-sets-legs'));
+        expect(getByTestId('weekly-sets-muscle-quads-range')).toBeTruthy();
+        fireEvent.press(getByTestId('weekly-sets-muscle-quads'));
+        await act(async () => { fireEvent.press(getByTestId('focus-strong')); });
+        expect(saveMuscleFocuses).toHaveBeenLastCalledWith(expect.objectContaining({ quads: 'strong' }));
     });
 
     it('shows the week\'s sets by group, the muscles on a tap', async () => {

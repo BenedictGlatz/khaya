@@ -1,3 +1,4 @@
+import type { MuscleFocuses } from '@core/training/bestSets';
 import type { StoredExercise, TrainingSplit } from '@core/training/types';
 import {
     deleteExerciseFromDB, deleteTrainingSplitFromDB, loadAppSettingFromDB, loadStoredExercisesFromDB, loadTrainingSplitsFromDB,
@@ -57,6 +58,28 @@ export const loadActiveSplitId = async (): Promise<string | null> => {
 export const saveActiveSplitId = async (id: string): Promise<boolean> => {
     await ensureDbInitialized();
     return saveAppSettingToDB(ACTIVE_SPLIT_SETTING_KEY, id);
+};
+
+// Synced as '@fit_fuel_setting_muscle_focus' on the web.
+const MUSCLE_FOCUS_SETTING_KEY = 'muscle_focus';
+
+/**
+ * Load which muscles are the user's weak and strong points.
+ * @returns The muscles with a focus
+ */
+export const loadMuscleFocuses = async (): Promise<MuscleFocuses> => {
+    await ensureDbInitialized();
+    return (await loadAppSettingFromDB<MuscleFocuses>(MUSCLE_FOCUS_SETTING_KEY)) ?? {};
+};
+
+/**
+ * Save which muscles are the user's weak and strong points.
+ * @param focuses - Every muscle with a focus
+ * @returns Success status
+ */
+export const saveMuscleFocuses = async (focuses: MuscleFocuses): Promise<boolean> => {
+    await ensureDbInitialized();
+    return saveAppSettingToDB(MUSCLE_FOCUS_SETTING_KEY, focuses);
 };
 
 /**
