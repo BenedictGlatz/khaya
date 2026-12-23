@@ -67,7 +67,7 @@ const DietScreen = (): ReactElement => {
     // Whether the target card sums up the selected day or the week.
     const [targetView, setTargetView] = useState<PlanTargetView>('day');
 
-    const { weekStartDay, targetsOn, calorieTolerance, dishes, ingredients } = usePlannerProfile();
+    const { weekStartDay, targetsOn, refeedDays, calorieTolerance, dishes, ingredients } = usePlannerProfile();
     const plannerWeek = usePlannerWeek(weekStartDay);
     const { week, selectedDate } = plannerWeek;
     const day = useDayPlan(selectedDate);
@@ -170,6 +170,7 @@ const DietScreen = (): ReactElement => {
                                 week={step === 0 ? week : plannerWeek.weekAt(step)}
                                 selectedIndex={plannerWeek.dayIndex}
                                 onSelect={plannerWeek.selectDay}
+                                refeedDays={refeedDays}
                             />
                         )}
                     />
@@ -181,6 +182,7 @@ const DietScreen = (): ReactElement => {
                         onChangeView={setTargetView}
                         totals={isWeekView ? weekTotals.average : sumDay(day.plan)}
                         targets={isWeekView ? averageTargets(week.map(weekDay => targetsOn(weekDay.date))) : targetsOn(selectedDate)}
+                        isRefeed={!isWeekView && refeedDays.includes(selectedDate)}
                         calorieTolerance={calorieTolerance}
                         eaten={isWeekView ? weekState : dayState}
                         onToggleEaten={isWeekView ? handleWeekCheck : () => { void day.setDayEaten(dayState !== 'all'); }}

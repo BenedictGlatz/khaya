@@ -67,6 +67,14 @@ export const BODY_FAT_MAX_AGE_DAYS = 90;
 /** Carbs to eat at least in a day, in g (#318): the usual reference for the brain's glucose need. */
 export const MINIMUM_CARBS_GRAMS = 130;
 
+/** Refeed days (#446): how many days of cut earn how many, how many can be saved, and how many fall into any seven days. */
+export const REFEED_EARN_CUT_DAYS = 14;
+export const REFEED_DAYS_EARNED = 2;
+export const MAX_SAVED_REFEED_DAYS = 7;
+export const REFEED_MAX_PER_WEEK = 2;
+/** How many days ahead can be chosen as refeed days, today included. */
+export const REFEED_CHOICE_DAYS = 14;
+
 /** Portions eaten by a planned meal entry when the user has not said otherwise. */
 export const DEFAULT_SERVINGS_EATEN = 1;
 

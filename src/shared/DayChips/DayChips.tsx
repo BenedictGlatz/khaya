@@ -27,6 +27,10 @@ export interface DayChip {
     label: string;
     /** A dot under the name, e.g. for a day that already holds something. */
     marked?: boolean;
+    /** What a screen reader says instead of the name. */
+    accessibilityLabel?: string;
+    /** Faint and not to be tapped. */
+    disabled?: boolean;
     testID?: string;
 }
 
@@ -63,10 +67,12 @@ const DayChips = ({ days, selected, onSelect, size = DEFAULT_SIZE, role = 'radio
                 return (
                     <TouchableOpacity
                         key={day.value}
-                        style={[styles.chip, chipShape, isSelected ? styles.chipSelected : null]}
+                        style={[styles.chip, chipShape, isSelected ? styles.chipSelected : null, day.disabled ? styles.chipDisabled : null]}
                         onPress={() => onSelect(day.value)}
+                        disabled={day.disabled}
+                        accessibilityLabel={day.accessibilityLabel}
                         accessibilityRole={role}
-                        accessibilityState={role === 'checkbox' ? { checked: isSelected } : { selected: isSelected }}
+                        accessibilityState={{ ...(role === 'checkbox' ? { checked: isSelected } : { selected: isSelected }), ...(day.disabled ? { disabled: true } : {}) }}
                         testID={day.testID}
                     >
                         <Text style={[styles.name, isSelected ? styles.nameSelected : null]}>{day.label}</Text>
@@ -93,6 +99,9 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     chipSelected: {
         backgroundColor: colors.primary,
         borderColor: colors.primary,
+    },
+    chipDisabled: {
+        opacity: 0.35,
     },
     name: {
         fontFamily: FONT_FAMILY.body800,

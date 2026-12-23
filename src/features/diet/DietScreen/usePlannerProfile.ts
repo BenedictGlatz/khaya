@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { loadUserProfile, getLatestWeight, loadAllDishes, loadAllIngredients, loadWeightHistory, loadDayActivities } from '@core/storage';
 import type { Dish, ISODate, Ingredient, UserProfile } from '@core/storage/types';
-import { FALLBACK_TARGETS, currentBodyFat, dailyTargets, normalizeProfileSettings } from '@core/calculations';
+import { FALLBACK_TARGETS, activeRefeedDays, currentBodyFat, dailyTargets, normalizeProfileSettings } from '@core/calculations';
 import type { DailyTargets, DayActivity } from '@core/calculations';
 import { createLogger } from '@core/logger';
 import { DEFAULT_WEEK_START_DAY, toLocalISODate, toWeekStartDay } from '@core/utils/dates';
@@ -15,6 +15,8 @@ export interface PlannerProfile {
     weekStartDay: number;
     /** A day's targets in the current goal phase; they differ with the day's activity (#401). */
     targetsOn: (date: ISODate) => DailyTargets;
+    /** The cut's refeed days (#446), taken and planned. */
+    refeedDays: ISODate[];
     /** How far off the calorie target still counts as a hit, in kcal. */
     calorieTolerance: number;
     /** Every dish, for the dish picker. */
@@ -70,6 +72,7 @@ export const usePlannerProfile = (): PlannerProfile => {
     return {
         weekStartDay: profile ? toWeekStartDay(settings.weekStartDay) : DEFAULT_WEEK_START_DAY,
         targetsOn,
+        refeedDays: activeRefeedDays(settings),
         calorieTolerance: settings.rangeLimiters[settings.goalPhase],
         dishes,
         ingredients,

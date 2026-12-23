@@ -12,6 +12,7 @@ import { useTranslations } from '@i18n/useTranslations';
 import Card from '@shared/Card';
 import ArcGauge from '@shared/ArcGauge';
 import MacroBars from '@shared/MacroBars';
+import Tag from '@shared/Tag';
 import SegmentedControl from '@shared/SegmentedControl';
 import EatenCheckbox from '@features/diet/EatenCheckbox';
 import { targetStatus } from '@features/diet/plannerTotals';
@@ -31,6 +32,8 @@ export interface PlanTargetCardProps {
     /** What is planned: for the day, or the week's daily average. */
     totals: MacroTotals;
     targets: DailyTargets;
+    /** The shown day is a refeed day (#446), so its target is higher. */
+    isRefeed?: boolean;
     /** How far off the calorie target still counts as a hit, in kcal. */
     calorieTolerance: number;
     /** How many of the shown meals are ticked off; 'empty' shows no tick button. */
@@ -47,7 +50,7 @@ export interface PlanTargetCardProps {
  * @param props - Component props, see {@link PlanTargetCardProps}
  * @returns The card
  */
-const PlanTargetCard = ({ view, onChangeView, totals, targets, calorieTolerance, eaten, onToggleEaten }: PlanTargetCardProps): ReactElement => {
+const PlanTargetCard = ({ view, onChangeView, totals, targets, isRefeed = false, calorieTolerance, eaten, onToggleEaten }: PlanTargetCardProps): ReactElement => {
     const { colors } = useTheme();
     const { t, language } = useTranslations(strings);
     const styles = createStyles(colors);
@@ -88,6 +91,7 @@ const PlanTargetCard = ({ view, onChangeView, totals, targets, calorieTolerance,
                     tone="quiet"
                 />
             </View>
+            {isRefeed ? <View style={styles.refeed}><Tag label={t('refeed')} tone="accent" testID="planner-refeed" /></View> : null}
 
             <ArcGauge filled={bar.filled} over={bar.over} footer={tickPill}>
                 <Text style={styles.calories} testID="planner-calories">{number(calories)}</Text>
@@ -108,6 +112,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'center',
         marginBottom: 22,
+    },
+    // Drawn up into the room below the switch.
+    refeed: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        marginTop: -8,
+        marginBottom: 12,
     },
     calories: {
         fontFamily: FONT_FAMILY.display700,

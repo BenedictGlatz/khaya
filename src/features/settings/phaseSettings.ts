@@ -52,6 +52,8 @@ export interface EditableSettings {
     smartTracker: SmartTrackerSettings;
     /** The phases planned after the current one (#333). */
     plannedPhases: PlannedPhase[];
+    /** Whether a cut earns refeed days (#446). */
+    refeedOn: boolean;
 }
 
 /** A change to the stored settings; percents and limiters may name a single phase. */
@@ -65,6 +67,7 @@ export interface SettingsChange {
     proteinPerKg?: Partial<PerPhase<number>>;
     smartTracker?: SmartTrackerSettings;
     plannedPhases?: PlannedPhase[];
+    refeedOn?: boolean;
 }
 
 /**
@@ -84,6 +87,7 @@ export const toEditableSettings = (settings: RawProfileSettings | null | undefin
         proteinPerKg: normalized.proteinPerKg,
         smartTracker: normalizeSmartTracker(normalized.smartTracker),
         plannedPhases: normalizePlannedPhases(normalized.plannedPhases),
+        refeedOn: normalized.refeedOn === true,
     };
 };
 

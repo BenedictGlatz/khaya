@@ -108,6 +108,7 @@ Goal: the owner talks to Claude in the Claude app and the meal plan changes. See
 - ✅ Deleting ingredients (#217): `delete_ingredients`, refused while a dish uses one.
 - ✅ Planning habits (#234): `list_dishes` tells in which meals each dish is usually planned, and when last.
 - ✅ Planning notes (#233): Settings → Claude, handed to Claude with the instructions; `get_planning_notes`, `update_planning_notes`.
+- ✅ Refeed days in a cut (#446): `set_refeed_days`, and `get_targets` with what is saved.
 - ✅ Goal phase (#223): `set_phase`, with the daily kcal before and after.
 - ✅ Weight history (#222): `get_weight_history`, with the trend in kg per week.
 - ✅ Check-off (#221): `check_meal`, one meal or a whole slot.

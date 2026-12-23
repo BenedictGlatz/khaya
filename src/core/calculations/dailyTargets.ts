@@ -16,6 +16,8 @@ import { activityHoursFor } from './activityWeek';
 import type { TargetDay } from './activityWeek';
 import { calculateKatchMcArdleBMR, fatFreeMass } from './bodyFat';
 import { normalizeSmartTracker, trackerKcal } from './smartTracker';
+import { activeRefeedDays } from './refeed';
+import { CALORIES_PER_GRAM } from '@core/constants';
 import type { UserProfile } from '@core/storage/types';
 
 /** The day's calorie target in kcal, and the least grams of each macro to eat (#318). */
@@ -68,7 +70,8 @@ export const profileTdee = (
 };
 
 /**
- * The day's targets for a phase.
+ * The day's targets for a phase. On a refeed day of a cut (#446) they are the day's TDEE, the
+ * kcal above the cut as carbs.
  * @param profile - The stored profile, or null before setup
  * @param weight - Current body weight in kg, or null when unknown
  * @param phase - The goal phase the user is in
@@ -90,5 +93,8 @@ export const dailyTargets = (
     // The smart tracker's change (#316) adds to the manual offset; the 1200 kcal floor applies to both.
     const offset = (profile.kcalAdjustment ?? 0) + trackerKcal(normalizeSmartTracker(settings.smartTracker), phase);
     const calories = calculateTargetCalories(tdee, phase, offset, settings.phasePercents);
-    return { calories, ...calculateMacros(calories, weight, phase, bodyFatPercent, settings.proteinPerKg[phase]) };
+    const targets = { calories, ...calculateMacros(calories, weight, phase, bodyFatPercent, settings.proteinPerKg[phase]) };
+    if (phase !== 'cut' || !day || !activeRefeedDays(settings).includes(day.date)) return targets;
+    const extra = Math.max(0, Math.round(tdee + (profile.kcalAdjustment ?? 0)) - calories);
+    return { ...targets, calories: calories + extra, carbs: targets.carbs + Math.floor(extra / CALORIES_PER_GRAM.carbs) };
 };

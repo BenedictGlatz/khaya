@@ -13,6 +13,7 @@ import { PLAN_CALORIE_TOLERANCE } from '@core/constants';
 import type { ISODate, UserProfile } from '@core/storage/types';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
 import { mealPrepsIn } from './mealPrepTools';
+import { refeedForClaude } from './refeedTools';
 import { MAX_PLAN_DAYS, getWeekPlan, currentBody } from './readTools';
 import { dateArgument, numberArgument } from './toolInput';
 import type { ToolArguments } from './toolInput';
@@ -86,15 +87,18 @@ export const loadTargets = async (context: ToolContext): Promise<UserTargets> =>
  */
 export const getTargets = async (context: ToolContext): Promise<unknown> => {
     const { goalPhase, targets, weekdayTypes, plannerCalorieTolerance, weight, bodyFat, profileComplete, profile } = await loadTargets(context);
-    // Each weekday's targets as planned, without a day the user changed.
+    // Each weekday's targets as planned, without a day the user changed or made a refeed day.
+    const usual = profile && { ...profile, settings: { ...normalizeProfileSettings(profile.settings), refeedDays: [] } };
+    const refeed = profile && refeedForClaude(profile, toLocalISODate(new Date(context.now())));
     const byWeekday = weekdayTypes?.map((dayType, weekday) => {
         const date = toLocalISODate(addDays(fromLocalISODate(ANY_SUNDAY), weekday));
-        return { weekday: WEEKDAY_NAMES[weekday], dayType, ...dailyTargets(profile, weight, goalPhase, bodyFat, { date }) };
+        return { weekday: WEEKDAY_NAMES[weekday], dayType, ...dailyTargets(usual, weight, goalPhase, bodyFat, { date }) };
     });
     return {
         goalPhase,
         ...targets,
         ...(byWeekday ? { byWeekday } : {}),
+        ...(refeed ? { refeed } : {}),
         calorieTolerance: PLAN_CALORIE_TOLERANCE,
         plannerCalorieTolerance,
         weight,
@@ -217,7 +221,8 @@ export const TARGET_TOOLS: readonly Tool[] = [
             + 'colours a day. The calorie target already holds the change of the app\'s smart calorie target, which '
             + 'follows the weight trend. With `byWeekday` the user\'s weekdays differ (training, rest or normal): plan each '
             + 'day by its own targets there; the ones at the top are the average day. check_plan_targets knows a day the user '
-            + 'changed.',
+            + 'changed. With `refeed` the user earns refeed days in the cut (set_refeed_days); on the `planned` ones the target is '
+            + 'maintenance, the extra as carbs, and check_plan_targets names it.',
         inputSchema: NO_ARGUMENTS,
         annotations: { readOnlyHint: true },
         run: getTargets,

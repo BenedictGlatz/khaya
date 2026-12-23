@@ -15,6 +15,7 @@ export default defineTranslations('PlanTargetCard', {
         untickDay: 'Reopen day',
         tickWeek: 'Tick off week',
         untickWeek: 'Reopen week',
+        refeed: 'Refeed day',
     },
     de: {
         day: 'Tagesziel',
@@ -29,5 +30,6 @@ export default defineTranslations('PlanTargetCard', {
         untickDay: 'Tag wieder öffnen',
         tickWeek: 'Woche abhaken',
         untickWeek: 'Woche wieder öffnen',
+        refeed: 'Refeed-Tag',
     },
 });

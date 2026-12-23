@@ -7,6 +7,7 @@ import { calculateTargetCalories, normalizeProfileSettings } from './calculation
 import type { GoalPhase } from './calculations';
 import { profileTdee } from './dailyTargets';
 import { KCAL_PER_KG, normalizeSmartTracker, rateKgPerWeek } from './smartTracker';
+import { countRefeedDays } from './refeed';
 import type { DatedPhase } from './plannedPhases';
 import { MINIMUM_TARGET_CALORIES } from '@core/constants';
 import { addDays, daysBetween, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
@@ -67,6 +68,8 @@ export interface ForecastInput {
     paceOf: PaceOf;
     /** How many days from today it reaches at most. */
     days: number;
+    /** The current phase's refeed days (#446), which change nothing. */
+    refeedDays?: readonly ISODate[];
 }
 
 /**
@@ -76,7 +79,7 @@ export interface ForecastInput {
  * @param input - The start, the phases and their pace
  * @returns The points, starting with the start itself; empty when there is nothing to forecast
  */
-export const forecastWeight = ({ from, today, phase, phaseEnd, planned, paceOf, days }: ForecastInput): ForecastPoint[] => {
+export const forecastWeight = ({ from, today, phase, phaseEnd, planned, paceOf, days, refeedDays = [] }: ForecastInput): ForecastPoint[] => {
     const todayKey = toLocalISODate(today);
     // The phases as last days. An overrun phase gives way to the plan today, or goes on for a while.
     const phases = planned.map(entry => ({ phase: entry.phase, end: toLocalISODate(entry.end) }));
@@ -88,6 +91,7 @@ export const forecastWeight = ({ from, today, phase, phaseEnd, planned, paceOf, 
     const points: ForecastPoint[] = [{ ...from, phaseEnd: false }];
     let { weight } = from;
     let index = 0;
+    let previousDate = from.date;
     for (let day = 1; ; day += 1) {
         const date = toLocalISODate(addDays(fromLocalISODate(from.date), day));
         while (index < phases.length && date > (phases[index]?.end ?? '')) index += 1;
@@ -95,7 +99,9 @@ export const forecastWeight = ({ from, today, phase, phaseEnd, planned, paceOf, 
         if (!current || date > horizon) break;
         const pace = paceOf(current.phase, weight);
         if (pace === null) return [];
-        weight += pace / DAYS_PER_WEEK;
+        // The scale shows in the morning what the day before did.
+        if (!refeedDays.includes(previousDate)) weight += pace / DAYS_PER_WEEK;
+        previousDate = date;
         const isPhaseEnd = date === current.end;
         if (isPhaseEnd || date === horizon || day % DAYS_PER_WEEK === 0) points.push({ date, weight, phaseEnd: isPhaseEnd });
     }
@@ -143,7 +149,7 @@ const median = (values: readonly number[]): number => {
  * @returns The points, oldest first; empty without weigh-ins or a pace
  */
 export const weightPlanLine = ({ weighIns, phaseStart, chartStart, ...ahead }: PlanLineInput): ForecastPoint[] => {
-    const { today, phase, paceOf } = ahead;
+    const { today, phase, paceOf, refeedDays = [] } = ahead;
     const todayKey = toLocalISODate(today);
     const phaseStartKey = phaseStart ? toLocalISODate(phaseStart) : chartStart;
     const start = [phaseStartKey, todayKey].sort()[0] ?? todayKey;
@@ -159,7 +165,8 @@ export const weightPlanLine = ({ weighIns, phaseStart, chartStart, ...ahead }: P
     // What the plan has changed between a day and today; before the phase it changed nothing.
     const changeUntilToday = (date: ISODate): number => {
         const from = date < start ? start : date;
-        return (pace / DAYS_PER_WEEK) * daysBetween(fromLocalISODate(from), today);
+        const days = daysBetween(fromLocalISODate(from), today) - countRefeedDays(refeedDays, from, todayKey);
+        return (pace / DAYS_PER_WEEK) * days;
     };
     const weightToday = median(anchors.map(entry => entry.weight + changeUntilToday(entry.date)));
 
@@ -171,6 +178,6 @@ export const weightPlanLine = ({ weighIns, phaseStart, chartStart, ...ahead }: P
     const reach = start < monthAgo ? start : monthAgo;
     const lineStart = reach < chartStart ? chartStart : reach;
     if (lineStart >= todayKey) return line.length > 1 ? line : [];
-    const daysToToday = daysBetween(fromLocalISODate(lineStart), today);
+    const daysToToday = daysBetween(fromLocalISODate(lineStart), today) - countRefeedDays(refeedDays, lineStart, todayKey);
     return [{ date: lineStart, weight: weightToday - (pace / DAYS_PER_WEEK) * daysToToday, phaseEnd: false }, ...line];
 };

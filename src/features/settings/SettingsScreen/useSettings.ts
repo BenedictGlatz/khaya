@@ -45,6 +45,8 @@ export interface SettingsState {
     /** The phases planned after the current one, and the last day of the current one (#333). */
     plannedPhases: PlannedPhase[];
     phaseEnd: Date;
+    /** Whether a cut earns refeed days (#446). */
+    refeedOn: boolean;
     /** Current body weight in kg, for the paces in % and kg; null before the first. */
     weight: number | null;
     /** The user's TDEE, or null while the profile or a weigh-in is missing. */
@@ -60,6 +62,7 @@ export interface SettingsState {
     /** One tap on a phase's protein − or +, stored at once. */
     stepProtein: (phase: GoalPhase, direction: 1 | -1) => void;
     setPlannedPhases: (planned: PlannedPhase[]) => void;
+    setRefeedOn: (isOn: boolean) => void;
     setTrackerMode: (mode: TrackerMode) => void;
     /** One tap on a phase's pace − or +, stored at once. */
     stepTrackerRate: (phase: GoalPhase, direction: 1 | -1) => void;
@@ -103,6 +106,7 @@ export const useSettings = (): SettingsState => {
     const [proteinPerKg, setProteinPerKg] = useState<PerPhase<number>>(() => normalizeProteinPerKg(null));
     const [smartTracker, setSmartTracker] = useState<SmartTrackerSettings>(() => normalizeSmartTracker(null));
     const [plannedPhases, setPlannedPhasesState] = useState<PlannedPhase[]>([]);
+    const [refeedOn, setRefeedOnState] = useState(false);
     const [fallbackEnd] = useState(() => defaultPhaseRange(new Date()).end);
     const [profile, setProfile] = useState<UserProfile | null>(null);
     const [latestWeight, setLatestWeight] = useState<WeightEntry | null>(null);
@@ -128,6 +132,7 @@ export const useSettings = (): SettingsState => {
             setProteinPerKg(settings.proteinPerKg);
             setSmartTracker(settings.smartTracker);
             setPlannedPhasesState(settings.plannedPhases);
+            setRefeedOnState(settings.refeedOn);
         };
         load().catch(error => logger.error('Error loading settings:', error));
         return () => {
@@ -191,6 +196,11 @@ export const useSettings = (): SettingsState => {
         void saveSettingsChange({ plannedPhases: planned });
     };
 
+    const setRefeedOn = (isOn: boolean): void => {
+        setRefeedOnState(isOn);
+        void saveSettingsChange({ refeedOn: isOn });
+    };
+
     const weight = latestWeight?.weight ?? profile?.weight ?? null;
 
     // The tracker is stored whole, so a change keeps its state and the other phases.
@@ -217,6 +227,7 @@ export const useSettings = (): SettingsState => {
         proteinPerKg,
         smartTracker,
         plannedPhases,
+        refeedOn,
         phaseEnd: readStoredDate(profile?.settings?.phaseEndDate, fallbackEnd),
         weight,
         tdee: userTdee(profile, latestWeight),
@@ -230,6 +241,7 @@ export const useSettings = (): SettingsState => {
         commitRange,
         stepProtein,
         setPlannedPhases,
+        setRefeedOn,
         setTrackerMode,
         stepTrackerRate,
         setTrackerUnit,

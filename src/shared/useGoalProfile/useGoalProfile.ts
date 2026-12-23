@@ -2,10 +2,10 @@ import { useCallback, useState } from 'react';
 import { loadUserProfile, getLatestWeight, loadWeightHistory, saveUserProfile, loadDayActivities, saveDayActivity } from '@core/storage';
 import type { ISODate, UserProfile } from '@core/storage/types';
 import {
-    DEFAULT_GOAL_PHASE, activeActivityWeek, activityHoursFor, dayTypeOn, sameActivityHours, currentBodyFat, datePlannedPhases, weightPlanLine, normalizePlannedPhases, phasePaces, startPlannedPhase, dailyTargets, normalizeProfileSettings, normalizeSmartTracker, resetTrackerChange,
+    DEFAULT_GOAL_PHASE, activeRefeedDays, addRefeed, activeActivityWeek, activityHoursFor, dayTypeOn, sameActivityHours, currentBodyFat, datePlannedPhases, weightPlanLine, normalizePlannedPhases, phasePaces, startPlannedPhase, dailyTargets, normalizeProfileSettings, normalizeSmartTracker, resetTrackerChange,
 } from '@core/calculations';
 import { fromLocalISODate, toLocalISODate } from '@core/utils/dates';
-import type { ActivityHours, DailyTargets, DayActivity, DayType, ForecastPoint, GoalPhase, WeighInPoint } from '@core/calculations';
+import type { ActivityHours, DailyTargets, DayActivity, DayType, ForecastPoint, GoalPhase, RefeedPlan, WeighInPoint } from '@core/calculations';
 import { createLogger } from '@core/logger';
 import { defaultPhaseRange, readStoredDate } from '@core/utils/phaseDates';
 import type { PhaseRange } from '@core/utils/phaseDates';
@@ -28,6 +28,14 @@ export interface TodaysActivity {
     reset: () => void;
 }
 
+/** The cut's refeed days (#446), and taking them; each change is stored at once. */
+export interface RefeedState {
+    plan: RefeedPlan;
+    /** Makes a day, or the seven days from it, refeed days. */
+    take: (date: ISODate, wholeWeek: boolean) => void;
+    takeBack: (date: ISODate) => void;
+}
+
 /** What {@link useGoalProfile} hands the dashboard. */
 export interface GoalProfile {
     profile: UserProfile | null;
@@ -41,6 +49,8 @@ export interface GoalProfile {
     targets: DailyTargets;
     /** Today's activity (#401, #420); null while the profile has no hours. */
     activity: TodaysActivity | null;
+    /** The refeed days; null while they are switched off or outside a cut. */
+    refeed: RefeedState | null;
     /** How many kcal off the target still count as on target, in the current phase (Settings → Profile & goals). */
     calorieTolerance: number;
     /** Start counts the day's planned meals as eaten, not only the ticked ones (Settings → General, #245). */
@@ -119,6 +129,8 @@ export const useGoalProfile = (): GoalProfile => {
     // belonged to the phase before (#316).
     const setPhase = async (next: GoalPhase): Promise<void> => {
         setPhaseState(next);
+        // Refeed days belong to their cut and expire with it (#446).
+        const refeed = next !== phase && profile?.settings.refeedDays !== undefined ? { refeedDays: [] } : {};
         const stored = profile?.settings.smartTracker;
         const tracker = next !== phase && stored !== undefined ? { smartTracker: resetTrackerChange(normalizeSmartTracker(stored)) } : {};
         // The phase planned next starts today and runs its planned weeks (#333).
@@ -127,12 +139,12 @@ export const useGoalProfile = (): GoalProfile => {
             const planned = { start: fromLocalISODate(started.start), end: fromLocalISODate(started.end) };
             setRange(planned);
             await storeSettings({
-                goalPhase: next, ...tracker, plannedPhases: started.plannedPhases,
+                goalPhase: next, ...tracker, ...refeed, plannedPhases: started.plannedPhases,
                 phaseStartDate: planned.start.toISOString(), phaseEndDate: planned.end.toISOString(),
             });
             return;
         }
-        await storeSettings({ goalPhase: next, ...tracker });
+        await storeSettings({ goalPhase: next, ...tracker, ...refeed });
     };
 
     const setPhaseStart = (date: Date): void => {
@@ -152,6 +164,7 @@ export const useGoalProfile = (): GoalProfile => {
             weighIns, chartStart, today, phase, planned, days,
             phaseStart: profile?.settings.phaseStartDate ? range.start : null, phaseEnd: range.end,
             paceOf: phasePaces(profile, weight, bodyFat),
+            refeedDays: activeRefeedDays(profile?.settings),
         });
     };
 
@@ -184,6 +197,16 @@ export const useGoalProfile = (): GoalProfile => {
         };
     };
 
+    const describeRefeed = (): RefeedState | null => {
+        if (phase !== 'cut' || profile?.settings.refeedOn !== true) return null;
+        const days = activeRefeedDays(profile.settings);
+        return {
+            plan: { start: toLocalISODate(range.start), end: toLocalISODate(range.end), today: today.date, days },
+            take: (date, wholeWeek) => { void storeSettings({ refeedDays: addRefeed(days, date, wholeWeek) }); },
+            takeBack: date => { void storeSettings({ refeedDays: days.filter(day => day !== date) }); },
+        };
+    };
+
     return {
         profile,
         weight,
@@ -192,6 +215,7 @@ export const useGoalProfile = (): GoalProfile => {
         range,
         targets,
         activity: describeActivity(),
+        refeed: describeRefeed(),
         calorieTolerance: normalizeProfileSettings(profile?.settings).rangeLimiters[phase],
         countsPlanned: profile?.settings.startCountsPlanned === true,
         caloriesFor: (other: GoalPhase) => dailyTargets(profile, weight, other, bodyFat, today).calories,

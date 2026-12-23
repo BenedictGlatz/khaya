@@ -51,6 +51,7 @@ after the conversation that produced it is gone.
 | [0043](0043-one-bottom-bar-above-all-pages.md) | One bottom bar above all pages | Accepted |
 | [0044](0044-sauna-as-its-own-card.md) | The sauna has its own card, and its water follows time and heat | Accepted |
 | [0045](0045-the-chameleon-licks-the-screen.md) | The chameleon licks the screen on a layer over the whole app, with sounds on the web | Accepted |
+| [0046](0046-refeed-days-earned-in-a-cut.md) | Refeed days are earned in a cut, saved up and spent | Accepted |
 
 ## Writing one
 

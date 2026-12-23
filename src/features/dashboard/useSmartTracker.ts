@@ -3,6 +3,7 @@ import { getLatestWeight, loadStressLevels, loadUserProfile, loadWeightHistory, 
 import type { ISODate, UserProfile } from '@core/storage/types';
 import {
     TREND_WINDOW_DAYS,
+    activeRefeedDays,
     applyTrackerChange,
     dismissTrackerChange,
     normalizeProfileSettings,
@@ -91,6 +92,7 @@ export const useSmartTracker = (today: ISODate, onTargetChanged: () => Promise<v
                 stress,
                 today,
                 weightKg: latest?.weight ?? profile.weight ?? 0,
+                refeedDays: activeRefeedDays(settings),
             });
 
             // Automatic: the change is made at once, and Start says what changed.

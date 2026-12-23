@@ -26,6 +26,11 @@ describe('forecastWeight', () => {
         expect(ends.map(point => Number(point.weight.toFixed(1)))).toEqual([78.6, 78.6, 79.3]);
     });
 
+    it('loses nothing on refeed days (#446)', () => {
+        const points = forecast({ refeedDays: ['2026-12-26', '2026-12-27'] });
+        expect(points[2]?.weight).toBeCloseTo(78.8);
+    });
+
     it('stops at the horizon', () => {
         const points = forecast({ days: 10 });
         expect(points[points.length - 1]).toMatchObject({ date: '2027-01-01', phaseEnd: false });
@@ -94,6 +99,19 @@ describe('weightPlanLine (#398)', () => {
     it('is empty without weigh-ins or a pace', () => {
         expect(line({ weighIns: [] })).toEqual([]);
         expect(line({ paceOf: () => null })).toEqual([]);
+    });
+});
+
+describe('weightPlanLine with refeed days (#446)', () => {
+    it('expects no loss on them in the past either', () => {
+        // 0.1 kg a day over ten days, of which two were refeed days.
+        const weighIns = [{ date: '2026-12-12', weight: 80.8 }];
+        const points = weightPlanLine({
+            weighIns, chartStart: '2026-12-12', today: TODAY, phase: 'cut', planned: [], days: 14, paceOf,
+            phaseStart: new Date(2026, 11, 12), phaseEnd: new Date(2027, 0, 5), refeedDays: ['2026-12-19', '2026-12-20'],
+        });
+        expect(points[0]?.weight).toBeCloseTo(80.8);
+        expect(points[1]?.weight).toBeCloseTo(80);
     });
 });
 

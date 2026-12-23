@@ -56,6 +56,20 @@ describe('useGoalProfile', () => {
         expect(result.current.weight).toBe(72);
     });
 
+    it('takes a refeed day of a cut, and drops it with the phase (#446)', async () => {
+        jest.mocked(loadUserProfile).mockResolvedValue({ ...storedProfile, settings: { ...storedProfile.settings, refeedOn: true } });
+        const { result } = renderHook(() => useGoalProfile());
+        await act(async () => { await result.current.reload(); });
+        const before = result.current.targets.calories;
+        const today = result.current.refeed?.plan.today ?? '';
+        await act(async () => { result.current.refeed?.take(today, false); });
+        expect(result.current.refeed?.plan.days).toEqual([today]);
+        expect(result.current.targets.calories).toBeGreaterThan(before);
+        await act(async () => { await result.current.setPhase('bulk'); });
+        expect(result.current.refeed).toBeNull();
+        expect(saveUserProfile).toHaveBeenLastCalledWith(expect.objectContaining({ settings: expect.objectContaining({ refeedDays: [] }) }));
+    });
+
     it('stores a phase change in the settings', async () => {
         jest.mocked(loadUserProfile).mockResolvedValue(storedProfile);
         const { result } = renderHook(() => useGoalProfile());

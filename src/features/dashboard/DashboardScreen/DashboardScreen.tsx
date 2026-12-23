@@ -180,6 +180,7 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                                 caloriesFor={dashboard.caloriesFor}
                                 onStartDateChange={dashboard.setPhaseStart}
                                 onEndDateChange={dashboard.setPhaseEnd}
+                                refeed={dashboard.refeed}
                             />
                         </SuctionPiece>
                         {hasSmartTargetNote(tracker.suggestion, tracker.unseenChange) ? (
