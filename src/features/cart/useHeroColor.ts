@@ -17,7 +17,7 @@ import { shownShareValue } from '@shared/pageTint';
 export const useHeroColor = (): Animated.AnimatedInterpolation<string> => {
     const { colors } = useTheme();
     return useMemo(
-        () => shownShareValue(TAB_ROUTES.cart).interpolate({
+        () => shownShareValue(TAB_ROUTES.pantry).interpolate({
             inputRange: [0, 1],
             outputRange: [colors.background, colors.primary],
         }),

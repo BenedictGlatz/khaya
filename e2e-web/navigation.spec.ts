@@ -11,7 +11,7 @@ test('the bottom bar opens every tab', async ({ page }) => {
     await openTab(page, 'home', 'screen-dashboard');
 });
 
-// The bar's default order: planner, cart, home, dishes, ingredients.
+// The bar's default order: planner, home, dishes, pantry.
 test('a sideways swipe moves to the neighbouring tab and back', async ({ page }) => {
     await openApp(page);
     const width = page.viewportSize()?.width ?? 390;
@@ -20,7 +20,7 @@ test('a sideways swipe moves to the neighbouring tab and back', async ({ page })
     await swipe(page, page.getByTestId('screen-dishes'), width * 0.6, { from: 0.2 });
     await expect(page.getByTestId('screen-dashboard')).toBeInViewport({ ratio: 0.9 });
     await swipe(page, page.getByTestId('screen-dashboard'), width * 0.6, { from: 0.2 });
-    await expect(page.getByTestId('screen-cart')).toBeInViewport({ ratio: 0.9 });
+    await expect(page.getByTestId('screen-diet')).toBeInViewport({ ratio: 0.9 });
 });
 
 // The meal chips on Dishes keep a sideways swipe to themselves (#342).
@@ -106,13 +106,13 @@ test('a swipe that starts on the chameleon still turns to the next tab (#364)', 
     await chameleon.scrollIntoViewIfNeeded();
     const width = page.viewportSize()?.width ?? 390;
     await swipe(page, chameleon, width * 0.6);
-    await expect(page.getByTestId('screen-cart')).toBeInViewport({ ratio: 0.9 });
+    await expect(page.getByTestId('screen-diet')).toBeInViewport({ ratio: 0.9 });
 });
 
 // Leaving the settings always slid to the right, and the pager moved on its own underneath (#396).
 for (const { tab, screen, side } of [
     { tab: 'dishes', screen: 'screen-dishes', side: 1 },
-    { tab: 'cart', screen: 'screen-cart', side: -1 },
+    { tab: 'planner', screen: 'screen-diet', side: -1 },
 ]) {
     test(`from the settings, ${tab} comes in from its own side (#396)`, async ({ page }) => {
         await openApp(page);

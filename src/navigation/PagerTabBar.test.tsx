@@ -15,7 +15,7 @@ const SAFE_AREA = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { to
 // The bar only reads the routes, the focused index and the pager position, and calls navigate.
 const renderBar = (focused: string) => {
     const navigation = { navigate: jest.fn() };
-    const names = ['Diet', 'Cart', 'Dashboard', 'Dishes', 'Ingredients'];
+    const names = ['Diet', 'Pantry', 'Dashboard', 'Dishes'];
     const state = { index: names.indexOf(focused), routes: names.map(name => ({ key: name, name })) };
     let positionListener: (event: { value: number }) => void = () => undefined;
     const position = {
@@ -60,17 +60,17 @@ describe('PagerTabBar', () => {
     });
 
     it('highlights the tab whose screen is on display', () => {
-        const { getByTestId } = renderBar('Cart');
-        expect(isHighlighted(getByTestId('tab-cart'))).toBe(true);
+        const { getByTestId } = renderBar('Pantry');
+        expect(isHighlighted(getByTestId('tab-pantry'))).toBe(true);
         expect(isHighlighted(getByTestId('tab-home'))).toBe(false);
     });
 
     it('blends the strip under the status bar into the cart\'s tint as a swipe moves towards it', () => {
-        act(() => setRouteTint('Cart', '#B5E550'));
+        act(() => setRouteTint('Pantry', '#B5E550'));
         const { movePager } = renderBar('Diet');
         // Elsewhere the theme's background (dark by default), always set so iOS reads each change.
         expect(setPageTint).toHaveBeenLastCalledWith('#131210');
-        const cartShown = renderHook(() => useShownShare('Cart'));
+        const cartShown = renderHook(() => useShownShare('Pantry'));
         expect(cartShown.result.current).toBe(0);
         movePager(0.5);
         expect(setPageTint).toHaveBeenLastCalledWith('#647c30');
@@ -80,6 +80,6 @@ describe('PagerTabBar', () => {
         expect(setPageTint).toHaveBeenLastCalledWith('#b5e550');
         movePager(1.75);
         expect(setPageTint).toHaveBeenLastCalledWith('#3c4720');
-        act(() => setRouteTint('Cart', null));
+        act(() => setRouteTint('Pantry', null));
     });
 });

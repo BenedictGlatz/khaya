@@ -114,6 +114,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Ingredients and shopping list share one tab, *Pantry*, with a switch at the top. It opens on what you looked at last, and on the list on your shopping day. A bar you have sorted keeps its order (#448).
 - The loading screen turns from the lime of the app icon to your accent colour before the app opens, through the colours in between (#435).
 - The compact caffeine tile says *Bed any time* instead of a text too long for it (#431).
 - The bottom bar stands still while the settings, the profile and the weight log slide in and out; the weight log has it now too (#429).

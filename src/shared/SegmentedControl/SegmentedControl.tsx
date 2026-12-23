@@ -10,6 +10,8 @@ import HapticTap, { withTapFeedback } from '@shared/HapticTap';
 // Sizes from the design: a raised strip holding the options, the chosen one filled.
 const OPTION_HEIGHT = 38;
 const STRIP_PADDING = 3;
+// The strip on a surface in the accent colour, as the bar of the shopping list's header.
+const STRIP_ON_ACCENT = 'rgba(0, 0, 0, 0.16)';
 
 /** One choice of a {@link SegmentedControl}. */
 export interface SegmentOption<Value extends string> {
@@ -25,8 +27,11 @@ export interface SegmentedControlProps<Value extends string> {
     onSelect: (value: Value) => void;
     /** Stretch over the whole width, each option an equal share. */
     stretch?: boolean;
-    /** `quiet`: the chosen option is raised on the card's colour instead of filled with the accent. */
-    tone?: 'accent' | 'quiet';
+    /**
+     * `quiet`: the chosen option is raised on the card's colour instead of filled with the accent.
+     * `onAccent`: for a surface in the accent colour, the chosen option filled with its text colour.
+     */
+    tone?: 'accent' | 'quiet' | 'onAccent';
 }
 
 /**
@@ -38,22 +43,25 @@ export interface SegmentedControlProps<Value extends string> {
 const SegmentedControl = <Value extends string>({ options, selected, onSelect, stretch = false, tone = 'accent' }: SegmentedControlProps<Value>): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
+    const looks = {
+        accent: { strip: null, selected: styles.optionSelected, selectedText: styles.textSelected, text: null },
+        quiet: { strip: null, selected: styles.optionQuiet, selectedText: styles.textQuiet, text: null },
+        onAccent: { strip: styles.stripOnAccent, selected: styles.optionOnAccent, selectedText: styles.textSelectedOnAccent, text: styles.textSelected },
+    }[tone];
     return (
-        <View style={[styles.strip, stretch ? styles.stripStretch : null]} accessibilityRole="tablist">
+        <View style={[styles.strip, looks.strip, stretch ? styles.stripStretch : null]} accessibilityRole="tablist">
             {options.map(option => {
                 const isSelected = option.value === selected;
-                const selectedLook = tone === 'quiet' ? styles.optionQuiet : styles.optionSelected;
-                const selectedText = tone === 'quiet' ? styles.textQuiet : styles.textSelected;
                 return (
                     <TouchableOpacity
                         key={option.value}
-                        style={[styles.option, stretch ? styles.optionStretch : null, isSelected ? selectedLook : null]}
+                        style={[styles.option, stretch ? styles.optionStretch : null, isSelected ? looks.selected : null]}
                         onPress={isSelected ? () => onSelect(option.value) : withTapFeedback(() => onSelect(option.value))}
                         accessibilityRole="tab"
                         accessibilityState={{ selected: isSelected }}
                         testID={option.testID}
                     >
-                        <Text style={[styles.text, isSelected ? selectedText : null]} numberOfLines={1}>{option.label}</Text>
+                        <Text style={[styles.text, isSelected ? looks.selectedText : looks.text]} numberOfLines={1}>{option.label}</Text>
                         {isSelected ? null : <HapticTap />}
                     </TouchableOpacity>
                 );
@@ -71,6 +79,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         backgroundColor: colors.surfaceLight,
         borderWidth: 1,
         borderColor: colors.line,
+    },
+    stripOnAccent: {
+        backgroundColor: STRIP_ON_ACCENT,
+        borderColor: 'transparent',
     },
     stripStretch: {
         alignSelf: 'stretch',
@@ -95,6 +107,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     textSelected: {
         color: colors.onPrimary,
+    },
+    optionOnAccent: {
+        backgroundColor: colors.onPrimary,
+    },
+    textSelectedOnAccent: {
+        color: colors.primary,
     },
     optionQuiet: {
         backgroundColor: colors.surface,

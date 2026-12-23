@@ -17,9 +17,8 @@ export const styles = StyleSheet.create({
     // Room under the last row; the groups' headers bring their own room above.
     listCard: { paddingTop: 4, paddingBottom: 8 },
 
-    loading: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-    loadingText: { ...TEXT.secondary },
-    // The page's title, and the chameleon's card right under it, as in the design.
+    loadingText: { ...TEXT.secondary, textAlign: 'center' },
+    // The pantry's switch, and the chameleon's card right under it, as in the design.
     empty: { flex: 1, paddingHorizontal: PAGE_PADDING, gap: 18 },
 
     footer: { paddingHorizontal: PAGE_PADDING, paddingVertical: 12 },

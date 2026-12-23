@@ -2,7 +2,7 @@ import type { Animated } from 'react-native';
 import type { TabId } from '@shared/BottomNav';
 import { coveredShift, exitSide, resetSlide, sideOfTab, slideTowards } from './slideDirection';
 
-const ORDER: TabId[] = ['planner', 'cart', 'home', 'dishes', 'ingredients'];
+const ORDER: TabId[] = ['planner', 'home', 'dishes', 'pantry'];
 const valueOf = (value: Animated.Value): number => (value as unknown as { __getValue: () => number }).__getValue();
 
 describe('slideDirection', () => {

@@ -11,7 +11,7 @@ appId: com.fitfuel.mobile
 - runFlow: subflows/open_with_profile.yaml
 - assertVisible:
     id: "screen-dashboard"
-# Finger to the left: the tab on the right of Home, Dishes, then Ingredients.
+# Finger to the left: the tab on the right of Home, Dishes, then Pantry.
 - retry:
     maxRetries: 1
     commands:
@@ -31,15 +31,15 @@ appId: com.fitfuel.mobile
             end: 15%, 45%
             duration: 800
         - assertVisible:
-            id: "screen-ingredients"
-# Ingredients is the last tab: another swipe to the left stays there.
+            id: "screen-pantry"
+# Pantry is the last tab: another swipe to the left stays there.
 - waitForAnimationToEnd
 - swipe:
     start: 85%, 45%
     end: 15%, 45%
     duration: 800
 - assertVisible:
-    id: "screen-ingredients"
+    id: "screen-pantry"
 # Finger to the right: back towards the start of the bar.
 - retry:
     maxRetries: 1

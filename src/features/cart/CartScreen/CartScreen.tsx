@@ -13,7 +13,8 @@ import Button from '@shared/Button';
 import Card from '@shared/Card';
 import HapticTap, { withTapFeedback } from '@shared/HapticTap';
 import EmptyState from '@shared/EmptyState';
-import ScreenHeader from '@shared/ScreenHeader';
+import PantryHeader from '@features/pantry/PantryHeader';
+import type { PantryViewProps } from '@features/pantry/pantryView';
 import CartHero, { CartStatusStrip } from '@features/cart/CartHero';
 import { useHeldSectionInPlace } from './useHeldSectionInPlace';
 import CartItemRow from '@features/cart/CartItemRow';
@@ -39,23 +40,22 @@ import TopFade from '@shared/TopFade';
 const STICKY_HEADER = [0];
 const LIST_PADDING_WITH_FOOTER = 16;
 const LIST_PADDING_WITHOUT_FOOTER = 40;
-// Extra room between the status bar and the hero's title.
-const HERO_ROOM_UNDER_STATUS_BAR = 12;
-// Above the title of the empty list, as on the other tabs.
+// Above the switch of the empty list, as on the other tabs.
 const HEADER_GAP = 16;
 
-// The cart's route in the tab pager, under which it asks for its tint.
-const CART_ROUTE = 'Cart';
+// The pantry's route in the tab pager, under which the list asks for its tint.
+const PANTRY_ROUTE = 'Pantry';
 
 /**
- * Shopping cart (#243): what the meals planned for the next seven days need,
+ * The shopping list, a view of the pantry (#243, #448): what the meals planned for the next seven days need,
  * minus the stock. An accent card says what it costs; one card lists what is
  * left to buy by store section, and what is ticked as in the cart; what the
  * stock covers is folded below. Ticked items can be bought, which adds their
  * packages to the stock.
+ * @param props - Component props, see {@link PantryViewProps}
  * @returns Rendered cart screen
  */
-const CartScreen = (): ReactElement => {
+const CartScreen = ({ isShown = true, onSelectView }: PantryViewProps): ReactElement => {
     const { colors, isDarkMode } = useTheme();
     const { t, language } = useTranslations(strings);
     const navigation = useNavigation();
@@ -91,6 +91,7 @@ const CartScreen = (): ReactElement => {
         useCallback(() => {
             reload();
         }, [reload]),
+        isShown,
     );
 
     // The hero runs up under the status bar. The cart needs no dark fade there:
@@ -98,14 +99,14 @@ const CartScreen = (): ReactElement => {
     // painted in the hero's colour instead (`CartStatusStrip`).
     const insets = useSafeAreaInsets();
     const topInset = insets.top + TOP_FADE_HEIGHT;
-    const showsHero = !cart.loading && cart.items.length > 0;
+    const showsHero = cart.items.length > 0;
     // iOS tints the status bar's edge from the page, not from the app: in the
     // green while the list's header shows, so no dark band fades into it.
-    const heroColor = showsHero ? colors.primary : null;
-    // The tab bar applies it while the cart is the page the pager shows.
+    const heroColor = showsHero && isShown ? colors.primary : null;
+    // The tab bar applies it while the pantry is the page the pager shows.
     useEffect(() => {
-        setRouteTint(CART_ROUTE, heroColor);
-        return () => setRouteTint(CART_ROUTE, null);
+        setRouteTint(PANTRY_ROUTE, heroColor);
+        return () => setRouteTint(PANTRY_ROUTE, null);
     }, [heroColor]);
 
     const handleConfirmPurchase = async (): Promise<void> => {
@@ -143,25 +144,22 @@ const CartScreen = (): ReactElement => {
     }
 
     const renderContent = (): ReactElement => {
-        if (cart.loading) {
-            return (
-                <View style={[styles.loading, { paddingTop: topInset }]}>
-                    <Text style={[styles.loadingText, { color: colors.textSecondary }]}>{t('common:loading')}</Text>
-                </View>
-            );
-        }
-
+        // Loading again keeps the list there is, so it does not blink.
         if (cart.items.length === 0) {
             return (
                 <View style={[styles.empty, { paddingTop: topInset + HEADER_GAP }]}>
-                    <ScreenHeader title={t('title')} />
-                    <EmptyState
-                        title={t('nothingToBuy')}
-                        message={t('nothingToBuySubtitle')}
-                        actionLabel={t('toPlanner')}
-                        onAction={() => navigation.navigate('Tabs', { screen: 'Diet' })}
-                        actionTestID="cart-to-planner"
-                    />
+                    <PantryHeader view="shopping" onSelectView={onSelectView} />
+                    {cart.loading ? (
+                        <Text style={[styles.loadingText, { color: colors.textSecondary }]}>{t('common:loading')}</Text>
+                    ) : (
+                        <EmptyState
+                            title={t('nothingToBuy')}
+                            message={t('nothingToBuySubtitle')}
+                            actionLabel={t('toPlanner')}
+                            onAction={() => navigation.navigate('Tabs', { screen: 'Diet' })}
+                            actionTestID="cart-to-planner"
+                        />
+                    )}
                 </View>
             );
         }
@@ -184,13 +182,13 @@ const CartScreen = (): ReactElement => {
                     {/* The header and its link stay at the top while the list scrolls under them (#343). */}
                     <View style={{ backgroundColor: colors.background }} testID="cart-sticky-header">
                         <CartHero
-                            title={t('title')}
+                            onSelectView={onSelectView}
                             dateRange={cart.dateRange}
                             totalCost={totalCost}
                             itemCount={cart.buyableItems.length}
                             checkedCount={cart.checkedItems.length}
                             onShare={cart.buyableItems.length > 0 ? handleShare : undefined}
-                            topInset={insets.top + HERO_ROOM_UNDER_STATUS_BAR}
+                            topInset={topInset}
                         />
                         {cart.buyableItems.length > 0 ? (
                             <TouchableOpacity style={styles.selectAll} onPress={withTapFeedback(cart.toggleAllChecked)} accessibilityRole="button" testID="cart-select-all">

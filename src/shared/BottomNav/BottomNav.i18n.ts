@@ -4,16 +4,14 @@ import { defineTranslations } from '@i18n/defineTranslations';
 export default defineTranslations('BottomNav', {
     en: {
         planner: 'Planner',
-        cart: 'Cart',
         home: 'Home',
         dishes: 'Dishes',
-        ingredients: 'Ingredients',
+        pantry: 'Pantry',
     },
     de: {
         planner: 'Planer',
-        cart: 'Einkauf',
         home: 'Start',
         dishes: 'Gerichte',
-        ingredients: 'Zutaten',
+        pantry: 'Vorrat',
     },
 });

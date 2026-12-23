@@ -20,7 +20,15 @@ appId: com.fitfuel.mobile
 - tapOn: ${output.name + ' bowl'}
 
 - tapOn:
-    id: "tab-cart"
+    id: "tab-pantry"
+# It opens on the list on the shopping day, else on the view shown last.
+- runFlow:
+    when:
+      visible:
+        id: "pantry-ingredients-to-shopping"
+    commands:
+      - tapOn:
+          id: "pantry-ingredients-to-shopping"
 - scrollUntilVisible:
     element: ${output.name}
 - tapOn: ${output.name}

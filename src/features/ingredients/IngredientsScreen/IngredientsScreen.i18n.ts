@@ -4,9 +4,7 @@ import { defineTranslations } from '@i18n/defineTranslations';
 export default defineTranslations('IngredientsScreen', {
     en: {
         noMatches: 'Nothing matches “{{search}}”',
-        title: 'Ingredients',
         add: 'Add ingredient',
-        subtitle: 'Your pantry, by shelf in the store',
         search: 'Search ingredients',
         emptyTitle: 'No ingredients yet',
         empty: 'Add what you cook with, with its values per 100 g.',
@@ -25,9 +23,7 @@ export default defineTranslations('IngredientsScreen', {
     },
     de: {
         noMatches: 'Nichts passt zu „{{search}}“',
-        title: 'Zutaten',
         add: 'Zutat hinzufügen',
-        subtitle: 'Dein Vorrat, nach Regal im Laden',
         search: 'Zutaten suchen',
         emptyTitle: 'Noch keine Zutaten',
         empty: 'Leg an, womit du kochst, mit den Werten pro 100 g.',

@@ -9,7 +9,7 @@ describe('CartHero', () => {
         const onShare = jest.fn();
         const { getByTestId } = render(
             <ThemeProvider>
-                <CartHero title="List" dateRange="19.12. – 25.12." totalCost={9.97} itemCount={4} checkedCount={2} onShare={onShare} />
+                <CartHero onSelectView={jest.fn()} dateRange="19.12. – 25.12." totalCost={9.97} itemCount={4} checkedCount={2} onShare={onShare} />
             </ThemeProvider>,
         );
         expect(getByTestId('cart-total')).toHaveTextContent('€9.97');
@@ -20,7 +20,7 @@ describe('CartHero', () => {
 
     it('leaves out the total and the share button while there is nothing to buy', () => {
         const { queryByTestId } = render(
-            <ThemeProvider><CartHero title="List" dateRange="" totalCost={0} itemCount={0} checkedCount={0} /></ThemeProvider>,
+            <ThemeProvider><CartHero onSelectView={jest.fn()} dateRange="" totalCost={0} itemCount={0} checkedCount={0} /></ThemeProvider>,
         );
         expect(queryByTestId('cart-total')).toBeNull();
         expect(queryByTestId('cart-share')).toBeNull();
@@ -28,11 +28,11 @@ describe('CartHero', () => {
 
     it('blends into the background as a swipe moves the list away, as the strip under the status bar does', () => {
         const { getByTestId } = render(
-            <ThemeProvider><CartHero title="List" dateRange="" totalCost={0} itemCount={0} checkedCount={0} /></ThemeProvider>,
+            <ThemeProvider><CartHero onSelectView={jest.fn()} dateRange="" totalCost={0} itemCount={0} checkedCount={0} /></ThemeProvider>,
         );
         // On display: the accent (dark theme).
         expect(getByTestId('cart-hero')).toHaveStyle({ backgroundColor: 'rgba(181, 229, 80, 1)' });
-        act(() => setShownShares(new Map([['Diet', 0.5], ['Cart', 0.5]])));
+        act(() => setShownShares(new Map([['Diet', 0.5], ['Pantry', 0.5]])));
         expect(getByTestId('cart-hero')).toHaveStyle({ backgroundColor: 'rgba(100, 124, 48, 1)' });
         act(() => setShownShares(new Map([['Diet', 1]])));
         expect(getByTestId('cart-hero')).toHaveStyle({ backgroundColor: 'rgba(19, 18, 16, 1)' });

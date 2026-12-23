@@ -1,6 +1,7 @@
 # 0015. The five bottom-bar screens live side by side in a pager
 
-- **Status:** Accepted; the bar is now drawn above all pages, see [ADR 0043](0043-one-bottom-bar-above-all-pages.md)
+- **Status:** Accepted; the shopping list and the ingredients share one tab since [ADR 0048](0048-one-pantry-tab.md);
+  the bar is now drawn above all pages, see [ADR 0043](0043-one-bottom-bar-above-all-pages.md)
 - **Date:** 2026-12-14
 
 ## Context

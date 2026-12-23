@@ -182,12 +182,20 @@ export const settled = async (target: Locator): Promise<void> => {
 /**
  * Opens a tab through the bottom bar, and waits until its screen has slid in.
  * @param page - The page
- * @param tab - The tab's id: home, planner, cart, dishes or ingredients
+ * @param tab - The tab's id: home, planner or dishes; or a view of the pantry: cart or ingredients
  * @param screen - The test id of the screen it shows
  */
 export const openTab = async (page: Page, tab: string, screen: string): Promise<void> => {
-    await page.getByTestId(`tab-${tab}`).click();
     const target = page.getByTestId(screen);
+    const isInPantry = tab === 'cart' || tab === 'ingredients';
+    await page.getByTestId(`tab-${isInPantry ? 'pantry' : tab}`).click();
+    if (isInPantry) {
+        // Which view it opens on depends on the weekday, so switch only when it is the other one.
+        await expect.poll(async () => Math.round((await page.getByTestId('screen-pantry').boundingBox())?.x ?? -1)).toBe(0);
+        if (!(await target.isVisible())) {
+            await page.getByTestId(tab === 'cart' ? 'pantry-ingredients-to-shopping' : 'pantry-shopping-to-ingredients').click();
+        }
+    }
     await expect.poll(async () => Math.round((await target.boundingBox())?.x ?? -1)).toBe(0);
 };
 

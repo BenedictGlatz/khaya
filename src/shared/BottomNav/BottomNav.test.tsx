@@ -21,27 +21,27 @@ describe('BottomNav', () => {
         jest.mocked(loadTabOrder).mockResolvedValue(null);
     });
 
-    it('shows all five tabs in the default order', async () => {
+    it('shows all tabs in the default order', async () => {
         const { getAllByRole } = renderWithTheme(<BottomNav />);
         const labels = getAllByRole('tab').map(node => node.props.accessibilityLabel);
-        expect(labels).toEqual(['planner', 'cart', 'home', 'dishes', 'ingredients'].map(label));
+        expect(labels).toEqual(['planner', 'home', 'dishes', 'pantry'].map(label));
         await waitFor(() => expect(loadTabOrder).toHaveBeenCalled());
     });
 
     it('shows the current tab as its icon only, its name for screen readers', async () => {
-        const { getByTestId } = renderWithTheme(<BottomNav activeTab="cart" />);
-        expect(activeLookOf(getByTestId('tab-cart-active-look'))).toBe(1);
+        const { getByTestId } = renderWithTheme(<BottomNav activeTab="pantry" />);
+        expect(activeLookOf(getByTestId('tab-pantry-active-look'))).toBe(1);
         expect(activeLookOf(getByTestId('tab-home-active-look'))).toBe(0);
-        expect(getByTestId('tab-cart').props.accessibilityState).toEqual({ selected: true });
+        expect(getByTestId('tab-pantry').props.accessibilityState).toEqual({ selected: true });
         await waitFor(() => expect(loadTabOrder).toHaveBeenCalled());
     });
 
     it('draws the active icon where the circle is, whatever tab it was told (#440)', async () => {
-        const { getByTestId, rerender } = renderWithTheme(<BottomNav activeTab="cart" indicatorPosition={new Animated.Value(2)} />);
+        const { getByTestId, rerender } = renderWithTheme(<BottomNav activeTab="pantry" indicatorPosition={new Animated.Value(1)} />);
         expect(activeLookOf(getByTestId('tab-home-active-look'))).toBe(1);
-        expect(activeLookOf(getByTestId('tab-cart-active-look'))).toBe(0);
+        expect(activeLookOf(getByTestId('tab-pantry-active-look'))).toBe(0);
         // Halfway between two tabs both are half turned.
-        rerender(<ThemeProvider><BottomNav activeTab="home" indicatorPosition={new Animated.Value(2.5)} /></ThemeProvider>);
+        rerender(<ThemeProvider><BottomNav activeTab="home" indicatorPosition={new Animated.Value(1.5)} /></ThemeProvider>);
         expect(activeLookOf(getByTestId('tab-home-active-look'))).toBeCloseTo(0.5);
         expect(activeLookOf(getByTestId('tab-dishes-active-look'))).toBeCloseTo(0.5);
         await waitFor(() => expect(loadTabOrder).toHaveBeenCalled());
@@ -68,27 +68,26 @@ describe('BottomNav', () => {
     it('reports the pressed tab', async () => {
         const onTabPress = jest.fn();
         const { getByText } = renderWithTheme(<BottomNav onTabPress={onTabPress} />);
-        fireEvent.press(getByText(label('cart')));
-        expect(onTabPress).toHaveBeenCalledWith('cart', ['planner', 'cart', 'home', 'dishes', 'ingredients']);
+        fireEvent.press(getByText(label('pantry')));
+        expect(onTabPress).toHaveBeenCalledWith('pantry', ['planner', 'home', 'dishes', 'pantry']);
         await waitFor(() => expect(loadTabOrder).toHaveBeenCalled());
     });
 
     it('restores a saved order and appends tabs the saved order lacks', async () => {
-        jest.mocked(loadTabOrder).mockResolvedValue(['home', 'cart', 'unknown-tab']);
+        jest.mocked(loadTabOrder).mockResolvedValue(['home', 'pantry', 'unknown-tab']);
         const { getAllByRole } = renderWithTheme(<BottomNav />);
         await waitFor(() => {
             const labels = getAllByRole('tab').map(node => node.props.accessibilityLabel);
-            expect(labels).toEqual(['home', 'cart', 'planner', 'dishes', 'ingredients'].map(label));
+            expect(labels).toEqual(['home', 'pantry', 'planner', 'dishes'].map(label));
         });
     });
 
     it('maps every tab to a screen', () => {
         expect(TAB_ROUTES).toEqual({
             planner: 'Diet',
-            cart: 'Cart',
             home: 'Dashboard',
             dishes: 'Dishes',
-            ingredients: 'Ingredients',
+            pantry: 'Pantry',
         });
     });
 });

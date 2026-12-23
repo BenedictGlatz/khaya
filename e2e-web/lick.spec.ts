@@ -24,7 +24,7 @@ const stroke = async (page: Page): Promise<void> => {
 };
 
 // Where the parts of the page stand, which must be the same before and after.
-const places = (page: Page) => Promise.all(['dashboard-settings', 'phase-selector', 'today-to-planner', 'weight-adjust', 'tab-home', 'tab-cart']
+const places = (page: Page) => Promise.all(['dashboard-settings', 'phase-selector', 'today-to-planner', 'weight-adjust', 'tab-home', 'tab-pantry']
     .map(async (id) => ({ id, box: await page.getByTestId(id).boundingBox() })));
 
 test('its tongue lets go at a tap, and the page works as before', async ({ page }) => {

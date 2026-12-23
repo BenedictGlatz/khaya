@@ -4,20 +4,20 @@ import type { MaterialTopTabScreenProps } from '@react-navigation/material-top-t
 import type { SettingsPage } from '@features/settings/settingsPages';
 
 /**
- * The five screens of the bottom bar. They live side by side in one pager
+ * The screens of the bottom bar. They live side by side in one pager
  * (`TabsNavigator`), so a swipe shows the neighbouring screen moving in.
  */
 export type TabParamList = {
     Dashboard: undefined;
     Diet: undefined;
-    Cart: undefined;
     Dishes: undefined;
-    Ingredients: undefined;
+    /** The ingredients and the shopping list, as two views (#448). */
+    Pantry: undefined;
 };
 
 /**
  * Every route of the root stack and the params it takes. `Tabs` holds the
- * pager with the five tab screens; navigating to one of those from a stack
+ * pager with the tab screens; navigating to one of those from a stack
  * screen goes through it: `navigate('Tabs', { screen: 'Diet' })`.
  */
 export type RootStackParamList = {

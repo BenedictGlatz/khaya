@@ -101,7 +101,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **1699 tests across 302 suites, all passing.** A drop in that count means a test file
+Test baseline: **1707 tests across 304 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -142,19 +142,20 @@ assume the database is open and the theme is available; they never re-check.
 `src/navigation/AppNavigator.tsx` is a stack navigator without headers whose screens slide in from the
 right (the start screens `Welcome` and `Tabs` stand still). `rootStack.ts` makes it the native stack;
 `rootStack.web.ts` the JavaScript stack, since the native one cannot animate on the web. From a stack
-screen, go back to the tabs with `popTo('Tabs', { screen: 'Cart' })`, so no second set of tabs is mounted.
+screen, go back to the tabs with `popTo('Tabs', { screen: 'Pantry' })`, so no second set of tabs is mounted.
 Its screens: `Welcome`, `ProfileSetup`, `Tabs`, `Settings` and `WeightLog` (every
 weigh-in, opened from the weight card on Start). Its
 `initialRouteName` is chosen at runtime: `Tabs` if a profile with a name exists, otherwise `Welcome`.
 
 `Tabs` is `TabsNavigator.tsx`, a material-top-tabs navigator (a pager; `react-native-pager-view` on
-native, a pan responder on web) holding the five bottom-bar screens side by side, in the order the
+native, a pan responder on web) holding the four bottom-bar screens (Planner, Start, Dishes, Pantry) side by side, in the order the
 user gave the bar ([ADR 0015](docs/adr/0015-tab-screens-in-a-pager.md)). On web the pager is react-native-tab-view's `PanResponderAdapter`, which carries a
 `patch-package` patch (`patches/`, applied by `postinstall`, [ADR 0018](docs/adr/0018-patch-dependencies-with-patch-package.md)): an upgrade of that package needs a look at it. A swipe drags the screen
-with the finger and shows the neighbour moving in; all five are mounted at the start
+with the finger and shows the neighbour moving in; all are mounted at the start
 (`lazy: false`), so none mounts mid-swipe. The one bottom bar, `BottomBar` (it wraps `BottomNav`, a floating pill), is drawn by `AppNavigator` above all pages and stands still while they slide ([ADR 0043](docs/adr/0043-one-bottom-bar-above-all-pages.md)); `PagerTabBar` hands it the shown tab and the pager's position, so its accent circle and the active icon move with the pager, both drawn from that one position (#440). Tab screens do **not** render `BottomNav` themselves and pad only the top
 of the safe area (`TAB_SCREEN_EDGES`); they load their data through `useLoadWhenShown` (`@shared`), on mount and whenever their page becomes the shown one, so a neighbour has its content mid-swipe.
-Inside a tab screen, `navigation.navigate('Cart')` reaches a sibling tab. `TAB_ROUTES` in `BottomNav.tsx` says which route each tab opens.
+The pantry ([ADR 0048](docs/adr/0048-one-pantry-tab.md)) shows `IngredientsScreen` or `CartScreen`, both mounted, and tells each with `isShown` whether it is on display.
+Inside a tab screen, `navigation.navigate('Pantry')` reaches a sibling tab. `TAB_ROUTES` in `BottomNav.tsx` says which route each tab opens.
 A page over the tabs (`Settings`, `ProfileSetup`, `WeightLog`) leaves room for the bar with `BottomBarSpace` (`@shared`) and uses `TAB_SCREEN_EDGES`, which names every edge because the library pads unnamed ones on the web. A layer over pages and bar, `LickHost` (`features/dashboard/ChameleonLick`, [ADR 0045](docs/adr/0045-the-chameleon-licks-the-screen.md)), is empty until the chameleon on Start licks the screen; what its black hole swallows (Start's cards, the bar) is wrapped in `SuctionPiece`, a plain view the rest of the time. A new card on Start gets one too. Each screen draws its own
 `TopFade` (the fade under the status bar) as the last child of its root, so it moves with a swipe;
 the shopping list leaves it out while its green header runs up to the edge, and asks for its tint
@@ -237,6 +238,7 @@ src/
                 PresetMenuModal/ PresetMenuHome/ SavePresetPage/ LoadPresetPage/
                 AddSnackSheet/ CreatePresetPage/ PresetDayChips/ DraftSlotSection/ PresetDialogModal/
                 EatenCheckbox/ MealPrepNote/
+    pantry/     PantryScreen/ PantryHeader/ (the tab, its two views are the next two)
     cart/       CartScreen/
     dishes/     DishesScreen/ AddDishModal/ DishGroupSection/ DishTile/ DishPictureField/ NewPicturesCard/
     ingredients/ IngredientsScreen/ AddIngredientModal/ IngredientSectionCard/ IngredientRow/
@@ -340,7 +342,7 @@ navigating, opening, typing, deleting, cancelling, errors and the sync stay sile
 
 Pages are built from the redesign's shared parts, not restyled by hand: `ScreenHeader` (title, buttons
 on the right as `IconButton`s), `SectionHeader` (a section's name and its link), `Card` (a section;
-`compact` for a list row), `Tag`, `ProgressBar`, `MacroBars`, `SegmentedControl`, `CheckCircle` (the
+`compact` for a list row), `Tag`, `ProgressBar`, `MacroBars`, `SegmentedControl` (`onAccent` on a surface in the accent), `CheckCircle` (the
 round tick; without `onToggle` it only shows the state, for a row that takes the tap itself), `Button`
 (`compact`, with an `icon`), `FloatingAddButton`, `SelectableRow` (a list row that opens on a tap and is
 chosen on a long press, as the dishes and ingredients), `SearchField`, `InputField`, `Toggle` (an on/off switch that ticks), `BackButton` (the round back arrow before a page's title), `MacroLine` (macros as coloured letters and grams), `FormSection` (a form's group of fields: a small capitalised heading over a card), `SheetHeader` (the

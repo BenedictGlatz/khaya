@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 
 /**
@@ -17,8 +17,9 @@ export type ShownLoader = () => void | (() => void);
  * mount fills them ahead; loading on focus picks up what other tabs changed.
  * The screen shown first loads twice at the start, which costs next to nothing.
  * @param load - Loads the data; keep it stable with useCallback
+ * @param isShown - For a part of a screen that may be hidden: whether it is on display now
  */
-export const useLoadWhenShown = (load: ShownLoader): void => {
+export const useLoadWhenShown = (load: ShownLoader, isShown = true): void => {
     useEffect(() => load(), [load]);
-    useFocusEffect(load);
+    useFocusEffect(useCallback(() => (isShown ? load() : undefined), [load, isShown]));
 };
