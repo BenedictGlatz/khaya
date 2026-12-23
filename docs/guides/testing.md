@@ -74,7 +74,7 @@ used to time out. A test that truly hangs still fails, only later.
 
 Maestro taps through the installed app like a user. Flows are the `.maestro/*.yaml` files.
 
-The flows find elements by `testID` (`screen-diet`, `tab-cart`, `profile-save`, …), not by visible
+The flows find elements by `testID` (`screen-diet`, `tab-pantry`, `profile-save`, …), not by visible
 text, so they pass in either language. Each screen's root carries `screen-<name>`, each bottom-bar
 tab `tab-<id>`. A flow that just needs the app with a profile starts with
 `runFlow: subflows/open_with_profile.yaml`: it keeps the data earlier flows left and fills in a

@@ -45,4 +45,4 @@ appId: com.fitfuel.mobile
             end: 15%, 75%
             duration: 800
         - assertVisible:
-            id: "screen-cart"
+            id: "screen-dashboard"

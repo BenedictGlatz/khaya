@@ -13,7 +13,8 @@ import ConfirmModal from '@shared/ConfirmModal';
 import AddIngredientModal from '@features/ingredients/AddIngredientModal';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import SelectionBar from '@shared/SelectionBar';
-import ScreenHeader from '@shared/ScreenHeader';
+import PantryHeader from '@features/pantry/PantryHeader';
+import type { PantryViewProps } from '@features/pantry/pantryView';
 import IconButton from '@shared/IconButton';
 import EmptyState from '@shared/EmptyState';
 import { PlusIcon, TrashIcon } from '@shared/icons';
@@ -38,13 +39,14 @@ import TopFade from '@shared/TopFade';
 const byName = (a: Ingredient, b: Ingredient): number => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
 
 /**
- * The pantry (#243): the ingredients by store section, in the store's order,
+ * What is in the pantry (#243, #448): the ingredients by store section, in the store's order,
  * each with its stock as a bar of packages; tiles count and filter those
  * running low and the empty ones. Tap to edit, + to add. A long press starts choosing
  * several ingredients, which are then deleted together.
+ * @param props - Component props, see {@link PantryViewProps}
  * @returns Rendered ingredients screen
  */
-const IngredientsScreen = (): ReactElement => {
+const IngredientsScreen = ({ isShown = true, onSelectView }: PantryViewProps): ReactElement => {
     const { colors, isDarkMode } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
@@ -74,9 +76,10 @@ const IngredientsScreen = (): ReactElement => {
     useLoadWhenShown(
         useCallback(() => {
             reload();
-            // Leaving the tab ends a selection, so it never waits unseen.
+            // Leaving the view ends a selection, so it never waits unseen.
             return clearSelection;
         }, [reload, clearSelection]),
+        isShown,
     );
 
     const closeModal = (): void => {
@@ -173,7 +176,7 @@ const IngredientsScreen = (): ReactElement => {
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
             <View style={styles.header}>
-                <ScreenHeader title={t('title')} subtitle={t('subtitle')}>
+                <PantryHeader view="ingredients" onSelectView={onSelectView}>
                     {ingredients.length > 0 ? (
                         <IconButton testID="ingredients-search-open" onPress={() => setSearchOpen(open => !open)} accessibilityLabel={t('search')}>
                             <SearchIcon color={colors.text} />
@@ -184,10 +187,10 @@ const IngredientsScreen = (): ReactElement => {
                             <PlusIcon color={colors.onPrimary} size={24} strokeWidth={2.6} />
                         </IconButton>
                     )}
-                </ScreenHeader>
+                </PantryHeader>
             </View>
 
-            {/* While choosing, the bar sits under the title, as in the design. */}
+            {/* While choosing, the bar sits under the switch, as in the design. */}
             {selection.selecting ? (
                 <SelectionBar
                     count={selection.count}

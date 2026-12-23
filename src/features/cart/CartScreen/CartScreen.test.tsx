@@ -16,7 +16,7 @@ const metrics = {
     insets: { top: 47, left: 0, right: 0, bottom: 34 },
 };
 const renderScreen = () => render(
-    <SafeAreaProvider initialMetrics={metrics}><ThemeProvider><CartScreen /></ThemeProvider></SafeAreaProvider>,
+    <SafeAreaProvider initialMetrics={metrics}><ThemeProvider><CartScreen onSelectView={jest.fn()} /></ThemeProvider></SafeAreaProvider>,
 );
 
 const rice: Ingredient = {
@@ -35,10 +35,10 @@ describe('CartScreen', () => {
         jest.mocked(loadAllIngredients).mockResolvedValue([]);
     });
 
-    it('shows the page title and the empty state when nothing is planned', async () => {
-        const { findByText, getByRole } = renderScreen();
+    it('shows the switch and the empty state when nothing is planned', async () => {
+        const { findByText, getByText } = renderScreen();
         expect(await findByText('CartScreen:nothingToBuy')).toBeTruthy();
-        expect(getByRole('header', { name: 'CartScreen:title' })).toBeTruthy();
+        expect(getByText('PantryHeader:ingredients')).toBeTruthy();
     });
 
     it('lists what the plan needs and buys the ticked items', async () => {
@@ -90,7 +90,7 @@ describe('CartScreen', () => {
         const { findByText, getByTestId, queryByTestId } = renderScreen();
         await findByText('Rice');
         expect(queryByTestId('top-fade')).toBeNull();
-        await waitFor(() => expect(setRouteTint).toHaveBeenLastCalledWith('Cart', expect.stringMatching(/^#/)));
+        await waitFor(() => expect(setRouteTint).toHaveBeenLastCalledWith('Pantry', expect.stringMatching(/^#/)));
 
         // Scrolled down, the fade stays away: the cart has none while its header shows.
         fireEvent.scroll(getByTestId('cart-list'), { nativeEvent: { contentOffset: { y: 400 } } });

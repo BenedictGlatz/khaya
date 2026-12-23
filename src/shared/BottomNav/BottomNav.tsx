@@ -11,7 +11,7 @@ import { TEXT } from '@theme/typography';
 import { NAV_ACTIVE_CIRCLE, NAV_BAR_SIDE_GAP, navBarSurface } from '@theme/surfaces';
 import { saveTabOrder, loadTabOrder } from '@core/storage';
 import strings from './BottomNav.i18n';
-import { PlannerIcon, CartIcon, HomeIcon, DishesIcon, IngredientsIcon } from './BottomNavIcons';
+import { PlannerIcon, HomeIcon, DishesIcon, PantryIcon } from './BottomNavIcons';
 import type { TabIconProps } from './BottomNavIcons';
 
 import { BAR_TOP_GAP, spaceBelowBar } from './barSpace';
@@ -23,10 +23,9 @@ export type { TabId };
 /** The screen each tab opens. */
 export const TAB_ROUTES: Readonly<Record<TabId, TabRouteName>> = {
     planner: 'Diet',
-    cart: 'Cart',
     home: 'Dashboard',
     dishes: 'Dishes',
-    ingredients: 'Ingredients',
+    pantry: 'Pantry',
 };
 
 interface Tab {
@@ -52,10 +51,9 @@ const LOOK_CHANGE_NEAR = 0.35;
 // Default tab order; the tab id is also its label key in BottomNav.i18n.ts.
 const DEFAULT_TABS: Tab[] = [
     { id: 'planner', Icon: PlannerIcon },
-    { id: 'cart', Icon: CartIcon },
     { id: 'home', Icon: HomeIcon },
     { id: 'dishes', Icon: DishesIcon },
-    { id: 'ingredients', Icon: IngredientsIcon },
+    { id: 'pantry', Icon: PantryIcon },
 ];
 
 /** Props of {@link BottomNav}. */

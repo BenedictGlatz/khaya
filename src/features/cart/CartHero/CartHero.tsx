@@ -4,26 +4,29 @@ import type { ReactElement } from 'react';
 import { Animated, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
-import { FONT_FAMILY, TEXT } from '@theme/typography';
+import { FONT_FAMILY } from '@theme/typography';
 import { CARD_RADIUS, MIN_TOUCH_TARGET, PAGE_PADDING, SMALL_EDGE_WIDTH } from '@theme/surfaces';
 import { formatEuro } from '@core/utils/money';
 import { useTranslations } from '@i18n/useTranslations';
 import { ShareIcon } from '../CartIcons';
+import PantryHeader from '@features/pantry/PantryHeader';
+import type { PantryView } from '@features/pantry/pantryView';
 import { useHeroColor } from '@features/cart/useHeroColor';
 import strings from './CartHero.i18n';
 
 // The bar of what is in the cart, and its unfilled rest on the accent.
 const BAR_HEIGHT = 10;
 const BAR_TRACK = 'rgba(0, 0, 0, 0.16)';
-// Room between the top of the hero (below the status bar) and the title.
-const HERO_TOP_PADDING = 18;
+// Room between the top of the hero (below the status bar) and the switch.
+const HERO_TOP_PADDING = 16;
 const HERO_RADIUS = CARD_RADIUS + 8;
 // How far the accent reaches above the hero, for the bounce when the list is pulled down.
 const OVERSCROLL_ROOM = 400;
 
 /** Props of {@link CartHero}. */
 export interface CartHeroProps {
-    title: string;
+    /** Called when the user switches to the pantry's other view. */
+    onSelectView: (view: PantryView) => void;
     /** The planned range, e.g. `19.12. – 25.12.`; empty before the first load. */
     dateRange: string;
     /** What everything left to buy costs. */
@@ -34,18 +37,18 @@ export interface CartHeroProps {
     checkedCount: number;
     /** Shares the list; left out while there is nothing to buy. */
     onShare?: () => void;
-    /** Room above the title: the hero runs up under the status bar. */
+    /** Room above the switch: the hero runs up under the status bar. */
     topInset?: number;
 }
 
 /**
- * The top of the shopping list (#243), on the accent: the title with a share
+ * The top of the shopping list (#243), on the accent: the pantry's switch with a share
  * button, the days it is for, what everything costs, and a bar of how much of
  * it is in the cart already.
  * @param props - Component props, see {@link CartHeroProps}
  * @returns The card
  */
-const CartHero = ({ title, dateRange, totalCost, itemCount, checkedCount, onShare, topInset = 0 }: CartHeroProps): ReactElement => {
+const CartHero = ({ onSelectView, dateRange, totalCost, itemCount, checkedCount, onShare, topInset = 0 }: CartHeroProps): ReactElement => {
     const { colors } = useTheme();
     const { t, language } = useTranslations(strings);
     const styles = createStyles(colors);
@@ -57,14 +60,13 @@ const CartHero = ({ title, dateRange, totalCost, itemCount, checkedCount, onShar
         <Animated.View style={[styles.hero, heroColor, { paddingTop: HERO_TOP_PADDING + topInset }]} testID="cart-hero">
             {/* The accent reaches on above the hero, so pulling the list down past its top shows no dark gap. */}
             <Animated.View style={[styles.overscroll, heroColor]} pointerEvents="none" />
-            <View style={styles.titleRow}>
-                <Text style={styles.title} accessibilityRole="header">{title}</Text>
+            <PantryHeader view="shopping" onSelectView={onSelectView} onAccent>
                 {onShare ? (
                     <TouchableOpacity style={styles.shareButton} onPress={onShare} accessibilityRole="button" accessibilityLabel={t('share')} testID="cart-share">
                         <ShareIcon color={colors.onPrimary} />
                     </TouchableOpacity>
                 ) : null}
-            </View>
+            </PantryHeader>
             {dateRange ? <Text style={styles.dates}>{t('forDates', { range: dateRange })}</Text> : null}
             {itemCount > 0 ? (
                 <>
@@ -91,7 +93,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         borderBottomLeftRadius: HERO_RADIUS,
         borderBottomRightRadius: HERO_RADIUS,
         backgroundColor: colors.primary,
-        paddingHorizontal: PAGE_PADDING + 2,
+        paddingHorizontal: PAGE_PADDING,
         paddingBottom: 22,
     },
     overscroll: {
@@ -101,16 +103,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         bottom: '100%',
         height: OVERSCROLL_ROOM,
         backgroundColor: colors.primary,
-    },
-    titleRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 10,
-    },
-    title: {
-        ...TEXT.pageTitle,
-        flex: 1,
-        color: colors.onPrimary,
     },
     shareButton: {
         width: MIN_TOUCH_TARGET,

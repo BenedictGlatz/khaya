@@ -6,6 +6,10 @@ describe('orderTabIds', () => {
     });
 
     it('keeps a rearranged order, drops unknown ids and appends tabs it lacks', () => {
-        expect(orderTabIds(['home', 'gone', 'planner', 'home'])).toEqual(['home', 'planner', 'cart', 'dishes', 'ingredients']);
+        expect(orderTabIds(['home', 'gone', 'planner', 'home'])).toEqual(['home', 'planner', 'dishes', 'pantry']);
+    });
+
+    it('puts the pantry where the ingredients were (#448)', () => {
+        expect(orderTabIds(['ingredients', 'planner', 'home', 'cart', 'dishes'])).toEqual(['pantry', 'planner', 'home', 'dishes']);
     });
 });

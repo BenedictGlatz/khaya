@@ -9,7 +9,7 @@ import { ThemeProvider } from '@theme/ThemeContext';
 jest.mock('@core/haptics', () => ({ tapFeedback: jest.fn() }));
 
 
-const renderScreen = () => render(<ThemeProvider><IngredientsScreen /></ThemeProvider>);
+const renderScreen = () => render(<ThemeProvider><IngredientsScreen onSelectView={jest.fn()} /></ThemeProvider>);
 
 const ingredient = (id: number, name: string): Ingredient => ({
     id, name, gramsPerPackage: 500, gramsInStock: 0, caloriesPer100g: 100, proteinPer100g: 10, carbsPer100g: 10,
