@@ -12,7 +12,10 @@ import {
 } from '@core/storage';
 import * as Haptics from 'expo-haptics';
 import type { DayMealPlan, MealPlanEntry } from '@core/storage/types';
+import { playChoice, playSound } from '@core/sound';
 import { useDayPlan } from './useDayPlan';
+
+jest.mock('@core/sound', () => ({ ...jest.requireActual<object>('@core/sound'), playSound: jest.fn(), playChoice: jest.fn() }));
 
 const DATE = '2026-12-14';
 
@@ -61,6 +64,18 @@ describe('useDayPlan', () => {
 
         expect(Haptics.selectionAsync).toHaveBeenCalledTimes(1);
         expect(setMealsConsumed).toHaveBeenCalledWith(['e1'], true);
+    });
+
+    it('sounds how far along the day is, and plainly for other days (#450)', async () => {
+        jest.mocked(getMealPlanForDate).mockResolvedValue({ breakfast: [{ ...meal('a'), consumedAt: '2026-12-14T08:00:00.000Z' }], lunch: [meal('b')] });
+        const { result } = renderHook(() => useDayPlan(DATE));
+        await waitFor(() => expect(result.current.plan.lunch).toHaveLength(1));
+        await act(async () => { await result.current.toggleEaten(meal('b')); });
+        expect(playChoice).toHaveBeenLastCalledWith({ sound: 'done', rate: 1 });
+        await act(async () => { await result.current.setDayEaten(false); });
+        expect(playChoice).toHaveBeenLastCalledWith({ sound: 'untick', rate: 1 });
+        await act(async () => { await result.current.setMealsEaten(['a', 'elsewhere'], true); });
+        expect(playSound).toHaveBeenCalledWith('tick');
     });
 
     it('stores the portions chosen on the slider, and no tuning that did not change', async () => {

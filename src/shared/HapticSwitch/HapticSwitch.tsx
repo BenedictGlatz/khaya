@@ -8,6 +8,8 @@ export interface HapticSwitchProps {
     onToggle: () => void;
     /** What a screen reader announces, already translated. */
     label: string;
+    /** Handle for tests; `haptic-switch` unless given. */
+    testID?: string;
 }
 
 /**

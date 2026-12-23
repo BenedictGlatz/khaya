@@ -42,7 +42,9 @@ export interface EditableSettings {
     weekStartDay: number;
     /** Start counts the day's planned meals as eaten, not only the ticked ones (#245). */
     startCountsPlanned: boolean;
-    /** The chameleon on Start makes sounds. */
+    /** The app's own sounds, for ticking off, drinking and saving (#450). */
+    appSounds: boolean;
+    /** The chameleon makes sounds. */
     chameleonSounds: boolean;
     phasePercents: PerPhase<number>;
     rangeLimiters: PerPhase<number>;
@@ -61,6 +63,7 @@ export interface SettingsChange {
     notifications?: boolean;
     weekStartDay?: number;
     startCountsPlanned?: boolean;
+    appSounds?: boolean;
     chameleonSounds?: boolean;
     phasePercents?: Partial<PerPhase<number>>;
     rangeLimiters?: Partial<PerPhase<number>>;
@@ -81,6 +84,7 @@ export const toEditableSettings = (settings: RawProfileSettings | null | undefin
         notifications: typeof normalized.notifications === 'boolean' ? normalized.notifications : true,
         weekStartDay: toWeekStartDay(normalized.weekStartDay),
         startCountsPlanned: normalized.startCountsPlanned === true,
+        appSounds: normalized.appSounds !== false,
         chameleonSounds: normalized.chameleonSounds !== false,
         phasePercents: normalized.phasePercents,
         rangeLimiters: normalized.rangeLimiters,

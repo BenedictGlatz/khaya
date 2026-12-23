@@ -21,6 +21,7 @@ afterwards, and pay nothing for it while nothing happens.
 - **Sounds only on the web**, through Web Audio, since the app reaches the iPhone as the web app (ADR 0012).
   They were made for the app, mix with the user's music, keep quiet on a muted iPhone and can be turned
   off in Settings → General. `expo-asset` gives their address in the build.
+  Since #450 they play through `@core/sound` ([ADR 0047](0047-sounds-and-haptics-only-confirm.md)).
 - With *reduce motion* none of it happens.
 
 ## Consequences

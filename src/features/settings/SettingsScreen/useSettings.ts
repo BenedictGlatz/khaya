@@ -19,7 +19,7 @@ import {
     userTdee,
 } from '@features/settings/phaseSettings';
 import type { AdjustablePhase, SettingsChange } from '@features/settings/phaseSettings';
-import { setSoundsOn } from '@features/dashboard/ChameleonLick';
+import { setSoundsOn } from '@core/sound';
 
 const logger = createLogger('useSettings');
 
@@ -32,7 +32,9 @@ export interface SettingsState {
     weekStartDay: number;
     /** Start counts the planned meals as eaten (#245). */
     startCountsPlanned: boolean;
-    /** The chameleon on Start makes sounds. */
+    /** The app's own sounds (#450). */
+    appSounds: boolean;
+    /** The chameleon makes sounds. */
     chameleonSounds: boolean;
     /** The percents last stored; the preview and resting sliders use these. */
     phasePercents: PerPhase<number>;
@@ -54,6 +56,7 @@ export interface SettingsState {
     setNotifications: (enabled: boolean) => void;
     setWeekStartDay: (day: number) => void;
     setStartCountsPlanned: (enabled: boolean) => void;
+    setAppSounds: (enabled: boolean) => void;
     setChameleonSounds: (enabled: boolean) => void;
     setPercentText: (phase: AdjustablePhase, text: string) => void;
     commitPercent: (phase: AdjustablePhase, input: number | string) => Promise<void>;
@@ -99,6 +102,7 @@ export const useSettings = (): SettingsState => {
     const [notifications, setNotificationsState] = useState(true);
     const [weekStartDay, setWeekStartDayState] = useState(DEFAULT_WEEK_START_DAY);
     const [startCountsPlanned, setStartCountsPlannedState] = useState(false);
+    const [appSounds, setAppSoundsState] = useState(true);
     const [chameleonSounds, setChameleonSoundsState] = useState(true);
     const [phasePercents, setPhasePercents] = useState<PerPhase<number>>(DEFAULT_PHASE_PERCENTS);
     const [percentTexts, setPercentTexts] = useState<PhaseTexts>(toPhaseTexts(DEFAULT_PHASE_PERCENTS));
@@ -125,6 +129,7 @@ export const useSettings = (): SettingsState => {
             setNotificationsState(settings.notifications);
             setWeekStartDayState(settings.weekStartDay);
             setStartCountsPlannedState(settings.startCountsPlanned);
+            setAppSoundsState(settings.appSounds);
             setChameleonSoundsState(settings.chameleonSounds);
             setPhasePercents(settings.phasePercents);
             setPercentTexts(toPhaseTexts(settings.phasePercents));
@@ -155,9 +160,15 @@ export const useSettings = (): SettingsState => {
         void saveSettingsChange({ startCountsPlanned: enabled });
     };
 
+    const setAppSounds = (enabled: boolean): void => {
+        setAppSoundsState(enabled);
+        setSoundsOn('app', enabled);
+        void saveSettingsChange({ appSounds: enabled });
+    };
+
     const setChameleonSounds = (enabled: boolean): void => {
         setChameleonSoundsState(enabled);
-        setSoundsOn(enabled);
+        setSoundsOn('chameleon', enabled);
         void saveSettingsChange({ chameleonSounds: enabled });
     };
 
@@ -220,6 +231,7 @@ export const useSettings = (): SettingsState => {
         notifications,
         weekStartDay,
         startCountsPlanned,
+        appSounds,
         chameleonSounds,
         phasePercents,
         percentTexts,
@@ -234,6 +246,7 @@ export const useSettings = (): SettingsState => {
         setNotifications,
         setWeekStartDay,
         setStartCountsPlanned,
+        setAppSounds,
         setChameleonSounds,
         setPercentText,
         commitPercent,

@@ -5,6 +5,7 @@ import type { GestureResponderEvent } from 'react-native';
 import Svg, { Circle, G, Path } from 'react-native-svg';
 import { CHAMELEON_FRONT_VIEW, ChameleonShapes, chameleonTones } from '@shared/Chameleon';
 import { tapFeedback } from '@core/haptics';
+import { playSound } from '@core/sound';
 import HapticTap from '@shared/HapticTap';
 import { EYE_RADIUS, FRONT_EYES, FRONT_FEET, FRONT_LEAF, PUPIL_RADIUS, bendPoint, frontOutline, shutEye } from './chameleonFront';
 import type { FrontPoint, FrontPose } from './chameleonFront';
@@ -17,6 +18,9 @@ const LID_WIDTH = 2.7;
 // Surprised, its eyes get this much wider and the pupils this much smaller.
 const EYE_WIDENS = 0.1;
 const PUPIL_SHRINKS = 0.22;
+// How high it squeaks, 1 as recorded.
+const POKE_LOWEST = 0.94;
+const POKE_SPREAD = 0.14;
 
 interface EyeProps {
     eye: FrontPoint;
@@ -70,6 +74,8 @@ const ProfileChameleon = ({ size, width, color }: ProfileChameleonProps): ReactE
     const tones = chameleonTones(color);
     const handlePressIn = (event: GestureResponderEvent): void => {
         tapFeedback();
+        // Never twice quite the same voice.
+        playSound('poke', POKE_LOWEST + Math.random() * POKE_SPREAD);
         const { locationX } = event.nativeEvent;
         // Should a platform leave out the place, it gives way to the right.
         onPoke(Number.isFinite(locationX) ? locationX / size : 0);

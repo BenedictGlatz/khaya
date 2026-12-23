@@ -1,11 +1,12 @@
 // Which sound belongs to which moment of a lick. Pure arithmetic; the sounds themselves are played by
-// lickSound. The black hole has one long track that is cut to the show in suction.ts, second by second.
+// `@core/sound`. The black hole has one long track that is cut to the show in suction.ts, second by second.
 import { HIT_AT, LAUNCH_AT, releaseTimes } from './lickMotion';
 import type { LickRelease } from './lickMotion';
 import type { LickKind } from './lickOdds';
+import type { LICK_SOUNDS } from '@core/sound/soundList';
 
-/** Every sound there is. */
-export type LickSound = 'pat' | 'curious' | 'shoot' | 'splat' | 'unstick' | 'hearts' | 'glass-hit' | 'glass-fall' | 'black-hole' | 'back';
+/** The sounds of a lick. */
+export type LickSound = (typeof LICK_SOUNDS)[number];
 
 /** A sound at its moment. */
 export interface LickCue {

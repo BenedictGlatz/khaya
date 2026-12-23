@@ -4,12 +4,12 @@ import { Platform, StyleSheet, View } from 'react-native';
 import type { GestureResponderEvent, ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { createLogger } from '@core/logger';
+import { playSound, stopSounds } from '@core/sound';
 import { useTheme } from '@theme/ThemeContext';
 import { HIT_AT, PULL_OFF } from './lickMotion';
 import type { LickInput, LickRelease } from './lickMotion';
 import { soundsBetween } from './lickCues';
 import { createLickScene } from './lickScene';
-import { playSound, stopSounds } from './lickSound';
 import { endLick, showPageFrame, useLick } from './lickStore';
 import type { Lick } from './lickStore';
 import { CUT_SECONDS } from './suction';
@@ -86,7 +86,7 @@ const LickLayer = ({ lick }: { lick: Lick }): ReactElement => {
                     setShapes(scene.shapesAt(time, input.current));
                     soundsBetween(lick.kind, input.current.release, soundsUntil, time).forEach((sound) => {
                         // Cut short, the long track of the black hole ends here.
-                        if (sound === 'back') stopSounds();
+                        if (sound === 'back') stopSounds('chameleon');
                         playSound(sound);
                     });
                     soundsUntil = time;
@@ -109,7 +109,7 @@ const LickLayer = ({ lick }: { lick: Lick }): ReactElement => {
         return () => {
             isGone = true;
             if (frame !== null) cancelAnimationFrame(frame);
-            stopSounds();
+            stopSounds('chameleon');
         };
     // Colours that change in the middle of it are no reason to start again.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- see above

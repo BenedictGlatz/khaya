@@ -2,7 +2,10 @@ import { renderHook, act, waitFor } from '@testing-library/react-native';
 import { loadUserProfile, saveUserProfile, getLatestWeight } from '@core/storage';
 import type { UserProfile } from '@core/storage/types';
 import { normalizeProfileSettings } from '@core/calculations';
+import { setSoundsOn } from '@core/sound';
 import { useSettings } from './useSettings';
+
+jest.mock('@core/sound', () => ({ ...jest.requireActual<object>('@core/sound'), setSoundsOn: jest.fn() }));
 
 const storedProfile: UserProfile = {
     name: 'Sam', birthday: '1990-01-01', gender: 'M', height: 180, weight: 80, kcalAdjustment: 0, gymCost: 0,
@@ -40,6 +43,16 @@ describe('useSettings', () => {
         jest.mocked(getLatestWeight).mockResolvedValue({ date: '2026-01-01', weight: 80, timestamp: '2026-01-01T08:00:00.000Z' });
         const { result } = renderHook(() => useSettings());
         await waitFor(() => expect(result.current.tdee).toBeGreaterThan(0));
+    });
+
+    it('turns the app sounds off and leaves the chameleon its own (#450)', async () => {
+        const { result } = renderHook(() => useSettings());
+        await waitFor(() => expect(result.current.weekStartDay).toBe(0));
+        act(() => result.current.setAppSounds(false));
+        expect(result.current).toMatchObject({ appSounds: false, chameleonSounds: true });
+        expect(setSoundsOn).toHaveBeenCalledTimes(1);
+        expect(setSoundsOn).toHaveBeenCalledWith('app', false);
+        await waitFor(() => expect(lastSavedSettings()?.appSounds).toBe(false));
     });
 
     it('stores a new week start day', async () => {

@@ -1,12 +1,13 @@
 import React from 'react';
 import type { ReactElement } from 'react';
-import { StyleSheet, Switch, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import { MAX_SAVED_REFEED_DAYS, REFEED_DAYS_EARNED, REFEED_EARN_CUT_DAYS } from '@core/constants';
 import { useTranslations } from '@i18n/useTranslations';
 import Card from '@shared/Card';
 import SectionHeader from '@shared/SectionHeader';
 import SettingHint from '@shared/SettingHint';
+import Toggle from '@shared/Toggle';
 import StudyNote from '@shared/StudyNote';
 import { createSettingsStyles, settingsPageStyles } from '@features/settings/settingsStyles';
 import strings from './RefeedSection.i18n';
@@ -33,15 +34,7 @@ const RefeedSection = ({ isOn, onChange }: RefeedSectionProps): ReactElement => 
             <Card style={styles.card}>
                 <View style={styles.line}>
                     <Text style={[shared.cardRowTitle, styles.grow]}>{t('on')}</Text>
-                    <Switch
-                        value={isOn}
-                        onValueChange={onChange}
-                        trackColor={{ false: colors.switchTrack, true: colors.primary }}
-                        thumbColor={colors.switchThumb}
-                        {...{ activeThumbColor: colors.switchThumb }}
-                        accessibilityLabel={t('on')}
-                        testID="refeed-on"
-                    />
+                    <Toggle value={isOn} onValueChange={onChange} label={t('on')} testID="refeed-on" />
                 </View>
                 <SettingHint style={shared.cardRowHint}>
                     {t('description', { cutDays: REFEED_EARN_CUT_DAYS, earned: REFEED_DAYS_EARNED, max: MAX_SAVED_REFEED_DAYS })}

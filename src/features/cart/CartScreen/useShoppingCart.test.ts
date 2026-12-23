@@ -8,7 +8,10 @@ import {
     moveSection,
 } from '@core/storage';
 import type { Dish, Ingredient } from '@core/storage/types';
+import { playChoice, playSound } from '@core/sound';
 import { useShoppingCart } from './useShoppingCart';
+
+jest.mock('@core/sound', () => ({ ...jest.requireActual<object>('@core/sound'), playSound: jest.fn(), playChoice: jest.fn() }));
 
 const oats: Ingredient = {
     id: 1, name: 'Oats', gramsPerPackage: 500, gramsInStock: 0, caloriesPer100g: 380, proteinPer100g: 13,
@@ -45,6 +48,24 @@ describe('useShoppingCart', () => {
         expect(result.current.inStockCount).toBe(1);
         expect(result.current.sections.map(section => section.customName)).toEqual(['Cereals', null]);
         expect(result.current.dateRange).toMatch(/^\d+\.\d+\. – \d+\.\d+\.$/);
+    });
+
+    it('climbs with each tick, ends with the chord, and sounds the purchase only once saved (#450)', async () => {
+        jest.mocked(loadAllIngredients).mockResolvedValue([oats, { ...salt, gramsInStock: 0 }]);
+        const { result } = await loadedCart();
+        act(() => result.current.toggleChecked(1));
+        expect(playChoice).toHaveBeenLastCalledWith({ sound: 'tick', rate: 1 });
+        act(() => result.current.toggleChecked(2));
+        expect(playChoice).toHaveBeenLastCalledWith({ sound: 'done', rate: 1 });
+        act(() => result.current.toggleAllChecked());
+        expect(playChoice).toHaveBeenLastCalledWith({ sound: 'untick', rate: 1 });
+
+        jest.mocked(playSound).mockClear();
+        jest.mocked(bulkUpdateIngredientStock).mockResolvedValueOnce(false);
+        await act(async () => { await result.current.purchaseChecked(); });
+        expect(playSound).not.toHaveBeenCalled();
+        await act(async () => { await result.current.purchaseChecked(); });
+        expect(playSound).toHaveBeenCalledWith('purchase');
     });
 
     it('ticks items one by one and all at once', async () => {

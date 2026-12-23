@@ -1,7 +1,7 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React from 'react';
 import type { ReactElement } from 'react';
-import { StyleSheet, Switch, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
@@ -9,6 +9,7 @@ import { MIN_TOUCH_TARGET } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
 import { formatLitres } from '@core/utils/water';
 import type { SaunaState } from '@features/dashboard/useSauna';
+import Toggle from '@shared/Toggle';
 import SaunaSteppers from './SaunaSteppers';
 import strings from './SaunaCard.i18n';
 
@@ -33,15 +34,7 @@ const SaunaDay = ({ sauna, testIDPrefix }: SaunaDayProps): ReactElement => {
         <View>
             <View style={styles.row}>
                 <Text style={styles.label}>{t('today')}</Text>
-                <Switch
-                    value={sauna.isOn}
-                    onValueChange={sauna.toggle}
-                    trackColor={{ false: colors.switchTrack, true: colors.primary }}
-                    thumbColor={colors.switchThumb}
-                    {...{ activeThumbColor: colors.switchThumb }}
-                    accessibilityLabel={t('today')}
-                    testID={`${testIDPrefix}-on`}
-                />
+                <Toggle value={sauna.isOn} onValueChange={sauna.toggle} label={t('today')} testID={`${testIDPrefix}-on`} />
             </View>
             {sauna.isOn ? (
                 <>

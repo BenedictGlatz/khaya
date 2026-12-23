@@ -16,6 +16,7 @@ import type { DayMealPlan, ISODate, MealPlanEntry, MealSlot, MealTuning, OneOffM
 import { createLogger } from '@core/logger';
 import { addSnackSlot, moveSlot, slotOrderForDay } from '@core/utils/mealSlotOrder';
 import { tapFeedback } from '@core/haptics';
+import { playChoice, playSound, tickSound } from '@core/sound';
 
 const logger = createLogger('useDayPlan');
 
@@ -104,15 +105,30 @@ export const useDayPlan = (date: ISODate): DayPlan => {
         await reload();
     };
 
+    // Heard at once: how far along the shown day is, or a plain tick when other days take part.
+    const playTicks = (entryIds: readonly string[], eaten: boolean): void => {
+        const meals = Object.values(plan).flat();
+        const shownIds = new Set(meals.map(entry => entry.entryId));
+        if (!entryIds.every(id => shownIds.has(id))) {
+            playSound(eaten ? 'tick' : 'untick');
+            return;
+        }
+        const before = meals.filter(entry => entry.consumedAt).length;
+        const after = meals.filter(entry => (entryIds.includes(entry.entryId) ? eaten : entry.consumedAt)).length;
+        playChoice(tickSound(before, after, meals.length));
+    };
+
     const toggleEaten = async (meal: MealPlanEntry): Promise<void> => {
         // Felt right away, before the storage round trip.
         tapFeedback();
+        playTicks([meal.entryId], !meal.consumedAt);
         await setMealsConsumed([meal.entryId], !meal.consumedAt);
         await reload();
     };
 
     const setMealsEaten = async (entryIds: readonly string[], eaten: boolean): Promise<void> => {
         tapFeedback();
+        playTicks(entryIds, eaten);
         await setMealsConsumed(entryIds, eaten);
         await reload();
     };

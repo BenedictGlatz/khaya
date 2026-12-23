@@ -1,6 +1,9 @@
 import { act, renderHook } from '@testing-library/react-native';
 import { loadBodyWeight, loadWaterActivityOn, loadWaterGlasses, loadWaterGoal, loadWaterPerHour, saveWaterGlasses } from '@core/storage';
+import { playChoice } from '@core/sound';
 import { useWater } from './useWater';
+
+jest.mock('@core/sound', () => ({ ...jest.requireActual<object>('@core/sound'), playSound: jest.fn(), playChoice: jest.fn() }));
 
 const DATE = '2026-12-20';
 
@@ -73,6 +76,18 @@ describe('useWater', () => {
             // Full already: nothing more to do.
             act(() => result.current.fillUp());
             expect(saveWaterGlasses).toHaveBeenCalledTimes(1);
+        });
+
+        it('bubbles glass by glass and celebrates the goal once (#450)', () => {
+            const heard = (): (string | undefined)[] => jest.mocked(playChoice).mock.calls.map(([choice]) => choice?.sound);
+            const { result } = renderHook(() => useWater(DATE));
+            act(() => result.current.fillUp());
+            act(() => { jest.advanceTimersByTime(5000); });
+            expect(heard()).toEqual([...Array<string>(7).fill('bubble'), 'water-goal']);
+            jest.mocked(playChoice).mockClear();
+            act(() => result.current.addGlass());
+            act(() => result.current.removeGlass());
+            expect(heard()).toEqual(['glass', 'glass-back']);
         });
 
         it('empties the same way, running on from what is shown', () => {

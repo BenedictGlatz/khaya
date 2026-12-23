@@ -10,6 +10,7 @@ import {
 import type { SectionNames } from '@core/storage/types';
 import { moveSectionKey } from '@core/storage/api/sectionOrder';
 import { createLogger } from '@core/logger';
+import { playChoice, playSound, tickSound } from '@core/sound';
 import {
     CART_DAYS_AHEAD,
     buildShoppingItems,
@@ -96,6 +97,8 @@ export const useShoppingCart = (): ShoppingCart => {
     }
 
     const toggleChecked = (id: number): void => {
+        const before = checkedItems.length;
+        playChoice(tickSound(before, before + (checkedIds.has(id) ? -1 : 1), buyableItems.length));
         setCheckedIds(previous => {
             const next = new Set(previous);
             if (next.has(id)) {
@@ -108,12 +111,14 @@ export const useShoppingCart = (): ShoppingCart => {
     };
 
     const toggleAllChecked = (): void => {
+        playChoice(tickSound(checkedItems.length, allBuyableChecked ? 0 : buyableItems.length, buyableItems.length));
         setCheckedIds(allBuyableChecked ? new Set() : new Set(buyableItems.map(item => item.id)));
     };
 
     const purchaseChecked = async (): Promise<boolean> => {
         const saved = await bulkUpdateIngredientStock(stockAfterPurchase(checkedItems));
         if (saved) {
+            playSound('purchase');
             await reload();
         }
         return saved;

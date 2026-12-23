@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { loadSaunaDay, loadSaunaSession, loadSaunaWeekdays, loadUsualSauna, saveSaunaDay, saveSaunaSession } from '@core/storage';
 import { USUAL_SAUNA_SESSION } from '@core/constants';
+import { playSound } from '@core/sound';
 import type { ISODate } from '@core/storage/types';
 import { sameSauna, saunaExtraGlasses } from '@core/utils/sauna';
 import type { SaunaSession } from '@core/utils/sauna';
@@ -50,6 +51,7 @@ export const useSauna = (date: ISODate): SaunaState => {
 
     const toggle = (): void => {
         const isOn = !parts.isOn;
+        if (isOn) playSound('sauna');
         // Only a choice against the weekly sauna days is kept: one kept without need
         // would win over a weekday picked in the settings later (#426).
         void saveSaunaDay(date, isOn === parts.isWeekly ? null : isOn);

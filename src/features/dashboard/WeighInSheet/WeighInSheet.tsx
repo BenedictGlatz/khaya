@@ -109,7 +109,7 @@ const WeighInSheet = ({
                         style={styles.deleteButton}
                         testID="weigh-in-sheet-delete"
                     />
-                    <Button title={t('common:save')} onPress={onSave} style={styles.saveButton} testID="weigh-in-sheet-save" />
+                    <Button title={t('common:save')} onPress={onSave} haptic style={styles.saveButton} testID="weigh-in-sheet-save" />
                 </View>
             </View>
         </BottomSheet>

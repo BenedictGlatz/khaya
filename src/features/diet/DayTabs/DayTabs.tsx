@@ -8,6 +8,7 @@ import { FONT_FAMILY, TEXT } from '@theme/typography';
 import type { ISODate } from '@core/storage/types';
 import { WEEKDAY_KEYS } from '@core/utils/dates';
 import { useTranslations } from '@i18n/useTranslations';
+import HapticTap, { withTapFeedback } from '@shared/HapticTap';
 import type { PlannerDay } from '@features/diet/plannerWeek';
 import common from '@i18n/common.i18n';
 
@@ -40,7 +41,7 @@ const DayTabs = ({ week, selectedIndex, onSelect, refeedDays = [] }: DayTabsProp
                     <TouchableOpacity
                         key={day.date}
                         style={[styles.tab, refeedDays.includes(day.date) ? styles.tabRefeed : null, isSelected ? styles.tabSelected : null]}
-                        onPress={() => onSelect(index)}
+                        onPress={isSelected ? () => onSelect(index) : withTapFeedback(() => onSelect(index))}
                         accessibilityRole="tab"
                         accessibilityState={{ selected: isSelected }}
                     >
@@ -50,6 +51,7 @@ const DayTabs = ({ week, selectedIndex, onSelect, refeedDays = [] }: DayTabsProp
                         </Text>
                         {/* Today carries a dot, also when another day is chosen. */}
                         <View style={[styles.todayDot, day.isToday ? (isSelected ? styles.todayDotSelected : styles.todayDotShown) : null]} />
+                        {isSelected ? null : <HapticTap />}
                     </TouchableOpacity>
                 );
             })}

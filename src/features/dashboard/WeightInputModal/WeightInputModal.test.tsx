@@ -2,7 +2,10 @@ import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import { ThemeProvider } from '@theme/ThemeContext';
 import { toLocalISODate } from '@core/utils/dates';
+import { playSound } from '@core/sound';
 import WeightInputModal from './WeightInputModal';
+
+jest.mock('@core/sound', () => ({ ...jest.requireActual<object>('@core/sound'), playSound: jest.fn(), playChoice: jest.fn() }));
 
 const renderDialog = () => {
     const onSave = jest.fn();
@@ -33,14 +36,17 @@ describe('WeightInputModal', () => {
         fireEvent.changeText(getByLabelText('WeightField:weight'), '88,5');
         fireEvent.press(getByText('common:save'));
         expect(onSave).toHaveBeenCalledWith(expect.any(String), 88.5);
+        expect(playSound).toHaveBeenCalledWith('weigh-in');
     });
 
     it('names an invalid weight instead of saving', () => {
+        jest.mocked(playSound).mockClear();
         const { getByText, getByLabelText, onSave } = renderDialog();
         fireEvent.changeText(getByLabelText('WeightField:weight'), 'abc');
         fireEvent.press(getByText('common:save'));
         expect(getByText('WeightInputModal:invalidWeight')).toBeTruthy();
         expect(onSave).not.toHaveBeenCalled();
+        expect(playSound).not.toHaveBeenCalled();
     });
 
     it('saves a weight for another day, picked on the date wheels', () => {

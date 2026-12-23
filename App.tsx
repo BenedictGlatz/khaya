@@ -11,6 +11,7 @@ import AppNavigator from '@navigation/AppNavigator';
 import { ThemeProvider } from '@theme/ThemeContext';
 import { initDatabase } from '@core/storage/database';
 import { createLogger } from '@core/logger';
+import { startSounds } from '@core/sound';
 import StartupOverlay from '@shared/StartupOverlay';
 import AlertHost from '@shared/AlertHost';
 import { LickHost } from '@features/dashboard/ChameleonLick';
@@ -30,6 +31,8 @@ export default function App(): ReactElement {
     // A font that fails to load is no reason to keep the app closed: the text
     // then falls back to the system font.
     const [fontsLoaded, fontError] = useFonts(FONT_FILES);
+
+    useEffect(() => startSounds(), []);
 
     useEffect(() => {
         if (fontError) logger.warn('Fonts could not be loaded, using the system font:', fontError);
