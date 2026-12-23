@@ -6,8 +6,6 @@ export const MUSCLE_GROUPS = ['chest', 'back', 'shoulders', 'biceps', 'triceps',
 /** One group of muscles. */
 export type MuscleGroup = typeof MUSCLE_GROUPS[number];
 
-const LEG_MUSCLES = ['quads', 'hamstrings', 'glutes', 'adductors', 'calves'] as const satisfies readonly Muscle[];
-
 /** The muscles of each group; every muscle is in exactly one. */
 export const MUSCLES_OF_GROUP: Readonly<Record<MuscleGroup, readonly Muscle[]>> = {
     chest: ['chest'],
@@ -17,31 +15,38 @@ export const MUSCLES_OF_GROUP: Readonly<Record<MuscleGroup, readonly Muscle[]>> 
     triceps: ['triceps'],
     forearms: ['forearms'],
     abs: ['abs'],
-    legs: LEG_MUSCLES,
+    legs: ['quads', 'hamstrings', 'glutes', 'adductors', 'calves'],
 };
 
 /**
- * What the weekly sets are counted for: the groups, but each leg muscle on its own. The studies measure
- * them one by one (Baz-Valle et al. 2022 the quads, not the legs), and other exercises train each.
+ * What the weekly sets are counted for: the groups, but the legs in parts, since other exercises train
+ * each and the studies measure them one by one (Baz-Valle et al. 2022 the quads, not the legs).
  */
-export type BodyPart = Exclude<MuscleGroup, 'legs'> | typeof LEG_MUSCLES[number];
+export type BodyPart = Exclude<MuscleGroup, 'legs'> | 'quads' | 'hamstrings' | 'glutes' | 'otherLegs';
+
+const { legs: _legs, ...OTHER_GROUPS } = MUSCLES_OF_GROUP;
+
+/** The muscles of each body part, in the order the parts are listed. */
+export const MUSCLES_OF_PART: Readonly<Record<BodyPart, readonly Muscle[]>> = {
+    ...OTHER_GROUPS,
+    quads: ['quads'],
+    hamstrings: ['hamstrings'],
+    glutes: ['glutes'],
+    otherLegs: ['adductors', 'calves'],
+};
 
 /** Every body part in the order it is listed. */
-export const BODY_PARTS: readonly BodyPart[] = MUSCLE_GROUPS.flatMap((group): readonly BodyPart[] => (group === 'legs' ? LEG_MUSCLES : [group]));
+export const BODY_PARTS = Object.keys(MUSCLES_OF_PART) as BodyPart[];
+
+// Extras many leave out or train along with others: their sets are counted, but none are asked for.
+const OPTIONAL_PARTS: readonly BodyPart[] = ['forearms', 'otherLegs'];
 
 /**
- * Whether a body part is a single leg muscle rather than a whole group.
+ * Whether training a body part on its own is optional, so it has no minimum and no best range.
  * @param part - The body part
- * @returns True for a leg muscle
+ * @returns True for an optional one
  */
-export const isLegMuscle = (part: BodyPart): part is typeof LEG_MUSCLES[number] => LEG_MUSCLES.some(muscle => muscle === part);
-
-/**
- * The muscles a body part consists of.
- * @param part - The body part
- * @returns Its muscles, a leg muscle being only itself
- */
-export const musclesOfPart = (part: BodyPart): readonly Muscle[] => (isLegMuscle(part) ? [part] : MUSCLES_OF_GROUP[part]);
+export const isOptionalPart = (part: BodyPart): boolean => OPTIONAL_PARTS.includes(part);
 
 /**
  * How much of a set a group gets: as much as its most trained muscle. Adding its muscles up

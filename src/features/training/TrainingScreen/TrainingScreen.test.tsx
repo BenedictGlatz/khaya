@@ -103,6 +103,16 @@ describe('TrainingScreen', () => {
         expect(queryByTestId('weekly-sets-chest-warning')).toBeNull();
     });
 
+    it('asks for nothing at the optional muscles', async () => {
+        const { findByTestId, queryByTestId } = open();
+        for (const part of ['forearms', 'otherLegs']) {
+            expect(await findByTestId(`weekly-sets-${part}`)).toBeTruthy();
+            for (const limit of ['range', 'minimum', 'warning']) expect(queryByTestId(`weekly-sets-${part}-${limit}`)).toBeNull();
+            fireEvent.press(await findByTestId(`weekly-sets-${part}`));
+            expect(queryByTestId('focus-weak')).toBeNull();
+        }
+    });
+
     it('shows the week\'s sets by group, the muscles on a tap', async () => {
         const { findByTestId, getByTestId, queryByTestId } = open();
         expect(await findByTestId('weekly-sets-chest-count')).toHaveTextContent('5 + 2');

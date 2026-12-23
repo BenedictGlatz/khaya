@@ -1,5 +1,5 @@
 import {
-    EXERCISE_LIBRARY, MUSCLES, MUSCLES_OF_GROUP, SPLIT_TEMPLATES, buildCatalogue, countSets, createSplit, groupShare, groupsOfDay, mainGroupOf, mainMuscleOf,
+    EXERCISE_LIBRARY, MUSCLES, MUSCLES_OF_GROUP, SPLIT_TEMPLATES, buildCatalogue, countSets, createSplit, groupShare, groupsOfDay, isOptionalPart, mainGroupOf, mainMuscleOf,
     moveItem, planExercise, weeklySets, withDay, withoutExercise,
 } from '.';
 import type { MuscleShares, PlannedExercise } from '.';
@@ -50,11 +50,12 @@ describe('weeklySets', () => {
         expect(byGroup.get('forearms')).toEqual({ part: 'forearms', sets: 0, drops: 0, muscles: [] });
     });
 
-    it('counts each leg muscle on its own', () => {
+    it('counts the legs in parts', () => {
         const legs = weeklySets({ days: [{ id: 'l', name: 'L', exercises: [entry('squat', 4)] }] }, () => ({ quads: 1, glutes: 0.5 }));
         expect(legs.map(part => part.part)).toEqual([
-            'chest', 'back', 'shoulders', 'biceps', 'triceps', 'forearms', 'abs', 'quads', 'hamstrings', 'glutes', 'adductors', 'calves',
+            'chest', 'back', 'shoulders', 'biceps', 'triceps', 'forearms', 'abs', 'quads', 'hamstrings', 'glutes', 'otherLegs',
         ]);
+        expect(legs.filter(part => isOptionalPart(part.part)).map(part => part.part)).toEqual(['forearms', 'otherLegs']);
         expect(legs.filter(part => part.sets > 0).map(part => [part.part, part.sets])).toEqual([['quads', 4], ['glutes', 2]]);
     });
 

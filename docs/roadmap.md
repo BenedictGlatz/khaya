@@ -180,7 +180,8 @@ Goal: plan and log workouts next to the meals (#447,
 - ✅ The best range of weekly sets by training experience, weak and strong points (#461,
   [ADR 0050](adr/0050-best-weekly-sets-by-experience-and-focus.md)).
 - ✅ The minimum that keeps a muscle, and each leg muscle on its own (#463,
-  [ADR 0051](adr/0051-a-minimum-of-weekly-sets-and-legs-by-muscle.md)).
+  [ADR 0051](adr/0051-a-minimum-of-weekly-sets-and-legs-by-muscle.md)); forearms, adductors and calves are optional
+  (#465, [ADR 0052](adr/0052-optional-muscles-have-no-limits.md)).
 - Logging in the gym, and a card on Start.
 - Training days steer activity, calories and water.
 - Progress per exercise, best sets, a body map.
