@@ -6,6 +6,7 @@ import { exportBackup, parseBackupFile, pickBackupFile } from '@core/backup';
 import type { BackupProblem } from '@core/backup';
 import { createLogger } from '@core/logger';
 import { confirmAlert, messageAlert } from '@core/utils/confirmAlert';
+import { addExampleSplits } from '@core/utils/exampleSplits';
 import { seedDatabase } from '@core/utils/seedDatabase';
 import { getSyncSnapshot, syncNow } from '@core/sync';
 import type { RootScreenProps } from '@navigation/types';
@@ -16,6 +17,8 @@ const logger = createLogger('useDataActions');
 /** The settings screen's data buttons. Each one reports its own outcome. */
 export interface DataActions {
     seedSampleData: () => Promise<void>;
+    /** Adds the example training plans the user does not have yet. */
+    addExamplePlans: () => Promise<void>;
     /** Saves everything to a backup file the user can keep. */
     exportData: () => Promise<void>;
     /** Replaces everything with a backup file's data, after a confirmation. */
@@ -65,6 +68,15 @@ export const useDataActions = (navigation: RootScreenProps<'Settings'>['navigati
             ? t('seedSuccess', { ingredientsAdded: result.ingredientsAdded, dishesAdded: result.dishesAdded })
             : t('seedError', { error: result.error });
         messageAlert(t('seedSampleData'), message, result.success ? 'check' : 'warning');
+    };
+
+    const addExamplePlans = async (): Promise<void> => {
+        const added = await addExampleSplits();
+        if (added === null) {
+            messageAlert(t('plansTitle'), t('plansFailed'), 'warning');
+            return;
+        }
+        messageAlert(t('plansTitle'), added > 0 ? t('plansAdded', { count: added }) : t('plansThere'), 'check');
     };
 
     const exportData = async (): Promise<void> => {
@@ -136,5 +148,5 @@ export const useDataActions = (navigation: RootScreenProps<'Settings'>['navigati
         }, undefined, { icon: 'trash' });
     };
 
-    return { seedSampleData, exportData, restoreData, clearData, resetPart };
+    return { seedSampleData, addExamplePlans, exportData, restoreData, clearData, resetPart };
 };

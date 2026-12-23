@@ -23,7 +23,7 @@ export const planExercise = (exerciseId: string, trainsMuscles: boolean): Planne
 });
 
 /**
- * A new split, empty or copied from a template.
+ * A new split, empty or copied from a template of the example plans.
  * @param name - Its name
  * @param template - The template, or null for one without days
  * @param dayName - The translated name of a template's day

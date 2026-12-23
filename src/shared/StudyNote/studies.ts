@@ -5,6 +5,7 @@ export interface StudySource {
     url: string;
 }
 
+const BAZ_VALLE: StudySource = { name: 'Baz-Valle et al. 2022', url: 'https://pubmed.ncbi.nlm.nih.gov/35291645/' };
 const MORTON: StudySource = { name: 'Morton et al. 2018', url: 'https://pubmed.ncbi.nlm.nih.gov/28698222/' };
 const HELMS: StudySource = { name: 'Helms et al. 2014', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4033492/' };
 const IRAKI: StudySource = { name: 'Iraki et al. 2019', url: 'https://pubmed.ncbi.nlm.nih.gov/31247944/' };
@@ -41,7 +42,8 @@ export const STUDY_SOURCES = {
     saunaWater: [BORACZYNSKI, MCGILL, JOHNSON],
     caffeineHalfLife: [IOM, PILL],
     caffeineBedtime: [GARDINER],
+    weeklySets: [BAZ_VALLE],
 } as const satisfies Record<string, readonly StudySource[]>;
 
-/** The settings studies have something to say about. */
-export type StudyTopic = keyof typeof STUDY_SOURCES;
+/** The settings studies have something to say about; the weekly sets name their source on the Training tab, without a note. */
+export type StudyTopic = Exclude<keyof typeof STUDY_SOURCES, 'weeklySets'>;

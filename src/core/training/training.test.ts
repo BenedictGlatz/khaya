@@ -1,5 +1,5 @@
 import {
-    EXERCISE_LIBRARY, MUSCLES, MUSCLES_OF_GROUP, SPLIT_TEMPLATES, buildCatalogue, countSets, createSplit, groupShare, groupsOfDay, mainGroupOf,
+    EXERCISE_LIBRARY, MUSCLES, MUSCLES_OF_GROUP, SPLIT_TEMPLATES, buildCatalogue, countSets, createSplit, groupShare, groupsOfDay, mainGroupOf, mainMuscleOf,
     moveItem, planExercise, weeklySets, withDay, withoutExercise,
 } from '.';
 import type { MuscleShares, PlannedExercise } from '.';
@@ -24,6 +24,11 @@ describe('muscle groups', () => {
     it('files an exercise under the group it trains most', () => {
         expect(mainGroupOf({ triceps: 0.7, chest: 1 })).toBe('chest');
         expect(mainGroupOf({})).toBe('other');
+    });
+
+    it('finds the muscle of a group an exercise trains most', () => {
+        expect(mainMuscleOf({ frontDelts: 0.2, sideDelts: 1, chest: 1 }, 'shoulders')).toBe('sideDelts');
+        expect(mainMuscleOf({ chest: 1 }, 'legs')).toBeNull();
     });
 });
 

@@ -11,6 +11,8 @@ export default defineTranslations('DataSettings', {
         sampleData: 'Sample data',
         seedSampleData: 'Load sample data',
         seedDescription: 'Adds 20 sample ingredients and 5 dishes',
+        seedPlans: 'Add training plans',
+        seedPlansDescription: '4 example plans with their days and exercises',
     },
     de: {
         backup: 'Backup',
@@ -21,5 +23,7 @@ export default defineTranslations('DataSettings', {
         sampleData: 'Beispieldaten',
         seedSampleData: 'Beispieldaten laden',
         seedDescription: '20 Beispielzutaten und 5 Gerichte hinzufügen',
+        seedPlans: 'Trainingspläne hinzufügen',
+        seedPlansDescription: '4 Beispielpläne mit Tagen und Übungen',
     },
 });
