@@ -7,6 +7,7 @@ import DashboardScreen from '@features/dashboard/DashboardScreen';
 import DietScreen from '@features/diet/DietScreen';
 import DishesScreen from '@features/dishes/DishesScreen';
 import PantryScreen from '@features/pantry/PantryScreen';
+import TrainingScreen from '@features/training/TrainingScreen';
 import { SCREEN_SLIDE_MS } from '@core/constants';
 import type { TabId } from '@shared/BottomNav';
 import { orderTabIds } from '@shared/BottomNav/tabOrder';
@@ -22,6 +23,8 @@ const Tab = createMaterialTopTabNavigator<TabParamList>();
 // screen's name and component stay checked against each other.
 const renderTabScreen = (tabId: TabId): ReactElement => {
     switch (tabId) {
+        case 'training':
+            return <Tab.Screen key={tabId} name="Training" component={TrainingScreen} />;
         case 'planner':
             return <Tab.Screen key={tabId} name="Diet" component={DietScreen} />;
         case 'home':

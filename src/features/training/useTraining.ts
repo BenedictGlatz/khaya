@@ -1,0 +1,92 @@
+import { useCallback, useMemo, useState } from 'react';
+import { buildCatalogue, withDay, withoutExercise } from '@core/training';
+import type { Exercise, StoredExercise, TrainingDay, TrainingSplit } from '@core/training';
+import exerciseNames from '@core/training/exerciseLibrary.i18n';
+import {
+    deleteExercise, deleteTrainingSplit, loadActiveSplitId, loadStoredExercises, loadTrainingSplits,
+    saveActiveSplitId, saveExercise, saveTrainingSplit,
+} from '@core/storage';
+import { useTranslations } from '@i18n/useTranslations';
+import { useLoadWhenShown } from '@shared/useLoadWhenShown';
+
+/** What {@link useTraining} gives the training page. Every change answers whether it was saved. */
+export interface Training {
+    /** False until the first load is done, so the page does not flash its empty state. */
+    loaded: boolean;
+    splits: TrainingSplit[];
+    /** The split trained at the moment, or null when there is none. */
+    active: TrainingSplit | null;
+    /** Every exercise by name, and by id. */
+    catalogue: Exercise[];
+    exerciseById: ReadonlyMap<string, Exercise>;
+    chooseSplit: (id: string) => Promise<boolean>;
+    /** Adds the split and makes it the active one. */
+    addSplit: (split: TrainingSplit) => Promise<boolean>;
+    renameSplit: (split: TrainingSplit, name: string) => Promise<boolean>;
+    removeSplit: (id: string) => Promise<boolean>;
+    /** Saves a day of the active split, a new one at its end. */
+    saveDay: (day: TrainingDay) => Promise<boolean>;
+    removeDay: (id: string) => Promise<boolean>;
+    storeExercise: (exercise: StoredExercise) => Promise<boolean>;
+    /** Deletes one of the user's own exercises, also from every split. */
+    removeExercise: (id: string) => Promise<boolean>;
+    /** Puts a changed library exercise back as it was. */
+    resetExercise: (id: string) => Promise<boolean>;
+}
+
+/**
+ * The splits and exercises of the training page, and everything that changes them.
+ * @returns See {@link Training}
+ */
+export const useTraining = (): Training => {
+    const { t, language } = useTranslations(exerciseNames);
+    const [loaded, setLoaded] = useState(false);
+    const [splits, setSplits] = useState<TrainingSplit[]>([]);
+    const [stored, setStored] = useState<StoredExercise[]>([]);
+    const [activeId, setActiveId] = useState<string | null>(null);
+
+    const reload = useCallback(async (): Promise<void> => {
+        const [loadedSplits, loadedExercises, loadedActive] = await Promise.all([loadTrainingSplits(), loadStoredExercises(), loadActiveSplitId()]);
+        setSplits(loadedSplits);
+        setStored(loadedExercises);
+        setActiveId(loadedActive);
+        setLoaded(true);
+    }, []);
+    useLoadWhenShown(useCallback(() => { void reload(); }, [reload]));
+
+    // Shows what is stored after a change, also when only a part of it could be saved.
+    const after = async (change: Promise<boolean>): Promise<boolean> => {
+        const saved = await change;
+        await reload();
+        return saved;
+    };
+
+    const catalogue = useMemo(() => buildCatalogue(stored, id => t(id), language), [stored, t, language]);
+    const exerciseById = useMemo(() => new Map(catalogue.map(exercise => [exercise.id, exercise])), [catalogue]);
+    // The chosen split may have been deleted on another device.
+    const active = splits.find(split => split.id === activeId) ?? splits[0] ?? null;
+
+    const addAndChoose = async (split: TrainingSplit): Promise<boolean> => (await saveTrainingSplit(split)) && saveActiveSplitId(split.id);
+
+    const deleteEverywhere = async (id: string): Promise<boolean> => {
+        // One after the other: each save rewrites the stored splits.
+        for (const split of splits) {
+            const cleaned = withoutExercise(split, id);
+            if (cleaned !== split && !(await saveTrainingSplit(cleaned))) return false;
+        }
+        return deleteExercise(id);
+    };
+
+    return {
+        loaded, splits, active, catalogue, exerciseById,
+        chooseSplit: id => after(saveActiveSplitId(id)),
+        addSplit: split => after(addAndChoose(split)),
+        renameSplit: (split, name) => after(saveTrainingSplit({ ...split, name })),
+        removeSplit: id => after(deleteTrainingSplit(id)),
+        saveDay: day => (active ? after(saveTrainingSplit(withDay(active, day))) : Promise.resolve(false)),
+        removeDay: id => (active ? after(saveTrainingSplit({ ...active, days: active.days.filter(day => day.id !== id) })) : Promise.resolve(false)),
+        storeExercise: exercise => after(saveExercise(exercise)),
+        removeExercise: id => after(deleteEverywhere(id)),
+        resetExercise: id => after(deleteExercise(id)),
+    };
+};

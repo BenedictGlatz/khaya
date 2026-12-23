@@ -23,6 +23,8 @@ const USER_DATA_TABLES = [
     'weight_deletions',
     'user_activities',
     'user_profile',
+    'training_splits',
+    'exercises',
 ] as const;
 
 /**

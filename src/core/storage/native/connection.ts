@@ -180,6 +180,16 @@ export const initDatabase = async (): Promise<SQLiteDatabase> => {
                 value TEXT NOT NULL
             );
 
+            CREATE TABLE IF NOT EXISTS training_splits (
+                id TEXT PRIMARY KEY,
+                data TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS exercises (
+                id TEXT PRIMARY KEY,
+                data TEXT NOT NULL
+            );
+
             CREATE INDEX IF NOT EXISTS idx_weight_date ON weight_history(date);
             CREATE INDEX IF NOT EXISTS idx_daily_date ON daily_data(date);
             CREATE INDEX IF NOT EXISTS idx_ingredient_name ON ingredients(name);

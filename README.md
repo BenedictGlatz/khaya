@@ -30,6 +30,7 @@ One codebase runs as a web app on the iPhone's home screen, and on Android and i
 - **Shopping list.** The week's ingredients by store section, minus what is in stock, with prices.
 - **Weight.** A trend with your plan drawn beside it, and weigh-ins from Apple Health.
 - **Start, your way.** Cards for water, stress, caffeine and activity, large, small or hidden.
+- **Training plans.** Splits with their days and exercises, and how many sets each muscle gets in a week.
 - **Claude as a planner.** Claude can plan your week over MCP, with your dishes and your targets.
 - **Offline first.** Everything works without a network. The web app syncs when there is one.
 - English and German, dark and light, in the accent colour you pick. The chameleon follows.

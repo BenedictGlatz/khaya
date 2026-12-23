@@ -1,0 +1,47 @@
+import type { Muscle, MuscleShares } from './types';
+
+/** The groups the muscles are shown in, in the order they are listed. */
+export const MUSCLE_GROUPS = ['chest', 'back', 'shoulders', 'biceps', 'triceps', 'forearms', 'abs', 'legs'] as const;
+
+/** One group of muscles. */
+export type MuscleGroup = typeof MUSCLE_GROUPS[number];
+
+/** The muscles of each group; every muscle is in exactly one. */
+export const MUSCLES_OF_GROUP: Readonly<Record<MuscleGroup, readonly Muscle[]>> = {
+    chest: ['chest'],
+    back: ['lats', 'teres', 'traps', 'lowerBack'],
+    shoulders: ['frontDelts', 'sideDelts', 'rearDelts'],
+    biceps: ['biceps', 'brachialis'],
+    triceps: ['triceps'],
+    forearms: ['forearms'],
+    abs: ['abs'],
+    legs: ['quads', 'hamstrings', 'glutes', 'adductors', 'calves'],
+};
+
+/**
+ * How much of a set a group gets: as much as its most trained muscle. Adding its muscles up
+ * would make one set of rows count as almost three sets for the back.
+ * @param muscles - The exercise's shares
+ * @param group - The group
+ * @returns The share, 0 to 1
+ */
+export const groupShare = (muscles: MuscleShares, group: MuscleGroup): number =>
+    Math.max(...MUSCLES_OF_GROUP[group].map(muscle => muscles[muscle] ?? 0));
+
+/**
+ * The group an exercise is filed under: the one it trains most, the first of them on a tie.
+ * @param muscles - The exercise's shares
+ * @returns The group, or `'other'` when it trains no muscle, as a warm-up or cardio
+ */
+export const mainGroupOf = (muscles: MuscleShares): MuscleGroup | 'other' => {
+    let best: MuscleGroup | 'other' = 'other';
+    let bestShare = 0;
+    for (const group of MUSCLE_GROUPS) {
+        const share = groupShare(muscles, group);
+        if (share > bestShare) {
+            best = group;
+            bestShare = share;
+        }
+    }
+    return best;
+};

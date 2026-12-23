@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A Training tab: training plans with their days, from four templates or put together from 72 exercises and your own, with sets, reps and drop sets. It shows how many sets each muscle group gets in a week, and on a tap each muscle (#457).
 - Supplements have a place of their own: a slot at the end of the day in the planner and in week presets, which can be moved like a snack, and a category under Dishes. Enter them as ingredients; ticking off, stock and shopping list work as for meals (#455).
 - The chameleon's tongue can be felt under the finger, with the iPhone on mute too: when you tap or pull it off the screen, and when you pick a colour with it in Settings (#452).
 - More taps can be felt on the iPhone: the shopping list, − and +, the stress numbers, caffeine drinks, the planner's days, switches and the button that confirms or saves (#450).

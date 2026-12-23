@@ -11,6 +11,8 @@ import type {
     ActivityHours, MealTuning, Nutrition, OneOffMeal, PlannedDishPortions, PresetMeal, ProfileSettings, RawProfileSettings,
 } from '@core/calculations';
 
+import type { TrainingStorage } from './trainingStorage';
+
 export type { MealTuning, OneOffMeal, PresetMeal, PresetMealDetails } from '@core/calculations';
 
 /** A calendar date as 'YYYY-MM-DD'. */
@@ -322,7 +324,7 @@ export type DataEntryChanges = Record<string, string | null>;
 // ==================== THE CONTRACT ====================
 
 /** Everything a platform backend must provide. The api/ layer calls only these. */
-export interface StorageBackend {
+export interface StorageBackend extends TrainingStorage {
     initDatabase: () => Promise<unknown>;
 
     saveUserProfileToDB: (profileData: UserProfileInput) => Promise<boolean>;

@@ -302,5 +302,8 @@ export const STARTUP_FADE_MS = 280;
 /** The servings a dish's recipe can make, stepped in the dish form. */
 export const DISH_SERVINGS_LIMITS = { min: 1, max: 20 } as const;
 
+/** The most sets, reps and drop sets an exercise of a training day can be planned with. */
+export const PLANNED_EXERCISE_LIMITS = { sets: 20, reps: 200, drops: 20 } as const;
+
 /** How much the weight dialog's − and + change the weight, in kg. */
 export const WEIGHT_STEP_KG = 0.1;
