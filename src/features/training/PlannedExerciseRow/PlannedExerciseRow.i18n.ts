@@ -3,12 +3,12 @@ import { defineTranslations } from '@i18n/defineTranslations';
 /** The texts of an exercise in the form of a training day. */
 export default defineTranslations('PlannedExerciseRow', {
     en: {
-        sets: 'Sets', reps: 'Reps', drops: 'Drop sets', noSets: 'Without sets',
+        sets: 'Sets', reps: 'Reps', drops: 'Drop sets', rest: 'Rest', suggested: 'suggested', noSets: 'Without sets',
         fewer: 'Fewer: {{what}}', more: 'More: {{what}}',
         moveUp: 'Move up', moveDown: 'Move down', remove: 'Take out',
     },
     de: {
-        sets: 'Sätze', reps: 'Wiederholungen', drops: 'Dropsätze', noSets: 'Ohne Sätze',
+        sets: 'Sätze', reps: 'Wiederholungen', drops: 'Dropsätze', rest: 'Pause', suggested: 'empfohlen', noSets: 'Ohne Sätze',
         fewer: 'Weniger: {{what}}', more: 'Mehr: {{what}}',
         moveUp: 'Nach oben', moveDown: 'Nach unten', remove: 'Herausnehmen',
     },

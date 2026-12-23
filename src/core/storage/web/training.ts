@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { StoredExercise, TrainingSplit } from '@core/training/types';
+import type { StoredExercise, TrainingSplit, Workout } from '@core/training/types';
 import { createLogger } from '@core/logger';
 import { STORAGE_KEYS } from './keys';
 
@@ -8,7 +8,7 @@ const logger = createLogger('WebDB:training');
 // ==================== TRAINING ====================
 
 // Each item is one record of its entry, by its id (`MAP_KEYS` in @core/sync/records), as native keeps one row per item.
-type TrainingKey = typeof STORAGE_KEYS.TRAINING_SPLITS | typeof STORAGE_KEYS.EXERCISES;
+type TrainingKey = typeof STORAGE_KEYS.TRAINING_SPLITS | typeof STORAGE_KEYS.EXERCISES | typeof STORAGE_KEYS.WORKOUTS;
 
 const loadMap = async <Item>(key: TrainingKey): Promise<Record<string, Item>> => {
     const json = await AsyncStorage.getItem(key);
@@ -86,3 +86,24 @@ export const loadStoredExercisesFromDB = (): Promise<StoredExercise[]> => loadAl
  * @returns True if deleted
  */
 export const deleteExerciseFromDB = (id: string): Promise<boolean> => remove(STORAGE_KEYS.EXERCISES, id);
+
+/**
+ * Adds a workout, or replaces the one with its id.
+ * @param workout - The workout
+ * @returns True if saved
+ */
+export const saveWorkoutToDB = (workout: Workout): Promise<boolean> => save(STORAGE_KEYS.WORKOUTS, workout);
+
+/**
+ * Loads every workout.
+ * @returns The workouts, the oldest first
+ */
+export const loadWorkoutsFromDB = async (): Promise<Workout[]> =>
+    (await loadAll<Workout>(STORAGE_KEYS.WORKOUTS)).sort((a, b) => a.startedAt.localeCompare(b.startedAt));
+
+/**
+ * Deletes a workout.
+ * @param id - The workout's id
+ * @returns True if deleted
+ */
+export const deleteWorkoutFromDB = (id: string): Promise<boolean> => remove(STORAGE_KEYS.WORKOUTS, id);

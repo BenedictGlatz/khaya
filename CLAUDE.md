@@ -101,7 +101,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **1771 tests across 314 suites, all passing.** A drop in that count means a test file
+Test baseline: **1797 tests across 317 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -143,7 +143,7 @@ assume the database is open and the theme is available; they never re-check.
 right (the start screens `Welcome` and `Tabs` stand still). `rootStack.ts` makes it the native stack;
 `rootStack.web.ts` the JavaScript stack, since the native one cannot animate on the web. From a stack
 screen, go back to the tabs with `popTo('Tabs', { screen: 'Pantry' })`, so no second set of tabs is mounted.
-Its screens: `Welcome`, `ProfileSetup`, `Tabs`, `Settings` and `WeightLog` (every
+Its screens: `Welcome`, `ProfileSetup`, `Tabs`, `Settings`, `Workout` (the workout under way) and `WeightLog` (every
 weigh-in, opened from the weight card on Start). Its
 `initialRouteName` is chosen at runtime: `Tabs` if a profile with a name exists, otherwise `Welcome`.
 
@@ -156,7 +156,7 @@ with the finger and shows the neighbour moving in; all are mounted at the start
 of the safe area (`TAB_SCREEN_EDGES`); they load their data through `useLoadWhenShown` (`@shared`), on mount and whenever their page becomes the shown one, so a neighbour has its content mid-swipe.
 The pantry ([ADR 0048](docs/adr/0048-one-pantry-tab.md)) shows `IngredientsScreen` or `CartScreen`, both mounted, and tells each with `isShown` whether it is on display.
 Inside a tab screen, `navigation.navigate('Pantry')` reaches a sibling tab. `TAB_ROUTES` in `BottomNav.tsx` says which route each tab opens.
-A page over the tabs (`Settings`, `ProfileSetup`, `WeightLog`) leaves room for the bar with `BottomBarSpace` (`@shared`) and uses `TAB_SCREEN_EDGES`, which names every edge because the library pads unnamed ones on the web. A layer over pages and bar, `LickHost` (`features/dashboard/ChameleonLick`, [ADR 0045](docs/adr/0045-the-chameleon-licks-the-screen.md)), is empty until the chameleon on Start licks the screen; what its black hole swallows (Start's cards, the bar) is wrapped in `SuctionPiece`, a plain view the rest of the time. A new card on Start gets one too. Each screen draws its own
+A page over the tabs (`Settings`, `ProfileSetup`, `WeightLog`, `Workout`) leaves room for the bar with `BottomBarSpace` (`@shared`) and uses `TAB_SCREEN_EDGES`, which names every edge because the library pads unnamed ones on the web. A layer over pages and bar, `LickHost` (`features/dashboard/ChameleonLick`, [ADR 0045](docs/adr/0045-the-chameleon-licks-the-screen.md)), is empty until the chameleon on Start licks the screen; what its black hole swallows (Start's cards, the bar) is wrapped in `SuctionPiece`, a plain view the rest of the time. A new card on Start gets one too. Each screen draws its own
 `TopFade` (the fade under the status bar) as the last child of its root, so it moves with a swipe;
 the shopping list leaves it out while its green header runs up to the edge, and asks for its tint
 under the iOS status bar with `setRouteTint`, which `PagerTabBar` applies, blending between two pages' tints mid-swipe.
@@ -172,7 +172,7 @@ props with `RootScreenProps<'Diet'>`.
 src/core/storage/
   storage.ts             the only API the app calls  ->  import from '@core/storage'
      ↓ imports './database'
-  database.native.ts     iOS + Android — expo-sqlite, 16 tables
+  database.native.ts     iOS + Android — expo-sqlite, 17 tables
   database.web.ts        web — AsyncStorage, key-value
   types.ts               the contract: domain types + the StorageBackend interface
   database.d.ts          what './database' means to TypeScript: exactly StorageBackend
@@ -199,9 +199,9 @@ ingredients by joining `meal_plans → dishes → dish_ingredients → ingredien
 the same API over key-value blobs. A query that is one line of SQL on native can be a full
 load-and-filter on web.
 
-The 16 tables: `user_profile`, `user_activities`, `weight_history`, `weight_deletions`, `daily_data`, `ingredients`,
+The 17 tables: `user_profile`, `user_activities`, `weight_history`, `weight_deletions`, `daily_data`, `ingredients`,
 `dishes`, `dish_ingredients`, `meal_plans`, `meal_plan_tuning`, `week_presets`, `week_preset_days`, `dynamic_slots`,
-`app_settings`, `training_splits` and `exercises` (one JSON text by id, [ADR 0049](docs/adr/0049-training-plans-and-sets-per-muscle.md)), plus indexes. Schema changes go in the `CREATE TABLE IF NOT EXISTS` block, and
+`app_settings`, `training_splits`, `exercises` and `workouts` (one JSON text by id, [ADR 0049](docs/adr/0049-training-plans-and-sets-per-muscle.md), [ADR 0054](docs/adr/0054-workouts-are-logged-on-their-own.md)), plus indexes. Schema changes go in the `CREATE TABLE IF NOT EXISTS` block, and
 column additions to existing tables go through an `ensure*Schema()` migration helper (see
 `ensureUserProfileSchema` / `ensureIngredientSchema`) which reads `PRAGMA table_info` and adds what
 is missing. Those run on every open, so an old database upgrades itself.
@@ -241,6 +241,7 @@ src/
     pantry/     PantryScreen/ PantryHeader/ (the tab, its two views are the next two)
     training/   TrainingScreen/ (`useTraining.ts` beside it) SplitSheet/ TrainingDayCard/ DayEditor/ PlannedExerciseRow/ ExerciseList/
                 ExerciseLibrarySheet/ ExerciseForm/ WeeklySetsCard/ SetsRow/ FocusPicker/
+                WorkoutScreen/ WorkoutExerciseCard/ RestBar/ ExerciseProgress/
     cart/       CartScreen/
     dishes/     DishesScreen/ AddDishModal/ DishGroupSection/ DishTile/ DishPictureField/ NewPicturesCard/
     ingredients/ IngredientsScreen/ AddIngredientModal/ IngredientSectionCard/ IngredientRow/

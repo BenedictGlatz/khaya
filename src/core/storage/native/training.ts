@@ -1,4 +1,4 @@
-import type { StoredExercise, TrainingSplit } from '@core/training/types';
+import type { StoredExercise, TrainingSplit, Workout } from '@core/training/types';
 import { createLogger } from '@core/logger';
 import { getDatabase } from './connection';
 
@@ -6,8 +6,8 @@ const logger = createLogger('DB:training');
 
 // ==================== TRAINING ====================
 
-// A split is only ever read and written whole, so each is one JSON text (ADR 0049).
-type TrainingTable = 'training_splits' | 'exercises';
+// A split or workout is only ever read and written whole, so each is one JSON text (ADR 0049).
+type TrainingTable = 'training_splits' | 'exercises' | 'workouts';
 
 const save = async (table: TrainingTable, item: { id: string }): Promise<boolean> => {
     try {
@@ -82,3 +82,24 @@ export const loadStoredExercisesFromDB = (): Promise<StoredExercise[]> => loadAl
  * @returns True if deleted
  */
 export const deleteExerciseFromDB = (id: string): Promise<boolean> => remove('exercises', id);
+
+/**
+ * Adds a workout, or replaces the one with its id.
+ * @param workout - The workout
+ * @returns True if saved
+ */
+export const saveWorkoutToDB = (workout: Workout): Promise<boolean> => save('workouts', workout);
+
+/**
+ * Loads every workout.
+ * @returns The workouts, the oldest first
+ */
+export const loadWorkoutsFromDB = async (): Promise<Workout[]> =>
+    (await loadAll<Workout>('workouts')).sort((a, b) => a.startedAt.localeCompare(b.startedAt));
+
+/**
+ * Deletes a workout.
+ * @param id - The workout's id
+ * @returns True if deleted
+ */
+export const deleteWorkoutFromDB = (id: string): Promise<boolean> => remove('workouts', id);

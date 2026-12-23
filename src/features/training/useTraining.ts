@@ -1,10 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
-import { buildCatalogue, trainingLevel, withDay, withoutExercise } from '@core/training';
-import type { BodyPart, Exercise, MuscleFocus, MuscleFocuses, StoredExercise, TrainingDay, TrainingLevel, TrainingSplit } from '@core/training';
+import { buildCatalogue, finishWorkout, openWorkoutOf, restOf, startWorkout, trainingLevel, withDay, withoutExercise } from '@core/training';
+import type { BodyPart, Exercise, MuscleFocus, MuscleFocuses, StoredExercise, TrainingDay, TrainingLevel, TrainingSplit, Workout } from '@core/training';
 import exerciseNames from '@core/training/exerciseLibrary.i18n';
 import {
-    deleteExercise, deleteTrainingSplit, loadActiveSplitId, loadMuscleFocuses, loadStoredExercises, loadTrainingSplits, loadUserProfile,
-    saveActiveSplitId, saveExercise, saveMuscleFocuses, saveTrainingSplit,
+    deleteExercise, deleteTrainingSplit, deleteWorkout, loadActiveSplitId, loadMuscleFocuses, loadStoredExercises, loadTrainingSplits, loadUserProfile, loadWorkouts,
+    saveActiveSplitId, saveExercise, saveMuscleFocuses, saveTrainingSplit, saveWorkout,
 } from '@core/storage';
 import { useTranslations } from '@i18n/useTranslations';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
@@ -32,6 +32,11 @@ export interface Training {
     /** Saves a day of the active split, a new one at its end. */
     saveDay: (day: TrainingDay) => Promise<boolean>;
     removeDay: (id: string) => Promise<boolean>;
+    /** Every workout, the oldest first, and the one under way. */
+    workouts: Workout[];
+    openWorkout: Workout | null;
+    /** Starts a workout of the day, and ends one still under way with what was done in it. */
+    startDay: (day: TrainingDay) => Promise<boolean>;
     storeExercise: (exercise: StoredExercise) => Promise<boolean>;
     /** Deletes one of the user's own exercises, also from every split. */
     removeExercise: (id: string) => Promise<boolean>;
@@ -48,18 +53,22 @@ export const useTraining = (): Training => {
     const [loaded, setLoaded] = useState(false);
     const [splits, setSplits] = useState<TrainingSplit[]>([]);
     const [stored, setStored] = useState<StoredExercise[]>([]);
+    const [workouts, setWorkouts] = useState<Workout[]>([]);
+    const [openWorkout, setOpenWorkout] = useState<Workout | null>(null);
     const [activeId, setActiveId] = useState<string | null>(null);
 
     const [level, setLevel] = useState<TrainingLevel | null>(null);
     const [focuses, setFocuses] = useState<MuscleFocuses>({});
 
     const reload = useCallback(async (): Promise<void> => {
-        const [loadedSplits, loadedExercises, loadedActive, loadedFocuses, profile] = await Promise.all([
-            loadTrainingSplits(), loadStoredExercises(), loadActiveSplitId(), loadMuscleFocuses(), loadUserProfile(),
+        const [loadedSplits, loadedExercises, loadedActive, loadedFocuses, profile, loadedWorkouts] = await Promise.all([
+            loadTrainingSplits(), loadStoredExercises(), loadActiveSplitId(), loadMuscleFocuses(), loadUserProfile(), loadWorkouts(),
         ]);
         setSplits(loadedSplits);
         setStored(loadedExercises);
         setActiveId(loadedActive);
+        setWorkouts(loadedWorkouts);
+        setOpenWorkout(openWorkoutOf(loadedWorkouts, new Date()));
         setFocuses(loadedFocuses);
         setLevel(trainingLevel(profile?.settings?.trainingSince, new Date()));
         setLoaded(true);
@@ -89,6 +98,18 @@ export const useTraining = (): Training => {
         return deleteExercise(id);
     };
 
+    const startDay = async (day: TrainingDay): Promise<boolean> => {
+        for (const unfinished of workouts.filter(workout => workout.endedAt === null)) {
+            const finished = finishWorkout(unfinished);
+            if (!(await (finished ? saveWorkout(finished) : deleteWorkout(unfinished.id)))) return false;
+        }
+        const known = { ...day, exercises: day.exercises.filter(entry => exerciseById.has(entry.exerciseId)) };
+        return saveWorkout(startWorkout(known, workouts, entry => {
+            const exercise = exerciseById.get(entry.exerciseId);
+            return { name: exercise?.name ?? '', rest: restOf(entry, exercise?.muscles ?? {}) };
+        }, new Date()));
+    };
+
     const setFocus = (target: BodyPart, focus: MuscleFocus | undefined): Promise<boolean> => {
         const { [target]: _before, ...others } = focuses;
         const next: MuscleFocuses = focus ? { ...others, [target]: focus } : others;
@@ -106,6 +127,8 @@ export const useTraining = (): Training => {
         removeSplit: id => after(deleteTrainingSplit(id)),
         saveDay: day => (active ? after(saveTrainingSplit(withDay(active, day))) : Promise.resolve(false)),
         removeDay: id => (active ? after(saveTrainingSplit({ ...active, days: active.days.filter(day => day.id !== id) })) : Promise.resolve(false)),
+        workouts, openWorkout,
+        startDay: day => after(startDay(day)),
         storeExercise: exercise => after(saveExercise(exercise)),
         removeExercise: id => after(deleteEverywhere(id)),
         resetExercise: id => after(deleteExercise(id)),

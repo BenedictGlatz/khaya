@@ -9,6 +9,7 @@ import WelcomeScreen from '@features/profile/WelcomeScreen';
 import ProfileSetupScreen from '@features/profile/ProfileSetupScreen';
 import SettingsScreen from '@features/settings/SettingsScreen';
 import WeightLogScreen from '@features/dashboard/WeightLogScreen';
+import WorkoutScreen from '@features/training/WorkoutScreen';
 import { setSoundsOn } from '@core/sound';
 import { toEditableSettings } from '@features/settings/phaseSettings';
 import TabsNavigator from './TabsNavigator';
@@ -146,6 +147,10 @@ const AppNavigator = (): ReactElement => {
                     <RootStack.Screen
                         name="WeightLog"
                         component={WeightLogScreen}
+                    />
+                    <RootStack.Screen
+                        name="Workout"
+                        component={WorkoutScreen}
                     />
                 </RootStack.Navigator>
             </NavigationContainer>

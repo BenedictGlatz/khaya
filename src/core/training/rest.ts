@@ -1,0 +1,50 @@
+import { BODY_PARTS, MUSCLES_OF_PART } from './muscleGroups';
+import type { LibraryExerciseId } from './exerciseLibrary';
+import type { MuscleShares, PlannedExercise } from './types';
+
+/** The rest between sets that can be set, in seconds. */
+export const REST_LIMITS = { min: 30, max: 600, step: 30 } as const;
+
+// Senna et al. 2016 (https://pubmed.ncbi.nlm.nih.gov/26907842/): with near-maximal weights 3 to 5 minutes
+// kept the reps up at the bench press, 2 were enough at the machine fly. For muscle growth more than 90
+// seconds made no clear difference (Singer et al. 2024, https://pubmed.ncbi.nlm.nih.gov/39205815/), so it is
+// the lower end of the 3 to 5.
+const MULTI_JOINT_REST = 180;
+const SINGLE_JOINT_REST = 120;
+
+// The library's exercises that move more than one joint. The shares alone do not tell: a fly also trains the shoulder.
+const MULTI_JOINT: ReadonlySet<string> = new Set<LibraryExerciseId>([
+    'bbBenchpress1ct', 'dbInclineBenchpress', 'bbBenchpressTouchGo', 'pushups', 'dipsMachine', 'benchpressMachine', 'chestPressMachine',
+    'dumbbellRow', 'cableRowsWide', 'rowMachine', 'rowMachine1Arm', 'tBarRows', 'pullUpWide', 'cablePulldownsClose', 'cablePulldownsWide',
+    'pulldownMachine', 'pulldownMachine1Arm', 'cableRowsClose', 'deadlift', 'overheadpressMachine', 'bbOverheadpress',
+    'squat', 'pausedSquat', 'squatSlow', 'sissySquatMultipress', 'legpress', 'romanianDeadlift', 'hipThrust',
+]);
+const LARGE_SHARE = 0.5;
+
+/**
+ * The rest between two sets that studies suggest for an exercise: longer when several joints and so more muscles work.
+ * @param exerciseId - The exercise
+ * @param muscles - Its shares, by which one of the user's own is judged
+ * @returns Seconds
+ */
+export const suggestedRest = (exerciseId: string, muscles: MuscleShares): number => {
+    const isOwn = exerciseId.startsWith('own-');
+    const trainedParts = BODY_PARTS.filter(part => MUSCLES_OF_PART[part].some(muscle => (muscles[muscle] ?? 0) >= LARGE_SHARE));
+    return MULTI_JOINT.has(exerciseId) || (isOwn && trainedParts.length > 1) ? MULTI_JOINT_REST : SINGLE_JOINT_REST;
+};
+
+/**
+ * The rest of a planned exercise: the user's own, or the suggested one.
+ * @param entry - The planned exercise
+ * @param muscles - The exercise's shares
+ * @returns Seconds
+ */
+export const restOf = (entry: Pick<PlannedExercise, 'exerciseId' | 'restSeconds'>, muscles: MuscleShares): number =>
+    entry.restSeconds ?? suggestedRest(entry.exerciseId, muscles);
+
+/**
+ * Seconds as minutes and seconds.
+ * @param seconds - The seconds, 0 or more
+ * @returns E.g. '2:05'
+ */
+export const formatRest = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;

@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
-import type { Exercise, StoredExercise } from '@core/training';
+import type { Exercise, StoredExercise, Workout } from '@core/training';
 import { confirmAlert } from '@core/utils/confirmAlert';
 import BackButton from '@shared/BackButton';
 import IconButton from '@shared/IconButton';
@@ -21,6 +21,8 @@ import strings from './ExerciseLibrarySheet.i18n';
 export interface ExerciseLibrarySheetProps {
     visible: boolean;
     catalogue: readonly Exercise[];
+    /** Every workout, for how each exercise went. */
+    workouts: readonly Workout[];
     /** Saves an exercise; answers whether that worked. */
     onSave: (exercise: StoredExercise) => Promise<boolean>;
     /** Deletes an own exercise, or puts a changed one of the library back. */
@@ -33,7 +35,7 @@ export interface ExerciseLibrarySheetProps {
  * @param props - Component props, see {@link ExerciseLibrarySheetProps}
  * @returns The sheet
  */
-const ExerciseLibrarySheet = ({ visible, catalogue, onSave, onRemove, onClose }: ExerciseLibrarySheetProps): ReactElement => {
+const ExerciseLibrarySheet = ({ visible, catalogue, workouts, onSave, onRemove, onClose }: ExerciseLibrarySheetProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
@@ -78,6 +80,7 @@ const ExerciseLibrarySheet = ({ visible, catalogue, onSave, onRemove, onClose }:
                     <View style={StyleSheet.absoluteFill}>
                         <ExerciseForm
                             exercise={edited}
+                            workouts={workouts}
                             onSave={save}
                             onRemove={edited && edited.origin !== 'library' ? () => askToRemove(edited) : undefined}
                             onClose={() => setEditing(null)}

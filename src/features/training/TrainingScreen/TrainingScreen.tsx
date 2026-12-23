@@ -63,6 +63,12 @@ const TrainingScreen = (): ReactElement => {
         const day: TrainingDay = { id: createTrainingId(), name: t('dayName', { number: (active?.days.length ?? 0) + 1 }), exercises: [] };
         if (await orWarn(training.saveDay(day))) openDay(day);
     };
+    const startDay = async (day: TrainingDay): Promise<void> => {
+        const goesOn = training.openWorkout?.dayId === day.id;
+        if (!goesOn && !(await orWarn(training.startDay(day)))) return;
+        setDayOpen(false);
+        navigation.navigate('Workout');
+    };
     const askToDeleteDay = (day: TrainingDay): void =>
         confirmAlert(t('deleteDayTitle'), t('deleteDayMessage', { name: day.name }), () => {
             setDayOpen(false);
@@ -86,6 +92,10 @@ const TrainingScreen = (): ReactElement => {
                         onAction={() => { void addSplit(); }}
                         actionTestID="training-new-plan"
                     />
+                ) : null}
+
+                {training.openWorkout ? (
+                    <Button title={t('continue', { name: training.openWorkout.dayName })} onPress={() => navigation.navigate('Workout')} testID="training-continue" />
                 ) : null}
 
                 {active ? (
@@ -137,6 +147,8 @@ const TrainingScreen = (): ReactElement => {
                         exerciseById={training.exerciseById}
                         onSave={day => orWarn(training.saveDay(day))}
                         onDelete={() => askToDeleteDay(editedDay)}
+                        onStart={day => { void startDay(day); }}
+                        underWay={training.openWorkout?.dayId === editedDay.id}
                         onClose={() => setDayOpen(false)}
                     />
                 ) : null}
@@ -144,6 +156,7 @@ const TrainingScreen = (): ReactElement => {
             <ExerciseLibrarySheet
                 visible={libraryOpen}
                 catalogue={training.catalogue}
+                workouts={training.workouts}
                 onSave={exercise => orWarn(training.storeExercise(exercise))}
                 onRemove={exercise => orWarn(exercise.origin === 'own' ? training.removeExercise(exercise.id) : training.resetExercise(exercise.id))}
                 onClose={() => setLibraryOpen(false)}

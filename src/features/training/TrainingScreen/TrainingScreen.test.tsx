@@ -1,6 +1,6 @@
 import React from 'react';
 import { act, fireEvent, render, waitFor, within } from '@testing-library/react-native';
-import { deleteExercise, loadActiveSplitId, loadStoredExercises, loadTrainingSplits, loadUserProfile, saveActiveSplitId, saveExercise, saveMuscleFocuses, saveTrainingSplit } from '@core/storage';
+import { deleteExercise, loadActiveSplitId, loadStoredExercises, loadTrainingSplits, loadUserProfile, saveActiveSplitId, saveExercise, saveMuscleFocuses, saveTrainingSplit, saveWorkout } from '@core/storage';
 import type { UserProfile } from '@core/storage/types';
 import { trainingStart } from '@core/training';
 import type { TrainingSplit } from '@core/training';
@@ -138,6 +138,20 @@ describe('TrainingScreen', () => {
             split.days[0]?.exercises[0],
             expect.objectContaining({ exerciseId: 'cardio', sets: 0 }),
         ]));
+    });
+
+    it('starts a day with its exercises and rests, the suggested one or its own', async () => {
+        const { findByTestId, getByTestId, queryByTestId } = open();
+        fireEvent.press(await findByTestId('training-day-1'));
+        fireEvent.press(getByTestId('planned-own-1'));
+        expect(getByTestId('planned-rest')).toHaveTextContent('2:00');
+        expect(getByTestId('planned-rest-suggested')).toBeTruthy();
+        fireEvent.press(getByTestId('planned-rest-less'));
+        expect(queryByTestId('planned-rest-suggested')).toBeNull();
+        await act(async () => { fireEvent.press(getByTestId('day-start')); });
+        const started = jest.mocked(saveWorkout).mock.lastCall?.[0];
+        expect(started).toMatchObject({ dayId: 'd1', dayName: 'Push', endedAt: null });
+        expect(started?.exercises.map(({ name, rest, sets }) => [name, rest, sets.length])).toEqual([[expect.any(String), 180, 5], ['My fly', 90, 2]]);
     });
 
     it('stores only the shares of a changed library exercise, so its name stays translated', async () => {

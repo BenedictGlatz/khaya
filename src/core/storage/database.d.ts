@@ -64,3 +64,6 @@ export declare const deleteTrainingSplitFromDB: StorageBackend['deleteTrainingSp
 export declare const saveExerciseToDB: StorageBackend['saveExerciseToDB'];
 export declare const loadStoredExercisesFromDB: StorageBackend['loadStoredExercisesFromDB'];
 export declare const deleteExerciseFromDB: StorageBackend['deleteExerciseFromDB'];
+export declare const saveWorkoutToDB: StorageBackend['saveWorkoutToDB'];
+export declare const loadWorkoutsFromDB: StorageBackend['loadWorkoutsFromDB'];
+export declare const deleteWorkoutFromDB: StorageBackend['deleteWorkoutFromDB'];

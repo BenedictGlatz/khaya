@@ -59,6 +59,7 @@ after the conversation that produced it is gone.
 | [0051](0051-a-minimum-of-weekly-sets-and-legs-by-muscle.md) | A minimum of weekly sets, and the legs by muscle | Accepted |
 | [0052](0052-optional-muscles-have-no-limits.md) | Optional muscles have no limits | Accepted |
 | [0053](0053-forms-save-themselves.md) | Forms of existing things save themselves | Accepted |
+| [0054](0054-workouts-are-logged-on-their-own.md) | A workout is a copy of its day, stored with every change | Accepted |
 
 ## Writing one
 

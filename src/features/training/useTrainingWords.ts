@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslations } from '@i18n/useTranslations';
-import type { BodyPart, Muscle, MuscleGroup, SetCount } from '@core/training';
+import { groupByWeight } from '@core/training';
+import type { BodyPart, LoggedSet, Muscle, MuscleGroup, SetCount } from '@core/training';
 import strings from './training.i18n';
 
 /** How the training pages name muscles and write sets. */
@@ -14,6 +15,8 @@ export interface TrainingWords {
     sets: (count: SetCount) => string;
     /** The same in short for a row: "12.5 + 2". */
     shortSets: (count: SetCount) => string;
+    /** Sets as they were done: "80 kg × 8, 8 · 60 kg × 12", or "8, 7 reps" with bodyweight. */
+    loggedSets: (sets: readonly LoggedSet[]) => string;
 }
 
 /**
@@ -31,6 +34,10 @@ export const useTrainingWords = (): TrainingWords => {
             days: count => t('days', { count }),
             sets: ({ sets, drops }) => (drops > 0 ? `${t('sets', { count: sets })} + ${t('drops', { count: drops })}` : t('sets', { count: sets })),
             shortSets: ({ sets, drops }) => (drops > 0 ? `${number(sets)} + ${number(drops)}` : number(sets)),
+            loggedSets: sets => groupByWeight(sets).map(({ kg, reps }) => {
+                const list = reps.join(', ');
+                return kg === null ? t('repsOnly', { reps: list }) : t('weightSets', { kg: kg.toLocaleString(language, { maximumFractionDigits: 2 }), reps: list });
+            }).join(' · '),
         };
     }, [t, language]);
 };
