@@ -27,6 +27,15 @@ export interface SmartTargetNoteProps {
 }
 
 /**
+ * Whether the note has something to say, so that Start leaves no gap for an empty one.
+ * @param suggestion - What the tracker suggests
+ * @param unseenChange - A change it made by itself, not read yet
+ * @returns Whether anything is shown
+ */
+export const hasSmartTargetNote = (suggestion: TrackerSuggestion, unseenChange: TrackerChangeNote | null): boolean =>
+    unseenChange !== null || suggestion.kind !== 'none';
+
+/**
  * The smart calorie target's word on Start (#316), under the phase card: a
  * change to confirm with its reason, the change it made by itself, or why it
  * waits after a stressful week. Nothing when there is nothing to say.

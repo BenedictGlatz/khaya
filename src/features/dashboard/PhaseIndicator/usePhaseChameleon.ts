@@ -33,9 +33,10 @@ export interface PhaseChameleonLife {
  * page draws nothing in between. All of it stops when the page is left. With less motion asked for it
  * does nothing by itself, and a touch only makes it close its eyes happily for as long as the finger
  * stays.
+ * @param isAway - Whether it is not on its branch right now (it licks the screen): then it does nothing here
  * @returns What it does now, and the handlers for the touch
  */
-export const usePhaseChameleon = (): PhaseChameleonLife => {
+export const usePhaseChameleon = (isAway = false): PhaseChameleonLife => {
     const reducedMotion = useReducedMotion();
     const [isBlinking, setIsBlinking] = useState(false);
     const [pet, setPet] = useState<PetState>(NOT_PETTED);
@@ -88,6 +89,7 @@ export const usePhaseChameleon = (): PhaseChameleonLife => {
     };
 
     useFocusEffect(useCallback(() => {
+        if (isAway) return undefined;
         let timer: ReturnType<typeof setTimeout> | undefined;
         const waitForBlink = (): void => {
             timer = setTimeout(() => {
@@ -111,7 +113,7 @@ export const usePhaseChameleon = (): PhaseChameleonLife => {
             showIdle(null);
             showPet(NOT_PETTED);
         };
-    }, [reducedMotion]));
+    }, [reducedMotion, isAway]));
 
     const onPressIn = (): void => {
         if (reducedMotion) {

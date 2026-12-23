@@ -1,4 +1,4 @@
-import { chameleonTones } from '@shared/Chameleon';
+import { chameleonTones } from './chameleonTones';
 import { rigLean, rigMouth, rigShapes } from './chameleonRig';
 import type { RigPose } from './chameleonRig';
 

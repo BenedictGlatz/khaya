@@ -9,7 +9,7 @@ import { DEFAULT_ACCENT_HUE, MAX_ACCENT_HUE, accentName, clampHue, deriveAccent 
 import type { AccentName } from '@theme/accent';
 import { TONGUE, WHITE, chameleonTones } from '@shared/Chameleon';
 import { WALK_SCALE, walkPose } from './chameleonWalk';
-import { rigLean, rigMouth, rigShapes } from './chameleonRig';
+import { rigLean, rigMouth, rigShapes } from '@shared/Chameleon';
 import { useChameleonWalk } from './useChameleonWalk';
 
 /** Props of {@link AccentPicker}. */

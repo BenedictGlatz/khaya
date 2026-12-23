@@ -85,6 +85,23 @@ describe('DashboardScreen', () => {
         expect(navigation.navigate).toHaveBeenCalledWith('Settings', { page: 'home' });
     });
 
+    it('shows every card, large or as tiles, each in its piece for the black hole', async () => {
+        const order = ['phase', 'today', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity'] as const;
+        jest.mocked(loadHomeCards).mockResolvedValue({ order: [...order], hidden: [] });
+        const large = renderScreen();
+        await large.findByTestId('water-card');
+        for (const id of ['phase-selector', 'today-to-planner', 'weight-adjust', 'sauna-card', 'stress-card', 'caffeine-card', 'activity-card']) {
+            expect(large.getByTestId(id)).toBeTruthy();
+        }
+        large.unmount();
+
+        jest.mocked(loadHomeCards).mockResolvedValue({ order: [...order], hidden: [], compact: ['water', 'sauna', 'stress'] });
+        const small = renderScreen();
+        await small.findByText('CompactCards:water');
+        expect(small.queryByTestId('water-card')).toBeNull();
+        expect(small.getByTestId('caffeine-card')).toBeTruthy();
+    });
+
     it('shows the stress card when it is on, and rates today and the week (#317)', async () => {
         jest.mocked(loadHomeCards).mockResolvedValue({ order: ['stress', 'today', 'phase', 'weight', 'water'], hidden: ['water'] });
         const { findByTestId, getByTestId } = renderScreen();

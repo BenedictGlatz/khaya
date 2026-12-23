@@ -29,6 +29,8 @@ flowchart TB
     nav -- "profile with name exists" --> dashboard["DashboardScreen"]
     nav -- "otherwise" --> welcome["WelcomeScreen"]
     nav --> others["Diet, Dishes, Ingredients,<br/>Cart, Settings, WeightLog, ProfileSetup"]
+    providers --> lick["LickHost, over pages and bar<br/>empty until the chameleon licks the screen"]
+    providers --> alerts["AlertHost, over everything<br/>questions and messages"]
 ```
 
 ## Who may import whom

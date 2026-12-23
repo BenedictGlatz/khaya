@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import type { ReactElement } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { G } from 'react-native-svg';
 import { useTheme } from '@theme/ThemeContext';
 import { tapFeedback } from '@core/haptics';
@@ -8,6 +8,7 @@ import HapticTap from '@shared/HapticTap';
 import type { GoalPhase } from '@core/calculations';
 import { BRANCH_VIEW } from '@features/dashboard/phaseBranch';
 import type { BranchPoint } from '@features/dashboard/phaseBranch';
+import { useLickTrigger } from '@features/dashboard/ChameleonLick';
 import Breathing from './Breathing';
 import PhaseChameleon from './PhaseChameleon';
 import { usePhaseChameleon } from './usePhaseChameleon';
@@ -17,6 +18,9 @@ const CHAMELEON_SCALE = 0.62;
 const CHAMELEON_SINK = 2;
 // The part that answers to a finger, from the chameleon's feet: just the figure, in the same units.
 const TOUCH = { left: 45, above: 68, width: 82, height: 70 } as const;
+
+// On the web a tap shorter than 50 ms counts as a press, with its in and out, only if there is an `onPress`.
+const noticeQuickTaps = (): void => undefined;
 
 /** Props of {@link PettableChameleon}. */
 export interface PettableChameleonProps {
@@ -39,8 +43,14 @@ export interface PettableChameleonProps {
  */
 const PettableChameleon = ({ phase, spot, isDone, width, height }: PettableChameleonProps): ReactElement => {
     const { colors } = useTheme();
-    const { isBlinking, pet, idle, onPressIn, onPressOut } = usePhaseChameleon();
     const unit = width / BRANCH_VIEW.width;
+    const feet = { x: spot.x * unit, y: (spot.y - CHAMELEON_SINK) * unit };
+    // Patted a few times, it licks the screen (ChameleonLick); meanwhile it is not here.
+    const box = useRef<View>(null);
+    const { isLicking, onPat, onPatEnd } = useLickTrigger((found) => {
+        box.current?.measureInWindow((x, y) => found({ feet: { x: x + feet.x, y: y + feet.y }, unit }));
+    });
+    const { isBlinking, pet, idle, onPressIn, onPressOut } = usePhaseChameleon(isLicking);
     const touchArea = {
         left: (spot.x - TOUCH.left) * unit,
         top: (spot.y - TOUCH.above) * unit,
@@ -50,29 +60,37 @@ const PettableChameleon = ({ phase, spot, isDone, width, height }: PettableChame
     const handlePressIn = (): void => {
         tapFeedback();
         onPressIn();
+        onPat();
+    };
+    const handlePressOut = (): void => {
+        onPressOut();
+        onPatEnd();
     };
     return (
-        <>
-            <Breathing width={width} height={height} feet={{ x: spot.x * unit, y: (spot.y - CHAMELEON_SINK) * unit }}>
-                <Svg width={width} height={height} viewBox={`0 0 ${BRANCH_VIEW.width} ${BRANCH_VIEW.height}`} style={styles.layer} pointerEvents="none">
-                    <G transform={`translate(${spot.x} ${spot.y - CHAMELEON_SINK}) scale(${CHAMELEON_SCALE})`}>
-                        <PhaseChameleon
-                            phase={phase}
-                            color={colors.primary}
-                            heartColor={colors.protein}
-                            isDone={isDone}
-                            isBlinking={isBlinking}
-                            pet={pet}
-                            idle={idle}
-                        />
-                    </G>
-                </Svg>
-            </Breathing>
+        <View ref={box} style={[styles.box, { width, height }]} pointerEvents="box-none">
+            <View style={isLicking ? styles.away : null} pointerEvents="none">
+                <Breathing width={width} height={height} feet={feet}>
+                    <Svg width={width} height={height} viewBox={`0 0 ${BRANCH_VIEW.width} ${BRANCH_VIEW.height}`} style={styles.layer} pointerEvents="none">
+                        <G transform={`translate(${spot.x} ${spot.y - CHAMELEON_SINK}) scale(${CHAMELEON_SCALE})`}>
+                            <PhaseChameleon
+                                phase={phase}
+                                color={colors.primary}
+                                heartColor={colors.protein}
+                                isDone={isDone}
+                                isBlinking={isBlinking}
+                                pet={pet}
+                                idle={idle}
+                            />
+                        </G>
+                    </Svg>
+                </Breathing>
+            </View>
             {/* Pure decoration: a screen reader and the keyboard pass over it. */}
             <Pressable
                 style={[styles.touch, touchArea]}
                 onPressIn={handlePressIn}
-                onPressOut={onPressOut}
+                onPressOut={handlePressOut}
+                onPress={noticeQuickTaps}
                 accessible={false}
                 focusable={false}
                 aria-hidden
@@ -80,11 +98,19 @@ const PettableChameleon = ({ phase, spot, isDone, width, height }: PettableChame
             >
                 <HapticTap />
             </Pressable>
-        </>
+        </View>
     );
 };
 
 const styles = StyleSheet.create({
+    box: {
+        position: 'absolute',
+        left: 0,
+        top: 0,
+    },
+    away: {
+        opacity: 0,
+    },
     layer: {
         position: 'absolute',
         left: 0,

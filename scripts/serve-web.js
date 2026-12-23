@@ -22,6 +22,7 @@ const CONTENT_TYPES = {
     '.ico': 'image/x-icon',
     '.ttf': 'font/ttf',
     '.svg': 'image/svg+xml',
+    '.mp3': 'audio/mpeg',
 };
 
 if (!fs.existsSync(path.join(folder, 'index.html'))) {

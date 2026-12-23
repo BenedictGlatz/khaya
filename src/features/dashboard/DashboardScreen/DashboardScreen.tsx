@@ -41,7 +41,8 @@ import ActivitySheet from '@features/dashboard/ActivitySheet';
 import CaffeineCard from '@features/dashboard/CaffeineCard';
 import CaffeineSheet from '@features/dashboard/CaffeineSheet';
 import { useCaffeine } from '@features/dashboard/useCaffeine';
-import SmartTargetNote from '@features/dashboard/SmartTargetNote';
+import SmartTargetNote, { hasSmartTargetNote } from '@features/dashboard/SmartTargetNote';
+import { SuctionPiece } from '@features/dashboard/ChameleonLick';
 import { useSmartTracker } from '@features/dashboard/useSmartTracker';
 import IconButton from '@shared/IconButton';
 import TopFade from '@shared/TopFade';
@@ -164,97 +165,108 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
     const rows = homeCardRows(homeCards);
     const isTileRow = (row: HomeCardKey[] | undefined): boolean => row?.some(card => homeCards.compact?.includes(card)) ?? false;
 
-    // One card of Start, by its key.
+    // One card of Start, by its key, in the pieces the black hole swallows one by one (ChameleonLick).
     const renderCard = (card: HomeCardKey): ReactElement => {
         switch (card) {
             case 'phase':
                 // The smart target's word belongs to the phase, so it sits right under it (#316).
                 return (
                     <React.Fragment key={card}>
-                        <PhaseIndicator
-                            phase={dashboard.phase}
-                            range={dashboard.range}
-                            onPhaseChange={phase => { void dashboard.setPhase(phase).then(reloadTracker); }}
-                            caloriesFor={dashboard.caloriesFor}
-                            onStartDateChange={dashboard.setPhaseStart}
-                            onEndDateChange={dashboard.setPhaseEnd}
-                        />
-                        <SmartTargetNote
-                            suggestion={tracker.suggestion}
-                            unseenChange={tracker.unseenChange}
-                            onAccept={() => { void tracker.accept(); }}
-                            onDismiss={() => { void tracker.dismiss(); }}
-                            onSeen={() => { void tracker.markSeen(); }}
-                        />
+                        <SuctionPiece isLast>
+                            <PhaseIndicator
+                                phase={dashboard.phase}
+                                range={dashboard.range}
+                                onPhaseChange={phase => { void dashboard.setPhase(phase).then(reloadTracker); }}
+                                caloriesFor={dashboard.caloriesFor}
+                                onStartDateChange={dashboard.setPhaseStart}
+                                onEndDateChange={dashboard.setPhaseEnd}
+                            />
+                        </SuctionPiece>
+                        {hasSmartTargetNote(tracker.suggestion, tracker.unseenChange) ? (
+                            <SuctionPiece>
+                                <SmartTargetNote
+                                    suggestion={tracker.suggestion}
+                                    unseenChange={tracker.unseenChange}
+                                    onAccept={() => { void tracker.accept(); }}
+                                    onDismiss={() => { void tracker.dismiss(); }}
+                                    onSeen={() => { void tracker.markSeen(); }}
+                                />
+                            </SuctionPiece>
+                        ) : null}
                     </React.Fragment>
                 );
             case 'today':
                 return (
-                    <TodayCard
-                        key={card}
-                        nextMeal={todayNutrition.nextMeal}
-                        consumed={eaten}
-                        countsPlanned={dashboard.countsPlanned}
-                        targets={dashboard.targets}
-                        calorieTolerance={dashboard.calorieTolerance}
-                        onOpenPlanner={() => navigation.navigate('Diet')}
-                        hasPlan={todayNutrition.entries.length > 0}
-                        isLoading={todayNutrition.isLoading}
-                        onToggleMeal={entryId => { void todayNutrition.toggleEntry(entryId); }}
-                    />
+                    <SuctionPiece key={card}>
+                        <TodayCard
+                            nextMeal={todayNutrition.nextMeal}
+                            consumed={eaten}
+                            countsPlanned={dashboard.countsPlanned}
+                            targets={dashboard.targets}
+                            calorieTolerance={dashboard.calorieTolerance}
+                            onOpenPlanner={() => navigation.navigate('Diet')}
+                            hasPlan={todayNutrition.entries.length > 0}
+                            isLoading={todayNutrition.isLoading}
+                            onToggleMeal={entryId => { void todayNutrition.toggleEntry(entryId); }}
+                        />
+                    </SuctionPiece>
                 );
             case 'weight':
-                return <WeightHistory key={card} initialWeight={dashboard.weight ?? 0} planLine={dashboard.planLine} />;
+                return <SuctionPiece key={card}><WeightHistory initialWeight={dashboard.weight ?? 0} planLine={dashboard.planLine} /></SuctionPiece>;
             case 'water':
                 return (
-                    <WaterCard
-                        key={card}
-                        glasses={water.glasses}
-                        goal={water.goal}
-                        activityExtra={water.activityExtra}
-                        saunaExtra={saunaGlasses}
-                        onAddGlass={water.addGlass}
-                        onRemoveGlass={water.removeGlass}
-                        run={water.run}
-                        onFillUp={water.fillUp}
-                        onEmpty={water.empty}
-                        onChangeGoal={openCardSettings}
-                    />
+                    <SuctionPiece key={card}>
+                        <WaterCard
+                            glasses={water.glasses}
+                            goal={water.goal}
+                            activityExtra={water.activityExtra}
+                            saunaExtra={saunaGlasses}
+                            onAddGlass={water.addGlass}
+                            onRemoveGlass={water.removeGlass}
+                            run={water.run}
+                            onFillUp={water.fillUp}
+                            onEmpty={water.empty}
+                            onChangeGoal={openCardSettings}
+                        />
+                    </SuctionPiece>
                 );
             case 'sauna':
-                return <SaunaCard key={card} sauna={sauna} onOpenSettings={openCardSettings} />;
+                return <SuctionPiece key={card}><SaunaCard sauna={sauna} onOpenSettings={openCardSettings} /></SuctionPiece>;
             case 'stress':
                 return (
-                    <StressCard
-                        key={card}
-                        level={stress.levels[today] ?? null}
-                        onChange={level => stress.setLevel([today], level)}
-                        onOpenWeek={() => setStressWeekOpen(true)}
-                    />
+                    <SuctionPiece key={card}>
+                        <StressCard
+                            level={stress.levels[today] ?? null}
+                            onChange={level => stress.setLevel([today], level)}
+                            onOpenWeek={() => setStressWeekOpen(true)}
+                        />
+                    </SuctionPiece>
                 );
             case 'caffeine':
                 return (
-                    <CaffeineCard
-                        key={card}
-                        mgInBody={caffeine.mgInBody}
-                        rising={caffeine.rising}
-                        bedtime={caffeine.bedtime}
-                        intakes={caffeine.intakes}
-                        now={caffeine.now}
-                        settings={caffeine.settings}
-                        onAdd={() => setCaffeineOpen(true)}
-                        onOpenSettings={openCardSettings}
-                    />
+                    <SuctionPiece key={card}>
+                        <CaffeineCard
+                            mgInBody={caffeine.mgInBody}
+                            rising={caffeine.rising}
+                            bedtime={caffeine.bedtime}
+                            intakes={caffeine.intakes}
+                            now={caffeine.now}
+                            settings={caffeine.settings}
+                            onAdd={() => setCaffeineOpen(true)}
+                            onOpenSettings={openCardSettings}
+                        />
+                    </SuctionPiece>
                 );
             case 'activity':
                 return (
-                    <ActivityCard
-                        key={card}
-                        activity={activity}
-                        target={dashboard.targets.calories}
-                        onOpenAll={() => setActivityOpen(true)}
-                        onOpenProfile={() => navigation.navigate('ProfileSetup')}
-                    />
+                    <SuctionPiece key={card}>
+                        <ActivityCard
+                            activity={activity}
+                            target={dashboard.targets.calories}
+                            onOpenAll={() => setActivityOpen(true)}
+                            onOpenProfile={() => navigation.navigate('ProfileSetup')}
+                        />
+                    </SuctionPiece>
                 );
         }
     };
@@ -269,25 +281,31 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                 showsVerticalScrollIndicator={false}
                 refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.primaryText} />}
             >
-                <ScreenHeader
-                    eyebrow={`${t(greetingKey(new Date().getHours()))},`}
-                    title={dashboard.profile?.name || t('fallbackName')}
-                >
-                    <SyncButton />
-                    <IconButton onPress={() => navigation.navigate('Settings')} accessibilityLabel={settingsLabel} testID="dashboard-settings">
-                        <SettingsIcon color={colors.textSecondary} />
-                        {attention === 'none' ? null : (
-                            <View
-                                testID={`dashboard-sync-dot-${attention}`}
-                                style={[styles.syncDot, { backgroundColor: attention === 'action' ? colors.error : colors.warning }]}
-                            />
-                        )}
-                    </IconButton>
-                </ScreenHeader>
+                <SuctionPiece>
+                    <ScreenHeader
+                        eyebrow={`${t(greetingKey(new Date().getHours()))},`}
+                        title={dashboard.profile?.name || t('fallbackName')}
+                    >
+                        <SyncButton />
+                        <IconButton onPress={() => navigation.navigate('Settings')} accessibilityLabel={settingsLabel} testID="dashboard-settings">
+                            <SettingsIcon color={colors.textSecondary} />
+                            {attention === 'none' ? null : (
+                                <View
+                                    testID={`dashboard-sync-dot-${attention}`}
+                                    style={[styles.syncDot, { backgroundColor: attention === 'action' ? colors.error : colors.warning }]}
+                                />
+                            )}
+                        </IconButton>
+                    </ScreenHeader>
+                </SuctionPiece>
 
                 {rows.map((row, index) => (
                     isTileRow(row)
-                        ? <View key={row.join('-')} style={[styles.tiles, isTileRow(rows[index - 1]) ? styles.tilesBelow : null]}>{row.map(renderTile)}</View>
+                        ? (
+                            <SuctionPiece key={row.join('-')} style={isTileRow(rows[index - 1]) ? styles.tilesBelow : null}>
+                                <View style={styles.tiles}>{row.map(renderTile)}</View>
+                            </SuctionPiece>
+                        )
                         : row.map(renderCard)
                 ))}
             </ScrollView>
