@@ -12,8 +12,6 @@ import type { Dish, Ingredient } from '@core/storage/types';
 // so a value only rounded for display is not stored as a change.
 const SAME_GRAMS_TOLERANCE = 0.5;
 
-// Below this many grams the list shows one decimal.
-const SMALL_AMOUNT_GRAMS = 10;
 
 /** One ingredient of one portion, as the tuning list shows it. */
 export interface TuningRow {
@@ -76,26 +74,4 @@ export const withRowGrams = (tuning: MealTuning, row: TuningRow, grams: number):
     if (sameAsDish) delete next[key];
     else next[key] = Math.max(0, grams);
     return next;
-};
-
-/**
- * Grams as the list shows them: whole grams, or one decimal below 10 g.
- * @param grams - The grams
- * @param locale - The language to format in, e.g. 'de'
- * @returns The formatted number, without unit
- */
-export const formatGrams = (grams: number, locale: string): string => {
-    const digits = grams > 0 && grams < SMALL_AMOUNT_GRAMS ? 1 : 0;
-    return grams.toLocaleString(locale, { maximumFractionDigits: digits });
-};
-
-/**
- * Reads an amount typed by the user (grams, kcal), with a comma or a point as decimal mark.
- * @param text - What was typed
- * @returns The amount, or null when it is not a number of zero or more
- */
-export const parseAmount = (text: string): number | null => {
-    const value = Number(text.trim().replace(',', '.'));
-    if (text.trim() === '' || !Number.isFinite(value) || value < 0) return null;
-    return value;
 };

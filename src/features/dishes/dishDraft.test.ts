@@ -43,6 +43,7 @@ describe('nutrition', () => {
 describe('parseGrams', () => {
     it('reads decimals and treats anything else as 0', () => {
         expect(parseGrams('12.5')).toBe(12.5);
+        expect(parseGrams('0,33')).toBe(0.33);
         expect(parseGrams('')).toBe(0);
         expect(parseGrams('abc')).toBe(0);
     });

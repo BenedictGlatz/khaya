@@ -15,7 +15,7 @@ export const HABIT_DAYS_AHEAD = 14;
 const DAYS_PER_WEEK = 7;
 
 /** The meal a slot belongs to: the snack slots (snack1, snack2, …) count as one. */
-export type MealGroup = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+export type MealGroup = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'supplements';
 
 /** How a dish has been planned. */
 export interface DishHabit {
@@ -29,7 +29,7 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const mealGroup = (slot: string): MealGroup | null => {
-    if (slot === 'breakfast' || slot === 'lunch' || slot === 'dinner') return slot;
+    if (slot === 'breakfast' || slot === 'lunch' || slot === 'dinner' || slot === 'supplements') return slot;
     return slot.startsWith('snack') ? 'snack' : null;
 };
 

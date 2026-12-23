@@ -19,3 +19,7 @@ describe('MealArt', () => {
         }
     });
 });
+
+it('gives the supplements a drawing of their own (#455)', () => {
+    expect(mealArtKindOf('supplements')).toBe('supplements');
+});

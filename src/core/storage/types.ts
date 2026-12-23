@@ -19,7 +19,7 @@ export type ISODate = string;
 /** A point in time as an ISO 8601 string, e.g. from `new Date().toISOString()`. */
 export type ISODateTime = string;
 
-/** A meal slot key: 'breakfast', 'lunch', 'dinner', or a dynamic snack key. */
+/** A meal slot key: 'breakfast', 'lunch', 'dinner', 'supplements', or a dynamic snack key. */
 export type MealSlot = string;
 
 /** Outcome of an insert: the new id on success, the caught error otherwise. */
@@ -158,7 +158,7 @@ export interface DishIngredient {
 
 /** A recipe. The totals cover the WHOLE recipe, which yields `servings` portions. */
 /** The meal a dish is mainly for, as the user files it (#341). */
-export type DishMealKind = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+export type DishMealKind = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'supplements';
 
 export interface Dish {
     id: number;

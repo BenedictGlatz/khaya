@@ -93,6 +93,9 @@ export const MEAL_SLOT_ORDER = Object.freeze(['breakfast', 'lunch', 'dinner'] as
 /** The three main meals of a day; numbered snack slots come on top of these. */
 export type MainMealSlot = (typeof MEAL_SLOT_ORDER)[number];
 
+/** The day's slot for supplements, after the meals unless the user moves it (#455). */
+export const SUPPLEMENTS_SLOT = 'supplements' as const;
+
 /** A nutrient that carries energy: the keys of {@link CALORIES_PER_GRAM}. */
 export type Macronutrient = keyof typeof CALORIES_PER_GRAM;
 

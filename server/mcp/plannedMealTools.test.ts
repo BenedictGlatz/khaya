@@ -59,10 +59,10 @@ describe('get_week_plan and the order of a day', () => {
             }),
         ].map(record => ({ ...record, updatedAt: 2000 })));
         const result = await getWeekPlan(context, { start: DATE, days: 2 }) as { days: { slots: string[]; meals: Record<string, unknown> }[] };
-        expect(result.days[0]?.slots).toEqual(['breakfast', 'snack1', 'lunch', 'snack2', 'dinner']);
+        expect(result.days[0]?.slots).toEqual(['breakfast', 'snack1', 'lunch', 'snack2', 'dinner', 'supplements']);
         expect(Object.keys(result.days[0]?.meals ?? {})).toEqual(['snack1', 'lunch']);
         // A day never changed has the main meals only.
-        expect(result.days[1]?.slots).toEqual(['breakfast', 'lunch', 'dinner']);
+        expect(result.days[1]?.slots).toEqual(['breakfast', 'lunch', 'dinner', 'supplements']);
     });
 });
 

@@ -5,7 +5,7 @@
  * A preset's days are keyed by position in the planner week, '0' to '6'.
  * Loading a preset fills the displayed week in that order.
  */
-import { MEAL_SLOT_ORDER } from '@core/constants';
+import { MEAL_SLOT_ORDER, SUPPLEMENTS_SLOT } from '@core/constants';
 import type { MealSlot, WeekPresetDays } from '@core/storage/types';
 import { nextSnackKey, isSnackSlot, sortSnackKeys } from '@core/utils/mealSlotOrder';
 
@@ -37,14 +37,14 @@ export const presetSize = (days: WeekPresetDays): { days: number; dishes: number
 };
 
 /**
- * The slots a draft day shows: the main meals, then its snacks.
+ * The slots a draft day shows: the main meals, its snacks, then the supplements.
  * @param draft - The draft
  * @param dayKey - Position in the week, '0' to '6'
  * @returns Slot keys in display order
  */
 export const draftSlots = (draft: PresetDraft, dayKey: string): MealSlot[] => {
     const snacksWithDishes = Object.keys(draft.days[dayKey] ?? {}).filter(isSnackSlot);
-    return [...MEAL_SLOT_ORDER, ...sortSnackKeys([...(draft.snacks[dayKey] ?? []), ...snacksWithDishes])];
+    return [...MEAL_SLOT_ORDER, ...sortSnackKeys([...(draft.snacks[dayKey] ?? []), ...snacksWithDishes]), SUPPLEMENTS_SLOT];
 };
 
 /**

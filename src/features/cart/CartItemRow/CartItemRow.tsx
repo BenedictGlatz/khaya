@@ -5,6 +5,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { FONT_FAMILY } from '@theme/typography';
+import { formatGrams } from '@core/utils/amounts';
 import { useTranslations } from '@i18n/useTranslations';
 import type { ShoppingItem } from '@core/calculations';
 import { formatEuro } from '@core/utils/money';
@@ -36,7 +37,7 @@ const CartItemRow = ({ item, checked, onToggle }: CartItemRowProps): ReactElemen
     const { t, language } = useTranslations(strings);
     const styles = createStyles(colors);
     const price = item.pricePerPackage > 0 ? formatEuro(item.estimatedCost, language) : t('noPrice');
-    const details = `${t('packages', { count: item.packagesToBuy, grams: item.gramsPerPackage })} · ${t('need', { grams: Math.round(item.neededGrams) })}`;
+    const details = `${t('packages', { count: item.packagesToBuy, grams: item.gramsPerPackage })} · ${t('need', { grams: formatGrams(item.neededGrams, language) })}`;
 
     // The whole row is the checkbox; the circle only shows its state.
     return (

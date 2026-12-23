@@ -66,7 +66,7 @@ const CreatePresetPage = ({ visible, week, dishes, usualMeals, isBusy, onSave, o
     const slotLabel = (slot: MealSlot): string => {
         const { snackNumber } = toPlannerSlot(slot);
         if (snackNumber !== null) return t('snack', { num: snackNumber });
-        if (slot === 'breakfast' || slot === 'lunch' || slot === 'dinner') return t(slot);
+        if (slot === 'breakfast' || slot === 'lunch' || slot === 'dinner' || slot === 'supplements') return t(slot);
         return slot;
     };
 

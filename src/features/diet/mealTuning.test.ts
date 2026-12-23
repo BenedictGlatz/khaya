@@ -1,4 +1,4 @@
-import { formatGrams, parseAmount, tuningRows, withRowGrams } from './mealTuning';
+import { tuningRows, withRowGrams } from './mealTuning';
 import type { Dish, Ingredient } from '@core/storage/types';
 
 const ingredient = (id: number, name: string): Ingredient => ({
@@ -41,20 +41,5 @@ describe('withRowGrams', () => {
     it('forgets a row set back to the dish\'s amount, also when only rounded', () => {
         expect(pasta && withRowGrams({ 1: 80, 2: 150 }, pasta, 125)).toEqual({ 2: 150 });
         expect(pasta && withRowGrams({ 1: 80 }, pasta, 125.3)).toEqual({});
-    });
-});
-
-describe('formatGrams and parseAmount', () => {
-    it('shows whole grams, and one decimal for small amounts', () => {
-        expect(formatGrams(266.67, 'de')).toBe('267');
-        expect(formatGrams(2.5, 'de')).toBe('2,5');
-    });
-
-    it('reads a comma or a point, and refuses what is not an amount', () => {
-        expect(parseAmount('80')).toBe(80);
-        expect(parseAmount('2,5')).toBe(2.5);
-        expect(parseAmount('')).toBeNull();
-        expect(parseAmount('-3')).toBeNull();
-        expect(parseAmount('abc')).toBeNull();
     });
 });

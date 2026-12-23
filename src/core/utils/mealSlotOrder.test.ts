@@ -35,18 +35,19 @@ describe('snackKeysForDay', () => {
 // The day's order, with snacks moved between the main meals (#345).
 describe('slot order', () => {
     it('reads an older list of only snacks as coming after dinner', () => {
-        expect(slotOrderForDay(['snack2', 'snack1'], {})).toEqual(['breakfast', 'lunch', 'dinner', 'snack1', 'snack2']);
-        expect(slotOrderForDay([], {})).toEqual(['breakfast', 'lunch', 'dinner']);
+        expect(slotOrderForDay(['snack2', 'snack1'], {})).toEqual(['breakfast', 'lunch', 'dinner', 'snack1', 'snack2', 'supplements']);
+        expect(slotOrderForDay([], {})).toEqual(['breakfast', 'lunch', 'dinner', 'supplements']);
     });
 
     it('keeps a stored order, and adds what it misses at the end', () => {
         expect(slotOrderForDay(['snack1', 'breakfast', 'lunch', 'snack2', 'dinner'], {}))
-            .toEqual(['snack1', 'breakfast', 'lunch', 'snack2', 'dinner']);
+            .toEqual(['snack1', 'breakfast', 'lunch', 'snack2', 'dinner', 'supplements']);
         const plan: DayMealPlan = { snack3: [entry] };
-        expect(slotOrderForDay(['breakfast', 'snack1', 'lunch'], plan)).toEqual(['breakfast', 'snack1', 'lunch', 'dinner', 'snack3']);
+        expect(slotOrderForDay(['breakfast', 'snack1', 'lunch'], plan)).toEqual(['breakfast', 'snack1', 'lunch', 'dinner', 'snack3', 'supplements']);
     });
 
     it('adds a snack at the end with the next free number', () => {
+        expect(addSnackSlot(['breakfast', 'lunch', 'dinner', 'supplements'])).toEqual(['breakfast', 'lunch', 'dinner', 'snack1', 'supplements']);
         expect(addSnackSlot(['breakfast', 'snack2', 'lunch', 'dinner'])).toEqual(['breakfast', 'snack2', 'lunch', 'dinner', 'snack3']);
     });
 

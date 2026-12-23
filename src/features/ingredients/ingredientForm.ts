@@ -60,10 +60,13 @@ export type IngredientFormProblem =
     | 'invalidFat'
     | 'invalidPrice';
 
+// A number as typed, with a comma or a point as decimal mark; NaN when it is none.
+const parseDecimal = (text: string): number => parseFloat(text.replace(',', '.'));
+
 // A required number: filled in, and above 0 (`mustBePositive`) or at least 0.
 const isValidNumber = (text: string, mustBePositive: boolean): boolean => {
     if (!text) return false;
-    const value = parseFloat(text);
+    const value = parseDecimal(text);
     if (Number.isNaN(value)) return false;
     return mustBePositive ? value > 0 : value >= 0;
 };
@@ -90,13 +93,13 @@ export const validateIngredientForm = (
     return {
         ingredient: {
             name,
-            gramsPerPackage: parseFloat(values.gramsPerPackage),
-            gramsInStock: parseFloat(values.gramsInStock) || 0,
-            caloriesPer100g: parseFloat(values.caloriesPer100g),
-            proteinPer100g: parseFloat(values.proteinPer100g),
-            carbsPer100g: parseFloat(values.carbsPer100g),
-            fatPer100g: parseFloat(values.fatPer100g),
-            pricePerPackage: parseFloat(values.pricePerPackage),
+            gramsPerPackage: parseDecimal(values.gramsPerPackage),
+            gramsInStock: parseDecimal(values.gramsInStock) || 0,
+            caloriesPer100g: parseDecimal(values.caloriesPer100g),
+            proteinPer100g: parseDecimal(values.proteinPer100g),
+            carbsPer100g: parseDecimal(values.carbsPer100g),
+            fatPer100g: parseDecimal(values.fatPer100g),
+            pricePerPackage: parseDecimal(values.pricePerPackage),
             storeSection: values.storeSection || null,
         },
     };
@@ -109,8 +112,8 @@ export const validateIngredientForm = (
  * @returns E.g. `'13.98'`, or `'0.00'` until both fields hold positive numbers
  */
 export const pricePerKgText = (gramsPerPackageText: string, pricePerPackageText: string): string => {
-    const grams = parseFloat(gramsPerPackageText);
-    const price = parseFloat(pricePerPackageText);
+    const grams = parseDecimal(gramsPerPackageText);
+    const price = parseDecimal(pricePerPackageText);
     if (grams > 0 && price > 0) {
         return (price / (grams / GRAMS_PER_KG)).toFixed(2);
     }
