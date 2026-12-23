@@ -4,6 +4,7 @@ import { BOLOGNESE, MINCE, PASTA, SAUCE, openApp, openTab, settled, swipe } from
 
 test('the bottom bar opens every tab', async ({ page }) => {
     await openApp(page);
+    await openTab(page, 'training', 'screen-training');
     await openTab(page, 'planner', 'screen-diet');
     await openTab(page, 'cart', 'screen-cart');
     await openTab(page, 'dishes', 'screen-dishes');
@@ -11,7 +12,7 @@ test('the bottom bar opens every tab', async ({ page }) => {
     await openTab(page, 'home', 'screen-dashboard');
 });
 
-// The bar's default order: planner, home, dishes, pantry.
+// The bar's default order: training, planner, home, dishes, pantry.
 test('a sideways swipe moves to the neighbouring tab and back', async ({ page }) => {
     await openApp(page);
     const width = page.viewportSize()?.width ?? 390;

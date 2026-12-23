@@ -17,3 +17,4 @@ export * from './web/cart';
 export * from './web/presets';
 export * from './web/dynamicSlots';
 export * from './web/settings';
+export * from './web/training';

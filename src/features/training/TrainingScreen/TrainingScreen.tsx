@@ -1,0 +1,147 @@
+import React, { useState } from 'react';
+import type { ReactElement } from 'react';
+import { ScrollView, StatusBar, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { FLOATING_BUTTON_CLEARANCE, TOP_FADE_HEIGHT } from '@core/constants';
+import { createTrainingId, weeklySets } from '@core/training';
+import type { TrainingDay } from '@core/training';
+import { confirmAlert, messageAlert } from '@core/utils/confirmAlert';
+import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
+import Button from '@shared/Button';
+import EmptyState from '@shared/EmptyState';
+import PageSheet from '@shared/PageSheet';
+import ScreenHeader from '@shared/ScreenHeader';
+import SectionHeader from '@shared/SectionHeader';
+import TopFade from '@shared/TopFade';
+import { useTranslations } from '@i18n/useTranslations';
+import { useTheme } from '@theme/ThemeContext';
+import { LIST_ITEM_GAP, PAGE_PADDING, SECTION_GAP } from '@theme/surfaces';
+import DayEditor from '../DayEditor';
+import ExerciseLibrarySheet from '../ExerciseLibrarySheet';
+import SplitSheet from '../SplitSheet';
+import TrainingDayCard from '../TrainingDayCard';
+import WeeklySetsCard from '../WeeklySetsCard';
+import { useTraining } from '../useTraining';
+import strings from './TrainingScreen.i18n';
+
+/**
+ * The Training tab (ADR 0049): the current plan with its days, the sets each muscle gets in a week,
+ * and the way to the other plans and to the exercises.
+ * @returns The screen
+ */
+const TrainingScreen = (): ReactElement => {
+    const { colors, isDarkMode } = useTheme();
+    const { t } = useTranslations(strings);
+    const training = useTraining();
+    const { active } = training;
+    const [splitsOpen, setSplitsOpen] = useState(false);
+    const [libraryOpen, setLibraryOpen] = useState(false);
+    // The day in the form. It stays while the sheet slides away, so its content does not vanish mid-slide.
+    const [editedDay, setEditedDay] = useState<{ day: TrainingDay; isNew: boolean } | null>(null);
+    const [dayOpen, setDayOpen] = useState(false);
+
+    // Tells about a change that could not be saved.
+    const orWarn = async (change: Promise<boolean>): Promise<boolean> => {
+        const saved = await change;
+        if (!saved) messageAlert(t('common:error'), t('errorSave'), 'warning');
+        return saved;
+    };
+
+    const openDay = (day: TrainingDay, isNew = false): void => {
+        setEditedDay({ day, isNew });
+        setDayOpen(true);
+    };
+    const addDay = (): void => openDay({ id: createTrainingId(), name: t('dayName', { number: (active?.days.length ?? 0) + 1 }), exercises: [] }, true);
+    const saveDay = async (day: TrainingDay): Promise<void> => {
+        if (await orWarn(training.saveDay(day))) setDayOpen(false);
+    };
+    const askToDeleteDay = (day: TrainingDay): void =>
+        confirmAlert(t('deleteDayTitle'), t('deleteDayMessage', { name: day.name }), () => {
+            setDayOpen(false);
+            void orWarn(training.removeDay(day.id));
+        }, undefined, { icon: 'trash' });
+
+    return (
+        <SafeAreaView testID="screen-training" edges={TAB_SCREEN_EDGES} style={[styles.container, { backgroundColor: colors.background }]}>
+            <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
+            <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} testID="training-list">
+                <ScreenHeader title={t('title')}>
+                    <Button compact variant="secondary" title={t('exercises')} onPress={() => setLibraryOpen(true)} testID="training-exercises" />
+                </ScreenHeader>
+
+                {training.loaded && !active ? (
+                    <EmptyState title={t('emptyTitle')} message={t('empty')} actionLabel={t('newPlan')} onAction={() => setSplitsOpen(true)} actionTestID="training-new-plan" />
+                ) : null}
+
+                {active ? (
+                    <>
+                        <View style={styles.section}>
+                            <SectionHeader title={active.name} actionLabel={t('plans')} onAction={() => setSplitsOpen(true)} actionTestID="training-plans" />
+                            <View style={styles.days}>
+                                {active.days.map((day, index) => (
+                                    <TrainingDayCard key={day.id} day={day} number={index + 1} exerciseById={training.exerciseById} onPress={() => openDay(day)} />
+                                ))}
+                            </View>
+                            <Button variant="secondary" title={t('addDay')} onPress={addDay} testID="training-add-day" />
+                        </View>
+                        {active.days.length > 0 ? (
+                            <View style={styles.section}>
+                                <SectionHeader title={t('weeklySets')} />
+                                <WeeklySetsCard groups={weeklySets(active, id => training.exerciseById.get(id)?.muscles ?? {})} />
+                            </View>
+                        ) : null}
+                    </>
+                ) : null}
+            </ScrollView>
+
+            <SplitSheet
+                visible={splitsOpen}
+                splits={training.splits}
+                activeId={active?.id ?? null}
+                onChoose={id => {
+                    setSplitsOpen(false);
+                    void orWarn(training.chooseSplit(id));
+                }}
+                onAdd={split => {
+                    setSplitsOpen(false);
+                    void orWarn(training.addSplit(split));
+                }}
+                onRename={(split, name) => { void orWarn(training.renameSplit(split, name)); }}
+                onDelete={id => { void orWarn(training.removeSplit(id)); }}
+                onClose={() => setSplitsOpen(false)}
+            />
+            <PageSheet visible={dayOpen} onClose={() => setDayOpen(false)}>
+                {editedDay ? (
+                    <DayEditor
+                        key={editedDay.day.id}
+                        day={editedDay.day}
+                        isNew={editedDay.isNew}
+                        catalogue={training.catalogue}
+                        exerciseById={training.exerciseById}
+                        onSave={day => { void saveDay(day); }}
+                        onDelete={() => askToDeleteDay(editedDay.day)}
+                        onClose={() => setDayOpen(false)}
+                    />
+                ) : null}
+            </PageSheet>
+            <ExerciseLibrarySheet
+                visible={libraryOpen}
+                catalogue={training.catalogue}
+                onSave={exercise => orWarn(training.storeExercise(exercise))}
+                onRemove={exercise => orWarn(exercise.origin === 'own' ? training.removeExercise(exercise.id) : training.resetExercise(exercise.id))}
+                onClose={() => setLibraryOpen(false)}
+            />
+            <TopFade />
+        </SafeAreaView>
+    );
+};
+
+const styles = StyleSheet.create({
+    // Starts the screen below the fade under the status bar (TopFade).
+    container: { flex: 1, paddingTop: TOP_FADE_HEIGHT },
+    content: { paddingHorizontal: PAGE_PADDING, paddingTop: 16, paddingBottom: FLOATING_BUTTON_CLEARANCE, gap: SECTION_GAP },
+    section: { gap: 12 },
+    days: { gap: LIST_ITEM_GAP },
+});
+
+export default TrainingScreen;

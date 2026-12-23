@@ -58,3 +58,9 @@ export declare const saveDynamicSlotsToDB: StorageBackend['saveDynamicSlotsToDB'
 export declare const loadDynamicSlotsFromDB: StorageBackend['loadDynamicSlotsFromDB'];
 export declare const saveAppSettingToDB: StorageBackend['saveAppSettingToDB'];
 export declare const loadAppSettingFromDB: StorageBackend['loadAppSettingFromDB'];
+export declare const saveTrainingSplitToDB: StorageBackend['saveTrainingSplitToDB'];
+export declare const loadTrainingSplitsFromDB: StorageBackend['loadTrainingSplitsFromDB'];
+export declare const deleteTrainingSplitFromDB: StorageBackend['deleteTrainingSplitFromDB'];
+export declare const saveExerciseToDB: StorageBackend['saveExerciseToDB'];
+export declare const loadStoredExercisesFromDB: StorageBackend['loadStoredExercisesFromDB'];
+export declare const deleteExerciseFromDB: StorageBackend['deleteExerciseFromDB'];

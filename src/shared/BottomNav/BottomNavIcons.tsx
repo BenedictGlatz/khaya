@@ -19,6 +19,19 @@ const DEFAULT_SIZE = 24;
 const DEFAULT_STROKE = 2;
 
 /**
+ * Training tab: a dumbbell.
+ * @param props - Icon props, see {@link TabIconProps}
+ * @returns The icon
+ */
+export const TrainingIcon = ({ color, size = DEFAULT_SIZE, strokeWidth = DEFAULT_STROKE }: TabIconProps): ReactElement => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+        <Rect x="5" y="5.5" width="4" height="13" rx="1.5" />
+        <Rect x="15" y="5.5" width="4" height="13" rx="1.5" />
+        <Path d="M9 12h6M2 9.5v5M22 9.5v5" />
+    </Svg>
+);
+
+/**
  * Planner tab: a calendar.
  * @param props - Icon props, see {@link TabIconProps}
  * @returns The icon

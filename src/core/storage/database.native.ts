@@ -17,3 +17,4 @@ export * from './native/presets';
 export * from './native/cart';
 export * from './native/dynamicSlots';
 export * from './native/settings';
+export * from './native/training';

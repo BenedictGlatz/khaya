@@ -18,3 +18,4 @@ export * from './api/dishes';
 export * from './api/mealPlans';
 export * from './api/presets';
 export * from './api/dynamicSlots';
+export * from './api/training';

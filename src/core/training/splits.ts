@@ -1,0 +1,78 @@
+import type { SplitTemplate, TemplateDayName } from './splitTemplates';
+import type { PlannedExercise, TrainingDay, TrainingSplit } from './types';
+
+// What a newly added exercise starts with.
+const NEW_SETS = 3;
+const NEW_REPS = 8;
+
+/**
+ * An id for a new split, day, exercise or entry; made on the device, so it is random enough for two
+ * devices never to make the same one.
+ * @returns The id
+ */
+export const createTrainingId = (): string => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+
+/**
+ * An exercise planned with the usual sets and reps.
+ * @param exerciseId - The exercise
+ * @param trainsMuscles - False for a warm-up or cardio, which is planned without sets
+ * @returns The new entry
+ */
+export const planExercise = (exerciseId: string, trainsMuscles: boolean): PlannedExercise => ({
+    id: createTrainingId(), exerciseId, sets: trainsMuscles ? NEW_SETS : 0, reps: trainsMuscles ? NEW_REPS : 0, drops: 0,
+});
+
+/**
+ * A new split, empty or copied from a template.
+ * @param name - Its name
+ * @param template - The template, or null for one without days
+ * @param dayName - The translated name of a template's day
+ * @returns The split, ready to store
+ */
+export const createSplit = (name: string, template: SplitTemplate | null, dayName: (day: TemplateDayName) => string): TrainingSplit => ({
+    id: createTrainingId(),
+    name,
+    createdAt: new Date().toISOString(),
+    days: (template?.days ?? []).map(day => ({
+        id: createTrainingId(),
+        name: dayName(day.name),
+        exercises: day.exercises.map(([exerciseId, sets, reps, drops = 0]) => ({ id: createTrainingId(), exerciseId, sets, reps, drops })),
+    })),
+});
+
+/**
+ * A list with one item moved up or down; at an end it stays where it is.
+ * @param items - The list
+ * @param index - The item's place
+ * @param by - How many places to move it, negative for up
+ * @returns A new list
+ */
+export const moveItem = <Item>(items: readonly Item[], index: number, by: number): Item[] => {
+    const moved = [...items];
+    const target = index + by;
+    if (target < 0 || target >= items.length) return moved;
+    moved.splice(target, 0, ...moved.splice(index, 1));
+    return moved;
+};
+
+/**
+ * The split with a day saved: in its place, or at the end when it is new.
+ * @param split - The split
+ * @param day - The day
+ * @returns A new split
+ */
+export const withDay = (split: TrainingSplit, day: TrainingDay): TrainingSplit => {
+    const isKnown = split.days.some(existing => existing.id === day.id);
+    return { ...split, days: isKnown ? split.days.map(existing => (existing.id === day.id ? day : existing)) : [...split.days, day] };
+};
+
+/**
+ * The split without one exercise, for when that exercise is deleted.
+ * @param split - The split
+ * @param exerciseId - The deleted exercise
+ * @returns A new split, or the same one when it never held the exercise
+ */
+export const withoutExercise = (split: TrainingSplit, exerciseId: string): TrainingSplit => {
+    if (!split.days.some(day => day.exercises.some(entry => entry.exerciseId === exerciseId))) return split;
+    return { ...split, days: split.days.map(day => ({ ...day, exercises: day.exercises.filter(entry => entry.exerciseId !== exerciseId) })) };
+};

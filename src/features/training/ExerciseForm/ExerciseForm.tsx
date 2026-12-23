@@ -1,0 +1,140 @@
+/* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
+import React, { useState } from 'react';
+import type { ReactElement } from 'react';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { MUSCLES, createTrainingId } from '@core/training';
+import type { Exercise, Muscle, MuscleShares, StoredExercise } from '@core/training';
+import { messageAlert } from '@core/utils/confirmAlert';
+import BackButton from '@shared/BackButton';
+import Button from '@shared/Button';
+import Card from '@shared/Card';
+import FormSection from '@shared/FormSection';
+import InputField from '@shared/InputField';
+import ScreenHeader from '@shared/ScreenHeader';
+import Stepper from '@shared/Stepper';
+import { useTranslations } from '@i18n/useTranslations';
+import { useTheme } from '@theme/ThemeContext';
+import type { ThemeColors } from '@theme/colors';
+import { TEXT } from '@theme/typography';
+import { MIN_TOUCH_TARGET, PAGE_PADDING, SECTION_GAP, smallSurface } from '@theme/surfaces';
+import { useTrainingWords } from '../useTrainingWords';
+import strings from './ExerciseForm.i18n';
+
+// Shares are changed in steps of 10 %.
+const TENTHS = 10;
+
+/** Props of {@link ExerciseForm}. */
+export interface ExerciseFormProps {
+    /** The exercise to change, or null for a new one. */
+    exercise: Exercise | null;
+    onSave: (exercise: StoredExercise) => void;
+    /** Deletes an own exercise, or puts a changed one of the library back; left out, there is no such button. */
+    onRemove?: () => void;
+    onClose: () => void;
+}
+
+/**
+ * The form of an exercise: its name, and how much of a set each muscle gets.
+ * @param props - Component props, see {@link ExerciseFormProps}
+ * @returns The form
+ */
+const ExerciseForm = ({ exercise, onSave, onRemove, onClose }: ExerciseFormProps): ReactElement => {
+    const { colors } = useTheme();
+    const styles = createStyles(colors);
+    const { t } = useTranslations(strings);
+    const words = useTrainingWords();
+    const [name, setName] = useState(exercise?.name ?? '');
+    const [muscles, setMuscles] = useState<MuscleShares>(exercise?.muscles ?? {});
+    const trained = MUSCLES.filter(muscle => (muscles[muscle] ?? 0) > 0);
+    const others = MUSCLES.filter(muscle => !trained.includes(muscle));
+
+    // Whole tenths, so that 0.1 + 0.2 stays 0.3; a muscle at zero is left out.
+    const setTenths = (muscle: Muscle, tenths: number): void => {
+        const { [muscle]: _before, ...rest } = muscles;
+        setMuscles(tenths > 0 ? { ...rest, [muscle]: tenths / TENTHS } : rest);
+    };
+
+    const save = (): void => {
+        const typed = name.trim();
+        if (typed === '') {
+            messageAlert(t('common:error'), t('errorName'), 'warning');
+            return;
+        }
+        // An unchanged name of the library is not stored, so it keeps following the language.
+        const keepsName = exercise?.origin === 'library' && typed === exercise.name;
+        onSave({ id: exercise?.id ?? `own-${createTrainingId()}`, ...(keepsName ? {} : { name: typed }), muscles });
+    };
+
+    return (
+        <View style={styles.container} testID="exercise-form">
+            <View style={styles.header}>
+                <ScreenHeader title={exercise ? t('edit') : t('new')} leading={<BackButton onPress={onClose} testID="exercise-form-back" />} />
+            </View>
+            <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+                <InputField label={t('name')} value={name} onChangeText={setName} style={styles.flatField} testID="exercise-name" />
+                {trained.length > 0 ? (
+                    <FormSection title={t('trains')}>
+                        {trained.map(muscle => {
+                            const tenths = Math.round((muscles[muscle] ?? 0) * TENTHS);
+                            return (
+                                <View key={muscle} style={styles.row}>
+                                    <Text style={styles.muscle}>{words.muscle(muscle)}</Text>
+                                    <Stepper
+                                        value={String(tenths * TENTHS)}
+                                        unit="%"
+                                        onDecrease={() => setTenths(muscle, tenths - 1)}
+                                        onIncrease={() => setTenths(muscle, tenths + 1)}
+                                        canIncrease={tenths < TENTHS}
+                                        decreaseLabel={t('less', { muscle: words.muscle(muscle) })}
+                                        increaseLabel={t('more', { muscle: words.muscle(muscle) })}
+                                        testID={`share-${muscle}`}
+                                    />
+                                </View>
+                            );
+                        })}
+                    </FormSection>
+                ) : null}
+                <Card style={styles.others}>
+                    <Text style={styles.hint}>{t('hint')}</Text>
+                    <View style={styles.chips}>
+                        {others.map(muscle => (
+                            <TouchableOpacity key={muscle} style={styles.chip} onPress={() => setTenths(muscle, TENTHS)} accessibilityRole="button" testID={`add-muscle-${muscle}`}>
+                                <Text style={styles.chipText}>+ {words.muscle(muscle)}</Text>
+                            </TouchableOpacity>
+                        ))}
+                    </View>
+                </Card>
+            </ScrollView>
+            <View style={styles.footer}>
+                {onRemove ? (
+                    <Button
+                        variant="secondary"
+                        title={exercise?.origin === 'own' ? t('common:delete') : t('reset')}
+                        onPress={onRemove}
+                        textStyle={exercise?.origin === 'own' ? { color: colors.errorText } : undefined}
+                        testID="exercise-remove"
+                    />
+                ) : null}
+                <Button title={t('common:save')} onPress={save} style={styles.save} testID="exercise-save" />
+            </View>
+        </View>
+    );
+};
+
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    header: { paddingHorizontal: PAGE_PADDING, paddingTop: 16, paddingBottom: 12 },
+    content: { paddingHorizontal: PAGE_PADDING, paddingBottom: 24, gap: SECTION_GAP },
+    flatField: { marginBottom: 0 },
+    row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 4 },
+    muscle: { ...TEXT.link, color: colors.text, flexShrink: 1 },
+    others: { gap: 14 },
+    hint: { ...TEXT.secondary, color: colors.textSecondary },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    chip: { ...smallSurface(colors), minHeight: MIN_TOUCH_TARGET, borderRadius: MIN_TOUCH_TARGET / 2, paddingHorizontal: 14, justifyContent: 'center' },
+    chipText: { ...TEXT.label, color: colors.text },
+    footer: { flexDirection: 'row', gap: 12, paddingHorizontal: PAGE_PADDING, paddingTop: 12, paddingBottom: 24 },
+    save: { flex: 1 },
+});
+
+export default ExerciseForm;

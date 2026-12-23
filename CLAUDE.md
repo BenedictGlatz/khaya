@@ -101,7 +101,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **1708 tests across 305 suites, all passing.** A drop in that count means a test file
+Test baseline: **1741 tests across 309 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -148,7 +148,7 @@ weigh-in, opened from the weight card on Start). Its
 `initialRouteName` is chosen at runtime: `Tabs` if a profile with a name exists, otherwise `Welcome`.
 
 `Tabs` is `TabsNavigator.tsx`, a material-top-tabs navigator (a pager; `react-native-pager-view` on
-native, a pan responder on web) holding the four bottom-bar screens (Planner, Start, Dishes, Pantry) side by side, in the order the
+native, a pan responder on web) holding the five bottom-bar screens (Training, Planner, Start, Dishes, Pantry) side by side, in the order the
 user gave the bar ([ADR 0015](docs/adr/0015-tab-screens-in-a-pager.md)). On web the pager is react-native-tab-view's `PanResponderAdapter`, which carries a
 `patch-package` patch (`patches/`, applied by `postinstall`, [ADR 0018](docs/adr/0018-patch-dependencies-with-patch-package.md)): an upgrade of that package needs a look at it. A swipe drags the screen
 with the finger and shows the neighbour moving in; all are mounted at the start
@@ -172,7 +172,7 @@ props with `RootScreenProps<'Diet'>`.
 src/core/storage/
   storage.ts             the only API the app calls  ->  import from '@core/storage'
      ↓ imports './database'
-  database.native.ts     iOS + Android — expo-sqlite, 14 relational tables
+  database.native.ts     iOS + Android — expo-sqlite, 16 tables
   database.web.ts        web — AsyncStorage, key-value
   types.ts               the contract: domain types + the StorageBackend interface
   database.d.ts          what './database' means to TypeScript: exactly StorageBackend
@@ -199,9 +199,9 @@ ingredients by joining `meal_plans → dishes → dish_ingredients → ingredien
 the same API over key-value blobs. A query that is one line of SQL on native can be a full
 load-and-filter on web.
 
-The 14 tables: `user_profile`, `user_activities`, `weight_history`, `weight_deletions`, `daily_data`, `ingredients`,
+The 16 tables: `user_profile`, `user_activities`, `weight_history`, `weight_deletions`, `daily_data`, `ingredients`,
 `dishes`, `dish_ingredients`, `meal_plans`, `meal_plan_tuning`, `week_presets`, `week_preset_days`, `dynamic_slots`,
-`app_settings`, plus indexes. Schema changes go in the `CREATE TABLE IF NOT EXISTS` block, and
+`app_settings`, `training_splits` and `exercises` (one JSON text by id, [ADR 0049](docs/adr/0049-training-plans-and-sets-per-muscle.md)), plus indexes. Schema changes go in the `CREATE TABLE IF NOT EXISTS` block, and
 column additions to existing tables go through an `ensure*Schema()` migration helper (see
 `ensureUserProfileSchema` / `ensureIngredientSchema`) which reads `PRAGMA table_info` and adds what
 is missing. Those run on every open, so an old database upgrades itself.
@@ -217,7 +217,7 @@ its test and an `index.ts` barrel.
 
 ```
 src/
-  core/         storage/ calculations/ backup/ haptics/ healthImport/ share/ sound/ sync/ logger/ dishImage/
+  core/         storage/ calculations/ training/ backup/ haptics/ healthImport/ share/ sound/ sync/ logger/ dishImage/
                 constants/ utils/                                    -> @core
   shared/       Button/ InputField/ ConfirmModal/ DatePickerModal/ BottomNav/ BottomBarSpace/ TopFade/ pageTint/
                 HapticSwitch/ HapticPressOverlay/ HapticTap/ HapticDrag/ SearchField/ SelectionBar/ SelectionCheckbox/
@@ -239,6 +239,8 @@ src/
                 AddSnackSheet/ CreatePresetPage/ PresetDayChips/ DraftSlotSection/ PresetDialogModal/
                 EatenCheckbox/ MealPrepNote/
     pantry/     PantryScreen/ PantryHeader/ (the tab, its two views are the next two)
+    training/   TrainingScreen/ (`useTraining.ts` beside it) SplitSheet/ TrainingDayCard/ DayEditor/ PlannedExerciseRow/ ExerciseList/
+                ExerciseLibrarySheet/ ExerciseForm/ WeeklySetsCard/
     cart/       CartScreen/
     dishes/     DishesScreen/ AddDishModal/ DishGroupSection/ DishTile/ DishPictureField/ NewPicturesCard/
     ingredients/ IngredientsScreen/ AddIngredientModal/ IngredientSectionCard/ IngredientRow/

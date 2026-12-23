@@ -24,7 +24,7 @@ describe('BottomNav', () => {
     it('shows all tabs in the default order', async () => {
         const { getAllByRole } = renderWithTheme(<BottomNav />);
         const labels = getAllByRole('tab').map(node => node.props.accessibilityLabel);
-        expect(labels).toEqual(['planner', 'home', 'dishes', 'pantry'].map(label));
+        expect(labels).toEqual(['training', 'planner', 'home', 'dishes', 'pantry'].map(label));
         await waitFor(() => expect(loadTabOrder).toHaveBeenCalled());
     });
 
@@ -37,11 +37,11 @@ describe('BottomNav', () => {
     });
 
     it('draws the active icon where the circle is, whatever tab it was told (#440)', async () => {
-        const { getByTestId, rerender } = renderWithTheme(<BottomNav activeTab="pantry" indicatorPosition={new Animated.Value(1)} />);
+        const { getByTestId, rerender } = renderWithTheme(<BottomNav activeTab="pantry" indicatorPosition={new Animated.Value(2)} />);
         expect(activeLookOf(getByTestId('tab-home-active-look'))).toBe(1);
         expect(activeLookOf(getByTestId('tab-pantry-active-look'))).toBe(0);
         // Halfway between two tabs both are half turned.
-        rerender(<ThemeProvider><BottomNav activeTab="home" indicatorPosition={new Animated.Value(1.5)} /></ThemeProvider>);
+        rerender(<ThemeProvider><BottomNav activeTab="home" indicatorPosition={new Animated.Value(2.5)} /></ThemeProvider>);
         expect(activeLookOf(getByTestId('tab-home-active-look'))).toBeCloseTo(0.5);
         expect(activeLookOf(getByTestId('tab-dishes-active-look'))).toBeCloseTo(0.5);
         await waitFor(() => expect(loadTabOrder).toHaveBeenCalled());
@@ -69,21 +69,22 @@ describe('BottomNav', () => {
         const onTabPress = jest.fn();
         const { getByText } = renderWithTheme(<BottomNav onTabPress={onTabPress} />);
         fireEvent.press(getByText(label('pantry')));
-        expect(onTabPress).toHaveBeenCalledWith('pantry', ['planner', 'home', 'dishes', 'pantry']);
+        expect(onTabPress).toHaveBeenCalledWith('pantry', ['training', 'planner', 'home', 'dishes', 'pantry']);
         await waitFor(() => expect(loadTabOrder).toHaveBeenCalled());
     });
 
-    it('restores a saved order and appends tabs the saved order lacks', async () => {
+    it('restores a saved order and adds the tabs it lacks at their place', async () => {
         jest.mocked(loadTabOrder).mockResolvedValue(['home', 'pantry', 'unknown-tab']);
         const { getAllByRole } = renderWithTheme(<BottomNav />);
         await waitFor(() => {
             const labels = getAllByRole('tab').map(node => node.props.accessibilityLabel);
-            expect(labels).toEqual(['home', 'pantry', 'planner', 'dishes'].map(label));
+            expect(labels).toEqual(['training', 'planner', 'home', 'dishes', 'pantry'].map(label));
         });
     });
 
     it('maps every tab to a screen', () => {
         expect(TAB_ROUTES).toEqual({
+            training: 'Training',
             planner: 'Diet',
             home: 'Dashboard',
             dishes: 'Dishes',

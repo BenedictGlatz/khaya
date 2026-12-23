@@ -54,6 +54,7 @@ after the conversation that produced it is gone.
 | [0046](0046-refeed-days-earned-in-a-cut.md) | Refeed days are earned in a cut, saved up and spent | Accepted |
 | [0047](0047-sounds-and-haptics-only-confirm.md) | Sounds and haptics only confirm what the user did | Accepted |
 | [0048](0048-one-pantry-tab.md) | The ingredients and the shopping list share one Pantry tab | Accepted |
+| [0049](0049-training-plans-and-sets-per-muscle.md) | Training plans, and sets counted by the share of each muscle | Accepted |
 
 ## Writing one
 

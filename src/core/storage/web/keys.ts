@@ -19,6 +19,8 @@ export const STORAGE_KEYS = {
     DISHES: '@fit_fuel_dishes',
     MEAL_PLANS: '@fit_fuel_meal_plans',
     WEEK_PRESETS: '@fit_fuel_week_presets',
+    TRAINING_SPLITS: '@fit_fuel_training_splits',
+    EXERCISES: '@fit_fuel_exercises',
 } as const;
 
 /**

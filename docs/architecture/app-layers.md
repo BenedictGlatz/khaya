@@ -28,7 +28,7 @@ flowchart TB
     providers --> nav["AppNavigator<br/>native stack, no tabs"]
     nav -- "profile with name exists" --> dashboard["DashboardScreen"]
     nav -- "otherwise" --> welcome["WelcomeScreen"]
-    nav --> others["Diet, Dishes, Pantry,<br/>Settings, WeightLog, ProfileSetup"]
+    nav --> others["Training, Diet, Dishes, Pantry,<br/>Settings, WeightLog, ProfileSetup"]
     providers --> lick["LickHost, over pages and bar<br/>empty until the chameleon licks the screen"]
     providers --> alerts["AlertHost, over everything<br/>questions and messages"]
 ```
@@ -49,6 +49,7 @@ flowchart TB
         ingredients["ingredients"]
         cart["cart"]
         pantry["pantry"]
+        training["training"]
         profile["profile"]
         settings["settings"]
     end
