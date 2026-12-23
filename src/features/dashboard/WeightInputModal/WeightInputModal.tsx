@@ -1,6 +1,7 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
+import { playSound } from '@core/sound';
 import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
@@ -115,6 +116,8 @@ const WeightInputModal = ({ visible, todayWeight = null, lastEntry = null, onClo
             setProblem('invalidWeight');
             return;
         }
+        // The same sound whether the weight rose or fell.
+        playSound('weigh-in');
         onSave(dateMode === 'today' ? toLocalISODate(new Date()) : customDate, weight);
         handleClose();
     };
@@ -155,7 +158,7 @@ const WeightInputModal = ({ visible, todayWeight = null, lastEntry = null, onClo
 
                 <View style={styles.buttons}>
                     <Button variant="secondary" title={t('common:cancel')} onPress={handleClose} style={styles.button} />
-                    <Button title={t('common:save')} onPress={handleSave} testID="weight-save" style={styles.button} />
+                    <Button title={t('common:save')} onPress={handleSave} haptic testID="weight-save" style={styles.button} />
                 </View>
             </Dialog>
             <DatePickerModal

@@ -10,9 +10,11 @@ import { useTranslations } from '@i18n/useTranslations';
 import { CAFFEINE_DRINKS, formatClockTime, parseCaffeineMg, parsePastClockTime } from '@core/calculations';
 import type { CaffeineDrink, CaffeineIntake } from '@core/calculations';
 import { MAX_CAFFEINE_INTAKE_MG } from '@core/constants';
+import { playSound } from '@core/sound';
 import { toLocalISODate } from '@core/utils/dates';
 import BottomSheet from '@shared/BottomSheet';
 import Button from '@shared/Button';
+import HapticTap, { withTapFeedback } from '@shared/HapticTap';
 import IconButton from '@shared/IconButton';
 import InputField from '@shared/InputField';
 import SheetHeader from '@shared/SheetHeader';
@@ -67,6 +69,7 @@ const CaffeineSheet = ({ visible, intakes, onAdd, onRemove, onClose }: CaffeineS
         // Without a readable time nothing is logged; the field says so.
         if (!takenAt) return;
         onAdd(takenAt, mg, drink);
+        playSound('sip');
         onClose();
     };
     const logOwnAmount = (): void => {
@@ -96,13 +99,14 @@ const CaffeineSheet = ({ visible, intakes, onAdd, onRemove, onClose }: CaffeineS
                         <TouchableOpacity
                             key={key}
                             style={styles.drink}
-                            onPress={() => log(mg, key)}
+                            onPress={withTapFeedback(() => log(mg, key))}
                             disabled={!takenAt}
                             accessibilityRole="button"
                             testID={`caffeine-drink-${key}`}
                         >
                             <Text style={styles.drinkName}>{t(key)}</Text>
                             <Text style={styles.drinkAmount}>{t('mg', { mg })}</Text>
+                            {takenAt ? <HapticTap /> : null}
                         </TouchableOpacity>
                     ))}
                 </View>
@@ -119,7 +123,7 @@ const CaffeineSheet = ({ visible, intakes, onAdd, onRemove, onClose }: CaffeineS
                         style={styles.customField}
                         testID="caffeine-amount"
                     />
-                    <Button title={t('common:add')} onPress={logOwnAmount} disabled={!takenAt} testID="caffeine-add-amount" />
+                    <Button title={t('common:add')} onPress={logOwnAmount} haptic disabled={!takenAt} testID="caffeine-add-amount" />
                 </View>
 
                 {intakes.length > 0 ? <Text style={styles.label}>{t('logged')}</Text> : null}

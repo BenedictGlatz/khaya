@@ -20,7 +20,7 @@ const NEAR_INVISIBLE = 0.011;
  * @param props - Component props, see {@link HapticSwitchProps}
  * @returns The overlay
  */
-export default function HapticSwitch({ checked, onToggle, label }: HapticSwitchProps): ReactElement {
+export default function HapticSwitch({ checked, onToggle, label, testID = 'haptic-switch' }: HapticSwitchProps): ReactElement {
     const keepToSelf = (event: SyntheticEvent): void => event.stopPropagation();
     return createElement('input' as string, {
         type: 'checkbox',
@@ -34,7 +34,7 @@ export default function HapticSwitch({ checked, onToggle, label }: HapticSwitchP
         onMouseDown: keepToSelf,
         onTouchStart: keepToSelf,
         'aria-label': label,
-        'data-testid': 'haptic-switch',
+        'data-testid': testID,
         style: {
             position: 'absolute',
             top: OVERHANG,

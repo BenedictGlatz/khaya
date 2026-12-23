@@ -1,9 +1,10 @@
 import React from 'react';
 import type { ReactElement } from 'react';
-import { View, Text, Switch } from 'react-native';
+import { View, Text } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import { createSettingsStyles } from '@features/settings/settingsStyles';
 import SettingHint from '@shared/SettingHint';
+import Toggle from '@shared/Toggle';
 
 /** Props of {@link SettingToggleRow}. */
 export interface SettingToggleRowProps {
@@ -32,16 +33,7 @@ const SettingToggleRow = ({ label, description, value, onValueChange, divided = 
                 <Text style={styles.cardRowTitle}>{label}</Text>
                 <SettingHint style={styles.cardRowHint}>{description}</SettingHint>
             </View>
-            <Switch
-                value={value}
-                onValueChange={onValueChange}
-                trackColor={{ false: colors.switchTrack, true: colors.primary }}
-                thumbColor={colors.switchThumb}
-                // Web only: the thumb of a switched-on switch, teal by default there.
-                {...{ activeThumbColor: colors.switchThumb }}
-                accessibilityLabel={label}
-                testID={testID}
-            />
+            <Toggle value={value} onValueChange={onValueChange} label={label} testID={testID} />
         </View>
     );
 };

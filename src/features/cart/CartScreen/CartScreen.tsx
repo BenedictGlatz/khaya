@@ -11,6 +11,7 @@ import { useTranslations } from '@i18n/useTranslations';
 import ConfirmModal from '@shared/ConfirmModal';
 import Button from '@shared/Button';
 import Card from '@shared/Card';
+import HapticTap, { withTapFeedback } from '@shared/HapticTap';
 import EmptyState from '@shared/EmptyState';
 import ScreenHeader from '@shared/ScreenHeader';
 import CartHero, { CartStatusStrip } from '@features/cart/CartHero';
@@ -192,10 +193,11 @@ const CartScreen = (): ReactElement => {
                             topInset={insets.top + HERO_ROOM_UNDER_STATUS_BAR}
                         />
                         {cart.buyableItems.length > 0 ? (
-                            <TouchableOpacity style={styles.selectAll} onPress={cart.toggleAllChecked} accessibilityRole="button" testID="cart-select-all">
+                            <TouchableOpacity style={styles.selectAll} onPress={withTapFeedback(cart.toggleAllChecked)} accessibilityRole="button" testID="cart-select-all">
                                 <Text style={[styles.selectAllText, { color: colors.primaryText }]}>
                                     {cart.allBuyableChecked ? t('deselectAll') : t('selectAll')}
                                 </Text>
+                                <HapticTap />
                             </TouchableOpacity>
                         ) : null}
                     </View>
@@ -252,6 +254,7 @@ const CartScreen = (): ReactElement => {
                             title={`${t('confirmPurchase')} · ${formatEuro(cart.totalCheckedCost, language)}`}
                             icon={<CheckIcon color={colors.onPrimary} size={20} strokeWidth={2.6} />}
                             onPress={() => setConfirmVisible(true)}
+                            haptic
                             testID="cart-confirm"
                         />
                     </View>

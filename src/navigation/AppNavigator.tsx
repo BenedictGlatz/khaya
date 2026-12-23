@@ -9,7 +9,7 @@ import WelcomeScreen from '@features/profile/WelcomeScreen';
 import ProfileSetupScreen from '@features/profile/ProfileSetupScreen';
 import SettingsScreen from '@features/settings/SettingsScreen';
 import WeightLogScreen from '@features/dashboard/WeightLogScreen';
-import { setSoundsOn } from '@features/dashboard/ChameleonLick';
+import { setSoundsOn } from '@core/sound';
 import { toEditableSettings } from '@features/settings/phaseSettings';
 import TabsNavigator from './TabsNavigator';
 import BottomBar from './BottomBar';
@@ -61,10 +61,14 @@ const AppNavigator = (): ReactElement => {
     useEffect(() => startCloudSync(), []);
     // Read ahead, so the settings show the right texts from their first frame; again after a sync.
     useEffect(() => { void reloadSettingInfo(); }, [dataVersion]);
-    // The same for the chameleon's sounds, which the user can turn off.
+    // The same for the sounds, which the user can turn off.
     useEffect(() => {
         loadUserProfile()
-            .then(profile => setSoundsOn(toEditableSettings(profile?.settings).chameleonSounds))
+            .then(profile => {
+                const { appSounds, chameleonSounds } = toEditableSettings(profile?.settings);
+                setSoundsOn('app', appSounds);
+                setSoundsOn('chameleon', chameleonSounds);
+            })
             .catch((error: unknown) => logger.error('Reading the sound setting failed:', error));
     }, [dataVersion]);
 

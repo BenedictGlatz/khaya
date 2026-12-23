@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- More taps can be felt on the iPhone: the shopping list, − and +, the stress numbers, caffeine drinks, the planner's days, switches and the button that confirms or saves (#450).
+- Sounds in the app: ticking off climbs step by step up to a chord with the last one, water gurgles higher the fuller the drop is, and saving a weight, logging caffeine, a sauna, a new phase, a loaded week and a finished purchase have their own. Settings → General turns them off, apart from the chameleon's (#450).
 - Refeed days in a cut: every 14 days earn two at maintenance, to take as a weekend or save up to seven for a whole week. Switch them on in Settings → Profile & goals, take them on the phase card on Start; the planner, the weight forecast, the smart calorie target and Claude follow (#446).
 - Stroke the chameleon on Start a few times and it licks the screen: with a heart, a blot, a flower, a paw, a snail or a face. Rarely the screen breaks, very rarely a black hole swallows the page. Tap or pull to make it let go. With sounds, which Settings → General turns off; with *reduce motion* it stays as it was (#444).
 - Water card: the drop looks at its water. Now and then its eyes go to the surface, down at little water and up at a lot; after a glass, and when it fills or empties in one go, it watches the water move (#442).

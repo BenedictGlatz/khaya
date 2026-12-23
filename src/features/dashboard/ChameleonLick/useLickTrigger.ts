@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
+import { playSound, prepareLickSounds } from '@core/sound';
 import { useReducedMotion } from '@shared/useReducedMotion';
 import { LICK_REST_MS, drawLick, patsUntilLick } from './lickOdds';
 import type { LickKind } from './lickOdds';
-import { playSound, prepareSounds } from './lickSound';
 import { endLick, startLick, useLick } from './lickStore';
 import type { Lick } from './lickStore';
 
@@ -72,7 +72,7 @@ export const useLickTrigger = (locate: (found: (place: Pick<Lick, 'feet' | 'unit
         patsLeft.current -= 1;
     };
     const onPatEnd = (): void => {
-        prepareSounds();
+        prepareLickSounds();
         if (reducedMotion || patsLeft.current > 0) return;
         clearTimeout(timer.current);
         timer.current = setTimeout(() => locate((place) => {

@@ -5,6 +5,7 @@ import type { Nutrition } from '@core/calculations';
 import { MEAL_SLOT_ORDER } from '@core/constants';
 import { createLogger } from '@core/logger';
 import { tapFeedback } from '@core/haptics';
+import { playChoice, tickSound } from '@core/sound';
 
 const logger = createLogger('TodayNutrition');
 
@@ -77,6 +78,8 @@ export const useTodayNutrition = (date: ISODate): TodayNutrition => {
         tapFeedback();
         const entry = entries.find(candidate => candidate.entryId === entryId);
         if (!entry) return;
+        const eatenBefore = entries.filter(candidate => candidate.consumedAt).length;
+        playChoice(tickSound(eatenBefore, eatenBefore + (entry.consumedAt ? -1 : 1), entries.length));
         // Ticks it off or unticks it; the stock of its ingredients follows (#245).
         const saved = await setMealsConsumed([entryId], !entry.consumedAt);
         if (!saved) {

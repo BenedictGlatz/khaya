@@ -101,7 +101,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **1677 tests across 298 suites, all passing.** A drop in that count means a test file
+Test baseline: **1696 tests across 301 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -216,7 +216,7 @@ its test and an `index.ts` barrel.
 
 ```
 src/
-  core/         storage/ calculations/ backup/ haptics/ healthImport/ share/ sync/ logger/ dishImage/
+  core/         storage/ calculations/ backup/ haptics/ healthImport/ share/ sound/ sync/ logger/ dishImage/
                 constants/ utils/                                    -> @core
   shared/       Button/ InputField/ ConfirmModal/ DatePickerModal/ BottomNav/ BottomBarSpace/ TopFade/ pageTint/
                 HapticSwitch/ HapticPressOverlay/ HapticTap/ SearchField/ SelectionBar/ SelectionCheckbox/
@@ -224,7 +224,7 @@ src/
                 SegmentedControl/ CheckCircle/ FloatingAddButton/ SelectableRow/ SheetHeader/ Dialog/
                 MealArt/ DishImage/ DishAvatar/ AlertHost/ StartupOverlay/ BackButton/ MacroLine/ FormSection/ ArcGauge/ Chameleon/ ChameleonBadge/ DayChips/ Stepper/ EmptyState/ FilterChips/ MacroShareBar/ SheetEntry/ BottomSheet/ PageSheet/
                 useLoadWhenShown/ useSelection/ useGoalProfile/ useUsualMeals/
-                SettingHint/ StudyNote/ ActivityHourRows/ useSettingInfo/
+                SettingHint/ StudyNote/ Toggle/ ActivityHourRows/ useSettingInfo/
                 useSheetInsets/ useSheetMotion/ useAppResume/ useToday/ useReducedMotion/
                 icons/                                               -> @shared
   features/                                                          -> @features
@@ -334,12 +334,16 @@ the colours ([ADR 0024](docs/adr/0024-design-tokens-from-the-redesign.md)): `TEX
 `typography.ts` (Fredoka and Nunito, set by `fontFamily`, never `fontWeight`; a `no-restricted-syntax` lint rule refuses `fontWeight`) and `cardSurface()` in
 `surfaces.ts`.
 
+Sounds (`@core/sound`) and haptic ticks only confirm ([ADR 0047](docs/adr/0047-sounds-and-haptics-only-confirm.md)): a sound only when something
+is done, poured or saved or the chameleon is touched, its pitch telling the progress; one tick per real tap on a button that changes something;
+navigating, opening, typing, deleting, cancelling, errors and the sync stay silent.
+
 Pages are built from the redesign's shared parts, not restyled by hand: `ScreenHeader` (title, buttons
 on the right as `IconButton`s), `SectionHeader` (a section's name and its link), `Card` (a section;
 `compact` for a list row), `Tag`, `ProgressBar`, `MacroBars`, `SegmentedControl`, `CheckCircle` (the
 round tick; without `onToggle` it only shows the state, for a row that takes the tap itself), `Button`
 (`compact`, with an `icon`), `FloatingAddButton`, `SelectableRow` (a list row that opens on a tap and is
-chosen on a long press, as the dishes and ingredients), `SearchField`, `InputField`, `BackButton` (the round back arrow before a page's title), `MacroLine` (macros as coloured letters and grams), `FormSection` (a form's group of fields: a small capitalised heading over a card), `SheetHeader` (the
+chosen on a long press, as the dishes and ingredients), `SearchField`, `InputField`, `Toggle` (an on/off switch that ticks), `BackButton` (the round back arrow before a page's title), `MacroLine` (macros as coloured letters and grams), `FormSection` (a form's group of fields: a small capitalised heading over a card), `SheetHeader` (the
 title, a subtitle and round close button of a sheet), `BottomSheet` (a sheet sliding up from the bottom; a swipe down on its grip or header closes it), `SheetEntry` (one choice in a sheet that asks what to do: icon on the accent, title, a line), `PageSheet` (a form sliding up over the whole screen, closed the same way), `Dialog` (every small dialog in the middle of the screen),
 `SettingHint` (an explanation in the settings, gone when the user switches hints off; results, states and warnings are plain `Text`s), `StudyNote` (what studies say about a setting, off by default; its sources are in `studies.ts`, and only figures read in the source go in),
 `ArcGauge` (the calorie arc), `MealArt` (a meal's picture), `DishImage` (a dish's own picture, an SVG Claude drew, ADR 0025), `DishAvatar` (a dish in its round frame: its picture, its meal's drawing or a snack's first letter), `FilterChips` (a row of chips filtering a list), `MacroShareBar` (the macros' share of the calories in one bar), `EmptyState` (the chameleon's card on an

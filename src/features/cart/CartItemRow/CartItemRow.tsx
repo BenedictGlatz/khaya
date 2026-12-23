@@ -8,6 +8,7 @@ import { FONT_FAMILY } from '@theme/typography';
 import { useTranslations } from '@i18n/useTranslations';
 import type { ShoppingItem } from '@core/calculations';
 import { formatEuro } from '@core/utils/money';
+import HapticTap, { withTapFeedback } from '@shared/HapticTap';
 import CheckCircle from '@shared/CheckCircle';
 import strings from './CartItemRow.i18n';
 
@@ -41,7 +42,7 @@ const CartItemRow = ({ item, checked, onToggle }: CartItemRowProps): ReactElemen
     return (
         <TouchableOpacity
             style={styles.row}
-            onPress={() => onToggle(item.id)}
+            onPress={withTapFeedback(() => onToggle(item.id))}
             activeOpacity={0.7}
             accessibilityRole="checkbox"
             accessibilityState={{ checked }}
@@ -54,6 +55,7 @@ const CartItemRow = ({ item, checked, onToggle }: CartItemRowProps): ReactElemen
                 <Text style={styles.details}>{details}</Text>
             </View>
             <Text style={[styles.price, checked ? styles.struck : null]}>{price}</Text>
+            <HapticTap />
         </TouchableOpacity>
     );
 };

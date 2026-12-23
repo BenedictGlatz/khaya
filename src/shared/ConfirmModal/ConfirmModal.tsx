@@ -68,6 +68,7 @@ const ConfirmModal = ({
                     style={styles.button}
                     title={confirmText || t('common:confirm')}
                     onPress={onConfirm}
+                    haptic
                     testID={confirmTestID}
                 />
             </View>

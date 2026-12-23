@@ -3,6 +3,7 @@ import { deleteWeightEntry, loadWeightHistory, saveWeightEntry } from '@core/sto
 import type { BodyFatSource, ISODate, WeightEntry, WeightHistory, WeightSource } from '@core/storage/types';
 import { createLogger } from '@core/logger';
 import { importHealthWeights } from '@core/healthImport';
+import { playSound } from '@core/sound';
 import { toLocalISODate } from '@core/utils/dates';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { latestEntry } from '@features/dashboard/weightChartData';
@@ -111,6 +112,7 @@ export const useWeightLog = (): WeightLogState => {
         setInvalidWeight(weight === null);
         setInvalidBodyFat(bodyFat === INVALID_BODY_FAT);
         if (weight === null || bodyFat === INVALID_BODY_FAT) return false;
+        playSound('weigh-in');
         // A corrected weigh-in keeps where it came from; moved to another day, the old day is cleared.
         const saved = await saveWeightEntry(draft.date, weight, draft.source, bodyFat);
         if (saved && draft.date !== draft.original.date) await deleteWeightEntry(draft.original.date);

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 import type { WeekPreset, WeekPresetDays } from '@core/storage/types';
+import { playSound } from '@core/sound';
 import { formatDateRange } from '@core/calculations';
 import { useTranslations } from '@i18n/useTranslations';
 import BottomSheet from '@shared/BottomSheet';
@@ -99,7 +100,9 @@ const PresetMenuModal = ({ visible, week, onClose, onPresetLoaded }: PresetMenuM
                 setDialog(null);
                 onClose();
                 void menu.applyPreset(preset).then(loaded => {
-                    if (loaded) onPresetLoaded();
+                    if (!loaded) return;
+                    playSound('week');
+                    onPresetLoaded();
                 });
             },
         });

@@ -62,6 +62,14 @@ const GeneralSettings = ({ settings }: GeneralSettingsProps): ReactElement => {
                 <SectionHeader title={t('sounds')} />
                 <Card style={settingsPageStyles.rowsCard}>
                     <SettingToggleRow
+                        label={t('appSounds')}
+                        description={t('appSoundsDescription')}
+                        value={settings.appSounds}
+                        onValueChange={settings.setAppSounds}
+                        testID="settings-app-sounds"
+                    />
+                    <SettingToggleRow
+                        divided
                         label={t('chameleonSounds')}
                         description={t('chameleonSoundsDescription')}
                         value={settings.chameleonSounds}

@@ -5,6 +5,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { FONT_FAMILY } from '@theme/typography';
+import HapticTap, { withTapFeedback } from '@shared/HapticTap';
 
 // Sizes from the design: a raised strip holding the options, the chosen one filled.
 const OPTION_HEIGHT = 38;
@@ -47,12 +48,13 @@ const SegmentedControl = <Value extends string>({ options, selected, onSelect, s
                     <TouchableOpacity
                         key={option.value}
                         style={[styles.option, stretch ? styles.optionStretch : null, isSelected ? selectedLook : null]}
-                        onPress={() => onSelect(option.value)}
+                        onPress={isSelected ? () => onSelect(option.value) : withTapFeedback(() => onSelect(option.value))}
                         accessibilityRole="tab"
                         accessibilityState={{ selected: isSelected }}
                         testID={option.testID}
                     >
                         <Text style={[styles.text, isSelected ? selectedText : null]} numberOfLines={1}>{option.label}</Text>
+                        {isSelected ? null : <HapticTap />}
                     </TouchableOpacity>
                 );
             })}

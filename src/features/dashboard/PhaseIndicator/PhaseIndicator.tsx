@@ -9,6 +9,7 @@ import type { ThemeColors } from '@theme/colors';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
 import { MIN_TOUCH_TARGET } from '@theme/surfaces';
 import type { GoalPhase } from '@core/calculations';
+import { playSound } from '@core/sound';
 import { formatDayMonthYear } from '@core/utils/dates';
 import { useTranslations } from '@i18n/useTranslations';
 import { ChevronDownIcon, PhaseIcon } from '@features/dashboard/DashboardIcons';
@@ -77,19 +78,24 @@ const PhaseIndicator = ({ phase, range, onPhaseChange, caloriesFor, onStartDateC
 
     const bubbleLeft = `${((spot.x + BUBBLE_OFFSET) / BRANCH_VIEW.width) * 100}%` as const;
 
+    const startPhase = (next: GoalPhase): void => {
+        playSound('phase');
+        onPhaseChange(next);
+    };
+
     // A phase that has not reached its end date is ended early only after a warning
     // saying what changes: the daily target. The dates stay; nothing is deleted.
     const handleSelectPhase = (selected: GoalPhase): void => {
         close();
         if (selected === phase) return;
         if (!isPhaseRunning(range, new Date())) {
-            onPhaseChange(selected);
+            startPhase(selected);
             return;
         }
         setPendingSwitch(selected);
     };
     const confirmSwitch = (): void => {
-        if (pendingSwitch !== null) onPhaseChange(pendingSwitch);
+        if (pendingSwitch !== null) startPhase(pendingSwitch);
         setPendingSwitch(null);
     };
     const calories = (value: number): string => Math.round(value).toLocaleString(language);

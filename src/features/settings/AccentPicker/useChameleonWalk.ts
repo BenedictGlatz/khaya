@@ -1,5 +1,6 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
+import { playSound } from '@core/sound';
 import { useReducedMotion } from '@shared/useReducedMotion';
 import { mixColors } from '@theme/colorMix';
 import { restingState, stepWalk } from './chameleonWalk';
@@ -66,6 +67,15 @@ export const useChameleonWalk = (targetX: number, picked: string): ChameleonWalk
         frame = requestAnimationFrame(tick);
         return () => cancelAnimationFrame(frame);
     }, [reducedMotion]));
+
+    // Heard as the tongue catches a new colour, not when it only stretches out of boredom.
+    const isCaught = walk.state.tongue >= CAUGHT_FROM;
+    const isNewColor = walk.skin !== picked;
+    const wasCaughtRef = useRef(isCaught);
+    useEffect(() => {
+        if (isCaught && !wasCaughtRef.current && isNewColor) playSound('catch');
+        wasCaughtRef.current = isCaught;
+    }, [isCaught, isNewColor]);
 
     return reducedMotion ? { state: restingState(targetX), skin: picked } : walk;
 };

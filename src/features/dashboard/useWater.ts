@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { loadBodyWeight, loadWaterGlasses, loadWaterActivityOn, loadWaterGoal, loadWaterPerHour, saveWaterGlasses } from '@core/storage';
 import { DEFAULT_WATER_GOAL_GLASSES, EXTRA_GLASSES_PER_STRENUOUS_HOUR, WATER_FILL_STEP_MS } from '@core/constants';
+import { playChoice, waterSound } from '@core/sound';
 import type { ISODate } from '@core/storage/types';
 import { activityExtraGlasses, waterGoalForDay } from '@core/utils/water';
 
@@ -94,6 +95,7 @@ export const useWater = (date: ISODate, strenuousHours = 0, saunaGlasses = 0): W
     };
     const change = (next: number): void => {
         stopFilling();
+        playChoice(waterSound(glassesRef.current, Math.max(0, next), goal));
         save(next);
         show(glassesRef.current);
     };
@@ -106,6 +108,7 @@ export const useWater = (date: ISODate, strenuousHours = 0, saunaGlasses = 0): W
         if (step === 0) return;
         setRun({ target, durationMs: Math.abs(target - shownRef.current) * WATER_FILL_STEP_MS });
         fillTimer.current = setInterval(() => {
+            playChoice(waterSound(shownRef.current, shownRef.current + step, goal, true));
             show(shownRef.current + step);
             if (shownRef.current === target) stopFilling();
         }, WATER_FILL_STEP_MS);

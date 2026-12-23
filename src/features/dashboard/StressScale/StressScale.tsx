@@ -6,6 +6,7 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { FONT_FAMILY } from '@theme/typography';
 import { useTranslations } from '@i18n/useTranslations';
+import HapticTap, { withTapFeedback } from '@shared/HapticTap';
 import { STRESS_LEVELS } from '@core/utils/stress';
 import type { StressLevel } from '@core/utils/stress';
 import strings from './StressScale.i18n';
@@ -43,7 +44,7 @@ const StressScale = ({ level, onChange, small = false, testID }: StressScaleProp
                 return (
                     <Pressable
                         key={value}
-                        onPress={() => onChange(chosen ? null : value)}
+                        onPress={withTapFeedback(() => onChange(chosen ? null : value))}
                         style={[styles.chip, chosen && styles.chosen]}
                         accessibilityRole="radio"
                         accessibilityState={{ checked: chosen }}
@@ -51,6 +52,7 @@ const StressScale = ({ level, onChange, small = false, testID }: StressScaleProp
                         testID={testID ? `${testID}-${value}` : undefined}
                     >
                         <Text style={[styles.number, chosen && styles.chosenNumber]}>{value}</Text>
+                        <HapticTap />
                     </Pressable>
                 );
             })}

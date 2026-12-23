@@ -46,14 +46,14 @@ const Stepper = ({
 
     return (
         <View style={styles.row}>
-            <IconButton onPress={onDecrease} accessibilityLabel={decreaseLabel} disabled={!canDecrease} testID={testID ? `${testID}-less` : undefined}>
+            <IconButton haptic onPress={onDecrease} accessibilityLabel={decreaseLabel} disabled={!canDecrease} testID={testID ? `${testID}-less` : undefined}>
                 <MinusIcon color={colors.text} size={ICON_SIZE} />
             </IconButton>
             <Text style={styles.value} testID={testID}>
                 {value}
                 {unit ? <Text style={styles.unit}> {unit}</Text> : null}
             </Text>
-            <IconButton onPress={onIncrease} accessibilityLabel={increaseLabel} disabled={!canIncrease} testID={testID ? `${testID}-more` : undefined}>
+            <IconButton haptic onPress={onIncrease} accessibilityLabel={increaseLabel} disabled={!canIncrease} testID={testID ? `${testID}-more` : undefined}>
                 <PlusIcon color={colors.text} size={ICON_SIZE} />
             </IconButton>
         </View>
