@@ -119,7 +119,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Weekly sets: quads, hamstrings, glutes, adductors and calves each have a row and a best range of their own instead of one sum for the legs (#463).
+- Weekly sets: quads, hamstrings and glutes each have a row and a best range of their own instead of one sum for the legs (#463). The other leg muscles share a row; like the forearms they are optional and have no limits (#465).
 - The Training tab: exercises are listed under headings, by muscle group and within a group by muscle. The list of plans shows only yours, with a plus for an empty one; the example plans are added in Settings under Data & backup (#459).
 - Ingredients and shopping list share one tab, *Pantry*, with a switch at the top. It opens on what you looked at last, and on the list on your shopping day. A bar you have sorted keeps its order (#448).
 - The loading screen turns from the lime of the app icon to your accent colour before the app opens, through the colours in between (#435).

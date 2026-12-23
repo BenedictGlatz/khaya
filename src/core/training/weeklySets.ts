@@ -1,4 +1,4 @@
-import { BODY_PARTS, musclesOfPart } from './muscleGroups';
+import { BODY_PARTS, MUSCLES_OF_PART } from './muscleGroups';
 import type { BodyPart, MuscleGroup } from './muscleGroups';
 import type { Muscle, MuscleShares, PlannedExercise, TrainingSplit } from './types';
 
@@ -54,8 +54,8 @@ export const weeklySets = (split: Pick<TrainingSplit, 'days'>, musclesOf: (exerc
     const exercises = split.days.flatMap(day => day.exercises);
     return BODY_PARTS.map(part => ({
         part,
-        ...weightedSets(exercises, musclesOf, muscles => Math.max(...musclesOfPart(part).map(muscle => muscles[muscle] ?? 0))),
-        muscles: musclesOfPart(part)
+        ...weightedSets(exercises, musclesOf, muscles => Math.max(...MUSCLES_OF_PART[part].map(muscle => muscles[muscle] ?? 0))),
+        muscles: MUSCLES_OF_PART[part]
             .map(muscle => ({ muscle, ...weightedSets(exercises, musclesOf, muscles => muscles[muscle] ?? 0) }))
             .filter(count => count.sets + count.drops > 0),
     }));

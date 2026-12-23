@@ -57,6 +57,7 @@ after the conversation that produced it is gone.
 | [0049](0049-training-plans-and-sets-per-muscle.md) | Training plans, and sets counted by the share of each muscle | Accepted |
 | [0050](0050-best-weekly-sets-by-experience-and-focus.md) | The best range of weekly sets by experience and weak points | Accepted |
 | [0051](0051-a-minimum-of-weekly-sets-and-legs-by-muscle.md) | A minimum of weekly sets, and the legs by muscle | Accepted |
+| [0052](0052-optional-muscles-have-no-limits.md) | Optional muscles have no limits | Accepted |
 
 ## Writing one
 

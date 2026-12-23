@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
-import { HIGHEST_BEST_SETS, bestWeeklySets, isBelowMinimum, minimumWeeklySets } from '@core/training';
+import { HIGHEST_BEST_SETS, bestWeeklySets, isBelowMinimum, isOptionalPart, minimumWeeklySets } from '@core/training';
 import type { BodyPart, MuscleFocus, MuscleFocuses, PartSets, TrainingLevel } from '@core/training';
 import Card from '@shared/Card';
 import { STUDY_SOURCES } from '@shared/StudyNote';
@@ -35,7 +35,7 @@ export interface WeeklySetsCardProps {
 }
 
 /**
- * How many sets each muscle group and each leg muscle gets in a week, with a line at the minimum that
+ * How many sets each muscle group and each part of the legs gets in a week, with a line at the minimum that
  * keeps it and a frame around the range that builds muscle best for the user's level. A tap on a row
  * shows its muscles, and whether it is a weak or strong point.
  * @param props - Component props, see {@link WeeklySetsCardProps}
@@ -69,30 +69,37 @@ const WeeklySetsCard = ({ parts, level, focuses, onFocus, onOpenProfile }: Weekl
 
     const renderPart = (count: PartSets): ReactElement => {
         const { part, muscles } = count;
+        const row = {
+            name: words.part(part),
+            count,
+            scale,
+            open: openPart === part,
+            onToggle: () => setOpenPart(openPart === part ? null : part),
+            testID: `weekly-sets-${part}`,
+        };
+        // A part of one muscle has nothing to break down.
+        const breakdown = muscles.length > 1 ? muscles.map(muscle => (
+            <View key={muscle.muscle} style={styles.line} testID={`weekly-sets-muscle-${muscle.muscle}`}>
+                <Text style={styles.muscle}>{words.muscle(muscle.muscle)}</Text>
+                <Text style={styles.muscle}>{words.shortSets(muscle)}</Text>
+            </View>
+        )) : null;
+        if (isOptionalPart(part)) return <SetsRow key={part} {...row}>{breakdown}</SetsRow>;
+
         const focus = focuses[part];
         const range = bestWeeklySets(level, focus);
+        // A strong point of a beginner grows from the first set on.
+        const partMinimum = Math.min(minimum, range.min);
         return (
             <SetsRow
                 key={part}
-                name={words.part(part)}
+                {...row}
                 mark={focus && focusWord(focus)}
-                count={count}
                 range={range}
-                // A strong point of a beginner grows from the first set on.
-                minimum={Math.min(minimum, range.min)}
-                warning={isBelowMinimum(count, Math.min(minimum, range.min)) ? t('tooFew') : undefined}
-                scale={scale}
-                open={openPart === part}
-                onToggle={() => setOpenPart(openPart === part ? null : part)}
-                testID={`weekly-sets-${part}`}
+                minimum={partMinimum}
+                warning={isBelowMinimum(count, partMinimum) ? t('tooFew') : undefined}
             >
-                {/* A part of one muscle has nothing to break down. */}
-                {muscles.length > 1 ? muscles.map(muscle => (
-                    <View key={muscle.muscle} style={styles.line} testID={`weekly-sets-muscle-${muscle.muscle}`}>
-                        <Text style={styles.muscle}>{words.muscle(muscle.muscle)}</Text>
-                        <Text style={styles.muscle}>{words.shortSets(muscle)}</Text>
-                    </View>
-                )) : null}
+                {breakdown}
                 <FocusPicker focus={focus} onChange={next => onFocus(part, next)} />
             </SetsRow>
         );
@@ -102,7 +109,7 @@ const WeeklySetsCard = ({ parts, level, focuses, onFocus, onOpenProfile }: Weekl
         <Card style={styles.card} testID="weekly-sets">
             {parts.map(renderPart)}
             <Text style={styles.note} testID="minimum-note">{t('minimum', { sets: minimum })}</Text>
-            <Text style={styles.note} testID="best-range-note">{t(level ?? 'unknown', { ...bestWeeklySets(level) })}</Text>
+            <Text style={styles.note} testID="best-range-note">{t(level ?? 'unknown', { ...bestWeeklySets(level) })} {t('optional')}</Text>
             {level ? null : <Text style={styles.link} onPress={onOpenProfile} accessibilityRole="link" testID="best-range-profile">{t('enterExperience')}</Text>}
             {studies ? renderSources(t('rangeSource'), sources, 'best-range-source') : null}
             {studies ? renderSources(t('minimumSource'), minimumSources, 'minimum-source') : null}

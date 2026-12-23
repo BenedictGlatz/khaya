@@ -24,18 +24,18 @@ export interface SetsRowProps {
     /** A word after the name, such as "Weak". */
     mark?: string;
     count: SetCount;
-    /** The best range, framed on the bar. */
-    range: SetRange;
+    /** The best range, framed on the bar; left out for an optional muscle. */
+    range?: SetRange;
     /** The sets a full bar stands for. */
     scale: number;
-    /** The sets that keep the muscle, a line across the bar. */
-    minimum: number;
+    /** The sets that keep the muscle, a line across the bar; left out for an optional muscle. */
+    minimum?: number;
     /** A word after the name when the sets are below the minimum. */
     warning?: string;
     open: boolean;
     onToggle: () => void;
-    /** What the open row shows below its bar. */
-    children: ReactNode;
+    /** What the open row shows below its bar; without it the row does not open. */
+    children?: ReactNode;
     testID: string;
 }
 
@@ -50,6 +50,7 @@ const SetsRow = ({ name, mark, count, range, scale, minimum, warning, open, onTo
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const words = useTrainingWords();
+    const canOpen = Boolean(children);
     const share = (sets: number): `${number}%` => `${(sets / scale) * 100}%`;
 
     return (
@@ -57,14 +58,15 @@ const SetsRow = ({ name, mark, count, range, scale, minimum, warning, open, onTo
             <Pressable
                 style={styles.row}
                 onPress={onToggle}
-                accessibilityRole="button"
+                disabled={!canOpen}
+                accessibilityRole={canOpen ? 'button' : 'text'}
                 accessibilityLabel={[`${name}: ${words.shortSets(count)}`, mark, warning].filter(Boolean).join(', ')}
-                accessibilityState={{ expanded: open }}
+                accessibilityState={canOpen ? { expanded: open } : undefined}
                 testID={testID}
             >
                 <View style={styles.line}>
                     <Text style={styles.text}>{name}</Text>
-                    <View style={open ? styles.arrowOpen : null}><ChevronRightIcon color={colors.textMuted} size={14} /></View>
+                    {canOpen ? <View style={open ? styles.arrowOpen : null}><ChevronRightIcon color={colors.textMuted} size={14} /></View> : null}
                     {mark ? <Text style={styles.mark} testID={`${testID}-mark`}>{mark}</Text> : null}
                     {warning ? <Text style={styles.warning} testID={`${testID}-warning`}>{warning}</Text> : null}
                     <Text style={[styles.text, styles.count, warning ? styles.countLow : null]} testID={`${testID}-count`}>{words.shortSets(count)}</Text>
@@ -75,11 +77,15 @@ const SetsRow = ({ name, mark, count, range, scale, minimum, warning, open, onTo
                         {count.drops > 0 ? <View style={[styles.piece, styles.drops, { flexGrow: count.drops }]} /> : null}
                         <View style={{ flexGrow: Math.max(0, scale - count.sets - count.drops) }} />
                     </View>
-                    <View pointerEvents="none" style={[styles.range, { left: share(range.min), width: share(range.max - range.min) }]} testID={`${testID}-range`} />
-                    <View pointerEvents="none" style={[styles.minimum, { left: share(minimum) }]} testID={`${testID}-minimum`} />
+                    {range ? (
+                        <View pointerEvents="none" style={[styles.range, { left: share(range.min), width: share(range.max - range.min) }]} testID={`${testID}-range`} />
+                    ) : null}
+                    {minimum === undefined ? null : (
+                        <View pointerEvents="none" style={[styles.minimum, { left: share(minimum) }]} testID={`${testID}-minimum`} />
+                    )}
                 </View>
             </Pressable>
-            {open ? <View style={styles.inside}>{children}</View> : null}
+            {open && canOpen ? <View style={styles.inside}>{children}</View> : null}
         </View>
     );
 };
