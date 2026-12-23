@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The chameleon's tongue can be felt under the finger, with the iPhone on mute too: when you tap or pull it off the screen, and when you pick a colour with it in Settings (#452).
 - More taps can be felt on the iPhone: the shopping list, − and +, the stress numbers, caffeine drinks, the planner's days, switches and the button that confirms or saves (#450).
 - Sounds in the app: ticking off climbs step by step up to a chord with the last one, water gurgles higher the fuller the drop is, and saving a weight, logging caffeine, a sauna, a new phase, a loaded week and a finished purchase have their own. Settings → General turns them off, apart from the chameleon's (#450).
 - Refeed days in a cut: every 14 days earn two at maintenance, to take as a weekend or save up to seven for a whole week. Switch them on in Settings → Profile & goals, take them on the phase card on Start; the planner, the weight forecast, the smart calorie target and Claude follow (#446).
