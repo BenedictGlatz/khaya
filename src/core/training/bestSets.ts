@@ -1,6 +1,6 @@
 import { daysInMonth, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
-import type { MuscleGroup } from './muscleGroups';
-import type { Muscle } from './types';
+import type { BodyPart } from './muscleGroups';
+import type { SetCount } from './weeklySets';
 
 /** How long someone has trained seriously. */
 export type TrainingLevel = 'beginner' | 'intermediate' | 'advanced';
@@ -8,14 +8,8 @@ export type TrainingLevel = 'beginner' | 'intermediate' | 'advanced';
 /** A muscle the user wants to bring up (`weak`) or hold back in favour of those (`strong`). */
 export type MuscleFocus = 'weak' | 'strong';
 
-/**
- * What a focus is set on: a muscle group, but for the legs each of their muscles, since those are
- * trained by different exercises.
- */
-export type FocusTarget = MuscleGroup | Muscle;
-
 /** The muscles with a focus; all others are left out. */
-export type MuscleFocuses = Partial<Record<FocusTarget, MuscleFocus>>;
+export type MuscleFocuses = Partial<Record<BodyPart, MuscleFocus>>;
 
 /** A range of weekly sets. */
 export interface SetRange {
@@ -45,6 +39,29 @@ export const bestWeeklySets = (level: TrainingLevel | null, focus?: MuscleFocus)
     const step = STEP_OF_LEVEL[level ?? 'advanced'] + (focus ? STEP_OF_FOCUS[focus] : 0);
     return RANGES[step] ?? { min: 12, max: 20 };
 };
+
+// Bickel et al. 2011: after 16 weeks with 27 weekly sets for the quads, 3 a week kept their size for 32
+// weeks in adults of 20 to 35 (https://pubmed.ncbi.nlm.nih.gov/21131862/). They were new to training; for
+// advanced lifters, who have more to keep, it is the lower end of the 4-8 sets Nippard gives.
+const MINIMUM_SETS = 3;
+const ADVANCED_MINIMUM_SETS = 4;
+
+/**
+ * The weekly sets that keep a muscle's size.
+ * @param level - The training level; null when unknown, which counts as advanced to be on the safe side
+ * @returns The number of sets
+ */
+export const minimumWeeklySets = (level: TrainingLevel | null): number =>
+    (level === 'beginner' || level === 'intermediate' ? MINIMUM_SETS : ADVANCED_MINIMUM_SETS);
+
+/**
+ * Whether a muscle gets fewer sets than it needs to keep its size.
+ * @param count - Its weekly sets; drop sets count too
+ * @param minimum - The minimum, see {@link minimumWeeklySets}
+ * @returns True below the minimum, to the decimal the app shows
+ */
+export const isBelowMinimum = (count: SetCount, minimum: number): boolean =>
+    Math.round((count.sets + count.drops) * 10) < minimum * 10;
 
 const MONTHS_PER_YEAR = 12;
 // The levels' limits, as Nippard draws them: under 12 months, 1 to 4 years, more.

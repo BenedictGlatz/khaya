@@ -1,5 +1,5 @@
-import { MUSCLE_GROUPS, MUSCLES_OF_GROUP, groupShare } from './muscleGroups';
-import type { MuscleGroup } from './muscleGroups';
+import { BODY_PARTS, musclesOfPart } from './muscleGroups';
+import type { BodyPart, MuscleGroup } from './muscleGroups';
 import type { Muscle, MuscleShares, PlannedExercise, TrainingSplit } from './types';
 
 /** Sets, and drop sets apart from them; each drop set counts as a whole set of its own. */
@@ -8,9 +8,9 @@ export interface SetCount {
     drops: number;
 }
 
-/** The weekly sets of one group, and of each of its muscles that gets any. */
-export interface GroupSets extends SetCount {
-    group: MuscleGroup;
+/** The weekly sets of one body part, and of each of its muscles that gets any. */
+export interface PartSets extends SetCount {
+    part: BodyPart;
     muscles: (SetCount & { muscle: Muscle })[];
 }
 
@@ -44,17 +44,18 @@ const weightedSets = (
 };
 
 /**
- * The sets each muscle group gets in a week of a split, every day trained once.
+ * The sets each body part gets in a week of a split, every day trained once. A part gets as much of a
+ * set as its most trained muscle, as in `groupShare`.
  * @param split - The split
  * @param musclesOf - The muscle shares of an exercise, by its id
- * @returns Every group in its usual order, also those without sets
+ * @returns Every body part in its usual order, also those without sets
  */
-export const weeklySets = (split: Pick<TrainingSplit, 'days'>, musclesOf: (exerciseId: string) => MuscleShares): GroupSets[] => {
+export const weeklySets = (split: Pick<TrainingSplit, 'days'>, musclesOf: (exerciseId: string) => MuscleShares): PartSets[] => {
     const exercises = split.days.flatMap(day => day.exercises);
-    return MUSCLE_GROUPS.map(group => ({
-        group,
-        ...weightedSets(exercises, musclesOf, muscles => groupShare(muscles, group)),
-        muscles: MUSCLES_OF_GROUP[group]
+    return BODY_PARTS.map(part => ({
+        part,
+        ...weightedSets(exercises, musclesOf, muscles => Math.max(...musclesOfPart(part).map(muscle => muscles[muscle] ?? 0))),
+        muscles: musclesOfPart(part)
             .map(muscle => ({ muscle, ...weightedSets(exercises, musclesOf, muscles => muscles[muscle] ?? 0) }))
             .filter(count => count.sets + count.drops > 0),
     }));

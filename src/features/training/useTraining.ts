@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { buildCatalogue, trainingLevel, withDay, withoutExercise } from '@core/training';
-import type { Exercise, FocusTarget, MuscleFocus, MuscleFocuses, StoredExercise, TrainingDay, TrainingLevel, TrainingSplit } from '@core/training';
+import type { BodyPart, Exercise, MuscleFocus, MuscleFocuses, StoredExercise, TrainingDay, TrainingLevel, TrainingSplit } from '@core/training';
 import exerciseNames from '@core/training/exerciseLibrary.i18n';
 import {
     deleteExercise, deleteTrainingSplit, loadActiveSplitId, loadMuscleFocuses, loadStoredExercises, loadTrainingSplits, loadUserProfile,
@@ -23,7 +23,7 @@ export interface Training {
     level: TrainingLevel | null;
     /** The weak and strong points. */
     focuses: MuscleFocuses;
-    setFocus: (target: FocusTarget, focus: MuscleFocus | undefined) => Promise<boolean>;
+    setFocus: (target: BodyPart, focus: MuscleFocus | undefined) => Promise<boolean>;
     chooseSplit: (id: string) => Promise<boolean>;
     /** Adds the split and makes it the active one. */
     addSplit: (split: TrainingSplit) => Promise<boolean>;
@@ -89,7 +89,7 @@ export const useTraining = (): Training => {
         return deleteExercise(id);
     };
 
-    const setFocus = (target: FocusTarget, focus: MuscleFocus | undefined): Promise<boolean> => {
+    const setFocus = (target: BodyPart, focus: MuscleFocus | undefined): Promise<boolean> => {
         const { [target]: _before, ...others } = focuses;
         const next: MuscleFocuses = focus ? { ...others, [target]: focus } : others;
         // Shown at once, so the choice does not lag behind the finger.

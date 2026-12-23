@@ -63,13 +63,14 @@ describe('TrainingScreen', () => {
     });
 
     it('names who the best range is by only with studies switched on', async () => {
-        const { findByTestId, queryByTestId, queryByText } = open();
+        const { findByTestId, getByTestId, queryByTestId } = open();
         await findByTestId('weekly-sets');
         expect(queryByTestId('best-range-source')).toBeNull();
         await act(() => changeSettingInfo({ studies: true }));
-        // Without the experience it is the study's range, not Nippard's for a level.
-        expect(queryByText('Baz-Valle et al. 2022')).toBeTruthy();
-        expect(queryByText('Jeff Nippard 2024')).toBeNull();
+        // Without the experience the range is the study's, not Nippard's for a level; the minimum is his.
+        expect(getByTestId('best-range-source')).toHaveTextContent(/Baz-Valle et al. 2022$/);
+        expect(getByTestId('best-range-source')).not.toHaveTextContent(/Nippard/);
+        expect(getByTestId('minimum-source')).toHaveTextContent(/Jeff Nippard 2024$/);
         await act(() => changeSettingInfo({ studies: false }));
     });
 
@@ -89,12 +90,17 @@ describe('TrainingScreen', () => {
         fireEvent.press(await findByTestId('weekly-sets-chest'));
         await act(async () => { fireEvent.press(getByTestId('focus-weak')); });
         expect(saveMuscleFocuses).toHaveBeenCalledWith({ chest: 'weak' });
-        expect(queryByTestId('weekly-sets-legs-range')).toBeNull();
-        fireEvent.press(getByTestId('weekly-sets-legs'));
-        expect(getByTestId('weekly-sets-muscle-quads-range')).toBeTruthy();
-        fireEvent.press(getByTestId('weekly-sets-muscle-quads'));
+        expect(queryByTestId('weekly-sets-legs')).toBeNull();
+        fireEvent.press(getByTestId('weekly-sets-quads'));
         await act(async () => { fireEvent.press(getByTestId('focus-strong')); });
         expect(saveMuscleFocuses).toHaveBeenLastCalledWith(expect.objectContaining({ quads: 'strong' }));
+    });
+
+    it('points out a muscle below the minimum', async () => {
+        const { findByTestId, getByTestId, queryByTestId } = open();
+        expect(await findByTestId('weekly-sets-abs-warning')).toBeTruthy();
+        expect(getByTestId('weekly-sets-abs-minimum')).toBeTruthy();
+        expect(queryByTestId('weekly-sets-chest-warning')).toBeNull();
     });
 
     it('shows the week\'s sets by group, the muscles on a tap', async () => {
