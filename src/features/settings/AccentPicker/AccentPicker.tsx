@@ -3,6 +3,8 @@ import type { ReactElement } from 'react';
 import { PanResponder, StyleSheet, View } from 'react-native';
 import type { AccessibilityActionEvent, GestureResponderEvent, LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import { tapFeedback } from '@core/haptics';
+import HapticDrag from '@shared/HapticDrag';
 import { useTheme } from '@theme/ThemeContext';
 import { SMALL_EDGE_WIDTH } from '@theme/surfaces';
 import { DEFAULT_ACCENT_HUE, MAX_ACCENT_HUE, accentName, clampHue, deriveAccent } from '@theme/accent';
@@ -100,6 +102,7 @@ const AccentPicker = ({ hue, onPick, accessibilityLabel, colorName, testID }: Ac
         onPanResponderMove: (_event, gesture) => setDragHue(hueAt(startXRef.current + gesture.dx)),
         onPanResponderRelease: (_event, gesture) => {
             setDragHue(null);
+            tapFeedback();
             onPickRef.current(hueAt(startXRef.current + gesture.dx));
         },
         onPanResponderTerminate: () => setDragHue(null),
@@ -179,7 +182,9 @@ const AccentPicker = ({ hue, onPick, accessibilityLabel, colorName, testID }: Ac
                 ) : null}
             </Svg>
             {/* An empty layer on top takes the touches, so their position is measured from the picker's edge */}
-            <View style={StyleSheet.absoluteFill} {...responder.panHandlers} testID={testID ? `${testID}-band` : undefined} />
+            <View style={StyleSheet.absoluteFill} {...responder.panHandlers} testID={testID ? `${testID}-band` : undefined}>
+                <HapticDrag />
+            </View>
         </View>
     );
 };

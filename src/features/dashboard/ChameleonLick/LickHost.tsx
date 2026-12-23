@@ -3,8 +3,10 @@ import type { ReactElement } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import type { GestureResponderEvent, ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { tapFeedback } from '@core/haptics';
 import { createLogger } from '@core/logger';
 import { playSound, stopSounds } from '@core/sound';
+import HapticDrag from '@shared/HapticDrag';
 import { useTheme } from '@theme/ThemeContext';
 import { HIT_AT, PULL_OFF } from './lickMotion';
 import type { LickInput, LickRelease } from './lickMotion';
@@ -117,6 +119,7 @@ const LickLayer = ({ lick }: { lick: Lick }): ReactElement => {
 
     const letGo = (by: LickRelease['by']): void => {
         if (input.current.release || clock.current < letsGoFrom.current) return;
+        tapFeedback();
         const { drag } = input.current;
         input.current = { release: { by, at: clock.current, drag }, drag };
     };
@@ -148,6 +151,8 @@ const LickLayer = ({ lick }: { lick: Lick }): ReactElement => {
                     {shapes.map(({ key, ...shape }) => <Shape key={key} {...shape} />)}
                 </Svg>
             ) : null}
+            {/* Tapped or pulled, the tongue can be felt, on a muted iPhone too. */}
+            <HapticDrag />
         </View>
     );
 };

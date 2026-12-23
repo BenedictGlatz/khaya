@@ -22,7 +22,8 @@ knows a single haptic tick, and only for a real tap on a native switch.
 - **Haptics are one tick under the finger**, on buttons that change something: no patterns, no strengths,
   nothing from animations or timers, and no way round Safari's limits. The bottom bar, back, links, text
   fields and opening or closing something stay without. The parts are `haptic` on `Button` and `IconButton`,
-  `withTapFeedback` with `HapticTap` in any other pressable, and `Toggle` for a switch.
+  `withTapFeedback` with `HapticTap` in any other pressable, `Toggle` for a switch, and `HapticDrag` where
+  the finger pulls instead of tapping: the chameleon's tongue on the screen and in the colour picker (#452).
 - On the web `withTapFeedback` runs the handler right after the click. Safari ticks only once the click has
   been handled, and the handler may take the button off the page.
 
