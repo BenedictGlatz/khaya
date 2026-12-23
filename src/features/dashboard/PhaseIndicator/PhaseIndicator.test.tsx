@@ -1,9 +1,11 @@
 import React from 'react';
+import { View } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { addDays } from '@core/utils/dates';
 import { ThemeProvider } from '@theme/ThemeContext';
 import type { GoalPhase } from '@core/calculations';
 import { CHAMELEON_ON_BRANCH } from '@shared/Chameleon';
+import { LickHost } from '@features/dashboard/ChameleonLick';
 import { HEART_PATH } from './chameleonPet';
 import PhaseIndicator from './PhaseIndicator';
 
@@ -21,6 +23,7 @@ const renderIndicator = (end: Date, start = addDays(new Date(), -30)) => {
                 onStartDateChange={jest.fn()}
                 onEndDateChange={jest.fn()}
             />
+            <LickHost />
         </ThemeProvider>,
     );
     const choose = (phase: GoalPhase): void => {
@@ -136,7 +139,7 @@ describe('PhaseIndicator', () => {
             const paths = (): string[] => screen.getAllByTestId('Path', { includeHiddenElements: true }).map((path) => path.props.d);
             const chameleon = screen.getByTestId('phase-chameleon', { includeHiddenElements: true });
             const wait = (ms: number): void => act(() => { jest.advanceTimersByTime(ms); });
-            return { paths, chameleon, wait };
+            return { paths, chameleon, wait, screen };
         };
 
         it('closes its eyes happily under the finger, with a heart, and looks round again afterwards', () => {
@@ -150,6 +153,25 @@ describe('PhaseIndicator', () => {
             wait(5000);
             expect(paths()).not.toContain(happyEye);
             expect(paths()).not.toContain(HEART_PATH);
+        });
+
+        it('licks the screen after eight strokes at the latest', () => {
+            // The test renderer has no layout, so the views are told their place.
+            const measure = jest.spyOn(View.prototype as unknown as { measureInWindow: (found: (...box: number[]) => void) => void }, 'measureInWindow')
+                .mockImplementation((found) => found(0, 0, 390, 844));
+            const { chameleon, wait, screen } = drawBranch(addDays(new Date(), 20));
+            const layer = () => screen.queryByTestId('lick-layer', { includeHiddenElements: true });
+            for (let stroke = 0; stroke < 8; stroke += 1) {
+                expect(layer()).toBeNull();
+                fireEvent(chameleon, 'pressIn');
+                wait(100);
+                fireEvent(chameleon, 'pressOut');
+                wait(100);
+            }
+            wait(1500);
+            expect(layer()).toBeTruthy();
+            screen.unmount();
+            measure.mockRestore();
         });
 
         it('blinks after a while', () => {

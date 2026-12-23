@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Stroke the chameleon on Start a few times and it licks the screen: with a heart, a blot, a flower, a paw, a snail or a face. Rarely the screen breaks, very rarely a black hole swallows the page. Tap or pull to make it let go. With sounds, which Settings → General turns off; with *reduce motion* it stays as it was (#444).
 - Water card: the drop looks at its water. Now and then its eyes go to the surface, down at little water and up at a lot; after a glass, and when it fills or empties in one go, it watches the water move (#442).
 - Water: set how much a strenuous hour adds to the goal, 0.25 to 2 l, in Settings → Start page, with a hint how to find your amount with the scales (#438).
 - The compact stress tile has five dots to set today's stress right on Start. A tap beside them opens this and last week as before (#432).

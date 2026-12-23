@@ -4,6 +4,7 @@ import { Animated, Easing, StyleSheet, View } from 'react-native';
 import { SCREEN_SLIDE_MS } from '@core/constants';
 import BottomNav from '@shared/BottomNav';
 import type { TabId } from '@shared/BottomNav';
+import { SuctionPiece } from '@features/dashboard/ChameleonLick';
 import { useReducedMotion } from '@shared/useReducedMotion';
 import { tabOpener } from './openTab';
 import type { TabsNavigation } from './openTab';
@@ -46,12 +47,14 @@ const BottomBar = ({ place, navigation }: BottomBarProps): ReactElement | null =
 
     return (
         <View pointerEvents="box-none" style={styles.overPages}>
-            <BottomNav
-                activeTab={bar.activeTab}
-                onTabPress={place === 'covered' ? openFromCover : bar.openTab}
-                onOrderChange={bar.onOrderChange}
-                indicatorPosition={glide ?? bar.position}
-            />
+            <SuctionPiece>
+                <BottomNav
+                    activeTab={bar.activeTab}
+                    onTabPress={place === 'covered' ? openFromCover : bar.openTab}
+                    onOrderChange={bar.onOrderChange}
+                    indicatorPosition={glide ?? bar.position}
+                />
+            </SuctionPiece>
         </View>
     );
 };

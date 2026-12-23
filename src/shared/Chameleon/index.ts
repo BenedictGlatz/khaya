@@ -8,3 +8,5 @@ export { default as ChameleonShapes } from './ChameleonShapes';
 export type { ChameleonShapesProps } from './ChameleonShapes';
 export { default as ChameleonAvatar } from './ChameleonAvatar';
 export type { ChameleonAvatarProps } from './ChameleonAvatar';
+export { STANCE, STRIDE, rigLean, rigMouth, rigShapes, smoothStep } from './chameleonRig';
+export type { RigPose, RigShape } from './chameleonRig';

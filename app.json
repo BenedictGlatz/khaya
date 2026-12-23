@@ -35,7 +35,8 @@
     "plugins": [
       "expo-sqlite",
       "expo-localization",
-      "expo-font"
+      "expo-font",
+      "expo-asset"
     ]
   }
 }

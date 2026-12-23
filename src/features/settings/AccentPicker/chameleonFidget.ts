@@ -1,7 +1,7 @@
 // What the chameleon of the accent picker does while it only holds a colour with its tongue: it wags its
 // leaf, tugs at its tongue, treads on the spot, and now and then lets go to look round at you. Any of
 // it fades out at once when the colour moves. Pure numbers, added to its pose in chameleonWalk.ts.
-import { smoothStep } from './chameleonRig';
+import { smoothStep } from '@shared/Chameleon';
 
 /** The things it does, in the order it does them. */
 export const FIDGETS = ['wag', 'peek', 'tug', 'tread'] as const;

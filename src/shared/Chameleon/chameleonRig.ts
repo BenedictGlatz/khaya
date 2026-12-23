@@ -1,8 +1,8 @@
-// The chameleon of the accent picker as a figure that turns round and walks: head and body are one
+// The chameleon as a figure that turns round and walks (in the accent picker, and when it licks the screen): head and body are one
 // outline between worked-out moments of the turn (`chameleonFrames.ts`), the leaf tail, the legs and the
 // eyes are worked out from the angle they have turned to, so a turn passes through a real front view.
 // Pure arithmetic in the figure's own units: feet on y = 0, up is negative, x = 0 is the turning axis.
-import type { ChameleonTone } from '@shared/Chameleon';
+import type { ChameleonTone } from './chameleonArt';
 import { mixColors } from '@theme/colorMix';
 import { CHAMELEON_TURN_FRAMES } from './chameleonFrames';
 

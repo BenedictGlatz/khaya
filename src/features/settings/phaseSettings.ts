@@ -42,6 +42,8 @@ export interface EditableSettings {
     weekStartDay: number;
     /** Start counts the day's planned meals as eaten, not only the ticked ones (#245). */
     startCountsPlanned: boolean;
+    /** The chameleon on Start makes sounds. */
+    chameleonSounds: boolean;
     phasePercents: PerPhase<number>;
     rangeLimiters: PerPhase<number>;
     /** Protein in g per kg of body weight per phase (#323). */
@@ -57,6 +59,7 @@ export interface SettingsChange {
     notifications?: boolean;
     weekStartDay?: number;
     startCountsPlanned?: boolean;
+    chameleonSounds?: boolean;
     phasePercents?: Partial<PerPhase<number>>;
     rangeLimiters?: Partial<PerPhase<number>>;
     proteinPerKg?: Partial<PerPhase<number>>;
@@ -75,6 +78,7 @@ export const toEditableSettings = (settings: RawProfileSettings | null | undefin
         notifications: typeof normalized.notifications === 'boolean' ? normalized.notifications : true,
         weekStartDay: toWeekStartDay(normalized.weekStartDay),
         startCountsPlanned: normalized.startCountsPlanned === true,
+        chameleonSounds: normalized.chameleonSounds !== false,
         phasePercents: normalized.phasePercents,
         rangeLimiters: normalized.rangeLimiters,
         proteinPerKg: normalized.proteinPerKg,

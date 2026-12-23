@@ -13,6 +13,7 @@ import { initDatabase } from '@core/storage/database';
 import { createLogger } from '@core/logger';
 import StartupOverlay from '@shared/StartupOverlay';
 import AlertHost from '@shared/AlertHost';
+import { LickHost } from '@features/dashboard/ChameleonLick';
 import { FONT_FILES } from '@theme/fonts';
 
 const logger = createLogger('App');
@@ -55,6 +56,8 @@ export default function App(): ReactElement {
                     <SafeAreaProvider>
                         <ThemeProvider>
                             <AppNavigator />
+                            {/* The chameleon licking the screen: over pages and bar, under the messages */}
+                            <LickHost />
                             {/* Shows the app's questions and messages (confirmAlert, messageAlert) in its own dialog */}
                             <AlertHost />
                         </ThemeProvider>

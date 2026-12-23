@@ -19,8 +19,8 @@ export interface GeneralSettingsProps {
 
 /**
  * The general settings page (#243), in cards: the planner's shopping day
- * and what Start counts as eaten, notifications, and what the settings
- * explain (#400). The language and the dark
+ * and what Start counts as eaten, notifications, the chameleon's sounds, and
+ * what the settings explain (#400). The language and the dark
  * mode are on the page Appearance.
  * @param props - Component props, see {@link GeneralSettingsProps}
  * @returns The rendered page
@@ -54,6 +54,19 @@ const GeneralSettings = ({ settings }: GeneralSettingsProps): ReactElement => {
                         description={t('pushNotificationsDescription')}
                         value={settings.notifications}
                         onValueChange={settings.setNotifications}
+                    />
+                </Card>
+            </View>
+
+            <View style={settingsPageStyles.section}>
+                <SectionHeader title={t('sounds')} />
+                <Card style={settingsPageStyles.rowsCard}>
+                    <SettingToggleRow
+                        label={t('chameleonSounds')}
+                        description={t('chameleonSoundsDescription')}
+                        value={settings.chameleonSounds}
+                        onValueChange={settings.setChameleonSounds}
+                        testID="settings-chameleon-sounds"
                     />
                 </Card>
             </View>

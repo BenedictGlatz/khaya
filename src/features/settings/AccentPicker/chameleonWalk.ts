@@ -3,8 +3,8 @@
 // one out of reach it walks there, its feet planted while the body passes over them and its leaf
 // swinging behind. A tongue stretched too long pulls it along: it hurries, leaning and sweating, and
 // takes a breath once it is there. Left alone it fidgets (`chameleonFidget.ts`). Pure arithmetic in the picker's own 308-wide box, so it is tested without React.
-import { STANCE, STRIDE, smoothStep } from './chameleonRig';
-import type { RigPose } from './chameleonRig';
+import { STANCE, STRIDE, smoothStep } from '@shared/Chameleon';
+import type { RigPose } from '@shared/Chameleon';
 import { FIDGETS, FIDGET_SECONDS, NO_FIDGET, fidgetPose } from './chameleonFidget';
 import type { Fidget, FidgetPose } from './chameleonFidget';
 
