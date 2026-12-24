@@ -2,7 +2,7 @@
 // meals, checking off, and turning the week with a swipe.
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { BOLOGNESE, MINCE, PASTA, SAUCE, dayKey, longPressDrag, openApp, openTab, settled, stored, swipe, swipeDown } from './app';
+import { BOLOGNESE, MINCE, PASTA, SAUCE, dayKey, longPressDrag, openApp, openTab, settled, stored, storedEntries, swipe, swipeDown } from './app';
 import type { StoredMeal } from './app';
 
 type MealPlans = Record<string, Record<string, StoredMeal[]>>;
@@ -242,8 +242,8 @@ test('a snack is added to the whole week, and deleting it leaves the other days 
     await settled(page.getByTestId('add-snack-week'));
     await page.getByTestId('add-snack-week').click();
     await expect(page.getByTestId('slot-snack1')).toBeVisible();
-    const daysWithSnack = () => page.evaluate(() => Object.keys(localStorage)
-        .filter(key => key.startsWith('@fit_fuel_dynamic_slots_') && localStorage.getItem(key)?.includes('snack1')).length);
+    const daysWithSnack = async (): Promise<number> => Object.entries(await storedEntries(page))
+        .filter(([key, value]) => key.startsWith('@fit_fuel_dynamic_slots_') && value.includes('snack1')).length;
     await expect.poll(daysWithSnack).toBe(7);
 
     await page.getByLabel('Delete snack').click();

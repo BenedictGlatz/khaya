@@ -3,7 +3,7 @@
  * card, stored, and shown in the planner.
  */
 import { expect, test } from '@playwright/test';
-import { openApp, stored } from './app';
+import { openApp, store, stored } from './app';
 
 interface StoredProfile {
     settings?: { refeedOn?: boolean; refeedDays?: string[] };
@@ -13,12 +13,12 @@ const PROFILE_KEY = '@fit_fuel_user_profile';
 test('takes a saved refeed day on Start and marks it in the planner', async ({ page }) => {
     await openApp(page);
     // Twenty days into a cut, so two days are saved.
-    await page.evaluate(key => {
-        const profile = JSON.parse(localStorage.getItem(key) ?? '{}');
-        const inDays = (days: number): string => new Date(Date.now() + days * 86_400_000).toISOString();
-        profile.settings = { ...profile.settings, goalPhase: 'cut', refeedOn: true, phaseStartDate: inDays(-20), phaseEndDate: inDays(60) };
-        localStorage.setItem(key, JSON.stringify(profile));
-    }, PROFILE_KEY);
+    const profile = await stored<StoredProfile>(page, PROFILE_KEY);
+    const inDays = (days: number): string => new Date(Date.now() + days * 86_400_000).toISOString();
+    await store(page, PROFILE_KEY, {
+        ...profile,
+        settings: { ...profile?.settings, goalPhase: 'cut', refeedOn: true, phaseStartDate: inDays(-20), phaseEndDate: inDays(60) },
+    });
     await page.reload();
 
     await expect(page.getByTestId('refeed-saved')).toHaveText('2 saved');

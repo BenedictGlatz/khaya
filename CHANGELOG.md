@@ -120,6 +120,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The web app keeps its data where there is room for years: in IndexedDB instead of the about 5 MB of localStorage. Everything moves by itself at the first start, and the browser is asked not to clear it (#470).
 - Weight on Start: with too few weigh-ins for a chart, it says how many are missing instead of repeating the weight (#474).
 - Meals ticked off keep the name, calories and macros they had. Changing or deleting a dish later no longer changes past days. Meals eaten so far keep the values they show today (#471).
 - A training day, an exercise, an ingredient, a dish and the profile save themselves after each change; there is no save button to forget. If something needed is missing, the form says so and keeps what was saved last. New ingredients, dishes and exercises still have a button (#467).

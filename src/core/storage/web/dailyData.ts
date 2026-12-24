@@ -1,4 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import entryStore from '../entryStore';
 import { createLogger } from '@core/logger';
 import { STORAGE_KEYS } from './keys';
 import type { DailyData, ISODate } from '../types';
@@ -15,10 +15,10 @@ const logger = createLogger('WebDB:dailyData');
  */
 export const saveDailyDataToDB = async (date: ISODate, data: DailyData): Promise<boolean> => {
     try {
-        const json = await AsyncStorage.getItem(STORAGE_KEYS.DAILY_DATA);
+        const json = await entryStore.getItem(STORAGE_KEYS.DAILY_DATA);
         const allData: Record<ISODate, DailyData> = json ? JSON.parse(json) : {};
         allData[date] = data;
-        await AsyncStorage.setItem(STORAGE_KEYS.DAILY_DATA, JSON.stringify(allData));
+        await entryStore.setItem(STORAGE_KEYS.DAILY_DATA, JSON.stringify(allData));
         return true;
     } catch (error) {
         logger.error('Error saving daily data:', error);
@@ -32,7 +32,7 @@ export const saveDailyDataToDB = async (date: ISODate, data: DailyData): Promise
  */
 export const loadAllDailyDataFromDB = async (): Promise<Record<ISODate, DailyData>> => {
     try {
-        const json = await AsyncStorage.getItem(STORAGE_KEYS.DAILY_DATA);
+        const json = await entryStore.getItem(STORAGE_KEYS.DAILY_DATA);
         return json ? JSON.parse(json) : {};
     } catch (error) {
         logger.error('Error loading daily data:', error);

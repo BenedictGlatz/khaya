@@ -6,7 +6,7 @@
  * Stored under keys outside the app's data keys (`@fit_fuel_…`), so a backup
  * does not carry them and Clear all data does not remove them.
  */
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import entryStore from '@core/storage/entryStore';
 
 const STATE_KEY = '@fitfuel_sync_state';
 const SHADOW_KEY = '@fitfuel_sync_shadow';
@@ -35,7 +35,7 @@ const isState = (value: unknown): value is SyncState => {
 };
 
 const readJson = async (key: string): Promise<unknown> => {
-    const text = await AsyncStorage.getItem(key);
+    const text = await entryStore.getItem(key);
     if (text === null) return null;
     try {
         return JSON.parse(text);
@@ -58,7 +58,7 @@ export const loadSyncState = async (): Promise<SyncState> => {
  * @param state - The state to keep
  */
 export const saveSyncState = async (state: SyncState): Promise<void> => {
-    await AsyncStorage.setItem(STATE_KEY, JSON.stringify(state));
+    await entryStore.setItem(STATE_KEY, JSON.stringify(state));
 };
 
 /**
@@ -81,5 +81,5 @@ export const loadShadow = async (): Promise<Map<string, string>> => {
  * @param shadow - Record id → text
  */
 export const saveShadow = async (shadow: ReadonlyMap<string, string>): Promise<void> => {
-    await AsyncStorage.setItem(SHADOW_KEY, JSON.stringify(Object.fromEntries(shadow)));
+    await entryStore.setItem(SHADOW_KEY, JSON.stringify(Object.fromEntries(shadow)));
 };

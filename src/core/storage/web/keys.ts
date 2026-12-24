@@ -2,10 +2,11 @@
  * Storage keys and initialisation for the web implementation.
  *
  * expo-sqlite has no web build, so the web platform backs the same API with
- * AsyncStorage key-value blobs. There are no joins here: what native does in
+ * key-value entries (entryStore). There are no joins here: what native does in
  * one SQL statement, this does by loading a collection and filtering it.
  */
 import { createLogger } from '@core/logger';
+import entryStore from '../entryStore';
 import type { EatenMeal } from '@core/calculations';
 import type { ISODate, MealSlot, MealTuning, OneOffMeal } from '../types';
 
@@ -78,10 +79,11 @@ export const slotItems = (slot: StoredSlot): Array<StoredMealPlanEntry | number>
     (Array.isArray(slot) ? slot : [slot]);
 
 /**
- * Initializes the web database (no-op, uses AsyncStorage).
- * @returns Always true
+ * Initializes the web database by reading its entries.
+ * @returns True once they are read; fails when the browser's storage does not open
  */
 export const initDatabase = async (): Promise<boolean> => {
-    logger.info('Using AsyncStorage for web platform');
+    const keys = await entryStore.getAllKeys();
+    logger.info(`Web storage open with ${keys.length} entries`);
     return true;
 };

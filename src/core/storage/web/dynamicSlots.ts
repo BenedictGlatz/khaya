@@ -1,4 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import entryStore from '../entryStore';
 import { createLogger } from '@core/logger';
 import type { ISODate } from '../types';
 
@@ -15,7 +15,7 @@ const logger = createLogger('WebDB:dynamicSlots');
 export const saveDynamicSlotsToDB = async (date: ISODate, slots: string[]): Promise<boolean> => {
     try {
         const key = `@fit_fuel_dynamic_slots_${date}`;
-        await AsyncStorage.setItem(key, JSON.stringify(slots));
+        await entryStore.setItem(key, JSON.stringify(slots));
         return true;
     } catch (error) {
         logger.error('Error saving dynamic slots:', error);
@@ -31,7 +31,7 @@ export const saveDynamicSlotsToDB = async (date: ISODate, slots: string[]): Prom
 export const loadDynamicSlotsFromDB = async (date: ISODate): Promise<string[]> => {
     try {
         const key = `@fit_fuel_dynamic_slots_${date}`;
-        const json = await AsyncStorage.getItem(key);
+        const json = await entryStore.getItem(key);
         return json ? (JSON.parse(json) as string[]) : [];
     } catch (error) {
         logger.error('Error loading dynamic slots:', error);

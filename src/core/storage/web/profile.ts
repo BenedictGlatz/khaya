@@ -1,4 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import entryStore from '../entryStore';
 import { normalizeProfileSettings } from '@core/calculations';
 import type { RawProfileSettings } from '@core/calculations';
 import { createLogger } from '@core/logger';
@@ -10,7 +10,7 @@ const logger = createLogger('WebDB:profile');
 // ==================== USER PROFILE ====================
 
 /**
- * Saves or updates the user profile in AsyncStorage.
+ * Saves or updates the user profile in the store.
  * @param profileData - The user profile data
  * @returns True if saved successfully, false on error
  */
@@ -20,7 +20,7 @@ export const saveUserProfileToDB = async (profileData: UserProfileInput): Promis
             ...profileData,
             settings: normalizeProfileSettings(profileData?.settings),
         };
-        await AsyncStorage.setItem(STORAGE_KEYS.USER_PROFILE, JSON.stringify(normalizedProfile));
+        await entryStore.setItem(STORAGE_KEYS.USER_PROFILE, JSON.stringify(normalizedProfile));
         return true;
     } catch (error) {
         logger.error('Error saving profile:', error);
@@ -29,12 +29,12 @@ export const saveUserProfileToDB = async (profileData: UserProfileInput): Promis
 };
 
 /**
- * Loads the user profile from AsyncStorage.
+ * Loads the user profile from the store.
  * @returns The user profile object, or null if not found
  */
 export const loadUserProfileFromDB = async (): Promise<UserProfile | null> => {
     try {
-        const json = await AsyncStorage.getItem(STORAGE_KEYS.USER_PROFILE);
+        const json = await entryStore.getItem(STORAGE_KEYS.USER_PROFILE);
         if (!json) return null;
         const profile = JSON.parse(json) as Omit<UserProfile, 'settings'> & { settings?: RawProfileSettings | null };
         return {

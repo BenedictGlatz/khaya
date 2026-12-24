@@ -1,4 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import entryStore from '../entryStore';
 import { createLogger } from '@core/logger';
 import { STORAGE_KEYS, nextId } from './keys';
 import type { Dish, DishIngredient, DishInput, Ingredient, SaveResult } from '../types';
@@ -38,16 +38,16 @@ const withImageField = (dish: Dish): Dish => ({ ...dish, image: dish.image ?? nu
 // ==================== DISHES ====================
 
 /**
- * Saves a new dish with its ingredients to AsyncStorage.
+ * Saves a new dish with its ingredients to the store.
  * @param dish - Dish data including name, servings, and ingredients array
  * @returns Result with success flag and inserted ID
  */
 export const saveDishToDB = async (dish: DishInput): Promise<SaveResult<number>> => {
     try {
-        const dishesJson = await AsyncStorage.getItem(STORAGE_KEYS.DISHES);
+        const dishesJson = await entryStore.getItem(STORAGE_KEYS.DISHES);
         const dishes: Dish[] = dishesJson ? JSON.parse(dishesJson) : [];
 
-        const ingredientsJson = await AsyncStorage.getItem(STORAGE_KEYS.INGREDIENTS);
+        const ingredientsJson = await entryStore.getItem(STORAGE_KEYS.INGREDIENTS);
         const allIngredients: Ingredient[] = ingredientsJson ? JSON.parse(ingredientsJson) : [];
 
         const { totalCalories, totalProtein, totalCarbs, totalFat, totalPrice } = computeDishTotals(dish.ingredients, allIngredients);
@@ -66,7 +66,7 @@ export const saveDishToDB = async (dish: DishInput): Promise<SaveResult<number>>
         };
 
         dishes.push(newDish);
-        await AsyncStorage.setItem(STORAGE_KEYS.DISHES, JSON.stringify(dishes));
+        await entryStore.setItem(STORAGE_KEYS.DISHES, JSON.stringify(dishes));
         return { success: true, id: newDish.id };
     } catch (error) {
         logger.error('Error saving dish:', error);
@@ -75,12 +75,12 @@ export const saveDishToDB = async (dish: DishInput): Promise<SaveResult<number>>
 };
 
 /**
- * Loads all dishes from AsyncStorage.
+ * Loads all dishes from the store.
  * @returns Array of dish objects
  */
 export const loadAllDishesFromDB = async (): Promise<Dish[]> => {
     try {
-        const json = await AsyncStorage.getItem(STORAGE_KEYS.DISHES);
+        const json = await entryStore.getItem(STORAGE_KEYS.DISHES);
         return json ? (JSON.parse(json) as Dish[]).map(withImageField) : [];
     } catch (error) {
         logger.error('Error loading dishes:', error);
@@ -95,7 +95,7 @@ export const loadAllDishesFromDB = async (): Promise<Dish[]> => {
  */
 export const getDishByIdFromDB = async (id: number): Promise<Dish | null> => {
     try {
-        const json = await AsyncStorage.getItem(STORAGE_KEYS.DISHES);
+        const json = await entryStore.getItem(STORAGE_KEYS.DISHES);
         if (!json) return null;
         const dishes = JSON.parse(json) as Dish[];
         const found = dishes.find(d => d.id === id);
@@ -114,14 +114,14 @@ export const getDishByIdFromDB = async (id: number): Promise<Dish | null> => {
  */
 export const updateDishInDB = async (id: number, dish: DishInput): Promise<boolean> => {
     try {
-        const dishesJson = await AsyncStorage.getItem(STORAGE_KEYS.DISHES);
+        const dishesJson = await entryStore.getItem(STORAGE_KEYS.DISHES);
         if (!dishesJson) return false;
 
         const dishes = JSON.parse(dishesJson) as Dish[];
         const index = dishes.findIndex(d => d.id === id);
         if (index === -1) return false;
 
-        const ingredientsJson = await AsyncStorage.getItem(STORAGE_KEYS.INGREDIENTS);
+        const ingredientsJson = await entryStore.getItem(STORAGE_KEYS.INGREDIENTS);
         const allIngredients: Ingredient[] = ingredientsJson ? JSON.parse(ingredientsJson) : [];
 
         const { totalCalories, totalProtein, totalCarbs, totalFat, totalPrice } = computeDishTotals(dish.ingredients, allIngredients);
@@ -141,7 +141,7 @@ export const updateDishInDB = async (id: number, dish: DishInput): Promise<boole
             updatedAt: new Date().toISOString(),
         };
 
-        await AsyncStorage.setItem(STORAGE_KEYS.DISHES, JSON.stringify(dishes));
+        await entryStore.setItem(STORAGE_KEYS.DISHES, JSON.stringify(dishes));
         return true;
     } catch (error) {
         logger.error('Error updating dish:', error);
@@ -157,11 +157,11 @@ export const updateDishInDB = async (id: number, dish: DishInput): Promise<boole
  */
 export const refreshDishTotalsForIngredientInDB = async (ingredientId: number): Promise<boolean> => {
     try {
-        const dishesJson = await AsyncStorage.getItem(STORAGE_KEYS.DISHES);
+        const dishesJson = await entryStore.getItem(STORAGE_KEYS.DISHES);
         if (!dishesJson) return true;
         const dishes = JSON.parse(dishesJson) as Dish[];
 
-        const ingredientsJson = await AsyncStorage.getItem(STORAGE_KEYS.INGREDIENTS);
+        const ingredientsJson = await entryStore.getItem(STORAGE_KEYS.INGREDIENTS);
         const allIngredients: Ingredient[] = ingredientsJson ? JSON.parse(ingredientsJson) : [];
 
         let changedAny = false;
@@ -178,7 +178,7 @@ export const refreshDishTotalsForIngredientInDB = async (ingredientId: number): 
 
         // Writing only when something changed keeps the sync from seeing a change that is none.
         if (changedAny) {
-            await AsyncStorage.setItem(STORAGE_KEYS.DISHES, JSON.stringify(refreshed));
+            await entryStore.setItem(STORAGE_KEYS.DISHES, JSON.stringify(refreshed));
         }
         return true;
     } catch (error) {
@@ -188,19 +188,19 @@ export const refreshDishTotalsForIngredientInDB = async (ingredientId: number): 
 };
 
 /**
- * Deletes a dish from AsyncStorage by ID.
+ * Deletes a dish from the store by ID.
  * @param id - The dish ID to delete
  * @returns True if deleted successfully, false on error
  */
 export const deleteDishFromDB = async (id: number): Promise<boolean> => {
     try {
-        const json = await AsyncStorage.getItem(STORAGE_KEYS.DISHES);
+        const json = await entryStore.getItem(STORAGE_KEYS.DISHES);
         if (!json) return false;
 
         const dishes = JSON.parse(json) as Dish[];
         const filtered = dishes.filter(d => d.id !== id);
 
-        await AsyncStorage.setItem(STORAGE_KEYS.DISHES, JSON.stringify(filtered));
+        await entryStore.setItem(STORAGE_KEYS.DISHES, JSON.stringify(filtered));
         return true;
     } catch (error) {
         logger.error('Error deleting dish:', error);

@@ -1,4 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import entryStore from '../entryStore';
 import { createLogger } from '@core/logger';
 
 const logger = createLogger('WebDB:settings');
@@ -14,7 +14,7 @@ const logger = createLogger('WebDB:settings');
 export const saveAppSettingToDB = async (key: string, value: unknown): Promise<boolean> => {
     try {
         const storageKey = `@fit_fuel_setting_${key}`;
-        await AsyncStorage.setItem(storageKey, JSON.stringify(value));
+        await entryStore.setItem(storageKey, JSON.stringify(value));
         return true;
     } catch (error) {
         logger.error('Error saving app setting:', error);
@@ -30,7 +30,7 @@ export const saveAppSettingToDB = async (key: string, value: unknown): Promise<b
 export const loadAppSettingFromDB = async <T = unknown>(key: string): Promise<T | null> => {
     try {
         const storageKey = `@fit_fuel_setting_${key}`;
-        const json = await AsyncStorage.getItem(storageKey);
+        const json = await entryStore.getItem(storageKey);
         return json ? (JSON.parse(json) as T) : null;
     } catch (error) {
         logger.error('Error loading app setting:', error);

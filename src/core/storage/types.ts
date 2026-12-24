@@ -2,7 +2,7 @@
  * The storage contract: the shapes the app reads and writes, and the set of
  * functions every platform backend must provide.
  *
- * `database.native.ts` (SQLite) and `database.web.ts` (AsyncStorage) both
+ * `database.native.ts` (SQLite) and `database.web.ts` (IndexedDB) both
  * implement {@link StorageBackend}; `database.contract.ts` makes the type
  * checker prove it. Everything above the storage layer sees only these types,
  * never SQLite rows; the M4 sync layer and the M5 MCP server reuse them.
@@ -308,7 +308,7 @@ export type BackupRow = Record<string, unknown>;
  * Every piece of user data, exactly as one backend stores it: what a backup
  * file carries. Native keeps rows with their ids, so dishes, ingredients and
  * meal plans still point at each other after a restore; web keeps its
- * AsyncStorage entries as they are. A backup restores on the platform that
+ * stored entries as they are. A backup restores on the platform that
  * made it.
  */
 export type BackupContents =

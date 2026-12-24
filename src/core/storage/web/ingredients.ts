@@ -1,4 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import entryStore from '../entryStore';
 import { createLogger } from '@core/logger';
 import { STORAGE_KEYS, nextId } from './keys';
 import type { Ingredient, IngredientInput, SaveResult } from '../types';
@@ -8,13 +8,13 @@ const logger = createLogger('WebDB:ingredients');
 // ==================== INGREDIENTS ====================
 
 /**
- * Saves a new ingredient to AsyncStorage.
+ * Saves a new ingredient to the store.
  * @param ingredient - Ingredient data
  * @returns Result with success flag and inserted ID
  */
 export const saveIngredientToDB = async (ingredient: IngredientInput): Promise<SaveResult<number>> => {
     try {
-        const json = await AsyncStorage.getItem(STORAGE_KEYS.INGREDIENTS);
+        const json = await entryStore.getItem(STORAGE_KEYS.INGREDIENTS);
         const ingredients: Ingredient[] = json ? JSON.parse(json) : [];
 
         // Calculate price per kg
@@ -31,7 +31,7 @@ export const saveIngredientToDB = async (ingredient: IngredientInput): Promise<S
         };
 
         ingredients.push(newIngredient);
-        await AsyncStorage.setItem(STORAGE_KEYS.INGREDIENTS, JSON.stringify(ingredients));
+        await entryStore.setItem(STORAGE_KEYS.INGREDIENTS, JSON.stringify(ingredients));
         return { success: true, id: newIngredient.id };
     } catch (error) {
         logger.error('Error saving ingredient:', error);
@@ -40,12 +40,12 @@ export const saveIngredientToDB = async (ingredient: IngredientInput): Promise<S
 };
 
 /**
- * Loads all ingredients from AsyncStorage.
+ * Loads all ingredients from the store.
  * @returns Array of ingredient objects
  */
 export const loadAllIngredientsFromDB = async (): Promise<Ingredient[]> => {
     try {
-        const json = await AsyncStorage.getItem(STORAGE_KEYS.INGREDIENTS);
+        const json = await entryStore.getItem(STORAGE_KEYS.INGREDIENTS);
         return json ? (JSON.parse(json) as Ingredient[]) : [];
     } catch (error) {
         logger.error('Error loading ingredients:', error);
@@ -60,7 +60,7 @@ export const loadAllIngredientsFromDB = async (): Promise<Ingredient[]> => {
  */
 export const getIngredientByIdFromDB = async (id: number): Promise<Ingredient | null> => {
     try {
-        const json = await AsyncStorage.getItem(STORAGE_KEYS.INGREDIENTS);
+        const json = await entryStore.getItem(STORAGE_KEYS.INGREDIENTS);
         if (!json) return null;
         const ingredients = JSON.parse(json) as Ingredient[];
         return ingredients.find(ing => ing.id === id) || null;
@@ -71,14 +71,14 @@ export const getIngredientByIdFromDB = async (id: number): Promise<Ingredient | 
 };
 
 /**
- * Updates an existing ingredient in AsyncStorage.
+ * Updates an existing ingredient in the store.
  * @param id - The ingredient ID to update
  * @param ingredient - Updated ingredient data
  * @returns True if updated successfully, false on error
  */
 export const updateIngredientInDB = async (id: number, ingredient: IngredientInput): Promise<boolean> => {
     try {
-        const json = await AsyncStorage.getItem(STORAGE_KEYS.INGREDIENTS);
+        const json = await entryStore.getItem(STORAGE_KEYS.INGREDIENTS);
         if (!json) return false;
 
         const ingredients = JSON.parse(json) as Ingredient[];
@@ -97,7 +97,7 @@ export const updateIngredientInDB = async (id: number, ingredient: IngredientInp
             updatedAt: new Date().toISOString(),
         };
 
-        await AsyncStorage.setItem(STORAGE_KEYS.INGREDIENTS, JSON.stringify(ingredients));
+        await entryStore.setItem(STORAGE_KEYS.INGREDIENTS, JSON.stringify(ingredients));
         return true;
     } catch (error) {
         logger.error('Error updating ingredient:', error);
@@ -106,19 +106,19 @@ export const updateIngredientInDB = async (id: number, ingredient: IngredientInp
 };
 
 /**
- * Deletes an ingredient from AsyncStorage by ID.
+ * Deletes an ingredient from the store by ID.
  * @param id - The ingredient ID to delete
  * @returns True if deleted successfully, false on error
  */
 export const deleteIngredientFromDB = async (id: number): Promise<boolean> => {
     try {
-        const json = await AsyncStorage.getItem(STORAGE_KEYS.INGREDIENTS);
+        const json = await entryStore.getItem(STORAGE_KEYS.INGREDIENTS);
         if (!json) return false;
 
         const ingredients = JSON.parse(json) as Ingredient[];
         const filtered = ingredients.filter(ing => ing.id !== id);
 
-        await AsyncStorage.setItem(STORAGE_KEYS.INGREDIENTS, JSON.stringify(filtered));
+        await entryStore.setItem(STORAGE_KEYS.INGREDIENTS, JSON.stringify(filtered));
         return true;
     } catch (error) {
         logger.error('Error deleting ingredient:', error);

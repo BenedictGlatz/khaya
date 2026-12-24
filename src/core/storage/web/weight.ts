@@ -1,4 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import entryStore from '../entryStore';
 import { createLogger } from '@core/logger';
 import { STORAGE_KEYS } from './keys';
 import type {
@@ -26,14 +26,14 @@ export const saveWeightEntryToDB = async (
     bodyFat?: BodyFatReading | null,
 ): Promise<boolean> => {
     try {
-        const json = await AsyncStorage.getItem(STORAGE_KEYS.WEIGHT_HISTORY);
+        const json = await entryStore.getItem(STORAGE_KEYS.WEIGHT_HISTORY);
         const history: WeightHistory = json ? JSON.parse(json) : {};
         const record: WeightRecord = { weight: parseFloat(String(weight)), timestamp: timestamp || new Date().toISOString(), source };
         // A new weight for the day keeps the body fat measured that day unless told otherwise.
         const keptBodyFat = bodyFat === undefined ? history[date]?.bodyFat : bodyFat;
         if (keptBodyFat) record.bodyFat = keptBodyFat;
         history[date] = record;
-        await AsyncStorage.setItem(STORAGE_KEYS.WEIGHT_HISTORY, JSON.stringify(history));
+        await entryStore.setItem(STORAGE_KEYS.WEIGHT_HISTORY, JSON.stringify(history));
         return true;
     } catch (error) {
         logger.error('Error saving weight:', error);
@@ -49,13 +49,13 @@ export const saveWeightEntryToDB = async (
  */
 export const deleteWeightEntryFromDB = async (date: ISODate): Promise<boolean> => {
     try {
-        const json = await AsyncStorage.getItem(STORAGE_KEYS.WEIGHT_HISTORY);
+        const json = await entryStore.getItem(STORAGE_KEYS.WEIGHT_HISTORY);
         const history: WeightHistory = json ? JSON.parse(json) : {};
         delete history[date];
-        await AsyncStorage.setItem(STORAGE_KEYS.WEIGHT_HISTORY, JSON.stringify(history));
+        await entryStore.setItem(STORAGE_KEYS.WEIGHT_HISTORY, JSON.stringify(history));
         const deletions = await loadWeightDeletionsFromDB();
         deletions[date] = new Date().toISOString();
-        await AsyncStorage.setItem(STORAGE_KEYS.WEIGHT_DELETIONS, JSON.stringify(deletions));
+        await entryStore.setItem(STORAGE_KEYS.WEIGHT_DELETIONS, JSON.stringify(deletions));
         return true;
     } catch (error) {
         logger.error('Error deleting weight:', error);
@@ -69,7 +69,7 @@ export const deleteWeightEntryFromDB = async (date: ISODate): Promise<boolean> =
  */
 export const loadWeightDeletionsFromDB = async (): Promise<WeightDeletions> => {
     try {
-        const json = await AsyncStorage.getItem(STORAGE_KEYS.WEIGHT_DELETIONS);
+        const json = await entryStore.getItem(STORAGE_KEYS.WEIGHT_DELETIONS);
         return json ? (JSON.parse(json) as WeightDeletions) : {};
     } catch (error) {
         logger.error('Error loading weight deletions:', error);
@@ -83,7 +83,7 @@ export const loadWeightDeletionsFromDB = async (): Promise<WeightDeletions> => {
  */
 export const loadWeightHistoryFromDB = async (): Promise<WeightHistory> => {
     try {
-        const json = await AsyncStorage.getItem(STORAGE_KEYS.WEIGHT_HISTORY);
+        const json = await entryStore.getItem(STORAGE_KEYS.WEIGHT_HISTORY);
         return json ? (JSON.parse(json) as WeightHistory) : {};
     } catch (error) {
         logger.error('Error loading weight history:', error);
@@ -97,7 +97,7 @@ export const loadWeightHistoryFromDB = async (): Promise<WeightHistory> => {
  */
 export const getLatestWeightFromDB = async (): Promise<WeightEntry | null> => {
     try {
-        const json = await AsyncStorage.getItem(STORAGE_KEYS.WEIGHT_HISTORY);
+        const json = await entryStore.getItem(STORAGE_KEYS.WEIGHT_HISTORY);
         if (!json) return null;
         const history = JSON.parse(json) as WeightHistory;
         const latestDate = Object.keys(history).sort().reverse()[0];

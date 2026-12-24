@@ -1,4 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import entryStore from '../entryStore';
 import type { StoredExercise, TrainingSplit, Workout } from '@core/training/types';
 import { createLogger } from '@core/logger';
 import { STORAGE_KEYS } from './keys';
@@ -11,13 +11,13 @@ const logger = createLogger('WebDB:training');
 type TrainingKey = typeof STORAGE_KEYS.TRAINING_SPLITS | typeof STORAGE_KEYS.EXERCISES | typeof STORAGE_KEYS.WORKOUTS;
 
 const loadMap = async <Item>(key: TrainingKey): Promise<Record<string, Item>> => {
-    const json = await AsyncStorage.getItem(key);
+    const json = await entryStore.getItem(key);
     return json ? (JSON.parse(json) as Record<string, Item>) : {};
 };
 
 const save = async (key: TrainingKey, item: { id: string }): Promise<boolean> => {
     try {
-        await AsyncStorage.setItem(key, JSON.stringify({ ...(await loadMap(key)), [item.id]: item }));
+        await entryStore.setItem(key, JSON.stringify({ ...(await loadMap(key)), [item.id]: item }));
         return true;
     } catch (error) {
         logger.error(`Error saving to ${key}:`, error);
@@ -38,7 +38,7 @@ const remove = async (key: TrainingKey, id: string): Promise<boolean> => {
     try {
         const items = await loadMap<unknown>(key);
         delete items[id];
-        await AsyncStorage.setItem(key, JSON.stringify(items));
+        await entryStore.setItem(key, JSON.stringify(items));
         return true;
     } catch (error) {
         logger.error(`Error deleting from ${key}:`, error);

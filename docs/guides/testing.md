@@ -167,8 +167,8 @@ How they work:
   test twice: as an iPhone 13 in Chromium and in WebKit, with touch, in English.
 - The server has no `/api/*`, so the app behaves as when the cloud cannot be reached.
 - `openApp(page, data)` writes a profile and the test's ingredients, dishes and meals (by days from
-  today) into localStorage before the app loads, and `stored(page, key)` reads back what the app
-  saved. `openTab` waits until the tab has slid in, `settled` until a dialog has, and `swipe`
+  today) into localStorage before the app loads, which takes it over into IndexedDB (ADR 0056).
+  `stored(page, key)` reads back what the app saved, `store` changes it as another tab would. `openTab` waits until the tab has slid in, `settled` until a dialog has, and `swipe`
   drags a finger across an element with touch events.
 - Elements are found by `testID` (`page.getByTestId`), by role and accessible name, or by English
   text.

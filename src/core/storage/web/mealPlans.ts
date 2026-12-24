@@ -1,4 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import entryStore from '../entryStore';
 import { isTuned, normalizeServings, plannedMealNutrition, recordToShow } from '@core/calculations';
 import { createLogger } from '@core/logger';
 import { STORAGE_KEYS, slotItems } from './keys';
@@ -21,7 +21,7 @@ const newEntryId = (): string => Date.now().toString() + '_' + Math.random().toS
  * @param entry - The entry to add, without its id
  */
 const appendEntry = async (date: ISODate, mealSlot: MealSlot, entry: Omit<StoredMealPlanEntry, 'entryId'>): Promise<void> => {
-    const json = await AsyncStorage.getItem(STORAGE_KEYS.MEAL_PLANS);
+    const json = await entryStore.getItem(STORAGE_KEYS.MEAL_PLANS);
     const plans: StoredMealPlans = json ? JSON.parse(json) : {};
     const day = (plans[date] ??= {});
     const stored = day[mealSlot];
@@ -29,7 +29,7 @@ const appendEntry = async (date: ISODate, mealSlot: MealSlot, entry: Omit<Stored
     const entries = stored === undefined ? [] : slotItems(stored);
     entries.push({ entryId: newEntryId(), ...entry });
     day[mealSlot] = entries;
-    await AsyncStorage.setItem(STORAGE_KEYS.MEAL_PLANS, JSON.stringify(plans));
+    await entryStore.setItem(STORAGE_KEYS.MEAL_PLANS, JSON.stringify(plans));
 };
 
 /**
@@ -89,9 +89,9 @@ const toMealPlanEntry = (
  */
 export const loadPlansWithDishes = async (): Promise<{ plans: StoredMealPlans; dishes: Dish[]; ingredients: Ingredient[] }> => {
     const [plansJson, dishesJson, ingredientsJson] = await Promise.all([
-        AsyncStorage.getItem(STORAGE_KEYS.MEAL_PLANS),
-        AsyncStorage.getItem(STORAGE_KEYS.DISHES),
-        AsyncStorage.getItem(STORAGE_KEYS.INGREDIENTS),
+        entryStore.getItem(STORAGE_KEYS.MEAL_PLANS),
+        entryStore.getItem(STORAGE_KEYS.DISHES),
+        entryStore.getItem(STORAGE_KEYS.INGREDIENTS),
     ]);
     return {
         plans: plansJson ? JSON.parse(plansJson) : {},
@@ -225,7 +225,7 @@ export const deleteMealPlanItemFromDB = async (
     entryId: string | null = null,
 ): Promise<boolean> => {
     try {
-        const json = await AsyncStorage.getItem(STORAGE_KEYS.MEAL_PLANS);
+        const json = await entryStore.getItem(STORAGE_KEYS.MEAL_PLANS);
         if (!json) return true;
 
         const plans = JSON.parse(json) as StoredMealPlans;
@@ -251,7 +251,7 @@ export const deleteMealPlanItemFromDB = async (
             }
         }
 
-        await AsyncStorage.setItem(STORAGE_KEYS.MEAL_PLANS, JSON.stringify(plans));
+        await entryStore.setItem(STORAGE_KEYS.MEAL_PLANS, JSON.stringify(plans));
         return true;
     } catch (error) {
         logger.error('Error deleting meal plan item:', error);
