@@ -121,6 +121,7 @@ describe('/api/mcp', () => {
             'delete_ingredients',
             'save_preset', 'apply_preset', 'delete_preset', 'check_meal', 'set_meal_prep', 'get_weight_history', 'set_phase', 'set_refeed_days', 'list_store_sections', 'set_ingredient_sections', 'update_store_sections',
             'get_shopping_list', 'get_dish_image_style', 'set_dish_image', 'clear_dish_image',
+            'get_training_plans', 'list_exercises', 'save_training_plan', 'delete_training_plan', 'get_workouts',
         ]);
         expect(init.result?.instructions).toEqual(expect.stringContaining('get_planner_weeks'));
         expect(init.result?.instructions).toEqual(expect.stringContaining('get_dish_image_style'));

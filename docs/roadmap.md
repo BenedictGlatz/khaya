@@ -189,7 +189,7 @@ Goal: plan and log workouts next to the meals (#447,
   profile (#401), not the plan.
 - The list of past workouts.
 - Best sets, a body map.
-- Claude's tools for plans and the log.
+- ✅ Claude's tools for plans and the log (#485).
 
 Done when: a week is planned and logged in the app, without the spreadsheet.
 

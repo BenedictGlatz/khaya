@@ -19,6 +19,12 @@ export const DATA_KEYS = {
     /** The targets days had, by date (ADR 0058). */
     dayTargets: '@fit_fuel_day_targets',
     weekPresets: '@fit_fuel_week_presets',
+    /** The training plans, the exercises the user added or changed, and the logged workouts, by id (ADR 0049, 0054). */
+    trainingPlans: '@fit_fuel_training_splits',
+    exercises: '@fit_fuel_exercises',
+    workouts: '@fit_fuel_workouts',
+    activePlan: '@fit_fuel_setting_active_split',
+    muscleFocus: '@fit_fuel_setting_muscle_focus',
     /** Followed by a date: each day's slot list is an entry of its own. */
     daySlotsPrefix: '@fit_fuel_dynamic_slots_',
 } as const;

@@ -101,7 +101,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **1843 tests across 325 suites, all passing.** A drop in that count means a test file
+Test baseline: **1858 tests across 326 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -260,7 +260,7 @@ and `functions/.well-known/`, a dot folder that `.eslintignore` and `server/tsco
 explicitly, since both tools skip dot folders otherwise),
 each a one-line hand-off to `server/`, which has the logic, its tests and its own `tsconfig.json`
 (Workers types, no DOM, no React Native). That `tsconfig.json` maps `@core/*` too, so server code
-may import the app's **pure** modules (`@core/calculations`, `@core/utils/dates`, `@core/utils/mealSlotOrder`, `@core/sync/records`, `@core/dishImage`)
+may import the app's **pure** modules (`@core/calculations`, `@core/utils/dates`, `@core/utils/mealSlotOrder`, `@core/sync/records`, `@core/dishImage`, `@core/training` without its `*.i18n.ts`)
 and work things out exactly as the app does; never a module that reaches React Native, AsyncStorage
 or the DOM. `wrangler.toml` binds the D1 database and the Access
 settings. A test or helper inside `functions/` would become a route, so none goes there. Server tests that need
