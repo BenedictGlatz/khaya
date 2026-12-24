@@ -1,15 +1,16 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React from 'react';
 import type { ReactElement } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { PLANNED_EXERCISE_LIMITS } from '@core/constants';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { DRAG_LONG_PRESS_MS, PLANNED_EXERCISE_LIMITS } from '@core/constants';
 import { REST_LIMITS, formatRest } from '@core/training';
 import type { PlannedExercise } from '@core/training';
 import IconButton from '@shared/IconButton';
 import InputField from '@shared/InputField';
 import Stepper from '@shared/Stepper';
 import StudyNote from '@shared/StudyNote';
-import { ChevronRightIcon, TrashIcon } from '@shared/icons';
+import { ChevronRightIcon, GripIcon, TrashIcon } from '@shared/icons';
+import type { DragReorder } from '@shared/useDragReorder';
 import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
@@ -29,22 +30,24 @@ export interface PlannedExerciseRowProps {
     open: boolean;
     onToggle: () => void;
     onChange: (entry: PlannedExercise) => void;
-    /** Moves it one place up or down; left out at that end of the list. */
-    onMoveUp?: () => void;
-    onMoveDown?: () => void;
+    /** Its place in the list, from 0, and what drags the list's rows. */
+    index: number;
+    drag: DragReorder;
+    /** Called when a long press picks the row up. */
+    onPickUp: () => void;
+    /** Moves it one place up (-1) or down (1), for screen readers. */
+    onMove: (by: number) => void;
     onRemove: () => void;
-    /** Draws the line above it, for all but the first. */
-    divided: boolean;
 }
 
 /**
  * An exercise in the form of a training day: its name with sets and reps; a tap opens the fields to
- * change them, to move it and to take it out.
+ * change them and to take it out, a long press picks it up to drag it to another place.
  * @param props - Component props, see {@link PlannedExerciseRowProps}
  * @returns The row
  */
 const PlannedExerciseRow = ({
-    entry, name, suggestedRest, open, onToggle, onChange, onMoveUp, onMoveDown, onRemove, divided,
+    entry, name, suggestedRest, open, onToggle, onChange, index, drag, onPickUp, onMove, onRemove,
 }: PlannedExerciseRowProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
@@ -80,10 +83,29 @@ const PlannedExerciseRow = ({
     );
 
     return (
-        <View style={divided ? styles.divider : null}>
-            <Pressable style={styles.row} onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded: open }} testID={`planned-${entry.exerciseId}`}>
-                <Text style={styles.name}>{name}</Text>
-                <Text style={styles.summary} accessibilityLabel={entry.sets > 0 ? undefined : t('noSets')}>{summary}</Text>
+        <Animated.View
+            onLayout={drag.rowLayout(index)}
+            style={[styles.item, index > 0 ? styles.divider : null, drag.rowMotion(index), drag.draggedIndex === index ? styles.pickedUp : null]}
+        >
+            <Pressable
+                style={styles.row}
+                onPress={onToggle}
+                onLongPress={() => {
+                    onPickUp();
+                    drag.start(index);
+                }}
+                onPressIn={drag.pressIn}
+                onPressOut={drag.release}
+                delayLongPress={DRAG_LONG_PRESS_MS}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: open }}
+                accessibilityActions={[{ name: 'moveUp', label: t('moveUp') }, { name: 'moveDown', label: t('moveDown') }]}
+                onAccessibilityAction={event => onMove(event.nativeEvent.actionName === 'moveUp' ? -1 : 1)}
+                testID={`planned-${entry.exerciseId}`}
+            >
+                <GripIcon color={colors.textMuted} size={20} />
+                <Text selectable={false} style={styles.name}>{name}</Text>
+                <Text selectable={false} style={styles.summary} accessibilityLabel={entry.sets > 0 ? undefined : t('noSets')}>{summary}</Text>
                 <View style={open ? styles.arrowOpen : null}><ChevronRightIcon color={colors.textMuted} size={16} /></View>
             </Pressable>
             {open ? (
@@ -122,39 +144,32 @@ const PlannedExerciseRow = ({
                     </View>
                     <StudyNote topic="rest" />
                     <View style={styles.actions}>
-                        <IconButton haptic onPress={() => onMoveUp?.()} disabled={!onMoveUp} accessibilityLabel={t('moveUp')} testID="planned-up">
-                            <View style={styles.arrowUp}><ChevronRightIcon color={colors.text} size={18} /></View>
+                        <IconButton onPress={onRemove} accessibilityLabel={t('remove')} testID="planned-remove">
+                            <TrashIcon color={colors.errorText} size={18} />
                         </IconButton>
-                        <IconButton haptic onPress={() => onMoveDown?.()} disabled={!onMoveDown} accessibilityLabel={t('moveDown')} testID="planned-down">
-                            <View style={styles.arrowOpen}><ChevronRightIcon color={colors.text} size={18} /></View>
-                        </IconButton>
-                        <View style={styles.remove}>
-                            <IconButton onPress={onRemove} accessibilityLabel={t('remove')} testID="planned-remove">
-                                <TrashIcon color={colors.errorText} size={18} />
-                            </IconButton>
-                        </View>
                     </View>
                 </View>
             ) : null}
-        </View>
+        </Animated.View>
     );
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
+    // Opaque, so that a dragged row covers those it passes.
+    item: { backgroundColor: colors.surface },
+    pickedUp: { borderRadius: 16, borderWidth: 2, borderColor: colors.primary },
     divider: { borderTopWidth: 1, borderTopColor: colors.line },
-    row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH_TARGET, paddingVertical: 12 },
+    row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH_TARGET, paddingVertical: 12, userSelect: 'none' },
     name: { ...TEXT.listItem, color: colors.text, flex: 1 },
     summary: { ...TEXT.link, color: colors.textSecondary },
     arrowOpen: { transform: [{ rotate: '90deg' }] },
-    arrowUp: { transform: [{ rotate: '-90deg' }] },
     fields: { gap: 12, paddingBottom: 16 },
     field: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     label: { ...TEXT.link, color: colors.textSecondary },
     suggested: { ...TEXT.label, color: colors.textMuted },
     repsField: { width: REPS_FIELD_WIDTH, marginBottom: 0 },
     repsInput: { textAlign: 'center' },
-    actions: { flexDirection: 'row', gap: 10 },
-    remove: { marginLeft: 'auto' },
+    actions: { alignItems: 'flex-end' },
 });
 
 export default PlannedExerciseRow;

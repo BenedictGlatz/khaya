@@ -1,6 +1,6 @@
 /** The Training tab (#457): an example plan, a day changed, an exercise changed, all still there after a reload. */
 import { expect, test } from '@playwright/test';
-import { openApp, openTab, settled, stored } from './app';
+import { longPressDrag, openApp, openTab, settled, stored } from './app';
 
 interface StoredSplit { name: string; days: { name: string; weekdays?: number[]; exercises: { exerciseId: string; sets: number; reps: number }[] }[] }
 
@@ -143,6 +143,44 @@ test('a day is trained: weights entered, sets ticked off, left and gone on with,
     await page.getByTestId('alert-confirm').click();
     await expect(page.getByTestId('workout-log-1')).toHaveCount(0);
     expect(await stored(page, '@fit_fuel_workouts')).toEqual({});
+});
+
+// The form lies in a sheet outside the page, so the page's own "no text selection" is checked here too.
+test('an exercise is held and dragged to another place, without marking text (#491)', async ({ page }, testInfo) => {
+    await openApp(page);
+    await page.getByTestId('dashboard-settings').click();
+    await page.getByTestId('settings-open-data').click();
+    await page.getByTestId('settings-seed-plans').click();
+    await page.getByText('OK', { exact: true }).click();
+    await openTab(page, 'training', 'screen-training');
+    await page.getByTestId('training-day-3').click();
+    const rows = page.locator('[data-testid^="planned-"][role="button"]');
+    await settled(rows.first());
+    const order = () => rows.evaluateAll(all => all.map(row => row.getAttribute('data-testid')));
+    const [first, second, third, ...others] = await order();
+    const held = page.getByTestId(first ?? '');
+    await held.click();
+    await expect(page.getByTestId('planned-remove')).toBeVisible();
+    expect(await held.evaluate(row => [row, ...Array.from(row.querySelectorAll('div'))]
+        .map(part => getComputedStyle(part).webkitUserSelect || getComputedStyle(part).userSelect).every(value => value === 'none'))).toBe(true);
+
+    const distance = await page.getByTestId(second ?? '').evaluate(row => row.getBoundingClientRect().height * 2);
+    await held.scrollIntoViewIfNeeded();
+    const cancelled = await longPressDrag(page, held, distance, async () => {
+        await testInfo.attach('dragging', { body: await page.screenshot(), contentType: 'image/png' });
+    });
+    expect(cancelled).toBe(true);
+    await expect.poll(order).toEqual([second, third, first, ...others]);
+    await expect(page.getByTestId('planned-remove')).toHaveCount(0);
+    expect(await page.evaluate(() => window.getSelection()?.toString())).toBe('');
+
+    await page.getByTestId('day-close').click();
+    await expect(page.getByTestId('day-editor')).toHaveCount(0);
+    await page.reload();
+    await openTab(page, 'training', 'screen-training');
+    await page.getByTestId('training-day-3').click();
+    await settled(rows.first());
+    expect(await order()).toEqual([second, third, first, ...others]);
 });
 
 test('a plan runs as a rhythm: rest days, order, and the next training on Start (#489)', async ({ page }, testInfo) => {
