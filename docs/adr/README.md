@@ -60,6 +60,7 @@ after the conversation that produced it is gone.
 | [0052](0052-optional-muscles-have-no-limits.md) | Optional muscles have no limits | Accepted |
 | [0053](0053-forms-save-themselves.md) | Forms of existing things save themselves | Accepted |
 | [0054](0054-workouts-are-logged-on-their-own.md) | A workout is a copy of its day, stored with every change | Accepted |
+| [0055](0055-eaten-meals-keep-what-they-were.md) | An eaten meal keeps what it was | Accepted |
 
 ## Writing one
 

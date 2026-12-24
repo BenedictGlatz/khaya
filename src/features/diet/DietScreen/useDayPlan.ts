@@ -12,6 +12,7 @@ import {
     setMealFreshlyCooked,
     updateMealServings,
 } from '@core/storage';
+import { isSameTuning } from '@core/calculations';
 import type { DayMealPlan, ISODate, MealPlanEntry, MealSlot, MealTuning, OneOffMeal } from '@core/storage/types';
 import { createLogger } from '@core/logger';
 import { addSnackSlot, moveSlot, slotOrderForDay } from '@core/utils/mealSlotOrder';
@@ -141,8 +142,7 @@ export const useDayPlan = (date: ISODate): DayPlan => {
     const saveMeal = async (meal: MealPlanEntry, servings: number, tuning: MealTuning | null): Promise<void> => {
         if (servings !== meal.servingsEaten) await updateMealServings(meal.entryId, servings);
         // Only a dish can be tuned, and only a change is written.
-        const wasTuned = meal.tuning !== undefined;
-        if (meal.dishId !== null && (tuning !== null || wasTuned)) await setMealTuning(meal.entryId, tuning);
+        if (meal.dishId !== null && !isSameTuning(tuning, meal.tuning)) await setMealTuning(meal.entryId, tuning);
         await reload();
     };
 

@@ -5,9 +5,10 @@
  * a slot, a whole day or several days at once (a week that "went as planned",
  * #245). The ingredients' stock follows the ticks exactly as in the app
  * (`stockAfterMeals`): ticking takes out what the shopping list buys for a
- * meal, unticking puts it back.
+ * meal, unticking puts it back. Ticking also records what the dish is worth now,
+ * as the app does, so the past stays when the recipe changes (ADR 0055).
  */
-import { stockAfterMeals, toPlannedDishPortions } from '@core/calculations';
+import { eatenRecordAfter, readEatenMeal, recordToShow, stockAfterMeals, toPlannedDishPortions } from '@core/calculations';
 import type { PlannedDishUse } from '@core/storage/types';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
 import { isOneOff, loadDishes, loadIngredients, slotEntries, tuningOf } from './readTools';
@@ -63,7 +64,7 @@ export const checkMeal = async (context: ToolContext, args: ToolArguments): Prom
         loadDishes(context),
         loadIngredients(context),
     ]);
-    const dishNames = new Map(dishes.map(dish => [dish.id, dish.name]));
+    const dishesById = new Map(dishes.map(dish => [dish.id, dish]));
     const checkedAt = new Date(context.now()).toISOString();
     const selection: Selection = { entryId, slot };
 
@@ -80,15 +81,20 @@ export const checkMeal = async (context: ToolContext, args: ToolArguments): Prom
             const updated = entries.map(entry => {
                 if (!isSelected(selection, slotName, entry)) return entry;
                 const oneOff = isOneOff(entry.oneOff) ? entry.oneOff : undefined;
-                const name = oneOff ? oneOff.name : dishNames.get(Number(entry.dishId)) ?? 'unknown dish';
-                meals.push({ date: day, entryId: String(entry.entryId), slot: slotName, name, eaten });
                 const wasEaten = typeof entry.consumedAt === 'string';
+                const dish = oneOff ? undefined : dishesById.get(Number(entry.dishId));
+                const shown = recordToShow(entry.eaten, wasEaten, dish !== undefined);
+                const name = oneOff?.name ?? shown?.name ?? dish?.name ?? 'unknown dish';
+                meals.push({ date: day, entryId: String(entry.entryId), slot: slotName, name, eaten });
                 if (wasEaten === eaten) return entry;
                 changed = true;
                 if (!oneOff && typeof entry.dishId === 'number') {
                     changedDishes.push(toPlannedDishPortions(entry.dishId, entry.servingsEaten, tuningOf(entry.tuning)));
                 }
-                return { ...entry, consumedAt: eaten ? checkedAt : null };
+                const { eaten: previous, ...unrecorded } = entry;
+                const record = oneOff ? undefined
+                    : eatenRecordAfter(eaten, readEatenMeal(previous), dish, tuningOf(entry.tuning), ingredients);
+                return { ...unrecorded, consumedAt: eaten ? checkedAt : null, ...(record ? { eaten: record } : {}) };
             });
             if (changed) {
                 plan[slotName] = updated;

@@ -1,9 +1,12 @@
-import { isTuned, normalizeServings, sumNutrition, toPlannedDishPortions } from '@core/calculations';
+import { eatenRecordAfter, isTuned, normalizeServings, sumNutrition, toPlannedDishPortions } from '@core/calculations';
+import type { SQLiteDatabase } from 'expo-sqlite';
 import { getDatabase } from './connection';
-import { loadPlannedMeals } from './plannedMealRows';
+import { loadAllDishesFromDB } from './dishes';
+import { loadAllIngredientsFromDB } from './ingredients';
+import { loadPlannedMeals, parseEatenMeal } from './plannedMealRows';
 import { createLogger } from '@core/logger';
 import type {
-    ConsumedChangeResult, DayMealPlan, DayNutrition, DayNutritionEntry, ISODate, MealSlot, MealTuning, OneOffMeal,
+    ConsumedChangeResult, DayMealPlan, DayNutrition, DayNutritionEntry, Dish, ISODate, Ingredient, MealSlot, MealTuning, OneOffMeal,
     PlannedDishUse, WeekMealPlan,
 } from '../types';
 
@@ -148,9 +151,44 @@ export const deleteMealPlanItemFromDB = async (
     }
 };
 
+// The tuned amounts of one planned meal; empty when it is the dish as it is.
+const loadTuning = async (database: SQLiteDatabase, entryId: string): Promise<MealTuning> => {
+    const rows = await database.getAllAsync<{ ingredient_id: number; grams: number }>(
+        'SELECT ingredient_id, grams FROM meal_plan_tuning WHERE meal_plan_id = ?',
+        [entryId],
+    );
+    const tuning: MealTuning = {};
+    for (const row of rows) tuning[String(row.ingredient_id)] = row.grams;
+    return tuning;
+};
+
+// Every dish and ingredient, to record what an eaten meal is worth.
+const loadFoods = async (): Promise<{ dishes: Dish[]; ingredients: Ingredient[] }> => {
+    const [dishes, ingredients] = await Promise.all([loadAllDishesFromDB(), loadAllIngredientsFromDB()]);
+    return { dishes, ingredients };
+};
+
+// Gives a meal the record of what it was when eaten, or takes it off (ADR 0055).
+const storeEatenRecord = async (
+    database: SQLiteDatabase,
+    entryId: string,
+    foods: { dishes: readonly Dish[]; ingredients: readonly Ingredient[] },
+): Promise<void> => {
+    const row = await database.getFirstAsync<{ consumed_at: string | null; dish_id: number | null; eaten_json: string | null }>(
+        'SELECT consumed_at, dish_id, eaten_json FROM meal_plans WHERE id = ?',
+        [entryId],
+    );
+    if (!row || row.dish_id === null) return;
+    const dish = foods.dishes.find(candidate => candidate.id === row.dish_id);
+    const tuning = await loadTuning(database, entryId);
+    const eaten = eatenRecordAfter(Boolean(row.consumed_at), parseEatenMeal(row.eaten_json), dish, tuning, foods.ingredients);
+    await database.runAsync('UPDATE meal_plans SET eaten_json = ? WHERE id = ?', [eaten ? JSON.stringify(eaten) : null, entryId]);
+};
+
 /**
  * Ticks planned meals off as eaten, or unticks them, in one transaction.
- * Entries already in that state stay as they are.
+ * Entries already in that state stay as they are. A meal ticked off keeps what
+ * its dish is worth now (ADR 0055).
  * @param entryIds - The meal_plans row ids
  * @param consumed - True to tick off, false to untick
  * @returns The dishes of the entries whose tick changed (one-off meals left out), false on error
@@ -160,6 +198,7 @@ export const setMealsConsumedInDB = async (entryIds: readonly string[], consumed
         const database = await getDatabase();
         const consumedAt = consumed ? new Date().toISOString() : null;
         const changed: PlannedDishUse[] = [];
+        const foods = await loadFoods();
         await database.withTransactionAsync(async () => {
             for (const entryId of entryIds) {
                 const row = await database.getFirstAsync<{ consumed_at: string | null; dish_id: number | null; servings_eaten: number }>(
@@ -169,14 +208,10 @@ export const setMealsConsumedInDB = async (entryIds: readonly string[], consumed
                 if (!row || Boolean(row.consumed_at) === consumed) continue;
                 await database.runAsync('UPDATE meal_plans SET consumed_at = ? WHERE id = ?', [consumedAt, entryId]);
                 if (row.dish_id === null) continue;
+                await storeEatenRecord(database, entryId, foods);
 
                 // The meal's tuning, so the stock follows its tuned amounts.
-                const tuningRows = await database.getAllAsync<{ ingredient_id: number; grams: number }>(
-                    'SELECT ingredient_id, grams FROM meal_plan_tuning WHERE meal_plan_id = ?',
-                    [entryId],
-                );
-                const tuning: MealTuning = {};
-                for (const tuned of tuningRows) tuning[String(tuned.ingredient_id)] = tuned.grams;
+                const tuning = await loadTuning(database, entryId);
                 changed.push(toPlannedDishPortions(row.dish_id, row.servings_eaten, tuning));
             }
         });
@@ -218,19 +253,45 @@ export const setMealTuningInDB = async (entryId: string, tuning: MealTuning | nu
     try {
         const database = await getDatabase();
         const id = parseInt(entryId, 10);
+        const foods = await loadFoods();
         await database.withTransactionAsync(async () => {
             await database.runAsync('DELETE FROM meal_plan_tuning WHERE meal_plan_id = ?', [id]);
-            if (!isTuned(tuning)) return;
-            for (const [ingredientId, grams] of Object.entries(tuning)) {
+            for (const [ingredientId, grams] of Object.entries(isTuned(tuning) ? tuning : {})) {
                 await database.runAsync(
                     'INSERT INTO meal_plan_tuning (meal_plan_id, ingredient_id, grams) VALUES (?, ?, ?)',
                     [id, Number(ingredientId), grams],
                 );
             }
+            // An eaten meal is recorded afresh, with the new amounts.
+            await storeEatenRecord(database, entryId, foods);
         });
         return true;
     } catch (error) {
         logger.error('Error setting meal tuning:', error);
+        return false;
+    }
+};
+
+/**
+ * Records what eaten meals are worth now if they have no record yet: those
+ * ticked off before there was one (ADR 0055).
+ * @returns True if done, false on error
+ */
+export const keepEatenMealsInDB = async (): Promise<boolean> => {
+    try {
+        const database = await getDatabase();
+        const rows = await database.getAllAsync<{ id: number }>(
+            `SELECT mp.id FROM meal_plans mp JOIN dishes d ON d.id = mp.dish_id
+             WHERE mp.consumed_at IS NOT NULL AND mp.eaten_json IS NULL`,
+        );
+        if (rows.length === 0) return true;
+        const foods = await loadFoods();
+        await database.withTransactionAsync(async () => {
+            for (const row of rows) await storeEatenRecord(database, String(row.id), foods);
+        });
+        return true;
+    } catch (error) {
+        logger.error('Error keeping eaten meals:', error);
         return false;
     }
 };

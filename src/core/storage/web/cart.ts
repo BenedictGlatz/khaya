@@ -1,11 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { isTuned, normalizeServings, sumNutrition, toPlannedDishPortions } from '@core/calculations';
+import { eatenRecordAfter, isTuned, normalizeServings, sumNutrition, toPlannedDishPortions } from '@core/calculations';
 import { createLogger } from '@core/logger';
 import { STORAGE_KEYS, slotItems } from './keys';
 import type { StoredMealPlanEntry, StoredMealPlans } from './keys';
-import { getMealPlanForDateFromDB } from './mealPlans';
+import { getMealPlanForDateFromDB, loadPlansWithDishes } from './mealPlans';
 import type {
-    ConsumedChangeResult, DayNutrition, DayNutritionEntry, ISODate, Ingredient, MealSlot, MealTuning, PlannedDishUse,
+    ConsumedChangeResult, DayNutrition, DayNutritionEntry, Dish, ISODate, Ingredient, MealSlot, MealTuning, PlannedDishUse,
     StockUpdate,
 } from '../types';
 
@@ -98,9 +98,19 @@ const updateMealPlanEntry = async (
     return matched;
 };
 
+// Gives an entry the record of what it was when eaten, or takes it off (ADR 0055).
+const setEatenRecord = (entry: StoredMealPlanEntry, dishes: readonly Dish[], ingredients: readonly Ingredient[]): void => {
+    if (entry.oneOff) return;
+    const dish = dishes.find(candidate => candidate.id === entry.dishId);
+    const eaten = eatenRecordAfter(Boolean(entry.consumedAt), entry.eaten, dish, entry.tuning, ingredients);
+    if (eaten) entry.eaten = eaten;
+    else delete entry.eaten;
+};
+
 /**
  * Ticks planned meals off as eaten, or unticks them, in one save. Entries
- * already in that state stay as they are.
+ * already in that state stay as they are. A meal ticked off keeps what its dish
+ * is worth now (ADR 0055).
  * @param entryIds - The stored entry identifiers
  * @param consumed - True to tick off, false to untick
  * @returns The dishes of the entries whose tick changed (one-off meals left out), false on error
@@ -110,9 +120,11 @@ export const setMealsConsumedInDB = async (entryIds: readonly string[], consumed
         const wanted = new Set(entryIds);
         const consumedAt = consumed ? new Date().toISOString() : null;
         const changed: PlannedDishUse[] = [];
+        const { dishes, ingredients } = await loadPlansWithDishes();
         await updateMealPlanEntry((entry) => {
             if (!wanted.has(entry.entryId) || Boolean(entry.consumedAt) === consumed) return false;
             entry.consumedAt = consumedAt;
+            setEatenRecord(entry, dishes, ingredients);
             if (typeof entry.dishId === 'number' && !entry.oneOff) {
                 changed.push(toPlannedDishPortions(entry.dishId, entry.servingsEaten, entry.tuning));
             }
@@ -153,14 +165,38 @@ export const updateMealServingsInDB = async (entryId: string, servingsEaten: num
  */
 export const setMealTuningInDB = async (entryId: string, tuning: MealTuning | null): Promise<boolean> => {
     try {
+        const { dishes, ingredients } = await loadPlansWithDishes();
         return await updateMealPlanEntry((entry) => {
             if (entry.entryId !== entryId) return false;
             if (isTuned(tuning)) entry.tuning = tuning;
             else delete entry.tuning;
+            // An eaten meal is recorded afresh, with the new amounts.
+            setEatenRecord(entry, dishes, ingredients);
             return true;
         });
     } catch (error) {
         logger.error('Error setting meal tuning:', error);
+        return false;
+    }
+};
+
+/**
+ * Records what eaten meals are worth now if they have no record yet: those
+ * ticked off before there was one (ADR 0055). Nothing is written when all have one.
+ * @returns True if done, false on error
+ */
+export const keepEatenMealsInDB = async (): Promise<boolean> => {
+    try {
+        const { dishes, ingredients } = await loadPlansWithDishes();
+        await updateMealPlanEntry((entry) => {
+            if (!entry.consumedAt || entry.eaten || entry.oneOff) return false;
+            setEatenRecord(entry, dishes, ingredients);
+            // Still none when the dish is gone: nothing to keep.
+            return entry.eaten !== undefined;
+        });
+        return true;
+    } catch (error) {
+        logger.error('Error keeping eaten meals:', error);
         return false;
     }
 };

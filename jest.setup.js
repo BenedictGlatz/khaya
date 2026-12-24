@@ -235,6 +235,7 @@ jest.mock('./src/core/storage/storage', () => ({
     updateMealServings: jest.fn(() => Promise.resolve(true)),
     setMealTuning: jest.fn(() => Promise.resolve(true)),
     setMealFreshlyCooked: jest.fn(() => Promise.resolve(true)),
+    keepEatenMeals: jest.fn(() => Promise.resolve(true)),
     saveOneOffMeal: jest.fn(() => Promise.resolve(true)),
     clearAllData: jest.fn(() => Promise.resolve(true)),
     resetData: jest.fn(() => Promise.resolve(true)),

@@ -3,7 +3,7 @@
  * planned meals of some days. The targets are in targetTools.ts. Each reads the records the
  * devices sync and answers with plain JSON for Claude.
  */
-import { currentBodyFat, isTuned, mealEntryNutrition, plannedMealNutrition } from '@core/calculations';
+import { currentBodyFat, isTuned, mealEntryNutrition, plannedMealNutrition, recordToShow } from '@core/calculations';
 import type { MealTuning, Nutrition, OneOffMeal } from '@core/calculations';
 import type { Dish, Ingredient, WeightHistory } from '@core/storage/types';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
@@ -198,7 +198,10 @@ export const getWeekPlan = async (context: ToolContext, args: ToolArguments): Pr
                 const dish = oneOff ? undefined : dishesById.get(entry.dishId as number);
                 const tuning = oneOff ? undefined : tuningOf(entry.tuning);
                 const servingsEaten = typeof entry.servingsEaten === 'number' ? entry.servingsEaten : 1;
-                const nutrition = plannedMealNutrition({ servingsEaten, tuning, oneOff }, dish, ingredients);
+                // An eaten meal is reported as it was then, whatever its dish is now (ADR 0055).
+                const record = oneOff ? undefined
+                    : recordToShow(entry.eaten, typeof entry.consumedAt === 'string', dish !== undefined);
+                const nutrition = plannedMealNutrition({ servingsEaten, tuning, oneOff, eaten: record }, dish, ingredients);
                 total.calories += nutrition.calories;
                 total.protein += nutrition.protein;
                 total.carbs += nutrition.carbs;
@@ -215,7 +218,7 @@ export const getWeekPlan = async (context: ToolContext, args: ToolArguments): Pr
                 return {
                     entryId: entry.entryId,
                     dishId: entry.dishId,
-                    dish: dish?.name ?? null,
+                    dish: record?.name ?? dish?.name ?? null,
                     servingsEaten,
                     // Grams in one portion that differ from the dish (0: left out).
                     ...(tuning ? {

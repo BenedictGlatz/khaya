@@ -7,7 +7,7 @@
  * settings read {@link getSyncSnapshot}. Native is cloudSync.ts.
  */
 import { AppState } from 'react-native';
-import { applyDataEntries, exportAllData } from '@core/storage';
+import { applyDataEntries, exportAllData, keepEatenMeals } from '@core/storage';
 import { SYNC_CHECK_INTERVAL_MS, SYNC_PULL_INTERVAL_MS, SYNC_RETRY_AFTER_PROBLEM_MS } from '@core/constants';
 import { createLogger } from '@core/logger';
 import { pullPage, pushRecords } from './syncApi';
@@ -45,6 +45,8 @@ const dataListeners = new Set<(change: SyncedDataChange) => void>();
 let running: Promise<void> | null = null;
 let runAgain = false;
 let lastProblemAt = 0;
+// Whether the eaten meals were gone through since the app opened.
+let eatenMealsKept = false;
 
 const setSnapshot = (next: Partial<SyncSnapshot>): void => {
     snapshot = { ...snapshot, ...next };
@@ -75,6 +77,16 @@ export const getSyncSnapshot = (): SyncSnapshot => snapshot;
 export const onSyncedDataChange = (listener: (change: SyncedDataChange) => void): (() => void) => {
     dataListeners.add(listener);
     return () => dataListeners.delete(listener);
+};
+
+// Meals eaten before there were records get theirs (ADR 0055): once after the
+// app opened and whenever other data came in. Only after a sync, so a device
+// that was away does not write to days that changed elsewhere meanwhile.
+const keepEatenMealsAfter = async (outcome: SyncOutcome): Promise<void> => {
+    const isUpToDate = outcome.status === 'synced' || outcome.status === 'not-configured';
+    if (!isUpToDate) return;
+    if (eatenMealsKept && !(outcome.status === 'synced' && outcome.changedLocally)) return;
+    eatenMealsKept = await keepEatenMeals();
 };
 
 const report = async (outcome: SyncOutcome): Promise<void> => {
@@ -110,7 +122,9 @@ export const syncNow = async (options: { replaceDeviceData?: boolean } = {}): Pr
             runAgain = false;
             setSnapshot({ status: 'syncing' });
             try {
-                await report(await runSync(deps, options));
+                const outcome = await runSync(deps, options);
+                await keepEatenMealsAfter(outcome);
+                await report(outcome);
             } catch (error) {
                 logger.error('Sync failed:', error);
                 lastProblemAt = Date.now();

@@ -7,6 +7,8 @@ import { ensureSchema } from '../schema';
 import { pushRecords } from '../sync';
 import type { SyncRecordIn } from '../sync';
 import { applyPreset, listPresets, savePreset } from './presetTools';
+import { checkMeal } from './checkTools';
+import { tuneMeal } from './mealTools';
 import { getWeekPlan } from './readTools';
 import { DATA_KEYS, readList, readParts } from './userRecords';
 import type { ToolContext } from './userRecords';
@@ -119,5 +121,39 @@ describe('presets with tuned and one-off meals', () => {
             expect.objectContaining({ dishId: 7, servingsEaten: 1, tuning: { 1: 80 }, consumedAt: null }),
             expect.objectContaining({ oneOff: doener, servingsEaten: 1, consumedAt: null }),
         ]);
+    });
+});
+
+describe('eaten meals and later changes of their dish (ADR 0055)', () => {
+    const lunch = async (): Promise<Record<string, unknown>[]> => {
+        const result = await getWeekPlan(context, { start: DATE, days: 1 }) as { days: { meals: Record<string, Record<string, unknown>[]> }[] };
+        return result.days[0]?.meals.lunch ?? [];
+    };
+    const changeRecipe = () => pushRecords(context.db, ME, [
+        { ...stored(DATA_KEYS.dishes, '7', { ...bolognese, name: 'Lasagne', ingredients: [{ ingredientId: 1, grams: 4000 }] }), updatedAt: NOW + 1 },
+    ]);
+
+    it('keeps what a meal was when Claude ticked it off, until it is unticked', async () => {
+        await checkMeal(context, { date: DATE, slot: 'lunch' });
+        await changeRecipe();
+        expect((await lunch())[0]).toMatchObject({ dish: 'Bolognese', calories: 380, eaten: true });
+
+        await checkMeal({ ...context, now: () => NOW + 2 }, { date: DATE, entryId: 'e1', eaten: false });
+        expect((await lunch())[0]).toMatchObject({ dish: 'Lasagne', calories: 280, eaten: false });
+        const day = (await readParts(context, DATA_KEYS.mealPlans, { from: DATE, to: DATE })).get(DATE) as Record<string, object[]>;
+        expect(day.lunch?.[0]).not.toHaveProperty('eaten');
+        // A one-off meal has its own values and needs no record.
+        expect(day.lunch?.[1]).not.toHaveProperty('eaten');
+    });
+
+    it('records an eaten meal afresh when it is tuned, but not for other portions', async () => {
+        await checkMeal(context, { date: DATE, entryId: 'e1' });
+        const later = { ...context, now: () => NOW + 2 };
+        await changeRecipe();
+        expect(await tuneMeal(later, { date: DATE, entryId: 'e1', ingredients: [{ ingredientId: 1, gramsPerPortion: 80 }], servings: 2 }))
+            .toMatchObject({ calories: 760 });
+        // 100 g pasta is all the new recipe has with this change.
+        await tuneMeal(later, { date: DATE, entryId: 'e1', ingredients: [{ ingredientId: 1, gramsPerPortion: 100 }] });
+        expect((await lunch())[0]).toMatchObject({ dish: 'Lasagne', calories: 700 });
     });
 });

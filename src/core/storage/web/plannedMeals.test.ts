@@ -4,7 +4,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { STORAGE_KEYS } from './keys';
 import type { StoredMealPlans } from './keys';
 import { getMealPlanForDateFromDB, getMealPlanForWeekFromDB, saveMealPlanItemToDB, saveOneOffMealToDB } from './mealPlans';
-import { getDayNutritionFromDB, getRawMealPlansForRangeFromDB, setMealFreshlyCookedInDB, setMealTuningInDB } from './cart';
+import {
+    getDayNutritionFromDB, getRawMealPlansForRangeFromDB, keepEatenMealsInDB, setMealFreshlyCookedInDB, setMealTuningInDB,
+    setMealsConsumedInDB, updateMealServingsInDB,
+} from './cart';
 import { getWeekMealDataFromDB, loadAllWeekPresetsFromDB, saveWeekPresetToDB } from './presets';
 import type { Dish, Ingredient } from '../types';
 
@@ -138,5 +141,69 @@ describe('presets on the web keep tuning and one-off meals', () => {
         expect(days).toEqual({ 0: { lunch: [{ dishId: 7, servingsEaten: 1.5, tuning: { [PASTA]: 80 } }], dinner: [{ oneOff: doener }] } });
         await saveWeekPresetToDB({ name: 'Week', days });
         expect((await loadAllWeekPresetsFromDB())[0]?.days).toEqual(days);
+    });
+});
+
+describe('eaten meals keep what they were on the web (ADR 0055)', () => {
+    const plan = async (): Promise<string> => {
+        await saveMealPlanItemToDB(DATE, 'lunch', bolognese.id);
+        return (await firstLunch())?.entryId ?? '';
+    };
+    const changeRecipe = () => AsyncStorage.setItem(
+        STORAGE_KEYS.DISHES, JSON.stringify([{ ...bolognese, name: 'Lasagne', totalCalories: 4000 }]),
+    );
+
+    it('leaves an eaten meal alone when its dish changes, and follows the dish while planned', async () => {
+        const id = await plan();
+        await setMealsConsumedInDB([id], true);
+        await changeRecipe();
+        expect(await firstLunch()).toMatchObject({ dishName: 'Bolognese', calories: 537.5 });
+        expect((await getDayNutritionFromDB(DATE)).consumed.calories).toBe(537.5);
+
+        // Other portions of what was eaten.
+        await updateMealServingsInDB(id, 2);
+        expect((await firstLunch())?.calories).toBe(1075);
+
+        // Unticked it is the dish again; ticked again it takes the dish as it is now.
+        await setMealsConsumedInDB([id], false);
+        expect(await firstLunch()).toMatchObject({ dishName: 'Lasagne', calories: 2000 });
+        await setMealsConsumedInDB([id], true);
+        expect(await firstLunch()).toMatchObject({ dishName: 'Lasagne', calories: 2000 });
+    });
+
+    it('still shows an eaten meal whose dish was deleted, also after unticking it', async () => {
+        const id = await plan();
+        await setMealsConsumedInDB([id], true);
+        await AsyncStorage.setItem(STORAGE_KEYS.DISHES, '[]');
+        expect(await firstLunch()).toMatchObject({ dishName: 'Bolognese', calories: 537.5, servings: 1 });
+        await setMealsConsumedInDB([id], false);
+        expect(await firstLunch()).toMatchObject({ dishName: 'Bolognese', calories: 537.5, consumedAt: null });
+    });
+
+    it('records an eaten meal afresh when its amounts are changed', async () => {
+        const id = await plan();
+        await setMealsConsumedInDB([id], true);
+        await setMealTuningInDB(id, { [PASTA]: 80 });
+        // 80 g pasta (280 kcal) and 200 g sauce (100 kcal).
+        await changeRecipe();
+        expect((await firstLunch())?.calories).toBe(380);
+    });
+
+    it('gives meals eaten before there were records theirs, and writes nothing otherwise', async () => {
+        const old: StoredMealPlans = {
+            [DATE]: { lunch: [
+                { entryId: 'old', dishId: 7, consumedAt: '2026-03-02T12:00:00.000Z' },
+                { entryId: 'planned', dishId: 7, consumedAt: null },
+                { entryId: 'gone', dishId: 99, consumedAt: '2026-03-02T12:00:00.000Z' },
+            ] },
+        };
+        await AsyncStorage.setItem(STORAGE_KEYS.MEAL_PLANS, JSON.stringify(old));
+        expect(await keepEatenMealsInDB()).toBe(true);
+        await changeRecipe();
+        expect((await getMealPlanForDateFromDB(DATE)).lunch?.map(meal => meal.calories)).toEqual([537.5, 1000]);
+
+        const before = await AsyncStorage.getItem(STORAGE_KEYS.MEAL_PLANS);
+        await keepEatenMealsInDB();
+        expect(await AsyncStorage.getItem(STORAGE_KEYS.MEAL_PLANS)).toBe(before);
     });
 });

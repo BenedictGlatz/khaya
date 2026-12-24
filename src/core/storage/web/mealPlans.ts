@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { isTuned, normalizeServings, plannedMealNutrition } from '@core/calculations';
+import { isTuned, normalizeServings, plannedMealNutrition, recordToShow } from '@core/calculations';
 import { createLogger } from '@core/logger';
 import { STORAGE_KEYS, slotItems } from './keys';
 import type { StoredMealPlanEntry, StoredMealPlans } from './keys';
@@ -34,7 +34,8 @@ const appendEntry = async (date: ISODate, mealSlot: MealSlot, entry: Omit<Stored
 
 /**
  * Turns a stored entry into a planned meal with its nutrition: a dish, tuned or
- * not, or a one-off meal. An entry whose dish was deleted is left out.
+ * not, or a one-off meal. An eaten one shows what it was when it was eaten
+ * (ADR 0055). An entry whose dish was deleted is left out unless it has that record.
  * @param stored - The stored entry, or a bare dish id from older data
  * @param index - Its position in the slot, for the id of older data
  * @param dishes - All dishes
@@ -66,14 +67,15 @@ const toMealPlanEntry = (
     }
 
     const dish = dishes.find(candidate => candidate.id === entry.dishId);
-    if (!dish) return null;
+    const eaten = recordToShow(entry.eaten, consumedAt !== null, dish !== undefined);
+    if (entry.dishId === undefined || (!dish && !eaten)) return null;
     const tuning = isTuned(entry.tuning) ? entry.tuning : undefined;
     return {
         entryId: entry.entryId,
-        dishId: dish.id,
-        dishName: dish.name,
-        ...plannedMealNutrition({ servingsEaten, tuning }, dish, ingredients),
-        servings: dish.servings,
+        dishId: entry.dishId,
+        dishName: eaten?.name ?? dish?.name ?? '',
+        ...plannedMealNutrition({ servingsEaten, tuning, eaten }, dish, ingredients),
+        servings: dish?.servings ?? 1,
         servingsEaten,
         consumedAt,
         ...(tuning ? { tuning } : {}),
@@ -85,7 +87,7 @@ const toMealPlanEntry = (
  * Reads the stored meal plans, dishes and ingredients at once.
  * @returns The three stored lists
  */
-const loadPlansWithDishes = async (): Promise<{ plans: StoredMealPlans; dishes: Dish[]; ingredients: Ingredient[] }> => {
+export const loadPlansWithDishes = async (): Promise<{ plans: StoredMealPlans; dishes: Dish[]; ingredients: Ingredient[] }> => {
     const [plansJson, dishesJson, ingredientsJson] = await Promise.all([
         AsyncStorage.getItem(STORAGE_KEYS.MEAL_PLANS),
         AsyncStorage.getItem(STORAGE_KEYS.DISHES),

@@ -3,6 +3,7 @@
  * the Access login and stays local-only (ADR 0013, ADR 0016). Same names as
  * cloudSync.web.ts, so the app calls them without asking for the platform.
  */
+import { keepEatenMeals } from '@core/storage';
 import type { SyncSnapshot } from './syncTypes';
 
 /** What a screen learns when the sync changed the data on this device. */
@@ -49,7 +50,11 @@ export const syncNow = async (_options: { replaceDeviceData?: boolean } = {}): P
 export const replaceDeviceDataWithAccount = async (): Promise<void> => undefined;
 
 /**
- * Does nothing.
+ * Syncs nothing; it only gives meals eaten before there were records theirs,
+ * as the web app does after a sync (ADR 0055).
  * @returns A function that does nothing
  */
-export const startCloudSync = (): (() => void) => nothing;
+export const startCloudSync = (): (() => void) => {
+    void keepEatenMeals();
+    return nothing;
+};

@@ -101,7 +101,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **1797 tests across 317 suites, all passing.** A drop in that count means a test file
+Test baseline: **1814 tests across 318 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -322,6 +322,9 @@ The one place with real domain logic, and fully unit-tested. The chain:
    [ADR 0031](docs/adr/0031-protein-per-kg-as-a-setting.md)), fat 1 g/kg, carbs the recommended 130 g
    or what the calories leave when that is less. With a known body fat, protein per kg of the weight
    the fat-free mass would have at 15 % body fat, and fat 1 g/kg fat-free mass.
+
+A meal ticked off keeps its dish's name and nutrition of that moment (`eatenMeal.ts`, [ADR 0055](docs/adr/0055-eaten-meals-keep-what-they-were.md));
+anything that reads eaten meals goes by that record, never by the dish.
 
 `normalizeProfileSettings()` is the defensive front door for anything read out of storage — every
 screen calls it rather than trusting stored settings, because profiles written by older versions

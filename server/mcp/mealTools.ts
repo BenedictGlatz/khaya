@@ -5,7 +5,7 @@
  * Like the other write tools they change the `@fit_fuel_meal_plans` records,
  * so the devices pull the change like an edit made on another device.
  */
-import { normalizeServings, plannedMealNutrition } from '@core/calculations';
+import { eatenMealOf, isSameTuning, normalizeServings, plannedMealNutrition, recordToShow } from '@core/calculations';
 import type { MealTuning, Nutrition, OneOffMeal } from '@core/calculations';
 import type { Dish, Ingredient } from '@core/storage/types';
 import { isOneOff, loadDishes, loadIngredients, slotEntries, tuningOf } from './readTools';
@@ -114,10 +114,13 @@ export const tuneMeal = async (context: ToolContext, args: ToolArguments): Promi
     // An untuned meal stores no tuning at all, like one the app saved.
     const entry: Record<string, unknown> = { ...found.entry, servingsEaten, tuning };
     if (!tuned) delete entry.tuning;
+    // An eaten meal is recorded afresh, but only when its amounts changed (ADR 0055).
+    const wasEaten = typeof entry.consumedAt === 'string';
+    if (wasEaten && !isSameTuning(tuning, tuningOf(found.entry.tuning))) entry.eaten = eatenMealOf(dish, tuning, ingredients);
     await writeEntry(context, date, found, entry);
 
     const ingredientNames = new Map(ingredients.map(ingredient => [ingredient.id, ingredient.name]));
-    const nutrition = plannedMealNutrition({ servingsEaten, tuning: tuned ? tuning : undefined }, dish, ingredients);
+    const nutrition = plannedMealNutrition({ servingsEaten, tuning: tuned ? tuning : undefined, eaten: recordToShow(entry.eaten, wasEaten, true) }, dish, ingredients);
     return {
         date,
         slot: found.slot,
@@ -199,9 +202,10 @@ export const makeDishFromOneOff = async (context: ToolContext, args: ToolArgumen
     const entry: Record<string, unknown> = { ...found.entry, dishId: dish.id };
     delete entry.oneOff;
     delete entry.tuning;
+    const ingredients = await loadIngredients(context);
+    if (typeof entry.consumedAt === 'string') entry.eaten = eatenMealOf(dish, undefined, ingredients);
     await writeEntry(context, date, found, entry);
 
-    const ingredients = await loadIngredients(context);
     return {
         dishId: dish.id,
         name,

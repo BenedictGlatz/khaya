@@ -6,6 +6,7 @@
  * one SQL statement, this does by loading a collection and filtering it.
  */
 import { createLogger } from '@core/logger';
+import type { EatenMeal } from '@core/calculations';
 import type { ISODate, MealSlot, MealTuning, OneOffMeal } from '../types';
 
 const logger = createLogger('DatabaseWeb');
@@ -53,6 +54,8 @@ export interface StoredMealPlanEntry {
     consumedAt?: string | null;
     tuning?: MealTuning;
     oneOff?: OneOffMeal;
+    /** What the dish was when the meal was ticked off (ADR 0055). */
+    eaten?: EatenMeal;
     /** Cooked on its own day, not from the day before's meal prep (ADR 0023). */
     freshlyCooked?: true;
 }

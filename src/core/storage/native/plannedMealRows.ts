@@ -2,8 +2,8 @@
 // totals, any tuned amounts from meal_plan_tuning, or its one-off values
 // (ADR 0019). Shared by the day, week and day-totals queries.
 import type { SQLiteDatabase } from 'expo-sqlite';
-import { normalizeServings, plannedMealNutrition } from '@core/calculations';
-import type { IngredientLine, PlannedDish } from '@core/calculations';
+import { normalizeServings, plannedMealNutrition, readEatenMeal, recordToShow } from '@core/calculations';
+import type { EatenMeal, IngredientLine, PlannedDish } from '@core/calculations';
 import { loadAllIngredientsFromDB } from './ingredients';
 import type { MealPlanEntry, MealSlot, MealTuning, OneOffMeal } from '../types';
 
@@ -16,6 +16,7 @@ interface MealPlanJoinRow {
     servings_eaten: number | null;
     consumed_at: string | null;
     freshly_cooked: number | null;
+    eaten_json: string | null;
     one_off_name: string | null;
     one_off_calories: number | null;
     one_off_protein: number | null;
@@ -99,8 +100,23 @@ const oneOffOf = (row: MealPlanJoinRow): OneOffMeal | undefined => {
 };
 
 /**
+ * The record of what a meal was when it was eaten, read from its column (ADR 0055).
+ * @param json - The `eaten_json` column
+ * @returns The record, or undefined when there is none or it is unreadable
+ */
+export const parseEatenMeal = (json: string | null): EatenMeal | undefined => {
+    if (!json) return undefined;
+    try {
+        return readEatenMeal(JSON.parse(json));
+    } catch {
+        return undefined;
+    }
+};
+
+/**
  * Loads the planned meals some days hold, each with its nutrition for the
- * portions it stands for. Meals whose dish was deleted are left out.
+ * portions it stands for; an eaten one as it was then (ADR 0055). Meals whose
+ * dish was deleted are left out unless they have that record.
  * @param database - The open database
  * @param where - The SQL condition on `mp` (meal_plans), e.g. 'mp.date = ?'
  * @param params - The values bound to it
@@ -108,7 +124,7 @@ const oneOffOf = (row: MealPlanJoinRow): OneOffMeal | undefined => {
  */
 export const loadPlannedMeals = async (database: SQLiteDatabase, where: string, params: string[]): Promise<PlannedMealRow[]> => {
     const rows = await database.getAllAsync<MealPlanJoinRow>(`
-        SELECT mp.id, mp.date, mp.meal_slot, mp.dish_id, mp.servings_eaten, mp.consumed_at, mp.freshly_cooked,
+        SELECT mp.id, mp.date, mp.meal_slot, mp.dish_id, mp.servings_eaten, mp.consumed_at, mp.freshly_cooked, mp.eaten_json,
                mp.one_off_name, mp.one_off_calories, mp.one_off_protein, mp.one_off_carbs, mp.one_off_fat,
                d.name as dish_name, d.servings,
                d.total_calories, d.total_protein, d.total_carbs, d.total_fat, d.total_price
@@ -148,8 +164,10 @@ export const loadPlannedMeals = async (database: SQLiteDatabase, where: string, 
             });
             continue;
         }
-        // The dish was deleted (or the row is broken): nothing to show.
-        if (row.dish_id === null || row.dish_name === null) continue;
+        const eaten = recordToShow(parseEatenMeal(row.eaten_json), consumedAt !== null, row.dish_name !== null);
+        const dishName = eaten?.name ?? row.dish_name;
+        // The dish was deleted without a record (or the row is broken): nothing to show.
+        if (row.dish_id === null || dishName === null) continue;
 
         const tuning = tunings.get(row.id);
         const dish: PlannedDish = {
@@ -167,8 +185,8 @@ export const loadPlannedMeals = async (database: SQLiteDatabase, where: string, 
             entry: {
                 entryId: row.id.toString(),
                 dishId: row.dish_id,
-                dishName: row.dish_name,
-                ...plannedMealNutrition({ servingsEaten, tuning }, dish, ingredients),
+                dishName,
+                ...plannedMealNutrition({ servingsEaten, tuning, eaten }, dish, ingredients),
                 servings: dish.servings,
                 servingsEaten,
                 consumedAt,
