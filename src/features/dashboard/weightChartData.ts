@@ -15,6 +15,8 @@ export type WeightView = 'month' | 'year';
 
 /** The month view reaches back this many days. */
 export const MONTH_VIEW_DAYS = 30;
+/** A chart needs a line, and a line needs two points. */
+export const MIN_CHART_POINTS = 2;
 /** The year view shows at most this many months. */
 export const YEAR_VIEW_MONTHS = 12;
 
