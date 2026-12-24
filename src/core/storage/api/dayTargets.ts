@@ -4,6 +4,7 @@ import { toLocalISODate } from '@core/utils/dates';
 import { getLatestWeightFromDB, loadDayTargetsFromDB, loadUserProfileFromDB, loadWeightHistoryFromDB, saveDayTargetsToDB } from '../database';
 import type { ISODate } from '../types';
 import { loadDayActivities } from './dailyData';
+import { loadRhythmDays } from './training';
 import { ensureDbInitialized } from './ensureDb';
 
 // ==================== DAY TARGETS ====================
@@ -29,13 +30,13 @@ export const loadDayTargets = async (): Promise<KeptTargets> => {
  */
 export const keepDayTargets = async (): Promise<boolean> => {
     await ensureDbInitialized();
-    const [kept, profile, latest, history, activities] = await Promise.all([
-        loadDayTargets(), loadUserProfileFromDB(), getLatestWeightFromDB(), loadWeightHistoryFromDB(), loadDayActivities(),
+    const [kept, profile, latest, history, activities, rhythm] = await Promise.all([
+        loadDayTargets(), loadUserProfileFromDB(), getLatestWeightFromDB(), loadWeightHistoryFromDB(), loadDayActivities(), loadRhythmDays(),
     ]);
     const today = toLocalISODate(new Date());
     const records = targetsToKeep(kept, today, {
         // The latest weigh-in wins: the profile's weight is the one given at setup.
-        profile, weight: latest?.weight ?? profile?.weight ?? null, bodyFat: currentBodyFat(history, today), activities,
+        profile, weight: latest?.weight ?? profile?.weight ?? null, bodyFat: currentBodyFat(history, today), activities, rhythm,
     });
     return Object.keys(records).length === 0 || saveDayTargetsToDB(records);
 };

@@ -11,3 +11,4 @@ export * from './rest';
 export * from './workouts';
 export * from './trainingWeek';
 export * from './schedule';
+export * from './rhythmDays';

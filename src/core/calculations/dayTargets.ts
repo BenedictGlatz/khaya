@@ -4,6 +4,7 @@
  */
 import type { ISODate, UserProfile } from '@core/storage/types';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
+import type { RhythmDays } from '@core/training/rhythmDays';
 import type { DayActivity } from './activityWeek';
 import { DEFAULT_GOAL_PHASE, normalizeProfileSettings } from './calculations';
 import type { GoalPhase } from './calculations';
@@ -45,6 +46,8 @@ export interface TargetSources {
     bodyFat: number | null;
     /** What the user changed about days' activity. */
     activities: Partial<Record<ISODate, DayActivity>>;
+    /** The days of the training plan's rhythm (ADR 0060), or null without one. */
+    rhythm?: RhythmDays | null;
 }
 
 /**
@@ -57,10 +60,10 @@ export interface TargetSources {
  * @returns The new and changed records; none while the profile is not complete enough for real targets
  */
 export const targetsToKeep = (kept: KeptTargets, today: ISODate, sources: TargetSources): Record<ISODate, DayTargets> => {
-    const { profile, weight, bodyFat, activities } = sources;
+    const { profile, weight, bodyFat, activities, rhythm } = sources;
     if (profileTdee(profile, weight, bodyFat) <= 0) return {};
     const phase = normalizeProfileSettings(profile?.settings).goalPhase;
-    const targetsOn = (date: ISODate): DayTargets => ({ ...dailyTargets(profile, weight, phase, bodyFat, { date, ...activities[date] }), phase });
+    const targetsOn = (date: ISODate): DayTargets => ({ ...dailyTargets(profile, weight, phase, bodyFat, { date, planned: rhythm?.typeOn(date), ...activities[date] }), phase });
 
     const records: Record<ISODate, DayTargets> = {};
     const lastKept = Object.keys(kept).filter(date => date < today).sort().pop();

@@ -22,7 +22,7 @@ import {
     normalizeSmartTracker,
 } from '@core/calculations';
 import { PROTEIN_PER_KG_STEP } from '@core/constants';
-import type { GoalPhase, PerPhase, PlannedPhase, ProfileSettings, RawProfileSettings, SmartTrackerSettings } from '@core/calculations';
+import type { AverageDay, GoalPhase, PerPhase, PlannedPhase, ProfileSettings, RawProfileSettings, SmartTrackerSettings } from '@core/calculations';
 import type { UserProfile, WeightEntry } from '@core/storage/types';
 import { toWeekStartDay } from '@core/utils/dates';
 
@@ -193,16 +193,17 @@ export const phaseCalories = (tdee: number, percent: number): { total: number; c
 });
 
 /**
- * The user's TDEE from the profile and the latest weigh-in, on the average day of the week.
+ * The user's TDEE from the profile and the latest weigh-in, on the average day.
  * @param profile - The stored profile
  * @param latestWeight - The latest weigh-in
+ * @param average - The average day of a training rhythm (ADR 0060), or null for that of the week
  * @returns TDEE in kcal, or null when the profile or weight is missing or incomplete
  */
-export const userTdee = (profile: UserProfile | null, latestWeight: WeightEntry | null): number | null => {
+export const userTdee = (profile: UserProfile | null, latestWeight: WeightEntry | null, average: AverageDay | null = null): number | null => {
     if (!profile || !latestWeight || !profile.height || !profile.birthday) return null;
     const age = calculateAge(profile.birthday);
     const bmr = calculateBMR(latestWeight.weight, profile.height, age, profile.gender ?? 'M');
-    const tdee = calculateTDEE(bmr, activityHoursFor(profile, null));
+    const tdee = calculateTDEE(bmr, activityHoursFor(profile, average));
     return tdee > 0 ? tdee : null;
 };
 
