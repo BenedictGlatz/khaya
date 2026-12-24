@@ -120,6 +120,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Weekly sets: the best range names one source instead of two, Baz-Valle et al. for trained people and Nippard for the ranges of beginners and intermediates (#480).
 - Training: what the line, the frame and the shares under the weekly sets mean is shown only while hints are switched on in Settings → General (#478).
 - Weight on Start: with too few weigh-ins for a chart, it says how many are missing instead of repeating the weight (#474).
 - Meals ticked off keep the name, calories and macros they had. Changing or deleting a dish later no longer changes past days. Meals eaten so far keep the values they show today (#471).

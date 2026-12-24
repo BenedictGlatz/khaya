@@ -74,6 +74,23 @@ describe('TrainingScreen', () => {
         await act(() => changeSettingInfo({ studies: false }));
     });
 
+    it('names one source for the range of each level', async () => {
+        await act(() => changeSettingInfo({ studies: true }));
+        const sourceAfter = async (years: number): Promise<RegExp> => {
+            jest.mocked(loadUserProfile).mockResolvedValue({ settings: { trainingSince: trainingStart(years, new Date()) } } as unknown as UserProfile);
+            const { findByTestId, unmount } = open();
+            const source = await findByTestId('best-range-source');
+            const isStudy = within(source).queryByText(/Baz-Valle/) !== null;
+            expect(within(source).getAllByRole('link')).toHaveLength(1);
+            unmount();
+            return isStudy ? /Baz-Valle/ : /Nippard/;
+        };
+        expect(await sourceAfter(2)).toEqual(/Nippard/);
+        expect(await sourceAfter(6)).toEqual(/Baz-Valle/);
+        jest.mocked(loadUserProfile).mockResolvedValue(null);
+        await act(() => changeSettingInfo({ studies: false }));
+    });
+
     it('explains line, frame and shares only while the hints are on', async () => {
         const notes = ['minimum-note', 'best-range-note', 'shares-note'];
         const { findByTestId, getByTestId, queryByTestId } = open();
