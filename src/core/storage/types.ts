@@ -376,6 +376,8 @@ export interface StorageBackend extends TrainingStorage {
     updateMealServingsInDB: (entryId: string, servingsEaten: number) => Promise<boolean>;
     setMealTuningInDB: (entryId: string, tuning: MealTuning | null) => Promise<boolean>;
     setMealFreshlyCookedInDB: (entryId: string, freshlyCooked: boolean) => Promise<boolean>;
+    /** Records what eaten meals without a record are worth now (ADR 0055). */
+    keepEatenMealsInDB: () => Promise<boolean>;
     saveOneOffMealToDB: (date: ISODate, mealSlot: MealSlot, meal: OneOffMeal, servingsEaten?: number) => Promise<boolean>;
     getDayNutritionFromDB: (date: ISODate) => Promise<DayNutrition>;
 

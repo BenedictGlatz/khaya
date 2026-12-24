@@ -62,6 +62,7 @@ erDiagram
         text consumed_at "null until checked off"
         text one_off_name "one_off_* : a meal without a dish"
         real one_off_calories "per portion, like protein, carbs, fat"
+        text eaten_json "name and nutrition when it was ticked off"
     }
     meal_plan_tuning {
         int meal_plan_id PK
@@ -85,7 +86,8 @@ erDiagram
 A planned meal is a dish and its portions, a dish with some amounts of its own (`meal_plan_tuning`:
 less pasta in today's Bolognese), or a one-off meal with no dish, only a name and nutrition
 ([ADR 0019](../adr/0019-tuned-and-one-off-planned-meals.md)). Untuned lines follow later changes to
-the dish. On the web and in the cloud the same is an entry's optional `tuning` (ingredient id →
+the dish until the meal is ticked off: then the dish's name and one portion's nutrition are kept with
+it (`eaten_json`, `eaten` on the web, [ADR 0055](../adr/0055-eaten-meals-keep-what-they-were.md)). On the web and in the cloud the same is an entry's optional `tuning` (ingredient id →
 grams per portion) and `oneOff` (`{ name, calories, protein, carbs, fat }`, no `dishId`). A week
 preset keeps its meals the same way: a bare dish id for one plain portion, otherwise an object with
 `dishId`, `servingsEaten`, `tuning` or `oneOff`.

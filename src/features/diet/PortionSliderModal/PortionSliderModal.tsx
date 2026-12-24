@@ -7,7 +7,7 @@ import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
 import i18n from '@i18n/i18n';
 import { PORTION_STEP } from '@core/constants';
-import { isTuned, plannedMealNutrition } from '@core/calculations';
+import { isSameTuning, isTuned, plannedMealNutrition } from '@core/calculations';
 import type { MealTuning } from '@core/calculations';
 import type { Dish, Ingredient, MealPlanEntry } from '@core/storage/types';
 import { CheckIcon, MinusIcon, PlusIcon, TrashIcon } from '@shared/icons';
@@ -70,11 +70,11 @@ const PortionSliderModal = ({ meal, dish, ingredients, onClose, onSave, onRemove
     const max = sliderMaxFor(meal?.servingsEaten ?? 1);
     const step = (direction: 1 | -1): void => setPortions(current => snapPortion(current + direction * PORTION_STEP, max));
 
-    // A dish is worked out afresh from its (tuned) lines; anything else scales
-    // the stored nutrition, which is for the meal's current portions.
+    // With changed amounts the dish is worked out afresh from its lines; anything else
+    // scales the meal's own nutrition, which an eaten meal keeps when its recipe changes.
     const canTune = dish !== undefined && dish.ingredients.length > 0 && !meal?.oneOff;
     const share = meal && meal.servingsEaten > 0 ? portions / meal.servingsEaten : 1;
-    const nutrition = canTune
+    const nutrition = canTune && !isSameTuning(tuning, meal?.tuning)
         ? plannedMealNutrition({ servingsEaten: portions, tuning }, dish, ingredients)
         : { calories: (meal?.calories ?? 0) * share, protein: (meal?.protein ?? 0) * share };
     const calories = Math.round(nutrition.calories);

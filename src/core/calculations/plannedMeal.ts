@@ -27,6 +27,11 @@ export interface OneOffMeal {
     fat: number;
 }
 
+/** What an eaten meal of a dish was when it was ticked off (ADR 0055): the dish's name, and one portion's worth. */
+export interface EatenMeal extends Nutrition {
+    name: string;
+}
+
 /** One line of a recipe: an ingredient and its grams. */
 export interface IngredientLine {
     ingredientId: number;
@@ -54,6 +59,8 @@ export interface PlannedMealContent {
     servingsEaten?: number | null;
     tuning?: MealTuning | null;
     oneOff?: OneOffMeal | null;
+    /** What it was when it was eaten; it then counts instead of the dish. */
+    eaten?: EatenMeal | null;
 }
 
 /**
@@ -116,9 +123,9 @@ export const linesNutrition = (lines: readonly IngredientLine[], ingredients: re
 
 /**
  * What a planned meal is worth for the portions it stands for: a one-off by
- * its own values, a plain dish by its stored totals, a tuned dish by its
- * tuned lines.
- * @param meal - The planned meal's portions, tuning and one-off values
+ * its own values, an eaten meal by its record, a plain dish by its stored
+ * totals, a tuned dish by its tuned lines.
+ * @param meal - The planned meal's portions, tuning, one-off values and record
  * @param dish - Its dish, or undefined for a one-off or a deleted dish
  * @param ingredients - All ingredients (needed for a tuned dish only)
  * @returns Its nutrition
@@ -136,6 +143,15 @@ export const plannedMealNutrition = (
             carbs: meal.oneOff.carbs * portions,
             fat: meal.oneOff.fat * portions,
             price: 0,
+        };
+    }
+    if (meal.eaten) {
+        return {
+            calories: meal.eaten.calories * portions,
+            protein: meal.eaten.protein * portions,
+            carbs: meal.eaten.carbs * portions,
+            fat: meal.eaten.fat * portions,
+            price: meal.eaten.price * portions,
         };
     }
     if (!dish || !isTuned(meal.tuning)) return mealEntryNutrition(dish, portions);

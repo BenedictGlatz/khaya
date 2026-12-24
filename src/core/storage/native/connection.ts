@@ -20,6 +20,7 @@ let db: SQLiteDatabase | null = null;
 
 // The columns of meal_plans. dish_id is empty for a one-off meal, which keeps
 // its name and the nutrition of one portion in the one_off_* columns (ADR 0019).
+// eaten_json is what an eaten meal's dish was when it was ticked off (ADR 0055).
 const MEAL_PLANS_COLUMNS = `
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     date TEXT NOT NULL,
@@ -32,6 +33,7 @@ const MEAL_PLANS_COLUMNS = `
     one_off_protein REAL,
     one_off_carbs REAL,
     one_off_fat REAL,
+    eaten_json TEXT,
     freshly_cooked INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (dish_id) REFERENCES dishes(id)
 `;
@@ -288,6 +290,10 @@ const ensureMealPlanSchema = async (database: SQLiteDatabase): Promise<void> => 
     // 1 when the meal is cooked on its own day, not from the day before's meal prep (ADR 0023).
     if (!columnNames.includes('freshly_cooked')) {
         await database.execAsync('ALTER TABLE meal_plans ADD COLUMN freshly_cooked INTEGER NOT NULL DEFAULT 0;');
+    }
+    // What the dish was when the meal was ticked off (ADR 0055).
+    if (!columnNames.includes('eaten_json')) {
+        await database.execAsync('ALTER TABLE meal_plans ADD COLUMN eaten_json TEXT;');
     }
 
     // Databases from before one-off meals require a dish on every row. SQLite

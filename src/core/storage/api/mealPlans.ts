@@ -9,6 +9,7 @@ import {
     saveOneOffMealToDB,
     setMealTuningInDB,
     setMealFreshlyCookedInDB,
+    keepEatenMealsInDB,
     loadAllDishesFromDB,
     loadAllIngredientsFromDB,
     setMealsConsumedInDB,
@@ -181,4 +182,15 @@ export const getRawMealPlansForRange = async (startDate: ISODate, endDate: ISODa
 export const bulkUpdateIngredientStock = async (updates: StockUpdate[]): Promise<boolean> => {
     await ensureDbInitialized();
     return bulkUpdateIngredientStockInDB(updates);
+};
+
+/**
+ * Records what every eaten meal without a record is worth now, so a later
+ * change of its dish leaves it alone (ADR 0055). Meals ticked off since then
+ * have their record already; this is for older ones.
+ * @returns True if done, false on error
+ */
+export const keepEatenMeals = async (): Promise<boolean> => {
+    await ensureDbInitialized();
+    return keepEatenMealsInDB();
 };

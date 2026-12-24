@@ -175,3 +175,45 @@ describe('native planned meals', () => {
         expect((await presets.loadAllWeekPresetsFromDB())[0]).toMatchObject({ name: 'Old week', days: { 2: { dinner: [7] } } });
     });
 });
+
+describe('eaten meals keep what they were on native (ADR 0055)', () => {
+    const start = async () => {
+        const { connection, mealPlans } = load();
+        await connection.getDatabase();
+        seedBolognese();
+        await mealPlans.saveMealPlanItemToDB(DATE, 'lunch', 7);
+        const lunch = async () => (await mealPlans.getMealPlanForDateFromDB(DATE)).lunch?.[0];
+        return { mealPlans, lunch, id: (await lunch())?.entryId ?? '' };
+    };
+    const changeRecipe = (): void => mockDatabase.sqlite.exec("UPDATE dishes SET name = 'Lasagne', total_calories = 4000 WHERE id = 7");
+
+    it('leaves an eaten meal alone when its dish changes or goes', async () => {
+        const { mealPlans, lunch, id } = await start();
+        await mealPlans.setMealsConsumedInDB([id], true);
+        changeRecipe();
+        expect(await lunch()).toMatchObject({ dishName: 'Bolognese', calories: 537.5 });
+
+        await mealPlans.setMealsConsumedInDB([id], false);
+        expect(await lunch()).toMatchObject({ dishName: 'Lasagne', calories: 1000 });
+
+        await mealPlans.setMealsConsumedInDB([id], true);
+        mockDatabase.sqlite.exec('DELETE FROM dishes');
+        expect(await lunch()).toMatchObject({ dishName: 'Lasagne', calories: 1000, servings: 1 });
+    });
+
+    it('records an eaten meal afresh when its amounts are changed', async () => {
+        const { mealPlans, lunch, id } = await start();
+        await mealPlans.setMealsConsumedInDB([id], true);
+        await mealPlans.setMealTuningInDB(id, { [PASTA]: 80 });
+        changeRecipe();
+        expect((await lunch())?.calories).toBe(380);
+    });
+
+    it('gives meals eaten before there were records theirs', async () => {
+        const { mealPlans, lunch } = await start();
+        mockDatabase.sqlite.exec("UPDATE meal_plans SET consumed_at = '2026-03-02T12:00:00.000Z'");
+        expect(await mealPlans.keepEatenMealsInDB()).toBe(true);
+        changeRecipe();
+        expect((await lunch())?.calories).toBe(537.5);
+    });
+});

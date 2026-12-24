@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { applyDataEntries, exportAllData } from '@core/storage';
+import { applyDataEntries, exportAllData, keepEatenMeals } from '@core/storage';
 import { SYNC_CHECK_INTERVAL_MS, SYNC_PULL_INTERVAL_MS } from '@core/constants';
 import { getSyncSnapshot, onSyncedDataChange, replaceDeviceDataWithAccount, startCloudSync, syncNow } from './cloudSync.web';
 
@@ -29,6 +29,21 @@ describe('cloud sync (web)', () => {
         await syncNow();
         expect(getSyncSnapshot()).toEqual(expect.objectContaining({ status: 'synced', pendingChanges: 0, user: ME }));
         expect(getSyncSnapshot().lastSyncAt).not.toBeNull();
+    });
+
+    it('goes through the eaten meals only after a sync, and again only when data came in (ADR 0055)', async () => {
+        jest.mocked(keepEatenMeals).mockClear();
+        const online = globalThis.fetch;
+        globalThis.fetch = jest.fn(async () => { throw new TypeError('Failed to fetch'); }) as unknown as typeof fetch;
+        await syncNow();
+        expect(keepEatenMeals).not.toHaveBeenCalled();
+
+        globalThis.fetch = online;
+        accountRecords = [{ key: PROFILE, part: '', value: '{"name":"Me"}', updatedAt: 1 }];
+        await syncNow();
+        expect(keepEatenMeals).toHaveBeenCalledTimes(1);
+        await syncNow();
+        expect(keepEatenMeals).toHaveBeenCalledTimes(1);
     });
 
     it('waits for the user before the account replaces this device\'s data, then tells the screens', async () => {
