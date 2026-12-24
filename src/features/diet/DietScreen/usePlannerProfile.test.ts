@@ -9,7 +9,7 @@ it('judges a past day by the targets and the phase it had, and today by the curr
     const past = '2026-01-05';
     const today = toLocalISODate(new Date());
     const kept: DayTargets = { calories: 1900, protein: 170, carbs: 120, fat: 70, phase: 'cut' };
-    jest.mocked(loadDayTargets).mockResolvedValueOnce({ [past]: kept, [today]: kept });
+    jest.mocked(loadDayTargets).mockResolvedValue({ [past]: kept, [today]: kept });
     const { result } = renderHook(() => usePlannerProfile());
     await waitFor(() => expect(result.current.targetsOn(past)).toEqual(kept));
     expect(result.current.targetsOn(today)).toEqual(FALLBACK_TARGETS);
