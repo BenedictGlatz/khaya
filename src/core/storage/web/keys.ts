@@ -17,6 +17,7 @@ export const STORAGE_KEYS = {
     WEIGHT_HISTORY: '@fit_fuel_weight_history',
     WEIGHT_DELETIONS: '@fit_fuel_weight_deletions',
     DAILY_DATA: '@fit_fuel_daily_data',
+    DAY_TARGETS: '@fit_fuel_day_targets',
     INGREDIENTS: '@fit_fuel_ingredients',
     DISHES: '@fit_fuel_dishes',
     MEAL_PLANS: '@fit_fuel_meal_plans',

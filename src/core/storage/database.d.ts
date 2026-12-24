@@ -21,6 +21,8 @@ export declare const getWeightHistoryRange: StorageBackend['getWeightHistoryRang
 export declare const getMonthlyWeightAverages: StorageBackend['getMonthlyWeightAverages'];
 export declare const saveDailyDataToDB: StorageBackend['saveDailyDataToDB'];
 export declare const loadAllDailyDataFromDB: StorageBackend['loadAllDailyDataFromDB'];
+export declare const saveDayTargetsToDB: StorageBackend['saveDayTargetsToDB'];
+export declare const loadDayTargetsFromDB: StorageBackend['loadDayTargetsFromDB'];
 export declare const clearAllDataFromDB: StorageBackend['clearAllDataFromDB'];
 export declare const resetDataInDB: StorageBackend['resetDataInDB'];
 export declare const exportAllDataFromDB: StorageBackend['exportAllDataFromDB'];

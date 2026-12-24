@@ -7,7 +7,7 @@
  * settings read {@link getSyncSnapshot}. Native is cloudSync.ts.
  */
 import { AppState } from 'react-native';
-import { applyDataEntries, exportAllData, keepEatenMeals } from '@core/storage';
+import { applyDataEntries, exportAllData, keepDayTargets, keepEatenMeals } from '@core/storage';
 import { SYNC_CHECK_INTERVAL_MS, SYNC_PULL_INTERVAL_MS, SYNC_RETRY_AFTER_PROBLEM_MS } from '@core/constants';
 import { createLogger } from '@core/logger';
 import { pullPage, pushRecords } from './syncApi';
@@ -79,12 +79,14 @@ export const onSyncedDataChange = (listener: (change: SyncedDataChange) => void)
     return () => dataListeners.delete(listener);
 };
 
-// Meals eaten before there were records get theirs (ADR 0055): once after the
-// app opened and whenever other data came in. Only after a sync, so a device
+// Keeps the targets the days had (ADR 0058), and gives meals eaten before there
+// were records theirs (ADR 0055), these once after the app opened and whenever
+// other data came in. Only after a sync, so a device
 // that was away does not write to days that changed elsewhere meanwhile.
-const keepEatenMealsAfter = async (outcome: SyncOutcome): Promise<void> => {
+const keepRecordsAfter = async (outcome: SyncOutcome): Promise<void> => {
     const isUpToDate = outcome.status === 'synced' || outcome.status === 'not-configured';
     if (!isUpToDate) return;
+    await keepDayTargets();
     if (eatenMealsKept && !(outcome.status === 'synced' && outcome.changedLocally)) return;
     eatenMealsKept = await keepEatenMeals();
 };
@@ -123,7 +125,7 @@ export const syncNow = async (options: { replaceDeviceData?: boolean } = {}): Pr
             setSnapshot({ status: 'syncing' });
             try {
                 const outcome = await runSync(deps, options);
-                await keepEatenMealsAfter(outcome);
+                await keepRecordsAfter(outcome);
                 await report(outcome);
             } catch (error) {
                 logger.error('Sync failed:', error);

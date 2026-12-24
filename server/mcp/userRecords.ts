@@ -16,6 +16,8 @@ export const DATA_KEYS = {
     weightHistory: '@fit_fuel_weight_history',
     weightDeletions: '@fit_fuel_weight_deletions',
     dailyData: '@fit_fuel_daily_data',
+    /** The targets days had, by date (ADR 0058). */
+    dayTargets: '@fit_fuel_day_targets',
     weekPresets: '@fit_fuel_week_presets',
     /** Followed by a date: each day's slot list is an entry of its own. */
     daySlotsPrefix: '@fit_fuel_dynamic_slots_',

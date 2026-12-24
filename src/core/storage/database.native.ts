@@ -9,6 +9,7 @@ export * from './native/connection';
 export * from './native/profile';
 export * from './native/weight';
 export * from './native/dailyData';
+export * from './native/dayTargets';
 export * from './native/maintenance';
 export * from './native/ingredients';
 export * from './native/dishes';

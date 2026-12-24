@@ -3,6 +3,7 @@ export * from './mealNutrition';
 export * from './plannedMeal';
 export * from './eatenMeal';
 export * from './dailyTargets';
+export * from './dayTargets';
 export * from './activityWeek';
 export * from './shoppingList';
 export * from './planTargets';

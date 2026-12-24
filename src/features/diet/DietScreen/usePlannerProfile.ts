@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
-import { loadUserProfile, getLatestWeight, loadAllDishes, loadAllIngredients, loadWeightHistory, loadDayActivities } from '@core/storage';
+import { loadUserProfile, getLatestWeight, loadAllDishes, loadAllIngredients, loadWeightHistory, loadDayActivities, loadDayTargets } from '@core/storage';
 import type { Dish, ISODate, Ingredient, UserProfile } from '@core/storage/types';
 import { FALLBACK_TARGETS, activeRefeedDays, currentBodyFat, dailyTargets, normalizeProfileSettings } from '@core/calculations';
-import type { DailyTargets, DayActivity } from '@core/calculations';
+import type { DailyTargets, DayActivity, KeptTargets } from '@core/calculations';
 import { createLogger } from '@core/logger';
 import { DEFAULT_WEEK_START_DAY, toLocalISODate, toWeekStartDay } from '@core/utils/dates';
 
@@ -13,12 +13,12 @@ const logger = createLogger('usePlannerProfile');
 export interface PlannerProfile {
     /** The weekday planner weeks start on, 0 = Sunday. */
     weekStartDay: number;
-    /** A day's targets in the current goal phase; they differ with the day's activity (#401). */
+    /** A day's targets: a past day's as they were then (ADR 0058), else those of the current goal phase and the day's activity (#401). */
     targetsOn: (date: ISODate) => DailyTargets;
     /** The cut's refeed days (#446), taken and planned. */
     refeedDays: ISODate[];
-    /** How far off the calorie target still counts as a hit, in kcal. */
-    calorieTolerance: number;
+    /** How far off a day's calorie target still counts as a hit, in kcal; it goes with the day's phase. */
+    calorieToleranceOn: (date: ISODate) => number;
     /** Every dish, for the dish picker. */
     dishes: Dish[];
     /** Every ingredient, for tuning a planned dish. */
@@ -34,6 +34,7 @@ interface LoadedProfile {
     ingredients: Ingredient[];
     /** What the user changed about days' activity. */
     activities: Partial<Record<ISODate, DayActivity>>;
+    keptTargets: KeptTargets;
 }
 
 /**
@@ -43,19 +44,19 @@ interface LoadedProfile {
  * @returns The settings, targets and dishes
  */
 export const usePlannerProfile = (): PlannerProfile => {
-    const [loaded, setLoaded] = useState<LoadedProfile>({ profile: null, weight: null, bodyFat: null, dishes: [], ingredients: [], activities: {} });
+    const [loaded, setLoaded] = useState<LoadedProfile>({ profile: null, weight: null, bodyFat: null, dishes: [], ingredients: [], activities: {}, keptTargets: {} });
 
     useLoadWhenShown(
         useCallback(() => {
             let isActive = true;
             const load = async (): Promise<void> => {
-                const [profile, latest, history, dishes, ingredients, activities] = await Promise.all([
-                    loadUserProfile(), getLatestWeight(), loadWeightHistory(), loadAllDishes(), loadAllIngredients(), loadDayActivities(),
+                const [profile, latest, history, dishes, ingredients, activities, keptTargets] = await Promise.all([
+                    loadUserProfile(), getLatestWeight(), loadWeightHistory(), loadAllDishes(), loadAllIngredients(), loadDayActivities(), loadDayTargets(),
                 ]);
                 // The latest weigh-in wins: the profile's weight is the one given at setup.
                 const weight = latest?.weight ?? profile?.weight ?? null;
                 const bodyFat = currentBodyFat(history, toLocalISODate(new Date()));
-                if (isActive) setLoaded({ profile, weight, bodyFat, dishes, ingredients, activities });
+                if (isActive) setLoaded({ profile, weight, bodyFat, dishes, ingredients, activities, keptTargets });
             };
             load().catch(error => logger.error('Failed to load the planner profile:', error));
             return () => {
@@ -64,16 +65,18 @@ export const usePlannerProfile = (): PlannerProfile => {
         }, []),
     );
 
-    const { profile, weight, bodyFat, dishes, ingredients, activities } = loaded;
+    const { profile, weight, bodyFat, dishes, ingredients, activities, keptTargets } = loaded;
     const settings = normalizeProfileSettings(profile?.settings);
+    const today = toLocalISODate(new Date());
+    const keptOn = (date: ISODate): KeptTargets[ISODate] => (date < today ? keptTargets[date] : undefined);
     const targetsOn = (date: ISODate): DailyTargets =>
-        (profile ? dailyTargets(profile, weight, settings.goalPhase, bodyFat, { date, ...activities[date] }) : { ...FALLBACK_TARGETS });
+        keptOn(date) ?? (profile ? dailyTargets(profile, weight, settings.goalPhase, bodyFat, { date, ...activities[date] }) : { ...FALLBACK_TARGETS });
 
     return {
         weekStartDay: profile ? toWeekStartDay(settings.weekStartDay) : DEFAULT_WEEK_START_DAY,
         targetsOn,
         refeedDays: activeRefeedDays(settings),
-        calorieTolerance: settings.rangeLimiters[settings.goalPhase],
+        calorieToleranceOn: date => settings.rangeLimiters[keptOn(date)?.phase ?? settings.goalPhase],
         dishes,
         ingredients,
     };

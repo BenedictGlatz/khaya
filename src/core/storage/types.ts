@@ -8,7 +8,7 @@
  * never SQLite rows; the M4 sync layer and the M5 MCP server reuse them.
  */
 import type {
-    ActivityHours, MealTuning, Nutrition, OneOffMeal, PlannedDishPortions, PresetMeal, ProfileSettings, RawProfileSettings,
+    ActivityHours, DayTargets, MealTuning, Nutrition, OneOffMeal, PlannedDishPortions, PresetMeal, ProfileSettings, RawProfileSettings,
 } from '@core/calculations';
 
 import type { TrainingStorage } from './trainingStorage';
@@ -347,6 +347,10 @@ export interface StorageBackend extends TrainingStorage {
 
     saveDailyDataToDB: (date: ISODate, data: DailyData) => Promise<boolean>;
     loadAllDailyDataFromDB: () => Promise<Record<ISODate, DailyData>>;
+
+    /** The targets days had (ADR 0058); loaded unchecked. */
+    saveDayTargetsToDB: (records: Record<ISODate, DayTargets>) => Promise<boolean>;
+    loadDayTargetsFromDB: () => Promise<Record<ISODate, unknown>>;
 
     clearAllDataFromDB: () => Promise<boolean>;
     resetDataInDB: (part: DataReset) => Promise<boolean>;
