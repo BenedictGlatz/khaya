@@ -4,14 +4,17 @@ import type { ReactElement } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { countSets, moveItem, planExercise, suggestedRest } from '@core/training';
 import type { Exercise, PlannedExercise, TrainingDay } from '@core/training';
+import { toggleWeekday } from '@core/utils/weekdays';
 import BackButton from '@shared/BackButton';
 import AutoSaveNote from '@shared/AutoSaveNote';
 import Button from '@shared/Button';
 import Card from '@shared/Card';
+import DayChips, { WEEKDAYS_FROM_MONDAY } from '@shared/DayChips';
 import IconButton from '@shared/IconButton';
 import InputField from '@shared/InputField';
 import ScreenHeader from '@shared/ScreenHeader';
 import SectionHeader from '@shared/SectionHeader';
+import SettingHint from '@shared/SettingHint';
 import Tag from '@shared/Tag';
 import { PlusIcon, TrashIcon } from '@shared/icons';
 import { useAutoSave } from '@shared/useAutoSave';
@@ -36,29 +39,32 @@ export interface DayEditorProps {
     onDelete: () => void;
     /** Starts a workout of the day as it is in the form, or goes on with it. */
     onStart: (day: TrainingDay) => void;
+    /** The weekdays the plan's other days are trained on. */
+    takenWeekdays: readonly number[];
     /** Whether a workout of this day is under way. */
     underWay: boolean;
     onClose: () => void;
 }
 
 /**
- * The form of a training day: its name and its exercises in order, with sets, reps and drop sets.
+ * The form of a training day: its name, its weekdays and its exercises in order, with sets, reps and drop sets.
  * It saves itself. Shown in a `PageSheet`, which mounts it afresh each time it opens.
  * @param props - Component props, see {@link DayEditorProps}
  * @returns The form
  */
-const DayEditor = ({ day, catalogue, exerciseById, onSave, onDelete, onStart, underWay, onClose }: DayEditorProps): ReactElement => {
+const DayEditor = ({ day, catalogue, exerciseById, onSave, onDelete, onStart, takenWeekdays, underWay, onClose }: DayEditorProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
     const words = useTrainingWords();
     const [name, setName] = useState(day.name);
     const [exercises, setExercises] = useState<PlannedExercise[]>(day.exercises);
+    const [weekdays, setWeekdays] = useState<readonly number[]>(day.weekdays ?? []);
     const [openId, setOpenId] = useState<string | null>(null);
     const [picking, setPicking] = useState(false);
 
     const hasName = name.trim() !== '';
-    const edited: TrainingDay = { ...day, name: name.trim(), exercises };
+    const edited: TrainingDay = { ...day, name: name.trim(), exercises, weekdays: weekdays.length > 0 ? [...weekdays] : undefined };
     useAutoSave(day.id, hasName ? edited : null, onSave);
 
     const add = (exercise: Exercise): void => setExercises([...exercises, planExercise(exercise.id, exercise.group !== 'other')]);
@@ -90,6 +96,18 @@ const DayEditor = ({ day, catalogue, exerciseById, onSave, onDelete, onStart, un
             </View>
             <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
                 <InputField label={t('name')} value={name} onChangeText={setName} style={styles.flatField} testID="day-name" />
+                <View style={styles.section}>
+                    <SectionHeader title={t('weekdays')} />
+                    <DayChips
+                        role="checkbox"
+                        days={WEEKDAYS_FROM_MONDAY.map(({ value, key }) => ({
+                            value, label: t(`common:weekday_${key}`), marked: takenWeekdays.includes(value) && !weekdays.includes(value), testID: `day-weekday-${key}`,
+                        }))}
+                        selected={weekdays}
+                        onSelect={weekday => setWeekdays(toggleWeekday(weekdays, weekday))}
+                    />
+                    <SettingHint style={styles.hint}>{takenWeekdays.length > 0 ? `${t('weekdaysHint')} ${t('takenHint')}` : t('weekdaysHint')}</SettingHint>
+                </View>
                 <View style={styles.section}>
                     <SectionHeader title={t('exercises')} actionLabel={t('common:add')} onAction={() => setPicking(true)} actionTestID="day-add-exercise" />
                     {exercises.length === 0 ? <Text style={styles.empty}>{t('empty')}</Text> : (
@@ -139,6 +157,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     content: { paddingHorizontal: PAGE_PADDING, paddingBottom: 24 },
     flatField: { marginBottom: 0 },
     section: { marginTop: SECTION_GAP, gap: 12 },
+    hint: { ...TEXT.label, color: colors.textMuted },
     list: { paddingVertical: 4 },
     total: { ...TEXT.secondary, color: colors.textSecondary, textAlign: 'center' },
     empty: { ...TEXT.secondary, color: colors.textSecondary, textAlign: 'center', paddingVertical: 24 },

@@ -10,7 +10,8 @@ import type { SettingsPage } from '@features/settings/settingsPages';
 export type TabParamList = {
     Dashboard: undefined;
     /** The training plan and the exercises (ADR 0049). */
-    Training: undefined;
+    /** With a day: that day of the plan opens (#481). */
+    Training: { dayId?: string } | undefined;
     Diet: undefined;
     Dishes: undefined;
     /** The ingredients and the shopping list, as two views (#448). */

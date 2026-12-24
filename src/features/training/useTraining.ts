@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { buildCatalogue, finishWorkout, openWorkoutOf, restOf, startWorkout, trainingLevel, withDay, withoutExercise } from '@core/training';
+import { activeSplitOf, buildCatalogue, finishWorkout, openWorkoutOf, restOf, startWorkout, trainingLevel, withDay, withoutExercise } from '@core/training';
 import type { BodyPart, Exercise, MuscleFocus, MuscleFocuses, StoredExercise, TrainingDay, TrainingLevel, TrainingSplit, Workout } from '@core/training';
 import exerciseNames from '@core/training/exerciseLibrary.i18n';
 import {
@@ -84,8 +84,7 @@ export const useTraining = (): Training => {
 
     const catalogue = useMemo(() => buildCatalogue(stored, id => t(id), language), [stored, t, language]);
     const exerciseById = useMemo(() => new Map(catalogue.map(exercise => [exercise.id, exercise])), [catalogue]);
-    // The chosen split may have been deleted on another device.
-    const active = splits.find(split => split.id === activeId) ?? splits[0] ?? null;
+    const active = activeSplitOf(splits, activeId);
 
     const addAndChoose = async (split: TrainingSplit): Promise<boolean> => (await saveTrainingSplit(split)) && saveActiveSplitId(split.id);
 

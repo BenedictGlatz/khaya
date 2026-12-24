@@ -27,7 +27,7 @@ import ScreenHeader from '@shared/ScreenHeader';
 import { loadHomeCards } from '@core/storage';
 import { DEFAULT_HOME_CARDS, homeCardRows } from '@core/utils/homeCards';
 import type { HomeCardKey, HomeCards } from '@core/utils/homeCards';
-import { ActivityTile, CaffeineTile, SaunaTile, StressTile, TodayTile, WaterTile, WeightTile } from '@features/dashboard/CompactCards';
+import { ActivityTile, CaffeineTile, SaunaTile, StressTile, TodayTile, TrainingTile, WaterTile, WeightTile } from '@features/dashboard/CompactCards';
 import WaterCard from '@features/dashboard/WaterCard';
 import { useWater } from '@features/dashboard/useWater';
 import StressCard from '@features/dashboard/StressCard';
@@ -38,6 +38,7 @@ import SaunaSheet from '@features/dashboard/SaunaSheet';
 import { useSauna } from '@features/dashboard/useSauna';
 import ActivityCard from '@features/dashboard/ActivityCard';
 import ActivitySheet from '@features/dashboard/ActivitySheet';
+import TrainingCard from '@features/dashboard/TrainingCard';
 import CaffeineCard from '@features/dashboard/CaffeineCard';
 import CaffeineSheet from '@features/dashboard/CaffeineSheet';
 import { useCaffeine } from '@features/dashboard/useCaffeine';
@@ -50,7 +51,7 @@ import TopFade from '@shared/TopFade';
 /**
  * The home screen: a greeting, then the cards the user keeps on Start, in their order
  * (#257): the goal phase, today's meals and what has been eaten, the weight history
- * and the optional water, sauna, stress, caffeine and activity cards. Pulling down reloads everything.
+ * and the optional water, sauna, stress, caffeine, activity and training cards. Pulling down reloads everything.
  * @param props - Screen props from the navigator
  * @returns Rendered dashboard screen
  */
@@ -156,6 +157,8 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                         onPress={() => (activity ? setActivityOpen(true) : navigation.navigate('ProfileSetup'))}
                     />
                 );
+            case 'training':
+                return <TrainingTile key={card} today={today} />;
             case 'phase':
                 return null;
         }
@@ -258,6 +261,8 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                         />
                     </SuctionPiece>
                 );
+            case 'training':
+                return <SuctionPiece key={card}><TrainingCard today={today} /></SuctionPiece>;
             case 'activity':
                 return (
                     <SuctionPiece key={card}>

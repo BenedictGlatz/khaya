@@ -1,0 +1,60 @@
+// Which training belongs to which day of the week (ADR 0057).
+import type { ISODate } from '@core/storage/types';
+import { weekdayOf } from '@core/utils/weekdays';
+import type { TrainingDay, TrainingSplit, Workout } from './types';
+
+const DAYS_IN_WEEK = 7;
+
+/** What a day holds for the training card on Start. */
+export type TodaysTraining =
+    /** There is no plan. */
+    | { kind: 'none' }
+    /** No day of the plan has a weekday. */
+    | { kind: 'unassigned' }
+    | { kind: 'rest'; next: TrainingDay; nextWeekday: number }
+    | { kind: 'planned'; day: TrainingDay }
+    | { kind: 'underWay'; name: string }
+    | { kind: 'done'; name: string };
+
+/**
+ * The split trained at the moment.
+ * @param splits - Every split
+ * @param activeId - The chosen one; it may have been deleted on another device
+ * @returns The chosen split, else the first, or null when there is none
+ */
+export const activeSplitOf = (splits: readonly TrainingSplit[], activeId: string | null): TrainingSplit | null =>
+    splits.find(split => split.id === activeId) ?? splits[0] ?? null;
+
+/**
+ * The day of a split trained on a weekday.
+ * @param split - The split
+ * @param weekday - The weekday as a `Date.getDay()` number
+ * @returns The day, or undefined on a rest day
+ */
+export const trainingDayOn = (split: TrainingSplit, weekday: number): TrainingDay | undefined =>
+    split.days.find(day => day.weekdays?.includes(weekday));
+
+/**
+ * What a day holds: the workout under way or done counts more than the plan.
+ * @param split - The split trained at the moment, or null without one
+ * @param workouts - Every workout, the oldest first
+ * @param openWorkout - The workout under way, or null
+ * @param today - The day
+ * @returns See {@link TodaysTraining}
+ */
+export const todaysTraining = (split: TrainingSplit | null, workouts: readonly Workout[], openWorkout: Workout | null, today: ISODate): TodaysTraining => {
+    if (openWorkout) return { kind: 'underWay', name: openWorkout.dayName };
+    const done = [...workouts].reverse().find(workout => workout.endedAt !== null && workout.date === today);
+    if (done) return { kind: 'done', name: done.dayName };
+    if (!split || split.days.length === 0) return { kind: 'none' };
+
+    const weekday = weekdayOf(today);
+    const day = trainingDayOn(split, weekday);
+    if (day) return { kind: 'planned', day };
+    for (let ahead = 1; ahead < DAYS_IN_WEEK; ahead++) {
+        const nextWeekday = (weekday + ahead) % DAYS_IN_WEEK;
+        const next = trainingDayOn(split, nextWeekday);
+        if (next) return { kind: 'rest', next, nextWeekday };
+    }
+    return { kind: 'unassigned' };
+};

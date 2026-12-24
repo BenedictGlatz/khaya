@@ -5,10 +5,13 @@ import { StyleSheet, Text, View } from 'react-native';
 import { countSets, groupsOfDay } from '@core/training';
 import type { Exercise, TrainingDay } from '@core/training';
 import Card from '@shared/Card';
+import { WEEKDAYS_FROM_MONDAY } from '@shared/DayChips';
 import { ChevronRightIcon } from '@shared/icons';
+import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
+import trainingStrings from '../training.i18n';
 import { useTrainingWords } from '../useTrainingWords';
 
 const NUMBER_CIRCLE = 40;
@@ -24,7 +27,7 @@ export interface TrainingDayCardProps {
 }
 
 /**
- * One day of the split as a row: its number, name, sets, and the muscle groups it trains.
+ * One day of the split as a row: its number, name, sets, weekdays, and the muscle groups it trains.
  * @param props - Component props, see {@link TrainingDayCardProps}
  * @returns The card
  */
@@ -32,13 +35,15 @@ const TrainingDayCard = ({ day, number, exerciseById, onPress }: TrainingDayCard
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const words = useTrainingWords();
+    const { t } = useTranslations(trainingStrings);
+    const weekdays = WEEKDAYS_FROM_MONDAY.filter(({ value }) => day.weekdays?.includes(value)).map(({ key }) => t(`common:weekday_${key}`));
     const groups = groupsOfDay(day.exercises, id => exerciseById.get(id)?.group ?? 'other');
     return (
         <Card compact onPress={onPress} accessibilityRole="button" style={styles.card} testID={`training-day-${number}`}>
             <View style={styles.number}><Text style={styles.numberText}>{number}</Text></View>
             <View style={styles.text}>
                 <Text style={styles.name} numberOfLines={1}>{day.name}</Text>
-                <Text style={styles.detail}>{words.sets(countSets(day.exercises))}</Text>
+                <Text style={styles.detail}>{[words.sets(countSets(day.exercises)), ...(weekdays.length > 0 ? [weekdays.join(', ')] : [])].join(' · ')}</Text>
                 {groups.length > 0 ? <Text style={styles.groups} numberOfLines={1}>{groups.map(words.group).join(' · ')}</Text> : null}
             </View>
             <ChevronRightIcon color={colors.textSecondary} size={20} />
