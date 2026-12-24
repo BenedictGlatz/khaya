@@ -1,4 +1,4 @@
-import { EXPERIENCE_YEARS, HIGHEST_BEST_SETS, bestWeeklySets, experienceYears, isBelowMinimum, minimumWeeklySets, trainingLevel, trainingStart } from './bestSets';
+import { aimsOf, statusOfSets, EXPERIENCE_YEARS, HIGHEST_BEST_SETS, bestWeeklySets, experienceYears, isBelowMinimum, minimumWeeklySets, trainingLevel, trainingStart } from './bestSets';
 
 const TODAY = new Date(2026, 11, 23);
 
@@ -29,6 +29,26 @@ describe('the minimum to keep a muscle', () => {
         expect(isBelowMinimum({ sets: 2, drops: 1 }, 3)).toBe(false);
         expect(isBelowMinimum({ sets: 2.9999, drops: 0 }, 3)).toBe(false);
         expect(isBelowMinimum({ sets: 2.9, drops: 0 }, 3)).toBe(true);
+    });
+});
+
+describe('how well a body part is trained', () => {
+    const chest = aimsOf('chest', 'intermediate');
+
+    it('goes from too few over trained to the best range, which has no upper end here', () => {
+        expect(chest).toEqual({ minimum: 3, best: { min: 8, max: 15 } });
+        expect([0, 2.9, 3, 7.9, 8, 30].map(sets => statusOfSets({ sets, drops: 0 }, chest))).toEqual(['low', 'low', 'trained', 'trained', 'best', 'best']);
+        expect(statusOfSets({ sets: 6, drops: 2 }, chest)).toBe('best');
+    });
+
+    it('asks no more of a beginner\'s strong point than its range does', () => {
+        expect(aimsOf('chest', 'beginner', 'strong')).toEqual({ minimum: 1, best: { min: 1, max: 5 } });
+    });
+
+    it('asks nothing of an optional part', () => {
+        expect(aimsOf('forearms', 'advanced')).toBeNull();
+        expect(statusOfSets({ sets: 0, drops: 0 }, null)).toBe('untrained');
+        expect(statusOfSets({ sets: 1, drops: 0 }, null)).toBe('trained');
     });
 });
 

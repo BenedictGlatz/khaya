@@ -4,7 +4,7 @@ import { openApp, openTab, settled, stored } from './app';
 
 interface StoredSplit { name: string; days: { name: string; weekdays?: number[]; exercises: { exerciseId: string; sets: number; reps: number }[] }[] }
 
-test('an example plan is added in the settings, and its days and exercises are changed', async ({ page }) => {
+test('an example plan is added in the settings, and its days and exercises are changed', async ({ page }, testInfo) => {
     await openApp(page);
     await page.getByTestId('dashboard-settings').click();
     await page.getByTestId('settings-open-data').click();
@@ -25,7 +25,11 @@ test('an example plan is added in the settings, and its days and exercises are c
     await expect(page.getByTestId('screen-profile-setup')).toHaveCount(0);
     await expect(page.getByTestId('screen-training')).toHaveCount(1);
     await expect(page.getByTestId('best-range-note')).toContainText('8–15');
-    await page.getByTestId('weekly-sets-chest').click();
+    // A tap on a muscle of the body opens its row.
+    await page.getByTestId('body-map').scrollIntoViewIfNeeded();
+    await testInfo.attach('body-map', { body: await page.getByTestId('weekly-sets').screenshot(), contentType: 'image/png' });
+    await page.getByTestId('body-front-chest').click();
+    await expect(page.getByTestId('body-chosen')).toHaveText('Chest · 12.8 + 2');
     await page.getByTestId('focus-weak').click();
     // Each leg muscle has a row of its own, and one with too few sets is pointed out.
     await expect(page.getByTestId('weekly-sets-legs')).toHaveCount(0);
@@ -72,7 +76,7 @@ test('an example plan is added in the settings, and its days and exercises are c
 
 interface StoredWorkout { endedAt: string | null; exercises: { exerciseId: string; sets: { kg: number | null; reps: number }[] }[] }
 
-test('a day is trained: weights entered, sets ticked off, left and gone on with, and seen in the progress', async ({ page }) => {
+test('a day is trained: weights entered, sets ticked off, left and gone on with, and seen in the progress', async ({ page }, testInfo) => {
     await openApp(page);
     await page.getByTestId('dashboard-settings').click();
     await page.getByTestId('settings-open-data').click();
@@ -105,6 +109,21 @@ test('a day is trained: weights entered, sets ticked off, left and gone on with,
     expect(workouts[0]?.endedAt).not.toBeNull();
     expect(workouts[0]?.exercises.map(exercise => [exercise.exerciseId, exercise.sets.length])).toEqual([['butterfly', 2]]);
 
+    // It is among the last workouts, with its sets and as the exercise's best set.
+    await page.getByTestId('training-recent-1').click();
+    await settled(page.getByTestId('workout-log-1-sets'));
+    await expect(page.getByTestId('workout-log-1-sets')).toContainText('42.5 kg');
+    await testInfo.attach('workout-log', { body: await page.screenshot(), contentType: 'image/png' });
+    await page.getByTestId('workout-log-close').click();
+    await expect(page.getByTestId('workout-log')).toHaveCount(0);
+    await page.getByTestId('training-exercises').click();
+    await settled(page.getByTestId('exercise-butterfly'));
+    await page.getByTestId('exercise-butterfly').click();
+    await expect(page.getByTestId('progress-best')).toContainText('42.5 kg');
+    await page.getByTestId('exercise-form-back').click();
+    await page.getByTestId('exercise-library-close').click();
+    await expect(page.getByTestId('exercise-library')).toHaveCount(0);
+
     // The next workout knows the last one.
     await page.getByTestId('training-day-3').click();
     await settled(page.getByTestId('day-start'));
@@ -112,6 +131,18 @@ test('a day is trained: weights entered, sets ticked off, left and gone on with,
     await settled(page.getByTestId('workout-butterfly-1-kg'));
     await expect(page.getByTestId('workout-butterfly-1-kg')).toHaveValue('42.5');
     await expect(page.getByTestId('workout-butterfly-last')).toContainText('42.5 kg');
+
+    // A deleted workout is gone from the list and the storage.
+    await page.getByTestId('workout-end').click();
+    await page.getByTestId('alert-confirm').click();
+    await expect(page.getByTestId('screen-workout')).toHaveCount(0);
+    await page.getByTestId('training-all-workouts').click();
+    await settled(page.getByTestId('workout-log-1'));
+    await page.getByTestId('workout-log-1').click();
+    await page.getByTestId('workout-log-1-delete').click();
+    await page.getByTestId('alert-confirm').click();
+    await expect(page.getByTestId('workout-log-1')).toHaveCount(0);
+    expect(await stored(page, '@fit_fuel_workouts')).toEqual({});
 });
 
 test('a day gets today as its weekday, and the card and the tile on Start open it (#481)', async ({ page }, testInfo) => {

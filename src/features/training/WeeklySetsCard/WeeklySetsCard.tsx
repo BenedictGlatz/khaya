@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
-import { HIGHEST_BEST_SETS, bestWeeklySets, isBelowMinimum, isOptionalPart, minimumWeeklySets } from '@core/training';
+import { HIGHEST_BEST_SETS, aimsOf, bestWeeklySets, minimumWeeklySets, statusOfSets } from '@core/training';
 import type { BodyPart, MuscleFocus, MuscleFocuses, PartSets, TrainingLevel } from '@core/training';
 import Card from '@shared/Card';
 import SettingHint from '@shared/SettingHint';
@@ -13,6 +13,7 @@ import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
+import BodyMap from '../BodyMap';
 import FocusPicker from '../FocusPicker';
 import focusStrings from '../FocusPicker/FocusPicker.i18n';
 import SetsRow from '../SetsRow';
@@ -36,7 +37,7 @@ export interface WeeklySetsCardProps {
 }
 
 /**
- * How many sets each muscle group and each part of the legs gets in a week, with a line at the minimum that
+ * How many sets each muscle group and each part of the legs gets in a week: on a coloured body, and as rows with a line at the minimum that
  * keeps it and a frame around the range that builds muscle best for the user's level. A tap on a row
  * shows its muscles, and whether it is a weak or strong point. What line, frame and shares mean is
  * explained only while the user has the hints switched on.
@@ -87,20 +88,17 @@ const WeeklySetsCard = ({ parts, level, focuses, onFocus, onOpenProfile }: Weekl
                 <Text style={styles.muscle}>{words.shortSets(muscle)}</Text>
             </View>
         )) : null;
-        if (isOptionalPart(part)) return <SetsRow key={part} {...row}>{breakdown}</SetsRow>;
-
         const focus = focuses[part];
-        const range = bestWeeklySets(level, focus);
-        // A strong point of a beginner grows from the first set on.
-        const partMinimum = Math.min(minimum, range.min);
+        const aims = aimsOf(part, level, focus);
+        if (!aims) return <SetsRow key={part} {...row}>{breakdown}</SetsRow>;
         return (
             <SetsRow
                 key={part}
                 {...row}
                 mark={focus && focusWord(focus)}
-                range={range}
-                minimum={partMinimum}
-                warning={isBelowMinimum(count, partMinimum) ? t('tooFew') : undefined}
+                range={aims.best}
+                minimum={aims.minimum}
+                warning={statusOfSets(count, aims) === 'low' ? t('tooFew') : undefined}
             >
                 {breakdown}
                 <FocusPicker focus={focus} onChange={next => onFocus(part, next)} />
@@ -110,6 +108,11 @@ const WeeklySetsCard = ({ parts, level, focuses, onFocus, onOpenProfile }: Weekl
 
     return (
         <Card style={styles.card} testID="weekly-sets">
+            <BodyMap
+                parts={parts.map(count => ({ ...count, status: statusOfSets(count, aimsOf(count.part, level, focuses[count.part])) }))}
+                selected={openPart}
+                onSelect={part => setOpenPart(openPart === part ? null : part)}
+            />
             {parts.map(renderPart)}
             <SettingHint style={styles.note} testID="minimum-note">{t('minimum', { sets: minimum })}</SettingHint>
             <SettingHint style={styles.note} testID="best-range-note">{t(level ?? 'unknown', { ...bestWeeklySets(level) })} {t('optional')}</SettingHint>

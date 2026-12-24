@@ -229,6 +229,44 @@ export const progressOf = (history: readonly Workout[], exerciseId: string): Pro
         }];
     });
 
+/** A set with the day it was done. */
+export interface BestSet {
+    date: string;
+    set: LoggedSet;
+}
+
+/**
+ * The best set of an exercise: the heaviest one, of those the one with the most reps; with bodyweight only
+ * the one with the most reps.
+ * @param points - Its progress, the oldest first
+ * @returns The set and when it was done first, or null when it was never trained
+ */
+export const bestSetOf = (points: readonly ProgressPoint[]): BestSet | null => {
+    let best: BestSet | null = null;
+    for (const { date, sets } of points) {
+        for (const set of sets) {
+            const ahead = best === null ? 1 : (set.kg ?? 0) - (best.set.kg ?? 0) || set.reps - best.set.reps;
+            if (ahead > 0) best = { date, set };
+        }
+    }
+    return best;
+};
+
+/**
+ * The workouts that are over, for looking back at them.
+ * @param workouts - Every workout, the oldest first
+ * @returns The ended ones, the latest first
+ */
+export const pastWorkouts = (workouts: readonly Workout[]): Workout[] => workouts.filter(workout => workout.endedAt !== null).reverse();
+
+/**
+ * How long a workout took, from its start to its last set.
+ * @param workout - The workout
+ * @returns Whole minutes, at least 1; 0 while it is under way
+ */
+export const workoutMinutes = (workout: Pick<Workout, 'startedAt' | 'endedAt'>): number =>
+    (workout.endedAt === null ? 0 : Math.max(1, Math.round((new Date(workout.endedAt).getTime() - new Date(workout.startedAt).getTime()) / 60000)));
+
 /**
  * What to draw for an exercise at first: the weight, or the reps when it was always done with bodyweight.
  * @param points - Its progress

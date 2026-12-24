@@ -1,9 +1,9 @@
 import React from 'react';
 import { act, fireEvent, render, waitFor, within } from '@testing-library/react-native';
-import { deleteExercise, loadActiveSplitId, loadStoredExercises, loadTrainingSplits, loadUserProfile, saveActiveSplitId, saveExercise, saveMuscleFocuses, saveTrainingSplit, saveWorkout } from '@core/storage';
+import { deleteExercise, deleteWorkout, loadActiveSplitId, loadStoredExercises, loadTrainingSplits, loadUserProfile, loadWorkouts, saveActiveSplitId, saveExercise, saveMuscleFocuses, saveTrainingSplit, saveWorkout } from '@core/storage';
 import type { UserProfile } from '@core/storage/types';
 import { trainingStart } from '@core/training';
-import type { TrainingSplit } from '@core/training';
+import type { TrainingSplit, Workout } from '@core/training';
 import type { RootScreenProps } from '@navigation/types';
 import { setAlertPresenter } from '@core/utils/confirmAlert';
 import type { AlertRequest } from '@core/utils/confirmAlert';
@@ -42,6 +42,28 @@ describe('TrainingScreen', () => {
         expect(navigation.setParams).toHaveBeenCalledWith({ dayId: undefined });
         fireEvent.press(getByTestId('day-weekday-mon'));
         await waitFor(() => expect(lastSaved()?.days.map(day => day.weekdays)).toEqual([[1], [4]]));
+    });
+
+    it('lists the last three workouts, and all of them with their sets, where one is deleted (#486)', async () => {
+        const workout = (day: number): Workout => ({
+            id: `w${day}`, date: `2026-12-0${day}`, startedAt: `2026-12-0${day}T18:00:00.000Z`, endedAt: `2026-12-0${day}T18:45:00.000Z`, dayId: 'd1', dayName: `Push ${day}`,
+            exercises: [{ id: 'e1', exerciseId: 'squat', name: 'Squat', rest: 180, sets: [{ kg: 80, reps: 8, at: 60 }] }],
+        });
+        jest.mocked(loadWorkouts).mockResolvedValue([1, 2, 3, 4].map(workout));
+        let asked: AlertRequest | undefined;
+        setAlertPresenter(request => { asked = request; });
+        const { findByTestId, getByTestId, queryByTestId } = open();
+        expect(within(await findByTestId('training-recent-1')).getByText('Push 4')).toBeTruthy();
+        expect(queryByTestId('training-recent-4')).toBeNull();
+        fireEvent.press(getByTestId('training-recent-2'));
+        expect(within(await findByTestId('workout-log-2-sets')).getByText('Squat')).toBeTruthy();
+        expect(getByTestId('workout-log-4')).toBeTruthy();
+        fireEvent.press(getByTestId('workout-log-2-delete'));
+        expect(deleteWorkout).not.toHaveBeenCalled();
+        await act(async () => { asked?.onConfirm?.(); });
+        expect(deleteWorkout).toHaveBeenCalledWith('w3');
+        setAlertPresenter(null);
+        jest.mocked(loadWorkouts).mockResolvedValue([]);
     });
 
     it('starts with an empty plan and makes it the active one', async () => {

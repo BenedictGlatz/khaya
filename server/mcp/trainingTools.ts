@@ -6,7 +6,7 @@
  */
 import { PLANNED_EXERCISE_LIMITS } from '@core/constants';
 import {
-    REST_LIMITS, activeSplitOf, bestWeeklySets, buildCatalogue, createTrainingId, isOptionalPart, minimumWeeklySets, restOf, trainingLevel, weeklySets,
+    REST_LIMITS, activeSplitOf, aimsOf, buildCatalogue, createTrainingId, restOf, trainingLevel, weeklySets,
 } from '@core/training';
 import type { Exercise, MuscleFocuses, PlannedExercise, StoredExercise, TrainingDay, TrainingLevel, TrainingSplit, Workout } from '@core/training';
 import { EXERCISE_NAMES } from '@core/training/exerciseNames';
@@ -86,9 +86,8 @@ const describePlan = (plan: TrainingSplit, exercises: ReadonlyMap<string, Exerci
     })),
     weeklySets: weeklySets(plan, id => exercises.get(id)?.muscles ?? {}).map(({ part, sets, drops }) => {
         const count = { bodyPart: part, sets: toTenth(sets + drops) };
-        if (isOptionalPart(part)) return { ...count, optional: true };
-        const best = bestWeeklySets(level, focuses[part]);
-        return { ...count, minimum: Math.min(minimumWeeklySets(level), best.min), best, ...(focuses[part] ? { focus: focuses[part] } : {}) };
+        const aims = aimsOf(part, level, focuses[part]);
+        return aims ? { ...count, ...aims, ...(focuses[part] ? { focus: focuses[part] } : {}) } : { ...count, optional: true };
     }),
 });
 

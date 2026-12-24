@@ -1,7 +1,7 @@
 import { formatRest, restOf, suggestedRest } from './rest';
 import type { TrainingDay, Workout } from './types';
 import {
-    countDoneSets, finishWorkout, lastSetsOf, mainMetric, openWorkoutOf, progressOf, restEndsAt, startWorkout, withSetAdded, withSetChanged, withSetRemoved, withSetToggled,
+    bestSetOf, countDoneSets, finishWorkout, lastSetsOf, mainMetric, openWorkoutOf, pastWorkouts, progressOf, restEndsAt, startWorkout, withSetAdded, withSetChanged, withSetRemoved, withSetToggled, workoutMinutes,
 } from './workouts';
 
 const START = new Date(2026, 11, 23, 18, 0);
@@ -91,6 +91,29 @@ describe('finishing and looking back', () => {
         expect(points.map(({ date, kg, reps }) => [date, kg, reps])).toEqual([['2026-12-01', 60, 9], ['2026-12-08', 65, 7]]);
         expect(mainMetric(points)).toBe('kg');
         expect(mainMetric(progressOf([past('2026-12-01', null, [8])], 'squat'))).toBe('reps');
+    });
+});
+
+describe('looking back', () => {
+    const bestOf = (...history: Workout[]) => bestSetOf(progressOf(history, 'squat'));
+
+    it('takes the heaviest set, then the most reps, then the first time', () => {
+        const best = bestOf(past('2026-12-01', 60, [12]), past('2026-12-08', 80, [5, 6]), past('2026-12-15', 80, [6]));
+        expect(best).toMatchObject({ date: '2026-12-08', set: { kg: 80, reps: 6 } });
+    });
+
+    it('goes by the reps with bodyweight only', () => {
+        expect(bestOf(past('2026-12-01', null, [8, 10]), past('2026-12-08', null, [9]))).toMatchObject({ date: '2026-12-01', set: { kg: null, reps: 10 } });
+        expect(bestOf()).toBeNull();
+    });
+
+    it('lists what is over, the latest first, with its length', () => {
+        const first = past('2026-12-01', 60, [8]);
+        const second = past('2026-12-08', 60, [8]);
+        expect(pastWorkouts([first, second, start()]).map(workout => workout.id)).toEqual(['2026-12-08', '2026-12-01']);
+        expect(workoutMinutes(first)).toBe(60);
+        expect(workoutMinutes({ startedAt: first.startedAt, endedAt: first.startedAt })).toBe(1);
+        expect(workoutMinutes(start())).toBe(0);
     });
 });
 

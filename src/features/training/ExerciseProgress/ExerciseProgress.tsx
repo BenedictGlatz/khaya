@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
-import { mainMetric } from '@core/training';
+import { bestSetOf, mainMetric } from '@core/training';
 import type { ProgressMetric, ProgressPoint } from '@core/training';
 import { formatDayMonthYear, fromLocalISODate } from '@core/utils/dates';
 import SegmentedControl from '@shared/SegmentedControl';
@@ -32,7 +32,7 @@ export interface ExerciseProgressProps {
 
 /**
  * How an exercise went over time: the heaviest weight of each workout as a curve, or the most reps, which is
- * all there is with bodyweight only; and the sets of the last workouts as a list.
+ * all there is with bodyweight only; the best set, and the sets of the last workouts as a list.
  * @param props - Component props, see {@link ExerciseProgressProps}
  * @returns The chart and the list
  */
@@ -45,6 +45,7 @@ const ExerciseProgress = ({ points }: ExerciseProgressProps): ReactElement => {
     const [width, setWidth] = useState(0);
     const main = mainMetric(points);
     const metric = chosen ?? main;
+    const best = bestSetOf(points);
 
     const dateOf = (point: ProgressPoint | undefined): string => (point ? formatDayMonthYear(fromLocalISODate(point.date)) : '');
     const axisText = { fontSize: AXIS_FONT_SIZE, fill: colors.textMuted, fontFamily: FONT_FAMILY.body700 };
@@ -88,6 +89,11 @@ const ExerciseProgress = ({ points }: ExerciseProgressProps): ReactElement => {
                     {width > 0 ? renderChart() : <View style={styles.placeholder} />}
                 </>
             ) : <Text style={styles.caption}>{t('onlyOne')}</Text>}
+            {best ? (
+                <Text style={styles.best} testID="progress-best">
+                    {t('best', { set: words.loggedSets([best.set]), date: formatDayMonthYear(fromLocalISODate(best.date)) })}
+                </Text>
+            ) : null}
             {points.slice(-LISTED).reverse().map(point => (
                 <View key={point.workoutId} style={styles.row}>
                     <Text style={styles.date}>{dateOf(point)}</Text>
@@ -101,6 +107,7 @@ const ExerciseProgress = ({ points }: ExerciseProgressProps): ReactElement => {
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     container: { gap: 10 },
     placeholder: { height: HEIGHT },
+    best: { ...TEXT.link, color: colors.primaryText },
     caption: { ...TEXT.label, color: colors.textMuted },
     row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
     date: { ...TEXT.secondary, color: colors.textSecondary },
