@@ -1,0 +1,145 @@
+/**
+ * @jest-environment node
+ */
+// Claude's tools for the training: plans with their weekly sets, exercises and the log (#485).
+import type { TrainingSplit, Workout } from '@core/training';
+import { sqliteD1 } from '../sqliteD1.test-helper';
+import { ensureSchema } from '../schema';
+import { pushRecords } from '../sync';
+import type { SyncRecordIn } from '../sync';
+import { ToolInputError } from './toolInput';
+import { deleteTrainingPlan, getTrainingPlans, getWorkouts, listExercises, saveTrainingPlan } from './trainingTools';
+import { DATA_KEYS, WHOLE_ENTRY, readParts } from './userRecords';
+import type { ToolContext } from './userRecords';
+
+const ME = 'me@example.org';
+const NOW = Date.UTC(2026, 11, 20, 12);
+const stored = (key: string, part: string, value: unknown): SyncRecordIn => ({ key, part, value: JSON.stringify(value), updatedAt: 1000 });
+
+const plan: TrainingSplit = {
+    id: 'plan', name: 'Hybrid', createdAt: '2026-12-01T10:00:00.000Z',
+    days: [
+        { id: 'push', name: 'Push', weekdays: [1, 4], exercises: [{ id: 'e1', exerciseId: 'butterfly', sets: 4, reps: 10, drops: 1, restSeconds: 90 }] },
+        { id: 'legs', name: 'Legs', weekdays: [2], exercises: [{ id: 'e2', exerciseId: 'legExtensionMachine', sets: 3, reps: 12, drops: 0 }] },
+    ],
+};
+const workout = (id: string, date: string): Workout => ({
+    id, date, startedAt: `${date}T18:00:00.000Z`, endedAt: `${date}T19:00:00.000Z`, dayId: 'push', dayName: 'Push',
+    exercises: [
+        { id: 'e1', exerciseId: 'butterfly', name: 'Butterfly', rest: 90, sets: [{ kg: 50, reps: 10, at: 60 }, { kg: 40, reps: 8, at: 90, drop: true }, { kg: 50, reps: 9, at: null }] },
+        { id: 'e3', exerciseId: 'pushups', name: 'Push-ups', rest: 90, sets: [{ kg: null, reps: 20, at: 200 }] },
+    ],
+});
+
+let context: ToolContext;
+beforeEach(async () => {
+    const db = sqliteD1();
+    await ensureSchema(db);
+    context = { db, user: ME, now: () => NOW };
+    await pushRecords(db, ME, [
+        stored(DATA_KEYS.trainingPlans, 'plan', plan),
+        stored(DATA_KEYS.exercises, 'own-1', { id: 'own-1', name: 'My pull', muscles: { lats: 1 } }),
+        stored(DATA_KEYS.workouts, 'w2', workout('w2', '2026-12-18')),
+        stored(DATA_KEYS.workouts, 'w1', workout('w1', '2026-12-10')),
+        stored(DATA_KEYS.workouts, 'old', workout('old', '2026-10-01')),
+        stored(DATA_KEYS.profile, WHOLE_ENTRY, { settings: { trainingSince: '2025-01-01' } }),
+        stored(DATA_KEYS.muscleFocus, WHOLE_ENTRY, { chest: 'weak' }),
+    ]);
+});
+
+const savedPlans = async (): Promise<TrainingSplit[]> => [...(await readParts(context, DATA_KEYS.trainingPlans)).values()] as TrainingSplit[];
+const activeId = async (): Promise<unknown> => (await readParts(context, DATA_KEYS.activePlan)).get(WHOLE_ENTRY);
+
+describe('get_training_plans', () => {
+    it('shows the days by weekday name and the weekly sets beside what the level and focus ask for', async () => {
+        const answer = await getTrainingPlans(context);
+        expect(answer).toMatchObject({
+            activePlanId: 'plan',
+            trainingLevel: 'intermediate',
+            plans: [{ planId: 'plan', name: 'Hybrid', days: [
+                { dayId: 'push', weekdays: ['mon', 'thu'], exercises: [{ exerciseId: 'butterfly', name: 'Butterfly', sets: 4, reps: 10, drops: 1, restSeconds: 90 }] },
+                { dayId: 'legs', weekdays: ['tue'], exercises: [{ name: 'Leg extension (machine)', germanName: 'Beinstrecker (Maschine)', restSeconds: 120 }] },
+            ] }],
+        });
+        const { weeklySets } = (answer as { plans: { weeklySets: { bodyPart: string }[] }[] }).plans[0]!;
+        expect(weeklySets.find(count => count.bodyPart === 'chest')).toEqual({ bodyPart: 'chest', sets: 5, minimum: 3, best: { min: 12, max: 20 }, focus: 'weak' });
+        expect(weeklySets.find(count => count.bodyPart === 'forearms')).toEqual({ bodyPart: 'forearms', sets: 0, optional: true });
+    });
+
+    it('answers without any plan', async () => {
+        expect(await getTrainingPlans({ ...context, user: 'new@example.org' })).toEqual({ activePlanId: null, trainingLevel: 'unknown', plans: [] });
+    });
+});
+
+it('list_exercises names the library in both languages, and the user\'s own', async () => {
+    const { exercises } = (await listExercises(context)) as { exercises: { exerciseId: string }[] };
+    expect(exercises.find(item => item.exerciseId === 'squat')).toMatchObject({ name: 'Squat', germanName: 'Kniebeugen', group: 'legs' });
+    expect(exercises.find(item => item.exerciseId === 'own-1')).toEqual({ exerciseId: 'own-1', name: 'My pull', group: 'back', muscles: { lats: 1 }, own: true });
+});
+
+describe('save_training_plan', () => {
+    it('creates a plan, and activates it only when asked', async () => {
+        const args = { name: 'New', days: [{ name: 'Pull', weekdays: ['fri', 'mon'], exercises: [{ exerciseId: 'own-1', sets: 3, reps: 8 }] }] };
+        await saveTrainingPlan(context, args);
+        const created = (await savedPlans()).find(item => item.name === 'New');
+        expect(created?.days[0]).toMatchObject({ name: 'Pull', weekdays: [1, 5], exercises: [{ exerciseId: 'own-1', sets: 3, reps: 8, drops: 0 }] });
+        expect(created?.days[0]?.exercises[0]).not.toHaveProperty('restSeconds');
+        expect(await activeId()).toBeUndefined();
+
+        await saveTrainingPlan(context, { ...args, planId: created?.id, activate: true });
+        expect(await savedPlans()).toHaveLength(2);
+        expect(await activeId()).toBe(created?.id);
+    });
+
+    it('keeps ids, weekdays and rests of what stays, and gives a named weekday to its new day', async () => {
+        await saveTrainingPlan(context, { planId: 'plan', name: 'Hybrid', days: [
+            { dayId: 'push', name: 'Push', exercises: [{ exerciseId: 'butterfly', sets: 5, reps: 10 }] },
+            { name: 'Arms', weekdays: ['thu'], exercises: [] },
+        ] });
+        const [saved] = await savedPlans();
+        expect(saved?.createdAt).toBe(plan.createdAt);
+        expect(saved?.days).toEqual([
+            { id: 'push', name: 'Push', weekdays: [1], exercises: [{ id: 'e1', exerciseId: 'butterfly', sets: 5, reps: 10, drops: 0, restSeconds: 90 }] },
+            { id: expect.any(String), name: 'Arms', weekdays: [4], exercises: [] },
+        ]);
+    });
+
+    const day = { name: 'A', exercises: [] };
+    it.each([
+        ['an unknown plan', { planId: 'gone', name: 'X', days: [] }],
+        ['an unknown day', { planId: 'plan', name: 'X', days: [{ ...day, dayId: 'gone' }] }],
+        ['a day given twice', { planId: 'plan', name: 'X', days: [{ ...day, dayId: 'push' }, { ...day, dayId: 'push' }] }],
+        ['a weekday on two days', { name: 'X', days: [{ ...day, weekdays: ['mon'] }, { ...day, weekdays: ['mon'] }] }],
+        ['an unknown weekday', { name: 'X', days: [{ ...day, weekdays: ['Montag'] }] }],
+        ['an unknown exercise', { name: 'X', days: [{ name: 'A', exercises: [{ exerciseId: 'gone', sets: 3, reps: 8 }] }] }],
+        ['half a set', { name: 'X', days: [{ name: 'A', exercises: [{ exerciseId: 'squat', sets: 2.5, reps: 8 }] }] }],
+    ])('refuses %s and saves nothing', async (_what, args) => {
+        await expect(saveTrainingPlan(context, args)).rejects.toThrow(ToolInputError);
+        expect(await savedPlans()).toEqual([plan]);
+    });
+});
+
+it('delete_training_plan removes the plan and leaves the log', async () => {
+    expect(await deleteTrainingPlan(context, { planId: 'plan' })).toEqual({ deleted: 'Hybrid' });
+    expect(await savedPlans()).toEqual([]);
+    expect((await readParts(context, DATA_KEYS.workouts)).size).toBe(3);
+});
+
+describe('get_workouts', () => {
+    it('gives the last weeks\' workouts with the sets that were done', async () => {
+        const answer = (await getWorkouts(context, {})) as { from: string; workouts: { date: string; exercises: unknown[] }[] };
+        expect(answer.from).toBe('2026-11-23');
+        expect(answer.workouts.map(item => item.date)).toEqual(['2026-12-10', '2026-12-18']);
+        expect(answer.workouts[0]?.exercises).toEqual([
+            { exerciseId: 'butterfly', name: 'Butterfly', sets: [{ kg: 50, reps: 10 }, { kg: 40, reps: 8, drop: true }] },
+            { exerciseId: 'pushups', name: 'Push-ups', sets: [{ kg: null, reps: 20 }] },
+        ]);
+    });
+
+    it('can be asked for a range and one exercise', async () => {
+        const { workouts } = (await getWorkouts(context, { from: '2026-09-01', to: '2026-10-31', exerciseId: 'pushups' })) as { workouts: { exercises: unknown[] }[] };
+        expect(workouts).toHaveLength(1);
+        expect(workouts[0]?.exercises).toHaveLength(1);
+        await expect(getWorkouts(context, { from: '2026-10-02', to: '2026-10-01' })).rejects.toThrow(ToolInputError);
+    });
+});

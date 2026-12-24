@@ -16,6 +16,7 @@ import { MAX_DELETED_DISHES, deleteDishes } from './dishTools';
 import { SECTION_TOOLS } from './sectionTools';
 import { DISH_IMAGE_TOOLS } from './dishImageTools';
 import { SHOPPING_TOOLS } from './shoppingTools';
+import { TRAINING_TOOLS } from './trainingTools';
 import { TARGET_TOOLS, withTargetChecks } from './targetTools';
 import { DATE, GRAMS_PER_100G, INGREDIENT_LINES, NO_ARGUMENTS, SLOT, WEEK_START } from './toolSchemas';
 import type { Tool } from './toolSchemas';
@@ -394,4 +395,5 @@ export const TOOLS: readonly Tool[] = withTargetChecks([
     ...SECTION_TOOLS,
     ...SHOPPING_TOOLS,
     ...DISH_IMAGE_TOOLS,
+    ...TRAINING_TOOLS,
 ]);
