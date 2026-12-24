@@ -3,7 +3,8 @@
  * the Access login and stays local-only (ADR 0013, ADR 0016). Same names as
  * cloudSync.web.ts, so the app calls them without asking for the platform.
  */
-import { keepEatenMeals } from '@core/storage';
+import { AppState } from 'react-native';
+import { keepDayTargets, keepEatenMeals } from '@core/storage';
 import type { SyncSnapshot } from './syncTypes';
 
 /** What a screen learns when the sync changed the data on this device. */
@@ -50,11 +51,13 @@ export const syncNow = async (_options: { replaceDeviceData?: boolean } = {}): P
 export const replaceDeviceDataWithAccount = async (): Promise<void> => undefined;
 
 /**
- * Syncs nothing; it only gives meals eaten before there were records theirs,
- * as the web app does after a sync (ADR 0055).
- * @returns A function that does nothing
+ * Syncs nothing; it only does what the web app does after a sync: gives meals eaten before there were
+ * records theirs (ADR 0055), and keeps the day's targets (ADR 0058) now and whenever the app comes or goes.
+ * @returns A function that stops it
  */
 export const startCloudSync = (): (() => void) => {
     void keepEatenMeals();
-    return nothing;
+    void keepDayTargets();
+    const appState = AppState.addEventListener('change', () => { void keepDayTargets(); });
+    return () => appState.remove();
 };

@@ -9,6 +9,7 @@ export { ensureDbInitialized } from './api/ensureDb';
 export * from './api/profile';
 export * from './api/weight';
 export * from './api/dailyData';
+export * from './api/dayTargets';
 export * from './api/maintenance';
 export * from './api/preferences';
 export * from './api/homeCards';

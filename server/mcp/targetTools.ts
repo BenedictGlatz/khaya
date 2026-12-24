@@ -7,7 +7,7 @@
  * every tool that changes a day's meals, so it can fix a day before it says
  * the plan is done.
  */
-import { activeActivityWeek, checkDayAgainstTargets, dailyTargets, normalizeProfileSettings, readActivityHours, readDayType } from '@core/calculations';
+import { activeActivityWeek, checkDayAgainstTargets, dailyTargets, normalizeProfileSettings, readActivityHours, readDayTargets, readDayType } from '@core/calculations';
 import type { DailyTargets, DayTargetCheck, DayType, GoalPhase } from '@core/calculations';
 import { PLAN_CALORIE_TOLERANCE } from '@core/constants';
 import type { ISODate, UserProfile } from '@core/storage/types';
@@ -35,7 +35,7 @@ export interface UserTargets {
     goalPhase: GoalPhase;
     /** On the average day of the week. */
     targets: DailyTargets;
-    /** On a given day; it differs from the average only while the user's weekdays differ (#401). */
+    /** On a given day: a past day's as they were then (ADR 0058); else it differs from the average only while the user's weekdays differ (#401). */
     targetsOn: (date: ISODate) => DailyTargets;
     /** The kind of each weekday from Sunday on, or null while every day is the same. */
     weekdayTypes: readonly DayType[] | null;
@@ -55,14 +55,17 @@ export interface UserTargets {
  * @returns The targets
  */
 export const loadTargets = async (context: ToolContext): Promise<UserTargets> => {
-    const [profileParts, body, days] = await Promise.all([
-        readParts(context, DATA_KEYS.profile), currentBody(context), readParts(context, DATA_KEYS.dailyData),
+    const [profileParts, body, days, keptTargets] = await Promise.all([
+        readParts(context, DATA_KEYS.profile), currentBody(context), readParts(context, DATA_KEYS.dailyData), readParts(context, DATA_KEYS.dayTargets),
     ]);
     const stored = profileParts.get(WHOLE_ENTRY);
     const profile = isObject(stored) ? (stored as unknown as UserProfile) : null;
     const settings = normalizeProfileSettings(profile?.settings);
     const weight = body.weight ?? profile?.weight ?? null;
+    const today = toLocalISODate(new Date(context.now()));
     const targetsOn = (date: ISODate): DailyTargets => {
+        const kept = date < today ? readDayTargets(keptTargets.get(date)) : null;
+        if (kept) return kept;
         const day = days.get(date);
         const changed = isObject(day) ? { type: readDayType(day.dayType), hours: readActivityHours(day.activityHours) } : {};
         return dailyTargets(profile, weight, settings.goalPhase, body.bodyFat, { date, ...changed });

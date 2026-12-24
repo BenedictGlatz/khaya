@@ -19,6 +19,7 @@ const USER_DATA_TABLES = [
     'dynamic_slots',
     'app_settings',
     'daily_data',
+    'day_targets',
     'weight_history',
     'weight_deletions',
     'user_activities',

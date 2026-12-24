@@ -9,6 +9,7 @@ export * from './web/keys';
 export * from './web/profile';
 export * from './web/weight';
 export * from './web/dailyData';
+export * from './web/dayTargets';
 export * from './web/maintenance';
 export * from './web/ingredients';
 export * from './web/dishes';

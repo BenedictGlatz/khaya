@@ -101,7 +101,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **1835 tests across 321 suites, all passing.** A drop in that count means a test file
+Test baseline: **1843 tests across 325 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -172,7 +172,7 @@ props with `RootScreenProps<'Diet'>`.
 src/core/storage/
   storage.ts             the only API the app calls  ->  import from '@core/storage'
      ↓ imports './database'
-  database.native.ts     iOS + Android — expo-sqlite, 17 tables
+  database.native.ts     iOS + Android — expo-sqlite, 18 tables
   database.web.ts        web — IndexedDB, key-value, through entryStore.web.ts (ADR 0056)
   types.ts               the contract: domain types + the StorageBackend interface
   database.d.ts          what './database' means to TypeScript: exactly StorageBackend
@@ -199,7 +199,7 @@ ingredients by joining `meal_plans → dishes → dish_ingredients → ingredien
 the same API over key-value blobs. A query that is one line of SQL on native can be a full
 load-and-filter on web.
 
-The 17 tables: `user_profile`, `user_activities`, `weight_history`, `weight_deletions`, `daily_data`, `ingredients`,
+The 18 tables: `user_profile`, `user_activities`, `weight_history`, `weight_deletions`, `daily_data`, `day_targets`, `ingredients`,
 `dishes`, `dish_ingredients`, `meal_plans`, `meal_plan_tuning`, `week_presets`, `week_preset_days`, `dynamic_slots`,
 `app_settings`, `training_splits`, `exercises` and `workouts` (one JSON text by id, [ADR 0049](docs/adr/0049-training-plans-and-sets-per-muscle.md), [ADR 0054](docs/adr/0054-workouts-are-logged-on-their-own.md)), plus indexes. Schema changes go in the `CREATE TABLE IF NOT EXISTS` block, and
 column additions to existing tables go through an `ensure*Schema()` migration helper (see

@@ -99,6 +99,7 @@ not bring it back, [ADR 0028](../adr/0028-weigh-ins-keep-their-source-and-deleti
 stress level and caffeine, `waterGlasses`, `stressLevel` and `caffeineIntakes`, among its tracking data,
 the sauna, `saunaDay` and `saunaSession`, [ADR 0044](../adr/0044-sauna-as-its-own-card.md),
 and what the user changed about its activity, `dayType` and `activityHours`, [ADR 0042](../adr/0042-todays-activity-and-the-water-goal.md)),
+`day_targets` (the targets each day had, [ADR 0058](../adr/0058-a-day-keeps-its-targets.md)),
 `training_splits` and `exercises` (a JSON text by id, ADR 0049), `workouts` (the same, each a copy of its day, [ADR 0054](../adr/0054-workouts-are-logged-on-their-own.md)), `dynamic_slots` (keyed by date) and `app_settings` (key-value).
 
 ## In the browser and in the cloud

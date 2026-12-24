@@ -30,6 +30,7 @@ const MAP_KEYS: ReadonlySet<DataKey> = new Set([
     '@fit_fuel_weight_history',
     '@fit_fuel_weight_deletions',
     '@fit_fuel_daily_data',
+    '@fit_fuel_day_targets',
     '@fit_fuel_meal_plans',
     // By id (ADR 0049).
     '@fit_fuel_training_splits',

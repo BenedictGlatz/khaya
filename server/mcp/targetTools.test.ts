@@ -102,6 +102,14 @@ describe('check_plan_targets', () => {
             allPlannedDaysMeetTargets: false,
         });
     });
+
+    it('checks a past day by the targets it had (ADR 0058)', async () => {
+        const kept = { calories: TARGETS.calories - 300, protein: TARGETS.protein - 20, carbs: 100, fat: 50, phase: 'cut' };
+        await pushRecords(context.db, ME, [stored(DATA_KEYS.dayTargets, '2026-12-22', kept)]);
+        expect(await checkPlanTargets(context, { start: '2026-12-22', days: 1 })).toMatchObject({
+            days: [{ targetCalories: kept.calories, caloriesOffBy: 0, meetsTargets: true }], failingDays: [],
+        });
+    });
 });
 
 describe('the target check in other tools', () => {
