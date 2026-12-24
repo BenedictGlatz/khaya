@@ -6,9 +6,8 @@ import Svg, { Circle, Path, Line, Text as SvgText } from 'react-native-svg';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
-import { formatDayMonthYear, fromLocalISODate } from '@core/utils/dates';
 import { useTranslations } from '@i18n/useTranslations';
-import { CHART_PADDING, chartGeometry, monthKeyOf } from '@features/dashboard/weightChartData';
+import { CHART_PADDING, MIN_CHART_POINTS, chartGeometry, monthKeyOf } from '@features/dashboard/weightChartData';
 import type { ForecastPoint } from '@core/calculations';
 import type { ChartPoint, WeightView } from '@features/dashboard/weightChartData';
 import strings from './WeightChart.i18n';
@@ -49,8 +48,8 @@ export interface WeightChartProps {
 /**
  * The weight trend: a soft curve of where the weight is heading, not every
  * weigh-in, with a ring for the latest, and behind it a dashed line of the
- * weight as planned, which goes on with a dot where each phase ends. A hint while there is no data, and a
- * single big number while there is just one weigh-in.
+ * weight as planned, which goes on with a dot where each phase ends. With
+ * too few weigh-ins for a line, it says how many are missing.
  * @param props - Component props, see {@link WeightChartProps}
  * @returns The rendered chart
  */
@@ -59,21 +58,12 @@ const WeightChart = ({ points, plan = [], view, width }: WeightChartProps): Reac
     const { t } = useTranslations(strings);
     const styles = createStyles(colors);
 
-    const firstPoint = points[0];
-    if (!firstPoint) {
+    // The weight itself stands above the chart already, so only what is missing is said (#474).
+    if (points.length < MIN_CHART_POINTS) {
+        const oneMore = view === 'year' ? t('oneMoreYear') : t('oneMoreMonth');
         return (
             <View style={styles.placeholder}>
-                <Text style={styles.noData}>{t('noData')}</Text>
-            </View>
-        );
-    }
-    if (points.length === 1) {
-        return (
-            <View style={styles.placeholder}>
-                <Text style={styles.singleWeight}>{t('weightKg', { weight: firstPoint.weight })}</Text>
-                <Text style={styles.singleDate}>
-                    {t('singleEntry', { date: formatDayMonthYear(fromLocalISODate(firstPoint.date)) })}
-                </Text>
+                <Text style={styles.noData}>{points.length === 0 ? t('noData') : oneMore}</Text>
             </View>
         );
     }
@@ -159,15 +149,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         ...TEXT.secondary,
         color: colors.textSecondary,
         textAlign: 'center',
-    },
-    singleWeight: {
-        ...TEXT.cardNumber,
-        color: colors.text,
-    },
-    singleDate: {
-        ...TEXT.secondary,
-        color: colors.textSecondary,
-        marginTop: 8,
     },
 });
 

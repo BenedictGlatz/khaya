@@ -51,6 +51,27 @@ describe('WeightHistory', () => {
         expect(await findByText(/^80/)).toBeTruthy();
     });
 
+    it('says what is missing for the chart, in the year view an entry from another month (#474)', async () => {
+        const today = new Date();
+        // Two weigh-ins in one month draw the month, but are one point of the year.
+        const first = new Date(today.getFullYear(), today.getMonth(), 1);
+        const second = new Date(today.getFullYear(), today.getMonth(), 2);
+        jest.mocked(loadWeightHistory).mockResolvedValue({ [toLocalISODate(first)]: { weight: 80.5, timestamp: '' } });
+        const { findByText, unmount } = renderSection();
+        expect(await findByText('WeightChart:oneMoreMonth')).toBeTruthy();
+        unmount();
+
+        jest.mocked(loadWeightHistory).mockResolvedValue({
+            [toLocalISODate(first)]: { weight: 80.5, timestamp: '' },
+            [toLocalISODate(second)]: { weight: 80, timestamp: '' },
+        });
+        const again = renderSection();
+        await again.findByText(/^80/);
+        expect(again.queryByText('WeightChart:oneMoreMonth')).toBeNull();
+        fireEvent.press(again.getByText('WeightHistory:year'));
+        expect(again.getByText('WeightChart:oneMoreYear')).toBeTruthy();
+    });
+
     it('logs a weight for today through the dialog', async () => {
         const { getByText, getByLabelText } = renderSection();
         await waitFor(() => expect(loadWeightHistory).toHaveBeenCalled());

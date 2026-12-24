@@ -13,7 +13,7 @@ import Card from '@shared/Card';
 import SegmentedControl from '@shared/SegmentedControl';
 import WeightChart from '@features/dashboard/WeightChart';
 import WeightInputModal from '@features/dashboard/WeightInputModal';
-import { FORECAST_DAYS } from '@features/dashboard/weightChartData';
+import { FORECAST_DAYS, MIN_CHART_POINTS } from '@features/dashboard/weightChartData';
 import type { WeightView } from '@features/dashboard/weightChartData';
 import type { ForecastPoint, WeighInPoint } from '@core/calculations';
 import type { ISODate } from '@core/storage/types';
@@ -50,7 +50,7 @@ const WeightHistory = ({ initialWeight = 0, planLine }: WeightHistoryProps): Rea
     const { view, setView, points, weighIns, currentWeight, todayWeight, lastEntry, saveEntry, refresh } = useWeightHistory(initialWeight);
     const firstPoint = points[0];
     // A single weigh-in draws no chart, so no line either.
-    const plan = firstPoint && points.length > 1 && planLine ? planLine(weighIns, firstPoint.date, FORECAST_DAYS[view]) : [];
+    const plan = firstPoint && points.length >= MIN_CHART_POINTS && planLine ? planLine(weighIns, firstPoint.date, FORECAST_DAYS[view]) : [];
     const expected = plan[plan.length - 1];
     // Loaded again on opening, so a weigh-in Apple Health just sent fills the field.
     const openLog = (): void => {
