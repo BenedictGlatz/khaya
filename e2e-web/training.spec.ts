@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test';
 import { openApp, openTab, settled, stored } from './app';
 
-interface StoredSplit { name: string; days: { name: string; exercises: { exerciseId: string; sets: number; reps: number }[] }[] }
+interface StoredSplit { name: string; days: { name: string; weekdays?: number[]; exercises: { exerciseId: string; sets: number; reps: number }[] }[] }
 
 test('an example plan is added in the settings, and its days and exercises are changed', async ({ page }) => {
     await openApp(page);
@@ -112,4 +112,46 @@ test('a day is trained: weights entered, sets ticked off, left and gone on with,
     await settled(page.getByTestId('workout-butterfly-1-kg'));
     await expect(page.getByTestId('workout-butterfly-1-kg')).toHaveValue('42.5');
     await expect(page.getByTestId('workout-butterfly-last')).toContainText('42.5 kg');
+});
+
+test('a day gets today as its weekday, and the card and the tile on Start open it (#481)', async ({ page }, testInfo) => {
+    const weekday = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date().getDay()];
+    await openApp(page);
+    await page.getByTestId('dashboard-settings').click();
+    await page.getByTestId('settings-open-data').click();
+    await page.getByTestId('settings-seed-plans').click();
+    await page.getByText('OK', { exact: true }).click();
+    await openTab(page, 'training', 'screen-training');
+    await page.getByTestId('training-day-3').click();
+    const chip = page.getByTestId(`day-weekday-${weekday}`);
+    await settled(chip);
+    await chip.click();
+    const today = new Date().getDay();
+    await expect.poll(async () => Object.values(await stored<Record<string, StoredSplit>>(page, '@fit_fuel_training_splits') ?? {})
+        .flatMap(split => split.days.flatMap(day => day.weekdays ?? []))).toEqual([today]);
+    await testInfo.attach('day-editor', { body: await page.screenshot(), contentType: 'image/png' });
+    const name = await page.getByTestId('day-name').inputValue();
+    await page.getByTestId('day-close').click();
+    await expect(page.getByTestId('day-editor')).toHaveCount(0);
+
+    await openTab(page, 'home', 'screen-dashboard');
+    await page.getByTestId('dashboard-settings').click();
+    await page.getByTestId('settings-open-home').click();
+    await settled(page.getByTestId('home-card-training'));
+    await page.getByTestId('home-card-training').click();
+    await expect.poll(async () => (await stored<{ hidden: string[] }>(page, '@fit_fuel_setting_home_cards'))?.hidden).not.toContain('training');
+    await page.reload();
+    await expect(page.getByTestId('training-card-name')).toHaveText(name);
+    await page.getByTestId('training-card-open').scrollIntoViewIfNeeded();
+    await testInfo.attach('training-card', { body: await page.screenshot(), contentType: 'image/png' });
+
+    // Twice: the request is cleared, so the same day opens again.
+    for (let time = 0; time < 2; time++) {
+        await page.getByTestId('training-card-open').click();
+        await settled(page.getByTestId('day-close'));
+        await expect(page.getByTestId('day-name')).toHaveValue(name);
+        await page.getByTestId('day-close').click();
+        await expect(page.getByTestId('day-editor')).toHaveCount(0);
+        await openTab(page, 'home', 'screen-dashboard');
+    }
 });

@@ -40,6 +40,8 @@ export interface TrainingDay {
     id: string;
     name: string;
     exercises: PlannedExercise[];
+    /** The weekdays it is trained on, as `Date.getDay()` numbers; each belongs to one day of the split (ADR 0057). */
+    weekdays?: number[];
 }
 
 /** A training plan: its days are each trained once a week. */

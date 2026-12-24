@@ -1,1 +1,1 @@
-export { ActivityTile, CaffeineTile, SaunaTile, StressTile, TodayTile, WaterTile, WeightTile } from './CompactCards';
+export { ActivityTile, CaffeineTile, SaunaTile, StressTile, TodayTile, TrainingTile, WaterTile, WeightTile } from './CompactCards';

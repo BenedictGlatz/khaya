@@ -62,6 +62,7 @@ after the conversation that produced it is gone.
 | [0054](0054-workouts-are-logged-on-their-own.md) | A workout is a copy of its day, stored with every change | Accepted |
 | [0055](0055-eaten-meals-keep-what-they-were.md) | An eaten meal keeps what it was | Accepted |
 | [0056](0056-web-data-in-indexeddb.md) | The web app's data lives in IndexedDB, read into memory once | Accepted |
+| [0057](0057-weekdays-belong-to-the-training-plan.md) | Weekdays belong to the training plan | Accepted |
 
 ## Writing one
 

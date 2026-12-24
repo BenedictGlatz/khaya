@@ -232,7 +232,7 @@ src/
     dashboard/  DashboardScreen/ TodayCard/ PhaseIndicator/
                 PhasePickerModal/ WeightHistory/ WeightChart/
                 WeightInputModal/ WeightField/ WeightLogScreen/ WeighInRow/ WeighInSheet/ BodyFatCalculator/
-                WaterCard/ WaterDrop/ CompactCards/ StressCard/ StressScale/ StressWeekSheet/ CaffeineCard/ CaffeineChart/ CaffeineSheet/ ActivityCard/ ActivitySheet/ StressDots/ SaunaCard/ SaunaSheet/ SmartTargetNote/ ChameleonLick/ RefeedRow/
+                WaterCard/ WaterDrop/ CompactCards/ StressCard/ StressScale/ StressWeekSheet/ CaffeineCard/ CaffeineChart/ CaffeineSheet/ ActivityCard/ ActivitySheet/ StressDots/ TrainingCard/ SaunaCard/ SaunaSheet/ SmartTargetNote/ ChameleonLick/ RefeedRow/
     diet/       DietScreen/ WeekNavigator/ DayTabs/ PlanTargetCard/ MealSlotSection/
                 PlannedMealRow/ DishPickerModal/ CalendarModal/ MonthCalendar/
                 PresetMenuModal/ PresetMenuHome/ SavePresetPage/ LoadPresetPage/

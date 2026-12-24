@@ -9,6 +9,9 @@ import { MIN_TOUCH_TARGET } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
 import { WATER_GLASS_ML } from '@core/constants';
 import type { TodaysActivity } from '@shared/useGoalProfile';
+import trainingStrings from '@features/dashboard/TrainingCard/TrainingCard.i18n';
+import { useTodaysTraining } from '@features/dashboard/useTodaysTraining';
+import type { ISODate } from '@core/storage/types';
 import activityStrings from '@features/dashboard/ActivityCard/ActivityCard.i18n';
 import { formatSigned } from '@core/utils/signedNumber';
 import type { StressLevel } from '@core/utils/stress';
@@ -224,6 +227,32 @@ export const ActivityTile = ({ activity, onPress }: ActivityTileProps): ReactEle
         return { value: t('hours', { hours }), note: note ?? t('strenuous') };
     };
     return <Tile title={t('activity')} {...describe()} onPress={onPress} testID="activity-tile" />;
+};
+
+/** Props of {@link TrainingTile}. */
+export interface TrainingTileProps {
+    /** Today, as 'YYYY-MM-DD'. */
+    today: ISODate;
+}
+
+/**
+ * Today's training as a tile (#481): its name and sets, or the next one on a rest day. A tap opens it.
+ * @param props - Component props, see {@link TrainingTileProps}
+ * @returns The tile
+ */
+export const TrainingTile = ({ today }: TrainingTileProps): ReactElement => {
+    const { t } = useTranslations(trainingStrings);
+    const training = useTodaysTraining(today);
+    return (
+        <Tile
+            title={t('title')}
+            value={training?.value ?? ''}
+            note={training?.note ?? ''}
+            noteAccent={training?.isDone}
+            onPress={() => training?.open()}
+            testID="training-tile"
+        />
+    );
 };
 
 /** Props of {@link WeightTile}. */

@@ -56,14 +56,21 @@ export const moveItem = <Item>(items: readonly Item[], index: number, by: number
 };
 
 /**
- * The split with a day saved: in its place, or at the end when it is new.
+ * The split with a day saved: in its place, or at the end when it is new. Its weekdays are taken from
+ * the other days, so that each belongs to one.
  * @param split - The split
  * @param day - The day
  * @returns A new split
  */
 export const withDay = (split: TrainingSplit, day: TrainingDay): TrainingSplit => {
     const isKnown = split.days.some(existing => existing.id === day.id);
-    return { ...split, days: isKnown ? split.days.map(existing => (existing.id === day.id ? day : existing)) : [...split.days, day] };
+    const taken = day.weekdays ?? [];
+    const days = split.days.map(existing => {
+        if (existing.id === day.id) return day;
+        if (!existing.weekdays?.some(weekday => taken.includes(weekday))) return existing;
+        return { ...existing, weekdays: existing.weekdays.filter(weekday => !taken.includes(weekday)) };
+    });
+    return { ...split, days: isKnown ? days : [...days, day] };
 };
 
 /**

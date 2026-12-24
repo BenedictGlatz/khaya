@@ -184,8 +184,10 @@ Goal: plan and log workouts next to the meals (#447,
   (#465, [ADR 0052](adr/0052-optional-muscles-have-no-limits.md)).
 - ✅ Logging in the gym: weights, reps and rests, and each exercise's progress as a graph (#468,
   [ADR 0054](adr/0054-workouts-are-logged-on-their-own.md)).
-- A card on Start, and the list of past workouts.
-- Training days steer activity, calories and water.
+- ✅ Weekdays for the training days, and a card on Start that opens today's (#481,
+  [ADR 0057](adr/0057-weekdays-belong-to-the-training-plan.md)). Calories and water follow the activity days of the
+  profile (#401), not the plan.
+- The list of past workouts.
 - Best sets, a body map.
 - Claude's tools for plans and the log.
 

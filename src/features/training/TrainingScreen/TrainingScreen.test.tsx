@@ -4,6 +4,7 @@ import { deleteExercise, loadActiveSplitId, loadStoredExercises, loadTrainingSpl
 import type { UserProfile } from '@core/storage/types';
 import { trainingStart } from '@core/training';
 import type { TrainingSplit } from '@core/training';
+import type { RootScreenProps } from '@navigation/types';
 import { setAlertPresenter } from '@core/utils/confirmAlert';
 import type { AlertRequest } from '@core/utils/confirmAlert';
 import { changeSettingInfo } from '@shared/useSettingInfo';
@@ -18,7 +19,11 @@ const split: TrainingSplit = {
         ] },
     ],
 };
-const open = () => render(<ThemeProvider><TrainingScreen /></ThemeProvider>);
+const navigation = { navigate: jest.fn(), setParams: jest.fn() };
+const open = (dayId?: string) => {
+    const props = { navigation, route: { key: 'Training', name: 'Training', params: { dayId } } } as unknown as RootScreenProps<'Training'>;
+    return render(<ThemeProvider><TrainingScreen {...props} /></ThemeProvider>);
+};
 const lastSaved = () => jest.mocked(saveTrainingSplit).mock.lastCall?.[0];
 
 beforeEach(() => {
@@ -29,6 +34,16 @@ beforeEach(() => {
 });
 
 describe('TrainingScreen', () => {
+    it('opens the day Start asks for, and puts it on a weekday that another day had (#481)', async () => {
+        const pull = { id: 'd2', name: 'Pull', exercises: [], weekdays: [1, 4] };
+        jest.mocked(loadTrainingSplits).mockResolvedValue([{ ...split, days: [...split.days, pull] }]);
+        const { findByTestId, getByTestId } = open('d1');
+        expect((await findByTestId('day-name')).props.value).toBe('Push');
+        expect(navigation.setParams).toHaveBeenCalledWith({ dayId: undefined });
+        fireEvent.press(getByTestId('day-weekday-mon'));
+        await waitFor(() => expect(lastSaved()?.days.map(day => day.weekdays)).toEqual([[1], [4]]));
+    });
+
     it('starts with an empty plan and makes it the active one', async () => {
         jest.mocked(loadTrainingSplits).mockResolvedValue([]);
         const { findByTestId } = open();

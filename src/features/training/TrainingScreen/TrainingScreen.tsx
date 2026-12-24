@@ -1,13 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 import { ScrollView, StatusBar, StyleSheet, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FLOATING_BUTTON_CLEARANCE, TOP_FADE_HEIGHT } from '@core/constants';
 import { createSplit, createTrainingId, weeklySets } from '@core/training';
 import type { TrainingDay, TrainingSplit } from '@core/training';
 import { confirmAlert, messageAlert } from '@core/utils/confirmAlert';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
+import type { RootScreenProps } from '@navigation/types';
 import Button from '@shared/Button';
 import EmptyState from '@shared/EmptyState';
 import PageSheet from '@shared/PageSheet';
@@ -27,13 +27,13 @@ import strings from './TrainingScreen.i18n';
 
 /**
  * The Training tab (ADR 0049): the current plan with its days, the sets each muscle gets in a week,
- * and the way to the other plans and to the exercises.
+ * and the way to the other plans and to the exercises. Opened with a day (from Start), it shows that day.
+ * @param props - Screen props from the navigator
  * @returns The screen
  */
-const TrainingScreen = (): ReactElement => {
+const TrainingScreen = ({ navigation, route }: RootScreenProps<'Training'>): ReactElement => {
     const { colors, isDarkMode } = useTheme();
     const { t } = useTranslations(strings);
-    const navigation = useNavigation();
     const training = useTraining();
     const { active } = training;
     const [splitsOpen, setSplitsOpen] = useState(false);
@@ -41,6 +41,22 @@ const TrainingScreen = (): ReactElement => {
     // The day in the form. It stays while the sheet slides away, so its content does not vanish mid-slide.
     const [editedDay, setEditedDay] = useState<TrainingDay | null>(null);
     const [dayOpen, setDayOpen] = useState(false);
+
+    // The day Start asks for opens once it is loaded; then the request is cleared, so that the same day
+    // can be asked for again.
+    const requestedId = route.params?.dayId;
+    const requestedDay = active?.days.find(day => day.id === requestedId);
+    const [answeredId, setAnsweredId] = useState<string | undefined>();
+    if (answeredId !== requestedId && (requestedDay || !requestedId)) {
+        setAnsweredId(requestedId);
+        if (requestedDay) {
+            setEditedDay(requestedDay);
+            setDayOpen(true);
+        }
+    }
+    useEffect(() => {
+        if (answeredId) navigation.setParams({ dayId: undefined });
+    }, [answeredId, navigation]);
 
     // Tells about a change that could not be saved.
     const orWarn = async (change: Promise<boolean>): Promise<boolean> => {
@@ -148,6 +164,7 @@ const TrainingScreen = (): ReactElement => {
                         onSave={day => orWarn(training.saveDay(day))}
                         onDelete={() => askToDeleteDay(editedDay)}
                         onStart={day => { void startDay(day); }}
+                        takenWeekdays={(active?.days ?? []).filter(day => day.id !== editedDay.id).flatMap(day => day.weekdays ?? [])}
                         underWay={training.openWorkout?.dayId === editedDay.id}
                         onClose={() => setDayOpen(false)}
                     />
