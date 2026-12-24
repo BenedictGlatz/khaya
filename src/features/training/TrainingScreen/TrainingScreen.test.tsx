@@ -74,6 +74,18 @@ describe('TrainingScreen', () => {
         await act(() => changeSettingInfo({ studies: false }));
     });
 
+    it('explains line, frame and shares only while the hints are on', async () => {
+        const notes = ['minimum-note', 'best-range-note', 'shares-note'];
+        const { findByTestId, getByTestId, queryByTestId } = open();
+        await findByTestId('weekly-sets');
+        for (const note of notes) expect(getByTestId(note)).toBeTruthy();
+        await act(() => changeSettingInfo({ hints: false }));
+        for (const note of notes) expect(queryByTestId(note)).toBeNull();
+        // The way to the profile is no explanation, so it stays.
+        expect(getByTestId('best-range-profile')).toBeTruthy();
+        await act(() => changeSettingInfo({ hints: true }));
+    });
+
     it('fits the range to the experience, and asks for it while it is missing', async () => {
         const first = open();
         expect(await first.findByTestId('best-range-profile')).toBeTruthy();
