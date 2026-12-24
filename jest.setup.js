@@ -160,6 +160,7 @@ jest.mock('./src/core/storage/storage', () => ({
     loadActiveSplitId: jest.fn(() => Promise.resolve(null)),
     saveActiveSplitId: jest.fn(() => Promise.resolve(true)),
     saveWorkout: jest.fn(() => Promise.resolve(true)),
+    loadRhythmDays: jest.fn(() => Promise.resolve(null)),
     loadWorkouts: jest.fn(() => Promise.resolve([])),
     deleteWorkout: jest.fn(() => Promise.resolve(true)),
     loadMuscleFocuses: jest.fn(() => Promise.resolve({})),

@@ -10,6 +10,7 @@
 import { activeActivityWeek, checkDayAgainstTargets, dailyTargets, normalizeProfileSettings, readActivityHours, readDayTargets, readDayType } from '@core/calculations';
 import type { DailyTargets, DayTargetCheck, DayType, GoalPhase } from '@core/calculations';
 import { PLAN_CALORIE_TOLERANCE } from '@core/constants';
+import type { RhythmDays } from '@core/training';
 import type { ISODate, UserProfile } from '@core/storage/types';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
 import { mealPrepsIn } from './mealPrepTools';
@@ -19,10 +20,13 @@ import { dateArgument, numberArgument } from './toolInput';
 import type { ToolArguments } from './toolInput';
 import { NO_ARGUMENTS } from './toolSchemas';
 import type { Tool } from './toolSchemas';
+import { loadRhythmDays } from './trainingRecords';
 import { DATA_KEYS, WHOLE_ENTRY, readParts } from './userRecords';
 import type { ToolContext } from './userRecords';
 
 const DAYS_PER_WEEK = 7;
+// How far get_targets names the days of a rhythm: this week and the next.
+const RHYTHM_DAYS_AHEAD = 14;
 const WEEKDAY_NAMES = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const;
 // A Sunday, to work out each weekday's targets from the seven days after it.
 const ANY_SUNDAY = '2026-12-20';
@@ -37,7 +41,9 @@ export interface UserTargets {
     targets: DailyTargets;
     /** On a given day: a past day's as they were then (ADR 0058); else it differs from the average only while the user's weekdays differ (#401). */
     targetsOn: (date: ISODate) => DailyTargets;
-    /** The kind of each weekday from Sunday on, or null while every day is the same. */
+    /** The training plan's rhythm that decides the training and rest days (ADR 0060); null while the weekdays do or every day is the same. */
+    rhythm: RhythmDays | null;
+    /** The kind of each weekday from Sunday on, or null while a rhythm decides or every day is the same. */
     weekdayTypes: readonly DayType[] | null;
     /** The kcal the app's planner still colours as on target (Settings, per phase). */
     plannerCalorieTolerance: number;
@@ -55,26 +61,29 @@ export interface UserTargets {
  * @returns The targets
  */
 export const loadTargets = async (context: ToolContext): Promise<UserTargets> => {
-    const [profileParts, body, days, keptTargets] = await Promise.all([
-        readParts(context, DATA_KEYS.profile), currentBody(context), readParts(context, DATA_KEYS.dailyData), readParts(context, DATA_KEYS.dayTargets),
+    const [profileParts, body, days, keptTargets, trainingRhythm] = await Promise.all([
+        readParts(context, DATA_KEYS.profile), currentBody(context), readParts(context, DATA_KEYS.dailyData), readParts(context, DATA_KEYS.dayTargets), loadRhythmDays(context),
     ]);
     const stored = profileParts.get(WHOLE_ENTRY);
     const profile = isObject(stored) ? (stored as unknown as UserProfile) : null;
     const settings = normalizeProfileSettings(profile?.settings);
     const weight = body.weight ?? profile?.weight ?? null;
     const today = toLocalISODate(new Date(context.now()));
+    const activityWeek = activeActivityWeek(profile);
+    const rhythm = activityWeek ? trainingRhythm : null;
     const targetsOn = (date: ISODate): DailyTargets => {
         const kept = date < today ? readDayTargets(keptTargets.get(date)) : null;
         if (kept) return kept;
         const day = days.get(date);
         const changed = isObject(day) ? { type: readDayType(day.dayType), hours: readActivityHours(day.activityHours) } : {};
-        return dailyTargets(profile, weight, settings.goalPhase, body.bodyFat, { date, ...changed });
+        return dailyTargets(profile, weight, settings.goalPhase, body.bodyFat, { date, planned: rhythm?.typeOn(date), ...changed });
     };
     return {
         targetsOn,
-        weekdayTypes: activeActivityWeek(profile)?.days ?? null,
+        rhythm,
+        weekdayTypes: rhythm ? null : activityWeek?.days ?? null,
         goalPhase: settings.goalPhase,
-        targets: dailyTargets(profile, weight, settings.goalPhase, body.bodyFat),
+        targets: dailyTargets(profile, weight, settings.goalPhase, body.bodyFat, rhythm?.average),
         plannerCalorieTolerance: settings.rangeLimiters[settings.goalPhase],
         profile,
         weight,
@@ -89,7 +98,7 @@ export const loadTargets = async (context: ToolContext): Promise<UserTargets> =>
  * @returns The targets for Claude
  */
 export const getTargets = async (context: ToolContext): Promise<unknown> => {
-    const { goalPhase, targets, weekdayTypes, plannerCalorieTolerance, weight, bodyFat, profileComplete, profile } = await loadTargets(context);
+    const { goalPhase, targets, rhythm, weekdayTypes, plannerCalorieTolerance, weight, bodyFat, profileComplete, profile } = await loadTargets(context);
     // Each weekday's targets as planned, without a day the user changed or made a refeed day.
     const usual = profile && { ...profile, settings: { ...normalizeProfileSettings(profile.settings), refeedDays: [] } };
     const refeed = profile && refeedForClaude(profile, toLocalISODate(new Date(context.now())));
@@ -97,9 +106,16 @@ export const getTargets = async (context: ToolContext): Promise<unknown> => {
         const date = toLocalISODate(addDays(fromLocalISODate(ANY_SUNDAY), weekday));
         return { weekday: WEEKDAY_NAMES[weekday], dayType, ...dailyTargets(usual, weight, goalPhase, bodyFat, { date }) };
     });
+    const now = new Date(context.now());
+    const byDate = rhythm && Array.from({ length: RHYTHM_DAYS_AHEAD }, (_, ahead) => {
+        const date = toLocalISODate(addDays(now, ahead));
+        const planned = rhythm.typeOn(date);
+        return { date, dayType: planned, ...dailyTargets(usual, weight, goalPhase, bodyFat, { date, planned }) };
+    });
     return {
         goalPhase,
         ...targets,
+        ...(byDate ? { byDate } : {}),
         ...(byWeekday ? { byWeekday } : {}),
         ...(refeed ? { refeed } : {}),
         calorieTolerance: PLAN_CALORIE_TOLERANCE,
@@ -160,7 +176,7 @@ export const getCheckedWeekPlan = async (context: ToolContext, args: ToolArgumen
 export const checkPlanTargets = async (context: ToolContext, args: ToolArguments): Promise<unknown> => {
     const start = dateArgument(args, 'start');
     const days = Math.round(numberArgument(args, 'days', { min: 1, max: MAX_PLAN_DAYS, fallback: DAYS_PER_WEEK }));
-    const [checked, { targets, targetsOn, weekdayTypes }] = await Promise.all([checkedDays(context, start, days), loadTargets(context)]);
+    const [checked, { targets, targetsOn, rhythm, weekdayTypes }] = await Promise.all([checkedDays(context, start, days), loadTargets(context)]);
 
     const planned = checked.filter(hasMeals);
     const failingDays = planned.filter(day => !day.targetCheck?.meetsTargets).map(day => day.date);
@@ -170,7 +186,7 @@ export const checkPlanTargets = async (context: ToolContext, args: ToolArguments
         days: planned.map(day => ({
             date: day.date, calories: day.total.calories, protein: day.total.protein, ...day.targetCheck,
             // Named where the day's target is not the one of the rule.
-            ...(weekdayTypes || targetsOn(day.date).calories !== targets.calories ? { targetCalories: targetsOn(day.date).calories } : {}),
+            ...(rhythm || weekdayTypes || targetsOn(day.date).calories !== targets.calories ? { targetCalories: targetsOn(day.date).calories } : {}),
         })),
         emptyDays: checked.filter(day => !hasMeals(day)).map(day => day.date),
         failingDays,
@@ -223,7 +239,8 @@ export const TARGET_TOOLS: readonly Tool[] = [
             + '`calorieTolerance` kcal of the calorie target, either way. `plannerCalorieTolerance` is only how the app '
             + 'colours a day. The calorie target already holds the change of the app\'s smart calorie target, which '
             + 'follows the weight trend. With `byWeekday` the user\'s weekdays differ (training, rest or normal): plan each '
-            + 'day by its own targets there; the ones at the top are the average day. check_plan_targets knows a day the user '
+            + 'day by its own targets there; the ones at the top are the average day. With `byDate` the rhythm of the training plan decides '
+            + 'the training and rest days instead: plan by the targets of each date; a training put off moves the days after it. check_plan_targets knows a day the user '
             + 'changed. With `refeed` the user earns refeed days in the cut (set_refeed_days); on the `planned` ones the target is '
             + 'maintenance, the extra as carbs, and check_plan_targets names it.',
         inputSchema: NO_ARGUMENTS,

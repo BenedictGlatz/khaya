@@ -1,9 +1,10 @@
 import { useCallback, useState } from 'react';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
-import { loadUserProfile, getLatestWeight, loadAllDishes, loadAllIngredients, loadWeightHistory, loadDayActivities, loadDayTargets } from '@core/storage';
+import { loadUserProfile, getLatestWeight, loadAllDishes, loadAllIngredients, loadWeightHistory, loadDayActivities, loadDayTargets, loadRhythmDays } from '@core/storage';
 import type { Dish, ISODate, Ingredient, UserProfile } from '@core/storage/types';
 import { FALLBACK_TARGETS, activeRefeedDays, currentBodyFat, dailyTargets, normalizeProfileSettings } from '@core/calculations';
 import type { DailyTargets, DayActivity, KeptTargets } from '@core/calculations';
+import type { RhythmDays } from '@core/training';
 import { createLogger } from '@core/logger';
 import { DEFAULT_WEEK_START_DAY, toLocalISODate, toWeekStartDay } from '@core/utils/dates';
 
@@ -35,6 +36,8 @@ interface LoadedProfile {
     /** What the user changed about days' activity. */
     activities: Partial<Record<ISODate, DayActivity>>;
     keptTargets: KeptTargets;
+    /** The days of the training plan's rhythm, or null without one. */
+    rhythm: RhythmDays | null;
 }
 
 /**
@@ -44,19 +47,19 @@ interface LoadedProfile {
  * @returns The settings, targets and dishes
  */
 export const usePlannerProfile = (): PlannerProfile => {
-    const [loaded, setLoaded] = useState<LoadedProfile>({ profile: null, weight: null, bodyFat: null, dishes: [], ingredients: [], activities: {}, keptTargets: {} });
+    const [loaded, setLoaded] = useState<LoadedProfile>({ profile: null, weight: null, bodyFat: null, dishes: [], ingredients: [], activities: {}, keptTargets: {}, rhythm: null });
 
     useLoadWhenShown(
         useCallback(() => {
             let isActive = true;
             const load = async (): Promise<void> => {
-                const [profile, latest, history, dishes, ingredients, activities, keptTargets] = await Promise.all([
-                    loadUserProfile(), getLatestWeight(), loadWeightHistory(), loadAllDishes(), loadAllIngredients(), loadDayActivities(), loadDayTargets(),
+                const [profile, latest, history, dishes, ingredients, activities, keptTargets, rhythm] = await Promise.all([
+                    loadUserProfile(), getLatestWeight(), loadWeightHistory(), loadAllDishes(), loadAllIngredients(), loadDayActivities(), loadDayTargets(), loadRhythmDays(),
                 ]);
                 // The latest weigh-in wins: the profile's weight is the one given at setup.
                 const weight = latest?.weight ?? profile?.weight ?? null;
                 const bodyFat = currentBodyFat(history, toLocalISODate(new Date()));
-                if (isActive) setLoaded({ profile, weight, bodyFat, dishes, ingredients, activities, keptTargets });
+                if (isActive) setLoaded({ profile, weight, bodyFat, dishes, ingredients, activities, keptTargets, rhythm });
             };
             load().catch(error => logger.error('Failed to load the planner profile:', error));
             return () => {
@@ -65,12 +68,12 @@ export const usePlannerProfile = (): PlannerProfile => {
         }, []),
     );
 
-    const { profile, weight, bodyFat, dishes, ingredients, activities, keptTargets } = loaded;
+    const { profile, weight, bodyFat, dishes, ingredients, activities, keptTargets, rhythm } = loaded;
     const settings = normalizeProfileSettings(profile?.settings);
     const today = toLocalISODate(new Date());
     const keptOn = (date: ISODate): KeptTargets[ISODate] => (date < today ? keptTargets[date] : undefined);
     const targetsOn = (date: ISODate): DailyTargets =>
-        keptOn(date) ?? (profile ? dailyTargets(profile, weight, settings.goalPhase, bodyFat, { date, ...activities[date] }) : { ...FALLBACK_TARGETS });
+        keptOn(date) ?? (profile ? dailyTargets(profile, weight, settings.goalPhase, bodyFat, { date, planned: rhythm?.typeOn(date), ...activities[date] }) : { ...FALLBACK_TARGETS });
 
     return {
         weekStartDay: profile ? toWeekStartDay(settings.weekStartDay) : DEFAULT_WEEK_START_DAY,

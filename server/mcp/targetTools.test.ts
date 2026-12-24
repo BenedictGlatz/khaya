@@ -72,6 +72,16 @@ describe('get_targets', () => {
         await pushRecords(context.db, ME, [stored(DATA_KEYS.dailyData, '2026-12-22', { activityHours: activityWeek.training })]);
         const again = await checkPlanTargets(context, { start: '2026-12-22', days: 1 }) as unknown as { days: { targetCalories: number }[] };
         expect(again.days[0]?.targetCalories).toBe(monday?.calories);
+
+        // A training plan in a rhythm decides instead of the weekdays (ADR 0060): a day trained, a day off.
+        await pushRecords(context.db, ME, [
+            stored(DATA_KEYS.trainingPlans, 'plan', { id: 'plan', name: 'Rhythm', createdAt: '', rhythm: true, days: [{ id: 'a', name: 'A', exercises: [], restAfter: 1 }] }),
+        ]);
+        const { byDate, ...others } = await getTargets(context) as unknown as { byDate: { date: string; dayType: string; calories: number }[] };
+        expect(others).not.toHaveProperty('byWeekday');
+        expect(byDate).toHaveLength(14);
+        expect(byDate.slice(0, 3).map(day => day.dayType)).toEqual(['training', 'rest', 'training']);
+        expect(byDate.slice(0, 2).map(day => day.calories)).toEqual([monday?.calories, sunday?.calories]);
     });
 
     it('works from the fat-free mass when a recent body fat is known, as the app does (#319)', async () => {

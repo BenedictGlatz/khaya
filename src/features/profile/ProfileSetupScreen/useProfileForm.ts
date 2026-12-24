@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { saveUserProfile, loadUserProfile, saveWeightEntry } from '@core/storage';
+import { loadRhythmDays, saveUserProfile, loadUserProfile, saveWeightEntry } from '@core/storage';
 import { DEFAULT_PROFILE_FORM, toProfileFormValues, validateProfileForm } from '../profileForm';
 import type { ActivityKey, ProfileFormProblem, ProfileFormValues } from '../profileForm';
 import { toLocalISODate } from '@core/utils/dates';
@@ -14,6 +14,8 @@ export interface ProfileForm {
     /** True until a stored profile is found; then the starting weight is not asked. */
     isFirstSetup: boolean;
     saving: boolean;
+    /** Whether the training plan's rhythm decides the training and rest days (ADR 0060). */
+    followsRhythm: boolean;
     setField: <Field extends Exclude<keyof ProfileFormValues, 'activities'>>(field: Field, value: ProfileFormValues[Field]) => void;
     setActivity: (key: ActivityKey, text: string) => void;
     /** What keeps the form from being saved, or null. */
@@ -31,12 +33,14 @@ export const useProfileForm = (): ProfileForm => {
     const [values, setValues] = useState<ProfileFormValues>(DEFAULT_PROFILE_FORM);
     const [isFirstSetup, setIsFirstSetup] = useState(true);
     const [saving, setSaving] = useState(false);
+    const [followsRhythm, setFollowsRhythm] = useState(false);
     // The stored settings, so saving the form changes only the week start among them.
     const [storedSettings, setStoredSettings] = useState<RawProfileSettings | null>(null);
 
     useEffect(() => {
         const fillFromStoredProfile = async (): Promise<void> => {
             const storedProfile = await loadUserProfile();
+            setFollowsRhythm(await loadRhythmDays() !== null);
             if (storedProfile) {
                 setIsFirstSetup(false);
                 setStoredSettings(storedProfile.settings);
@@ -72,5 +76,5 @@ export const useProfileForm = (): ProfileForm => {
     };
 
     const check = validateProfileForm(values, isFirstSetup, new Date(), storedSettings);
-    return { problem: 'problem' in check ? check.problem : null, values, isFirstSetup, saving, setField, setActivity, save };
+    return { problem: 'problem' in check ? check.problem : null, values, isFirstSetup, saving, followsRhythm, setField, setActivity, save };
 };

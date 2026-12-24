@@ -65,6 +65,7 @@ after the conversation that produced it is gone.
 | [0057](0057-weekdays-belong-to-the-training-plan.md) | Weekdays belong to the training plan | Accepted |
 | [0058](0058-a-day-keeps-its-targets.md) | A day keeps the targets it had | Accepted |
 | [0059](0059-a-training-plan-can-be-a-rhythm.md) | A training plan can be a rhythm | Accepted |
+| [0060](0060-a-rhythm-decides-training-and-rest-days.md) | A rhythm decides the training and rest days | Accepted |
 
 ## Writing one
 

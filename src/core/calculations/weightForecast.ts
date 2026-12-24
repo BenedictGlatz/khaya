@@ -5,6 +5,7 @@
  */
 import { calculateTargetCalories, normalizeProfileSettings } from './calculations';
 import type { GoalPhase } from './calculations';
+import type { AverageDay } from './activityWeek';
 import { profileTdee } from './dailyTargets';
 import { KCAL_PER_KG, normalizeSmartTracker, rateKgPerWeek } from './smartTracker';
 import { countRefeedDays } from './refeed';
@@ -27,12 +28,13 @@ export type PaceOf = (phase: GoalPhase, weightKg: number) => number | null;
  * @param profile - The stored profile, or null before setup
  * @param weight - Current body weight in kg, or null when unknown
  * @param bodyFat - The current body fat in %, or null when it is not known
+ * @param average - The average day of a training rhythm (ADR 0060), or null for that of the week
  * @returns The pace of a phase at a body weight
  */
-export const phasePaces = (profile: UserProfile | null, weight: number | null, bodyFat: number | null): PaceOf => {
+export const phasePaces = (profile: UserProfile | null, weight: number | null, bodyFat: number | null, average: AverageDay | null = null): PaceOf => {
     const settings = normalizeProfileSettings(profile?.settings);
     const tracker = normalizeSmartTracker(settings.smartTracker);
-    const tdee = profileTdee(profile, weight, bodyFat);
+    const tdee = profileTdee(profile, weight, bodyFat, average);
     const kgPerWeekAt = (calories: number): number => ((calories - tdee) * DAYS_PER_WEEK) / KCAL_PER_KG;
 
     return (phase, weightKg) => {

@@ -32,6 +32,8 @@ export interface ActivityHoursFieldsProps {
     week?: ActivityWeekForm | null;
     /** Left out, every day is the same and the switch for it is not shown. */
     onWeekChange?: (week: ActivityWeekForm) => void;
+    /** The training plan's rhythm decides the training and rest days, so there are no weekdays to choose. */
+    followsRhythm?: boolean;
 }
 
 /**
@@ -39,11 +41,11 @@ export interface ActivityHoursFieldsProps {
  * a row each with − and + for an hour less or more, and the total in the
  * heading, green at exactly 24 hours. The energy calculation needs all six. With different weekdays
  * switched on, a normal, a training and a rest day each have hours of their own, and chips say which
- * weekdays are which.
+ * weekdays are which, unless the training plan's rhythm does.
  * @param props - Component props, see {@link ActivityHoursFieldsProps}
  * @returns The section
  */
-const ActivityHoursFields = ({ values, onChange, week = null, onWeekChange }: ActivityHoursFieldsProps): ReactElement => {
+const ActivityHoursFields = ({ values, onChange, week = null, onWeekChange, followsRhythm = false }: ActivityHoursFieldsProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
@@ -79,8 +81,8 @@ const ActivityHoursFields = ({ values, onChange, week = null, onWeekChange }: Ac
                     <View style={styles.week}>
                         <View style={styles.row}>
                             <View style={styles.weekText}>
-                                <Text style={styles.label}>{t('perWeekday')}</Text>
-                                <SettingHint style={styles.hint}>{t('perWeekdayHint')}</SettingHint>
+                                <Text style={styles.label}>{t(followsRhythm ? 'perRhythm' : 'perWeekday')}</Text>
+                                <SettingHint style={styles.hint}>{t(followsRhythm ? 'perRhythmHint' : 'perWeekdayHint')}</SettingHint>
                             </View>
                             <Switch
                                 value={weekOn !== null}
@@ -88,7 +90,7 @@ const ActivityHoursFields = ({ values, onChange, week = null, onWeekChange }: Ac
                                 trackColor={{ false: colors.switchTrack, true: colors.primary }}
                                 thumbColor={colors.switchThumb}
                                 {...{ activeThumbColor: colors.switchThumb }}
-                                accessibilityLabel={t('perWeekday')}
+                                accessibilityLabel={t(followsRhythm ? 'perRhythm' : 'perWeekday')}
                                 testID="activity-per-weekday"
                             />
                         </View>
@@ -100,13 +102,13 @@ const ActivityHoursFields = ({ values, onChange, week = null, onWeekChange }: Ac
                                     onSelect={setEditedType}
                                     stretch
                                 />
-                                <DayChips
+                                {followsRhythm ? <Text style={styles.hint} testID="activity-follows-rhythm">{t('followsRhythm')}</Text> : <DayChips
                                     days={WEEKDAYS_FROM_MONDAY.map(day => ({ value: day.value, label: t(`common:weekday_${day.key}`), testID: `activity-weekday-${day.key}` }))}
                                     selected={WEEKDAYS_FROM_MONDAY.filter(day => weekOn.days[day.value] === type).map(day => day.value)}
                                     onSelect={weekday => onWeekChange(assignWeekday(weekOn, weekday, type))}
                                     role="checkbox"
                                     size={WEEKDAY_CHIP_SIZE}
-                                />
+                                />}
                             </>
                         ) : null}
                     </View>

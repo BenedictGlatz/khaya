@@ -1,12 +1,12 @@
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { DEFAULT_WEEK_START_DAY } from '@core/utils/dates';
-import { loadUserProfile, saveUserProfile, getLatestWeight } from '@core/storage';
+import { loadUserProfile, saveUserProfile, getLatestWeight, loadRhythmDays } from '@core/storage';
 import type { UserProfile, WeightEntry } from '@core/storage/types';
 import {
     DEFAULT_PHASE_PERCENTS, DEFAULT_RANGE_LIMITERS, convertRate, normalizeProteinPerKg, normalizeSmartTracker, stepRate,
 } from '@core/calculations';
-import type { GoalPhase, PerPhase, PlannedPhase, ProfileSettings, RateUnit, SmartTrackerSettings, TrackerMode } from '@core/calculations';
+import type { AverageDay, GoalPhase, PerPhase, PlannedPhase, ProfileSettings, RateUnit, SmartTrackerSettings, TrackerMode } from '@core/calculations';
 import { createLogger } from '@core/logger';
 import { defaultPhaseRange, readStoredDate } from '@core/utils/phaseDates';
 import {
@@ -114,6 +114,7 @@ export const useSettings = (): SettingsState => {
     const [refeedOn, setRefeedOnState] = useState(false);
     const [fallbackEnd] = useState(() => defaultPhaseRange(new Date()).end);
     const [profile, setProfile] = useState<UserProfile | null>(null);
+    const [average, setAverage] = useState<AverageDay | null>(null);
     const [latestWeight, setLatestWeight] = useState<WeightEntry | null>(null);
 
     // Loaded again on coming back from the profile form, which stores its changes itself. The flag stops a late answer from updating an unmounted screen.
@@ -122,11 +123,13 @@ export const useSettings = (): SettingsState => {
         const load = async (): Promise<void> => {
             const storedProfile = await loadUserProfile();
             const weight = await getLatestWeight();
+            const rhythm = await loadRhythmDays();
             if (!isActive) return;
 
             const settings = toEditableSettings(storedProfile?.settings);
             setProfile(storedProfile);
             setLatestWeight(weight);
+            setAverage(rhythm?.average ?? null);
             setNotificationsState(settings.notifications);
             setWeekStartDayState(settings.weekStartDay);
             setStartCountsPlannedState(settings.startCountsPlanned);
@@ -243,7 +246,7 @@ export const useSettings = (): SettingsState => {
         refeedOn,
         phaseEnd: readStoredDate(profile?.settings?.phaseEndDate, fallbackEnd),
         weight,
-        tdee: userTdee(profile, latestWeight),
+        tdee: userTdee(profile, latestWeight, average),
         setNotifications,
         setWeekStartDay,
         setStartCountsPlanned,

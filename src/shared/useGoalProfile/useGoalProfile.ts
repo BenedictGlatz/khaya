@@ -1,11 +1,12 @@
 import { useCallback, useState } from 'react';
-import { loadUserProfile, getLatestWeight, loadWeightHistory, saveUserProfile, loadDayActivities, saveDayActivity } from '@core/storage';
+import { loadUserProfile, getLatestWeight, loadWeightHistory, saveUserProfile, loadDayActivities, loadRhythmDays, saveDayActivity } from '@core/storage';
 import type { ISODate, UserProfile } from '@core/storage/types';
 import {
     DEFAULT_GOAL_PHASE, activeRefeedDays, addRefeed, activeActivityWeek, activityHoursFor, dayTypeOn, sameActivityHours, currentBodyFat, datePlannedPhases, weightPlanLine, normalizePlannedPhases, phasePaces, startPlannedPhase, dailyTargets, normalizeProfileSettings, normalizeSmartTracker, resetTrackerChange,
 } from '@core/calculations';
 import { fromLocalISODate, toLocalISODate } from '@core/utils/dates';
 import type { ActivityHours, DailyTargets, DayActivity, DayType, ForecastPoint, GoalPhase, RefeedPlan, WeighInPoint } from '@core/calculations';
+import type { RhythmDays } from '@core/training';
 import { createLogger } from '@core/logger';
 import { defaultPhaseRange, readStoredDate } from '@core/utils/phaseDates';
 import type { PhaseRange } from '@core/utils/phaseDates';
@@ -79,6 +80,8 @@ export const useGoalProfile = (): GoalProfile => {
     const [bodyFat, setBodyFat] = useState<number | null>(null);
     // What the user changed about today's activity (#401, #420).
     const [dayActivity, setDayActivity] = useState<DayActivity>({});
+    // The days of the training plan's rhythm (ADR 0060), or null without one.
+    const [rhythm, setRhythm] = useState<RhythmDays | null>(null);
     const [phase, setPhaseState] = useState<GoalPhase>(DEFAULT_GOAL_PHASE);
     // A phase with no stored dates starts today and runs twelve weeks.
     const [fallbackRange] = useState(() => defaultPhaseRange(new Date()));
@@ -100,6 +103,7 @@ export const useGoalProfile = (): GoalProfile => {
             setWeight(latest?.weight ?? stored?.weight ?? null);
             const todayKey = toLocalISODate(new Date());
             setBodyFat(currentBodyFat(await loadWeightHistory(), todayKey));
+            setRhythm(await loadRhythmDays());
             setDayActivity((await loadDayActivities())[todayKey] ?? {});
         } catch (error) {
             logger.error('Failed to load the profile:', error);
@@ -163,12 +167,15 @@ export const useGoalProfile = (): GoalProfile => {
         return weightPlanLine({
             weighIns, chartStart, today, phase, planned, days,
             phaseStart: profile?.settings.phaseStartDate ? range.start : null, phaseEnd: range.end,
-            paceOf: phasePaces(profile, weight, bodyFat),
+            paceOf: phasePaces(profile, weight, bodyFat, rhythm?.average),
             refeedDays: activeRefeedDays(profile?.settings),
         });
     };
 
-    const today = { ...dayActivity, date: toLocalISODate(new Date()) };
+    const todayKey = toLocalISODate(new Date());
+    // Today without what the user changed, and with it.
+    const asPlanned = { date: todayKey, planned: rhythm?.typeOn(todayKey) };
+    const today = { ...asPlanned, ...dayActivity };
     const targets = dailyTargets(profile, weight, phase, bodyFat, today);
 
     const changeActivity = (next: DayActivity): void => {
@@ -179,14 +186,14 @@ export const useGoalProfile = (): GoalProfile => {
         const hours = profile && activityHoursFor(profile, today);
         if (!profile || !hours) return null;
         const activityWeek = activeActivityWeek(profile);
-        const plannedType = dayTypeOn(activityWeek, { date: today.date });
+        const plannedType = dayTypeOn(activityWeek, asPlanned);
         const type = dayTypeOn(activityWeek, today);
-        const plannedHours = activityHoursFor(profile, { date: today.date });
+        const plannedHours = activityHoursFor(profile, asPlanned);
         return {
             hours,
             type: activityWeek ? type : null,
             changed: type !== plannedType || (plannedHours !== null && !sameActivityHours(hours, plannedHours)),
-            calorieChange: targets.calories - dailyTargets(profile, weight, phase, bodyFat, { date: today.date }).calories,
+            calorieChange: targets.calories - dailyTargets(profile, weight, phase, bodyFat, asPlanned).calories,
             // Whatever is as the profile has it needs no remembering, so it goes on following the profile.
             setType: next => changeActivity({ type: next === plannedType ? null : next }),
             setHours: next => {

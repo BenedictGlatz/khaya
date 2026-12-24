@@ -170,6 +170,7 @@ const ProfileSetupScreen = ({ navigation }: RootScreenProps<'ProfileSetup'>): Re
                         values={values.activities}
                         onChange={form.setActivity}
                         week={values.activityWeek}
+                        followsRhythm={form.followsRhythm}
                         onWeekChange={form.isFirstSetup ? undefined : week => setField('activityWeek', week)}
                     />
                 </View>

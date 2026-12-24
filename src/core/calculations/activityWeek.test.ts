@@ -43,6 +43,24 @@ describe('the hours of a day', () => {
     });
 });
 
+describe('a training rhythm (ADR 0060)', () => {
+    const profile = profileWith(WEEK);
+
+    it('wins over the weekday, and what the user made of the day over both', () => {
+        expect(activityHoursFor(profile, { date: MONDAY, planned: 'rest' })).toEqual(REST);
+        expect(activityHoursFor(profile, { date: MONDAY, planned: 'rest', type: null })).toEqual(REST);
+        expect(activityHoursFor(profile, { date: MONDAY, planned: 'rest', type: 'training' })).toEqual(TRAINING);
+    });
+
+    it('has an average day by its share of trainings, unless every day is the same', () => {
+        expect(activityHoursFor(profile, { trainingShare: 1 })).toEqual(TRAINING);
+        const half = activityHoursFor(profile, { trainingShare: 0.5 });
+        expect(half?.stressful).toBeCloseTo((TRAINING.stressful + REST.stressful) / 2);
+        expect(activityHoursFor(profileWith(), { trainingShare: 0.5 })).toEqual(NORMAL);
+        expect(activityHoursFor(profileWith(), { date: MONDAY, planned: 'rest' })).toEqual(NORMAL);
+    });
+});
+
 describe('the targets of a day', () => {
     it('are higher on a training day, and the average over the week without a day', () => {
         const profile = profileWith(WEEK);

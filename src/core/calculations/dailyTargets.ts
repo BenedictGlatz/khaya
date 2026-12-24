@@ -13,7 +13,7 @@ import {
 } from './calculations';
 import type { GoalPhase } from './calculations';
 import { activityHoursFor } from './activityWeek';
-import type { TargetDay } from './activityWeek';
+import type { AverageDay, TargetDay } from './activityWeek';
 import { calculateKatchMcArdleBMR, fatFreeMass } from './bodyFat';
 import { normalizeSmartTracker, trackerKcal } from './smartTracker';
 import { activeRefeedDays } from './refeed';
@@ -50,14 +50,14 @@ export const averageTargets = (days: readonly DailyTargets[]): DailyTargets => {
  * @param profile - The stored profile, or null before setup
  * @param weight - Current body weight in kg, or null when unknown
  * @param bodyFatPercent - The current body fat in % (#319), or null when it is not known
- * @param day - The day to work it out for (#401); null for the average day of the week
+ * @param day - The day to work it out for (#401); null for the average day of the week, or that of a training rhythm
  * @returns kcal a day, or 0 while the profile or weight is missing
  */
 export const profileTdee = (
     profile: UserProfile | null,
     weight: number | null,
     bodyFatPercent: number | null,
-    day: TargetDay | null = null,
+    day: TargetDay | AverageDay | null = null,
 ): number => {
     if (!profile || !weight || !profile.height) return 0;
     // With a known body fat the BMR comes from the fat-free mass (Katch–McArdle), else from
@@ -76,7 +76,7 @@ export const profileTdee = (
  * @param weight - Current body weight in kg, or null when unknown
  * @param phase - The goal phase the user is in
  * @param bodyFatPercent - The current body fat in % (#319), or null when it is not known
- * @param day - The day they are for (#401); null for the average day of the week
+ * @param day - The day they are for (#401); null for the average day of the week, or that of a training rhythm
  * @returns The targets, or {@link FALLBACK_TARGETS} while the profile or weight is missing
  */
 export const dailyTargets = (
@@ -84,7 +84,7 @@ export const dailyTargets = (
     weight: number | null,
     phase: GoalPhase,
     bodyFatPercent: number | null = null,
-    day: TargetDay | null = null,
+    day: TargetDay | AverageDay | null = null,
 ): DailyTargets => {
     const tdee = profileTdee(profile, weight, bodyFatPercent, day);
     if (!profile || !weight || tdee <= 0) return { ...FALLBACK_TARGETS };
@@ -94,7 +94,7 @@ export const dailyTargets = (
     const offset = (profile.kcalAdjustment ?? 0) + trackerKcal(normalizeSmartTracker(settings.smartTracker), phase);
     const calories = calculateTargetCalories(tdee, phase, offset, settings.phasePercents);
     const targets = { calories, ...calculateMacros(calories, weight, phase, bodyFatPercent, settings.proteinPerKg[phase]) };
-    if (phase !== 'cut' || !day || !activeRefeedDays(settings).includes(day.date)) return targets;
+    if (phase !== 'cut' || !day || !('date' in day) || !activeRefeedDays(settings).includes(day.date)) return targets;
     const extra = Math.max(0, Math.round(tdee + (profile.kcalAdjustment ?? 0)) - calories);
     return { ...targets, calories: calories + extra, carbs: targets.carbs + Math.floor(extra / CALORIES_PER_GRAM.carbs) };
 };

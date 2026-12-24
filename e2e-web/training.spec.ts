@@ -214,6 +214,23 @@ test('a plan runs as a rhythm: rest days, order, and the next training on Start 
     await page.reload();
     await openTab(page, 'training', 'screen-training');
     await expect(page.getByTestId('training-day-2')).toContainText('then 1 rest day');
+
+    // It also makes today a training day for calories and water, with no weekday chosen (#493).
+    await page.getByTestId('best-range-profile').click();
+    await page.getByTestId('activity-per-weekday').click();
+    await expect(page.getByTestId('activity-follows-rhythm')).toBeVisible();
+    await expect(page.getByTestId('activity-weekday-mon')).toHaveCount(0);
+    await page.getByTestId('activity-follows-rhythm').scrollIntoViewIfNeeded();
+    await testInfo.attach('rhythm-profile', { body: await page.screenshot(), contentType: 'image/png' });
+    await openTab(page, 'home', 'screen-dashboard');
+    await page.getByTestId('dashboard-settings').click();
+    await page.getByTestId('settings-open-home').click();
+    await settled(page.getByTestId('home-card-activity'));
+    await page.getByTestId('home-card-activity').click();
+    await page.getByTestId('tab-home').click();
+    await expect(page.getByTestId('today-stressful')).toHaveText(/3\s*h/);
+    await expect(page.getByTestId('today-reset')).toHaveCount(0);
+    await testInfo.attach('rhythm-today', { body: await page.screenshot(), contentType: 'image/png' });
 });
 
 test('a day gets today as its weekday, and the card and the tile on Start open it (#481)', async ({ page }, testInfo) => {

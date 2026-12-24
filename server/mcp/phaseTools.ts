@@ -12,6 +12,7 @@ import { toLocalISODate } from '@core/utils/dates';
 import { currentBody } from './readTools';
 import { ToolInputError, optionalDateArgument } from './toolInput';
 import type { ToolArguments } from './toolInput';
+import { loadRhythmDays } from './trainingRecords';
 import { DATA_KEYS, WHOLE_ENTRY, readParts, writeParts } from './userRecords';
 import type { ToolContext } from './userRecords';
 
@@ -52,7 +53,7 @@ export const setPhase = async (context: ToolContext, args: ToolArguments): Promi
     const start = optionalDateArgument(args, 'start');
     const end = optionalDateArgument(args, 'end');
 
-    const [profileParts, body] = await Promise.all([readParts(context, DATA_KEYS.profile), currentBody(context)]);
+    const [profileParts, body, rhythm] = await Promise.all([readParts(context, DATA_KEYS.profile), currentBody(context), loadRhythmDays(context)]);
     const stored = profileParts.get(WHOLE_ENTRY);
     if (!isObject(stored)) throw new ToolInputError('There is no profile yet. The user sets it up in the app first.');
     const profile = stored as unknown as UserProfile;
@@ -89,7 +90,7 @@ export const setPhase = async (context: ToolContext, args: ToolArguments): Promi
         previousPhase: settings.goalPhase,
         start: startDay,
         end: endDay,
-        dailyCaloriesBefore: dailyTargets(profile, weight, settings.goalPhase, body.bodyFat).calories,
-        dailyCaloriesAfter: dailyTargets(updated, weight, phase, body.bodyFat).calories,
+        dailyCaloriesBefore: dailyTargets(profile, weight, settings.goalPhase, body.bodyFat, rhythm?.average).calories,
+        dailyCaloriesAfter: dailyTargets(updated, weight, phase, body.bodyFat, rhythm?.average).calories,
     };
 };

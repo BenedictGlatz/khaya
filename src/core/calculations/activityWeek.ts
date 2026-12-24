@@ -38,6 +38,14 @@ export interface DayActivity {
 /** A day whose target is asked for: its date, and what the user changed about it. */
 export interface TargetDay extends DayActivity {
     date: ISODate;
+    /** What the training plan's rhythm makes of it, instead of its weekday (ADR 0060). */
+    planned?: DayType | null;
+}
+
+/** The average day of a training rhythm, whose days are training or rest days. */
+export interface AverageDay {
+    /** The share of training days, from 0 to 1. */
+    trainingShare: number;
 }
 
 /**
@@ -97,26 +105,30 @@ export const activeActivityWeek = (profile: UserProfile | null): ActivityWeek | 
  * The kind of a day.
  * @param week - The activity week, or null while every day is the same
  * @param day - The day
- * @returns What the user made of it, else its weekday's kind
+ * @returns What the user made of it, else what the rhythm does, else its weekday's kind
  */
 export const dayTypeOn = (week: ActivityWeek | null, day: TargetDay): DayType =>
-    (week ? day.type ?? week.days[weekdayOf(day.date)] ?? 'normal' : 'normal');
+    (week ? day.type ?? day.planned ?? week.days[weekdayOf(day.date)] ?? 'normal' : 'normal');
 
 /**
  * The activity hours to work a target out from.
  * @param profile - The stored profile
- * @param day - The day, or null for the average day of the week, as forecasts and previews use it
+ * @param day - The day; for forecasts and previews the average day of a rhythm, or null for that of the week
  * @returns The hours of the six activities; null when the profile has none
  */
-export const activityHoursFor = (profile: UserProfile, day: TargetDay | null): ActivityHours | null => {
+export const activityHoursFor = (profile: UserProfile, day: TargetDay | AverageDay | null): ActivityHours | null => {
     const week = activeActivityWeek(profile);
-    if (day?.hours) return day.hours;
+    if (day && 'date' in day && day.hours) return day.hours;
     const normal = profile.activities;
     if (!week || !normal) return normal;
     const hoursOf = (type: DayType): ActivityHours => (type === 'normal' ? normal : week[type]);
-    if (day) return hoursOf(dayTypeOn(week, day));
+    if (day && 'date' in day) return hoursOf(dayTypeOn(week, day));
 
     const average: ActivityHours = { sleep: 0, sitLie: 0, sit: 0, sitWalk: 0, walkStand: 0, stressful: 0 };
+    if (day) {
+        for (const name of ACTIVITY_NAMES) average[name] = week.training[name] * day.trainingShare + week.rest[name] * (1 - day.trainingShare);
+        return average;
+    }
     for (const type of week.days) {
         for (const name of ACTIVITY_NAMES) average[name] += hoursOf(type)[name] / DAYS_IN_WEEK;
     }

@@ -36,6 +36,16 @@ describe('ActivityHoursFields', () => {
         expect(onChange).not.toHaveBeenCalled();
     });
 
+    it('leaves the weekdays out while the training plan has a rhythm', () => {
+        const activities = DEFAULT_PROFILE_FORM.activities;
+        const { getByTestId, queryByTestId } = render(
+            <ThemeProvider><ActivityHoursFields values={activities} onChange={jest.fn()} week={switchActivityWeek(null, true, activities)} onWeekChange={jest.fn()} followsRhythm /></ThemeProvider>,
+        );
+        expect(getByTestId('activity-follows-rhythm')).toBeTruthy();
+        expect(getByTestId('activity-type-training')).toBeTruthy();
+        expect(queryByTestId('activity-weekday-mon')).toBeNull();
+    });
+
     it('shows each activity hours and the total of the day', () => {
         const { getByTestId } = renderFields();
         expect(getByTestId('activity-sleep')).toHaveTextContent('8 h');

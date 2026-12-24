@@ -16,7 +16,8 @@ import { ToolInputError, numberArgument, objectListArgument, optionalDateArgumen
 import type { ToolArguments } from './toolInput';
 import { DATE, NO_ARGUMENTS } from './toolSchemas';
 import type { Tool } from './toolSchemas';
-import { DATA_KEYS, WHOLE_ENTRY, readParts, writeParts } from './userRecords';
+import { loadItems, loadPlans, loadWhole } from './trainingRecords';
+import { DATA_KEYS, WHOLE_ENTRY, writeParts } from './userRecords';
 import type { ToolContext } from './userRecords';
 
 /** How many days back the log goes when no start is given. */
@@ -30,23 +31,10 @@ const isObject = (value: unknown): value is Record<string, unknown> => typeof va
 const toHundredth = (value: number): number => Math.round(value * 100) / 100;
 const toTenth = (value: number): number => Math.round(value * 10) / 10;
 
-// The live items of an entry kept by id, without what cannot be one.
-const loadItems = async <Item>(context: ToolContext, key: string, listField: string): Promise<Item[]> => {
-    const parts = await readParts(context, key);
-    return [...parts.entries()]
-        .filter(([part, value]) => part !== WHOLE_ENTRY && isObject(value) && (Array.isArray(value[listField]) || isObject(value[listField])))
-        .map(([, value]) => value as Item);
-};
-
-const loadPlans = async (context: ToolContext): Promise<TrainingSplit[]> =>
-    (await loadItems<TrainingSplit>(context, DATA_KEYS.trainingPlans, 'days')).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-
 const loadExercises = async (context: ToolContext): Promise<Map<string, Exercise>> => {
     const stored = await loadItems<StoredExercise>(context, DATA_KEYS.exercises, 'muscles');
     return new Map(buildCatalogue(stored, id => EXERCISE_NAMES.en[id], 'en').map(exercise => [exercise.id, exercise]));
 };
-
-const loadWhole = async (context: ToolContext, key: string): Promise<unknown> => (await readParts(context, key)).get(WHOLE_ENTRY);
 
 /** What the plans are judged by. */
 interface Aims {

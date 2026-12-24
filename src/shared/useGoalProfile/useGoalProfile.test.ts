@@ -1,5 +1,5 @@
 import { renderHook, act, waitFor } from '@testing-library/react-native';
-import { loadUserProfile, getLatestWeight, saveDayActivity, saveUserProfile } from '@core/storage';
+import { loadUserProfile, getLatestWeight, loadRhythmDays, saveDayActivity, saveUserProfile } from '@core/storage';
 import type { UserProfile } from '@core/storage/types';
 import { normalizeProfileSettings } from '@core/calculations';
 import { FALLBACK_TARGETS } from '@core/calculations';
@@ -44,6 +44,21 @@ describe('useGoalProfile', () => {
         expect(result.current.phase).toBe('cut');
         expect(result.current.range.start.toISOString()).toBe('2026-11-01T00:00:00.000Z');
         expect(result.current.targets.calories).not.toBe(FALLBACK_TARGETS.calories);
+    });
+
+    it('takes the kind of today from the training rhythm (#493)', async () => {
+        const hours = { sleep: 8, sitLie: 0, sit: 9, sitWalk: 3, walkStand: 2, stressful: 2 };
+        const activityWeek = { on: true, training: { ...hours, sit: 7, stressful: 4 }, rest: { ...hours, sit: 11, stressful: 0 }, days: Array(7).fill('normal') };
+        jest.mocked(loadUserProfile).mockResolvedValue({ ...storedProfile, settings: { ...storedProfile.settings, activityWeek } });
+        jest.mocked(loadRhythmDays).mockResolvedValueOnce({ typeOn: () => 'training', average: { trainingShare: 0.5 } });
+        const { result } = renderHook(() => useGoalProfile());
+        await act(async () => {
+            await result.current.reload();
+        });
+        expect(result.current.activity).toMatchObject({ type: 'training', changed: false, calorieChange: 0, hours: activityWeek.training });
+        act(() => result.current.activity?.setType('rest'));
+        expect(result.current.activity).toMatchObject({ type: 'rest', changed: true, hours: activityWeek.rest });
+        expect(result.current.activity?.calorieChange).toBeLessThan(0);
     });
 
     it('prefers the latest weigh-in over the weight given at setup', async () => {
