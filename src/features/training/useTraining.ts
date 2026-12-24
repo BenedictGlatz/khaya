@@ -37,6 +37,7 @@ export interface Training {
     openWorkout: Workout | null;
     /** Starts a workout of the day, and ends one still under way with what was done in it. */
     startDay: (day: TrainingDay) => Promise<boolean>;
+    removeWorkout: (id: string) => Promise<boolean>;
     storeExercise: (exercise: StoredExercise) => Promise<boolean>;
     /** Deletes one of the user's own exercises, also from every split. */
     removeExercise: (id: string) => Promise<boolean>;
@@ -128,6 +129,7 @@ export const useTraining = (): Training => {
         removeDay: id => (active ? after(saveTrainingSplit({ ...active, days: active.days.filter(day => day.id !== id) })) : Promise.resolve(false)),
         workouts, openWorkout,
         startDay: day => after(startDay(day)),
+        removeWorkout: id => after(deleteWorkout(id)),
         storeExercise: exercise => after(saveExercise(exercise)),
         removeExercise: id => after(deleteEverywhere(id)),
         resetExercise: id => after(deleteExercise(id)),

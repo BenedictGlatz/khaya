@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- - Claude reads the training plans with the weekly sets per muscle, the exercises and the logged workouts, and creates, changes and deletes plans (#485).
+- Training: the last workouts, all of them behind a link with every set, each exercise's best set, and a body map coloured by the weekly sets (#486).
+- Claude reads the training plans with the weekly sets per muscle, the exercises and the logged workouts, and creates, changes and deletes plans (#485).
 - Training days get weekdays: choose them in the day's form. A new training card for Start, full or compact, shows what the plan in use has for today and opens it, goes on with a workout under way, and on a rest day names the next training. Switch it on in Settings → Start page (#481).
 - Train a day: *Start workout* on a training day opens its exercises to enter weight and reps and tick off each set, filled in from the last time. A rest counts down after each set, with a suggested length you can change per exercise. Tap an exercise to see its weight or reps as a graph (#468).
 - Weekly sets show the minimum that keeps a muscle as a line, 3 sets (4 for advanced lifters), and point out muscles below it. With studies switched on, the source is named (#463).

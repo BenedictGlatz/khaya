@@ -171,7 +171,7 @@ Goal: a permanent install. Stage 3 in ADR 0004; access rules in ADR 0005.
 
 Done when: the app is installed from the App Store link and sync and Claude still work.
 
-## M9 — Training ⏳
+## M9 — Training ✅
 
 Goal: plan and log workouts next to the meals (#447,
 [ADR 0049](adr/0049-training-plans-and-sets-per-muscle.md)).
@@ -187,8 +187,7 @@ Goal: plan and log workouts next to the meals (#447,
 - ✅ Weekdays for the training days, and a card on Start that opens today's (#481,
   [ADR 0057](adr/0057-weekdays-belong-to-the-training-plan.md)). Calories and water follow the activity days of the
   profile (#401), not the plan.
-- The list of past workouts.
-- Best sets, a body map.
+- ✅ The list of past workouts, each exercise's best set, and a body map of the weekly sets (#486).
 - ✅ Claude's tools for plans and the log (#485).
 
 Done when: a week is planned and logged in the app, without the spreadsheet.

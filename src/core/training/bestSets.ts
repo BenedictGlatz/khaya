@@ -1,4 +1,5 @@
 import { daysInMonth, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
+import { isOptionalPart } from './muscleGroups';
 import type { BodyPart } from './muscleGroups';
 import type { SetCount } from './weeklySets';
 
@@ -62,6 +63,41 @@ export const minimumWeeklySets = (level: TrainingLevel | null): number =>
  */
 export const isBelowMinimum = (count: SetCount, minimum: number): boolean =>
     Math.round((count.sets + count.drops) * 10) < minimum * 10;
+
+/** What a body part's weekly sets are measured by. */
+export interface SetAims {
+    minimum: number;
+    best: SetRange;
+}
+
+/**
+ * The minimum and the best range of a body part.
+ * @param part - The body part
+ * @param level - The training level; null when unknown
+ * @param focus - Whether it is a weak or a strong point
+ * @returns Both, or null for an optional part, which has none
+ */
+export const aimsOf = (part: BodyPart, level: TrainingLevel | null, focus?: MuscleFocus): SetAims | null => {
+    if (isOptionalPart(part)) return null;
+    const best = bestWeeklySets(level, focus);
+    // A strong point of a beginner grows from the first set on.
+    return { minimum: Math.min(minimumWeeklySets(level), best.min), best };
+};
+
+/** How well a body part is trained; `untrained` is only said of an optional one. */
+export type SetsStatus = 'untrained' | 'low' | 'trained' | 'best';
+
+/**
+ * How well a body part is trained by its weekly sets.
+ * @param count - Its weekly sets; drop sets count too
+ * @param aims - Its minimum and best range, or null for an optional part
+ * @returns `best` from the start of the best range on, also beyond its end
+ */
+export const statusOfSets = (count: SetCount, aims: SetAims | null): SetsStatus => {
+    if (!aims) return count.sets + count.drops > 0 ? 'trained' : 'untrained';
+    if (isBelowMinimum(count, aims.minimum)) return 'low';
+    return isBelowMinimum(count, aims.best.min) ? 'trained' : 'best';
+};
 
 const MONTHS_PER_YEAR = 12;
 // The levels' limits, as Nippard draws them: under 12 months, 1 to 4 years, more.
