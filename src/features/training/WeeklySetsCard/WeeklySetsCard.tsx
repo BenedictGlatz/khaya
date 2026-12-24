@@ -5,6 +5,7 @@ import { Linking, StyleSheet, Text, View } from 'react-native';
 import { HIGHEST_BEST_SETS, bestWeeklySets, isBelowMinimum, isOptionalPart, minimumWeeklySets } from '@core/training';
 import type { BodyPart, MuscleFocus, MuscleFocuses, PartSets, TrainingLevel } from '@core/training';
 import Card from '@shared/Card';
+import SettingHint from '@shared/SettingHint';
 import { STUDY_SOURCES } from '@shared/StudyNote';
 import type { StudySource } from '@shared/StudyNote';
 import { useSettingInfo } from '@shared/useSettingInfo';
@@ -37,7 +38,8 @@ export interface WeeklySetsCardProps {
 /**
  * How many sets each muscle group and each part of the legs gets in a week, with a line at the minimum that
  * keeps it and a frame around the range that builds muscle best for the user's level. A tap on a row
- * shows its muscles, and whether it is a weak or strong point.
+ * shows its muscles, and whether it is a weak or strong point. What line, frame and shares mean is
+ * explained only while the user has the hints switched on.
  * @param props - Component props, see {@link WeeklySetsCardProps}
  * @returns The card
  */
@@ -108,12 +110,12 @@ const WeeklySetsCard = ({ parts, level, focuses, onFocus, onOpenProfile }: Weekl
     return (
         <Card style={styles.card} testID="weekly-sets">
             {parts.map(renderPart)}
-            <Text style={styles.note} testID="minimum-note">{t('minimum', { sets: minimum })}</Text>
-            <Text style={styles.note} testID="best-range-note">{t(level ?? 'unknown', { ...bestWeeklySets(level) })} {t('optional')}</Text>
+            <SettingHint style={styles.note} testID="minimum-note">{t('minimum', { sets: minimum })}</SettingHint>
+            <SettingHint style={styles.note} testID="best-range-note">{t(level ?? 'unknown', { ...bestWeeklySets(level) })} {t('optional')}</SettingHint>
             {level ? null : <Text style={styles.link} onPress={onOpenProfile} accessibilityRole="link" testID="best-range-profile">{t('enterExperience')}</Text>}
             {studies ? renderSources(t('rangeSource'), sources, 'best-range-source') : null}
             {studies ? renderSources(t('minimumSource'), minimumSources, 'minimum-source') : null}
-            <Text style={styles.note}>{hasDrops ? `${t('shares')} ${t('drops')}` : t('shares')}</Text>
+            <SettingHint style={styles.note} testID="shares-note">{hasDrops ? `${t('shares')} ${t('drops')}` : t('shares')}</SettingHint>
         </Card>
     );
 };
