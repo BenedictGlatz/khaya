@@ -77,7 +77,7 @@ flowchart TB
     screens["Screens and hooks"] -- "import from '@core/storage'" --> storage["storage.ts<br/>+ api/ (one file per table group)<br/>owns ensureDbInitialized()"]
     storage -- "import './database'" --> pick{"Metro platform<br/>extension"}
     pick -- "iOS / Android" --> native["database.native.ts + native/<br/>expo-sqlite, real tables,<br/>foreign keys, joins, WAL"]
-    pick -- "web" --> web["database.web.ts + web/<br/>AsyncStorage key-value,<br/>joins faked in JS"]
+    pick -- "web" --> web["database.web.ts + web/<br/>IndexedDB key-value,<br/>joins faked in JS"]
 ```
 
 The two sides are **not** equivalent: a one-line join on native can be a load-and-filter on web.

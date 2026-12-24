@@ -1,4 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import entryStore from '../entryStore';
 import { createLogger } from '@core/logger';
 import { STORAGE_KEYS } from './keys';
 import type { BackupContents, DataEntryChanges, DataReset, DatabaseStats } from '../types';
@@ -16,17 +16,17 @@ const MIGRATION_FLAG_SUFFIX = '_migration_complete';
 // Whether a key holds user data: any of the app's keys except the import flags.
 const isDataKey = (key: string): boolean => key.startsWith(DATA_KEY_PREFIX) && !key.endsWith(MIGRATION_FLAG_SUFFIX);
 
-const listDataKeys = async (): Promise<string[]> => (await AsyncStorage.getAllKeys()).filter(isDataKey);
+const listDataKeys = async (): Promise<string[]> => (await entryStore.getAllKeys()).filter(isDataKey);
 
 /**
- * Deletes every piece of user data from AsyncStorage: profile, weights,
+ * Deletes every piece of user data from the store: profile, weights,
  * ingredients, dishes, meal plans, presets, snack slots and app settings.
  * Theme and language are device preferences under other keys, and stay.
  * @returns True if cleared successfully, false on error
  */
 export const clearAllDataFromDB = async (): Promise<boolean> => {
     try {
-        await AsyncStorage.multiRemove(await listDataKeys());
+        await entryStore.multiRemove(await listDataKeys());
         return true;
     } catch (error) {
         logger.error('Error clearing data:', error);
@@ -58,7 +58,7 @@ const RESET_KEYS: Record<DataReset, readonly string[]> = {
 export const resetDataInDB = async (part: DataReset): Promise<boolean> => {
     try {
         const slotKeys = (await listDataKeys()).filter(key => key.startsWith(DYNAMIC_SLOTS_PREFIX));
-        await AsyncStorage.multiRemove([...RESET_KEYS[part], ...slotKeys]);
+        await entryStore.multiRemove([...RESET_KEYS[part], ...slotKeys]);
         return true;
     } catch (error) {
         logger.error('Error resetting data:', error);
@@ -72,7 +72,7 @@ export const resetDataInDB = async (part: DataReset): Promise<boolean> => {
  */
 export const exportAllDataFromDB = async (): Promise<BackupContents | null> => {
     try {
-        const pairs = await AsyncStorage.multiGet(await listDataKeys());
+        const pairs = await entryStore.multiGet(await listDataKeys());
         const entries: Record<string, string> = {};
         for (const [key, value] of pairs) {
             if (value !== null) entries[key] = value;
@@ -97,8 +97,8 @@ export const importAllDataToDB = async (contents: BackupContents): Promise<boole
         for (const [key, value] of Object.entries(contents.entries)) {
             if (isDataKey(key) && typeof value === 'string') entries.push([key, value]);
         }
-        await AsyncStorage.multiRemove(await listDataKeys());
-        await AsyncStorage.multiSet(entries);
+        await entryStore.multiRemove(await listDataKeys());
+        await entryStore.multiSet(entries);
         return true;
     } catch (error) {
         logger.error('Error importing data:', error);
@@ -124,8 +124,8 @@ export const applyDataEntriesToDB = async (changes: DataEntryChanges): Promise<b
                 toSet.push([key, value]);
             }
         }
-        if (toRemove.length > 0) await AsyncStorage.multiRemove(toRemove);
-        if (toSet.length > 0) await AsyncStorage.multiSet(toSet);
+        if (toRemove.length > 0) await entryStore.multiRemove(toRemove);
+        if (toSet.length > 0) await entryStore.multiSet(toSet);
         return true;
     } catch (error) {
         logger.error('Error applying synced data:', error);
@@ -139,17 +139,17 @@ export const applyDataEntriesToDB = async (changes: DataEntryChanges): Promise<b
  */
 export const getDatabaseStats = async (): Promise<DatabaseStats | null> => {
     try {
-        const profileJson = await AsyncStorage.getItem(STORAGE_KEYS.USER_PROFILE);
-        const weightJson = await AsyncStorage.getItem(STORAGE_KEYS.WEIGHT_HISTORY);
-        const dailyJson = await AsyncStorage.getItem(STORAGE_KEYS.DAILY_DATA);
-        const ingredientsJson = await AsyncStorage.getItem(STORAGE_KEYS.INGREDIENTS);
+        const profileJson = await entryStore.getItem(STORAGE_KEYS.USER_PROFILE);
+        const weightJson = await entryStore.getItem(STORAGE_KEYS.WEIGHT_HISTORY);
+        const dailyJson = await entryStore.getItem(STORAGE_KEYS.DAILY_DATA);
+        const ingredientsJson = await entryStore.getItem(STORAGE_KEYS.INGREDIENTS);
 
         return {
             weightEntries: weightJson ? Object.keys(JSON.parse(weightJson)).length : 0,
             dailyEntries: dailyJson ? Object.keys(JSON.parse(dailyJson)).length : 0,
             hasProfile: !!profileJson,
             ingredientsCount: ingredientsJson ? (JSON.parse(ingredientsJson) as unknown[]).length : 0,
-            platform: 'web (AsyncStorage)',
+            platform: 'web (IndexedDB)',
         };
     } catch (error) {
         logger.error('Error getting stats:', error);

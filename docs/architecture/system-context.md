@@ -13,7 +13,7 @@ flowchart LR
     user([You])
     subgraph device["iPhone home screen / browser"]
         app["Khaya web app"]
-        local[("Local copy<br/>AsyncStorage")]
+        local[("Local copy<br/>IndexedDB")]
     end
     subgraph cloudflare["Cloudflare"]
         access["Access login"]

@@ -1,6 +1,6 @@
 // Start and Settings: logging a weight, the mode and accent colour, and the language.
 import { expect, test } from '@playwright/test';
-import { openApp, settled, stored } from './app';
+import { openApp, settled, store, stored } from './app';
 
 test('a logged weight shows on Start and is kept', async ({ page }) => {
     await openApp(page);
@@ -189,11 +189,10 @@ test('the water card fills up on a long press, and the sauna asks for more (#368
     await page.getByTestId('sauna-on').click();
     await expect(page.getByTestId('water-card')).toContainText('of 2.0 l');
     // What versions before #426 left behind for such a day.
-    await page.evaluate(() => {
-        const days = JSON.parse(localStorage.getItem('@fit_fuel_daily_data') ?? '{}');
-        for (const day of Object.keys(days)) days[day].saunaDay = false;
-        localStorage.setItem('@fit_fuel_daily_data', JSON.stringify(days));
-    });
+    const days = await stored<Record<string, object>>(page, '@fit_fuel_daily_data') ?? {};
+    await store(page, '@fit_fuel_daily_data', Object.fromEntries(
+        Object.entries(days).map(([day, data]) => [day, { ...data, saunaDay: false }]),
+    ));
     await page.getByTestId('dashboard-settings').click();
     await page.getByTestId('settings-open-home').click();
     // Today's weekday as a weekly sauna day: ticked by itself, and it can be unticked (#399).

@@ -1,7 +1,8 @@
 /**
  * What the web tests share: data to start the app with, and the gestures a
- * finger makes. The app keeps its data in the browser's localStorage under the
- * keys of `src/core/storage/web/keys.ts`, so a test seeds those before the app
+ * finger makes. The app keeps its data in the browser's IndexedDB under the keys
+ * of `src/core/storage/web/keys.ts`, and at its first start takes over what
+ * localStorage holds (ADR 0056). So a test seeds localStorage before the app
  * loads instead of clicking through the forms each time.
  */
 import { expect } from '@playwright/test';
@@ -316,12 +317,55 @@ export const dayKey = (page: Page, offset: number): Promise<string> => page.eval
 }, offset);
 
 /**
- * What the app has stored under a key, read from the page.
- * @param page - The page
+ * What the app has stored under a key, read from the page's IndexedDB (ADR 0056).
+ * @param page - The page, with the app open
  * @param key - The storage key, e.g. '@fit_fuel_meal_plans'
  * @returns The parsed value, or null
  */
 export const stored = async <T = unknown>(page: Page, key: string): Promise<T | null> => {
-    const text = await page.evaluate(storageKey => localStorage.getItem(storageKey), key);
-    return text === null ? null : (JSON.parse(text) as T);
+    const text = (await storedEntries(page))[key];
+    return text === undefined ? null : (JSON.parse(text) as T);
 };
+
+/**
+ * Everything the app has stored.
+ * @param page - The page, with the app open
+ * @returns The text of each key
+ */
+export const storedEntries = (page: Page): Promise<Record<string, string>> => page.evaluate(() => new Promise((resolve, reject) => {
+    const opening = indexedDB.open('fitfuel');
+    opening.onerror = () => reject(opening.error);
+    opening.onsuccess = () => {
+        const store = opening.result.transaction('entries').objectStore('entries');
+        const keys = store.getAllKeys();
+        const values = store.getAll();
+        store.transaction.oncomplete = () => {
+            opening.result.close();
+            resolve(Object.fromEntries(keys.result.map((key, index) => [String(key), String(values.result[index])])));
+        };
+    };
+}));
+
+/**
+ * Stores a value as another tab of the app would, telling the open one. What is
+ * on screen changes when it next loads.
+ * @param page - The page, with the app open
+ * @param key - The storage key
+ * @param value - The value to store
+ * @returns When it is stored
+ */
+export const store = (page: Page, key: string, value: unknown): Promise<void> => page.evaluate(([name, text]) => new Promise((resolve, reject) => {
+    const opening = indexedDB.open('fitfuel');
+    opening.onerror = () => reject(opening.error);
+    opening.onsuccess = () => {
+        const transaction = opening.result.transaction('entries', 'readwrite');
+        transaction.objectStore('entries').put(text, name);
+        transaction.oncomplete = () => {
+            opening.result.close();
+            const tabs = new BroadcastChannel('fitfuel-entries');
+            tabs.postMessage([[name, text]]);
+            tabs.close();
+            resolve();
+        };
+    };
+}), [key, JSON.stringify(value)] as const);

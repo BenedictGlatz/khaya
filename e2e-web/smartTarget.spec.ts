@@ -4,7 +4,7 @@
  * stores the change.
  */
 import { expect, test } from '@playwright/test';
-import { openApp, stored } from './app';
+import { openApp, store, stored } from './app';
 
 interface StoredProfile {
     settings?: { smartTracker?: { adjustment?: { kcal: number } | null } };
@@ -19,11 +19,8 @@ for (let offset = -20; offset <= 0; offset += 2) {
 test('asks to raise the target when the weight drops in maintenance, and stores the change', async ({ page }) => {
     await openApp(page, { weighInsByDayOffset: losingWeighIns });
     // The tracker set to ask first, as Settings → Profile & goals would.
-    await page.evaluate(() => {
-        const profile = JSON.parse(localStorage.getItem('@fit_fuel_user_profile') ?? '{}');
-        profile.settings = { ...profile.settings, smartTracker: { mode: 'confirm' } };
-        localStorage.setItem('@fit_fuel_user_profile', JSON.stringify(profile));
-    });
+    const profile = await stored<StoredProfile>(page, '@fit_fuel_user_profile');
+    await store(page, '@fit_fuel_user_profile', { ...profile, settings: { ...profile?.settings, smartTracker: { mode: 'confirm' } } });
     await page.reload();
 
     const note = page.getByTestId('smart-target-note');

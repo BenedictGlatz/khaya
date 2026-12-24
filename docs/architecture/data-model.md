@@ -5,7 +5,7 @@ The same data lives in three shapes, one per place it is kept:
 | Where | Shape | Defined in |
 |---|---|---|
 | iOS and Android (on the device) | The relational SQLite tables below | `src/core/storage/native/connection.ts` |
-| Web app (in the browser) | One AsyncStorage entry per kind of data (`@fit_fuel_dishes`, `@fit_fuel_meal_plans`, …), each a JSON list or map | `src/core/storage/web/` |
+| Web app (in the browser) | One IndexedDB entry per kind of data (`@fit_fuel_dishes`, `@fit_fuel_meal_plans`, …), each a JSON list or map | `src/core/storage/web/`, [ADR 0056](../adr/0056-web-data-in-indexeddb.md) |
 | Cloud (D1, per user) | The web entries cut into records: one row per ingredient, dish, day of the plan, … | `server/schema.ts`, [ADR 0016](../adr/0016-sync-records-of-the-web-storage.md) |
 
 The diagram below is the **native** schema, the one modelled relationally. Only key columns are

@@ -1,4 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import entryStore from '../entryStore';
 import { eatenRecordAfter, isTuned, normalizeServings, sumNutrition, toPlannedDishPortions } from '@core/calculations';
 import { createLogger } from '@core/logger';
 import { STORAGE_KEYS, slotItems } from './keys';
@@ -22,7 +22,7 @@ const logger = createLogger('WebDB:cart');
  */
 export const getRawMealPlansForRangeFromDB = async (startDate: ISODate, endDate: ISODate): Promise<PlannedDishUse[]> => {
     try {
-        const json = await AsyncStorage.getItem(STORAGE_KEYS.MEAL_PLANS);
+        const json = await entryStore.getItem(STORAGE_KEYS.MEAL_PLANS);
         if (!json) return [];
 
         const plans = JSON.parse(json) as StoredMealPlans;
@@ -54,7 +54,7 @@ export const getRawMealPlansForRangeFromDB = async (startDate: ISODate, endDate:
  */
 export const bulkUpdateIngredientStockInDB = async (updates: StockUpdate[]): Promise<boolean> => {
     try {
-        const json = await AsyncStorage.getItem(STORAGE_KEYS.INGREDIENTS);
+        const json = await entryStore.getItem(STORAGE_KEYS.INGREDIENTS);
         if (!json) return false;
 
         const ingredients = JSON.parse(json) as Ingredient[];
@@ -66,7 +66,7 @@ export const bulkUpdateIngredientStockInDB = async (updates: StockUpdate[]): Pro
             }
         }
 
-        await AsyncStorage.setItem(STORAGE_KEYS.INGREDIENTS, JSON.stringify(ingredients));
+        await entryStore.setItem(STORAGE_KEYS.INGREDIENTS, JSON.stringify(ingredients));
         return true;
     } catch (error) {
         logger.error('Error bulk updating stock:', error);
@@ -82,7 +82,7 @@ export const bulkUpdateIngredientStockInDB = async (updates: StockUpdate[]): Pro
 const updateMealPlanEntry = async (
     visit: (entry: StoredMealPlanEntry, date: ISODate, slot: MealSlot) => boolean,
 ): Promise<boolean> => {
-    const json = await AsyncStorage.getItem(STORAGE_KEYS.MEAL_PLANS);
+    const json = await entryStore.getItem(STORAGE_KEYS.MEAL_PLANS);
     const plans: StoredMealPlans = json ? JSON.parse(json) : {};
     let matched = false;
 
@@ -94,7 +94,7 @@ const updateMealPlanEntry = async (
             }
         }
     }
-    if (matched) await AsyncStorage.setItem(STORAGE_KEYS.MEAL_PLANS, JSON.stringify(plans));
+    if (matched) await entryStore.setItem(STORAGE_KEYS.MEAL_PLANS, JSON.stringify(plans));
     return matched;
 };
 

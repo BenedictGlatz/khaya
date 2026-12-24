@@ -120,6 +120,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The web app keeps its data where there is room for years: in IndexedDB instead of the about 5 MB of localStorage. Everything moves by itself at the first start, and the browser is asked not to clear it (#470).
 - Weekly sets: the best range names one source instead of two, Baz-Valle et al. for trained people and Nippard for the ranges of beginners and intermediates (#480).
 - Training: what the line, the frame and the shares under the weekly sets mean is shown only while hints are switched on in Settings → General (#478).
 - Weight on Start: with too few weigh-ins for a chart, it says how many are missing instead of repeating the weight (#474).

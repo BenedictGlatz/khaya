@@ -1,4 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import entryStore from '../entryStore';
 import { toPresetMeal } from '@core/calculations';
 import { createLogger } from '@core/logger';
 import { STORAGE_KEYS, slotItems } from './keys';
@@ -33,7 +33,7 @@ const toPresetDays = (days: WeekPresetInput['days']): WeekPresetDays => {
  */
 export const saveWeekPresetToDB = async (preset: WeekPresetInput): Promise<SaveResult<string>> => {
     try {
-        const json = await AsyncStorage.getItem(STORAGE_KEYS.WEEK_PRESETS);
+        const json = await entryStore.getItem(STORAGE_KEYS.WEEK_PRESETS);
         const presets: WeekPreset[] = json ? JSON.parse(json) : [];
 
         const newPreset: WeekPreset = {
@@ -44,7 +44,7 @@ export const saveWeekPresetToDB = async (preset: WeekPresetInput): Promise<SaveR
         };
 
         presets.push(newPreset);
-        await AsyncStorage.setItem(STORAGE_KEYS.WEEK_PRESETS, JSON.stringify(presets));
+        await entryStore.setItem(STORAGE_KEYS.WEEK_PRESETS, JSON.stringify(presets));
         return { success: true, id: newPreset.id };
     } catch (error) {
         logger.error('Error saving week preset:', error);
@@ -58,7 +58,7 @@ export const saveWeekPresetToDB = async (preset: WeekPresetInput): Promise<SaveR
  */
 export const loadAllWeekPresetsFromDB = async (): Promise<WeekPreset[]> => {
     try {
-        const json = await AsyncStorage.getItem(STORAGE_KEYS.WEEK_PRESETS);
+        const json = await entryStore.getItem(STORAGE_KEYS.WEEK_PRESETS);
         return json ? (JSON.parse(json) as WeekPreset[]) : [];
     } catch (error) {
         logger.error('Error loading week presets:', error);
@@ -73,12 +73,12 @@ export const loadAllWeekPresetsFromDB = async (): Promise<WeekPreset[]> => {
  */
 export const deleteWeekPresetFromDB = async (id: string): Promise<boolean> => {
     try {
-        const json = await AsyncStorage.getItem(STORAGE_KEYS.WEEK_PRESETS);
+        const json = await entryStore.getItem(STORAGE_KEYS.WEEK_PRESETS);
         if (!json) return true;
 
         const presets = JSON.parse(json) as WeekPreset[];
         const filtered = presets.filter(p => p.id !== id);
-        await AsyncStorage.setItem(STORAGE_KEYS.WEEK_PRESETS, JSON.stringify(filtered));
+        await entryStore.setItem(STORAGE_KEYS.WEEK_PRESETS, JSON.stringify(filtered));
         return true;
     } catch (error) {
         logger.error('Error deleting week preset:', error);
@@ -93,7 +93,7 @@ export const deleteWeekPresetFromDB = async (id: string): Promise<boolean> => {
  */
 export const getWeekMealDataFromDB = async (dates: ISODate[]): Promise<WeekPresetDays> => {
     try {
-        const json = await AsyncStorage.getItem(STORAGE_KEYS.MEAL_PLANS);
+        const json = await entryStore.getItem(STORAGE_KEYS.MEAL_PLANS);
         const plans: StoredMealPlans = json ? JSON.parse(json) : {};
         const result: WeekPresetDays = {};
 
