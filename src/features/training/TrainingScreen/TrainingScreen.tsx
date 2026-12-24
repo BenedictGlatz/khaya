@@ -20,6 +20,7 @@ import { LIST_ITEM_GAP, PAGE_PADDING, SECTION_GAP } from '@theme/surfaces';
 import DayEditor from '../DayEditor';
 import ExerciseLibrarySheet from '../ExerciseLibrarySheet';
 import PastWorkoutCard from '../PastWorkoutCard';
+import ScheduleSection from '../ScheduleSection';
 import SplitSheet from '../SplitSheet';
 import TrainingDayCard from '../TrainingDayCard';
 import WeeklySetsCard from '../WeeklySetsCard';
@@ -130,9 +131,10 @@ const TrainingScreen = ({ navigation, route }: RootScreenProps<'Training'>): Rea
                     <>
                         <View style={styles.section}>
                             <SectionHeader title={active.name} actionLabel={t('plans')} onAction={() => setSplitsOpen(true)} actionTestID="training-plans" />
+                            {active.days.length > 0 ? <ScheduleSection split={active} onChange={rhythm => { void orWarn(training.setRhythm(rhythm)); }} /> : null}
                             <View style={styles.days}>
                                 {active.days.map((day, index) => (
-                                    <TrainingDayCard key={day.id} day={day} number={index + 1} exerciseById={training.exerciseById} onPress={() => openDay(day)} />
+                                    <TrainingDayCard key={day.id} day={day} number={index + 1} inRhythm={active.rhythm === true} exerciseById={training.exerciseById} onPress={() => openDay(day)} />
                                 ))}
                             </View>
                             <Button variant="secondary" title={t('addDay')} onPress={() => { void addDay(); }} testID="training-add-day" />
@@ -188,6 +190,11 @@ const TrainingScreen = ({ navigation, route }: RootScreenProps<'Training'>): Rea
                         onDelete={() => askToDeleteDay(editedDay)}
                         onStart={day => { void startDay(day); }}
                         takenWeekdays={(active?.days ?? []).filter(day => day.id !== editedDay.id).flatMap(day => day.weekdays ?? [])}
+                        rhythm={active?.rhythm ? {
+                            place: active.days.findIndex(day => day.id === editedDay.id) + 1,
+                            count: active.days.length,
+                            onMove: by => { void orWarn(training.moveDay(editedDay.id, by)); },
+                        } : null}
                         underWay={training.openWorkout?.dayId === editedDay.id}
                         onClose={() => setDayOpen(false)}
                     />

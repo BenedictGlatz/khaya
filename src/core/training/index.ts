@@ -10,3 +10,4 @@ export * from './splits';
 export * from './rest';
 export * from './workouts';
 export * from './trainingWeek';
+export * from './schedule';

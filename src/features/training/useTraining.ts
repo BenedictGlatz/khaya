@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
-import { activeSplitOf, buildCatalogue, finishWorkout, openWorkoutOf, restOf, startWorkout, trainingLevel, withDay, withoutExercise } from '@core/training';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { activeSplitOf, buildCatalogue, finishWorkout, moveItem, openWorkoutOf, restOf, startWorkout, trainingLevel, withDay, withRhythm, withoutExercise } from '@core/training';
 import type { BodyPart, Exercise, MuscleFocus, MuscleFocuses, StoredExercise, TrainingDay, TrainingLevel, TrainingSplit, Workout } from '@core/training';
 import exerciseNames from '@core/training/exerciseLibrary.i18n';
 import {
@@ -32,6 +32,10 @@ export interface Training {
     /** Saves a day of the active split, a new one at its end. */
     saveDay: (day: TrainingDay) => Promise<boolean>;
     removeDay: (id: string) => Promise<boolean>;
+    /** Moves a day of the active split some places down, or up when negative. */
+    moveDay: (id: string, by: number) => Promise<boolean>;
+    /** Switches the active split between weekdays and a rhythm. */
+    setRhythm: (rhythm: boolean) => Promise<boolean>;
     /** Every workout, the oldest first, and the one under way. */
     workouts: Workout[];
     openWorkout: Workout | null;
@@ -87,6 +91,20 @@ export const useTraining = (): Training => {
     const exerciseById = useMemo(() => new Map(catalogue.map(exercise => [exercise.id, exercise])), [catalogue]);
     const active = activeSplitOf(splits, activeId);
 
+    // Changes of the active split, one after the other and each from what is stored: a day's form saves itself
+    // a moment later, and would else put back what another change made in between.
+    const lastChange = useRef<Promise<unknown>>(Promise.resolve());
+    const changeActive = (change: (split: TrainingSplit) => TrainingSplit): Promise<boolean> => {
+        if (!active) return Promise.resolve(false);
+        const save = async (): Promise<boolean> => {
+            const current = (await loadTrainingSplits()).find(split => split.id === active.id);
+            return current ? saveTrainingSplit(change(current)) : false;
+        };
+        const saved = lastChange.current.then(save, save);
+        lastChange.current = saved;
+        return after(saved);
+    };
+
     const addAndChoose = async (split: TrainingSplit): Promise<boolean> => (await saveTrainingSplit(split)) && saveActiveSplitId(split.id);
 
     const deleteEverywhere = async (id: string): Promise<boolean> => {
@@ -125,8 +143,10 @@ export const useTraining = (): Training => {
         addSplit: split => after(addAndChoose(split)),
         renameSplit: (split, name) => after(saveTrainingSplit({ ...split, name })),
         removeSplit: id => after(deleteTrainingSplit(id)),
-        saveDay: day => (active ? after(saveTrainingSplit(withDay(active, day))) : Promise.resolve(false)),
-        removeDay: id => (active ? after(saveTrainingSplit({ ...active, days: active.days.filter(day => day.id !== id) })) : Promise.resolve(false)),
+        saveDay: day => changeActive(split => withDay(split, day)),
+        removeDay: id => changeActive(split => ({ ...split, days: split.days.filter(day => day.id !== id) })),
+        moveDay: (id, by) => changeActive(split => ({ ...split, days: moveItem(split.days, split.days.findIndex(day => day.id === id), by) })),
+        setRhythm: rhythm => changeActive(split => withRhythm(split, rhythm)),
         workouts, openWorkout,
         startDay: day => after(startDay(day)),
         removeWorkout: id => after(deleteWorkout(id)),

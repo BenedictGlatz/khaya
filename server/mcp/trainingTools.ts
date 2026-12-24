@@ -6,7 +6,7 @@
  */
 import { PLANNED_EXERCISE_LIMITS } from '@core/constants';
 import {
-    REST_LIMITS, activeSplitOf, aimsOf, buildCatalogue, createTrainingId, restOf, trainingLevel, weeklySets,
+    MAX_REST_DAYS, REST_LIMITS, activeSplitOf, aimsOf, buildCatalogue, createTrainingId, restOf, timesPerWeek, trainingLevel, weeklySets,
 } from '@core/training';
 import type { Exercise, MuscleFocuses, PlannedExercise, StoredExercise, TrainingDay, TrainingLevel, TrainingSplit, Workout } from '@core/training';
 import { EXERCISE_NAMES } from '@core/training/exerciseNames';
@@ -27,6 +27,7 @@ const MAX_DAYS = 14;
 const MAX_EXERCISES_PER_DAY = 30;
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
+const toHundredth = (value: number): number => Math.round(value * 100) / 100;
 const toTenth = (value: number): number => Math.round(value * 10) / 10;
 
 // The live items of an entry kept by id, without what cannot be one.
@@ -72,10 +73,13 @@ const namesOf = (exercise: Exercise | undefined): { name: string; germanName?: s
 const describePlan = (plan: TrainingSplit, exercises: ReadonlyMap<string, Exercise>, { level, focuses }: Aims): Record<string, unknown> => ({
     planId: plan.id,
     name: plan.name,
+    schedule: plan.rhythm ? 'rhythm' : 'weekdays',
     days: plan.days.map(day => ({
         dayId: day.id,
         name: day.name,
         weekdays: (day.weekdays ?? []).map(weekday => WEEKDAY_KEYS[weekday]),
+        restDaysAfter: day.restAfter ?? 0,
+        timesPerWeek: toHundredth(timesPerWeek(plan, day)),
         exercises: day.exercises.map(entry => {
             const exercise = exercises.get(entry.exerciseId);
             return {
@@ -173,8 +177,15 @@ const daysArgument = (args: ToolArguments, before: readonly TrainingDay[], known
             name: textArgument(item, 'name', MAX_PLAN_NAME_LENGTH),
             exercises: exercisesArgument(item, same?.exercises ?? [], known),
             weekdays: isGiven(item, 'weekdays') ? weekdaysArgument(item) : (same?.weekdays ?? []).filter(weekday => !named.includes(weekday)),
+            restAfter: isGiven(item, 'restDaysAfter') ? wholeNumber(item, 'restDaysAfter', { min: 0, max: MAX_REST_DAYS }) : same?.restAfter,
         };
     });
+};
+
+const rhythmArgument = (args: ToolArguments, before: TrainingSplit | null): boolean => {
+    if (!isGiven(args, 'schedule')) return before?.rhythm === true;
+    if (args.schedule !== 'rhythm' && args.schedule !== 'weekdays') throw new ToolInputError('"schedule" must be weekdays or rhythm.');
+    return args.schedule === 'rhythm';
 };
 
 const planOf = (plans: readonly TrainingSplit[], args: ToolArguments): TrainingSplit => {
@@ -187,7 +198,7 @@ const planOf = (plans: readonly TrainingSplit[], args: ToolArguments): TrainingS
 /**
  * save_training_plan: creates a plan, or replaces the name and days of one.
  * @param context - Who is asking
- * @param args - `planId` to change one, `name`, `days`, and `activate` to train it from now on
+ * @param args - `planId` to change one, `name`, `days`, `schedule`, and `activate` to train it from now on
  * @returns The saved plan with its weekly sets
  */
 export const saveTrainingPlan = async (context: ToolContext, args: ToolArguments): Promise<unknown> => {
@@ -198,6 +209,7 @@ export const saveTrainingPlan = async (context: ToolContext, args: ToolArguments
         name: textArgument(args, 'name', MAX_PLAN_NAME_LENGTH),
         createdAt: before?.createdAt ?? new Date(context.now()).toISOString(),
         days: daysArgument(args, before?.days ?? [], exercises),
+        rhythm: rhythmArgument(args, before),
     };
     await writeParts(context, DATA_KEYS.trainingPlans, new Map([[plan.id, plan]]));
     if (args.activate === true) await writeParts(context, DATA_KEYS.activePlan, new Map([[WHOLE_ENTRY, plan.id]]));
@@ -278,6 +290,7 @@ const PLAN_DAY = {
             type: 'array', maxItems: WEEKDAY_KEYS.length, items: { type: 'string', enum: [...WEEKDAY_KEYS] },
             description: 'When it is trained; each weekday belongs to one day at most. Left out, a kept day keeps its weekdays.',
         },
+        restDaysAfter: { type: 'integer', minimum: 0, maximum: MAX_REST_DAYS, description: 'Rest days that follow it in a rhythm. Left out, it stays as it was.' },
         exercises: { type: 'array', maxItems: MAX_EXERCISES_PER_DAY, items: PLANNED_EXERCISE, description: 'All exercises of the day, in order.' },
     },
     required: ['name', 'exercises'],
@@ -316,6 +329,11 @@ export const TRAINING_TOOLS: readonly Tool[] = [
                 planId: { ...PLAN_ID, description: 'The plan to change; left out for a new one.' },
                 name: NAME,
                 days: { type: 'array', maxItems: MAX_DAYS, items: PLAN_DAY },
+                schedule: {
+                    type: 'string', enum: ['weekdays', 'rhythm'],
+                    description: 'rhythm: the days follow one another in this order with their restDaysAfter, whatever the weekday (push, pull, legs, rest). '
+                        + 'Left out, it stays as it was; weekdays for a new plan.',
+                },
                 activate: { type: 'boolean' },
             },
             required: ['name', 'days'],

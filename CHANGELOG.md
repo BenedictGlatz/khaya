@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A training plan can run as a rhythm instead of on weekdays, such as push, pull, legs, rest: the next training follows the last one you did (#489).
 - Training: the last workouts, all of them behind a link with every set, each exercise's best set, and a body map coloured by the weekly sets (#486).
 - Claude reads the training plans with the weekly sets per muscle, the exercises and the logged workouts, and creates, changes and deletes plans (#485).
 - Training days get weekdays: choose them in the day's form. A new training card for Start, full or compact, shows what the plan in use has for today and opens it, goes on with a workout under way, and on a rest day names the next training. Switch it on in Settings → Start page (#481).
@@ -236,6 +237,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A training day with several weekdays counts that often in the weekly sets, not once (#489).
 - Saving an edited profile goes back to the page it was opened from, and no longer loads all pages a second time (#461).
 - Decimals can be typed: 0.5 g in a dish, and prices and values of an ingredient with a comma, which used to lose what came after it (#455).
 - The bottom bar could highlight the cart while its circle was on Start. Icon and circle now follow the same position, and the icon changes smoothly as you swipe (#440).

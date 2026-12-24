@@ -64,6 +64,7 @@ after the conversation that produced it is gone.
 | [0056](0056-web-data-in-indexeddb.md) | The web app's data lives in IndexedDB, read into memory once | Accepted |
 | [0057](0057-weekdays-belong-to-the-training-plan.md) | Weekdays belong to the training plan | Accepted |
 | [0058](0058-a-day-keeps-its-targets.md) | A day keeps the targets it had | Accepted |
+| [0059](0059-a-training-plan-can-be-a-rhythm.md) | A training plan can be a rhythm | Accepted |
 
 ## Writing one
 

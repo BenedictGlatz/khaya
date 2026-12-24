@@ -44,6 +44,23 @@ describe('TrainingScreen', () => {
         await waitFor(() => expect(lastSaved()?.days.map(day => day.weekdays)).toEqual([[1], [4]]));
     });
 
+    it('switches the plan to a rhythm, whose day form has rest days and a place instead of weekdays (#489)', async () => {
+        const pull = { id: 'd2', name: 'Pull', exercises: [] };
+        const { findByTestId } = open();
+        const choice = await findByTestId('schedule-rhythm');
+        await act(async () => { fireEvent.press(choice); });
+        expect(lastSaved()).toMatchObject({ rhythm: true, days: [{ id: 'd1', restAfter: 1 }] });
+
+        jest.mocked(loadTrainingSplits).mockResolvedValue([{ ...split, rhythm: true, days: [...split.days, pull] }]);
+        const second = open('d1');
+        await second.findByTestId('day-place-more');
+        expect(second.queryByTestId('day-weekday-mon')).toBeNull();
+        await act(async () => { fireEvent.press(second.getByTestId('day-place-more')); });
+        expect(lastSaved()?.days.map(day => day.id)).toEqual(['d2', 'd1']);
+        fireEvent.press(second.getByTestId('day-rest-after-more'));
+        await waitFor(() => expect(lastSaved()?.days.find(day => day.id === 'd1')?.restAfter).toBe(1));
+    });
+
     it('lists the last three workouts, and all of them with their sets, where one is deleted (#486)', async () => {
         const workout = (day: number): Workout => ({
             id: `w${day}`, date: `2026-12-0${day}`, startedAt: `2026-12-0${day}T18:00:00.000Z`, endedAt: `2026-12-0${day}T18:45:00.000Z`, dayId: 'd1', dayName: `Push ${day}`,

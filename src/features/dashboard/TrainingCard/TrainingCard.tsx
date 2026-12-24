@@ -22,7 +22,7 @@ export interface TrainingCardProps {
 }
 
 /**
- * Start's optional training card (#481): what the plan in use has for today's weekday, with a button
+ * Start's optional training card (#481): what the plan in use has for today, with a button
  * that opens it or goes on with the workout under way.
  * @param props - Component props, see {@link TrainingCardProps}
  * @returns The card

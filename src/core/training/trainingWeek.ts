@@ -1,6 +1,7 @@
-// Which training belongs to which day of the week (ADR 0057).
+// Which training belongs to which day (ADR 0057, ADR 0059).
 import type { ISODate } from '@core/storage/types';
 import { weekdayOf } from '@core/utils/weekdays';
+import { nextInRhythm } from './schedule';
 import type { TrainingDay, TrainingSplit, Workout } from './types';
 
 const DAYS_IN_WEEK = 7;
@@ -48,6 +49,11 @@ export const todaysTraining = (split: TrainingSplit | null, workouts: readonly W
     if (done) return { kind: 'done', name: done.dayName };
     if (!split || split.days.length === 0) return { kind: 'none' };
 
+    if (split.rhythm) {
+        const next = nextInRhythm(split, workouts, today);
+        if (!next) return { kind: 'none' };
+        return next.date === today ? { kind: 'planned', day: next.day } : { kind: 'rest', next: next.day, nextWeekday: weekdayOf(next.date) };
+    }
     const weekday = weekdayOf(today);
     const day = trainingDayOn(split, weekday);
     if (day) return { kind: 'planned', day };
