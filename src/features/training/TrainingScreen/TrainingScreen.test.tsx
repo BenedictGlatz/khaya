@@ -211,7 +211,7 @@ describe('TrainingScreen', () => {
         fireEvent.press(getByTestId('planned-own-1'));
         fireEvent.press(getByTestId('planned-sets-more'));
         fireEvent.changeText(getByTestId('planned-reps'), '12');
-        fireEvent.press(getByTestId('planned-up'));
+        fireEvent(getByTestId('planned-own-1'), 'accessibilityAction', { nativeEvent: { actionName: 'moveUp' } });
         fireEvent.press(getByTestId('day-add-exercise'));
         fireEvent.press(getByTestId('exercise-cardio'));
         expect(getByTestId('picked-cardio')).toBeTruthy();

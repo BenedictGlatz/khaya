@@ -18,6 +18,7 @@ import SettingHint from '@shared/SettingHint';
 import Stepper from '@shared/Stepper';
 import Tag from '@shared/Tag';
 import { PlusIcon, TrashIcon } from '@shared/icons';
+import { useDragReorder } from '@shared/useDragReorder';
 import { useAutoSave } from '@shared/useAutoSave';
 import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
@@ -70,6 +71,9 @@ const DayEditor = ({ day, catalogue, exerciseById, onSave, onDelete, onStart, ta
     const hasName = name.trim() !== '';
     const edited: TrainingDay = { ...day, name: name.trim(), exercises, weekdays: weekdays.length > 0 ? [...weekdays] : undefined, restAfter };
     useAutoSave(day.id, hasName ? edited : null, onSave);
+
+    const moveExercise = (from: number, to: number): void => setExercises(moveItem(exercises, from, to - from));
+    const drag = useDragReorder(exercises.length, moveExercise);
 
     const add = (exercise: Exercise): void => setExercises([...exercises, planExercise(exercise.id, exercise.group !== 'other')]);
 
@@ -144,7 +148,7 @@ const DayEditor = ({ day, catalogue, exerciseById, onSave, onDelete, onStart, ta
             <View style={styles.header}>
                 <ScreenHeader title={t('editDay')} leading={<BackButton onPress={onClose} testID="day-close" />} />
             </View>
-            <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            <ScrollView contentContainerStyle={styles.content} scrollEnabled={drag.draggedIndex === null} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
                 <InputField label={t('name')} value={name} onChangeText={setName} style={styles.flatField} testID="day-name" />
                 {rhythm ? renderRhythm(rhythm) : renderWeekdays()}
                 <View style={styles.section}>
@@ -152,22 +156,27 @@ const DayEditor = ({ day, catalogue, exerciseById, onSave, onDelete, onStart, ta
                     {exercises.length === 0 ? <Text style={styles.empty}>{t('empty')}</Text> : (
                         <>
                             <Card style={styles.list}>
-                                {exercises.map((entry, index) => (
-                                    <PlannedExerciseRow
-                                        key={entry.id}
-                                        entry={entry}
-                                        name={exerciseById.get(entry.exerciseId)?.name ?? t('unknown')}
-                                        suggestedRest={suggestedRest(entry.exerciseId, exerciseById.get(entry.exerciseId)?.muscles ?? {})}
-                                        open={openId === entry.id}
-                                        onToggle={() => setOpenId(openId === entry.id ? null : entry.id)}
-                                        onChange={changed => setExercises(exercises.map(other => (other.id === changed.id ? changed : other)))}
-                                        onMoveUp={index > 0 ? () => setExercises(moveItem(exercises, index, -1)) : undefined}
-                                        onMoveDown={index < exercises.length - 1 ? () => setExercises(moveItem(exercises, index, 1)) : undefined}
-                                        onRemove={() => setExercises(exercises.filter(other => other.id !== entry.id))}
-                                        divided={index > 0}
-                                    />
-                                ))}
+                                <View {...drag.panHandlers}>
+                                    {exercises.map((entry, index) => (
+                                        <PlannedExerciseRow
+                                            key={entry.id}
+                                            entry={entry}
+                                            name={exerciseById.get(entry.exerciseId)?.name ?? t('unknown')}
+                                            suggestedRest={suggestedRest(entry.exerciseId, exerciseById.get(entry.exerciseId)?.muscles ?? {})}
+                                            open={openId === entry.id}
+                                            onToggle={() => setOpenId(openId === entry.id ? null : entry.id)}
+                                            onChange={changed => setExercises(exercises.map(other => (other.id === changed.id ? changed : other)))}
+                                            index={index}
+                                            drag={drag}
+                                            // Its own fields close; another row's stay, or the held one would slip from under the finger.
+                                            onPickUp={() => setOpenId(openId === entry.id ? null : openId)}
+                                            onMove={by => moveExercise(index, index + by)}
+                                            onRemove={() => setExercises(exercises.filter(other => other.id !== entry.id))}
+                                        />
+                                    ))}
+                                </View>
                             </Card>
+                            {exercises.length > 1 ? <SettingHint style={styles.hint}>{t('dragHint')}</SettingHint> : null}
                             <Text style={styles.total} testID="day-total">{words.sets(countSets(exercises))}</Text>
                         </>
                     )}
