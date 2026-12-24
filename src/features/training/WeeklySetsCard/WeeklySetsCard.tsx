@@ -55,10 +55,11 @@ const WeeklySetsCard = ({ parts, level, focuses, onFocus, onOpenProfile }: Weekl
     // The longest bar fills the row; the others are drawn in proportion.
     const scale = Math.max(SHORTEST_SCALE, ...parts.map(part => part.sets + part.drops));
     const hasDrops = parts.some(part => part.drops > 0);
-    // The study covers trained people only, whose range is the advanced one.
-    const sources = STUDY_SOURCES.weeklySets.filter(source => (level === null ? source.trainedOnly : level === 'advanced' || !source.trainedOnly));
+    // One source each: the study covers trained people, whose range is the advanced one; the ranges below are Nippard's.
+    const isTrainedRange = level === null || level === 'advanced';
+    const sources = STUDY_SOURCES.weeklySets.filter(source => Boolean(source.trainedOnly) === isTrainedRange);
 
-    const minimumSources = STUDY_SOURCES[level === null || level === 'advanced' ? 'minimumSetsAdvanced' : 'minimumSets'];
+    const minimumSources = STUDY_SOURCES[isTrainedRange ? 'minimumSetsAdvanced' : 'minimumSets'];
 
     const renderSources = (label: string, links: readonly StudySource[], testID: string): ReactElement => (
         <View style={styles.sources} testID={testID}>
