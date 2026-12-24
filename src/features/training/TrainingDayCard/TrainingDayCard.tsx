@@ -21,29 +21,34 @@ export interface TrainingDayCardProps {
     day: TrainingDay;
     /** The day's place in the split, from 1. */
     number: number;
+    /** Whether the plan is a rhythm: then the rest days after it count, not its weekdays. */
+    inRhythm: boolean;
     exerciseById: ReadonlyMap<string, Exercise>;
     /** Opens the day. */
     onPress: () => void;
 }
 
 /**
- * One day of the split as a row: its number, name, sets, weekdays, and the muscle groups it trains.
+ * One day of the split as a row: its number, name, sets, weekdays or rest days, and the muscle groups it trains.
  * @param props - Component props, see {@link TrainingDayCardProps}
  * @returns The card
  */
-const TrainingDayCard = ({ day, number, exerciseById, onPress }: TrainingDayCardProps): ReactElement => {
+const TrainingDayCard = ({ day, number, inRhythm, exerciseById, onPress }: TrainingDayCardProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const words = useTrainingWords();
     const { t } = useTranslations(trainingStrings);
     const weekdays = WEEKDAYS_FROM_MONDAY.filter(({ value }) => day.weekdays?.includes(value)).map(({ key }) => t(`common:weekday_${key}`));
+    const restAfter = day.restAfter ?? 0;
+    const rest = restAfter > 0 ? t('restAfter', { count: restAfter }) : '';
+    const details = [words.sets(countSets(day.exercises)), inRhythm ? rest : weekdays.join(', ')].filter(Boolean);
     const groups = groupsOfDay(day.exercises, id => exerciseById.get(id)?.group ?? 'other');
     return (
         <Card compact onPress={onPress} accessibilityRole="button" style={styles.card} testID={`training-day-${number}`}>
             <View style={styles.number}><Text style={styles.numberText}>{number}</Text></View>
             <View style={styles.text}>
                 <Text style={styles.name} numberOfLines={1}>{day.name}</Text>
-                <Text style={styles.detail}>{[words.sets(countSets(day.exercises)), ...(weekdays.length > 0 ? [weekdays.join(', ')] : [])].join(' · ')}</Text>
+                <Text style={styles.detail}>{details.join(' · ')}</Text>
                 {groups.length > 0 ? <Text style={styles.groups} numberOfLines={1}>{groups.map(words.group).join(' · ')}</Text> : null}
             </View>
             <ChevronRightIcon color={colors.textSecondary} size={20} />

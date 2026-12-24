@@ -42,14 +42,18 @@ export interface TrainingDay {
     exercises: PlannedExercise[];
     /** The weekdays it is trained on, as `Date.getDay()` numbers; each belongs to one day of the split (ADR 0057). */
     weekdays?: number[];
+    /** The rest days that follow it in a rhythm; left out, none (ADR 0059). */
+    restAfter?: number;
 }
 
-/** A training plan: its days are each trained once a week. */
+/** A training plan. */
 export interface TrainingSplit {
     id: string;
     name: string;
     createdAt: string;
     days: TrainingDay[];
+    /** Its days follow one another with their rest days, whatever the weekday, instead of on weekdays (ADR 0059). */
+    rhythm?: boolean;
 }
 
 /** One set of a workout. */

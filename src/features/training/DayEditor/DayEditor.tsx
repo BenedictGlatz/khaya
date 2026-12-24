@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { countSets, moveItem, planExercise, suggestedRest } from '@core/training';
+import { MAX_REST_DAYS, countSets, moveItem, planExercise, suggestedRest } from '@core/training';
 import type { Exercise, PlannedExercise, TrainingDay } from '@core/training';
 import { toggleWeekday } from '@core/utils/weekdays';
 import BackButton from '@shared/BackButton';
@@ -15,6 +15,7 @@ import InputField from '@shared/InputField';
 import ScreenHeader from '@shared/ScreenHeader';
 import SectionHeader from '@shared/SectionHeader';
 import SettingHint from '@shared/SettingHint';
+import Stepper from '@shared/Stepper';
 import Tag from '@shared/Tag';
 import { PlusIcon, TrashIcon } from '@shared/icons';
 import { useAutoSave } from '@shared/useAutoSave';
@@ -41,18 +42,20 @@ export interface DayEditorProps {
     onStart: (day: TrainingDay) => void;
     /** The weekdays the plan's other days are trained on. */
     takenWeekdays: readonly number[];
+    /** Its place in the plan's rhythm, from 1, and how to move it there; null for a plan by weekdays. */
+    rhythm: { place: number; count: number; onMove: (by: number) => void } | null;
     /** Whether a workout of this day is under way. */
     underWay: boolean;
     onClose: () => void;
 }
 
 /**
- * The form of a training day: its name, its weekdays and its exercises in order, with sets, reps and drop sets.
+ * The form of a training day: its name, its weekdays or place in the rhythm, and its exercises in order, with sets, reps and drop sets.
  * It saves itself. Shown in a `PageSheet`, which mounts it afresh each time it opens.
  * @param props - Component props, see {@link DayEditorProps}
  * @returns The form
  */
-const DayEditor = ({ day, catalogue, exerciseById, onSave, onDelete, onStart, takenWeekdays, underWay, onClose }: DayEditorProps): ReactElement => {
+const DayEditor = ({ day, catalogue, exerciseById, onSave, onDelete, onStart, takenWeekdays, rhythm, underWay, onClose }: DayEditorProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
@@ -60,11 +63,12 @@ const DayEditor = ({ day, catalogue, exerciseById, onSave, onDelete, onStart, ta
     const [name, setName] = useState(day.name);
     const [exercises, setExercises] = useState<PlannedExercise[]>(day.exercises);
     const [weekdays, setWeekdays] = useState<readonly number[]>(day.weekdays ?? []);
+    const [restAfter, setRestAfter] = useState(day.restAfter);
     const [openId, setOpenId] = useState<string | null>(null);
     const [picking, setPicking] = useState(false);
 
     const hasName = name.trim() !== '';
-    const edited: TrainingDay = { ...day, name: name.trim(), exercises, weekdays: weekdays.length > 0 ? [...weekdays] : undefined };
+    const edited: TrainingDay = { ...day, name: name.trim(), exercises, weekdays: weekdays.length > 0 ? [...weekdays] : undefined, restAfter };
     useAutoSave(day.id, hasName ? edited : null, onSave);
 
     const add = (exercise: Exercise): void => setExercises([...exercises, planExercise(exercise.id, exercise.group !== 'other')]);
@@ -74,6 +78,52 @@ const DayEditor = ({ day, catalogue, exerciseById, onSave, onDelete, onStart, ta
         const times = exercises.filter(entry => entry.exerciseId === exercise.id).length;
         return times > 0 ? <Tag tone="accent" label={`${times} ×`} testID={`picked-${exercise.id}`} /> : <PlusIcon color={colors.textSecondary} size={18} />;
     };
+
+    const renderWeekdays = (): ReactElement => (
+        <View style={styles.section}>
+            <SectionHeader title={t('weekdays')} />
+            <DayChips
+                role="checkbox"
+                days={WEEKDAYS_FROM_MONDAY.map(({ value, key }) => ({
+                    value, label: t(`common:weekday_${key}`), marked: takenWeekdays.includes(value) && !weekdays.includes(value), testID: `day-weekday-${key}`,
+                }))}
+                selected={weekdays}
+                onSelect={weekday => setWeekdays(toggleWeekday(weekdays, weekday))}
+            />
+            <SettingHint style={styles.hint}>{takenWeekdays.length > 0 ? `${t('weekdaysHint')} ${t('takenHint')}` : t('weekdaysHint')}</SettingHint>
+        </View>
+    );
+    const renderRhythm = ({ place, count, onMove }: NonNullable<DayEditorProps['rhythm']>): ReactElement => (
+        <View style={styles.section}>
+            <SectionHeader title={t('rhythm')} />
+            <View style={styles.rhythmRow}>
+                <Text style={styles.rhythmLabel}>{t('restAfter')}</Text>
+                <Stepper
+                    value={String(restAfter ?? 0)}
+                    onDecrease={() => setRestAfter((restAfter ?? 0) - 1)}
+                    onIncrease={() => setRestAfter((restAfter ?? 0) + 1)}
+                    canDecrease={(restAfter ?? 0) > 0}
+                    canIncrease={(restAfter ?? 0) < MAX_REST_DAYS}
+                    decreaseLabel={t('lessRest')}
+                    increaseLabel={t('moreRest')}
+                    testID="day-rest-after"
+                />
+            </View>
+            <View style={styles.rhythmRow}>
+                <Text style={styles.rhythmLabel}>{t('place')}</Text>
+                <Stepper
+                    value={`${place} / ${count}`}
+                    onDecrease={() => onMove(-1)}
+                    onIncrease={() => onMove(1)}
+                    canDecrease={place > 1}
+                    canIncrease={place < count}
+                    decreaseLabel={t('earlier')}
+                    increaseLabel={t('later')}
+                    testID="day-place"
+                />
+            </View>
+        </View>
+    );
 
     if (picking) {
         return (
@@ -96,18 +146,7 @@ const DayEditor = ({ day, catalogue, exerciseById, onSave, onDelete, onStart, ta
             </View>
             <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
                 <InputField label={t('name')} value={name} onChangeText={setName} style={styles.flatField} testID="day-name" />
-                <View style={styles.section}>
-                    <SectionHeader title={t('weekdays')} />
-                    <DayChips
-                        role="checkbox"
-                        days={WEEKDAYS_FROM_MONDAY.map(({ value, key }) => ({
-                            value, label: t(`common:weekday_${key}`), marked: takenWeekdays.includes(value) && !weekdays.includes(value), testID: `day-weekday-${key}`,
-                        }))}
-                        selected={weekdays}
-                        onSelect={weekday => setWeekdays(toggleWeekday(weekdays, weekday))}
-                    />
-                    <SettingHint style={styles.hint}>{takenWeekdays.length > 0 ? `${t('weekdaysHint')} ${t('takenHint')}` : t('weekdaysHint')}</SettingHint>
-                </View>
+                {rhythm ? renderRhythm(rhythm) : renderWeekdays()}
                 <View style={styles.section}>
                     <SectionHeader title={t('exercises')} actionLabel={t('common:add')} onAction={() => setPicking(true)} actionTestID="day-add-exercise" />
                     {exercises.length === 0 ? <Text style={styles.empty}>{t('empty')}</Text> : (
@@ -158,6 +197,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     flatField: { marginBottom: 0 },
     section: { marginTop: SECTION_GAP, gap: 12 },
     hint: { ...TEXT.label, color: colors.textMuted },
+    rhythmRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+    rhythmLabel: { ...TEXT.listItem, color: colors.text, flexShrink: 1 },
     list: { paddingVertical: 4 },
     total: { ...TEXT.secondary, color: colors.textSecondary, textAlign: 'center' },
     empty: { ...TEXT.secondary, color: colors.textSecondary, textAlign: 'center', paddingVertical: 24 },

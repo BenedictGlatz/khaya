@@ -145,6 +145,39 @@ test('a day is trained: weights entered, sets ticked off, left and gone on with,
     expect(await stored(page, '@fit_fuel_workouts')).toEqual({});
 });
 
+test('a plan runs as a rhythm: rest days, order, and the next training on Start (#489)', async ({ page }, testInfo) => {
+    await openApp(page);
+    await page.getByTestId('dashboard-settings').click();
+    await page.getByTestId('settings-open-data').click();
+    await page.getByTestId('settings-seed-plans').click();
+    await page.getByText('OK', { exact: true }).click();
+    await openTab(page, 'training', 'screen-training');
+    const chest = page.getByTestId('weekly-sets-chest-count');
+    await expect(chest).toHaveText('12.8 + 2');
+    await page.getByTestId('schedule-rhythm').click();
+    // Four trainings and a rest day: each comes round 7 / 5 times a week.
+    await expect(page.getByTestId('schedule-steps')).toContainText('Rest. Starts over every 5 days.');
+    await expect(chest).toHaveText('17.9 + 2.8');
+    await testInfo.attach('rhythm', { body: await page.screenshot(), contentType: 'image/png' });
+
+    await page.getByTestId('training-day-1').click();
+    await settled(page.getByTestId('day-rest-after-more'));
+    const name = await page.getByTestId('day-name').inputValue();
+    await page.getByTestId('day-rest-after-more').click();
+    await page.getByTestId('day-place-more').click();
+    await expect(page.getByTestId('day-place')).toContainText('2 / 4');
+    await testInfo.attach('rhythm-day', { body: await page.screenshot(), contentType: 'image/png' });
+    await page.getByTestId('day-close').click();
+    await expect(page.getByTestId('day-editor')).toHaveCount(0);
+    await expect(page.getByTestId('schedule-steps')).toContainText('every 6 days');
+    await expect(page.getByTestId('training-day-2')).toContainText(name);
+    await expect(page.getByTestId('training-day-2')).toContainText('then 1 rest day');
+
+    await page.reload();
+    await openTab(page, 'training', 'screen-training');
+    await expect(page.getByTestId('training-day-2')).toContainText('then 1 rest day');
+});
+
 test('a day gets today as its weekday, and the card and the tile on Start open it (#481)', async ({ page }, testInfo) => {
     const weekday = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date().getDay()];
     await openApp(page);

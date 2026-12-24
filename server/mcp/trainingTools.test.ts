@@ -62,7 +62,7 @@ describe('get_training_plans', () => {
             ] }],
         });
         const { weeklySets } = (answer as { plans: { weeklySets: { bodyPart: string }[] }[] }).plans[0]!;
-        expect(weeklySets.find(count => count.bodyPart === 'chest')).toEqual({ bodyPart: 'chest', sets: 5, minimum: 3, best: { min: 12, max: 20 }, focus: 'weak' });
+        expect(weeklySets.find(count => count.bodyPart === 'chest')).toEqual({ bodyPart: 'chest', sets: 10, minimum: 3, best: { min: 12, max: 20 }, focus: 'weak' });
         expect(weeklySets.find(count => count.bodyPart === 'forearms')).toEqual({ bodyPart: 'forearms', sets: 0, optional: true });
     });
 
@@ -102,6 +102,16 @@ describe('save_training_plan', () => {
             { id: 'push', name: 'Push', weekdays: [1], exercises: [{ id: 'e1', exerciseId: 'butterfly', sets: 5, reps: 10, drops: 0, restSeconds: 90 }] },
             { id: expect.any(String), name: 'Arms', weekdays: [4], exercises: [] },
         ]);
+    });
+
+    it('sets a rhythm with its rest days, and keeps both when they are left out (#489)', async () => {
+        const days = [{ dayId: 'push', name: 'Push', exercises: [] }, { dayId: 'legs', name: 'Legs', exercises: [] }];
+        const first = days.map((day, index) => ({ ...day, restDaysAfter: index }));
+        expect(await saveTrainingPlan(context, { planId: 'plan', name: 'Hybrid', schedule: 'rhythm', days: first }))
+            .toMatchObject({ saved: { schedule: 'rhythm', days: [{ restDaysAfter: 0, timesPerWeek: 2.33 }, { restDaysAfter: 1 }] } });
+        await saveTrainingPlan(context, { planId: 'plan', name: 'Hybrid', days });
+        expect((await savedPlans())[0]).toMatchObject({ rhythm: true, days: [{ restAfter: 0 }, { restAfter: 1 }] });
+        await expect(saveTrainingPlan(context, { name: 'X', days: [], schedule: 'daily' })).rejects.toThrow(ToolInputError);
     });
 
     const day = { name: 'A', exercises: [] };
