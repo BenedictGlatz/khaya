@@ -194,7 +194,7 @@ test('a plan runs as a rhythm: rest days, order, and the next training on Start 
     await expect(chest).toHaveText('12.8 + 2');
     await page.getByTestId('schedule-rhythm').click();
     // Four trainings and a rest day: each comes round 7 / 5 times a week.
-    await expect(page.getByTestId('schedule-steps')).toContainText('Rest. Starts over every 5 days.');
+    await expect(page.getByTestId('schedule-today')).toContainText('Starts over every 5 days.');
     await expect(chest).toHaveText('17.9 + 2.8');
     await testInfo.attach('rhythm', { body: await page.screenshot(), contentType: 'image/png' });
 
@@ -207,13 +207,23 @@ test('a plan runs as a rhythm: rest days, order, and the next training on Start 
     await testInfo.attach('rhythm-day', { body: await page.screenshot(), contentType: 'image/png' });
     await page.getByTestId('day-close').click();
     await expect(page.getByTestId('day-editor')).toHaveCount(0);
-    await expect(page.getByTestId('schedule-steps')).toContainText('every 6 days');
+    await expect(page.getByTestId('schedule-today')).toContainText('every 6 days');
     await expect(page.getByTestId('training-day-2')).toContainText(name);
     await expect(page.getByTestId('training-day-2')).toContainText('then 1 rest day');
 
     await page.reload();
     await openTab(page, 'training', 'screen-training');
     await expect(page.getByTestId('training-day-2')).toContainText('then 1 rest day');
+
+    // Today is a rest day: said with a tap, and kept (#496). Then a training again.
+    await page.getByTestId('schedule-step-6').click();
+    await expect(page.getByTestId('schedule-today')).toContainText('Today: Rest.');
+    await testInfo.attach('rhythm-moved', { body: await page.screenshot(), contentType: 'image/png' });
+    await page.reload();
+    await openTab(page, 'training', 'screen-training');
+    await expect(page.getByTestId('schedule-today')).toContainText('Today: Rest.');
+    await page.getByTestId('schedule-step-1').click();
+    await expect(page.getByTestId('schedule-today')).not.toContainText('Today: Rest.');
 
     // It also makes today a training day for calories and water, with no weekday chosen (#493).
     await page.getByTestId('best-range-profile').click();

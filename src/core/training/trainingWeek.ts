@@ -50,7 +50,7 @@ export const todaysTraining = (split: TrainingSplit | null, workouts: readonly W
     if (!split || split.days.length === 0) return { kind: 'none' };
 
     if (split.rhythm) {
-        const next = nextInRhythm(split, workouts, today);
+        const next = nextInRhythm(split, today);
         if (!next) return { kind: 'none' };
         return next.date === today ? { kind: 'planned', day: next.day } : { kind: 'rest', next: next.day, nextWeekday: weekdayOf(next.date) };
     }

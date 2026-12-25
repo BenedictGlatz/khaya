@@ -131,7 +131,13 @@ const TrainingScreen = ({ navigation, route }: RootScreenProps<'Training'>): Rea
                     <>
                         <View style={styles.section}>
                             <SectionHeader title={active.name} actionLabel={t('plans')} onAction={() => setSplitsOpen(true)} actionTestID="training-plans" />
-                            {active.days.length > 0 ? <ScheduleSection split={active} onChange={rhythm => { void orWarn(training.setRhythm(rhythm)); }} /> : null}
+                            {active.days.length > 0 ? (
+                                <ScheduleSection
+                                    split={active}
+                                    onChange={rhythm => { void orWarn(training.setRhythm(rhythm)); }}
+                                    onToday={step => { void orWarn(training.setRhythmToday(step)); }}
+                                />
+                            ) : null}
                             <View style={styles.days}>
                                 {active.days.map((day, index) => (
                                     <TrainingDayCard key={day.id} day={day} number={index + 1} inRhythm={active.rhythm === true} exerciseById={training.exerciseById} onPress={() => openDay(day)} />

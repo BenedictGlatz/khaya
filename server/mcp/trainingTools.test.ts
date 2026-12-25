@@ -110,7 +110,7 @@ describe('save_training_plan', () => {
         expect(await saveTrainingPlan(context, { planId: 'plan', name: 'Hybrid', schedule: 'rhythm', days: first }))
             .toMatchObject({ saved: { schedule: 'rhythm', days: [{ restDaysAfter: 0, timesPerWeek: 2.33 }, { restDaysAfter: 1 }] } });
         await saveTrainingPlan(context, { planId: 'plan', name: 'Hybrid', days });
-        expect((await savedPlans())[0]).toMatchObject({ rhythm: true, days: [{ restAfter: 0 }, { restAfter: 1 }] });
+        expect((await savedPlans())[0]).toMatchObject({ rhythm: true, rhythmFrom: { date: '2026-12-20', dayId: 'push' }, days: [{ restAfter: 0 }, { restAfter: 1 }] });
         await expect(saveTrainingPlan(context, { name: 'X', days: [], schedule: 'daily' })).rejects.toThrow(ToolInputError);
     });
 
