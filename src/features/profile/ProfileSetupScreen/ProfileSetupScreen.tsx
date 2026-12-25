@@ -18,7 +18,6 @@ import type { ThemeColors } from '@theme/colors';
 import type { RootScreenProps } from '@navigation/types';
 import ActivityHoursFields from '@features/profile/ActivityHoursFields';
 import TrainingExperienceField from '@features/profile/TrainingExperienceField';
-import ShoppingDayPicker from '@features/profile/ShoppingDayPicker';
 import type { FormGender } from '../profileForm';
 import { useProfileForm } from './useProfileForm';
 import strings from './ProfileSetupScreen.i18n';
@@ -32,9 +31,8 @@ import { useAutoSave } from '@shared/useAutoSave';
 import AutoSaveNote from '@shared/AutoSaveNote';
 
 /**
- * The profile form (#243), in cards: personal data, the hours of a typical day
- * and the shopping day; when editing also the calorie offset and gym cost. On
- * the first setup it asks for the starting weight instead and has no bottom
+ * The profile form (#243), in cards: personal data and the hours of a typical
+ * day; when editing also the calorie offset and gym cost. On the first setup it asks for the starting weight instead and has no bottom
  * navigation, since there is nowhere to go yet. Save stays below the form.
  * @param props - Screen props from the navigator
  * @returns Rendered profile setup screen
@@ -174,8 +172,6 @@ const ProfileSetupScreen = ({ navigation }: RootScreenProps<'ProfileSetup'>): Re
                         onWeekChange={form.isFirstSetup ? undefined : week => setField('activityWeek', week)}
                     />
                 </View>
-
-                <ShoppingDayPicker selected={values.weekStartDay} onSelect={day => setField('weekStartDay', day)} />
             </ScrollView>
 
             <View style={styles.saveBar}>

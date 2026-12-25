@@ -34,7 +34,7 @@ export const useProfileForm = (): ProfileForm => {
     const [isFirstSetup, setIsFirstSetup] = useState(true);
     const [saving, setSaving] = useState(false);
     const [followsRhythm, setFollowsRhythm] = useState(false);
-    // The stored settings, so saving the form changes only the week start among them.
+    // The stored settings, so saving the form keeps those it does not show.
     const [storedSettings, setStoredSettings] = useState<RawProfileSettings | null>(null);
 
     useEffect(() => {

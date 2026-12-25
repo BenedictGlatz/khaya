@@ -4,10 +4,10 @@ import { defineTranslations } from '@i18n/defineTranslations';
 export default defineTranslations('WeekStartPicker', {
     en: {
         label: 'Start of the week',
-        description: 'Your meal planner week starts on this day',
+        description: 'Your meal planner week starts on this day, and the pantry opens on the shopping list',
     },
     de: {
         label: 'Wochenstart',
-        description: 'An diesem Tag beginnt deine Woche im Essensplaner',
+        description: 'An diesem Tag beginnt deine Woche im Essensplaner, und der Vorrat öffnet mit der Einkaufsliste',
     },
 });
