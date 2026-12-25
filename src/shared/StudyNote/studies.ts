@@ -15,7 +15,8 @@ const HELMS: StudySource = { name: 'Helms et al. 2014', url: 'https://pmc.ncbi.n
 const IRAKI: StudySource = { name: 'Iraki et al. 2019', url: 'https://pubmed.ncbi.nlm.nih.gov/31247944/' };
 const HALL: StudySource = { name: 'Hall 2008', url: 'https://pubmed.ncbi.nlm.nih.gov/17848938/' };
 const FAO: StudySource = { name: 'FAO/WHO/UNU 2004', url: 'https://www.fao.org/4/Y5686e/y5686e07.htm' };
-const EFSA_WATER: StudySource = { name: 'EFSA', url: 'https://www.efsa.europa.eu/en/topics/topic/dietary-reference-values' };
+// The share of drinks is worked out from its table: 1410 of 2600 ml a day from 25 to 50 years, so 19 of the 35 ml per kg.
+const DGE_WATER: StudySource = { name: 'DGE', url: 'https://www.dge.de/wissenschaft/referenzwerte/wasser/' };
 const MCGILL: StudySource = { name: 'McGill University', url: 'https://www.mcgill.ca/oss/node/8942' };
 const LAUKKANEN: StudySource = { name: 'Laukkanen et al. 2015', url: 'https://pubmed.ncbi.nlm.nih.gov/25705824/' };
 const JOHNSON: StudySource = { name: 'Bryan Johnson, Blueprint', url: 'https://blueprint.bryanjohnson.com/blogs/news/sauna-protocol' };
@@ -43,7 +44,7 @@ export const STUDY_SOURCES = {
     pace: [HELMS, HALL],
     energy: [FAO],
     refeed: [PEOS, SIEDLER, CAMPBELL],
-    water: [EFSA_WATER],
+    water: [DGE_WATER],
     sauna: [LAUKKANEN, IGUCHI, JOHNSON],
     saunaWater: [BORACZYNSKI, MCGILL, JOHNSON],
     caffeineHalfLife: [IOM, PILL],
