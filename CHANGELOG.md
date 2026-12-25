@@ -128,6 +128,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - With the training card on Start, the activity card is only for what you did on top; your training is counted from the profile. What you entered stays when the kind of day changes (#500).
+- Water: the study note names the recommendation per kg body weight, and how much of it comes from drinks (#499).
 - The start of the week is set in Settings → General only, no longer in the profile as well (#495).
 - Training: hold an exercise of a training day by its grip and drag it to another place, instead of the arrows in the opened row (#491).
 - Past days keep the calorie and macro targets they had, also for Claude: a new phase, weight or setting no longer changes how a day of last month looks. It starts with today; earlier days are still worked out from the current profile (#473).
