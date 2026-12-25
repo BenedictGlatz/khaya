@@ -3,8 +3,8 @@ import React from 'react';
 import type { ReactElement } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { DRAG_LONG_PRESS_MS, PLANNED_EXERCISE_LIMITS } from '@core/constants';
-import { REST_LIMITS, formatRest } from '@core/training';
-import type { PlannedExercise } from '@core/training';
+import { REST_LIMITS, TIME_LIMITS, formatRest, toMinutes, toSeconds } from '@core/training';
+import type { Measure, PlannedExercise } from '@core/training';
 import IconButton from '@shared/IconButton';
 import InputField from '@shared/InputField';
 import Stepper from '@shared/Stepper';
@@ -24,6 +24,7 @@ const REPS_FIELD_WIDTH = 96;
 export interface PlannedExerciseRowProps {
     entry: PlannedExercise;
     name: string;
+    measure: Measure;
     /** The rest studies suggest for it, in seconds. */
     suggestedRest: number;
     /** Shows the fields to change it. */
@@ -41,17 +42,17 @@ export interface PlannedExerciseRowProps {
 }
 
 /**
- * An exercise in the form of a training day: its name with sets and reps; a tap opens the fields to
+ * An exercise in the form of a training day: its name with sets and reps, minutes or rounds; a tap opens the fields to
  * change them and to take it out, a long press picks it up to drag it to another place.
  * @param props - Component props, see {@link PlannedExerciseRowProps}
  * @returns The row
  */
 const PlannedExerciseRow = ({
-    entry, name, suggestedRest, open, onToggle, onChange, index, drag, onPickUp, onMove, onRemove,
+    entry, name, measure, suggestedRest, open, onToggle, onChange, index, drag, onPickUp, onMove, onRemove,
 }: PlannedExerciseRowProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
-    const { t } = useTranslations(strings);
+    const { t, language } = useTranslations(strings);
     const limits = PLANNED_EXERCISE_LIMITS;
 
     const changeReps = (text: string): void => {
@@ -64,19 +65,25 @@ const PlannedExerciseRow = ({
         const { restSeconds: _before, ...others } = entry;
         onChange(seconds === suggestedRest ? others : { ...others, restSeconds: seconds });
     };
-    const summary = entry.sets > 0 ? `${entry.sets} × ${entry.reps}${entry.drops > 0 ? ` + ${entry.drops}` : ''}` : '–';
+    const seconds = entry.seconds ?? 0;
+    const changeMinutes = (text: string): void => onChange({ ...entry, seconds: toSeconds(Number(text.replace(/\D/g, ''))) });
+    const time = t('minutes', { minutes: toMinutes(seconds).toLocaleString(language) });
+    const setsAndReps = entry.sets > 0 ? `${entry.sets} × ${entry.reps}${entry.drops > 0 ? ` + ${entry.drops}` : ''}` : '–';
 
-    const stepper = (field: 'sets' | 'drops'): ReactElement => (
+    const summary = { sets: setsAndReps, minutes: time, rounds: `${entry.sets} × ${time}` }[measure];
+    const setsLabel = measure === 'rounds' ? 'rounds' : 'sets';
+
+    const stepper = (field: 'sets' | 'drops', label: 'sets' | 'rounds' | 'drops', least = 0): ReactElement => (
         <View style={styles.field}>
-            <Text style={styles.label}>{t(field)}</Text>
+            <Text style={styles.label}>{t(label)}</Text>
             <Stepper
                 value={String(entry[field])}
                 onDecrease={() => onChange({ ...entry, [field]: entry[field] - 1 })}
                 onIncrease={() => onChange({ ...entry, [field]: entry[field] + 1 })}
-                canDecrease={entry[field] > 0}
+                canDecrease={entry[field] > least}
                 canIncrease={entry[field] < limits[field]}
-                decreaseLabel={t('fewer', { what: t(field) })}
-                increaseLabel={t('more', { what: t(field) })}
+                decreaseLabel={t('fewer', { what: t(label) })}
+                increaseLabel={t('more', { what: t(label) })}
                 testID={`planned-${field}`}
             />
         </View>
@@ -105,13 +112,44 @@ const PlannedExerciseRow = ({
             >
                 <GripIcon color={colors.textMuted} size={20} />
                 <Text selectable={false} style={styles.name}>{name}</Text>
-                <Text selectable={false} style={styles.summary} accessibilityLabel={entry.sets > 0 ? undefined : t('noSets')}>{summary}</Text>
+                <Text selectable={false} style={styles.summary} accessibilityLabel={entry.sets > 0 ? summary : t('noSets')}>{summary}</Text>
                 <View style={open ? styles.arrowOpen : null}><ChevronRightIcon color={colors.textMuted} size={16} /></View>
             </Pressable>
             {open ? (
                 <View style={styles.fields}>
-                    {stepper('sets')}
-                    <View style={styles.field}>
+                    {measure === 'minutes' ? null : stepper('sets', setsLabel, measure === 'rounds' ? 1 : 0)}
+                    {measure === 'rounds' ? (
+                        <View style={styles.field}>
+                            <Text style={styles.label}>{t('roundLength')}</Text>
+                            <Stepper
+                                value={formatRest(seconds)}
+                                onDecrease={() => onChange({ ...entry, seconds: seconds - TIME_LIMITS.step })}
+                                onIncrease={() => onChange({ ...entry, seconds: seconds + TIME_LIMITS.step })}
+                                canDecrease={seconds > TIME_LIMITS.minSeconds}
+                                canIncrease={seconds < TIME_LIMITS.maxSeconds}
+                                decreaseLabel={t('fewer', { what: t('roundLength') })}
+                                increaseLabel={t('more', { what: t('roundLength') })}
+                                testID="planned-round"
+                            />
+                        </View>
+                    ) : null}
+                    {measure === 'minutes' ? (
+                        <View style={styles.field}>
+                            <Text style={styles.label}>{t('length')}</Text>
+                            <InputField
+                                onCard
+                                value={seconds > 0 ? String(Math.round(toMinutes(seconds))) : ''}
+                                onChangeText={changeMinutes}
+                                keyboardType="number-pad"
+                                selectTextOnFocus
+                                accessibilityLabel={t('length')}
+                                style={styles.repsField}
+                                inputStyle={styles.repsInput}
+                                testID="planned-minutes"
+                            />
+                        </View>
+                    ) : null}
+                    {measure === 'sets' ? <View style={styles.field}>
                         <Text style={styles.label}>{t('reps')}</Text>
                         <InputField
                             onCard
@@ -124,9 +162,9 @@ const PlannedExerciseRow = ({
                             inputStyle={styles.repsInput}
                             testID="planned-reps"
                         />
-                    </View>
-                    {stepper('drops')}
-                    <View style={styles.field}>
+                    </View> : null}
+                    {measure === 'sets' ? stepper('drops', 'drops') : null}
+                    {measure === 'minutes' ? null : <View style={styles.field}>
                         <View>
                             <Text style={styles.label}>{t('rest')}</Text>
                             {rest === suggestedRest ? <Text style={styles.suggested} testID="planned-rest-suggested">{t('suggested')}</Text> : null}
@@ -141,8 +179,8 @@ const PlannedExerciseRow = ({
                             increaseLabel={t('more', { what: t('rest') })}
                             testID="planned-rest"
                         />
-                    </View>
-                    <StudyNote topic="rest" />
+                    </View>}
+                    {measure === 'sets' ? <StudyNote topic="rest" /> : null}
                     <View style={styles.actions}>
                         <IconButton onPress={onRemove} accessibilityLabel={t('remove')} testID="planned-remove">
                             <TrashIcon color={colors.errorText} size={18} />

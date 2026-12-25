@@ -2,7 +2,7 @@
 import React from 'react';
 import type { ReactElement } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { countSets, groupsOfDay } from '@core/training';
+import { DEFAULT_SPORT, groupsOfDay } from '@core/training';
 import type { Exercise, TrainingDay } from '@core/training';
 import Card from '@shared/Card';
 import { WEEKDAYS_FROM_MONDAY } from '@shared/DayChips';
@@ -29,7 +29,7 @@ export interface TrainingDayCardProps {
 }
 
 /**
- * One day of the split as a row: its number, name, sets, weekdays or rest days, and the muscle groups it trains.
+ * One day of the split as a row: its number, name, sets, weekdays or rest days, and the muscle groups and other sports it trains.
  * @param props - Component props, see {@link TrainingDayCardProps}
  * @returns The card
  */
@@ -41,15 +41,17 @@ const TrainingDayCard = ({ day, number, inRhythm, exerciseById, onPress }: Train
     const weekdays = WEEKDAYS_FROM_MONDAY.filter(({ value }) => day.weekdays?.includes(value)).map(({ key }) => t(`common:weekday_${key}`));
     const restAfter = day.restAfter ?? 0;
     const rest = restAfter > 0 ? t('restAfter', { count: restAfter }) : '';
-    const details = [words.sets(countSets(day.exercises)), inRhythm ? rest : weekdays.join(', ')].filter(Boolean);
+    const details = [words.planned(day.exercises), inRhythm ? rest : weekdays.join(', ')].filter(Boolean);
     const groups = groupsOfDay(day.exercises, id => exerciseById.get(id)?.group ?? 'other');
+    const sports = new Set(day.exercises.flatMap(entry => exerciseById.get(entry.exerciseId)?.sport ?? []).filter(sport => sport !== DEFAULT_SPORT));
+    const trains = [...groups.map(words.group), ...[...sports].map(words.sport)];
     return (
         <Card compact onPress={onPress} accessibilityRole="button" style={styles.card} testID={`training-day-${number}`}>
             <View style={styles.number}><Text style={styles.numberText}>{number}</Text></View>
             <View style={styles.text}>
                 <Text style={styles.name} numberOfLines={1}>{day.name}</Text>
                 <Text style={styles.detail}>{details.join(' · ')}</Text>
-                {groups.length > 0 ? <Text style={styles.groups} numberOfLines={1}>{groups.map(words.group).join(' · ')}</Text> : null}
+                {trains.length > 0 ? <Text style={styles.groups} numberOfLines={1}>{trains.join(' · ')}</Text> : null}
             </View>
             <ChevronRightIcon color={colors.textSecondary} size={20} />
         </Card>

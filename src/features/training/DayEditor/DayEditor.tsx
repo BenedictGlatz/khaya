@@ -2,8 +2,8 @@
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { MAX_REST_DAYS, countSets, moveItem, planExercise, suggestedRest } from '@core/training';
-import type { Exercise, PlannedExercise, TrainingDay } from '@core/training';
+import { MAX_REST_DAYS, moveItem, planExercise, suggestedRestOf } from '@core/training';
+import type { Exercise, PlannedExercise, StoredExercise, TrainingDay } from '@core/training';
 import { toggleWeekday } from '@core/utils/weekdays';
 import BackButton from '@shared/BackButton';
 import AutoSaveNote from '@shared/AutoSaveNote';
@@ -16,8 +16,7 @@ import ScreenHeader from '@shared/ScreenHeader';
 import SectionHeader from '@shared/SectionHeader';
 import SettingHint from '@shared/SettingHint';
 import Stepper from '@shared/Stepper';
-import Tag from '@shared/Tag';
-import { PlusIcon, TrashIcon } from '@shared/icons';
+import { TrashIcon } from '@shared/icons';
 import { useDragReorder } from '@shared/useDragReorder';
 import { useAutoSave } from '@shared/useAutoSave';
 import { useTranslations } from '@i18n/useTranslations';
@@ -25,7 +24,7 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
 import { PAGE_PADDING, SECTION_GAP } from '@theme/surfaces';
-import ExerciseList from '../ExerciseList';
+import ExercisePicker from '../ExercisePicker';
 import PlannedExerciseRow from '../PlannedExerciseRow';
 import { useTrainingWords } from '../useTrainingWords';
 import strings from './DayEditor.i18n';
@@ -38,6 +37,8 @@ export interface DayEditorProps {
     exerciseById: ReadonlyMap<string, Exercise>;
     /** Saves the day; called after each change. */
     onSave: (day: TrainingDay) => unknown;
+    /** Saves an exercise made while adding to the day; answers whether that worked. */
+    onSaveExercise: (exercise: StoredExercise) => Promise<boolean>;
     onDelete: () => void;
     /** Starts a workout of the day as it is in the form, or goes on with it. */
     onStart: (day: TrainingDay) => void;
@@ -58,7 +59,7 @@ export interface DayEditorProps {
  * @param props - Component props, see {@link DayEditorProps}
  * @returns The form
  */
-const DayEditor = ({ day, catalogue, exerciseById, onSave, onDelete, onStart, onLog, takenWeekdays, rhythm, underWay, onClose }: DayEditorProps): ReactElement => {
+const DayEditor = ({ day, catalogue, exerciseById, onSave, onSaveExercise, onDelete, onStart, onLog, takenWeekdays, rhythm, underWay, onClose }: DayEditorProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
@@ -77,13 +78,7 @@ const DayEditor = ({ day, catalogue, exerciseById, onSave, onDelete, onStart, on
     const moveExercise = (from: number, to: number): void => setExercises(moveItem(exercises, from, to - from));
     const drag = useDragReorder(exercises.length, moveExercise);
 
-    const add = (exercise: Exercise): void => setExercises([...exercises, planExercise(exercise.id, exercise.group !== 'other')]);
-
-    // How often an exercise is in the day already, in the list to pick from.
-    const pickedTag = (exercise: Exercise): ReactElement => {
-        const times = exercises.filter(entry => entry.exerciseId === exercise.id).length;
-        return times > 0 ? <Tag tone="accent" label={`${times} ×`} testID={`picked-${exercise.id}`} /> : <PlusIcon color={colors.textSecondary} size={18} />;
-    };
+    const add = (exercise: Exercise): void => setExercises([...exercises, planExercise(exercise)]);
 
     const renderWeekdays = (): ReactElement => (
         <View style={styles.section}>
@@ -132,17 +127,7 @@ const DayEditor = ({ day, catalogue, exerciseById, onSave, onDelete, onStart, on
     );
 
     if (picking) {
-        return (
-            <View style={styles.container} testID="exercise-picker">
-                <View style={styles.header}>
-                    <ScreenHeader title={t('addExercises')} leading={<BackButton onPress={() => setPicking(false)} testID="exercise-picker-back" />} />
-                </View>
-                <ExerciseList exercises={catalogue} onPick={add} trailing={pickedTag} />
-                <View style={styles.footer}>
-                    <Button title={t('done')} onPress={() => setPicking(false)} style={styles.save} testID="exercise-picker-done" />
-                </View>
-            </View>
-        );
+        return <ExercisePicker catalogue={catalogue} planned={exercises} onPick={add} onSaveExercise={onSaveExercise} onClose={() => setPicking(false)} />;
     }
 
     return (
@@ -164,7 +149,8 @@ const DayEditor = ({ day, catalogue, exerciseById, onSave, onDelete, onStart, on
                                             key={entry.id}
                                             entry={entry}
                                             name={exerciseById.get(entry.exerciseId)?.name ?? t('unknown')}
-                                            suggestedRest={suggestedRest(entry.exerciseId, exerciseById.get(entry.exerciseId)?.muscles ?? {})}
+                                            measure={exerciseById.get(entry.exerciseId)?.measure ?? 'sets'}
+                                            suggestedRest={suggestedRestOf(entry, exerciseById.get(entry.exerciseId)?.muscles ?? {})}
                                             open={openId === entry.id}
                                             onToggle={() => setOpenId(openId === entry.id ? null : entry.id)}
                                             onChange={changed => setExercises(exercises.map(other => (other.id === changed.id ? changed : other)))}
@@ -179,7 +165,7 @@ const DayEditor = ({ day, catalogue, exerciseById, onSave, onDelete, onStart, on
                                 </View>
                             </Card>
                             {exercises.length > 1 ? <SettingHint style={styles.hint}>{t('dragHint')}</SettingHint> : null}
-                            <Text style={styles.total} testID="day-total">{words.sets(countSets(exercises))}</Text>
+                            <Text style={styles.total} testID="day-total">{words.planned(exercises)}</Text>
                         </>
                     )}
                 </View>

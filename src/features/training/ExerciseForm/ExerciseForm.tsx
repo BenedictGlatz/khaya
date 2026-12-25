@@ -2,8 +2,8 @@
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { MUSCLES, createTrainingId, progressOf } from '@core/training';
-import type { Exercise, Muscle, MuscleShares, StoredExercise, Workout } from '@core/training';
+import { MEASURES, MUSCLES, createTrainingId, progressOf, sportsOf, usualMeasure } from '@core/training';
+import type { Exercise, Measure, Muscle, MuscleShares, StoredExercise, Workout } from '@core/training';
 import { messageAlert } from '@core/utils/confirmAlert';
 import AutoSaveNote from '@shared/AutoSaveNote';
 import BackButton from '@shared/BackButton';
@@ -12,6 +12,7 @@ import Card from '@shared/Card';
 import FormSection from '@shared/FormSection';
 import InputField from '@shared/InputField';
 import ScreenHeader from '@shared/ScreenHeader';
+import SegmentedControl from '@shared/SegmentedControl';
 import Stepper from '@shared/Stepper';
 import { useAutoSave } from '@shared/useAutoSave';
 import { useTranslations } from '@i18n/useTranslations';
@@ -20,6 +21,7 @@ import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
 import { MIN_TOUCH_TARGET, PAGE_PADDING, SECTION_GAP, smallSurface } from '@theme/surfaces';
 import ExerciseProgress from '../ExerciseProgress';
+import SportField from '../SportField';
 import { useTrainingWords } from '../useTrainingWords';
 import strings from './ExerciseForm.i18n';
 
@@ -30,6 +32,10 @@ const TENTHS = 10;
 export interface ExerciseFormProps {
     /** The exercise to change, or null for a new one. */
     exercise: Exercise | null;
+    /** All exercises, for the sports there are. */
+    catalogue: readonly Exercise[];
+    /** The sport a new exercise starts with. */
+    initialSport: string;
     /** Every workout, for how it went so far. */
     workouts: readonly Workout[];
     /** Saves the exercise: a new one on the button, a changed one after each change. */
@@ -40,19 +46,23 @@ export interface ExerciseFormProps {
 }
 
 /**
- * The form of an exercise: its name, and how much of a set each muscle gets.
+ * The form of an exercise: its name, its sport, how it is measured and, with sets, how much of one each muscle gets.
  * @param props - Component props, see {@link ExerciseFormProps}
  * @returns The form
  */
-const ExerciseForm = ({ exercise: current, workouts, onSave, onRemove, onClose }: ExerciseFormProps): ReactElement => {
+const ExerciseForm = ({ exercise: current, catalogue, initialSport, workouts, onSave, onRemove, onClose }: ExerciseFormProps): ReactElement => {
     // As it was opened: saving a change makes a library exercise a changed one, while the form is still open.
     const [exercise] = useState(current);
     const { colors } = useTheme();
     const styles = createStyles(colors);
-    const { t } = useTranslations(strings);
+    const { t, language } = useTranslations(strings);
     const words = useTrainingWords();
     const [name, setName] = useState(exercise?.name ?? '');
     const [muscles, setMuscles] = useState<MuscleShares>(exercise?.muscles ?? {});
+    const [sport, setSport] = useState(exercise?.sport ?? initialSport);
+    const [measure, setMeasure] = useState<Measure>(exercise?.measure ?? usualMeasure(initialSport));
+    // Without the name being typed, so that its chip does not appear letter by letter.
+    const [sports] = useState(() => sportsOf(catalogue, language));
     const trained = MUSCLES.filter(muscle => (muscles[muscle] ?? 0) > 0);
     const progress = exercise ? progressOf(workouts, exercise.id) : [];
     const others = MUSCLES.filter(muscle => !trained.includes(muscle));
@@ -63,14 +73,22 @@ const ExerciseForm = ({ exercise: current, workouts, onSave, onRemove, onClose }
         setMuscles(tenths > 0 ? { ...rest, [muscle]: tenths / TENTHS } : rest);
     };
 
+    const changeSport = (next: string): void => {
+        setSport(next);
+        // Not with each letter of a new sport's name.
+        if (sports.includes(next) || sports.includes(sport)) setMeasure(usualMeasure(next));
+    };
+
     const typed = name.trim();
+    const sportName = sport.trim();
+    const problem = typed === '' ? t('errorName') : sportName === '' ? t('errorSport') : null;
     // An unchanged name of the library is not stored, so it keeps following the language.
     const keepsName = exercise?.origin === 'library' && typed === exercise.name;
-    const toStore = (id: string): StoredExercise => ({ id, ...(keepsName ? {} : { name: typed }), muscles });
-    useAutoSave(exercise?.id ?? null, exercise && typed !== '' ? toStore(exercise.id) : null, onSave);
+    const toStore = (id: string): StoredExercise => ({ id, ...(keepsName ? {} : { name: typed }), muscles, sport: sportName, measure });
+    useAutoSave(exercise?.id ?? null, exercise && problem === null ? toStore(exercise.id) : null, onSave);
 
     const create = (): void => {
-        if (typed === '') messageAlert(t('common:error'), t('errorName'), 'warning');
+        if (problem) messageAlert(t('common:error'), problem, 'warning');
         else void onSave(toStore(`own-${createTrainingId()}`));
     };
 
@@ -81,8 +99,21 @@ const ExerciseForm = ({ exercise: current, workouts, onSave, onRemove, onClose }
             </View>
             <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
                 <InputField label={t('name')} value={name} onChangeText={setName} style={styles.flatField} testID="exercise-name" />
+                <View style={styles.choice}>
+                    <Text style={styles.label}>{t('sport')}</Text>
+                    <SportField sports={sports} value={sport} onChange={changeSport} />
+                </View>
+                <View style={styles.choice}>
+                    <Text style={styles.label}>{t('measure')}</Text>
+                    <SegmentedControl
+                        stretch
+                        options={MEASURES.map(value => ({ value, label: t(`measure_${value}`), testID: `exercise-measure-${value}` }))}
+                        selected={measure}
+                        onSelect={setMeasure}
+                    />
+                </View>
                 {progress.length > 0 ? <FormSection title={t('progress')}><ExerciseProgress points={progress} /></FormSection> : null}
-                {trained.length > 0 ? (
+                {measure === 'sets' && trained.length > 0 ? (
                     <FormSection title={t('trains')}>
                         {trained.map(muscle => {
                             const tenths = Math.round((muscles[muscle] ?? 0) * TENTHS);
@@ -104,7 +135,7 @@ const ExerciseForm = ({ exercise: current, workouts, onSave, onRemove, onClose }
                         })}
                     </FormSection>
                 ) : null}
-                <Card style={styles.others}>
+                {measure === 'sets' ? <Card style={styles.others}>
                     <Text style={styles.hint}>{t('hint')}</Text>
                     <View style={styles.chips}>
                         {others.map(muscle => (
@@ -113,7 +144,7 @@ const ExerciseForm = ({ exercise: current, workouts, onSave, onRemove, onClose }
                             </TouchableOpacity>
                         ))}
                     </View>
-                </Card>
+                </Card> : null}
             </ScrollView>
             <View style={styles.footer}>
                 {onRemove ? (
@@ -126,7 +157,7 @@ const ExerciseForm = ({ exercise: current, workouts, onSave, onRemove, onClose }
                     />
                 ) : null}
                 {exercise
-                    ? <View style={styles.save}><AutoSaveNote problem={typed === '' ? t('errorName') : null} /></View>
+                    ? <View style={styles.save}><AutoSaveNote problem={problem} /></View>
                     : <Button title={t('common:add')} onPress={create} style={styles.save} testID="exercise-save" />}
             </View>
         </View>
@@ -141,6 +172,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 4 },
     muscle: { ...TEXT.link, color: colors.text, flexShrink: 1 },
     others: { gap: 14 },
+    choice: { gap: 10 },
+    label: { ...TEXT.link, color: colors.textSecondary },
     hint: { ...TEXT.secondary, color: colors.textSecondary },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     chip: { ...smallSurface(colors), minHeight: MIN_TOUCH_TARGET, borderRadius: MIN_TOUCH_TARGET / 2, paddingHorizontal: 14, justifyContent: 'center' },

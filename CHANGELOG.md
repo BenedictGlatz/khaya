@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Training: other sports beside strength. Cardio is planned and logged in minutes, with distance and heart rate if you like, boxing in rounds, such as 6 × 3 min; the exercises are sorted by sport, and you can name sports and exercises of your own, also while adding to a day. Any training day can mix them, and *Done* logs it with one tap. Claude plans them too (#501).
 - The training card on Start says how today went: log the training as done with one tap, leave it out, so that it counts as a rest day, or train on a rest day. The tile offers the same on a tap (#500).
 - With a training plan in a rhythm, it decides which days are training and rest days for calories and water, instead of the weekdays in the profile. Switch on training and rest days in the profile for it; Claude plans by it too (#493).
 - A training plan can run as a rhythm instead of on weekdays, such as push, pull, legs, rest. It goes on day by day, whether or not you log your trainings; tap what today is to move it (#489, #496).

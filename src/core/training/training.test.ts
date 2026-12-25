@@ -82,8 +82,8 @@ describe('the exercises', () => {
             { id: 'own-1', name: 'Zz Curl', muscles: { biceps: 1 } },
         ], id => `library ${id}`, 'en');
         expect(catalogue).toHaveLength(EXERCISE_LIBRARY.length + 1);
-        expect(catalogue[0]).toMatchObject({ id: 'cardio', name: 'Aa Rowing', origin: 'changed', group: 'other' });
-        expect(catalogue.at(-1)).toMatchObject({ id: 'own-1', origin: 'own', group: 'biceps' });
+        expect(catalogue[0]).toMatchObject({ id: 'cardio', name: 'Aa Rowing', origin: 'changed', group: 'other', sport: 'cardio', measure: 'minutes' });
+        expect(catalogue.at(-1)).toMatchObject({ id: 'own-1', origin: 'own', group: 'biceps', sport: 'strength', measure: 'sets' });
         expect(catalogue.find(exercise => exercise.id === 'squat')).toMatchObject({ name: 'library squat', muscles: { quads: 0.5 }, origin: 'changed' });
         expect(catalogue.find(exercise => exercise.id === 'deadlift')?.origin).toBe('library');
     });
@@ -101,8 +101,9 @@ describe('splits', () => {
     });
 
     it('plan a warm-up without sets', () => {
-        expect(planExercise('squat', true)).toMatchObject({ exerciseId: 'squat', sets: 3, reps: 8, drops: 0 });
-        expect(planExercise('cardio', false).sets).toBe(0);
+        expect(planExercise({ id: 'squat', group: 'legs', sport: 'strength', measure: 'sets' })).toMatchObject({ exerciseId: 'squat', sets: 3, reps: 8, drops: 0 });
+        expect(planExercise({ id: 'warmupHandstand', group: 'other', sport: 'strength', measure: 'sets' }).sets).toBe(0);
+        expect(planExercise({ id: 'heavyBag', group: 'other', sport: 'boxing', measure: 'rounds' })).toMatchObject({ sets: 3, reps: 0, seconds: 180 });
     });
 
     it('move an item, and not beyond the ends', () => {

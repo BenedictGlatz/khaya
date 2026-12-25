@@ -2,7 +2,7 @@
 import React from 'react';
 import type { ReactElement } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { countDoneSets, workoutMinutes } from '@core/training';
+import { doneAmounts, workoutMinutes } from '@core/training';
 import type { Workout } from '@core/training';
 import { formatDayMonthYear, fromLocalISODate } from '@core/utils/dates';
 import Button from '@shared/Button';
@@ -35,11 +35,13 @@ const PastWorkoutCard = ({ workout, open = false, onPress, onDelete, testID }: P
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
     const words = useTrainingWords();
-    const minutes = workoutMinutes(workout);
+    // How long it took; at least as long as its exercises by time, which can also be ticked off all at once afterwards.
+    const done = doneAmounts(workout);
+    const minutes = Math.max(workoutMinutes(workout), done.minutes);
     const details = [
         formatDayMonthYear(fromLocalISODate(workout.date)),
-        words.sets({ sets: countDoneSets(workout).done, drops: 0 }),
-        ...(minutes > 0 ? [t('minutes', { count: minutes })] : []),
+        ...(done.sets > 0 || minutes === 0 ? [words.sets({ sets: done.sets, drops: 0 })] : []),
+        ...(minutes > 0 ? [words.minutes(minutes)] : []),
     ];
     return (
         <Card compact onPress={onPress} accessibilityRole="button" style={styles.card} testID={testID}>

@@ -226,13 +226,14 @@ describe('TrainingScreen', () => {
         fireEvent.changeText(getByTestId('planned-reps'), '12');
         fireEvent(getByTestId('planned-own-1'), 'accessibilityAction', { nativeEvent: { actionName: 'moveUp' } });
         fireEvent.press(getByTestId('day-add-exercise'));
+        fireEvent.press(getByTestId('exercise-list-sport-cardio'));
         fireEvent.press(getByTestId('exercise-cardio'));
         expect(getByTestId('picked-cardio')).toBeTruthy();
         fireEvent.press(getByTestId('exercise-picker-done'));
         await waitFor(() => expect(lastSaved()?.days[0]?.exercises).toEqual([
             { id: 'e2', exerciseId: 'own-1', sets: 3, reps: 12, drops: 0 },
             split.days[0]?.exercises[0],
-            expect.objectContaining({ exerciseId: 'cardio', sets: 0 }),
+            expect.objectContaining({ exerciseId: 'cardio', sets: 1, seconds: 1200 }),
         ]));
     });
 

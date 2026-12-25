@@ -3,7 +3,7 @@ import { useNavigation } from '@react-navigation/native';
 import { playSound } from '@core/sound';
 import { deleteWorkout, loadActiveSplitId, loadStoredExercises, loadTrainingSplits, loadWorkouts } from '@core/storage';
 import type { ISODate } from '@core/storage/types';
-import { activeSplitOf, buildCatalogue, countSets, openWorkoutOf, todaysTraining } from '@core/training';
+import { activeSplitOf, buildCatalogue, countSets, openWorkoutOf, plannedMinutes, todaysTraining } from '@core/training';
 import type { TodaysTraining, TrainingDay } from '@core/training';
 import exerciseNames from '@core/training/exerciseLibrary.i18n';
 import { messageAlert } from '@core/utils/confirmAlert';
@@ -97,12 +97,15 @@ export const useTodaysTraining = ({ today, activity, onLogged }: TodaysTrainingP
         }
         case 'planned': {
             const { day } = training;
+            const { sets } = countSets(day.exercises);
+            const minutes = plannedMinutes(day.exercises);
+            const amounts = [...(sets > 0 || minutes === 0 ? [t('sets', { count: sets })] : []), ...(minutes > 0 ? [t('minutes', { minutes: minutes.toLocaleString(language) })] : [])];
             const open = (): void => navigation.navigate('Training', { dayId: day.id });
             if (activity?.chosenType === 'rest') {
                 return { value: day.name, note: activity.type ? t('skippedAsRest') : t('skipped'), isDone: false, action: null, open, changes: setType('train', null) };
             }
             return {
-                value: day.name, note: t('sets', { count: countSets(day.exercises).sets }), isDone: false, action: t('open'), open,
+                value: day.name, note: amounts.join(' · '), isDone: false, action: t('open'), open,
                 changes: [
                     ...(day.exercises.length > 0 ? [{ key: 'done' as const, title: t('markDone'), run: () => { void logAsDone(day); } }] : []),
                     ...setType('skip', 'rest'),

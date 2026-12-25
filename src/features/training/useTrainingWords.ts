@@ -1,13 +1,15 @@
 import { useMemo } from 'react';
 import { useTranslations } from '@i18n/useTranslations';
-import { groupByWeight } from '@core/training';
-import type { BodyPart, LoggedSet, Muscle, MuscleGroup, SetCount } from '@core/training';
+import { countSets, groupByWeight, isLibrarySport, isTimed, plannedMinutes, toMinutes } from '@core/training';
+import type { BodyPart, LoggedSet, Muscle, MuscleGroup, PlannedExercise, SetCount } from '@core/training';
 import strings from './training.i18n';
 
 /** How the training pages name muscles and write sets. */
 export interface TrainingWords {
     muscle: (muscle: Muscle) => string;
     group: (group: MuscleGroup | 'other') => string;
+    /** A sport of the app by its translated name, one of the user's as they named it. */
+    sport: (sport: string) => string;
     /** A group, or a part of the legs. */
     part: (part: BodyPart) => string;
     days: (count: number) => string;
@@ -15,7 +17,10 @@ export interface TrainingWords {
     sets: (count: SetCount) => string;
     /** The same in short for a row: "12.5 + 2". */
     shortSets: (count: SetCount) => string;
-    /** Sets as they were done: "80 kg × 8, 8 · 60 kg × 12", or "8, 7 reps" with bodyweight. */
+    minutes: (minutes: number) => string;
+    /** What is planned in some exercises: "22 sets · 28 min". */
+    planned: (exercises: readonly PlannedExercise[]) => string;
+    /** Sets as they were done: "80 kg × 8, 8 · 60 kg × 12", "8, 7 reps" with bodyweight, by time "6 × 3 min" or "20 min · 5 km". */
     loggedSets: (sets: readonly LoggedSet[]) => string;
 }
 
@@ -27,17 +32,41 @@ export const useTrainingWords = (): TrainingWords => {
     const { t, language } = useTranslations(strings);
     return useMemo(() => {
         const number = (value: number): string => value.toLocaleString(language, { maximumFractionDigits: 1 });
+        const minutes = (value: number): string => t('minutes', { minutes: value.toLocaleString(language, { maximumFractionDigits: 2 }) });
+        const sets = ({ sets: count, drops }: SetCount): string => (drops > 0 ? `${t('sets', { count })} + ${t('drops', { count: drops })}` : t('sets', { count }));
+        // Rounds of one length are put together, unless something was noted about one.
+        const timedSets = (done: readonly LoggedSet[]): string => {
+            const groups: { count: number; set: LoggedSet }[] = [];
+            for (const set of done) {
+                const last = groups[groups.length - 1];
+                const isAlike = last && last.set.seconds === set.seconds && [last.set, set].every(({ km, bpm }) => km === undefined && bpm === undefined);
+                if (isAlike) last.count += 1;
+                else groups.push({ count: 1, set });
+            }
+            return groups.map(({ count, set }) => [
+                `${count > 1 ? `${count} × ` : ''}${minutes(toMinutes(set.seconds ?? 0))}`,
+                ...(set.km === undefined ? [] : [t('km', { km: set.km.toLocaleString(language, { maximumFractionDigits: 2 }) })]),
+                ...(set.bpm === undefined ? [] : [t('bpm', { bpm: set.bpm })]),
+            ].join(' · ')).join(', ');
+        };
         return {
+            minutes,
+            sets,
+            planned: exercises => {
+                const count = countSets(exercises);
+                const time = plannedMinutes(exercises);
+                return [...(count.sets + count.drops > 0 || time === 0 ? [sets(count)] : []), ...(time > 0 ? [minutes(time)] : [])].join(' · ');
+            },
+            sport: sport => (isLibrarySport(sport) ? t(`sport_${sport}`) : sport),
             muscle: muscle => t(`muscle_${muscle}`),
             group: group => t(`group_${group}`),
             part: part => t(`part_${part}`),
             days: count => t('days', { count }),
-            sets: ({ sets, drops }) => (drops > 0 ? `${t('sets', { count: sets })} + ${t('drops', { count: drops })}` : t('sets', { count: sets })),
-            shortSets: ({ sets, drops }) => (drops > 0 ? `${number(sets)} + ${number(drops)}` : number(sets)),
-            loggedSets: sets => groupByWeight(sets).map(({ kg, reps }) => {
+            shortSets: count => (count.drops > 0 ? `${number(count.sets)} + ${number(count.drops)}` : number(count.sets)),
+            loggedSets: done => (done.some(isTimed) ? timedSets(done) : groupByWeight(done).map(({ kg, reps }) => {
                 const list = reps.join(', ');
                 return kg === null ? t('repsOnly', { reps: list }) : t('weightSets', { kg: kg.toLocaleString(language, { maximumFractionDigits: 2 }), reps: list });
-            }).join(' · '),
+            }).join(' · ')),
         };
     }, [t, language]);
 };

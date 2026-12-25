@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { activeSplitOf, buildCatalogue, keepRhythmToday, moveItem, openWorkoutOf, trainingLevel, withDay, withRhythm, withRhythmStepOn, withoutExercise } from '@core/training';
+import { activeSplitOf, buildCatalogue, keepRhythmToday, measuredSplit, moveItem, openWorkoutOf, trainingLevel, withDay, withRhythm, withRhythmStepOn, withoutExercise } from '@core/training';
 import type { BodyPart, Exercise, MuscleFocus, MuscleFocuses, RhythmStep, StoredExercise, TrainingDay, TrainingLevel, TrainingSplit, Workout } from '@core/training';
 import exerciseNames from '@core/training/exerciseLibrary.i18n';
 import {
@@ -62,7 +62,7 @@ export interface Training {
 export const useTraining = (): Training => {
     const { t, language } = useTranslations(exerciseNames);
     const [loaded, setLoaded] = useState(false);
-    const [splits, setSplits] = useState<TrainingSplit[]>([]);
+    const [storedSplits, setSplits] = useState<TrainingSplit[]>([]);
     const [stored, setStored] = useState<StoredExercise[]>([]);
     const [workouts, setWorkouts] = useState<Workout[]>([]);
     const [openWorkout, setOpenWorkout] = useState<Workout | null>(null);
@@ -95,6 +95,11 @@ export const useTraining = (): Training => {
 
     const catalogue = useMemo(() => buildCatalogue(stored, id => t(id), language), [stored, t, language]);
     const exerciseById = useMemo(() => new Map(catalogue.map(exercise => [exercise.id, exercise])), [catalogue]);
+    // A plan from before the measures, or an exercise whose measure was changed, is shown in the measure of now.
+    const splits = useMemo(
+        () => storedSplits.map(split => measuredSplit(split, id => exerciseById.get(id)?.measure ?? 'sets')),
+        [storedSplits, exerciseById],
+    );
     const active = activeSplitOf(splits, activeId);
 
     // Changes of the active split, one after the other and each from what is stored: a day's form saves itself

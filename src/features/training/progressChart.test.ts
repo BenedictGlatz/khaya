@@ -1,7 +1,7 @@
 import type { ProgressPoint } from '@core/training';
 import { PROGRESS_PADDING, progressCurve } from './progressChart';
 
-const point = (date: string, kg: number, reps = 8): ProgressPoint => ({ workoutId: date, date, kg, reps, sets: [] });
+const point = (date: string, kg: number, reps = 8): ProgressPoint => ({ workoutId: date, date, kg, reps, minutes: 0, km: 0, sets: [] });
 const { left, right, top, bottom } = PROGRESS_PADDING;
 const size = { width: 100 + left + right, height: 50 + top + bottom };
 

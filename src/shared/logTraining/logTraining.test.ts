@@ -7,7 +7,7 @@ const day: TrainingDay = {
     id: 'push', name: 'Push',
     exercises: [{ id: 'a', exerciseId: 'dips', sets: 2, reps: 8, drops: 0 }, { id: 'b', exerciseId: 'gone', sets: 1, reps: 8, drops: 0 }],
 };
-const dips: Exercise = { id: 'dips', name: 'Dips', muscles: { triceps: 1 }, group: 'triceps', origin: 'own' };
+const dips: Exercise = { id: 'dips', name: 'Dips', muscles: { triceps: 1 }, group: 'triceps', sport: 'strength', measure: 'sets', origin: 'own' };
 const exercises = new Map([[dips.id, dips]]);
 
 beforeEach(() => {

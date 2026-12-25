@@ -74,7 +74,7 @@ describe('get_training_plans', () => {
 it('list_exercises names the library in both languages, and the user\'s own', async () => {
     const { exercises } = (await listExercises(context)) as { exercises: { exerciseId: string }[] };
     expect(exercises.find(item => item.exerciseId === 'squat')).toMatchObject({ name: 'Squat', germanName: 'Kniebeugen', group: 'legs' });
-    expect(exercises.find(item => item.exerciseId === 'own-1')).toEqual({ exerciseId: 'own-1', name: 'My pull', group: 'back', muscles: { lats: 1 }, own: true });
+    expect(exercises.find(item => item.exerciseId === 'own-1')).toEqual({ exerciseId: 'own-1', name: 'My pull', sport: 'strength', measure: 'sets', group: 'back', muscles: { lats: 1 }, own: true });
 });
 
 describe('save_training_plan', () => {
@@ -89,6 +89,18 @@ describe('save_training_plan', () => {
         await saveTrainingPlan(context, { ...args, planId: created?.id, activate: true });
         expect(await savedPlans()).toHaveLength(2);
         expect(await activeId()).toBe(created?.id);
+    });
+
+    it('plans cardio and boxing by time, and keeps the time that is not given (#501)', async () => {
+        const exercises = [{ exerciseId: 'treadmill', sets: 3, minutes: 25 }, { exerciseId: 'heavyBag', sets: 6 }];
+        expect(await saveTrainingPlan(context, { name: 'Boxing', days: [{ name: 'Box', exercises }] })).toMatchObject({ saved: { days: [{ exercises: [
+            { exerciseId: 'treadmill', sets: 1, minutes: 25 }, { exerciseId: 'heavyBag', germanName: 'Sandsack', sets: 6, minutes: 3, restSeconds: 60 },
+        ] }] } });
+        const created = (await savedPlans()).find(item => item.name === 'Boxing')!;
+        expect(created.days[0]?.exercises[1]).toEqual({ id: expect.any(String), exerciseId: 'heavyBag', sets: 6, reps: 0, drops: 0, seconds: 180 });
+        const again = [{ dayId: created.days[0]?.id, name: 'Box', exercises: [{ exerciseId: 'treadmill', sets: 1 }] }];
+        await saveTrainingPlan(context, { planId: created.id, name: 'Boxing', days: again });
+        expect((await savedPlans()).find(item => item.name === 'Boxing')?.days[0]?.exercises).toMatchObject([{ seconds: 1500 }]);
     });
 
     it('keeps ids, weekdays and rests of what stays, and gives a named weekday to its new day', async () => {

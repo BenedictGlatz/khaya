@@ -145,6 +145,66 @@ test('a day is trained: weights entered, sets ticked off, left and gone on with,
     expect(await stored(page, '@fit_fuel_workouts')).toEqual({});
 });
 
+test('a boxing day: a sport and an exercise of one\'s own, minutes and rounds, logged with one tap (#501)', async ({ page }, testInfo) => {
+    await openApp(page);
+    await openTab(page, 'training', 'screen-training');
+    await page.getByTestId('training-new-plan').click();
+    await page.getByTestId('training-add-day').click();
+    await settled(page.getByTestId('day-add-exercise'));
+    await page.getByTestId('day-add-exercise').click();
+    await page.getByTestId('exercise-list-sport-cardio').click();
+    await page.getByTestId('exercise-jumpRope').click();
+    await page.getByTestId('exercise-list-sport-boxing').click();
+    await expect(page.getByTestId('exercise-filter-chest')).toHaveCount(0);
+    await page.getByTestId('exercise-heavyBag').click();
+    await testInfo.attach('sports', { body: await page.screenshot(), contentType: 'image/png' });
+
+    // A new exercise of a new sport goes straight into the day.
+    await page.getByTestId('exercise-picker-new').click();
+    await page.getByTestId('exercise-name').fill('Wall');
+    await page.getByTestId('exercise-sport-').click();
+    await page.getByTestId('exercise-sport-name').fill('Climbing');
+    await testInfo.attach('own-sport', { body: await page.screenshot(), contentType: 'image/png' });
+    await page.getByTestId('exercise-save').click();
+    await expect(page.getByTestId('exercise-form')).toHaveCount(0);
+    await expect(page.getByTestId('exercise-list-sport-Climbing')).toBeVisible();
+    await page.getByTestId('exercise-picker-done').click();
+
+    await page.getByTestId('planned-jumpRope').click();
+    await page.getByTestId('planned-minutes').fill('10');
+    await page.getByTestId('planned-heavyBag').click();
+    for (let tap = 0; tap < 3; tap++) await page.getByTestId('planned-sets-more').click();
+    await expect(page.getByTestId('planned-heavyBag')).toContainText('6 × 3 min');
+    await testInfo.attach('rounds', { body: await page.screenshot(), contentType: 'image/png' });
+    // 10 minutes, 6 rounds of 3 and the usual 20 of the new exercise.
+    await expect(page.getByTestId('day-total')).toHaveText('48 min');
+
+    await page.getByTestId('day-start').click();
+    await settled(page.getByTestId('workout-heavyBag-all'));
+    await page.getByTestId('workout-jumpRope-1-bpm').fill('140');
+    await page.getByTestId('workout-jumpRope-1-done').click();
+    await expect(page.getByTestId('rest-left')).toHaveCount(0);
+    await page.getByTestId('workout-heavyBag-all').click();
+    await expect(page.getByTestId('rest-left')).toBeVisible();
+    await testInfo.attach('boxing', { body: await page.screenshot(), contentType: 'image/png' });
+    await page.getByTestId('workout-end').click();
+    await page.getByTestId('alert-confirm').click();
+    await expect(page.getByTestId('screen-workout')).toHaveCount(0);
+
+    // The same day with one tap.
+    await page.getByTestId('training-day-1').click();
+    await settled(page.getByTestId('day-log'));
+    await page.getByTestId('day-log').click();
+    await expect(page.getByTestId('day-editor')).toHaveCount(0);
+    await expect(page.getByTestId('training-recent-1')).toContainText('48 min');
+    await page.getByTestId('training-recent-2').click();
+    await settled(page.getByTestId('workout-log-2-sets'));
+    await expect(page.getByTestId('workout-log-2-sets')).toContainText('10 min · 140 bpm');
+    await expect(page.getByTestId('workout-log-2-sets')).toContainText('6 × 3 min');
+    await expect(page.getByTestId('workout-log-2')).toContainText('28 min');
+    await testInfo.attach('boxing-log', { body: await page.screenshot(), contentType: 'image/png' });
+});
+
 // The form lies in a sheet outside the page, so the page's own "no text selection" is checked here too.
 test('an exercise is held and dragged to another place, without marking text (#491)', async ({ page }, testInfo) => {
     await openApp(page);

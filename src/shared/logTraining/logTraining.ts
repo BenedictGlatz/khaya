@@ -1,6 +1,6 @@
 // Starts or logs a training day, from the Training tab and from Start (#500).
 import { deleteWorkout, loadDayActivities, loadWorkouts, saveDayActivity, saveWorkout } from '@core/storage';
-import { asQuickWorkout, finishWorkout, restOf, startWorkout } from '@core/training';
+import { asMeasured, asQuickWorkout, finishWorkout, restOf, startWorkout } from '@core/training';
 import type { Exercise, TrainingDay } from '@core/training';
 import { toLocalISODate } from '@core/utils/dates';
 
@@ -20,10 +20,16 @@ export const logTraining = async (day: TrainingDay, exerciseById: ReadonlyMap<st
         if (!(await (finished ? saveWorkout(finished) : deleteWorkout(unfinished.id)))) return false;
     }
 
-    const known = { ...day, exercises: day.exercises.filter(entry => exerciseById.has(entry.exerciseId)) };
+    const known = {
+        ...day,
+        exercises: day.exercises.flatMap(entry => {
+            const exercise = exerciseById.get(entry.exerciseId);
+            return exercise ? [asMeasured(entry, exercise.measure)] : [];
+        }),
+    };
     const workout = startWorkout(known, workouts, entry => {
         const exercise = exerciseById.get(entry.exerciseId);
-        return { name: exercise?.name ?? '', rest: restOf(entry, exercise?.muscles ?? {}) };
+        return { name: exercise?.name ?? '', rest: restOf(entry, exercise?.muscles ?? {}), measure: exercise?.measure };
     }, now);
     if (!(await saveWorkout(isDone ? asQuickWorkout(workout) : workout))) return false;
 

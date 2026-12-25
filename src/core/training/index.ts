@@ -8,6 +8,7 @@ export type { LibraryExerciseId } from './exerciseLibrary';
 export * from './splitTemplates';
 export * from './splits';
 export * from './rest';
+export * from './sports';
 export * from './workouts';
 export * from './trainingWeek';
 export * from './schedule';

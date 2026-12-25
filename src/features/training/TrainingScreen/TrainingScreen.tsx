@@ -199,6 +199,7 @@ const TrainingScreen = ({ navigation, route }: RootScreenProps<'Training'>): Rea
                         catalogue={training.catalogue}
                         exerciseById={training.exerciseById}
                         onSave={day => orWarn(training.saveDay(day))}
+                        onSaveExercise={exercise => orWarn(training.storeExercise(exercise))}
                         onDelete={() => askToDeleteDay(editedDay)}
                         onStart={day => { void startDay(day); }}
                         onLog={day => { void logDay(day); }}

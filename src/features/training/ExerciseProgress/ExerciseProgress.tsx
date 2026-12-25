@@ -31,7 +31,7 @@ export interface ExerciseProgressProps {
 }
 
 /**
- * How an exercise went over time: the heaviest weight of each workout as a curve, or the most reps, which is
+ * How an exercise went over time, one by time in minutes or km: the heaviest weight of each workout as a curve, or the most reps, which is
  * all there is with bodyweight only; the best set, and the sets of the last workouts as a list.
  * @param props - Component props, see {@link ExerciseProgressProps}
  * @returns The chart and the list
@@ -46,6 +46,9 @@ const ExerciseProgress = ({ points }: ExerciseProgressProps): ReactElement => {
     const main = mainMetric(points);
     const metric = chosen ?? main;
     const best = bestSetOf(points);
+    const isTimed = main === 'minutes';
+    // What there is to choose from: with bodyweight only the reps, without a distance only the minutes.
+    const metrics: ProgressMetric[] = isTimed ? ['minutes', ...(points.some(point => point.km > 0) ? ['km' as const] : [])] : main === 'kg' ? ['kg', 'reps'] : ['reps'];
 
     const dateOf = (point: ProgressPoint | undefined): string => (point ? formatDayMonthYear(fromLocalISODate(point.date)) : '');
     const axisText = { fontSize: AXIS_FONT_SIZE, fill: colors.textMuted, fontFamily: FONT_FAMILY.body700 };
@@ -77,21 +80,21 @@ const ExerciseProgress = ({ points }: ExerciseProgressProps): ReactElement => {
         <View style={styles.container} onLayout={event => setWidth(event.nativeEvent.layout.width)} testID="exercise-progress">
             {points.length > 1 ? (
                 <>
-                    {main === 'kg' ? (
+                    {metrics.length > 1 ? (
                         <SegmentedControl
                             stretch
-                            options={[{ value: 'kg', label: t('weight'), testID: 'progress-kg' }, { value: 'reps', label: t('reps'), testID: 'progress-reps' }]}
+                            options={metrics.map(value => ({ value, label: t(value), testID: `progress-${value}` }))}
                             selected={metric}
                             onSelect={setChosen}
                         />
                     ) : null}
-                    <Text style={styles.caption} testID={`progress-caption-${metric}`}>{t(metric === 'kg' ? 'captionKg' : 'captionReps')}</Text>
+                    <Text style={styles.caption} testID={`progress-caption-${metric}`}>{t(`caption_${metric}`)}</Text>
                     {width > 0 ? renderChart() : <View style={styles.placeholder} />}
                 </>
             ) : <Text style={styles.caption}>{t('onlyOne')}</Text>}
             {best ? (
                 <Text style={styles.best} testID="progress-best">
-                    {t('best', { set: words.loggedSets([best.set]), date: formatDayMonthYear(fromLocalISODate(best.date)) })}
+                    {t(isTimed ? 'longest' : 'best', { set: words.loggedSets([best.set]), date: formatDayMonthYear(fromLocalISODate(best.date)) })}
                 </Text>
             ) : null}
             {points.slice(-LISTED).reverse().map(point => (
