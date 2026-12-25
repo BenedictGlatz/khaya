@@ -5,8 +5,8 @@ import { ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { REST_EXTENSION_SECONDS, TOP_FADE_HEIGHT } from '@core/constants';
 import { playChoice, tickSound } from '@core/sound';
-import { countDoneSets, lastSetsOf, progressOf, restEndsAt, withSetAdded, withSetChanged, withSetRemoved, withSetToggled } from '@core/training';
-import type { LoggedExercise } from '@core/training';
+import { countDoneSets, lastSetsOf, progressOf, restEndsAt, withRoundsToggled, withSetAdded, withSetChanged, withSetRemoved, withSetToggled } from '@core/training';
+import type { LoggedExercise, Workout } from '@core/training';
 import { confirmAlert, messageAlert } from '@core/utils/confirmAlert';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import type { RootScreenProps } from '@navigation/types';
@@ -68,8 +68,7 @@ const WorkoutScreen = ({ navigation }: RootScreenProps<'Workout'>): ReactElement
 
     const renderExercise = (exercise: LoggedExercise): ReactElement | null => {
         if (!workout) return null;
-        const toggle = (index: number): void => {
-            const next = withSetToggled(workout, exercise.id, index, new Date());
+        const tick = (next: Workout): void => {
             playChoice(tickSound(done, countDoneSets(next).done, total));
             change(next);
         };
@@ -79,7 +78,8 @@ const WorkoutScreen = ({ navigation }: RootScreenProps<'Workout'>): ReactElement
                 exercise={exercise}
                 lastSets={lastSetsOf(history, exercise.exerciseId)}
                 onChangeSet={(index, changes) => change(withSetChanged(workout, exercise.id, index, changes))}
-                onToggleSet={toggle}
+                onToggleSet={index => tick(withSetToggled(workout, exercise.id, index, new Date()))}
+                onToggleAll={() => tick(withRoundsToggled(workout, exercise.id, new Date()))}
                 onAddSet={() => change(withSetAdded(workout, exercise.id))}
                 onRemoveSet={() => change(withSetRemoved(workout, exercise.id))}
                 onShowProgress={() => {
@@ -109,7 +109,7 @@ const WorkoutScreen = ({ navigation }: RootScreenProps<'Workout'>): ReactElement
                 {workout?.exercises.map(renderExercise)}
                 {workout ? (
                     <>
-                        <Text style={styles.note}>{t('bodyweight')}</Text>
+                        {workout.exercises.some(exercise => !exercise.measure) ? <Text style={styles.note}>{t('bodyweight')}</Text> : null}
                         <Button title={t('end')} onPress={end} testID="workout-end" />
                     </>
                 ) : null}

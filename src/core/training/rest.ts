@@ -1,3 +1,4 @@
+import { ROUND_REST_SECONDS, isTimed } from './sports';
 import { BODY_PARTS, MUSCLES_OF_PART } from './muscleGroups';
 import type { LibraryExerciseId } from './exerciseLibrary';
 import type { MuscleShares, PlannedExercise } from './types';
@@ -33,14 +34,26 @@ export const suggestedRest = (exerciseId: string, muscles: MuscleShares): number
     return MULTI_JOINT.has(exerciseId) || (isOwn && trainedParts.length > 1) ? MULTI_JOINT_REST : SINGLE_JOINT_REST;
 };
 
+type RestedEntry = Pick<PlannedExercise, 'exerciseId'> & Partial<Pick<PlannedExercise, 'restSeconds' | 'seconds' | 'sets'>>;
+
+/**
+ * The rest suggested for a planned exercise: a minute between rounds, none after a session in one go, else see {@link suggestedRest}.
+ * @param entry - The planned exercise
+ * @param muscles - The exercise's shares
+ * @returns Seconds
+ */
+export const suggestedRestOf = (entry: RestedEntry, muscles: MuscleShares): number => {
+    if (!isTimed(entry)) return suggestedRest(entry.exerciseId, muscles);
+    return entry.sets === 1 ? 0 : ROUND_REST_SECONDS;
+};
+
 /**
  * The rest of a planned exercise: the user's own, or the suggested one.
  * @param entry - The planned exercise
  * @param muscles - The exercise's shares
  * @returns Seconds
  */
-export const restOf = (entry: Pick<PlannedExercise, 'exerciseId' | 'restSeconds'>, muscles: MuscleShares): number =>
-    entry.restSeconds ?? suggestedRest(entry.exerciseId, muscles);
+export const restOf = (entry: RestedEntry, muscles: MuscleShares): number => entry.restSeconds ?? suggestedRestOf(entry, muscles);
 
 /**
  * Seconds as minutes and seconds.

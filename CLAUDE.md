@@ -101,7 +101,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **1895 tests across 328 suites, all passing.** A drop in that count means a test file
+Test baseline: **1906 tests across 329 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -240,7 +240,7 @@ src/
                 EatenCheckbox/ MealPrepNote/
     pantry/     PantryScreen/ PantryHeader/ (the tab, its two views are the next two)
     training/   TrainingScreen/ (`useTraining.ts` beside it) SplitSheet/ TrainingDayCard/ DayEditor/ PlannedExerciseRow/ ExerciseList/
-                ExerciseLibrarySheet/ ExerciseForm/ WeeklySetsCard/ SetsRow/ FocusPicker/
+                ExerciseLibrarySheet/ ExercisePicker/ ExerciseForm/ SportField/ WeeklySetsCard/ SetsRow/ FocusPicker/
                 WorkoutScreen/ WorkoutExerciseCard/ RestBar/ ExerciseProgress/ BodyMap/ ScheduleSection/ PastWorkoutCard/ WorkoutLogSheet/
     cart/       CartScreen/
     dishes/     DishesScreen/ AddDishModal/ DishGroupSection/ DishTile/ DishPictureField/ NewPicturesCard/

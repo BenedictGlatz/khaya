@@ -80,6 +80,8 @@ export const EXERCISE_NAMES: { readonly en: Names; readonly de: Names } = {
         hipThrust: 'Hip thrust',
         adductors: 'Adductors (machine)',
         cardio: 'Cardio',
+        treadmill: 'Treadmill', exerciseBike: 'Exercise bike', rowingErgometer: 'Rowing (ergometer)', stairClimber: 'Stair climber', crossTrainer: 'Cross trainer', jumpRope: 'Jump rope',
+        shadowBoxing: 'Shadow boxing', heavyBag: 'Heavy bag', speedBag: 'Speed bag', padWork: 'Pad work', sparring: 'Sparring',
     },
     de: {
         bbBenchpress1ct: 'Bankdrücken mit Pause (Langhantel)',
@@ -154,5 +156,7 @@ export const EXERCISE_NAMES: { readonly en: Names; readonly de: Names } = {
         hipThrust: 'Hip Thrusts',
         adductors: 'Adduktoren (Maschine)',
         cardio: 'Cardio',
+        treadmill: 'Laufband', exerciseBike: 'Fahrrad-Ergometer', rowingErgometer: 'Rudern (Ergometer)', stairClimber: 'Treppensteiger', crossTrainer: 'Crosstrainer', jumpRope: 'Seilspringen',
+        shadowBoxing: 'Schattenboxen', heavyBag: 'Sandsack', speedBag: 'Boxbirne', padWork: 'Pratzentraining', sparring: 'Sparring',
     },
 };

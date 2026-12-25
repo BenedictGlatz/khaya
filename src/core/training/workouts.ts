@@ -1,12 +1,14 @@
 import { toLocalISODate } from '@core/utils/dates';
 import { createTrainingId } from './splits';
-import type { LoggedExercise, LoggedSet, TrainingDay, Workout } from './types';
+import { isTimed, toMinutes } from './sports';
+import type { LoggedExercise, LoggedSet, Measure, TrainingDay, Workout } from './types';
 
 /** What starting a workout needs to know about an exercise. */
 export interface ExerciseInfo {
     name: string;
     /** The rest after each set, in seconds. */
     rest: number;
+    measure?: Measure;
 }
 
 const isDone = (set: LoggedSet): boolean => set.at !== null;
@@ -27,7 +29,8 @@ export const lastSetsOf = (history: readonly Workout[], exerciseId: string): Log
 
 /**
  * A workout of a training day, its sets filled in as they were last time and waiting to be confirmed. A set
- * that is new takes over the last one's weight; an exercise never trained has the planned reps and no weight.
+ * that is new takes over the last one's weight; an exercise never trained has the planned reps and no weight. One by
+ * time has the planned time.
  * @param day - The day as planned
  * @param history - Every workout, the oldest first
  * @param infoOf - The name and rest of a planned exercise
@@ -47,7 +50,13 @@ export const startWorkout = (
     dayId: day.id,
     dayName: day.name,
     exercises: day.exercises.map(entry => {
-        const last = lastSetsOf(history, entry.exerciseId);
+        const { name, rest, measure } = infoOf(entry);
+        const base = { id: entry.id, exerciseId: entry.exerciseId, name, rest };
+        const { seconds } = entry;
+        if (seconds !== undefined) {
+            return { ...base, measure: measure === 'rounds' ? 'rounds' : 'minutes', sets: Array.from({ length: entry.sets }, () => ({ kg: null, reps: 0, seconds, at: null })) };
+        }
+        const last = lastSetsOf(history, entry.exerciseId).filter(set => !isTimed(set));
         const fill = (count: number, isDrop: boolean): LoggedSet[] => {
             const before = last.filter(set => Boolean(set.drop) === isDrop);
             return Array.from({ length: count }, (_, index) => {
@@ -55,23 +64,26 @@ export const startWorkout = (
                 return { kg: same?.kg ?? null, reps: same?.reps ?? entry.reps, at: null, ...(isDrop ? { drop: true as const } : {}) };
             });
         };
-        return { id: entry.id, exerciseId: entry.exerciseId, ...infoOf(entry), sets: [...fill(entry.sets, false), ...fill(entry.drops, true)] };
+        return { ...base, sets: [...fill(entry.sets, false), ...fill(entry.drops, true)] };
     }),
 });
 
 const withExercise = (workout: Workout, id: string, change: (exercise: LoggedExercise) => LoggedExercise): Workout =>
     ({ ...workout, exercises: workout.exercises.map(exercise => (exercise.id === id ? change(exercise) : exercise)) });
 
+/** What the user fills in about a set. */
+export type SetChange = Partial<Pick<LoggedSet, 'kg' | 'reps' | 'seconds' | 'km' | 'bpm'>>;
+
 /**
- * The workout with a set's weight or reps changed. A new weight is taken over by the later sets that had
+ * The workout with what was done in a set changed. A new weight or length is taken over by the later sets that had
  * the same one and are not confirmed yet.
  * @param workout - The workout
  * @param exerciseId - The exercise's entry in it
  * @param index - The set's place
- * @param change - The new weight or reps
+ * @param change - The new values
  * @returns A new workout
  */
-export const withSetChanged = (workout: Workout, exerciseId: string, index: number, change: Partial<Pick<LoggedSet, 'kg' | 'reps'>>): Workout =>
+export const withSetChanged = (workout: Workout, exerciseId: string, index: number, change: SetChange): Workout =>
     withExercise(workout, exerciseId, exercise => {
         const changed = exercise.sets[index];
         if (!changed) return exercise;
@@ -79,10 +91,26 @@ export const withSetChanged = (workout: Workout, exerciseId: string, index: numb
             ...exercise,
             sets: exercise.sets.map((set, place) => {
                 if (place === index) return { ...set, ...change };
-                const follows = place > index && !isDone(set) && set.drop === changed.drop && set.kg === changed.kg;
-                return follows && change.kg !== undefined ? { ...set, kg: change.kg } : set;
+                if (place < index || isDone(set) || set.drop !== changed.drop) return set;
+                if (change.kg !== undefined && set.kg === changed.kg) return { ...set, kg: change.kg };
+                return change.seconds !== undefined && set.seconds === changed.seconds ? { ...set, seconds: change.seconds } : set;
             }),
         };
+    });
+
+const secondsInto = (workout: Workout, now: Date): number => Math.max(0, Math.round((now.getTime() - new Date(workout.startedAt).getTime()) / 1000));
+
+/**
+ * The workout with every round of an exercise confirmed at once, or all open again when they were.
+ * @param workout - The workout
+ * @param exerciseId - The exercise's entry in it
+ * @param now - The time now
+ * @returns A new workout
+ */
+export const withRoundsToggled = (workout: Workout, exerciseId: string, now: Date): Workout =>
+    withExercise(workout, exerciseId, exercise => {
+        const at = exercise.sets.every(isDone) ? null : secondsInto(workout, now);
+        return { ...exercise, sets: exercise.sets.map(set => ({ ...set, at: at === null ? null : set.at ?? at })) };
     });
 
 /**
@@ -94,7 +122,7 @@ export const withSetChanged = (workout: Workout, exerciseId: string, index: numb
  * @returns A new workout
  */
 export const withSetToggled = (workout: Workout, exerciseId: string, index: number, now: Date): Workout => {
-    const at = Math.max(0, Math.round((now.getTime() - new Date(workout.startedAt).getTime()) / 1000));
+    const at = secondsInto(workout, now);
     return withExercise(workout, exerciseId, exercise => ({
         ...exercise,
         sets: exercise.sets.map((set, place) => (place === index ? { ...set, at: isDone(set) ? null : at } : set)),
@@ -110,7 +138,9 @@ export const withSetToggled = (workout: Workout, exerciseId: string, index: numb
 export const withSetAdded = (workout: Workout, exerciseId: string): Workout =>
     withExercise(workout, exerciseId, exercise => {
         const last = exercise.sets[exercise.sets.length - 1];
-        return { ...exercise, sets: [...exercise.sets, last ? { ...last, at: null } : { kg: null, reps: 0, at: null }] };
+        // Distance and heart rate were those of the last one alone.
+        const { km: _km, bpm: _bpm, ...same } = last ?? { kg: null, reps: 0 };
+        return { ...exercise, sets: [...exercise.sets, last ? { ...same, at: null } : { kg: null, reps: 0, at: null }] };
     });
 
 /**
@@ -148,7 +178,7 @@ export const restEndsAt = (workout: Workout): number | null => {
     // TypeScript does not follow the assignment inside the callback.
     const last = latest as { at: number; exercise: LoggedExercise; index: number } | null;
     const { done, total } = countDoneSets(workout);
-    if (last === null || done === total) return null;
+    if (last === null || done === total || last.exercise.rest === 0) return null;
     const next = last.exercise.sets[last.index + 1];
     if (next?.drop && !isDone(next)) return null;
     return new Date(workout.startedAt).getTime() + (last.at + last.exercise.rest) * 1000;
@@ -209,7 +239,7 @@ export const groupByWeight = (sets: readonly LoggedSet[]): { kg: number | null; 
 };
 
 /** What an exercise's progress is measured by. */
-export type ProgressMetric = 'kg' | 'reps';
+export type ProgressMetric = 'kg' | 'reps' | 'minutes' | 'km';
 
 /** An exercise in one workout. */
 export interface ProgressPoint {
@@ -219,6 +249,9 @@ export interface ProgressPoint {
     kg: number;
     /** The most reps of a set. */
     reps: number;
+    /** The time and distance of all sets together, 0 for one not by time. */
+    minutes: number;
+    km: number;
     sets: LoggedSet[];
 }
 
@@ -237,6 +270,8 @@ export const progressOf = (history: readonly Workout[], exerciseId: string): Pro
             date: workout.date,
             kg: Math.max(...sets.map(set => set.kg ?? 0)),
             reps: Math.max(...sets.map(set => set.reps)),
+            minutes: toMinutes(sets.reduce((sum, set) => sum + (set.seconds ?? 0), 0)),
+            km: Math.round(sets.reduce((sum, set) => sum + (set.km ?? 0), 0) * 100) / 100,
             sets,
         }];
     });
@@ -249,7 +284,7 @@ export interface BestSet {
 
 /**
  * The best set of an exercise: the heaviest one, of those the one with the most reps; with bodyweight only
- * the one with the most reps.
+ * the one with the most reps; by time the longest one.
  * @param points - Its progress, the oldest first
  * @returns The set and when it was done first, or null when it was never trained
  */
@@ -257,7 +292,7 @@ export const bestSetOf = (points: readonly ProgressPoint[]): BestSet | null => {
     let best: BestSet | null = null;
     for (const { date, sets } of points) {
         for (const set of sets) {
-            const ahead = best === null ? 1 : (set.kg ?? 0) - (best.set.kg ?? 0) || set.reps - best.set.reps;
+            const ahead = best === null ? 1 : (set.kg ?? 0) - (best.set.kg ?? 0) || set.reps - best.set.reps || (set.seconds ?? 0) - (best.set.seconds ?? 0);
             if (ahead > 0) best = { date, set };
         }
     }
@@ -280,8 +315,21 @@ export const workoutMinutes = (workout: Pick<Workout, 'startedAt' | 'endedAt' | 
     (workout.endedAt === null || workout.quick ? 0 : Math.max(1, Math.round((new Date(workout.endedAt).getTime() - new Date(workout.startedAt).getTime()) / 60000)));
 
 /**
- * What to draw for an exercise at first: the weight, or the reps when it was always done with bodyweight.
+ * What to draw for an exercise at first: the minutes of one by time, else the weight, or the reps when it was always done with bodyweight.
  * @param points - Its progress
  * @returns The measure
  */
-export const mainMetric = (points: readonly ProgressPoint[]): ProgressMetric => (points.some(point => point.kg > 0) ? 'kg' : 'reps');
+export const mainMetric = (points: readonly ProgressPoint[]): ProgressMetric => {
+    if (points.some(point => point.minutes > 0)) return 'minutes';
+    return points.some(point => point.kg > 0) ? 'kg' : 'reps';
+};
+
+/**
+ * What was done in a workout.
+ * @param workout - The workout
+ * @returns The confirmed sets, and the minutes of the exercises by time
+ */
+export const doneAmounts = (workout: Workout): { sets: number; minutes: number } => {
+    const done = workout.exercises.flatMap(exercise => exercise.sets.filter(isDone));
+    return { sets: done.filter(set => !isTimed(set)).length, minutes: toMinutes(done.reduce((sum, set) => sum + (set.seconds ?? 0), 0)) };
+};

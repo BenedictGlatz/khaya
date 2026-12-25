@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { DEFAULT_SPORT } from '@core/training';
 import type { Exercise, StoredExercise, Workout } from '@core/training';
 import { confirmAlert } from '@core/utils/confirmAlert';
 import BackButton from '@shared/BackButton';
@@ -39,6 +40,7 @@ const ExerciseLibrarySheet = ({ visible, catalogue, workouts, onSave, onRemove, 
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
+    const [sport, setSport] = useState<string>(DEFAULT_SPORT);
     // The exercise in the form, 'new' for an empty form, or null for the list.
     const [editing, setEditing] = useState<Exercise | 'new' | null>(null);
     // As it is stored now, since a change is saved while the form is open.
@@ -75,11 +77,13 @@ const ExerciseLibrarySheet = ({ visible, catalogue, workouts, onSave, onRemove, 
                         </IconButton>
                     </ScreenHeader>
                 </View>
-                <ExerciseList exercises={catalogue} onPick={setEditing} trailing={() => <ChevronRightIcon color={colors.textMuted} size={18} />} />
+                <ExerciseList exercises={catalogue} sport={sport} onSport={setSport} onPick={setEditing} trailing={() => <ChevronRightIcon color={colors.textMuted} size={18} />} />
                 {editing ? (
                     <View style={StyleSheet.absoluteFill}>
                         <ExerciseForm
                             exercise={edited}
+                            catalogue={catalogue}
+                            initialSport={sport}
                             workouts={workouts}
                             onSave={save}
                             onRemove={edited && edited.origin !== 'library' ? () => askToRemove(edited) : undefined}

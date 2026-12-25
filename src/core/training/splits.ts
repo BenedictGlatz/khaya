@@ -1,3 +1,5 @@
+import type { Exercise } from './exerciseCatalogue';
+import { asMeasured } from './sports';
 import type { SplitTemplate, TemplateDayName } from './splitTemplates';
 import type { PlannedExercise, TrainingDay, TrainingSplit } from './types';
 
@@ -13,14 +15,15 @@ const NEW_REPS = 8;
 export const createTrainingId = (): string => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
 /**
- * An exercise planned with the usual sets and reps.
- * @param exerciseId - The exercise
- * @param trainsMuscles - False for a warm-up or cardio, which is planned without sets
+ * An exercise planned with the usual sets and reps, or the usual time. One of strength training that trains no
+ * muscle is a warm-up, without sets.
+ * @param exercise - The exercise
  * @returns The new entry
  */
-export const planExercise = (exerciseId: string, trainsMuscles: boolean): PlannedExercise => ({
-    id: createTrainingId(), exerciseId, sets: trainsMuscles ? NEW_SETS : 0, reps: trainsMuscles ? NEW_REPS : 0, drops: 0,
-});
+export const planExercise = ({ id, group, sport, measure }: Pick<Exercise, 'id' | 'group' | 'sport' | 'measure'>): PlannedExercise => {
+    const hasSets = measure === 'sets' && (group !== 'other' || sport !== 'strength');
+    return asMeasured({ id: createTrainingId(), exerciseId: id, sets: hasSets ? NEW_SETS : 0, reps: hasSets ? NEW_REPS : 0, drops: 0 }, measure);
+};
 
 /**
  * A new split, empty or copied from a template of the example plans.

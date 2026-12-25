@@ -1,6 +1,7 @@
 import { timesPerWeek } from './schedule';
 import { BODY_PARTS, MUSCLES_OF_PART } from './muscleGroups';
 import type { BodyPart, MuscleGroup } from './muscleGroups';
+import { isTimed } from './sports';
 import type { Muscle, MuscleShares, PlannedExercise, TrainingSplit } from './types';
 
 /** Sets, and drop sets apart from them; each drop set counts as a whole set of its own. */
@@ -16,13 +17,14 @@ export interface PartSets extends SetCount {
 }
 
 /**
- * The sets planned in some exercises, as entered, whatever they train.
+ * The sets planned in some exercises, as entered, whatever they train; without those by time.
  * @param exercises - The planned exercises of a day or a whole split
  * @returns Their sets and drop sets
  */
 export const countSets = (exercises: readonly PlannedExercise[]): SetCount => {
     const count: SetCount = { sets: 0, drops: 0 };
     for (const exercise of exercises) {
+        if (isTimed(exercise)) continue;
         count.sets += exercise.sets;
         count.drops += exercise.drops;
     }
@@ -38,6 +40,7 @@ const weightedSets = (
     const count: SetCount = { sets: 0, drops: 0 };
     for (const { exercises, times } of days) {
         for (const exercise of exercises) {
+            if (isTimed(exercise)) continue;
             const share = shareOf(musclesOf(exercise.exerciseId)) * times;
             count.sets += exercise.sets * share;
             count.drops += exercise.drops * share;
@@ -74,7 +77,7 @@ export const groupsOfDay = (exercises: readonly PlannedExercise[], mainGroup: (e
     const sets = new Map<MuscleGroup, number>();
     for (const exercise of exercises) {
         const group = mainGroup(exercise.exerciseId);
-        if (group !== 'other') sets.set(group, (sets.get(group) ?? 0) + exercise.sets + exercise.drops);
+        if (group !== 'other' && !isTimed(exercise)) sets.set(group, (sets.get(group) ?? 0) + exercise.sets + exercise.drops);
     }
     return [...sets.entries()].sort((a, b) => b[1] - a[1]).map(([group]) => group);
 };

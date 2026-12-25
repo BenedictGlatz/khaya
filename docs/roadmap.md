@@ -195,6 +195,7 @@ Goal: plan and log workouts next to the meals (#447,
   [ADR 0061](adr/0061-a-rhythm-goes-by-the-calendar.md)).
 - ✅ The training card on Start says whether today is done, left out or trained (#500,
   [ADR 0062](adr/0062-the-training-card-says-what-today-is.md)).
+- ✅ Cardio in minutes, boxing in rounds and sports of one's own (#501, [ADR 0063](adr/0063-sports-and-exercises-by-time.md)).
 
 Done when: a week is planned and logged in the app, without the spreadsheet.
 

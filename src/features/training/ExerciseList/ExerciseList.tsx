@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { MUSCLE_GROUPS, MUSCLES_OF_GROUP, mainMuscleOf } from '@core/training';
+import { DEFAULT_SPORT, MUSCLE_GROUPS, MUSCLES_OF_GROUP, mainMuscleOf, sportsOf } from '@core/training';
 import type { Exercise, MuscleGroup } from '@core/training';
 import { matchesSearch } from '@core/utils/search';
 import FilterChips from '@shared/FilterChips';
@@ -28,21 +28,25 @@ interface Section {
 /** Props of {@link ExerciseList}. */
 export interface ExerciseListProps {
     exercises: readonly Exercise[];
+    /** The sport whose exercises are shown, and choosing another. */
+    sport: string;
+    onSport: (sport: string) => void;
     onPick: (exercise: Exercise) => void;
     /** What stands at the end of a row, such as an arrow or how often it is in the day. */
     trailing: (exercise: Exercise) => ReactElement | null;
 }
 
 /**
- * All exercises to look through: a search field, chips for the muscle groups, and the rows under
- * headings: the groups, or the muscles of the one group chosen.
+ * All exercises to look through, one sport at a time: a search field, chips for the sports and, in strength
+ * training, for the muscle groups, and the rows under headings: the groups, or the muscles of the one group chosen.
+ * A search looks in every sport.
  * @param props - Component props, see {@link ExerciseListProps}
  * @returns The list
  */
-const ExerciseList = ({ exercises, onPick, trailing }: ExerciseListProps): ReactElement => {
+const ExerciseList = ({ exercises, sport, onSport, onPick, trailing }: ExerciseListProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
-    const { t } = useTranslations(strings);
+    const { t, language } = useTranslations(strings);
     const words = useTrainingWords();
     const [search, setSearch] = useState('');
     const [filter, setFilter] = useState<GroupFilter>('all');
@@ -51,7 +55,10 @@ const ExerciseList = ({ exercises, onPick, trailing }: ExerciseListProps): React
         ...MUSCLE_GROUPS.map(group => ({ key: group, label: words.group(group) })),
         { key: 'other', label: words.group('other') },
     ];
-    const matching = exercises.filter(exercise => matchesSearch(exercise.name, search));
+    const sports = sportsOf(exercises, language);
+    const isStrength = sport === DEFAULT_SPORT;
+    const searchesAll = search.trim() !== '' && (filter === 'all' || !isStrength);
+    const matching = exercises.filter(exercise => (searchesAll || exercise.sport === sport) && matchesSearch(exercise.name, search));
 
     // The muscle an exercise trains most, in the group it is filed under.
     const muscleOf = (exercise: Exercise): string | null => {
@@ -59,8 +66,11 @@ const ExerciseList = ({ exercises, onPick, trailing }: ExerciseListProps): React
         return muscle ? words.muscle(muscle) : null;
     };
     const sectionOf = (group: MuscleGroup | 'other'): Section =>
-        ({ key: group, title: words.group(group), exercises: matching.filter(exercise => exercise.group === group) });
+        ({ key: group, title: words.group(group), exercises: matching.filter(exercise => exercise.sport === DEFAULT_SPORT && exercise.group === group) });
+    const sectionOfSport = (name: string): Section => ({ key: `sport-${name}`, title: words.sport(name), exercises: matching.filter(exercise => exercise.sport === name) });
     const buildSections = (): Section[] => {
+        if (searchesAll) return [...[...MUSCLE_GROUPS, 'other' as const].map(sectionOf), ...sports.filter(name => name !== DEFAULT_SPORT).map(sectionOfSport)];
+        if (!isStrength) return [sectionOfSport(sport)];
         if (filter === 'all') return [...MUSCLE_GROUPS, 'other' as const].map(sectionOf);
         if (filter === 'other') return [sectionOf('other')];
         const inGroup = sectionOf(filter).exercises;
@@ -94,7 +104,10 @@ const ExerciseList = ({ exercises, onPick, trailing }: ExerciseListProps): React
     return (
         <View style={styles.container}>
             <SearchField value={search} onChangeText={setSearch} testID="exercise-search" />
-            <View style={styles.chips}><FilterChips chips={chips} selected={filter} onSelect={setFilter} testIDPrefix="exercise-filter" /></View>
+            <View style={styles.chips}>
+                <FilterChips chips={sports.map(name => ({ key: name, label: words.sport(name) }))} selected={sport} onSelect={onSport} testIDPrefix="exercise-list-sport" />
+            </View>
+            {isStrength ? <View style={styles.chips}><FilterChips chips={chips} selected={filter} onSelect={setFilter} testIDPrefix="exercise-filter" /></View> : null}
             <ScrollView contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
                 {sections.map(section => (
                     <View key={section.key} style={styles.section} testID={`exercise-section-${section.key}`}>
@@ -110,7 +123,7 @@ const ExerciseList = ({ exercises, onPick, trailing }: ExerciseListProps): React
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     container: { flex: 1 },
-    chips: { paddingHorizontal: PAGE_PADDING, paddingVertical: 12 },
+    chips: { paddingHorizontal: PAGE_PADDING, paddingVertical: 6 },
     list: { paddingHorizontal: PAGE_PADDING, paddingBottom: 32 },
     section: { paddingTop: 12, paddingBottom: 8 },
     heading: { ...TEXT.section, color: colors.text, paddingBottom: 4 },

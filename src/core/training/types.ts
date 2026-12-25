@@ -13,6 +13,12 @@ export type Muscle = typeof MUSCLES[number];
 /** How much of a set each muscle gets, 0 to 1; a muscle left out gets nothing. */
 export type MuscleShares = Partial<Record<Muscle, number>>;
 
+/** How an exercise is measured: sets of reps, one session of some minutes, or rounds of some minutes (ADR 0063). */
+export const MEASURES = ['sets', 'minutes', 'rounds'] as const;
+
+/** One way to measure an exercise. */
+export type Measure = typeof MEASURES[number];
+
 /** An exercise as stored: one of the user's own, or their version of one from the library. */
 export interface StoredExercise {
     /** The library's id for a changed library exercise, else one of its own. */
@@ -20,6 +26,10 @@ export interface StoredExercise {
     /** Left out while a library exercise keeps its translated name. */
     name?: string;
     muscles: MuscleShares;
+    /** One of the app's sports or one the user named; left out, that of the library or strength training. */
+    sport?: string;
+    /** Left out, that of the library or the sport's usual one. */
+    measure?: Measure;
 }
 
 /** One exercise in a training day. */
@@ -27,11 +37,13 @@ export interface PlannedExercise {
     /** Its own id: the same exercise can be planned twice in a day, heavy and light. */
     id: string;
     exerciseId: string;
-    /** 0 for one without sets, such as a warm-up or cardio. */
+    /** 0 for one without sets, such as a warm-up; the rounds of one in rounds, 1 for one in minutes. */
     sets: number;
     reps: number;
     /** Drop sets of the whole exercise, on top of the sets. */
     drops: number;
+    /** How long the session or each round takes, for an exercise by time. */
+    seconds?: number;
     /** The rest after each set; left out, the suggested one (`rest.ts`). */
     restSeconds?: number;
 }
@@ -67,6 +79,11 @@ export interface LoggedSet {
     /** When it was confirmed, in seconds after the workout started; null while it is still to do. */
     at: number | null;
     drop?: true;
+    /** How long it took, for an exercise by time; such a one has no weight and no reps. */
+    seconds?: number;
+    /** The distance and the average heart rate of a session, when the user noted them. */
+    km?: number;
+    bpm?: number;
 }
 
 /** One exercise of a workout. */
@@ -78,6 +95,8 @@ export interface LoggedExercise {
     name: string;
     /** The rest meant to follow each set, in seconds. */
     rest: number;
+    /** Left out for sets of reps. */
+    measure?: Exclude<Measure, 'sets'>;
     sets: LoggedSet[];
 }
 

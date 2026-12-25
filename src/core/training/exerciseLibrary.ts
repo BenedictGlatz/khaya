@@ -3,7 +3,7 @@ import type { StoredExercise } from './types';
 /**
  * The exercises the app brings along, with how much of a set each muscle gets: 1 for the muscle an
  * exercise is done for, less for those that help. The shares are estimates; the user can change them.
- * The names are in `exerciseLibrary.i18n.ts`, by id.
+ * Cardio and boxing go by time and train no muscle here. The names are in `exerciseLibrary.i18n.ts`, by id.
  */
 export const EXERCISE_LIBRARY = [
     { id: 'bbBenchpress1ct', muscles: { chest: 1, abs: 0.2, brachialis: 0.1, forearms: 0.5, frontDelts: 0.3, sideDelts: 0.1, triceps: 0.7, lats: 0.2, teres: 0.1, lowerBack: 0.1, quads: 0.2, glutes: 0.1 } },
@@ -77,7 +77,18 @@ export const EXERCISE_LIBRARY = [
     { id: 'calfRaisesSit', muscles: { calves: 1 } },
     { id: 'hipThrust', muscles: { glutes: 1, hamstrings: 0.5 } },
     { id: 'adductors', muscles: { adductors: 1 } },
-    { id: 'cardio', muscles: {} },
+    { id: 'cardio', muscles: {}, sport: 'cardio', measure: 'minutes' },
+    { id: 'treadmill', muscles: {}, sport: 'cardio', measure: 'minutes' },
+    { id: 'exerciseBike', muscles: {}, sport: 'cardio', measure: 'minutes' },
+    { id: 'rowingErgometer', muscles: {}, sport: 'cardio', measure: 'minutes' },
+    { id: 'stairClimber', muscles: {}, sport: 'cardio', measure: 'minutes' },
+    { id: 'crossTrainer', muscles: {}, sport: 'cardio', measure: 'minutes' },
+    { id: 'jumpRope', muscles: {}, sport: 'cardio', measure: 'minutes' },
+    { id: 'shadowBoxing', muscles: {}, sport: 'boxing', measure: 'rounds' },
+    { id: 'heavyBag', muscles: {}, sport: 'boxing', measure: 'rounds' },
+    { id: 'speedBag', muscles: {}, sport: 'boxing', measure: 'rounds' },
+    { id: 'padWork', muscles: {}, sport: 'boxing', measure: 'rounds' },
+    { id: 'sparring', muscles: {}, sport: 'boxing', measure: 'rounds' },
 ] as const satisfies readonly StoredExercise[];
 
 /** The id of an exercise from the library. */

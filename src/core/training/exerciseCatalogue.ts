@@ -2,7 +2,8 @@ import { EXERCISE_LIBRARY } from './exerciseLibrary';
 import type { LibraryExerciseId } from './exerciseLibrary';
 import { mainGroupOf } from './muscleGroups';
 import type { MuscleGroup } from './muscleGroups';
-import type { MuscleShares, StoredExercise } from './types';
+import { DEFAULT_SPORT, usualMeasure } from './sports';
+import type { Measure, MuscleShares, StoredExercise } from './types';
 
 /** An exercise as the app shows it: from the library, a changed one of it, or the user's own. */
 export interface Exercise {
@@ -11,8 +12,17 @@ export interface Exercise {
     muscles: MuscleShares;
     /** The group it is filed under, from its shares. */
     group: MuscleGroup | 'other';
+    /** One of the app's sports, or one the user named. */
+    sport: string;
+    measure: Measure;
     origin: 'library' | 'changed' | 'own';
 }
+
+// What a stored exercise says about its sport and measure, else the library's, else the usual.
+const kindOf = (change: StoredExercise | undefined, original?: StoredExercise): Pick<Exercise, 'sport' | 'measure'> => {
+    const sport = change?.sport ?? original?.sport ?? DEFAULT_SPORT;
+    return { sport, measure: change?.measure ?? original?.measure ?? usualMeasure(sport) };
+};
 
 const LIBRARY_IDS: ReadonlySet<string> = new Set(EXERCISE_LIBRARY.map(exercise => exercise.id));
 
@@ -36,13 +46,15 @@ export const buildCatalogue = (
     language: string,
 ): Exercise[] => {
     const changes = new Map(stored.map(exercise => [exercise.id, exercise]));
-    const catalogue: Exercise[] = EXERCISE_LIBRARY.map(({ id, muscles }) => {
+    const catalogue: Exercise[] = EXERCISE_LIBRARY.map(original => {
+        const { id, muscles } = original;
         const change = changes.get(id);
         const shares = change?.muscles ?? muscles;
-        return { id, name: change?.name ?? libraryName(id), muscles: shares, group: mainGroupOf(shares), origin: change ? 'changed' : 'library' };
+        return { id, name: change?.name ?? libraryName(id), muscles: shares, group: mainGroupOf(shares), ...kindOf(change, original), origin: change ? 'changed' : 'library' };
     });
-    for (const { id, name, muscles } of stored) {
-        if (!isLibraryExercise(id)) catalogue.push({ id, name: name ?? '', muscles, group: mainGroupOf(muscles), origin: 'own' });
+    for (const own of stored) {
+        const { id, name, muscles } = own;
+        if (!isLibraryExercise(id)) catalogue.push({ id, name: name ?? '', muscles, group: mainGroupOf(muscles), ...kindOf(own), origin: 'own' });
     }
     return catalogue.sort((a, b) => a.name.localeCompare(b.name, language));
 };
