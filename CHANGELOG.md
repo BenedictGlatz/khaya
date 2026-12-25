@@ -125,6 +125,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The start of the week is set in Settings → General only, no longer in the profile as well (#495).
 - Training: hold an exercise of a training day by its grip and drag it to another place, instead of the arrows in the opened row (#491).
 - Past days keep the calorie and macro targets they had, also for Claude: a new phase, weight or setting no longer changes how a day of last month looks. It starts with today; earlier days are still worked out from the current profile (#473).
 - The web app keeps its data where there is room for years: in IndexedDB instead of the about 5 MB of localStorage. Everything moves by itself at the first start, and the browser is asked not to clear it (#470).

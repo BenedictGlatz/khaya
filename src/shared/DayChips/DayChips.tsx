@@ -48,7 +48,7 @@ export interface DayChipsProps {
 
 /**
  * A row of round day chips across the width (#243), the chosen one filled in
- * the accent: the shopping day in the profile and settings, the days of a
+ * the accent: the start of the week in the settings, the days of a
  * preset being built, the weekly sauna days.
  * @param props - Component props, see {@link DayChipsProps}
  * @returns The row of chips

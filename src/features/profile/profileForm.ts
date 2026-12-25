@@ -6,7 +6,7 @@ import type { RawProfileSettings } from '@core/calculations';
 import type { UserProfile, UserProfileInput } from '@core/storage/types';
 import { toActivityHours, toActivityWeek, toActivityWeekForm } from './activityWeekForm';
 import type { ActivityWeekForm } from './activityWeekForm';
-import { DEFAULT_WEEK_START_DAY, parseBirthday, toLocalISODate, toWeekStartDay } from '@core/utils/dates';
+import { parseBirthday, toLocalISODate } from '@core/utils/dates';
 
 /** Hours the six activity categories must add up to. */
 export const HOURS_PER_DAY = 24;
@@ -33,12 +33,6 @@ export interface ProfileFormValues {
     initialWeight: string;
     kcalAdjustment: string;
     gymCost: string;
-    /**
-     * The shopping day, which is also the first day of the planner week:
-     * 0 = Sunday … 6 = Saturday. Stored as `settings.weekStartDay`, the value
-     * the settings screen edits too.
-     */
-    weekStartDay: number;
     /** The hours of a day; of a normal one, when the weekdays differ. */
     activities: Record<ActivityKey, string>;
     /** When strength training began, 'YYYY-MM-DD'; null when never said. Stored as `settings.trainingSince`. */
@@ -56,7 +50,6 @@ export const DEFAULT_PROFILE_FORM: ProfileFormValues = {
     initialWeight: '',
     kcalAdjustment: '0',
     gymCost: '',
-    weekStartDay: DEFAULT_WEEK_START_DAY,
     activities: { sleep: '8', sitLie: '0', sit: '9', sitWalk: '3', walkStand: '2', stressful: '2' },
     trainingSince: null,
     activityWeek: null,
@@ -92,7 +85,6 @@ export const toProfileFormValues = (profile: UserProfile): ProfileFormValues => 
         initialWeight: '',
         kcalAdjustment: numberField(profile.kcalAdjustment, defaults.kcalAdjustment),
         gymCost: numberField(profile.gymCost, ''),
-        weekStartDay: toWeekStartDay(profile.settings?.weekStartDay),
         activities,
         trainingSince: typeof profile.settings?.trainingSince === 'string' ? profile.settings.trainingSince : null,
         activityWeek: toActivityWeekForm(profile.settings),
@@ -150,7 +142,7 @@ export interface ProfileToSave {
  * @param values - The fields as typed
  * @param isFirstSetup - Whether no profile exists yet, so the starting weight is required
  * @param now - The time to stamp the profile with
- * @param storedSettings - The settings stored so far, kept as they are except for the week start
+ * @param storedSettings - The settings stored so far, kept as they are except for those of the form
  * @returns The profile (and starting weight), or the first problem found
  */
 export const validateProfileForm = (
@@ -180,7 +172,6 @@ export const validateProfileForm = (
             // Saving replaces the whole settings object, so the other settings are carried over.
             settings: {
                 ...storedSettings,
-                weekStartDay: values.weekStartDay,
                 ...(values.trainingSince ? { trainingSince: values.trainingSince } : {}),
                 ...(week ? { activityWeek: toActivityWeek(week) } : {}),
             },
