@@ -2,6 +2,7 @@ import React from 'react';
 import { act, fireEvent, render, waitFor, within } from '@testing-library/react-native';
 import { deleteExercise, deleteWorkout, loadActiveSplitId, loadStoredExercises, loadTrainingSplits, loadUserProfile, loadWorkouts, saveActiveSplitId, saveExercise, saveMuscleFocuses, saveTrainingSplit, saveWorkout } from '@core/storage';
 import type { UserProfile } from '@core/storage/types';
+import { addDays, toLocalISODate } from '@core/utils/dates';
 import { trainingStart } from '@core/training';
 import type { TrainingSplit, Workout } from '@core/training';
 import type { RootScreenProps } from '@navigation/types';
@@ -59,6 +60,18 @@ describe('TrainingScreen', () => {
         expect(lastSaved()?.days.map(day => day.id)).toEqual(['d2', 'd1']);
         fireEvent.press(second.getByTestId('day-rest-after-more'));
         await waitFor(() => expect(lastSaved()?.days.find(day => day.id === 'd1')?.restAfter).toBe(1));
+    });
+
+    it('moves the rhythm to what is tapped as today (#496)', async () => {
+        const today = toLocalISODate(new Date());
+        const pull = { id: 'd2', name: 'Pull', exercises: [], restAfter: 1 };
+        jest.mocked(loadTrainingSplits).mockResolvedValue([{ ...split, rhythm: true, rhythmFrom: { date: today, dayId: 'd1' }, days: [...split.days, pull] }]);
+        const { findByTestId, getByTestId } = open();
+        expect((await findByTestId('schedule-step-1')).props.accessibilityState).toEqual({ selected: true });
+        await act(async () => { fireEvent.press(getByTestId('schedule-step-2')); });
+        expect(lastSaved()?.rhythmFrom).toEqual({ date: today, dayId: 'd2' });
+        await act(async () => { fireEvent.press(getByTestId('schedule-step-3')); });
+        expect(lastSaved()?.rhythmFrom).toEqual({ date: toLocalISODate(addDays(new Date(), -1)), dayId: 'd2' });
     });
 
     it('lists the last three workouts, and all of them with their sets, where one is deleted (#486)', async () => {

@@ -1,6 +1,6 @@
-import { cycleLength, nextInRhythm, timesPerWeek, withRhythm } from './schedule';
+import { cycleLength, keepRhythmToday, nextInRhythm, rhythmStepOn, timesPerWeek, withRhythm, withRhythmStepOn } from './schedule';
 import { todaysTraining } from './trainingWeek';
-import type { TrainingSplit, Workout } from './types';
+import type { TrainingDay, TrainingSplit, Workout } from './types';
 import { weeklySets } from './weeklySets';
 
 const exercises = [{ id: 'e', exerciseId: 'x', sets: 4, reps: 8, drops: 0 }];
@@ -12,48 +12,80 @@ const split: TrainingSplit = {
     ],
 };
 const done = (dayId: string, date: string): Workout => ({ id: date, date, startedAt: '', endedAt: 'then', dayId, dayName: dayId, exercises: [] });
-const next = (workouts: Workout[], today: string) => {
-    const found = nextInRhythm(split, workouts, today);
-    return found && [found.day.id, found.date];
-};
+// Push on the 21st, pull on the 22nd, legs on the 23rd, rest on the 24th.
+const placed: TrainingSplit = { ...split, rhythmFrom: { date: '2026-12-21', dayId: 'push' } };
+const stepsOf = (of: TrainingSplit, dates: string[]): string[] => dates.map(date => {
+    const step = rhythmStepOn(of, date);
+    return step ? `${step.day.id}${step.rest || ''}` : 'none';
+});
+const [push, pull, legs] = split.days as [TrainingDay, TrainingDay, TrainingDay];
 
 describe('a rhythm', () => {
-    it('starts with the first day', () => {
-        expect(next([], '2026-12-21')).toEqual(['push', '2026-12-21']);
-        expect(nextInRhythm({ ...split, days: [] }, [], '2026-12-21')).toBeNull();
+    it('goes by the calendar from where it was placed, forwards and backwards', () => {
+        expect(stepsOf(placed, ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2027-01-01'])).toEqual(['push', 'pull', 'legs', 'legs1', 'push', 'legs1']);
+        expect(stepsOf(placed, ['2026-12-20', '2026-12-19', '2026-12-16'])).toEqual(['legs1', 'legs', 'legs1']);
+        expect(rhythmStepOn({ ...placed, days: [] }, '2026-12-21')).toBeNull();
     });
 
-    it('goes on with the next day, after the rest days, and starts over', () => {
-        expect(next([done('push', '2026-12-21')], '2026-12-22')).toEqual(['pull', '2026-12-22']);
-        expect(next([done('legs', '2026-12-30')], '2026-12-31')).toEqual(['push', '2027-01-01']);
+    it('starts with the first day when the plan was made, until it is placed', () => {
+        expect(stepsOf({ ...split, createdAt: '2026-12-20T23:30:00.000Z' }, ['2026-12-20', '2026-12-21'])).toEqual(['push', 'pull']);
     });
 
-    it('waits for a training put off, and goes on from one out of turn', () => {
-        expect(next([done('push', '2026-12-21')], '2026-12-25')).toEqual(['pull', '2026-12-25']);
-        expect(next([done('legs', '2026-12-20'), done('pull', '2026-12-21')], '2026-12-22')).toEqual(['legs', '2026-12-22']);
+    it('is moved by saying what a day is, also a rest day', () => {
+        expect(stepsOf(withRhythmStepOn(placed, '2026-12-21', { day: legs, rest: 1 }), ['2026-12-21', '2026-12-22'])).toEqual(['legs1', 'push']);
+        expect(stepsOf(withRhythmStepOn(placed, '2026-12-21', { day: pull, rest: 0 }), ['2026-12-21', '2026-12-22'])).toEqual(['pull', 'legs']);
     });
 
-    it('leaves out workouts of other plans and the one under way', () => {
-        const open = { ...done('pull', '2026-12-22'), endedAt: null };
-        expect(next([done('push', '2026-12-21'), done('other', '2026-12-21'), open], '2026-12-22')).toEqual(['pull', '2026-12-22']);
+    it('finds the next training', () => {
+        expect(nextInRhythm(placed, '2026-12-23')).toMatchObject({ day: { id: 'legs' }, date: '2026-12-23' });
+        expect(nextInRhythm(placed, '2026-12-24')).toMatchObject({ day: { id: 'push' }, date: '2026-12-25' });
+        expect(nextInRhythm({ ...placed, days: [] }, '2026-12-24')).toBeNull();
     });
 
-    it('is what Start shows, whatever weekdays the days had', () => {
-        expect(todaysTraining(split, [done('push', '2026-12-20')], null, '2026-12-21')).toMatchObject({ kind: 'planned', day: { id: 'pull' } });
-        expect(todaysTraining(split, [done('legs', '2026-12-20')], null, '2026-12-21')).toMatchObject({ kind: 'rest', next: { id: 'push' }, nextWeekday: 2 });
-        expect(todaysTraining(split, [done('legs', '2026-12-21')], null, '2026-12-21').kind).toBe('done');
+    it('is what Start shows, whatever weekdays the days had and whatever was logged', () => {
+        expect(todaysTraining(placed, [], null, '2026-12-22')).toMatchObject({ kind: 'planned', day: { id: 'pull' } });
+        expect(todaysTraining(placed, [done('push', '2026-12-10')], null, '2026-12-24')).toMatchObject({ kind: 'rest', next: { id: 'push' }, nextWeekday: 5 });
+        expect(todaysTraining(placed, [done('legs', '2026-12-22')], null, '2026-12-22').kind).toBe('done');
+    });
+});
+
+describe('a change of the plan', () => {
+    const TODAY = '2026-12-22';
+    const changed = (days: TrainingDay[], today = TODAY): string[] => {
+        const after = keepRhythmToday(placed, { ...placed, days }, today);
+        return stepsOf(after, [today, '2026-12-25']);
+    };
+
+    it('leaves today what it is', () => {
+        expect(changed([{ ...push, restAfter: 2 }, pull, legs])).toEqual(['pull', 'push']);
+        expect(changed([pull, push, legs])[0]).toBe('pull');
+        expect(changed([push, pull, legs], '2026-12-24')[0]).toBe('legs1');
+        // Its rest day is gone, so today is the training itself.
+        expect(changed([push, pull, { ...legs, restAfter: 0 }], '2026-12-24')[0]).toBe('legs');
+    });
+
+    it('gives the place of a deleted day to the next one', () => {
+        expect(changed([push, legs])[0]).toBe('legs');
+        expect(changed([push, pull], '2026-12-23')[0]).toBe('push');
+    });
+
+    it('starts a rhythm switched on today, unless it had a place', () => {
+        const weekly = { ...split, rhythm: false };
+        expect(stepsOf(keepRhythmToday(weekly, split, TODAY), [TODAY])).toEqual(['push']);
+        expect(keepRhythmToday({ ...placed, rhythm: false }, placed, TODAY)).toBe(placed);
+        expect(keepRhythmToday(split, weekly, TODAY)).toBe(weekly);
+        expect(keepRhythmToday(null, { ...split, days: [] }, TODAY).rhythmFrom).toBeUndefined();
     });
 });
 
 describe('how often a day is trained', () => {
-    const [push, pull] = split.days;
     const week = { ...split, rhythm: false };
 
     it('follows the length of the rhythm, or the weekdays', () => {
         expect(cycleLength(split)).toBe(4);
-        expect(timesPerWeek(split, push!)).toBe(1.75);
-        expect(timesPerWeek(week, push!)).toBe(2);
-        expect(timesPerWeek(week, pull!)).toBe(1);
+        expect(timesPerWeek(split, push)).toBe(1.75);
+        expect(timesPerWeek(week, push)).toBe(2);
+        expect(timesPerWeek(week, pull)).toBe(1);
     });
 
     it('counts into the weekly sets', () => {

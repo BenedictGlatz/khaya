@@ -191,7 +191,8 @@ Goal: plan and log workouts next to the meals (#447,
 - ✅ Claude's tools for plans and the log (#485).
 - ✅ A plan as a rhythm of trainings and rest days instead of weekdays (#489,
   [ADR 0059](adr/0059-a-training-plan-can-be-a-rhythm.md)); it also decides the training and rest days of calories and
-  water (#493, [ADR 0060](adr/0060-a-rhythm-decides-training-and-rest-days.md)).
+  water (#493, [ADR 0060](adr/0060-a-rhythm-decides-training-and-rest-days.md)), and goes by the calendar (#496,
+  [ADR 0061](adr/0061-a-rhythm-goes-by-the-calendar.md)).
 
 Done when: a week is planned and logged in the app, without the spreadsheet.
 

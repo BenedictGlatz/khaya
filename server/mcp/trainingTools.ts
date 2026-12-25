@@ -6,7 +6,7 @@
  */
 import { PLANNED_EXERCISE_LIMITS } from '@core/constants';
 import {
-    MAX_REST_DAYS, REST_LIMITS, activeSplitOf, aimsOf, buildCatalogue, createTrainingId, restOf, timesPerWeek, trainingLevel, weeklySets,
+    MAX_REST_DAYS, REST_LIMITS, activeSplitOf, aimsOf, buildCatalogue, createTrainingId, keepRhythmToday, restOf, timesPerWeek, trainingLevel, weeklySets,
 } from '@core/training';
 import type { Exercise, MuscleFocuses, PlannedExercise, StoredExercise, TrainingDay, TrainingLevel, TrainingSplit, Workout } from '@core/training';
 import { EXERCISE_NAMES } from '@core/training/exerciseNames';
@@ -192,13 +192,16 @@ const planOf = (plans: readonly TrainingSplit[], args: ToolArguments): TrainingS
 export const saveTrainingPlan = async (context: ToolContext, args: ToolArguments): Promise<unknown> => {
     const [plans, exercises, aims] = await Promise.all([loadPlans(context), loadExercises(context), loadAims(context)]);
     const before = isGiven(args, 'planId') ? planOf(plans, args) : null;
-    const plan: TrainingSplit = {
+    const changed: TrainingSplit = {
+        ...(before?.rhythmFrom ? { rhythmFrom: before.rhythmFrom } : {}),
         id: before?.id ?? createTrainingId(),
         name: textArgument(args, 'name', MAX_PLAN_NAME_LENGTH),
         createdAt: before?.createdAt ?? new Date(context.now()).toISOString(),
         days: daysArgument(args, before?.days ?? [], exercises),
         rhythm: rhythmArgument(args, before),
     };
+    // Today stays the training or rest day it is, as in the app.
+    const plan = keepRhythmToday(before, changed, toLocalISODate(new Date(context.now())));
     await writeParts(context, DATA_KEYS.trainingPlans, new Map([[plan.id, plan]]));
     if (args.activate === true) await writeParts(context, DATA_KEYS.activePlan, new Map([[WHOLE_ENTRY, plan.id]]));
     return { saved: describePlan(plan, exercises, aims) };
@@ -319,7 +322,8 @@ export const TRAINING_TOOLS: readonly Tool[] = [
                 days: { type: 'array', maxItems: MAX_DAYS, items: PLAN_DAY },
                 schedule: {
                     type: 'string', enum: ['weekdays', 'rhythm'],
-                    description: 'rhythm: the days follow one another in this order with their restDaysAfter, whatever the weekday (push, pull, legs, rest). '
+                    description: 'rhythm: the days follow one another in this order with their restDaysAfter, whatever the weekday (push, pull, legs, rest); '
+                        + 'it goes by the calendar, logged or not, and a new one starts today. '
                         + 'Left out, it stays as it was; weekdays for a new plan.',
                 },
                 activate: { type: 'boolean' },

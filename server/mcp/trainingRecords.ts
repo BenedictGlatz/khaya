@@ -1,7 +1,6 @@
 // Reads the training's synced records, for the training tools and the targets.
 import { activeSplitOf, rhythmDaysOf } from '@core/training';
 import type { RhythmDays, TrainingSplit, Workout } from '@core/training';
-import { toLocalISODate } from '@core/utils/dates';
 import { DATA_KEYS, WHOLE_ENTRY, readParts } from './userRecords';
 import type { ToolContext } from './userRecords';
 
@@ -46,6 +45,5 @@ export const loadRhythmDays = async (context: ToolContext): Promise<RhythmDays |
     const [plans, activeId, workouts] = await Promise.all([
         loadPlans(context), loadWhole(context, DATA_KEYS.activePlan), loadItems<Workout>(context, DATA_KEYS.workouts, 'exercises'),
     ]);
-    const oldestFirst = workouts.sort((a, b) => a.startedAt.localeCompare(b.startedAt));
-    return rhythmDaysOf(activeSplitOf(plans, typeof activeId === 'string' ? activeId : null), oldestFirst, toLocalISODate(new Date(context.now())));
+    return rhythmDaysOf(activeSplitOf(plans, typeof activeId === 'string' ? activeId : null), workouts);
 };

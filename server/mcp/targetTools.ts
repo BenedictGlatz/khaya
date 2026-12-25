@@ -240,7 +240,7 @@ export const TARGET_TOOLS: readonly Tool[] = [
             + 'colours a day. The calorie target already holds the change of the app\'s smart calorie target, which '
             + 'follows the weight trend. With `byWeekday` the user\'s weekdays differ (training, rest or normal): plan each '
             + 'day by its own targets there; the ones at the top are the average day. With `byDate` the rhythm of the training plan decides '
-            + 'the training and rest days instead: plan by the targets of each date; a training put off moves the days after it. check_plan_targets knows a day the user '
+            + 'the training and rest days instead: plan by the targets of each date. check_plan_targets knows a day the user '
             + 'changed. With `refeed` the user earns refeed days in the cut (set_refeed_days); on the `planned` ones the target is '
             + 'maintenance, the extra as carbs, and check_plan_targets names it.',
         inputSchema: NO_ARGUMENTS,

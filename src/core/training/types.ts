@@ -1,4 +1,5 @@
 // The training side of the domain model (ADR 0049). Free of React and storage, like the calculations.
+import type { ISODate } from '@core/storage/types';
 
 /** The muscles an exercise can train, from the front of the body to the legs. */
 export const MUSCLES = [
@@ -54,6 +55,8 @@ export interface TrainingSplit {
     days: TrainingDay[];
     /** Its days follow one another with their rest days, whatever the weekday, instead of on weekdays (ADR 0059). */
     rhythm?: boolean;
+    /** Where the rhythm is counted from: a day trained on a date (ADR 0061); left out, the first day when the plan was made. */
+    rhythmFrom?: { date: ISODate; dayId: string };
 }
 
 /** One set of a workout. */

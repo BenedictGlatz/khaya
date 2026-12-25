@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - With a training plan in a rhythm, it decides which days are training and rest days for calories and water, instead of the weekdays in the profile. Switch on training and rest days in the profile for it; Claude plans by it too (#493).
-- A training plan can run as a rhythm instead of on weekdays, such as push, pull, legs, rest: the next training follows the last one you did (#489).
+- A training plan can run as a rhythm instead of on weekdays, such as push, pull, legs, rest. It goes on day by day, whether or not you log your trainings; tap what today is to move it (#489, #496).
 - Training: the last workouts, all of them behind a link with every set, each exercise's best set, and a body map coloured by the weekly sets (#486).
 - Claude reads the training plans with the weekly sets per muscle, the exercises and the logged workouts, and creates, changes and deletes plans (#485).
 - Training days get weekdays: choose them in the day's form. A new training card for Start, full or compact, shows what the plan in use has for today and opens it, goes on with a workout under way, and on a rest day names the next training. Switch it on in Settings → Start page (#481).

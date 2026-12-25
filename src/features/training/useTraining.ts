@@ -1,12 +1,13 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { activeSplitOf, buildCatalogue, finishWorkout, moveItem, openWorkoutOf, restOf, startWorkout, trainingLevel, withDay, withRhythm, withoutExercise } from '@core/training';
-import type { BodyPart, Exercise, MuscleFocus, MuscleFocuses, StoredExercise, TrainingDay, TrainingLevel, TrainingSplit, Workout } from '@core/training';
+import { activeSplitOf, buildCatalogue, finishWorkout, keepRhythmToday, moveItem, openWorkoutOf, restOf, startWorkout, trainingLevel, withDay, withRhythm, withRhythmStepOn, withoutExercise } from '@core/training';
+import type { BodyPart, Exercise, MuscleFocus, MuscleFocuses, RhythmStep, StoredExercise, TrainingDay, TrainingLevel, TrainingSplit, Workout } from '@core/training';
 import exerciseNames from '@core/training/exerciseLibrary.i18n';
 import {
     deleteExercise, deleteTrainingSplit, deleteWorkout, loadActiveSplitId, loadMuscleFocuses, loadStoredExercises, loadTrainingSplits, loadUserProfile, loadWorkouts,
     saveActiveSplitId, saveExercise, saveMuscleFocuses, saveTrainingSplit, saveWorkout,
 } from '@core/storage';
 import { useTranslations } from '@i18n/useTranslations';
+import { toLocalISODate } from '@core/utils/dates';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 
 /** What {@link useTraining} gives the training page. Every change answers whether it was saved. */
@@ -36,6 +37,8 @@ export interface Training {
     moveDay: (id: string, by: number) => Promise<boolean>;
     /** Switches the active split between weekdays and a rhythm. */
     setRhythm: (rhythm: boolean) => Promise<boolean>;
+    /** Moves the rhythm, so that this step is today. */
+    setRhythmToday: (step: RhythmStep) => Promise<boolean>;
     /** Every workout, the oldest first, and the one under way. */
     workouts: Workout[];
     openWorkout: Workout | null;
@@ -105,6 +108,10 @@ export const useTraining = (): Training => {
         return after(saved);
     };
 
+    // A change of the days leaves today what it is in the rhythm.
+    const changeDays = (change: (split: TrainingSplit) => TrainingSplit): Promise<boolean> =>
+        changeActive(split => keepRhythmToday(split, change(split), toLocalISODate(new Date())));
+
     const addAndChoose = async (split: TrainingSplit): Promise<boolean> => (await saveTrainingSplit(split)) && saveActiveSplitId(split.id);
 
     const deleteEverywhere = async (id: string): Promise<boolean> => {
@@ -143,10 +150,11 @@ export const useTraining = (): Training => {
         addSplit: split => after(addAndChoose(split)),
         renameSplit: (split, name) => after(saveTrainingSplit({ ...split, name })),
         removeSplit: id => after(deleteTrainingSplit(id)),
-        saveDay: day => changeActive(split => withDay(split, day)),
-        removeDay: id => changeActive(split => ({ ...split, days: split.days.filter(day => day.id !== id) })),
-        moveDay: (id, by) => changeActive(split => ({ ...split, days: moveItem(split.days, split.days.findIndex(day => day.id === id), by) })),
-        setRhythm: rhythm => changeActive(split => withRhythm(split, rhythm)),
+        saveDay: day => changeDays(split => withDay(split, day)),
+        removeDay: id => changeDays(split => ({ ...split, days: split.days.filter(day => day.id !== id) })),
+        moveDay: (id, by) => changeDays(split => ({ ...split, days: moveItem(split.days, split.days.findIndex(day => day.id === id), by) })),
+        setRhythm: rhythm => changeDays(split => withRhythm(split, rhythm)),
+        setRhythmToday: step => changeActive(split => withRhythmStepOn(split, toLocalISODate(new Date()), step)),
         workouts, openWorkout,
         startDay: day => after(startDay(day)),
         removeWorkout: id => after(deleteWorkout(id)),

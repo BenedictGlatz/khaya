@@ -2,7 +2,6 @@ import type { MuscleFocuses } from '@core/training/bestSets';
 import { rhythmDaysOf } from '@core/training/rhythmDays';
 import type { RhythmDays } from '@core/training/rhythmDays';
 import { activeSplitOf } from '@core/training/trainingWeek';
-import { toLocalISODate } from '@core/utils/dates';
 import type { StoredExercise, TrainingSplit, Workout } from '@core/training/types';
 import {
     deleteExerciseFromDB, deleteTrainingSplitFromDB, deleteWorkoutFromDB, loadAppSettingFromDB, loadStoredExercisesFromDB, loadTrainingSplitsFromDB,
@@ -136,11 +135,11 @@ export const loadWorkouts = async (): Promise<Workout[]> => {
 
 /**
  * The training and rest days the plan in use gives as a rhythm, for calories and water (ADR 0060).
- * @returns The days as of today, or null when the weekdays of the profile decide
+ * @returns The days, or null when the weekdays of the profile decide
  */
 export const loadRhythmDays = async (): Promise<RhythmDays | null> => {
     const [splits, activeId, workouts] = await Promise.all([loadTrainingSplits(), loadActiveSplitId(), loadWorkouts()]);
-    return rhythmDaysOf(activeSplitOf(splits, activeId), workouts, toLocalISODate(new Date()));
+    return rhythmDaysOf(activeSplitOf(splits, activeId), workouts);
 };
 
 /**

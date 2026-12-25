@@ -75,7 +75,7 @@ describe('get_targets', () => {
 
         // A training plan in a rhythm decides instead of the weekdays (ADR 0060): a day trained, a day off.
         await pushRecords(context.db, ME, [
-            stored(DATA_KEYS.trainingPlans, 'plan', { id: 'plan', name: 'Rhythm', createdAt: '', rhythm: true, days: [{ id: 'a', name: 'A', exercises: [], restAfter: 1 }] }),
+            stored(DATA_KEYS.trainingPlans, 'plan', { id: 'plan', name: 'Rhythm', createdAt: '', rhythm: true, rhythmFrom: { date: new Date(NOW).toISOString().slice(0, 10), dayId: 'a' }, days: [{ id: 'a', name: 'A', exercises: [], restAfter: 1 }] }),
         ]);
         const { byDate, ...others } = await getTargets(context) as unknown as { byDate: { date: string; dayType: string; calories: number }[] };
         expect(others).not.toHaveProperty('byWeekday');
