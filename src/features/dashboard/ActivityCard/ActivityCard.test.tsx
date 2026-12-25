@@ -6,10 +6,10 @@ import ActivityCard from './index';
 
 const HOURS = { sleep: 8, sitLie: 0, sit: 9, sitWalk: 3, walkStand: 2, stressful: 2 };
 
-const renderCard = (changes: Partial<TodaysActivity> | null) => {
-    const activity = changes && { hours: HOURS, type: null, changed: false, calorieChange: 0, setType: jest.fn(), setHours: jest.fn(), reset: jest.fn(), ...changes };
+const renderCard = (changes: Partial<TodaysActivity> | null, onlyExtras = false) => {
+    const activity = changes && { hours: HOURS, type: null, chosenType: null, changed: false, calorieChange: 0, setType: jest.fn(), setHours: jest.fn(), reset: jest.fn(), ...changes };
     const handlers = { onOpenAll: jest.fn(), onOpenProfile: jest.fn() };
-    return { activity, ...handlers, ...render(<ThemeProvider><ActivityCard activity={activity} target={2650} {...handlers} /></ThemeProvider>) };
+    return { activity, ...handlers, ...render(<ThemeProvider><ActivityCard activity={activity} target={2650} onlyExtras={onlyExtras} {...handlers} /></ThemeProvider>) };
 };
 
 describe('ActivityCard (#401, #420)', () => {
@@ -31,6 +31,12 @@ describe('ActivityCard (#401, #420)', () => {
         expect(getByTestId('today-change')).toBeTruthy();
         fireEvent.press(getByTestId('today-reset'));
         expect(activity?.reset).toHaveBeenCalled();
+    });
+
+    it('only names the kind of day beside the training card (#500)', () => {
+        const { getByText, queryByTestId } = renderCard({ type: 'training' }, true);
+        expect(getByText('ActivityCard:basis_training')).toBeTruthy();
+        expect(queryByTestId('today-day-rest')).toBeNull();
     });
 
     it('leads to the profile while there is none', () => {

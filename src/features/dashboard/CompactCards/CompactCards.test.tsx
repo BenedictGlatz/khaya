@@ -64,7 +64,7 @@ describe('the small tiles of Start', () => {
     it('shows the strenuous hours or the kind of day, and what a change does (#420)', () => {
         const usual = {
             hours: { sleep: 8, sitLie: 0, sit: 9, sitWalk: 3, walkStand: 2, stressful: 2 },
-            type: null, changed: false, calorieChange: 0, setType: jest.fn(), setHours: jest.fn(), reset: jest.fn(),
+            type: null, chosenType: null, changed: false, calorieChange: 0, setType: jest.fn(), setHours: jest.fn(), reset: jest.fn(),
         };
         expect(renderTile(<ActivityTile activity={usual} onPress={jest.fn()} />).getByText('CompactCards:strenuous')).toBeTruthy();
         const changed = renderTile(<ActivityTile activity={{ ...usual, type: 'rest', changed: true, calorieChange: -200 }} onPress={jest.fn()} />);

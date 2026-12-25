@@ -22,23 +22,26 @@ export interface ActivityDayProps {
     target: number;
     /** The activities to show; all six unless given. */
     activities?: readonly (keyof ActivityHours)[];
+    /** Whether the training card says what kind of day it is: then it is only named here (#500). */
+    onlyExtras: boolean;
     testIDPrefix: string;
 }
 
 /**
  * Today's activity to change (#420), on the card and in its sheet: the kind of day, when the weekdays
- * differ, the calorie target that follows, and the hours. The day stays 24 hours: sitting makes up for a change.
+ * differ and no training card is there for it, the calorie target that follows, and the hours. The day stays 24 hours: sitting makes up for a change.
  * @param props - Component props, see {@link ActivityDayProps}
  * @returns The controls
  */
-const ActivityDay = ({ activity, target, activities, testIDPrefix }: ActivityDayProps): ReactElement => {
+const ActivityDay = ({ activity, target, activities, onlyExtras, testIDPrefix }: ActivityDayProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t, language } = useTranslations(strings);
 
     return (
         <View style={styles.parts}>
-            {activity.type === null ? null : (
+            {onlyExtras ? <Text style={styles.change} testID={`${testIDPrefix}-basis`}>{t(`basis_${activity.type ?? 'normal'}`)}</Text> : null}
+            {activity.type === null || onlyExtras ? null : (
                 <SegmentedControl
                     options={DAY_TYPES.map(type => ({ value: type, label: t(type), testID: `${testIDPrefix}-day-${type}` }))}
                     selected={activity.type}

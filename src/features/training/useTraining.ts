@@ -1,13 +1,14 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { activeSplitOf, buildCatalogue, finishWorkout, keepRhythmToday, moveItem, openWorkoutOf, restOf, startWorkout, trainingLevel, withDay, withRhythm, withRhythmStepOn, withoutExercise } from '@core/training';
+import { activeSplitOf, buildCatalogue, keepRhythmToday, moveItem, openWorkoutOf, trainingLevel, withDay, withRhythm, withRhythmStepOn, withoutExercise } from '@core/training';
 import type { BodyPart, Exercise, MuscleFocus, MuscleFocuses, RhythmStep, StoredExercise, TrainingDay, TrainingLevel, TrainingSplit, Workout } from '@core/training';
 import exerciseNames from '@core/training/exerciseLibrary.i18n';
 import {
     deleteExercise, deleteTrainingSplit, deleteWorkout, loadActiveSplitId, loadMuscleFocuses, loadStoredExercises, loadTrainingSplits, loadUserProfile, loadWorkouts,
-    saveActiveSplitId, saveExercise, saveMuscleFocuses, saveTrainingSplit, saveWorkout,
+    saveActiveSplitId, saveExercise, saveMuscleFocuses, saveTrainingSplit,
 } from '@core/storage';
 import { useTranslations } from '@i18n/useTranslations';
 import { toLocalISODate } from '@core/utils/dates';
+import { logTraining } from '@shared/logTraining';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 
 /** What {@link useTraining} gives the training page. Every change answers whether it was saved. */
@@ -44,6 +45,8 @@ export interface Training {
     openWorkout: Workout | null;
     /** Starts a workout of the day, and ends one still under way with what was done in it. */
     startDay: (day: TrainingDay) => Promise<boolean>;
+    /** Logs the day as done, as planned. */
+    logDay: (day: TrainingDay) => Promise<boolean>;
     removeWorkout: (id: string) => Promise<boolean>;
     storeExercise: (exercise: StoredExercise) => Promise<boolean>;
     /** Deletes one of the user's own exercises, also from every split. */
@@ -123,18 +126,6 @@ export const useTraining = (): Training => {
         return deleteExercise(id);
     };
 
-    const startDay = async (day: TrainingDay): Promise<boolean> => {
-        for (const unfinished of workouts.filter(workout => workout.endedAt === null)) {
-            const finished = finishWorkout(unfinished);
-            if (!(await (finished ? saveWorkout(finished) : deleteWorkout(unfinished.id)))) return false;
-        }
-        const known = { ...day, exercises: day.exercises.filter(entry => exerciseById.has(entry.exerciseId)) };
-        return saveWorkout(startWorkout(known, workouts, entry => {
-            const exercise = exerciseById.get(entry.exerciseId);
-            return { name: exercise?.name ?? '', rest: restOf(entry, exercise?.muscles ?? {}) };
-        }, new Date()));
-    };
-
     const setFocus = (target: BodyPart, focus: MuscleFocus | undefined): Promise<boolean> => {
         const { [target]: _before, ...others } = focuses;
         const next: MuscleFocuses = focus ? { ...others, [target]: focus } : others;
@@ -156,7 +147,8 @@ export const useTraining = (): Training => {
         setRhythm: rhythm => changeDays(split => withRhythm(split, rhythm)),
         setRhythmToday: step => changeActive(split => withRhythmStepOn(split, toLocalISODate(new Date()), step)),
         workouts, openWorkout,
-        startDay: day => after(startDay(day)),
+        startDay: day => after(logTraining(day, exerciseById, false)),
+        logDay: day => after(logTraining(day, exerciseById, true)),
         removeWorkout: id => after(deleteWorkout(id)),
         storeExercise: exercise => after(saveExercise(exercise)),
         removeExercise: id => after(deleteEverywhere(id)),

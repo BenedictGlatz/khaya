@@ -15,7 +15,8 @@ export type TodaysTraining =
     | { kind: 'rest'; next: TrainingDay; nextWeekday: number }
     | { kind: 'planned'; day: TrainingDay }
     | { kind: 'underWay'; name: string }
-    | { kind: 'done'; name: string };
+    /** `quickId`: the workout, when it was logged with one tap, which another takes back. */
+    | { kind: 'done'; name: string; quickId: string | null };
 
 /**
  * The split trained at the moment.
@@ -46,7 +47,7 @@ export const trainingDayOn = (split: TrainingSplit, weekday: number): TrainingDa
 export const todaysTraining = (split: TrainingSplit | null, workouts: readonly Workout[], openWorkout: Workout | null, today: ISODate): TodaysTraining => {
     if (openWorkout) return { kind: 'underWay', name: openWorkout.dayName };
     const done = [...workouts].reverse().find(workout => workout.endedAt !== null && workout.date === today);
-    if (done) return { kind: 'done', name: done.dayName };
+    if (done) return { kind: 'done', name: done.dayName, quickId: done.quick ? done.id : null };
     if (!split || split.days.length === 0) return { kind: 'none' };
 
     if (split.rhythm) {

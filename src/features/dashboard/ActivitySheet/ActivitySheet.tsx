@@ -20,6 +20,8 @@ export interface ActivitySheetProps {
     activity: TodaysActivity | null;
     /** Today's kcal target. */
     target: number;
+    /** Whether the training card says what kind of day it is. */
+    onlyExtras: boolean;
     /** Opens the profile, where the usual day is set. */
     onOpenProfile: () => void;
     onClose: () => void;
@@ -30,7 +32,7 @@ export interface ActivitySheetProps {
  * @param props - Component props, see {@link ActivitySheetProps}
  * @returns The sheet
  */
-const ActivitySheet = ({ visible, activity, target, onOpenProfile, onClose }: ActivitySheetProps): ReactElement => {
+const ActivitySheet = ({ visible, activity, target, onlyExtras, onOpenProfile, onClose }: ActivitySheetProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
@@ -39,7 +41,7 @@ const ActivitySheet = ({ visible, activity, target, onOpenProfile, onClose }: Ac
         <BottomSheet visible={visible} onClose={onClose} testID="activity-sheet">
             <SheetHeader title={t('title')} onClose={onClose} closeTestID="activity-sheet-close" />
             <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-                {activity ? <ActivityDay activity={activity} target={target} testIDPrefix="sheet" /> : null}
+                {activity ? <ActivityDay activity={activity} target={target} onlyExtras={onlyExtras} testIDPrefix="sheet" /> : null}
                 <Text style={styles.hint}>{t('balance')}</Text>
                 <Button title={t('usualDay')} onPress={onOpenProfile} variant="secondary" compact testID="activity-usual-day" />
             </ScrollView>

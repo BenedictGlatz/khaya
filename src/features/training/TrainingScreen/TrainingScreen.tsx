@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { ScrollView, StatusBar, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FLOATING_BUTTON_CLEARANCE, TOP_FADE_HEIGHT } from '@core/constants';
+import { playSound } from '@core/sound';
 import { createSplit, createTrainingId, pastWorkouts, weeklySets } from '@core/training';
 import type { TrainingDay, TrainingSplit } from '@core/training';
 import { confirmAlert, messageAlert } from '@core/utils/confirmAlert';
@@ -93,6 +94,11 @@ const TrainingScreen = ({ navigation, route }: RootScreenProps<'Training'>): Rea
         if (!goesOn && !(await orWarn(training.startDay(day)))) return;
         setDayOpen(false);
         navigation.navigate('Workout');
+    };
+    const logDay = async (day: TrainingDay): Promise<void> => {
+        if (!(await orWarn(training.logDay(day)))) return;
+        playSound('done');
+        setDayOpen(false);
     };
     const openLog = (workoutId: string | null): void => {
         setOpenWorkoutId(workoutId);
@@ -195,6 +201,7 @@ const TrainingScreen = ({ navigation, route }: RootScreenProps<'Training'>): Rea
                         onSave={day => orWarn(training.saveDay(day))}
                         onDelete={() => askToDeleteDay(editedDay)}
                         onStart={day => { void startDay(day); }}
+                        onLog={day => { void logDay(day); }}
                         takenWeekdays={(active?.days ?? []).filter(day => day.id !== editedDay.id).flatMap(day => day.weekdays ?? [])}
                         rhythm={active?.rhythm ? {
                             place: active.days.findIndex(day => day.id === editedDay.id) + 1,

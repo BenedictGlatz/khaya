@@ -117,6 +117,10 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
         setRefreshing(false);
     };
 
+    // The training card says whether today is trained; the activity card is then for what was done on top (#500).
+    const trainingProps = { today, activity, onLogged: () => { void reloadProfile(); } };
+    const onlyExtras = !homeCards.hidden.includes('training');
+
     const openCardSettings = (): void => navigation.navigate('Settings', { page: 'home' });
 
     // A card as a small tile (#331); null for one that has none.
@@ -158,7 +162,7 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                     />
                 );
             case 'training':
-                return <TrainingTile key={card} today={today} />;
+                return <TrainingTile key={card} {...trainingProps} />;
             case 'phase':
                 return null;
         }
@@ -262,13 +266,14 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                     </SuctionPiece>
                 );
             case 'training':
-                return <SuctionPiece key={card}><TrainingCard today={today} /></SuctionPiece>;
+                return <SuctionPiece key={card}><TrainingCard {...trainingProps} /></SuctionPiece>;
             case 'activity':
                 return (
                     <SuctionPiece key={card}>
                         <ActivityCard
                             activity={activity}
                             target={dashboard.targets.calories}
+                            onlyExtras={onlyExtras}
                             onOpenAll={() => setActivityOpen(true)}
                             onOpenProfile={() => navigation.navigate('ProfileSetup')}
                         />
@@ -334,6 +339,7 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                 visible={activityOpen}
                 activity={activity}
                 target={dashboard.targets.calories}
+                onlyExtras={onlyExtras}
                 onOpenProfile={() => { setActivityOpen(false); navigation.navigate('ProfileSetup'); }}
                 onClose={() => setActivityOpen(false)}
             />

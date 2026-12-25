@@ -1,4 +1,4 @@
-import { activityHoursFor, dayTypeOn, readActivityWeek, sameActivityHours, stepDayActivity } from './activityWeek';
+import { activityHoursFor, carryOverHours, dayTypeOn, readActivityWeek, sameActivityHours, stepDayActivity } from './activityWeek';
 import { dailyTargets, profileTdee } from './dailyTargets';
 import { normalizeProfileSettings } from './calculations';
 import type { UserProfile } from '@core/storage/types';
@@ -93,5 +93,15 @@ describe('the hours of a single day (#420)', () => {
         expect(stepDayActivity(busy, 'stressful', 1)).toEqual({ ...busy, stressful: 8.5, sleep: 7.5 });
         expect(stepDayActivity(NORMAL, 'sitLie', -1)).toBe(NORMAL);
         expect(sameActivityHours(stepDayActivity(stepDayActivity(NORMAL, 'stressful', -1), 'stressful', 1), NORMAL)).toBe(true);
+    });
+
+    it('keep what was done on top when the kind of day changes (#500)', () => {
+        const training = { ...NORMAL, sit: 8, stressful: 3 };
+        const rest = { ...NORMAL, sit: 11, stressful: 0 };
+        // An hour walked besides the training is still walked when the training is left out.
+        const walked = { ...training, sit: 7, walkStand: 3 };
+        expect(carryOverHours(walked, training, rest)).toEqual({ ...rest, sit: 10, walkStand: 3 });
+        // A shorter training cannot be taken off a day without one.
+        expect(carryOverHours({ ...training, stressful: 2, sit: 9 }, training, rest)).toEqual(rest);
     });
 });

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The training card on Start says how today went: log the training as done with one tap, leave it out, so that it counts as a rest day, or train on a rest day. The tile offers the same on a tap (#500).
 - With a training plan in a rhythm, it decides which days are training and rest days for calories and water, instead of the weekdays in the profile. Switch on training and rest days in the profile for it; Claude plans by it too (#493).
 - A training plan can run as a rhythm instead of on weekdays, such as push, pull, legs, rest. It goes on day by day, whether or not you log your trainings; tap what today is to move it (#489, #496).
 - Training: the last workouts, all of them behind a link with every set, each exercise's best set, and a body map coloured by the weekly sets (#486).
@@ -125,6 +126,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- With the training card on Start, the activity card is only for what you did on top; your training is counted from the profile. What you entered stays when the kind of day changes (#500).
 - The start of the week is set in Settings → General only, no longer in the profile as well (#495).
 - Training: hold an exercise of a training day by its grip and drag it to another place, instead of the arrows in the opened row (#491).
 - Past days keep the calorie and macro targets they had, also for Claude: a new phase, weight or setting no longer changes how a day of last month looks. It starts with today; earlier days are still worked out from the current profile (#473).

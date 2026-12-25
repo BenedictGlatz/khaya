@@ -35,10 +35,11 @@ const PastWorkoutCard = ({ workout, open = false, onPress, onDelete, testID }: P
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
     const words = useTrainingWords();
+    const minutes = workoutMinutes(workout);
     const details = [
         formatDayMonthYear(fromLocalISODate(workout.date)),
         words.sets({ sets: countDoneSets(workout).done, drops: 0 }),
-        t('minutes', { count: workoutMinutes(workout) }),
+        ...(minutes > 0 ? [t('minutes', { count: minutes })] : []),
     ];
     return (
         <Card compact onPress={onPress} accessibilityRole="button" style={styles.card} testID={testID}>

@@ -41,6 +41,8 @@ export interface DayEditorProps {
     onDelete: () => void;
     /** Starts a workout of the day as it is in the form, or goes on with it. */
     onStart: (day: TrainingDay) => void;
+    /** Logs the day as it is in the form as done today. */
+    onLog: (day: TrainingDay) => void;
     /** The weekdays the plan's other days are trained on. */
     takenWeekdays: readonly number[];
     /** Its place in the plan's rhythm, from 1, and how to move it there; null for a plan by weekdays. */
@@ -56,7 +58,7 @@ export interface DayEditorProps {
  * @param props - Component props, see {@link DayEditorProps}
  * @returns The form
  */
-const DayEditor = ({ day, catalogue, exerciseById, onSave, onDelete, onStart, takenWeekdays, rhythm, underWay, onClose }: DayEditorProps): ReactElement => {
+const DayEditor = ({ day, catalogue, exerciseById, onSave, onDelete, onStart, onLog, takenWeekdays, rhythm, underWay, onClose }: DayEditorProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
@@ -187,6 +189,9 @@ const DayEditor = ({ day, catalogue, exerciseById, onSave, onDelete, onStart, ta
                 <IconButton onPress={onDelete} accessibilityLabel={t('common:delete')} testID="day-delete">
                     <TrashIcon color={colors.errorText} size={18} />
                 </IconButton>
+                {underWay ? null : (
+                    <Button variant="secondary" title={t('log')} onPress={() => onLog(edited)} disabled={!hasName || exercises.length === 0} testID="day-log" />
+                )}
                 <Button
                     title={underWay ? t('continue') : t('start')}
                     onPress={() => onStart(edited)}

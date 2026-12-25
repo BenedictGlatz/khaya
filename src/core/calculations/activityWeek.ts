@@ -171,6 +171,30 @@ export const stepDayActivity = (hours: ActivityHours, name: keyof ActivityHours,
 };
 
 /**
+ * A day's own hours when it becomes another kind of day (#500): what was done on top of the old kind is kept.
+ * @param hours - The day's own hours
+ * @param before - The hours of the kind it was
+ * @param after - The hours of the kind it becomes
+ * @returns The new hours, 24 in all
+ */
+export const carryOverHours = (hours: ActivityHours, before: ActivityHours, after: ActivityHours): ActivityHours => {
+    const carried = { ...after };
+    // What cannot be taken away, such as a shorter training from a day without one, comes off the longest other activity.
+    let missing = 0;
+    for (const name of ACTIVITY_NAMES) {
+        const moved = after[name] + hours[name] - before[name];
+        carried[name] = Math.max(0, moved);
+        missing += Math.max(0, -moved);
+    }
+    for (const name of [...ACTIVITY_NAMES].sort((one, other) => carried[other] - carried[one])) {
+        const taken = Math.min(missing, carried[name]);
+        carried[name] -= taken;
+        missing -= taken;
+    }
+    return carried;
+};
+
+/**
  * Whether two days are split into the same hours.
  * @param one - A day's hours
  * @param other - Another day's hours
