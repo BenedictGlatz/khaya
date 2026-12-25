@@ -237,10 +237,25 @@ test('a plan runs as a rhythm: rest days, order, and the next training on Start 
     await page.getByTestId('settings-open-home').click();
     await settled(page.getByTestId('home-card-activity'));
     await page.getByTestId('home-card-activity').click();
+    await page.getByTestId('home-card-training').click();
     await page.getByTestId('tab-home').click();
     await expect(page.getByTestId('today-stressful')).toHaveText(/3\s*h/);
     await expect(page.getByTestId('today-reset')).toHaveCount(0);
     await testInfo.attach('rhythm-today', { body: await page.screenshot(), contentType: 'image/png' });
+
+    // Left out it is a rest day, also after a reload; what was done on top stays (#500).
+    await expect(page.getByTestId('today-day-rest')).toHaveCount(0);
+    await page.getByTestId('today-walkStand-more').click();
+    await page.getByTestId('training-card-skip').click();
+    await expect(page.getByTestId('training-card-note')).toHaveText('Left out, counts as a rest day');
+    await expect(page.getByTestId('today-stressful')).toHaveText(/0\s*h/);
+    const walked = await page.getByTestId('today-walkStand').innerText();
+    await testInfo.attach('training-skipped', { body: await page.screenshot(), contentType: 'image/png' });
+    await page.reload();
+    await expect(page.getByTestId('today-walkStand')).toHaveText(walked);
+    await page.getByTestId('training-card-train').click();
+    await expect(page.getByTestId('today-stressful')).toHaveText(/3\s*h/);
+    await expect(page.getByTestId('training-card-open')).toBeVisible();
 });
 
 test('a day gets today as its weekday, and the card and the tile on Start open it (#481)', async ({ page }, testInfo) => {
@@ -273,6 +288,16 @@ test('a day gets today as its weekday, and the card and the tile on Start open i
     await expect(page.getByTestId('training-card-name')).toHaveText(name);
     await page.getByTestId('training-card-open').scrollIntoViewIfNeeded();
     await testInfo.attach('training-card', { body: await page.screenshot(), contentType: 'image/png' });
+
+    // Done as planned with one tap, and taken back (#500).
+    await page.getByTestId('training-card-done').click();
+    await expect(page.getByTestId('training-card-note')).toHaveText('Done!');
+    const logged = Object.values(await stored<Record<string, StoredWorkout & { quick?: boolean }>>(page, '@fit_fuel_workouts') ?? {});
+    expect(logged).toHaveLength(1);
+    expect(logged[0]?.quick).toBe(true);
+    await page.getByTestId('training-card-undo').click();
+    await expect(page.getByTestId('training-card-done')).toBeVisible();
+    expect(await stored(page, '@fit_fuel_workouts')).toEqual({});
 
     // Twice: the request is cleared, so the same day opens again.
     for (let time = 0; time < 2; time++) {

@@ -169,6 +169,18 @@ export const finishWorkout = (workout: Workout): Workout | null => {
     return { ...workout, endedAt: new Date(new Date(workout.startedAt).getTime() + lastSet * 1000).toISOString(), exercises };
 };
 
+/**
+ * A workout logged as done with one tap: every set as it is filled in, without the times.
+ * @param workout - The workout as started
+ * @returns The finished workout
+ */
+export const asQuickWorkout = (workout: Workout): Workout => ({
+    ...workout,
+    endedAt: workout.startedAt,
+    quick: true,
+    exercises: workout.exercises.map(exercise => ({ ...exercise, sets: exercise.sets.map(set => ({ ...set, at: 0 })) })),
+});
+
 // A workout left open for longer was forgotten.
 const LONGEST_WORKOUT_MS = 12 * 60 * 60 * 1000;
 
@@ -262,10 +274,10 @@ export const pastWorkouts = (workouts: readonly Workout[]): Workout[] => workout
 /**
  * How long a workout took, from its start to its last set.
  * @param workout - The workout
- * @returns Whole minutes, at least 1; 0 while it is under way
+ * @returns Whole minutes, at least 1; 0 while it is under way, or when it was logged with one tap
  */
-export const workoutMinutes = (workout: Pick<Workout, 'startedAt' | 'endedAt'>): number =>
-    (workout.endedAt === null ? 0 : Math.max(1, Math.round((new Date(workout.endedAt).getTime() - new Date(workout.startedAt).getTime()) / 60000)));
+export const workoutMinutes = (workout: Pick<Workout, 'startedAt' | 'endedAt' | 'quick'>): number =>
+    (workout.endedAt === null || workout.quick ? 0 : Math.max(1, Math.round((new Date(workout.endedAt).getTime() - new Date(workout.startedAt).getTime()) / 60000)));
 
 /**
  * What to draw for an exercise at first: the weight, or the reps when it was always done with bodyweight.

@@ -89,6 +89,8 @@ export interface Workout {
     startedAt: string;
     /** Null while it is under way. */
     endedAt: string | null;
+    /** Logged as planned with one tap (#500): how long it took is not known. */
+    quick?: true;
     dayId: string;
     dayName: string;
     exercises: LoggedExercise[];

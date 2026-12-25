@@ -23,6 +23,8 @@ export interface ActivityCardProps {
     activity: TodaysActivity | null;
     /** The kcal target it gives. */
     target: number;
+    /** Whether the training card says what kind of day it is. */
+    onlyExtras: boolean;
     /** Opens the sheet with all six activities. */
     onOpenAll: () => void;
     onOpenProfile: () => void;
@@ -34,7 +36,7 @@ export interface ActivityCardProps {
  * @param props - Component props, see {@link ActivityCardProps}
  * @returns The card
  */
-const ActivityCard = ({ activity, target, onOpenAll, onOpenProfile }: ActivityCardProps): ReactElement => {
+const ActivityCard = ({ activity, target, onlyExtras, onOpenAll, onOpenProfile }: ActivityCardProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
@@ -44,7 +46,7 @@ const ActivityCard = ({ activity, target, onOpenAll, onOpenProfile }: ActivityCa
             <SectionHeader title={t('title')} actionLabel={activity ? t('allHours') : undefined} onAction={activity ? onOpenAll : undefined} actionTestID="activity-all" />
             <Card style={styles.card}>
                 {activity ? (
-                    <ActivityDay activity={activity} target={target} activities={CARD_ACTIVITIES} testIDPrefix="today" />
+                    <ActivityDay activity={activity} target={target} activities={CARD_ACTIVITIES} onlyExtras={onlyExtras} testIDPrefix="today" />
                 ) : (
                     <>
                         <Text style={styles.hint}>{t('noProfile')}</Text>

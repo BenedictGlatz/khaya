@@ -1,7 +1,7 @@
 import { formatRest, restOf, suggestedRest } from './rest';
 import type { TrainingDay, Workout } from './types';
 import {
-    bestSetOf, countDoneSets, finishWorkout, lastSetsOf, mainMetric, openWorkoutOf, pastWorkouts, progressOf, restEndsAt, startWorkout, withSetAdded, withSetChanged, withSetRemoved, withSetToggled, workoutMinutes,
+    asQuickWorkout, bestSetOf, countDoneSets, finishWorkout, lastSetsOf, mainMetric, openWorkoutOf, pastWorkouts, progressOf, restEndsAt, startWorkout, withSetAdded, withSetChanged, withSetRemoved, withSetToggled, workoutMinutes,
 } from './workouts';
 
 const START = new Date(2026, 11, 23, 18, 0);
@@ -114,6 +114,7 @@ describe('looking back', () => {
         expect(workoutMinutes(first)).toBe(60);
         expect(workoutMinutes({ startedAt: first.startedAt, endedAt: first.startedAt })).toBe(1);
         expect(workoutMinutes(start())).toBe(0);
+        expect(workoutMinutes(asQuickWorkout(start()))).toBe(0);
     });
 });
 

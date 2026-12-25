@@ -67,6 +67,7 @@ after the conversation that produced it is gone.
 | [0059](0059-a-training-plan-can-be-a-rhythm.md) | A training plan can be a rhythm | Accepted |
 | [0060](0060-a-rhythm-decides-training-and-rest-days.md) | A rhythm decides the training and rest days | Accepted |
 | [0061](0061-a-rhythm-goes-by-the-calendar.md) | A rhythm goes by the calendar | Accepted |
+| [0062](0062-the-training-card-says-what-today-is.md) | The training card says what today is | Accepted |
 
 ## Writing one
 

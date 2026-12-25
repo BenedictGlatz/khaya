@@ -1,24 +1,27 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
-import React from 'react';
+import React, { useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
-import { MIN_TOUCH_TARGET } from '@theme/surfaces';
+import { MIN_TOUCH_TARGET, PAGE_PADDING } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
 import { WATER_GLASS_ML } from '@core/constants';
 import type { TodaysActivity } from '@shared/useGoalProfile';
 import trainingStrings from '@features/dashboard/TrainingCard/TrainingCard.i18n';
 import { useTodaysTraining } from '@features/dashboard/useTodaysTraining';
-import type { ISODate } from '@core/storage/types';
+import type { TodaysTrainingProps } from '@features/dashboard/useTodaysTraining';
+import TrainingToday from '@features/dashboard/TrainingToday';
 import activityStrings from '@features/dashboard/ActivityCard/ActivityCard.i18n';
 import { formatSigned } from '@core/utils/signedNumber';
 import type { StressLevel } from '@core/utils/stress';
 import { formatLitres } from '@core/utils/water';
+import BottomSheet from '@shared/BottomSheet';
 import Card from '@shared/Card';
 import CheckCircle from '@shared/CheckCircle';
 import IconButton from '@shared/IconButton';
+import SheetHeader from '@shared/SheetHeader';
 import { ChevronRightIcon, PlusIcon } from '@shared/icons';
 import StressDots, { STRESS_DOTS_HEIGHT } from '@features/dashboard/StressDots';
 import type { SaunaState } from '@features/dashboard/useSauna';
@@ -230,28 +233,39 @@ export const ActivityTile = ({ activity, onPress }: ActivityTileProps): ReactEle
 };
 
 /** Props of {@link TrainingTile}. */
-export interface TrainingTileProps {
-    /** Today, as 'YYYY-MM-DD'. */
-    today: ISODate;
-}
+export type TrainingTileProps = TodaysTrainingProps;
 
 /**
- * Today's training as a tile (#481): its name and sets, or the next one on a rest day. A tap opens it.
+ * Today's training as a tile (#481): its name and sets, or the next one on a rest day. A tap opens
+ * a sheet to open it, log it as done or leave it out; with nothing to choose, the training itself.
  * @param props - Component props, see {@link TrainingTileProps}
  * @returns The tile
  */
-export const TrainingTile = ({ today }: TrainingTileProps): ReactElement => {
+export const TrainingTile = (props: TrainingTileProps): ReactElement => {
     const { t } = useTranslations(trainingStrings);
-    const training = useTodaysTraining(today);
+    const styles = createStyles(useTheme().colors);
+    const training = useTodaysTraining(props);
+    const [isOpen, setIsOpen] = useState(false);
+    const close = (): void => setIsOpen(false);
+    const press = (): void => {
+        if (training && training.changes.length > 0) setIsOpen(true);
+        else training?.open();
+    };
     return (
-        <Tile
-            title={t('title')}
-            value={training?.value ?? ''}
-            note={training?.note ?? ''}
-            noteAccent={training?.isDone}
-            onPress={() => training?.open()}
-            testID="training-tile"
-        />
+        <>
+            <Tile
+                title={t('title')}
+                value={training?.value ?? ''}
+                note={training?.note ?? ''}
+                noteAccent={training?.isDone}
+                onPress={press}
+                testID="training-tile"
+            />
+            <BottomSheet visible={isOpen} onClose={close} testID="training-sheet">
+                <SheetHeader title={training?.value ?? ''} subtitle={training?.note} onClose={close} closeTestID="training-sheet-close" />
+                <View style={styles.sheet}>{training ? <TrainingToday training={training} onPress={close} /> : null}</View>
+            </BottomSheet>
+        </>
     );
 };
 
@@ -290,6 +304,10 @@ export const WeightTile = ({ initialWeight, onPress }: WeightTileProps): ReactEl
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
+    sheet: {
+        paddingHorizontal: PAGE_PADDING,
+        paddingBottom: 16,
+    },
     tile: {
         flex: 1,
     },

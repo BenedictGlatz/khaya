@@ -23,7 +23,7 @@ describe('todaysTraining', () => {
     it('puts the workout under way and the one done today before the plan', () => {
         const open = workout({ endedAt: null, dayName: 'Pull' });
         expect(todaysTraining(split, [open], open, MONDAY)).toEqual({ kind: 'underWay', name: 'Pull' });
-        expect(todaysTraining(split, [workout({})], null, MONDAY)).toEqual({ kind: 'done', name: 'Legs' });
+        expect(todaysTraining(split, [workout({})], null, MONDAY)).toEqual({ kind: 'done', name: 'Legs', quickId: null });
         expect(todaysTraining(split, [workout({ date: '2026-12-20' })], null, MONDAY).kind).toBe('planned');
     });
 
