@@ -9,7 +9,7 @@ import Button from '@shared/Button';
 import IconButton from '@shared/IconButton';
 import ScreenHeader from '@shared/ScreenHeader';
 import Tag from '@shared/Tag';
-import { PlusIcon } from '@shared/icons';
+import { MinusIcon, PlusIcon } from '@shared/icons';
 import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
@@ -25,18 +25,20 @@ export interface ExercisePickerProps {
     planned: readonly PlannedExercise[];
     /** Called for each exercise picked or made here. */
     onPick: (exercise: Exercise) => void;
+    /** Takes an exercise out of the day again, once. */
+    onRemove: (exercise: Exercise) => void;
     /** Saves a new exercise; answers whether that worked. */
     onSaveExercise: (exercise: StoredExercise) => Promise<boolean>;
     onClose: () => void;
 }
 
 /**
- * The page that adds exercises to a training day, one tap each, and makes a new one that is not there yet (#501).
+ * The page that adds exercises to a training day, one tap each, takes them out again, and makes a new one that is not there yet (#501).
  * It opens with the sport of the day's last exercise.
  * @param props - Component props, see {@link ExercisePickerProps}
  * @returns The page
  */
-const ExercisePicker = ({ catalogue, planned, onPick, onSaveExercise, onClose }: ExercisePickerProps): ReactElement => {
+const ExercisePicker = ({ catalogue, planned, onPick, onRemove, onSaveExercise, onClose }: ExercisePickerProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t, language } = useTranslations(strings);
@@ -47,10 +49,16 @@ const ExercisePicker = ({ catalogue, planned, onPick, onSaveExercise, onClose }:
     });
 
     // How often an exercise is in the day already.
+    const timesPlanned = (exercise: Exercise): number => planned.filter(entry => entry.exerciseId === exercise.id).length;
     const pickedTag = (exercise: Exercise): ReactElement => {
-        const times = planned.filter(entry => entry.exerciseId === exercise.id).length;
+        const times = timesPlanned(exercise);
         return times > 0 ? <Tag tone="accent" label={`${times} ×`} testID={`picked-${exercise.id}`} /> : <PlusIcon color={colors.textSecondary} size={18} />;
     };
+    const removeButton = (exercise: Exercise): ReactElement | null => (timesPlanned(exercise) === 0 ? null : (
+        <IconButton onPress={() => onRemove(exercise)} accessibilityLabel={t('remove', { name: exercise.name })} haptic testID={`remove-${exercise.id}`}>
+            <MinusIcon color={colors.text} size={18} />
+        </IconButton>
+    ));
     const saveNew = async (stored: StoredExercise): Promise<void> => {
         if (!(await onSaveExercise(stored))) return;
         const made = buildCatalogue([stored], id => id, language).find(exercise => exercise.id === stored.id);
@@ -70,7 +78,7 @@ const ExercisePicker = ({ catalogue, planned, onPick, onSaveExercise, onClose }:
                     </IconButton>
                 </ScreenHeader>
             </View>
-            <ExerciseList exercises={catalogue} sport={sport} onSport={setSport} onPick={onPick} trailing={pickedTag} />
+            <ExerciseList exercises={catalogue} sport={sport} onSport={setSport} onPick={onPick} trailing={pickedTag} action={removeButton} />
             <View style={styles.footer}>
                 <Button title={t('done')} onPress={onClose} style={styles.done} testID="exercise-picker-done" />
             </View>

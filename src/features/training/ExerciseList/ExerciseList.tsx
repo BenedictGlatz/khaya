@@ -34,6 +34,8 @@ export interface ExerciseListProps {
     onPick: (exercise: Exercise) => void;
     /** What stands at the end of a row, such as an arrow or how often it is in the day. */
     trailing: (exercise: Exercise) => ReactElement | null;
+    /** A button after the row with a tap of its own, such as taking the exercise out again. */
+    action?: (exercise: Exercise) => ReactElement | null;
 }
 
 /**
@@ -43,7 +45,7 @@ export interface ExerciseListProps {
  * @param props - Component props, see {@link ExerciseListProps}
  * @returns The list
  */
-const ExerciseList = ({ exercises, sport, onSport, onPick, trailing }: ExerciseListProps): ReactElement => {
+const ExerciseList = ({ exercises, sport, onSport, onPick, trailing, action }: ExerciseListProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t, language } = useTranslations(strings);
@@ -85,19 +87,16 @@ const ExerciseList = ({ exercises, sport, onSport, onPick, trailing }: ExerciseL
     const renderRow = (exercise: Exercise, index: number, heading: string): ReactElement => {
         const muscle = muscleOf(exercise);
         return (
-            <TouchableOpacity
-                key={exercise.id}
-                style={[styles.row, index > 0 && styles.divider]}
-                onPress={() => onPick(exercise)}
-                accessibilityRole="button"
-                testID={`exercise-${exercise.id}`}
-            >
-                <View style={styles.text}>
-                    <Text style={styles.name}>{exercise.name}</Text>
-                    {muscle && muscle !== heading ? <Text style={styles.muscle}>{muscle}</Text> : null}
-                </View>
-                {trailing(exercise)}
-            </TouchableOpacity>
+            <View key={exercise.id} style={[styles.line, index > 0 && styles.divider]}>
+                <TouchableOpacity style={styles.row} onPress={() => onPick(exercise)} accessibilityRole="button" testID={`exercise-${exercise.id}`}>
+                    <View style={styles.text}>
+                        <Text style={styles.name}>{exercise.name}</Text>
+                        {muscle && muscle !== heading ? <Text style={styles.muscle}>{muscle}</Text> : null}
+                    </View>
+                    {trailing(exercise)}
+                </TouchableOpacity>
+                {action?.(exercise)}
+            </View>
         );
     };
 
@@ -127,7 +126,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     list: { paddingHorizontal: PAGE_PADDING, paddingBottom: 32 },
     section: { paddingTop: 12, paddingBottom: 8 },
     heading: { ...TEXT.section, color: colors.text, paddingBottom: 4 },
-    row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH_TARGET, paddingVertical: 12 },
+    line: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    row: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH_TARGET, paddingVertical: 12 },
     divider: { borderTopWidth: 1, borderTopColor: colors.line },
     text: { flex: 1, gap: 2 },
     name: { ...TEXT.listItem, color: colors.text },

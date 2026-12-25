@@ -1,6 +1,6 @@
 import {
     EXERCISE_LIBRARY, MUSCLES, MUSCLES_OF_GROUP, SPLIT_TEMPLATES, buildCatalogue, countSets, createSplit, groupShare, groupsOfDay, isOptionalPart, mainGroupOf, mainMuscleOf,
-    moveItem, planExercise, weeklySets, withDay, withoutExercise,
+    moveItem, planExercise, weeklySets, withDay, withoutExercise, withoutLastOf,
 } from '.';
 import type { MuscleShares, PlannedExercise } from '.';
 
@@ -118,5 +118,11 @@ describe('splits', () => {
         expect(withDay(split, { id: 'b', name: 'B', exercises: [] }).days.map(day => day.id)).toEqual(['a', 'b']);
         expect(withoutExercise(split, 'row').days[0]?.exercises.map(exercise => exercise.exerciseId)).toEqual(['bench']);
         expect(withoutExercise(split, 'squat')).toBe(split);
+    });
+
+    it('takes out only the entry of an exercise that was added last', () => {
+        const planned = [entry('row', 5), entry('bench', 3), entry('row', 3)];
+        expect(withoutLastOf(planned, 'row')).toEqual([planned[0], planned[1]]);
+        expect(withoutLastOf(planned, 'squat')).toEqual(planned);
     });
 });

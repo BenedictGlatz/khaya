@@ -228,7 +228,11 @@ describe('TrainingScreen', () => {
         fireEvent.press(getByTestId('day-add-exercise'));
         fireEvent.press(getByTestId('exercise-list-sport-cardio'));
         fireEvent.press(getByTestId('exercise-cardio'));
-        expect(getByTestId('picked-cardio')).toBeTruthy();
+        // Tapped once too often, it is taken out again.
+        fireEvent.press(getByTestId('exercise-cardio'));
+        expect(getByTestId('picked-cardio')).toHaveTextContent('2 ×');
+        fireEvent.press(getByTestId('remove-cardio'));
+        expect(getByTestId('picked-cardio')).toHaveTextContent('1 ×');
         fireEvent.press(getByTestId('exercise-picker-done'));
         await waitFor(() => expect(lastSaved()?.days[0]?.exercises).toEqual([
             { id: 'e2', exerciseId: 'own-1', sets: 3, reps: 12, drops: 0 },
