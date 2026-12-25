@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { MAX_REST_DAYS, moveItem, planExercise, suggestedRestOf } from '@core/training';
+import { MAX_REST_DAYS, moveItem, planExercise, suggestedRestOf, withoutLastOf } from '@core/training';
 import type { Exercise, PlannedExercise, StoredExercise, TrainingDay } from '@core/training';
 import { toggleWeekday } from '@core/utils/weekdays';
 import BackButton from '@shared/BackButton';
@@ -127,7 +127,16 @@ const DayEditor = ({ day, catalogue, exerciseById, onSave, onSaveExercise, onDel
     );
 
     if (picking) {
-        return <ExercisePicker catalogue={catalogue} planned={exercises} onPick={add} onSaveExercise={onSaveExercise} onClose={() => setPicking(false)} />;
+        return (
+            <ExercisePicker
+                catalogue={catalogue}
+                planned={exercises}
+                onPick={add}
+                onRemove={exercise => setExercises(withoutLastOf(exercises, exercise.id))}
+                onSaveExercise={onSaveExercise}
+                onClose={() => setPicking(false)}
+            />
+        );
     }
 
     return (

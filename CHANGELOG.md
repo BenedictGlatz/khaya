@@ -244,6 +244,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Training: an exercise added to a day once too often can be taken out right there, with the minus beside its count (#505).
 - A training day with several weekdays counts that often in the weekly sets, not once (#489).
 - Saving an edited profile goes back to the page it was opened from, and no longer loads all pages a second time (#461).
 - Decimals can be typed: 0.5 g in a dish, and prices and values of an ingredient with a comma, which used to lose what came after it (#455).

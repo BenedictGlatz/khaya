@@ -47,7 +47,16 @@ test('an example plan is added in the settings, and its days and exercises are c
     await page.getByTestId('day-add-exercise').click();
     await page.getByTestId('exercise-search').fill('push-ups');
     await page.getByTestId('exercise-pushups').click();
-    await expect(page.getByTestId('picked-pushups')).toBeVisible();
+    await page.getByTestId('exercise-pushups').click();
+    await expect(page.getByTestId('picked-pushups')).toHaveText('2 ×');
+    await testInfo.attach('picked-twice', { body: await page.screenshot(), contentType: 'image/png' });
+    // The minus takes one out, down to none, without adding one by the tap.
+    await page.getByTestId('remove-pushups').click();
+    await expect(page.getByTestId('picked-pushups')).toHaveText('1 ×');
+    await page.getByTestId('remove-pushups').click();
+    await expect(page.getByTestId('remove-pushups')).toHaveCount(0);
+    await page.getByTestId('exercise-pushups').click();
+    await expect(page.getByTestId('picked-pushups')).toHaveText('1 ×');
     await page.getByTestId('exercise-picker-done').click();
     await page.getByTestId('day-close').click();
     await expect(page.getByTestId('day-editor')).toHaveCount(0);

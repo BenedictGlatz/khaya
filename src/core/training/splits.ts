@@ -26,6 +26,17 @@ export const planExercise = ({ id, group, sport, measure }: Pick<Exercise, 'id' 
 };
 
 /**
+ * Takes an exercise out of a day once: the entry added last, so one set up earlier stays.
+ * @param planned - The day's exercises
+ * @param exerciseId - The exercise
+ * @returns The exercises without that entry; the same ones when the exercise is not among them
+ */
+export const withoutLastOf = (planned: readonly PlannedExercise[], exerciseId: string): PlannedExercise[] => {
+    const last = planned.map(entry => entry.exerciseId).lastIndexOf(exerciseId);
+    return planned.filter((_, index) => index !== last);
+};
+
+/**
  * A new split, empty or copied from a template of the example plans.
  * @param name - Its name
  * @param template - The template, or null for one without days
