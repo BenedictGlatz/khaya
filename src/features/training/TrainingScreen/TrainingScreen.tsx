@@ -3,15 +3,13 @@ import type { ReactElement } from 'react';
 import { Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FLOATING_BUTTON_CLEARANCE, TOP_FADE_HEIGHT } from '@core/constants';
-import { createSplit, createTrainingId, weeklySets, withDay } from '@core/training';
+import { createSplit, createTrainingId, withDay } from '@core/training';
 import type { TrainingDay } from '@core/training';
 import { messageAlert } from '@core/utils/confirmAlert';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import type { RootScreenProps } from '@navigation/types';
 import Button from '@shared/Button';
 import EmptyState from '@shared/EmptyState';
-import PageSheet from '@shared/PageSheet';
-import SheetHeader from '@shared/SheetHeader';
 import { ChevronDownIcon } from '@shared/icons';
 import ScreenHeader from '@shared/ScreenHeader';
 import SectionHeader from '@shared/SectionHeader';
@@ -23,7 +21,6 @@ import { TEXT } from '@theme/typography';
 import PlanSheet from '../PlanSheet';
 import type { PlanPlace } from '../PlanSheet';
 import TrainingOverview from '../TrainingOverview';
-import WeeklySetsCard from '../WeeklySetsCard';
 import { useTraining } from '../useTraining';
 import strings from './TrainingScreen.i18n';
 
@@ -38,7 +35,6 @@ const TrainingScreen = ({ navigation, route }: RootScreenProps<'Training'>): Rea
     const { t } = useTranslations(strings);
     const training = useTraining();
     const { active } = training;
-    const [setsOpen, setSetsOpen] = useState(false);
     // Where the plan's sheet is. It stays while the sheet slides away, so its content does not vanish mid-slide.
     const [planPlace, setPlanPlace] = useState<PlanPlace>({ step: 'plan' });
     const [planOpen, setPlanOpen] = useState(false);
@@ -116,7 +112,7 @@ const TrainingScreen = ({ navigation, route }: RootScreenProps<'Training'>): Rea
                         onContinue={() => navigation.navigate('Workout')}
                         onOpenDay={day => openPlan({ step: 'day', dayId: day.id })}
                         onOpenCalendar={() => navigation.navigate('TrainingCalendar')}
-                        onOpenSets={() => setSetsOpen(true)}
+                        onOpenSets={() => navigation.navigate('WeeklySets')}
                     />
                 ) : null}
 
@@ -137,23 +133,6 @@ const TrainingScreen = ({ navigation, route }: RootScreenProps<'Training'>): Rea
                 onStart={day => { void startDay(day); }}
                 onClose={() => setPlanOpen(false)}
             />
-            <PageSheet visible={setsOpen} onClose={() => setSetsOpen(false)}>
-                <SheetHeader title={t('weeklySets')} onClose={() => setSetsOpen(false)} closeTestID="weekly-sets-close" />
-                {active ? (
-                    <ScrollView contentContainerStyle={styles.sets}>
-                        <WeeklySetsCard
-                            parts={weeklySets(active, id => training.exerciseById.get(id)?.muscles ?? {})}
-                            level={training.level}
-                            focuses={training.focuses}
-                            onFocus={(part, focus) => { void orWarn(training.setFocus(part, focus)); }}
-                            onOpenProfile={() => {
-                                setSetsOpen(false);
-                                navigation.navigate('ProfileSetup');
-                            }}
-                        />
-                    </ScrollView>
-                ) : null}
-            </PageSheet>
             <TopFade />
         </SafeAreaView>
     );
@@ -168,7 +147,6 @@ const styles = StyleSheet.create({
     plan: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 5, minHeight: MIN_TOUCH_TARGET, marginTop: -8, marginBottom: -12 },
     planName: { ...TEXT.button, flexShrink: 1 },
     exercises: { minHeight: 48, borderRadius: 24 },
-    sets: { paddingHorizontal: PAGE_PADDING, paddingBottom: 40 },
 });
 
 export default TrainingScreen;

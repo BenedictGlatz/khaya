@@ -32,6 +32,10 @@ const PEOS: StudySource = { name: 'Peos et al. 2021', url: 'https://pubmed.ncbi.
 const SIEDLER: StudySource = { name: 'Siedler et al. 2023', url: 'https://pubmed.ncbi.nlm.nih.gov/37181269/' };
 const SENNA: StudySource = { name: 'Senna et al. 2016', url: 'https://pubmed.ncbi.nlm.nih.gov/26907842/' };
 const SINGER: StudySource = { name: 'Singer et al. 2024', url: 'https://pubmed.ncbi.nlm.nih.gov/39205815/' };
+// Muscle thickness after eight weeks, in untrained men: more in the upper chest with the incline press alone.
+const CHAVES: StudySource = { name: 'Chaves et al. 2020', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7449336' };
+// Muscle activity, not growth: pulldowns and rows hit the lats alike, rows the middle traps most.
+const LEHMAN: StudySource = { name: 'Lehman et al. 2004', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC449729' };
 const CAMPBELL: StudySource = { name: 'Campbell et al. 2020', url: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7739314/' };
 
 /**
@@ -53,7 +57,9 @@ export const STUDY_SOURCES = {
     weeklySets: [NIPPARD, BAZ_VALLE],
     minimumSets: [BICKEL],
     minimumSetsAdvanced: [NIPPARD],
+    chestTip: [CHAVES],
+    backTip: [LEHMAN],
 } as const satisfies Record<string, readonly StudySource[]>;
 
 /** The settings studies have something to say about; the weekly sets name their source on the Training tab, without a note. */
-export type StudyTopic = Exclude<keyof typeof STUDY_SOURCES, 'weeklySets' | 'minimumSets' | 'minimumSetsAdvanced'>;
+export type StudyTopic = Exclude<keyof typeof STUDY_SOURCES, 'weeklySets' | 'minimumSets' | 'minimumSetsAdvanced' | 'chestTip' | 'backTip'>;

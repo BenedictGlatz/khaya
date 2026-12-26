@@ -1,9 +1,10 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React from 'react';
 import type { ReactElement } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import type { MuscleFocus } from '@core/training';
 import SegmentedControl from '@shared/SegmentedControl';
+import SettingHint from '@shared/SettingHint';
 import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
@@ -37,15 +38,16 @@ const FocusPicker = ({ focus, onChange }: FocusPickerProps): ReactElement => {
                 selected={focus ?? 'normal'}
                 onSelect={value => onChange(value === 'normal' ? undefined : value)}
                 stretch
+                isLarge
             />
-            {focus ? <Text style={styles.hint}>{t(`${focus}Hint`)}</Text> : null}
+            {focus ? <SettingHint style={styles.hint}>{t(`${focus}Hint`)}</SettingHint> : null}
         </View>
     );
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     box: { gap: 8 },
-    hint: { ...TEXT.label, color: colors.textSecondary },
+    hint: { ...TEXT.label, paddingHorizontal: 4, color: colors.textSecondary },
 });
 
 export default FocusPicker;

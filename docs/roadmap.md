@@ -195,10 +195,10 @@ Goal: plan and log workouts next to the meals (#447,
   [ADR 0061](adr/0061-a-rhythm-goes-by-the-calendar.md)).
 - ✅ The training card on Start says whether today is done, left out or trained (#500,
   [ADR 0062](adr/0062-the-training-card-says-what-today-is.md)).
-- ⏳ The training pages in a design of their own, with several trainings a day, stretching, a calendar and a timer: the data
-  behind it is done (#508, [ADR 0064](adr/0064-up-to-four-trainings-a-day.md), [ADR 0065](adr/0065-stretching-and-sets-by-time.md),
-  [ADR 0066](adr/0066-the-calendar-goes-by-the-plan-of-that-day.md)), so are the page with the tree (#509), the calendar (#510), the plan's sheet (#511) and
-  the exercises, stretching and its timer (#512, [ADR 0067](adr/0067-the-timer-goes-by-the-clock.md)); the weekly sets follow (#513).
+- ✅ The training pages in a design of their own, with several trainings a day, stretching, a calendar and a timer: the data
+  behind it (#508, [ADR 0064](adr/0064-up-to-four-trainings-a-day.md), [ADR 0065](adr/0065-stretching-and-sets-by-time.md),
+  [ADR 0066](adr/0066-the-calendar-goes-by-the-plan-of-that-day.md)), the page with the tree (#509), the calendar (#510), the plan's sheet (#511),
+  the exercises, stretching and its timer (#512, [ADR 0067](adr/0067-the-timer-goes-by-the-clock.md)) and the weekly sets (#513).
 - ✅ Cardio in minutes, boxing in rounds and sports of one's own (#501, [ADR 0063](adr/0063-sports-and-exercises-by-time.md)).
 
 Done when: a week is planned and logged in the app, without the spreadsheet.
