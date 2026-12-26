@@ -1,6 +1,6 @@
 # 0057. Weekdays belong to the training plan
 
-- **Status:** Accepted
+- **Status:** Accepted; that a weekday belongs to one day is replaced by [ADR 0064](0064-up-to-four-trainings-a-day.md)
 - **Date:** 2026-12-24
 
 ## Context

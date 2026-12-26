@@ -5,13 +5,13 @@ export default defineTranslations('DayEditor', {
     en: {
         editDay: 'Training day', name: 'Name', exercises: 'Exercises', start: 'Start workout', log: 'Done', continue: 'Continue workout',
         empty: 'No exercises yet.', dragHint: 'Hold an exercise to move it.', unknown: 'Deleted exercise', errorName: 'Please give the day a name.',
-        weekdays: 'Weekdays', weekdaysHint: 'On these days the training card on Start leads here.', takenHint: 'A dot: another training has this day; a tap moves it here.',
+        weekdays: 'Weekdays', weekdaysHint: 'On these days the training card on Start leads here.', takenHint: 'A dot: another training is on this day too.',
         rhythm: 'Rhythm', restAfter: 'Rest days after it', lessRest: 'One rest day less', moreRest: 'One rest day more', place: 'Place', earlier: 'Earlier', later: 'Later',
     },
     de: {
         editDay: 'Trainingstag', name: 'Name', exercises: 'Übungen', start: 'Starten', log: 'Erledigt', continue: 'Training fortsetzen',
         empty: 'Noch keine Übungen.', dragHint: 'Zum Sortieren eine Übung halten und ziehen.', unknown: 'Gelöschte Übung', errorName: 'Bitte gib dem Tag einen Namen.',
-        weekdays: 'Wochentage', weekdaysHint: 'An diesen Tagen führt die Trainingskarte auf Start hierher.', takenHint: 'Mit Punkt: Der Tag gehört einem anderen Training, ein Tipp verschiebt ihn hierher.',
+        weekdays: 'Wochentage', weekdaysHint: 'An diesen Tagen führt die Trainingskarte auf Start hierher.', takenHint: 'Mit Punkt: An diesem Tag ist auch ein anderes Training.',
         rhythm: 'Rhythmus', restAfter: 'Pausentage danach', lessRest: 'Ein Pausentag weniger', moreRest: 'Ein Pausentag mehr', place: 'Platz', earlier: 'Früher', later: 'Später',
     },
 });

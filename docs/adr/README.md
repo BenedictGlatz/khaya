@@ -62,13 +62,16 @@ after the conversation that produced it is gone.
 | [0054](0054-workouts-are-logged-on-their-own.md) | A workout is a copy of its day, stored with every change | Accepted |
 | [0055](0055-eaten-meals-keep-what-they-were.md) | An eaten meal keeps what it was | Accepted |
 | [0056](0056-web-data-in-indexeddb.md) | The web app's data lives in IndexedDB, read into memory once | Accepted |
-| [0057](0057-weekdays-belong-to-the-training-plan.md) | Weekdays belong to the training plan | Accepted |
+| [0057](0057-weekdays-belong-to-the-training-plan.md) | Weekdays belong to the training plan | Accepted, in part replaced by 0064 |
 | [0058](0058-a-day-keeps-its-targets.md) | A day keeps the targets it had | Accepted |
 | [0059](0059-a-training-plan-can-be-a-rhythm.md) | A training plan can be a rhythm | Accepted |
 | [0060](0060-a-rhythm-decides-training-and-rest-days.md) | A rhythm decides the training and rest days | Accepted |
 | [0061](0061-a-rhythm-goes-by-the-calendar.md) | A rhythm goes by the calendar | Accepted |
 | [0062](0062-the-training-card-says-what-today-is.md) | The training card says what today is | Accepted |
 | [0063](0063-sports-and-exercises-by-time.md) | Sports, and exercises by time | Accepted |
+| [0064](0064-up-to-four-trainings-a-day.md) | A calendar day holds up to four trainings | Accepted |
+| [0065](0065-stretching-and-sets-by-time.md) | Stretching, and sets that are held | Accepted |
+| [0066](0066-the-calendar-goes-by-the-plan-of-that-day.md) | The training calendar goes by the plan of that day | Accepted |
 
 ## Writing one
 

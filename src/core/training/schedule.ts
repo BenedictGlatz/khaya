@@ -1,6 +1,7 @@
-// When the days of a plan come round: on weekdays, or one after the other in a rhythm (ADR 0059, ADR 0061).
+// When the trainings of a plan come round: on weekdays, or one after the other in a rhythm (ADR 0059, ADR 0061).
 import type { ISODate } from '@core/storage/types';
 import { addDays, daysBetween, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
+import { MAX_UNITS_PER_DAY } from './types';
 import type { TrainingDay, TrainingSplit } from './types';
 
 const DAYS_IN_WEEK = 7;
@@ -8,12 +9,27 @@ const DAYS_IN_WEEK = 7;
 export const MAX_REST_DAYS = 6;
 
 /**
+ * The trainings of a rhythm by calendar day: each with those trained on the same day.
+ * @param days - The split's trainings
+ * @returns The calendar days in their order, the first of each leading it
+ */
+export const rhythmGroups = (days: readonly TrainingDay[]): [TrainingDay, ...TrainingDay[]][] => {
+    const groups: [TrainingDay, ...TrainingDay[]][] = [];
+    for (const day of days) {
+        const current = groups[groups.length - 1];
+        if (day.sameDay && current && current.length < MAX_UNITS_PER_DAY) current.push(day);
+        else groups.push([day]);
+    }
+    return groups;
+};
+
+/**
  * How many days a rhythm takes until it starts over.
  * @param split - The split
  * @returns Its trainings and rest days together
  */
 export const cycleLength = (split: Pick<TrainingSplit, 'days'>): number =>
-    split.days.reduce((total, day) => total + 1 + (day.restAfter ?? 0), 0);
+    rhythmGroups(split.days).reduce((total, [lead]) => total + 1 + (lead.restAfter ?? 0), 0);
 
 /**
  * How often a day is trained in a week.
@@ -33,8 +49,9 @@ export const timesPerWeek = (split: Pick<TrainingSplit, 'days' | 'rhythm'>, day:
  */
 export const withRhythm = (split: TrainingSplit, rhythm: boolean): TrainingSplit => {
     const hasRest = split.days.some(day => day.restAfter !== undefined);
-    const last = split.days.length - 1;
-    const days = rhythm && !hasRest ? split.days.map((day, index) => (index === last ? { ...day, restAfter: 1 } : day)) : split.days;
+    // The rest days are those of the first training of the last day.
+    const lastLead = rhythmGroups(split.days).at(-1)?.[0].id;
+    const days = rhythm && !hasRest ? split.days.map(day => (day.id === lastLead ? { ...day, restAfter: 1 } : day)) : split.days;
     return { ...split, rhythm, days };
 };
 
@@ -43,6 +60,8 @@ export interface RhythmStep {
     day: TrainingDay;
     /** 0 on the day of the training itself, 1 on the first rest day after it. */
     rest: number;
+    /** The other trainings of the same day, in their order. */
+    also?: TrainingDay[];
 }
 
 /**
@@ -51,7 +70,12 @@ export interface RhythmStep {
  * @returns Each training followed by its rest days
  */
 export const rhythmSteps = (split: Pick<TrainingSplit, 'days'>): RhythmStep[] =>
-    split.days.flatMap(day => Array.from({ length: 1 + (day.restAfter ?? 0) }, (_, rest) => ({ day, rest })));
+    rhythmGroups(split.days).flatMap(([day, ...also]) => Array.from(
+        { length: 1 + (day.restAfter ?? 0) },
+        (_, rest) => ({ day, rest, ...(rest === 0 && also.length > 0 ? { also } : {}) }),
+    ));
+
+const holds = (step: RhythmStep, dayId: string | undefined): boolean => step.day.id === dayId || (step.also ?? []).some(day => day.id === dayId);
 
 // Where a rhythm nobody placed is counted from. The date is cut from the timestamp rather than read as local
 // time, so that every device and the server name the same day.
@@ -66,7 +90,7 @@ const startOf = (split: TrainingSplit): ISODate => split.rhythmFrom?.date ?? spl
 export const rhythmStepOn = (split: TrainingSplit, date: ISODate): RhythmStep | null => {
     const steps = rhythmSteps(split);
     if (steps.length === 0) return null;
-    const first = Math.max(0, steps.findIndex(step => step.day.id === split.rhythmFrom?.dayId));
+    const first = Math.max(0, steps.findIndex(step => holds(step, split.rhythmFrom?.dayId)));
     const passed = first + daysBetween(fromLocalISODate(startOf(split)), fromLocalISODate(date));
     // Dates before the start count backwards.
     return steps[((passed % steps.length) + steps.length) % steps.length] ?? null;

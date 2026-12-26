@@ -99,7 +99,9 @@ export const useTodaysTraining = ({ today, activity, onLogged }: TodaysTrainingP
             const { day } = training;
             const { sets } = countSets(day.exercises);
             const minutes = plannedMinutes(day.exercises);
-            const amounts = [...(sets > 0 || minutes === 0 ? [t('sets', { count: sets })] : []), ...(minutes > 0 ? [t('minutes', { minutes: minutes.toLocaleString(language) })] : [])];
+            // With several trainings a day: which one it is.
+            const place = training.total > 1 ? [t('unit', { number: training.done + 1, total: training.total })] : [];
+            const amounts = [...place, ...(sets > 0 || minutes === 0 ? [t('sets', { count: sets })] : []), ...(minutes > 0 ? [t('minutes', { minutes: minutes.toLocaleString(language) })] : [])];
             const open = (): void => navigation.navigate('Training', { dayId: day.id });
             if (activity?.chosenType === 'rest') {
                 return { value: day.name, note: activity.type ? t('skippedAsRest') : t('skipped'), isDone: false, action: null, open, changes: setType('train', null) };

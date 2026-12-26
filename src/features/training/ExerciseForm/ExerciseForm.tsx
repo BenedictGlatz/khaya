@@ -79,12 +79,15 @@ const ExerciseForm = ({ exercise: current, catalogue, initialSport, workouts, on
         if (sports.includes(next) || sports.includes(sport)) setMeasure(usualMeasure(next));
     };
 
+    // Holds count as sets of the muscles too; a stretch trains none.
+    const trainsMuscles = (measure === 'sets' || measure === 'holds') && sport !== 'stretching';
+
     const typed = name.trim();
     const sportName = sport.trim();
     const problem = typed === '' ? t('errorName') : sportName === '' ? t('errorSport') : null;
     // An unchanged name of the library is not stored, so it keeps following the language.
     const keepsName = exercise?.origin === 'library' && typed === exercise.name;
-    const toStore = (id: string): StoredExercise => ({ id, ...(keepsName ? {} : { name: typed }), muscles, sport: sportName, measure });
+    const toStore = (id: string): StoredExercise => ({ id, ...(keepsName ? {} : { name: typed }), muscles, sport: sportName, measure, ...(exercise?.eachSide === undefined ? {} : { eachSide: exercise.eachSide }), ...(exercise?.area ? { area: exercise.area } : {}) });
     useAutoSave(exercise?.id ?? null, exercise && problem === null ? toStore(exercise.id) : null, onSave);
 
     const create = (): void => {
@@ -113,7 +116,7 @@ const ExerciseForm = ({ exercise: current, catalogue, initialSport, workouts, on
                     />
                 </View>
                 {progress.length > 0 ? <FormSection title={t('progress')}><ExerciseProgress points={progress} /></FormSection> : null}
-                {measure === 'sets' && trained.length > 0 ? (
+                {trainsMuscles && trained.length > 0 ? (
                     <FormSection title={t('trains')}>
                         {trained.map(muscle => {
                             const tenths = Math.round((muscles[muscle] ?? 0) * TENTHS);
@@ -135,7 +138,7 @@ const ExerciseForm = ({ exercise: current, catalogue, initialSport, workouts, on
                         })}
                     </FormSection>
                 ) : null}
-                {measure === 'sets' ? <Card style={styles.others}>
+                {trainsMuscles ? <Card style={styles.others}>
                     <Text style={styles.hint}>{t('hint')}</Text>
                     <View style={styles.chips}>
                         {others.map(muscle => (

@@ -1,10 +1,13 @@
-import { ROUND_REST_SECONDS, isTimed } from './sports';
+import { HOLD_REST_SECONDS, ROUND_REST_SECONDS, isHold, isTimed } from './sports';
 import { BODY_PARTS, MUSCLES_OF_PART } from './muscleGroups';
 import type { LibraryExerciseId } from './exerciseLibrary';
 import type { MuscleShares, PlannedExercise } from './types';
 
 /** The rest between sets that can be set, in seconds. */
 export const REST_LIMITS = { min: 30, max: 600, step: 30 } as const;
+
+/** The same after a hold, where seconds count. */
+export const HOLD_REST_LIMITS = { min: 0, max: 120, step: 5 } as const;
 
 // Senna et al. 2016 (https://pubmed.ncbi.nlm.nih.gov/26907842/): with near-maximal weights 3 to 5 minutes
 // kept the reps up at the bench press, 2 were enough at the machine fly. For muscle growth more than 90
@@ -34,16 +37,17 @@ export const suggestedRest = (exerciseId: string, muscles: MuscleShares): number
     return MULTI_JOINT.has(exerciseId) || (isOwn && trainedParts.length > 1) ? MULTI_JOINT_REST : SINGLE_JOINT_REST;
 };
 
-type RestedEntry = Pick<PlannedExercise, 'exerciseId'> & Partial<Pick<PlannedExercise, 'restSeconds' | 'seconds' | 'sets'>>;
+type RestedEntry = Pick<PlannedExercise, 'exerciseId'> & Partial<Pick<PlannedExercise, 'restSeconds' | 'seconds' | 'sets' | 'by'>>;
 
 /**
- * The rest suggested for a planned exercise: a minute between rounds, none after a session in one go, else see {@link suggestedRest}.
+ * The rest suggested for a planned exercise: a minute between rounds, ten seconds after a hold, none after a session in one go, else see {@link suggestedRest}.
  * @param entry - The planned exercise
  * @param muscles - The exercise's shares
  * @returns Seconds
  */
 export const suggestedRestOf = (entry: RestedEntry, muscles: MuscleShares): number => {
     if (!isTimed(entry)) return suggestedRest(entry.exerciseId, muscles);
+    if (isHold(entry)) return HOLD_REST_SECONDS;
     return entry.sets === 1 ? 0 : ROUND_REST_SECONDS;
 };
 

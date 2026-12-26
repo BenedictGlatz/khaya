@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { MAX_REST_DAYS, moveItem, planExercise, suggestedRestOf, withoutLastOf } from '@core/training';
+import { MAX_REST_DAYS, measureOfEntry, moveItem, planExercise, suggestedRestOf, withoutLastOf } from '@core/training';
 import type { Exercise, PlannedExercise, StoredExercise, TrainingDay } from '@core/training';
 import { toggleWeekday } from '@core/utils/weekdays';
 import BackButton from '@shared/BackButton';
@@ -158,7 +158,7 @@ const DayEditor = ({ day, catalogue, exerciseById, onSave, onSaveExercise, onDel
                                             key={entry.id}
                                             entry={entry}
                                             name={exerciseById.get(entry.exerciseId)?.name ?? t('unknown')}
-                                            measure={exerciseById.get(entry.exerciseId)?.measure ?? 'sets'}
+                                            measure={measureOfEntry(entry, exerciseById.get(entry.exerciseId)?.measure ?? 'sets')}
                                             suggestedRest={suggestedRestOf(entry, exerciseById.get(entry.exerciseId)?.muscles ?? {})}
                                             open={openId === entry.id}
                                             onToggle={() => setOpenId(openId === entry.id ? null : entry.id)}

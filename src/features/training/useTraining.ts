@@ -1,9 +1,9 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { activeSplitOf, buildCatalogue, keepRhythmToday, measuredSplit, moveItem, openWorkoutOf, trainingLevel, withDay, withRhythm, withRhythmStepOn, withoutExercise } from '@core/training';
-import type { BodyPart, Exercise, MuscleFocus, MuscleFocuses, RhythmStep, StoredExercise, TrainingDay, TrainingLevel, TrainingSplit, Workout } from '@core/training';
+import type { BodyPart, Exercise, MuscleFocus, MuscleFocuses, PlanVersion, RhythmStep, StoredExercise, TrainingDay, TrainingLevel, TrainingSplit, Workout } from '@core/training';
 import exerciseNames from '@core/training/exerciseLibrary.i18n';
 import {
-    deleteExercise, deleteTrainingSplit, deleteWorkout, loadActiveSplitId, loadMuscleFocuses, loadStoredExercises, loadTrainingSplits, loadUserProfile, loadWorkouts,
+    deleteExercise, deleteTrainingSplit, deleteWorkout, loadActiveSplitId, loadMuscleFocuses, loadStoredExercises, loadTrainingSplits, loadUserProfile, loadWorkouts, recordPlanVersion,
     saveActiveSplitId, saveExercise, saveMuscleFocuses, saveTrainingSplit,
 } from '@core/storage';
 import { useTranslations } from '@i18n/useTranslations';
@@ -15,6 +15,8 @@ import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 export interface Training {
     /** False until the first load is done, so the page does not flash its empty state. */
     loaded: boolean;
+    /** What was planned from which day on, for the calendar. */
+    history: readonly PlanVersion[];
     splits: TrainingSplit[];
     /** The split trained at the moment, or null when there is none. */
     active: TrainingSplit | null;
@@ -68,6 +70,7 @@ export const useTraining = (): Training => {
     const [openWorkout, setOpenWorkout] = useState<Workout | null>(null);
     const [activeId, setActiveId] = useState<string | null>(null);
 
+    const [history, setHistory] = useState<readonly PlanVersion[]>([]);
     const [level, setLevel] = useState<TrainingLevel | null>(null);
     const [focuses, setFocuses] = useState<MuscleFocuses>({});
 
@@ -75,6 +78,8 @@ export const useTraining = (): Training => {
         const [loadedSplits, loadedExercises, loadedActive, loadedFocuses, profile, loadedWorkouts] = await Promise.all([
             loadTrainingSplits(), loadStoredExercises(), loadActiveSplitId(), loadMuscleFocuses(), loadUserProfile(), loadWorkouts(),
         ]);
+        // With every load, not only after a change here: another device or Claude may have changed the plan.
+        setHistory(await recordPlanVersion(activeSplitOf(loadedSplits, loadedActive), toLocalISODate(new Date())));
         setSplits(loadedSplits);
         setStored(loadedExercises);
         setActiveId(loadedActive);
@@ -140,7 +145,7 @@ export const useTraining = (): Training => {
     };
 
     return {
-        level, focuses, setFocus,
+        history, level, focuses, setFocus,
         loaded, splits, active, catalogue, exerciseById,
         chooseSplit: id => after(saveActiveSplitId(id)),
         addSplit: split => after(addAndChoose(split)),

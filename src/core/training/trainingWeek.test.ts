@@ -34,9 +34,13 @@ describe('todaysTraining', () => {
     });
 });
 
-it('gives a weekday to one day only: the one saved last', () => {
-    const saved = withDay(split, { id: 'legs', name: 'Legs', exercises: [], weekdays: [4] });
-    expect(saved.days.map(day => day.weekdays)).toEqual([[1], [0], [4]]);
+it('lets two trainings share a weekday, and the day is done when both are', () => {
+    const both = withDay(split, { id: 'legs', name: 'Legs', exercises: [], weekdays: [1] });
+    expect(both.days.map(day => day.weekdays)).toEqual([[1, 4], [0], [1]]);
+    expect(todaysTraining(both, [], null, MONDAY)).toMatchObject({ kind: 'planned', day: { id: 'push' }, done: 0, total: 2 });
+    const one = [workout({ dayId: 'push', dayName: 'Push' })];
+    expect(todaysTraining(both, one, null, MONDAY)).toMatchObject({ kind: 'planned', day: { id: 'legs' }, done: 1, total: 2 });
+    expect(todaysTraining(both, [...one, workout({ id: 'w2' })], null, MONDAY)).toMatchObject({ kind: 'done', name: 'Legs' });
 });
 
 it('falls back to the first split when the chosen one is gone', () => {
