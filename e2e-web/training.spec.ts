@@ -4,12 +4,12 @@ import type { Page } from '@playwright/test';
 import { longPressDrag, openApp, openTab, settled, stored } from './app';
 import { closePlan, openPlan, openPlannedDay } from './trainingPlan';
 
-// The bars behind the tile with the body: opened, looked at and closed again.
+// The bars on the page behind the tile with the body: opened, looked at and closed again.
 const lookAtSets = async (page: Page, look: () => Promise<void>): Promise<void> => {
     await page.getByTestId('training-weekly-sets').click();
-    await settled(page.getByTestId('weekly-sets-close'));
+    await settled(page.getByTestId('weekly-sets-leave'));
     await look();
-    await page.getByTestId('weekly-sets-close').click();
+    await page.getByTestId('weekly-sets-leave').click();
     await expect(page.getByTestId('weekly-sets')).toHaveCount(0);
 };
 const expectChestSets = (page: Page, sets: string): Promise<void> =>
@@ -31,34 +31,30 @@ test('an example plan is added in the settings, and its days and exercises are c
     await page.getByText('OK', { exact: true }).click();
     await openTab(page, 'training', 'screen-training');
     await expect(page.getByTestId('training-plans')).toBeVisible();
-    await expectChestSets(page, '12.8 + 2');
+    await expectChestSets(page, '14.8');
 
     // The range of sets follows the experience in the profile, which saves itself.
     await page.getByTestId('training-weekly-sets').click();
-    await settled(page.getByTestId('weekly-sets-close'));
+    await settled(page.getByTestId('weekly-sets-leave'));
     await page.getByTestId('best-range-profile').click();
     const more = page.getByTestId('profile-experience-more');
     for (let tap = 0; tap < 5; tap++) await more.click();
     await expect(page.getByTestId('profile-level')).toContainText('Intermediate');
     await page.getByTestId('profile-back').click();
     await expect(page.getByTestId('screen-profile-setup')).toHaveCount(0);
-    await expect(page.getByTestId('screen-training')).toHaveCount(1);
-    await page.getByTestId('training-weekly-sets').click();
-    await settled(page.getByTestId('weekly-sets-close'));
-    await expect(page.getByTestId('best-range-note')).toContainText('8–15');
-    // A tap on a muscle of the body opens its row.
-    await page.getByTestId('body-map').scrollIntoViewIfNeeded();
-    await testInfo.attach('body-map', { body: await page.getByTestId('weekly-sets').screenshot(), contentType: 'image/png' });
-    await page.getByTestId('body-front-chest').click();
-    await expect(page.getByTestId('body-chosen')).toHaveText('Chest · 12.8 + 2');
+    // Back on the page with the sets, a tap on a row opens it.
+    await settled(page.getByTestId('weekly-sets-leave'));
+    await page.getByTestId('weekly-sets-chest').click();
+    await expect(page.getByTestId('best-range-chest')).toContainText('8 to 15');
+    await testInfo.attach('weekly-sets', { body: await page.screenshot(), contentType: 'image/png' });
     await page.getByTestId('focus-weak').click();
-    // Each leg muscle has a row of its own, and one with too few sets is pointed out.
+    await expect(page.getByTestId('best-range-chest')).toContainText('12 to 20');
+    // Each leg muscle has a row of its own.
     await expect(page.getByTestId('weekly-sets-legs')).toHaveCount(0);
-    await expect(page.getByTestId('weekly-sets-quads-warning')).toHaveCount(0);
-    await expect(page.getByTestId('weekly-sets-hamstrings-minimum')).toBeVisible();
+    await expect(page.getByTestId('weekly-sets-quads')).toBeVisible();
     await expect(page.getByTestId('weekly-sets-chest-mark')).toHaveText('Weak');
     await expect.poll(() => stored(page, '@fit_fuel_setting_muscle_focus')).toEqual({ chest: 'weak' });
-    await page.getByTestId('weekly-sets-close').click();
+    await page.getByTestId('weekly-sets-leave').click();
     await expect(page.getByTestId('weekly-sets')).toHaveCount(0);
 
     // A day: one set more of the butterfly, with 12 reps, and an exercise added.
@@ -82,7 +78,7 @@ test('an example plan is added in the settings, and its days and exercises are c
     await expect(page.getByTestId('picked-pushups')).toHaveText(/1\s*×/);
     await page.getByTestId('exercises-done').click();
     await closePlan(page);
-    await expectChestSets(page, '16.8 + 2');
+    await expectChestSets(page, '18.8');
 
     // An exercise: the push-ups count half for the chest.
     await page.getByTestId('training-exercises').click();
@@ -95,11 +91,11 @@ test('an example plan is added in the settings, and its days and exercises are c
     await page.getByTestId('exercises-back').click();
     await page.getByTestId('exercises-back').click();
     await expect(page.getByTestId('screen-exercises')).toHaveCount(0);
-    await expectChestSets(page, '15.3 + 2');
+    await expectChestSets(page, '17.3');
 
     await page.reload();
     await openTab(page, 'training', 'screen-training');
-    await expectChestSets(page, '15.3 + 2');
+    await expectChestSets(page, '17.3');
     const splits = Object.values(await stored<Record<string, StoredSplit>>(page, '@fit_fuel_training_splits') ?? {});
     expect(splits).toHaveLength(4);
     const hybrid = splits.find(split => split.name === 'Hybrid 4');
@@ -275,14 +271,14 @@ test('a plan runs as a rhythm: rest days, order, and the next training on Start 
     await page.getByTestId('settings-seed-plans').click();
     await page.getByText('OK', { exact: true }).click();
     await openTab(page, 'training', 'screen-training');
-    await expectChestSets(page, '12.8 + 2');
+    await expectChestSets(page, '14.8');
     await openPlan(page, 'plan');
     await page.getByTestId('plan-rhythm').click();
     // Four trainings and a rest day: each comes round 7 / 5 times a week.
     await expect(page.getByTestId('rhythm-rest-4-count')).toHaveText('1');
     await testInfo.attach('rhythm', { body: await page.screenshot(), contentType: 'image/png' });
     await closePlan(page);
-    await expectChestSets(page, '17.9 + 2.8');
+    await expectChestSets(page, '20.7');
 
     // A rest more, and the first training dragged by its grip to the second place.
     await openPlan(page, 'flow');
@@ -315,7 +311,7 @@ test('a plan runs as a rhythm: rest days, order, and the next training on Start 
 
     // It also makes today a training day for calories and water, with no weekday chosen (#493).
     await page.getByTestId('training-weekly-sets').click();
-    await settled(page.getByTestId('weekly-sets-close'));
+    await settled(page.getByTestId('weekly-sets-leave'));
     await page.getByTestId('best-range-profile').click();
     await page.getByTestId('activity-per-weekday').click();
     await expect(page.getByTestId('activity-follows-rhythm')).toBeVisible();

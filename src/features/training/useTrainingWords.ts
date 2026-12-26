@@ -15,8 +15,8 @@ export interface TrainingWords {
     days: (count: number) => string;
     /** "22 sets + 4 drop sets"; without drop sets only the sets. */
     sets: (count: SetCount) => string;
-    /** The same in short for a row: "12.5 + 2". */
-    shortSets: (count: SetCount) => string;
+    /** A number of weekly sets, to one decimal: "12.5". */
+    setCount: (sets: number) => string;
     minutes: (minutes: number) => string;
     seconds: (seconds: number) => string;
     /** What is planned in some exercises: "22 sets · 28 min". */
@@ -77,7 +77,7 @@ export const useTrainingWords = (): TrainingWords => {
             group: group => t(`group_${group}`),
             part: part => t(`part_${part}`),
             days: count => t('days', { count }),
-            shortSets: count => (count.drops > 0 ? `${number(count.sets)} + ${number(count.drops)}` : number(count.sets)),
+            setCount: number,
             loggedSets: (all, measure) => {
                 // The right side counts only where the left one was left out.
                 const done = all.filter((set, index) => set.side !== 'right' || all[index - 1]?.side !== 'left');

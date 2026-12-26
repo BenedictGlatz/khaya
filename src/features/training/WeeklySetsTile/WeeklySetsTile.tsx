@@ -2,7 +2,6 @@
 import React from 'react';
 import type { ReactElement } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, ClipPath, Defs, G, Rect } from 'react-native-svg';
 import type { BodyPart, SetsStatus } from '@core/training';
 import Card from '@shared/Card';
 import { ChevronRightIcon } from '@shared/icons';
@@ -10,16 +9,13 @@ import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
+import StatusFill from '../StatusFill';
 import BodyFigures from './BodyFigures';
-import { figureColors } from './figureColors';
 import strings from './WeeklySetsTile.i18n';
 
 const FIGURES_WIDTH = 172;
 const DOT = 18;
 const EXPLAINED = ['best', 'trained', 'low'] as const;
-// Two stripes across the dot of "too little".
-const STRIPES = [-5.5, 2.3];
-const STRIPE_WIDTH = 3.4;
 
 /** Props of {@link WeeklySetsTile}. */
 export interface WeeklySetsTileProps {
@@ -35,11 +31,9 @@ export interface WeeklySetsTileProps {
  * @returns The card
  */
 const WeeklySetsTile = ({ statusOf, onPress }: WeeklySetsTileProps): ReactElement => {
-    const { colors, isDarkMode } = useTheme();
+    const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
-    const paint = figureColors(colors, isDarkMode);
-    const radius = DOT / 2;
     return (
         <Card onPress={onPress} style={styles.card} accessibilityLabel={t('title')} testID="training-weekly-sets">
             <View style={styles.header}>
@@ -51,19 +45,7 @@ const WeeklySetsTile = ({ statusOf, onPress }: WeeklySetsTileProps): ReactElemen
                 <View style={styles.legend}>
                     {EXPLAINED.map(status => (
                         <View key={status} style={styles.entry}>
-                            <Svg width={DOT} height={DOT}>
-                                <Circle cx={radius} cy={radius} r={radius} fill={status === 'low' ? paint.low.fill : paint.muscle[status]} />
-                                {status === 'low' ? (
-                                    <>
-                                        <Defs><ClipPath id="weekly-sets-dot"><Circle cx={radius} cy={radius} r={radius} /></ClipPath></Defs>
-                                        <G clipPath="url(#weekly-sets-dot)">
-                                            <G transform={`translate(${radius} ${radius}) rotate(45)`}>
-                                                {STRIPES.map(x => <Rect key={x} x={x} y={-DOT} width={STRIPE_WIDTH} height={2 * DOT} fill={paint.low.stripe} />)}
-                                            </G>
-                                        </G>
-                                    </>
-                                ) : null}
-                            </Svg>
+                            <StatusFill status={status} width={DOT} height={DOT} />
                             <Text style={styles.meaning}>{t(status)}</Text>
                         </View>
                     ))}

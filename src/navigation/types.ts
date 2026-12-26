@@ -35,6 +35,8 @@ export type RootStackParamList = {
     TrainingCalendar: undefined;
     /** All exercises, to look up, change and add (#512); opened from Training. */
     Exercises: undefined;
+    /** The sets each muscle gets in a week of the plan (#513); opened from the figure on Training. */
+    WeeklySets: undefined;
     /** The workout under way (ADR 0054); started from a training day. */
     Workout: undefined;
 };

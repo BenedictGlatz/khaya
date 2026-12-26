@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Training: the sets per week have a page of their own. Each muscle has one number and a bar in three parts: up to the minimum, on to the best range, and through it. Tap one for its muscles and a tip from a study; tap a muscle to see which exercises its sets come from, change them there or add one that hits it fully (#513).
 - Training: a timer for stretches and boxing rounds. It runs through every side, set and rest, counts the last three seconds aloud, ticks off what is done and keeps the screen on; pause it, or go back and on. Stretching has cards of its own with a button for each side (#512).
 - Training: all exercises have a page of their own, behind tiles with the muscles drawn in; stretches are sorted by where they stretch. A stretch of your own gets an area, time or repetitions, and *each side* (#512).
 - Training: the plan has a sheet of its own in four steps. Copy, rename and delete plans; put up to four trainings on a weekday, or lay them in a rhythm drawn as a loop, sorted by a grip; open an exercise in place with large fields, by reps or by time; and add exercises from tiles with the muscles drawn on them (#511).
