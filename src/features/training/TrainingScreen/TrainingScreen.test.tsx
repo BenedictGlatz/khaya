@@ -1,12 +1,10 @@
 import React from 'react';
-import { act, fireEvent, render, waitFor, within } from '@testing-library/react-native';
-import { deleteExercise, loadActiveSplitId, loadStoredExercises, loadTrainingSplits, loadUserProfile, saveActiveSplitId, saveExercise, saveMuscleFocuses, saveTrainingSplit, saveWorkout } from '@core/storage';
+import { act, fireEvent, render, within } from '@testing-library/react-native';
+import { loadActiveSplitId, loadStoredExercises, loadTrainingSplits, loadUserProfile, saveActiveSplitId, saveMuscleFocuses, saveTrainingSplit, saveWorkout } from '@core/storage';
 import type { UserProfile } from '@core/storage/types';
 import { trainingStart } from '@core/training';
 import type { TrainingSplit } from '@core/training';
 import type { RootScreenProps } from '@navigation/types';
-import { setAlertPresenter } from '@core/utils/confirmAlert';
-import type { AlertRequest } from '@core/utils/confirmAlert';
 import { changeSettingInfo } from '@shared/useSettingInfo';
 import { ThemeProvider } from '@theme/ThemeContext';
 import TrainingScreen from './TrainingScreen';
@@ -74,17 +72,6 @@ describe('TrainingScreen', () => {
         await act(async () => { fireEvent.press(add); });
         expect(lastSaved()?.days).toEqual([expect.objectContaining({ exercises: [] })]);
         expect(getByTestId('day-add-exercise')).toBeTruthy();
-    });
-
-    it('lists the exercises by group, and those of one group by muscle', async () => {
-        const { findByTestId, getByTestId, queryByTestId } = open();
-        fireEvent.press(await findByTestId('training-exercises'));
-        expect(within(getByTestId('exercise-section-shoulders')).getByTestId('exercise-lateralRaises')).toBeTruthy();
-        expect(getByTestId('exercise-section-other')).toBeTruthy();
-        fireEvent.press(getByTestId('exercise-filter-shoulders'));
-        expect(queryByTestId('exercise-section-shoulders')).toBeNull();
-        expect(within(getByTestId('exercise-section-rearDelts')).getByTestId('exercise-cableFacepull')).toBeTruthy();
-        expect(within(getByTestId('exercise-section-sideDelts')).getByTestId('exercise-lateralRaises')).toBeTruthy();
     });
 
     it('names who the best range is by only with studies switched on', async () => {
@@ -184,32 +171,5 @@ describe('TrainingScreen', () => {
         expect(started).toMatchObject({ dayId: 'd1', dayName: 'Push', endedAt: null });
         expect(started?.exercises.map(({ name, rest, sets }) => [name, rest, sets.length])).toEqual([[expect.any(String), 180, 5], ['My fly', 120, 2]]);
         expect(navigation.navigate).toHaveBeenCalledWith('Workout');
-    });
-
-    it('stores only the shares of a changed library exercise, so its name stays translated', async () => {
-        const { getByTestId, findByTestId } = open();
-        fireEvent.press(await findByTestId('training-exercises'));
-        fireEvent.changeText(getByTestId('exercise-search'), 'legpress');
-        fireEvent.press(getByTestId('exercise-legpress'));
-        fireEvent.press(getByTestId('share-quads-less'));
-        await waitFor(() => expect(saveExercise).toHaveBeenCalled());
-        expect(getByTestId('exercise-form')).toBeTruthy();
-        const saved = jest.mocked(saveExercise).mock.lastCall?.[0];
-        expect(saved).toMatchObject({ id: 'legpress', muscles: { quads: 0.9, glutes: 1 } });
-        expect(saved).not.toHaveProperty('name');
-    });
-
-    it('asks before deleting an own exercise, and takes it out of the plans', async () => {
-        const asked: AlertRequest[] = [];
-        setAlertPresenter(request => { asked.push(request); });
-        const { getByTestId, findByTestId } = open();
-        fireEvent.press(await findByTestId('training-exercises'));
-        fireEvent.press(getByTestId('exercise-own-1'));
-        fireEvent.press(getByTestId('exercise-remove'));
-        expect(deleteExercise).not.toHaveBeenCalled();
-        await act(async () => { asked[0]?.onConfirm?.(); });
-        await waitFor(() => expect(deleteExercise).toHaveBeenCalledWith('own-1'));
-        expect(lastSaved()?.days[0]?.exercises.map(exercise => exercise.id)).toEqual(['e1']);
-        setAlertPresenter(null);
     });
 });

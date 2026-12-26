@@ -72,6 +72,7 @@ after the conversation that produced it is gone.
 | [0064](0064-up-to-four-trainings-a-day.md) | A calendar day holds up to four trainings | Accepted |
 | [0065](0065-stretching-and-sets-by-time.md) | Stretching, and sets that are held | Accepted |
 | [0066](0066-the-calendar-goes-by-the-plan-of-that-day.md) | The training calendar goes by the plan of that day | Accepted |
+| [0067](0067-the-timer-goes-by-the-clock.md) | The timer goes by the clock and may be heard | Accepted |
 
 ## Writing one
 

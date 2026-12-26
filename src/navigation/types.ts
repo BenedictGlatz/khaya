@@ -33,6 +33,8 @@ export type RootStackParamList = {
     WeightLog: undefined;
     /** How each day of a month went by the training plan (#510); opened from the week on Training. */
     TrainingCalendar: undefined;
+    /** All exercises, to look up, change and add (#512); opened from Training. */
+    Exercises: undefined;
     /** The workout under way (ADR 0054); started from a training day. */
     Workout: undefined;
 };

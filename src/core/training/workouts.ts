@@ -137,6 +137,37 @@ export const withSetToggled = (workout: Workout, exerciseId: string, index: numb
 };
 
 /**
+ * The workout with sets confirmed that a timer ran through. One confirmed before stays as it was.
+ * @param workout - The workout
+ * @param sets - The sets, each by its exercise's entry and its place
+ * @param now - The time now
+ * @returns A new workout
+ */
+export const withSetsConfirmed = (workout: Workout, sets: readonly { exerciseId: string; set: number }[], now: Date): Workout => {
+    const at = secondsInto(workout, now);
+    return {
+        ...workout,
+        exercises: workout.exercises.map(exercise => ({
+            ...exercise,
+            sets: exercise.sets.map((set, place) => (!isDone(set) && sets.some(ran => ran.exerciseId === exercise.id && ran.set === place) ? { ...set, at } : set)),
+        })),
+    };
+};
+
+/**
+ * The first set of a workout that is still open.
+ * @param workout - The workout
+ * @returns Its exercise's entry and its place, or null when everything is done
+ */
+export const nextOpenSet = (workout: Workout): { exerciseId: string; set: number } | null => {
+    for (const exercise of workout.exercises) {
+        const set = exercise.sets.findIndex(({ at }) => at === null);
+        if (set >= 0) return { exerciseId: exercise.id, set };
+    }
+    return null;
+};
+
+/**
  * The workout with one set more at an exercise, like its last one; both sides of it, where they are done apart.
  * @param workout - The workout
  * @param exerciseId - The exercise's entry in it

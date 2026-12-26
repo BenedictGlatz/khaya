@@ -63,14 +63,13 @@ const ExerciseBrowser = ({ catalogue, place, onPlace, onNewSport, picking, onOpe
     const behind = (of: ExercisePlace): Exercise[] => catalogue.filter(exercise => placeOf(exercise) === of);
     const found = (place ? behind(place) : catalogue).filter(exercise => matchesSearch(exercise.name, search));
 
-    // Rows of three; what is missing in the last one stays empty, so that its tiles are as wide as the others.
+    // Rows of three in columns of the same width, whatever padding a tile has; what is missing in the last row stays empty.
     const renderGrid = (tiles: readonly ReactElement[]): ReactElement[] =>
         Array.from({ length: Math.ceil(tiles.length / COLUMNS) }, (_, row) => {
             const inRow = tiles.slice(row * COLUMNS, (row + 1) * COLUMNS);
             return (
                 <View key={row} style={styles.tiles}>
-                    {inRow}
-                    {Array.from({ length: COLUMNS - inRow.length }, (_empty, column) => <View key={`empty-${column}`} style={styles.empty} />)}
+                    {Array.from({ length: COLUMNS }, (_column, column) => <View key={column} style={styles.column}>{inRow[column]}</View>)}
                 </View>
             );
         });
@@ -121,8 +120,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     container: { gap: 14 },
     section: { gap: 10 },
     tiles: { flexDirection: 'row', gap: 10 },
-    empty: { flex: 1 },
-    newSport: { flex: 1, minHeight: 124, borderRadius: LIST_ITEM_RADIUS, borderWidth: SMALL_EDGE_WIDTH, borderStyle: 'dashed', borderColor: colors.textMuted, alignItems: 'center', justifyContent: 'center', gap: 8 },
+    column: { flex: 1 },
+    newSport: { flexGrow: 1, minHeight: 124, borderRadius: LIST_ITEM_RADIUS, borderWidth: SMALL_EDGE_WIDTH, borderStyle: 'dashed', borderColor: colors.textMuted, alignItems: 'center', justifyContent: 'center', gap: 8 },
     newSportText: { ...TEXT.link, color: colors.primaryText },
     found: { paddingHorizontal: 16, paddingVertical: 2 },
     noMatch: { ...TEXT.secondary, color: colors.textSecondary, textAlign: 'center', padding: 32 },

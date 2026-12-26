@@ -20,7 +20,6 @@ import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
 import { CARD_GAP, MIN_TOUCH_TARGET, PAGE_PADDING } from '@theme/surfaces';
 import { TEXT } from '@theme/typography';
-import ExerciseLibrarySheet from '../ExerciseLibrarySheet';
 import PlanSheet from '../PlanSheet';
 import type { PlanPlace } from '../PlanSheet';
 import TrainingOverview from '../TrainingOverview';
@@ -39,7 +38,6 @@ const TrainingScreen = ({ navigation, route }: RootScreenProps<'Training'>): Rea
     const { t } = useTranslations(strings);
     const training = useTraining();
     const { active } = training;
-    const [libraryOpen, setLibraryOpen] = useState(false);
     const [setsOpen, setSetsOpen] = useState(false);
     // Where the plan's sheet is. It stays while the sheet slides away, so its content does not vanish mid-slide.
     const [planPlace, setPlanPlace] = useState<PlanPlace>({ step: 'plan' });
@@ -95,7 +93,7 @@ const TrainingScreen = ({ navigation, route }: RootScreenProps<'Training'>): Rea
                         </Pressable>
                     ) : null}
                 >
-                    <Button compact variant="secondary" title={t('exercises')} onPress={() => setLibraryOpen(true)} style={styles.exercises} testID="training-exercises" />
+                    <Button compact variant="secondary" title={t('exercises')} onPress={() => navigation.navigate('Exercises')} style={styles.exercises} testID="training-exercises" />
                 </ScreenHeader>
 
                 {training.loaded && !active ? (
@@ -156,14 +154,6 @@ const TrainingScreen = ({ navigation, route }: RootScreenProps<'Training'>): Rea
                     </ScrollView>
                 ) : null}
             </PageSheet>
-            <ExerciseLibrarySheet
-                visible={libraryOpen}
-                catalogue={training.catalogue}
-                workouts={training.workouts}
-                onSave={exercise => orWarn(training.storeExercise(exercise))}
-                onRemove={exercise => orWarn(exercise.origin === 'own' ? training.removeExercise(exercise.id) : training.resetExercise(exercise.id))}
-                onClose={() => setLibraryOpen(false)}
-            />
             <TopFade />
         </SafeAreaView>
     );

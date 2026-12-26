@@ -2,7 +2,7 @@ import React from 'react';
 import type { ComponentProps } from 'react';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { deleteWorkout, loadWorkouts, saveWorkout } from '@core/storage';
-import type { Workout } from '@core/training';
+import type { LoggedSet, Workout } from '@core/training';
 import { setAlertPresenter } from '@core/utils/confirmAlert';
 import type { AlertRequest } from '@core/utils/confirmAlert';
 import { ThemeProvider } from '@theme/ThemeContext';
@@ -87,6 +87,29 @@ describe('WorkoutScreen', () => {
         expect(getByTestId('progress-caption-kg')).toBeTruthy();
         fireEvent.press(getByTestId('progress-reps'));
         expect(getByTestId('progress-caption-reps')).toBeTruthy();
+    });
+
+    it('ticks a stretch off by side, or lets the timer do it (#512)', async () => {
+        const sides = (seconds?: number): LoggedSet[] => (['left', 'right'] as const).map(side => ({ kg: null, reps: seconds ? 0 : 12, at: null, side, ...(seconds ? { seconds } : {}) }));
+        jest.mocked(loadWorkouts).mockResolvedValue([{ ...workout, exercises: [
+            { id: 'e1', exerciseId: 'legSwings', name: 'Leg swings', rest: 10, sets: sides() },
+            { id: 'e2', exerciseId: 'hipFlexorStretch', name: 'Hip flexor', rest: 10, measure: 'holds', sets: sides(20) },
+        ] }]);
+        const { findByTestId, getByTestId, queryByTestId } = open();
+        const swing = await findByTestId('workout-legSwings-1-done');
+        await act(async () => { fireEvent.press(swing); });
+        expect(lastSaved()?.exercises[0]?.sets.map(set => set.at)).toEqual([60, null]);
+        // Only what goes by time has a timer, and only a strength workout a bin.
+        expect(queryByTestId('workout-legSwings-timer')).toBeNull();
+        expect(queryByTestId('workout-discard')).toBeNull();
+        fireEvent.press(getByTestId('workout-hipFlexorStretch-timer'));
+        expect(queryByTestId('rest-bar')).toBeNull();
+        await act(async () => { jest.advanceTimersByTime(20_100); });
+        expect(lastSaved()?.exercises[1]?.sets.map(set => set.at)).toEqual([80, null]);
+        fireEvent.press(getByTestId('timer-close'));
+        // The timer goes on where it was left: with the first side still open.
+        fireEvent.press(getByTestId('workout-hipFlexorStretch-timer'));
+        expect(getByTestId('timer-place')).toHaveTextContent(/rightSide/);
     });
 
     it('goes back when no workout is under way', async () => {

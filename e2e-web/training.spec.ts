@@ -86,14 +86,15 @@ test('an example plan is added in the settings, and its days and exercises are c
 
     // An exercise: the push-ups count half for the chest.
     await page.getByTestId('training-exercises').click();
-    await settled(page.getByTestId('exercise-filter-chest'));
-    await page.getByTestId('exercise-filter-chest').click();
+    await settled(page.getByTestId('exercise-tile-chest'));
+    await page.getByTestId('exercise-tile-chest').click();
     await page.getByTestId('exercise-pushups').click();
     for (let tap = 0; tap < 5; tap++) await page.getByTestId('share-chest-less').click();
     await page.getByTestId('exercise-form-back').click();
     await expect(page.getByTestId('exercise-form')).toHaveCount(0);
-    await page.getByTestId('exercise-library-close').click();
-    await expect(page.getByTestId('exercise-library')).toHaveCount(0);
+    await page.getByTestId('exercises-back').click();
+    await page.getByTestId('exercises-back').click();
+    await expect(page.getByTestId('screen-exercises')).toHaveCount(0);
     await expectChestSets(page, '15.3 + 2');
 
     await page.reload();
@@ -150,12 +151,13 @@ test('a day is trained: weights entered, sets ticked off, left and gone on with,
     await page.getByTestId('calendar-back').click();
     await expect(page.getByTestId('screen-training-calendar')).toHaveCount(0);
     await page.getByTestId('training-exercises').click();
-    await settled(page.getByTestId('exercise-butterfly'));
+    await settled(page.getByTestId('exercise-search'));
+    await page.getByTestId('exercise-search').fill('butterfly');
     await page.getByTestId('exercise-butterfly').click();
     await expect(page.getByTestId('progress-best')).toContainText('42.5 kg');
     await page.getByTestId('exercise-form-back').click();
-    await page.getByTestId('exercise-library-close').click();
-    await expect(page.getByTestId('exercise-library')).toHaveCount(0);
+    await page.getByTestId('exercises-back').click();
+    await expect(page.getByTestId('screen-exercises')).toHaveCount(0);
 
     // The next workout knows the last one.
     await openPlannedDay(page, 3);
@@ -196,7 +198,6 @@ test('a boxing day: a sport and an exercise of one\'s own, minutes and rounds, a
     await page.getByTestId('exercise-name').fill('Wall');
     await page.getByTestId('exercise-sport-').click();
     await page.getByTestId('exercise-sport-name').fill('Climbing');
-    await testInfo.attach('own-sport', { body: await page.screenshot(), contentType: 'image/png' });
     await page.getByTestId('exercise-save').click();
     await expect(page.getByTestId('exercise-form')).toHaveCount(0);
     await expect(page.getByTestId('plan-title')).toHaveText('Climbing');
@@ -208,7 +209,6 @@ test('a boxing day: a sport and an exercise of one\'s own, minutes and rounds, a
     await page.getByTestId('planned-heavyBag').click();
     for (let tap = 0; tap < 3; tap++) await page.getByTestId('planned-sets-more').click();
     await expect(page.getByTestId('planned-heavyBag')).toContainText('6 × 3 min');
-    await testInfo.attach('rounds', { body: await page.screenshot(), contentType: 'image/png' });
 
     await page.getByTestId('day-start').click();
     await settled(page.getByTestId('workout-heavyBag-all'));

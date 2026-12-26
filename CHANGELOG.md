@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Training: a timer for stretches and boxing rounds. It runs through every side, set and rest, counts the last three seconds aloud, ticks off what is done and keeps the screen on; pause it, or go back and on. Stretching has cards of its own with a button for each side (#512).
+- Training: all exercises have a page of their own, behind tiles with the muscles drawn in; stretches are sorted by where they stretch. A stretch of your own gets an area, time or repetitions, and *each side* (#512).
 - Training: the plan has a sheet of its own in four steps. Copy, rename and delete plans; put up to four trainings on a weekday, or lay them in a rhythm drawn as a loop, sorted by a grip; open an exercise in place with large fields, by reps or by time; and add exercises from tiles with the muscles drawn on them (#511).
 - Training: a calendar behind the week, month by month by arrow or swipe. It shows the days done, partly done, missed and at rest, judged by the plan of that time; tap a day to see its trainings, log a missed one or open its log. It replaces the list of last workouts (#510).
 - Training: up to four trainings can share a day, *Stretching* is a sport with 12 stretches, and exercises can be measured in seconds. Claude plans all of it: several trainings a day, planks and stretches by time, once per side (#508).
