@@ -31,6 +31,8 @@ export type RootStackParamList = {
     Settings: { page?: SettingsPage } | undefined;
     /** Every weigh-in, to correct or delete (#259); opened from the weight card on Start. */
     WeightLog: undefined;
+    /** How each day of a month went by the training plan (#510); opened from the week on Training. */
+    TrainingCalendar: undefined;
     /** The workout under way (ADR 0054); started from a training day. */
     Workout: undefined;
 };

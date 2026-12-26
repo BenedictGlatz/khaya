@@ -184,7 +184,7 @@ test('a one-off meal counts towards the day but not the shopping list', async ({
 test('a swipe on the row of days turns the week, the arrows too', async ({ page }) => {
     await openApp(page);
     await openTab(page, 'planner', 'screen-diet');
-    const days = page.getByTestId('week-page-current');
+    const days = page.getByTestId('swipe-page-current');
     const thisWeek = await days.textContent() ?? '';
 
     await swipe(page, page.getByTestId('week-swipe-area'), -200, { from: 0.8 });

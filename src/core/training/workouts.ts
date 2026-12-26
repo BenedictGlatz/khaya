@@ -313,13 +313,6 @@ export const bestSetOf = (points: readonly ProgressPoint[]): BestSet | null => {
 };
 
 /**
- * The workouts that are over, for looking back at them.
- * @param workouts - Every workout, the oldest first
- * @returns The ended ones, the latest first
- */
-export const pastWorkouts = (workouts: readonly Workout[]): Workout[] => workouts.filter(workout => workout.endedAt !== null).reverse();
-
-/**
  * How long a workout took, from its start to its last set.
  * @param workout - The workout
  * @returns Whole minutes, at least 1; 0 while it is under way, or when it was logged with one tap
@@ -341,17 +334,19 @@ export const mainMetric = (points: readonly ProgressPoint[]): ProgressMetric => 
 /**
  * What was done in a workout.
  * @param workout - The workout
- * @returns The confirmed sets, holds among them, and the minutes of sessions and rounds
+ * @returns The confirmed sets, holds among them, the rounds, and the minutes of sessions and rounds
  */
-export const doneAmounts = (workout: Workout): { sets: number; minutes: number } => {
+export const doneAmounts = (workout: Workout): { sets: number; rounds: number; minutes: number } => {
     let sets = 0;
+    let rounds = 0;
     let seconds = 0;
     for (const exercise of workout.exercises) {
+        if (exercise.measure === 'rounds') rounds += exercise.sets.filter(isDone).length;
         for (const set of exercise.sets.filter(isDone)) {
             if (exercise.measure === 'holds' || !isTimed(set)) sets += set.side ? 0.5 : 1;
             else seconds += set.seconds ?? 0;
         }
     }
     // Both sides of a set make one; one side alone still counts as done.
-    return { sets: Math.ceil(sets), minutes: toMinutes(seconds) };
+    return { sets: Math.ceil(sets), rounds, minutes: toMinutes(seconds) };
 };

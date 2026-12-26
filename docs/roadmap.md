@@ -197,7 +197,7 @@ Goal: plan and log workouts next to the meals (#447,
   [ADR 0062](adr/0062-the-training-card-says-what-today-is.md)).
 - ⏳ The training pages in a design of their own, with several trainings a day, stretching, a calendar and a timer: the data
   behind it is done (#508, [ADR 0064](adr/0064-up-to-four-trainings-a-day.md), [ADR 0065](adr/0065-stretching-and-sets-by-time.md),
-  [ADR 0066](adr/0066-the-calendar-goes-by-the-plan-of-that-day.md)), so is the page with the tree (#509); the other pages follow (#510–#513).
+  [ADR 0066](adr/0066-the-calendar-goes-by-the-plan-of-that-day.md)), so are the page with the tree (#509) and the calendar (#510); the other pages follow (#511–#513).
 - ✅ Cardio in minutes, boxing in rounds and sports of one's own (#501, [ADR 0063](adr/0063-sports-and-exercises-by-time.md)).
 
 Done when: a week is planned and logged in the app, without the spreadsheet.

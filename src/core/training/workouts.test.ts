@@ -1,7 +1,7 @@
 import { formatRest, restOf, suggestedRest } from './rest';
 import type { TrainingDay, Workout } from './types';
 import {
-    asQuickWorkout, bestSetOf, countDoneSets, finishWorkout, lastSetsOf, mainMetric, openWorkoutOf, pastWorkouts, progressOf, restEndsAt, startWorkout, withSetAdded, withSetChanged, withSetRemoved, withSetToggled, workoutMinutes,
+    asQuickWorkout, bestSetOf, countDoneSets, finishWorkout, lastSetsOf, mainMetric, openWorkoutOf, progressOf, restEndsAt, startWorkout, withSetAdded, withSetChanged, withSetRemoved, withSetToggled, workoutMinutes,
 } from './workouts';
 
 const START = new Date(2026, 11, 23, 18, 0);
@@ -107,10 +107,8 @@ describe('looking back', () => {
         expect(bestOf()).toBeNull();
     });
 
-    it('lists what is over, the latest first, with its length', () => {
+    it('tells how long a workout took', () => {
         const first = past('2026-12-01', 60, [8]);
-        const second = past('2026-12-08', 60, [8]);
-        expect(pastWorkouts([first, second, start()]).map(workout => workout.id)).toEqual(['2026-12-08', '2026-12-01']);
         expect(workoutMinutes(first)).toBe(60);
         expect(workoutMinutes({ startedAt: first.startedAt, endedAt: first.startedAt })).toBe(1);
         expect(workoutMinutes(start())).toBe(0);

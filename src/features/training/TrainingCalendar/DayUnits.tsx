@@ -13,6 +13,20 @@ import { useCalendarWords } from './useCalendarWords';
 
 const TICK_SIZE = 30;
 
+/** A training of the day, with its workout once it is done. */
+interface Entry {
+    id: string;
+    name: string;
+    workout: Workout | null;
+}
+
+/** A training of the day, with its workout once it is done. */
+interface Entry {
+    id: string;
+    name: string;
+    workout: Workout | null;
+}
+
 /** Props of {@link DayUnits}. */
 export interface DayUnitsProps {
     day: CalendarDay;
@@ -34,39 +48,49 @@ const DayUnits = ({ day, summaryOf, onOpen, onLog, canLog }: DayUnitsProps): Rea
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const words = useCalendarWords();
-    const entries = [
+    const entries: Entry[] = [
         ...day.units.map(({ day: { id, name }, workout }) => ({ id, name: workout?.dayName ?? name, workout })),
         ...day.extra.map(workout => ({ id: workout.id, name: workout.dayName, workout })),
     ];
     const isPast = day.status === 'missed' || day.status === 'part';
+    const renderWords = ({ name, workout }: Entry): ReactElement => (
+        <>
+            <View style={[styles.tick, workout ? styles.done : styles.missed]}>
+                {workout ? <CheckIcon color={colors.onPrimary} size={17} strokeWidth={3.2} /> : null}
+            </View>
+            <View style={styles.words}>
+                <Text style={styles.name}>{name}</Text>
+                <Text style={styles.summary}>{workout ? summaryOf(workout) : words.t(isPast && !day.isToday ? 'missed' : 'notYet')}</Text>
+            </View>
+        </>
+    );
     return (
         <View style={styles.section}>
             <Text style={styles.heading} accessibilityRole="header">{words.day(day.date)}</Text>
             <Card style={styles.card}>
                 {entries.length === 0 ? <Text style={[styles.summary, styles.nothing]}>{words.t(day.status === 'rest' ? 'rest' : 'nothing')}</Text> : null}
-                {entries.map(({ id, name, workout }, index) => (
-                    <Pressable
-                        key={workout?.id ?? id}
-                        style={[styles.row, index > 0 ? styles.divider : null]}
-                        onPress={workout ? () => onOpen(workout) : undefined}
-                        disabled={!workout}
-                        accessible={workout !== null}
-                        accessibilityRole={workout ? 'button' : undefined}
-                        testID={`calendar-unit-${index}`}
-                    >
-                        <View style={[styles.tick, workout ? styles.done : styles.missed]}>
-                            {workout ? <CheckIcon color={colors.onPrimary} size={17} strokeWidth={3.2} /> : null}
+                {entries.map((entry, index) => {
+                    const style = [styles.row, index > 0 ? styles.divider : null];
+                    const testID = `calendar-unit-${index}`;
+                    const { id, workout } = entry;
+                    if (workout) {
+                        return (
+                            <Pressable key={workout.id} style={style} onPress={() => onOpen(workout)} accessibilityRole="button" testID={testID}>
+                                {renderWords(entry)}
+                                <ChevronRightIcon color={colors.textMuted} size={20} strokeWidth={2.6} />
+                            </Pressable>
+                        );
+                    }
+                    // Not a disabled button: on the web that would disable the button inside it too.
+                    return (
+                        <View key={id} style={style} testID={testID}>
+                            {renderWords(entry)}
+                            {isPast && canLog(id) ? (
+                                <Button compact variant="secondary" title={words.t('logLater')} accessibilityHint={words.t('logLaterLabel', { name: entry.name })} onPress={() => onLog(id)} testID={`calendar-log-${index}`} />
+                            ) : null}
                         </View>
-                        <View style={styles.words}>
-                            <Text style={styles.name}>{name}</Text>
-                            <Text style={styles.summary}>{workout ? summaryOf(workout) : words.t(isPast && !day.isToday ? 'missed' : 'notYet')}</Text>
-                        </View>
-                        {workout ? <ChevronRightIcon color={colors.textMuted} size={20} strokeWidth={2.6} /> : null}
-                        {!workout && isPast && canLog(id) ? (
-                            <Button compact variant="secondary" title={words.t('logLater')} accessibilityHint={words.t('logLaterLabel', { name })} onPress={() => onLog(id)} testID={`calendar-log-${index}`} />
-                        ) : null}
-                    </Pressable>
-                ))}
+                    );
+                })}
             </Card>
         </View>
     );

@@ -1,72 +1,73 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React from 'react';
 import type { ReactElement } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Workout } from '@core/training';
 import { confirmAlert } from '@core/utils/confirmAlert';
 import { formatDayMonthYear, fromLocalISODate } from '@core/utils/dates';
 import BackButton from '@shared/BackButton';
+import Button from '@shared/Button';
+import Card from '@shared/Card';
 import PageSheet from '@shared/PageSheet';
 import ScreenHeader from '@shared/ScreenHeader';
+import { TrashIcon } from '@shared/icons';
 import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
-import { LIST_ITEM_GAP, PAGE_PADDING } from '@theme/surfaces';
+import { PAGE_PADDING } from '@theme/surfaces';
 import { TEXT } from '@theme/typography';
-import PastWorkoutCard from '../PastWorkoutCard';
+import { useTrainingWords } from '../useTrainingWords';
 import strings from './WorkoutLogSheet.i18n';
 
 /** Props of {@link WorkoutLogSheet}. */
 export interface WorkoutLogSheetProps {
     visible: boolean;
-    /** The workouts that are over, the latest first. */
-    workouts: Workout[];
-    /** The workout whose sets are shown, or null. */
-    openId: string | null;
-    onOpen: (id: string | null) => void;
+    /** The workout looked back at. */
+    workout: Workout | null;
     onDelete: (id: string) => void;
     onClose: () => void;
 }
 
 /**
- * Every past workout, the latest first; a tap shows its sets, where it can also be deleted.
+ * A workout that is over, with the sets of its exercises, where it can also be deleted.
  * @param props - Component props, see {@link WorkoutLogSheetProps}
  * @returns The sheet
  */
-const WorkoutLogSheet = ({ visible, workouts, openId, onOpen, onDelete, onClose }: WorkoutLogSheetProps): ReactElement => {
+const WorkoutLogSheet = ({ visible, workout, onDelete, onClose }: WorkoutLogSheetProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
+    const words = useTrainingWords();
 
-    const askToDelete = (workout: Workout): void => confirmAlert(
-        t('deleteTitle'),
-        t('deleteMessage', { name: workout.dayName, date: formatDayMonthYear(fromLocalISODate(workout.date)) }),
-        () => onDelete(workout.id), undefined, { icon: 'trash' },
+    const askToDelete = ({ id, dayName, date }: Workout): void => confirmAlert(
+        t('deleteTitle'), t('deleteMessage', { name: dayName, date: formatDayMonthYear(fromLocalISODate(date)) }), () => onDelete(id), undefined, { icon: 'trash' },
     );
-
     return (
         <PageSheet visible={visible} onClose={onClose}>
-            <View style={styles.container} testID="workout-log">
-                <View style={styles.header}>
-                    <ScreenHeader title={t('title')} leading={<BackButton onPress={onClose} testID="workout-log-close" />} />
-                </View>
-                <FlatList
-                    data={workouts}
-                    extraData={openId}
-                    keyExtractor={workout => workout.id}
-                    contentContainerStyle={styles.list}
-                    ListEmptyComponent={<Text style={styles.empty}>{t('empty')}</Text>}
-                    renderItem={({ item, index }) => (
-                        <PastWorkoutCard
-                            workout={item}
-                            open={item.id === openId}
-                            onPress={() => onOpen(item.id === openId ? null : item.id)}
-                            onDelete={() => askToDelete(item)}
-                            testID={`workout-log-${index + 1}`}
+            {workout ? (
+                <View style={styles.container} testID="workout-log">
+                    <View style={styles.header}>
+                        <ScreenHeader
+                            title={workout.dayName}
+                            subtitle={`${formatDayMonthYear(fromLocalISODate(workout.date))} · ${words.done(workout)}`}
+                            leading={<BackButton onPress={onClose} testID="workout-log-close" />}
                         />
-                    )}
-                />
-            </View>
+                    </View>
+                    <ScrollView contentContainerStyle={styles.content}>
+                        {workout.exercises.length > 0 ? (
+                            <Card style={styles.exercises} testID="workout-log-sets">
+                                {workout.exercises.map(exercise => (
+                                    <View key={exercise.id}>
+                                        <Text style={styles.exercise}>{exercise.name}</Text>
+                                        <Text style={styles.sets}>{words.loggedSets(exercise.sets.filter(set => set.at !== null), exercise.measure)}</Text>
+                                    </View>
+                                ))}
+                            </Card>
+                        ) : null}
+                        <Button variant="secondary" title={t('delete')} icon={<TrashIcon color={colors.errorText} size={18} />} onPress={() => askToDelete(workout)} testID="workout-log-delete" />
+                    </ScrollView>
+                </View>
+            ) : null}
         </PageSheet>
     );
 };
@@ -74,8 +75,10 @@ const WorkoutLogSheet = ({ visible, workouts, openId, onOpen, onDelete, onClose 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
     header: { paddingHorizontal: PAGE_PADDING, paddingTop: 16, paddingBottom: 12 },
-    list: { paddingHorizontal: PAGE_PADDING, paddingBottom: 40, gap: LIST_ITEM_GAP },
-    empty: { ...TEXT.secondary, color: colors.textMuted },
+    content: { paddingHorizontal: PAGE_PADDING, paddingBottom: 40, gap: 16 },
+    exercises: { gap: 12 },
+    exercise: { ...TEXT.link, color: colors.text },
+    sets: { ...TEXT.secondary, color: colors.textSecondary },
 });
 
 export default WorkoutLogSheet;

@@ -64,7 +64,7 @@ describe('logged by time', () => {
 
     it('is looked back at in minutes', () => {
         const done = asQuickWorkout(withSetChanged(start(), 'run', 0, { km: 5 }));
-        expect(doneAmounts(done)).toEqual({ sets: 2, minutes: 29 });
+        expect(doneAmounts(done)).toEqual({ sets: 2, rounds: 3, minutes: 29 });
         const points = progressOf([done], 'treadmill');
         expect(points[0]).toMatchObject({ minutes: 20, km: 5 });
         expect(mainMetric(points)).toBe('minutes');

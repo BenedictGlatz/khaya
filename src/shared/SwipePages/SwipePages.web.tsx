@@ -2,29 +2,29 @@ import React, { useRef } from 'react';
 import type { ReactElement } from 'react';
 import { PanResponder, StyleSheet, View } from 'react-native';
 import type { PanResponderGestureState } from 'react-native';
-import { WEEK_SWIPE_START_PX } from '@core/constants';
+import { PAGE_SWIPE_START_PX } from '@core/constants';
 import { usePauseTabSwipe } from '@navigation/usePauseTabSwipe';
-import { useWeekSlide } from './useWeekSlide';
-import WeekPages from './WeekPages';
-import type { WeekSwipeAreaProps } from './WeekSwipeArea.types';
+import { usePageSlide } from './usePageSlide';
+import PageRow from './PageRow';
+import type { SwipePagesProps } from './SwipePages.types';
 
 // A move that is more sideways than up or down, and far enough to be meant.
 const isSidewaysSwipe = (gesture: PanResponderGestureState): boolean =>
-    Math.abs(gesture.dx) > WEEK_SWIPE_START_PX && Math.abs(gesture.dx) > Math.abs(gesture.dy);
+    Math.abs(gesture.dx) > PAGE_SWIPE_START_PX && Math.abs(gesture.dx) > Math.abs(gesture.dy);
 
 /**
- * The planner's date area on the web, where a sideways swipe turns the week
+ * An area on the web where a sideways swipe turns the page
  * (left: next, right: previous) instead of the tab. The web's tab pager is a
  * pan responder too, the outer one, so it would take any sideways move first:
  * while a finger is on the area, its swiping pauses. Taps on the controls inside work as before; a swipe
- * that starts on one turns the week without pressing it. Only the day row
- * slides: the neighbouring week comes in beside it under the finger, like the tabs.
- * @param props - Component props, see WeekSwipeAreaProps in WeekSwipeArea.types.ts
- * @returns The area around the date controls
+ * that starts on one turns the page without pressing it. The
+ * neighbouring page comes in beside the one shown under the finger, like the tabs.
+ * @param props - Component props, see SwipePagesProps in SwipePages.types.ts
+ * @returns The area with the page shown
  */
-const WeekSwipeArea = ({ onPrevious, onNext, weekKey, renderWeek }: WeekSwipeAreaProps): ReactElement => {
+const SwipePages = ({ onPrevious, onNext, pageKey, renderPage, isClipped = true, testID }: SwipePagesProps): ReactElement => {
     const tabSwipe = usePauseTabSwipe();
-    const slide = useWeekSlide(onPrevious, onNext, weekKey);
+    const slide = usePageSlide(onPrevious, onNext, pageKey);
 
     // The responder is made once; the latest callbacks are read through a ref.
     const latest = useRef({ slide, resumeTabSwipe: tabSwipe.resume });
@@ -46,22 +46,22 @@ const WeekSwipeArea = ({ onPrevious, onNext, weekKey, renderWeek }: WeekSwipeAre
 
     return (
         <View
-            testID="week-swipe-area"
+            testID={testID}
             onTouchStart={tabSwipe.pause}
             onTouchEnd={tabSwipe.resume}
             onTouchCancel={tabSwipe.resume}
             onLayout={slide.onLayout}
-            style={styles.clip}
+            style={isClipped ? styles.clip : null}
             {...swipe.panHandlers}
         >
-            <WeekPages slide={slide} renderWeek={renderWeek} />
+            <PageRow slide={slide} renderPage={renderPage} />
         </View>
     );
 };
 
-// The neighbouring weeks lie outside the area and are cut off at its edges.
+// The neighbouring pages lie outside the area and are cut off at its edges.
 const styles = StyleSheet.create({
     clip: { overflow: 'hidden' },
 });
 
-export default WeekSwipeArea;
+export default SwipePages;

@@ -161,13 +161,13 @@ export const PORTION_MIN = 0.1;
 export const PORTION_SLIDER_MAX = 3;
 
 /** Pixels a finger moves sideways on the planner's week bar before it counts as swiping the week. */
-export const WEEK_SWIPE_START_PX = 10;
+export const PAGE_SWIPE_START_PX = 10;
 
 /** Pixels a swipe on the week bar must travel to change the week, unless it is a flick. */
-export const WEEK_SWIPE_DISTANCE_PX = 40;
+export const PAGE_SWIPE_DISTANCE_PX = 40;
 
 /** Speed, in pixels per millisecond, at which a shorter swipe on the week bar still changes the week. */
-export const WEEK_SWIPE_FLICK_SPEED = 0.3;
+export const PAGE_SWIPE_FLICK_SPEED = 0.3;
 
 /** Height of the band at a sheet's top (its grip and header) where a swipe down to close it starts. */
 export const SHEET_DRAG_ZONE_PX = 96;
@@ -194,16 +194,16 @@ export const SHEET_SLIDE_OUT_MS = 180;
  * Pixels (dp) sideways after which the native week swipe takes the move. Below
  * Android's touch slop (8 dp), where the tab pager would take it otherwise.
  */
-export const WEEK_SWIPE_START_NATIVE_PX = 6;
+export const PAGE_SWIPE_START_NATIVE_PX = 6;
 
 /** Pixels (dp) up or down after which the native week swipe lets go, so the screen scrolls. */
-export const WEEK_SWIPE_VERTICAL_FAIL_PX = 12;
+export const PAGE_SWIPE_VERTICAL_FAIL_PX = 12;
 
 /** Milliseconds in a second: gesture handler speeds are per second, the week swipe's per millisecond. */
 export const MS_PER_SECOND = 1000;
 
 /** How long the planner's dates take to slide out, and the new week's to slide in (ms). */
-export const WEEK_SLIDE_DURATION_MS = 180;
+export const PAGE_SLIDE_DURATION_MS = 180;
 
 /**
  * The longest the notes for Claude may be (Settings → Claude). Claude gets them

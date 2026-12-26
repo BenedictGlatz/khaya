@@ -52,7 +52,7 @@ describe('sides', () => {
         expect(workout.exercises[0]?.sets.map(set => set.side)).toEqual(['left', 'right', 'left', 'right']);
         expect(withSetAdded(workout, 'swings').exercises[1]?.sets).toHaveLength(6);
         expect(withSetRemoved(workout, 'swings').exercises[1]?.sets).toHaveLength(2);
-        expect(doneAmounts(asQuickWorkout(workout))).toEqual({ sets: 4, minutes: 0 });
+        expect(doneAmounts(asQuickWorkout(workout))).toEqual({ sets: 4, rounds: 0, minutes: 0 });
     });
 
     it('are one set again next time, and progress in seconds', () => {
