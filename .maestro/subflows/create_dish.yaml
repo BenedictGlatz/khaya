@@ -77,6 +77,10 @@ appId: com.fitfuel.mobile
 - scrollUntilVisible:
     element: ${NAME}
 - tapOn: ${NAME}
+- scrollUntilVisible:
+    element:
+      id: "dish-line-grams-.*"
+    centerElement: true
 # The tap selects the 100 g the line starts with; typing replaces them.
 - tapOn:
     id: "dish-line-grams-.*"

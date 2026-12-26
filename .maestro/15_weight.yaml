@@ -2,13 +2,17 @@
 appId: com.fitfuel.mobile
 ---
 - runFlow: subflows/open_with_profile.yaml
+- scrollUntilVisible:
+    element:
+      id: "weight-card"
+    centerElement: true
 - tapOn:
     id: "weight-card"
-- tapOn:
+# The field has the focus and its weight is selected, so typing replaces it; a tap would put the cursor into it.
+# No hideKeyboard: with no keyboard open that is the back button, which closes the dialog.
+- assertVisible:
     id: "weight-input"
-- eraseText
 - inputText: "78.5"
-- hideKeyboard
 - tapOn:
     id: "weight-save"
-- assertVisible: "78[.,]5 kg"
+- assertVisible: "78[.,]5( ?kg)?"

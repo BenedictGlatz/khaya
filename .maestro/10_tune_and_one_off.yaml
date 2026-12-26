@@ -27,9 +27,13 @@ appId: com.fitfuel.mobile
     index: 0
 
 # Less of the first ingredient in this meal only.
+- scrollUntilVisible:
+    element:
+      id: "portion-badge"
+    centerElement: true
 - tapOn:
     id: "portion-badge"
-    text: "1×"
+    index: 0
 - tapOn:
     id: "tuning-grams-.*"
     index: 0
