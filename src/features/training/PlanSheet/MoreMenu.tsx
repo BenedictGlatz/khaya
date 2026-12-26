@@ -1,14 +1,14 @@
 import React from 'react';
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { CopyIcon, PencilIcon, TrashIcon } from '@shared/icons';
+import { CopyIcon, PencilIcon, PlayIcon, TrashIcon } from '@shared/icons';
 import IconButton from '@shared/IconButton';
 import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
 import { MIN_TOUCH_TARGET } from '@theme/surfaces';
 import PopupMenu, { useMenuAnchor } from '../PopupMenu';
 import type { MenuEntry } from '../PopupMenu';
-import { MoreIcon, PlayIcon } from '../TrainingIcons';
+import { MoreIcon } from '../TrainingIcons';
 import strings from './PlanSheet.i18n';
 
 const MENU_WIDTH = 210;

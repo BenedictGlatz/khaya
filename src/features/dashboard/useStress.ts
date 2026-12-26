@@ -12,12 +12,12 @@ export type StressWeek = 'previous' | 'current';
 export interface StressState {
     /** The seven days of each week, from the weekday the user's weeks start on. */
     weeks: Record<StressWeek, ISODate[]>;
-    /** The level of each of those days that has one. */
+    /** The level of each of those days that was rated; read one with `stressOn`. */
     levels: Partial<Record<ISODate, StressLevel>>;
     /** Reads the levels again. */
     reload: () => Promise<void>;
-    /** Sets one level for some days, or clears it with null, and saves it at once. */
-    setLevel: (dates: readonly ISODate[], level: StressLevel | null) => void;
+    /** Sets one level for some days and saves it at once. */
+    setLevel: (dates: readonly ISODate[], level: StressLevel) => void;
 }
 
 // The days of a week, counted in weeks from the one that starts on a day.
@@ -45,12 +45,11 @@ export const useStress = (today: ISODate, weekStartDay: number): StressState => 
         setLevels(await loadStressLevels([...weekFrom(firstDay, -1), ...weekFrom(firstDay, 0)]));
     }, [firstDay]);
 
-    const setLevel = (dates: readonly ISODate[], level: StressLevel | null): void => {
+    const setLevel = (dates: readonly ISODate[], level: StressLevel): void => {
         setLevels(current => {
             const next = { ...current };
             for (const date of dates) {
-                if (level === null) delete next[date];
-                else next[date] = level;
+                next[date] = level;
             }
             return next;
         });

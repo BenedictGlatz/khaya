@@ -2,7 +2,7 @@ import React from 'react';
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
-import { PlayIcon } from '../TrainingIcons';
+import { PlayIcon } from '@shared/icons';
 
 const SIZE = 48;
 

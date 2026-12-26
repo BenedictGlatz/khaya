@@ -24,7 +24,8 @@ makes the weight look too high in every phase, so a tracker would wrongly cut ca
 - **Step:** (pace − trend) × 7700 / 7 kcal a day, rounded to 10. Differences under 50 kcal are
   noise. A step is at most ±150 kcal, at most once every 7 days, and the total is at most
   ±800 kcal. A turned-down suggestion waits 7 days too.
-- **Stress:** if the rated days of the last week average 4 or more, the target is not lowered.
+- **Stress:** if the last seven days average 4 or more, the target is not lowered. A day that was not
+  rated counts as 3, so that only unusual days need a tap (2026-12-26; before, only rated days counted).
   Raising it stays allowed, since the water hides a too-fast loss rather than faking one.
 - **Applying it:** the change is its own value (`adjustment`, tied to its phase), added to the
   manual offset before the 1200 kcal floor. Switching the phase (on Start, or through Claude's

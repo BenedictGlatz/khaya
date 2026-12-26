@@ -19,15 +19,14 @@ describe('the small tiles of Start', () => {
         expect(onPress).toHaveBeenCalledTimes(1);
     });
 
-    it('names today\'s stress, or asks for it', () => {
+    it('names today\'s stress', () => {
         expect(renderTile(<StressTile level={4} onChange={jest.fn()} onPress={jest.fn()} />).getByText('StressScale:level_4')).toBeTruthy();
-        expect(renderTile(<StressTile level={null} onChange={jest.fn()} onPress={jest.fn()} />).getByText('CompactCards:rate')).toBeTruthy();
     });
 
     it('sets the stress with a dot, and opens the week beside them (#432)', () => {
         const onChange = jest.fn();
         const onPress = jest.fn();
-        const { getByTestId } = renderTile(<StressTile level={null} onChange={onChange} onPress={onPress} />);
+        const { getByTestId } = renderTile(<StressTile level={3} onChange={onChange} onPress={onPress} />);
         fireEvent.press(getByTestId('stress-dot-2'));
         expect(onChange).toHaveBeenCalledWith(2);
         expect(onPress).not.toHaveBeenCalled();

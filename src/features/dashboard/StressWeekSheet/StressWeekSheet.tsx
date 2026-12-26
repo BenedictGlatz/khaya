@@ -9,6 +9,7 @@ import { PAGE_PADDING } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
 import type { ISODate } from '@core/storage/types';
 import { WEEKDAY_KEYS, fromLocalISODate } from '@core/utils/dates';
+import { stressOn } from '@core/utils/stress';
 import type { StressLevel } from '@core/utils/stress';
 import BottomSheet from '@shared/BottomSheet';
 import SegmentedControl from '@shared/SegmentedControl';
@@ -25,8 +26,8 @@ export interface StressWeekSheetProps {
     weeks: Record<StressWeek, readonly ISODate[]>;
     today: ISODate;
     levels: Partial<Record<ISODate, StressLevel>>;
-    /** Sets one level for some days, or clears it with null. */
-    onChange: (dates: readonly ISODate[], level: StressLevel | null) => void;
+    /** Sets one level for some days. */
+    onChange: (dates: readonly ISODate[], level: StressLevel) => void;
     onClose: () => void;
 }
 
@@ -45,8 +46,8 @@ const StressWeekSheet = ({ visible, weeks, today, levels, onChange, onClose }: S
     const days = weeks[week].filter(day => day <= today);
 
     // The week's level shows only while every day has the same one.
-    const firstLevel = days[0] ? levels[days[0]] ?? null : null;
-    const weekLevel = days.every(day => (levels[day] ?? null) === firstLevel) ? firstLevel : null;
+    const firstLevel = days[0] ? stressOn(levels, days[0]) : null;
+    const weekLevel = days.every(day => stressOn(levels, day) === firstLevel) ? firstLevel : null;
 
     const dayName = (date: ISODate): string => {
         if (date === today) return t('today');
@@ -74,7 +75,7 @@ const StressWeekSheet = ({ visible, weeks, today, levels, onChange, onClose }: S
                     <View key={date} style={styles.row}>
                         <Text style={styles.dayLabel}>{dayName(date)}</Text>
                         <StressScale
-                            level={levels[date] ?? null}
+                            level={stressOn(levels, date)}
                             onChange={level => onChange([date], level)}
                             small
                             testID={`stress-day-${date}`}

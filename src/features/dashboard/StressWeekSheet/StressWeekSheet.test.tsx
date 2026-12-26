@@ -38,6 +38,13 @@ describe('StressWeekSheet', () => {
         expect(onChange).toHaveBeenLastCalledWith(LAST_WEEK, 4);
     });
 
+    it('counts a day that was not rated as 3', () => {
+        const { getByTestId } = renderSheet({ '2026-12-20': 5 });
+        expect(getByTestId('stress-day-2026-12-19-3').props.accessibilityState).toEqual({ checked: true });
+        expect(getByTestId('stress-day-2026-12-20-3').props.accessibilityState).toEqual({ checked: false });
+        expect(renderSheet({}).getByTestId('stress-all-3').props.accessibilityState).toEqual({ checked: true });
+    });
+
     it('shows the week\'s level only while every day has it', () => {
         const allFour = Object.fromEntries(PASSED.map(day => [day, 4 as const]));
         expect(renderSheet(allFour).getByTestId('stress-all-4').props.accessibilityState).toEqual({ checked: true });

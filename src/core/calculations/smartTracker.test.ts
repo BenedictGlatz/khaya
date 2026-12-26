@@ -138,9 +138,12 @@ describe('suggestTrackerChange', () => {
     });
 
     it('does not lower the target after a stressful week, but would still raise it (#317)', () => {
-        const stressful = { [TODAY]: 5 as const, '2026-12-19': 4 as const, '2026-12-18': 4 as const };
+        // Five days at 5 and two that were not rated, which count as 3: 4.4 on average.
+        const stressful = Object.fromEntries([TODAY, '2026-12-19', '2026-12-18', '2026-12-17', '2026-12-16'].map(day => [day, 5 as const]));
         expect(suggestTrackerChange(input({ stress: stressful }))).toMatchObject({ kind: 'stress' });
         expect(suggestTrackerChange(input({ phase: 'bulk', history: historyMoving(0.1), stress: stressful }))).toMatchObject({ kind: 'change' });
+        // One stressful day among ordinary ones does not make a stressful week.
+        expect(suggestTrackerChange(input({ stress: { [TODAY]: 5 } }))).toMatchObject({ kind: 'change' });
     });
 });
 

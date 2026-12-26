@@ -1,7 +1,7 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React from 'react';
 import type { ReactElement } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import TrainingToday from '@features/dashboard/TrainingToday';
 import { useTodaysTraining } from '@features/dashboard/useTodaysTraining';
@@ -20,7 +20,8 @@ export type TrainingCardProps = TodaysTrainingProps;
 
 /**
  * Start's optional training card (#481): what the plan in use has for today, with a button
- * that opens it or goes on with the workout under way, and small ones to say that it is done or left out.
+ * that starts it or goes on with the workout under way, and small ones to say that it is done or left out.
+ * A tap on its name opens the Training tab.
  * @param props - Component props, see {@link TrainingCardProps}
  * @returns The card
  */
@@ -34,10 +35,10 @@ const TrainingCard = (props: TrainingCardProps): ReactElement => {
         <View testID="training-card">
             <SectionHeader title={t('title')} actionLabel={t('toPlan')} onAction={() => navigation.navigate('Training')} actionTestID="training-card-plan" />
             <Card style={styles.card}>
-                <View>
+                <Pressable onPress={training?.openTab} accessibilityRole="button" testID="training-card-tab">
                     <Text style={styles.name} testID="training-card-name">{training?.value ?? ''}</Text>
                     <Text style={[styles.note, training?.isDone ? styles.done : null]} testID="training-card-note">{training?.note ?? ''}</Text>
-                </View>
+                </Pressable>
                 {training ? <TrainingToday training={training} /> : null}
             </Card>
         </View>

@@ -1,6 +1,6 @@
 import React from 'react';
 import type { ReactElement } from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { deleteWorkout, loadTrainingSplits, loadWorkouts, saveWorkout } from '@core/storage';
 import type { TrainingSplit, Workout } from '@core/training';
 import { TrainingTile } from '@features/dashboard/CompactCards';
@@ -27,7 +27,49 @@ beforeEach(() => {
 });
 
 describe('today\'s training on Start', () => {
-    it('opens the training of the weekday, from the card and the tile', async () => {
+    const planned: TrainingSplit = { ...split, days: [{ id: 'push', name: 'Push', weekdays: [1], exercises: [{ id: 'e', exerciseId: 'pushups', sets: 1, reps: 9, drops: 0 }] }] };
+
+    it('starts with the play button of the tile and the button of the card, once for two quick taps', async () => {
+        jest.mocked(loadTrainingSplits).mockResolvedValue([planned]);
+        jest.mocked(saveWorkout).mockClear();
+        const tile = open(<TrainingTile {...props} />);
+        const play = await tile.findByTestId('training-tile-play');
+        fireEvent.press(play);
+        fireEvent.press(play);
+        await waitFor(() => expect(mockNavigate).toHaveBeenLastCalledWith('Workout'));
+        expect(saveWorkout).toHaveBeenCalledTimes(1);
+        expect(saveWorkout).toHaveBeenCalledWith(expect.objectContaining({ dayId: 'push', endedAt: null }));
+        tile.unmount();
+
+        mockNavigate.mockClear();
+        const card = open(<TrainingCard {...props} />);
+        fireEvent.press(await card.findByTestId('training-card-open'));
+        await waitFor(() => expect(mockNavigate).toHaveBeenLastCalledWith('Workout'));
+    });
+
+    it('stays on Start when the workout could not be saved', async () => {
+        jest.mocked(loadTrainingSplits).mockResolvedValue([planned]);
+        jest.mocked(saveWorkout).mockResolvedValueOnce(false);
+        props.onLogged.mockClear();
+        const { findByTestId } = open(<TrainingTile {...props} />);
+        fireEvent.press(await findByTestId('training-tile-play'));
+        await waitFor(() => expect(props.onLogged).toHaveBeenCalled());
+        expect(mockNavigate).not.toHaveBeenCalled();
+    });
+
+    it('opens the Training tab with a tap on the tile or the card', async () => {
+        const tile = open(<TrainingTile {...props} />);
+        await tile.findByText('Push');
+        fireEvent.press(tile.getByTestId('training-tile'));
+        expect(mockNavigate).toHaveBeenLastCalledWith('Training');
+        mockNavigate.mockClear();
+        const card = open(<TrainingCard {...props} />);
+        await card.findByText('Push');
+        fireEvent.press(card.getByTestId('training-card-tab'));
+        expect(mockNavigate).toHaveBeenLastCalledWith('Training');
+    });
+
+    it('opens a training without exercises to add some, and the tile has nothing to start', async () => {
         const card = open(<TrainingCard {...props} />);
         expect(await card.findByText('Push')).toBeTruthy();
         fireEvent.press(card.getByTestId('training-card-open'));
@@ -35,12 +77,10 @@ describe('today\'s training on Start', () => {
         mockNavigate.mockClear();
         const tile = open(<TrainingTile {...props} />);
         expect(await tile.findByText('Push')).toBeTruthy();
-        fireEvent.press(tile.getByTestId('training-tile'));
-        expect(mockNavigate).toHaveBeenLastCalledWith('Training', { dayId: 'push' });
+        expect(tile.queryByTestId('training-tile-play')).toBeNull();
     });
 
     it('is logged as done with one tap, and that is taken back (#500)', async () => {
-        const planned = { ...split, days: [{ id: 'push', name: 'Push', weekdays: [1], exercises: [{ id: 'e', exerciseId: 'pushups', sets: 1, reps: 9, drops: 0 }] }] };
         jest.mocked(loadTrainingSplits).mockResolvedValue([planned]);
         const { findByTestId } = open(<TrainingCard {...props} />);
         const doneButton = await findByTestId('training-card-done');
@@ -59,17 +99,17 @@ describe('today\'s training on Start', () => {
     it('is left out, or trained on a rest day, by the kind of day (#500)', async () => {
         const hours = { sleep: 8, sitLie: 0, sit: 9, sitWalk: 3, walkStand: 2, stressful: 2 };
         const activity: TodaysActivity = { hours, type: 'training', chosenType: null, changed: false, calorieChange: 0, setType: jest.fn(), setHours: jest.fn(), reset: jest.fn() };
-        const planned = open(<TrainingCard {...props} activity={activity} />);
-        fireEvent.press(await planned.findByTestId('training-card-skip'));
+        const card = open(<TrainingCard {...props} activity={activity} />);
+        fireEvent.press(await card.findByTestId('training-card-skip'));
         expect(activity.setType).toHaveBeenLastCalledWith('rest');
-        planned.rerender(<ThemeProvider><TrainingCard {...props} activity={{ ...activity, type: 'rest', chosenType: 'rest' }} /></ThemeProvider>);
-        expect(planned.getByText('TrainingCard:skippedAsRest')).toBeTruthy();
-        fireEvent.press(planned.getByTestId('training-card-train'));
+        card.rerender(<ThemeProvider><TrainingCard {...props} activity={{ ...activity, type: 'rest', chosenType: 'rest' }} /></ThemeProvider>);
+        expect(card.getByText('TrainingCard:skippedAsRest')).toBeTruthy();
+        fireEvent.press(card.getByTestId('training-card-train'));
         expect(activity.setType).toHaveBeenLastCalledWith(null);
 
         const tile = open(<TrainingTile {...props} today="2026-12-22" activity={{ ...activity, type: 'rest' }} />);
         expect(await tile.findByText('TrainingCard:restDay')).toBeTruthy();
-        fireEvent.press(tile.getByTestId('training-tile'));
+        fireEvent(tile.getByTestId('training-tile'), 'longPress');
         fireEvent.press(await tile.findByTestId('training-card-train'));
         expect(activity.setType).toHaveBeenLastCalledWith('training');
     });

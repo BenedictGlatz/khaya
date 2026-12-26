@@ -4,7 +4,7 @@ import { defineTranslations } from '@i18n/defineTranslations';
 export default defineTranslations('StressWeekSheet', {
     en: {
         title: 'Stress of the week',
-        hint: 'Rate each day, or the whole week at once. A tap on the chosen level clears it.',
+        hint: 'Rate each day, or the whole week at once. A day without an entry counts as 3.',
         previous: 'Last week',
         current: 'This week',
         allDays: 'Whole week',
@@ -13,7 +13,7 @@ export default defineTranslations('StressWeekSheet', {
     },
     de: {
         title: 'Stress der Woche',
-        hint: 'Trag jeden Tag ein, oder die ganze Woche auf einmal. Ein Tipp auf die gewählte Stufe löscht sie.',
+        hint: 'Trag jeden Tag ein, oder die ganze Woche auf einmal. Ein Tag ohne Eintrag zählt als 3.',
         previous: 'Letzte Woche',
         current: 'Diese Woche',
         allDays: 'Ganze Woche',
