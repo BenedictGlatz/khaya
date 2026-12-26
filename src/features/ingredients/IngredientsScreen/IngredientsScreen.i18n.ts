@@ -3,6 +3,7 @@ import { defineTranslations } from '@i18n/defineTranslations';
 /** Texts of the ingredient list. */
 export default defineTranslations('IngredientsScreen', {
     en: {
+        title: 'Pantry',
         noMatches: 'Nothing matches “{{search}}”',
         add: 'Add ingredient',
         search: 'Search ingredients',
@@ -22,6 +23,7 @@ export default defineTranslations('IngredientsScreen', {
         andMore: '{{names}} and {{count}} more',
     },
     de: {
+        title: 'Vorrat',
         noMatches: 'Nichts passt zu „{{search}}“',
         add: 'Zutat hinzufügen',
         search: 'Zutaten suchen',

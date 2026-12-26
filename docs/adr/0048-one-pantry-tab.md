@@ -1,6 +1,6 @@
 # 0048. The ingredients and the shopping list share one Pantry tab
 
-- **Status:** Accepted; changes the five screens of [ADR 0015](0015-tab-screens-in-a-pager.md)
+- **Status:** Accepted; changes the five screens of [ADR 0015](0015-tab-screens-in-a-pager.md). Its two views and their switch are superseded by [0068](0068-the-shopping-list-is-a-page-of-its-own.md)
 - **Date:** 2026-12-23
 
 ## Context

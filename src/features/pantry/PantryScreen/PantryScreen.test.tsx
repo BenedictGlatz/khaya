@@ -1,40 +1,32 @@
 import React from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { loadUserProfile } from '@core/storage';
-import type { UserProfile } from '@core/storage/types';
-import { toLocalISODate } from '@core/utils/dates';
+import { getRawMealPlansForRange, loadAllDishes, loadAllIngredients } from '@core/storage';
+import type { Dish, Ingredient } from '@core/storage/types';
+import type { RootScreenProps } from '@navigation/types';
 import { ThemeProvider } from '@theme/ThemeContext';
 import PantryScreen from './PantryScreen';
 
-const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 47, left: 0, right: 0, bottom: 34 } };
-const open = () => render(<SafeAreaProvider initialMetrics={metrics}><ThemeProvider><PantryScreen /></ThemeProvider></SafeAreaProvider>);
-const today = new Date();
-const profileShoppingOn = (day: number) => ({ name: 'A', settings: { weekStartDay: day } }) as unknown as UserProfile;
+const navigation = { navigate: jest.fn() };
+const open = () => render(<ThemeProvider><PantryScreen {...({ navigation } as unknown as RootScreenProps<'Pantry'>)} /></ThemeProvider>);
+const food = (id: number, gramsInStock: number) => ({ id, name: `Food ${id}`, gramsPerPackage: 500, gramsInStock, pricePerPackage: 1, storeSection: null }) as Ingredient;
 
 describe('PantryScreen', () => {
-    beforeEach(() => jest.mocked(AsyncStorage.getItem).mockResolvedValue(null));
-    afterEach(() => {
-        jest.mocked(loadUserProfile).mockResolvedValue(null);
-        jest.mocked(AsyncStorage.getItem).mockResolvedValue(null);
-    });
-
-    it('switches between its views and remembers the choice', async () => {
-        jest.mocked(loadUserProfile).mockResolvedValue(profileShoppingOn((today.getDay() + 1) % 7));
-        const { getByTestId, queryByTestId } = open();
-        await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
-        // Queries skip what is hidden from the user.
-        expect(getByTestId('screen-ingredients')).toBeVisible();
-        expect(queryByTestId('screen-cart', { includeHiddenElements: false })).toBeNull();
-        fireEvent.press(getByTestId('pantry-ingredients-to-shopping'));
-        expect(getByTestId('screen-cart')).toBeVisible();
-        expect(AsyncStorage.setItem).toHaveBeenCalledWith('@app_pantry_view', JSON.stringify({ view: 'shopping', on: toLocalISODate(today) }));
-    });
-
-    it('opens on the shopping list on the shopping day', async () => {
-        jest.mocked(loadUserProfile).mockResolvedValue(profileShoppingOn(today.getDay()));
+    it('leads to the shopping list, and says how many items are to buy', async () => {
+        jest.mocked(loadAllIngredients).mockResolvedValue([food(1, 0), food(2, 0), food(3, 500)]);
+        jest.mocked(loadAllDishes).mockResolvedValue([{ id: 9, name: 'Bowl', servings: 1, ingredients: [1, 2, 3].map(ingredientId => ({ ingredientId, grams: 100 })) } as Dish]);
+        jest.mocked(getRawMealPlansForRange).mockResolvedValue([{ dishId: 9 }]);
         const { getByTestId } = open();
-        await waitFor(() => expect(getByTestId('screen-cart')).toBeVisible());
+        expect(getByTestId('screen-ingredients')).toBeTruthy();
+        // The third one is in stock.
+        await waitFor(() => expect(getByTestId('pantry-shopping').props.accessibilityLabel).toBe('PantryScreen:shopping, PantryScreen:items'));
+        fireEvent.press(getByTestId('pantry-shopping'));
+        expect(navigation.navigate).toHaveBeenCalledWith('Shopping');
+    });
+
+    it('names no number while there is nothing to buy', async () => {
+        jest.mocked(getRawMealPlansForRange).mockResolvedValue([]);
+        const { getByTestId } = open();
+        await waitFor(() => expect(getRawMealPlansForRange).toHaveBeenCalled());
+        expect(getByTestId('pantry-shopping').props.accessibilityLabel).toBe('PantryScreen:shopping');
     });
 });

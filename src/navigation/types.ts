@@ -14,7 +14,7 @@ export type TabParamList = {
     Training: { dayId?: string } | undefined;
     Diet: undefined;
     Dishes: undefined;
-    /** The ingredients and the shopping list, as two views (#448). */
+    /** The ingredients, with the way to the shopping list (ADR 0068). */
     Pantry: undefined;
 };
 
@@ -37,6 +37,8 @@ export type RootStackParamList = {
     Exercises: undefined;
     /** The sets each muscle gets in a week of the plan (#513); opened from the figure on Training. */
     WeeklySets: undefined;
+    /** The shopping list of the coming days (#514); opened from the pantry. */
+    Shopping: undefined;
     /** The workout under way (ADR 0054); started from a training day. */
     Workout: undefined;
 };

@@ -82,4 +82,14 @@ describe('PagerTabBar', () => {
         expect(setPageTint).toHaveBeenLastCalledWith('#3c4720');
         act(() => setRouteTint('Pantry', null));
     });
+
+    it('takes the tint of the shopping list while that covers the tabs (#514)', () => {
+        act(() => setRouteTint('Shopping', '#B5E550'));
+        const { rerender, bar } = renderBar('Dashboard');
+        expect(setPageTint).toHaveBeenLastCalledWith('#131210');
+        rerender(bar(2, 'covered'));
+        expect(setPageTint).toHaveBeenLastCalledWith('#B5E550');
+        act(() => setRouteTint('Shopping', null));
+        expect(setPageTint).toHaveBeenLastCalledWith('#131210');
+    });
 });

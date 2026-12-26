@@ -7,6 +7,7 @@ jest.mock('@core/share', () => ({ shareText: jest.fn().mockResolvedValue('shared
 import { shareText } from '@core/share';
 jest.mock('@shared/pageTint', () => ({ ...jest.requireActual('@shared/pageTint'), setRouteTint: jest.fn() }));
 import { setRouteTint } from '@shared/pageTint';
+import type { RootScreenProps } from '@navigation/types';
 import CartScreen from './CartScreen';
 import { ThemeProvider } from '@theme/ThemeContext';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -15,8 +16,9 @@ const metrics = {
     frame: { x: 0, y: 0, width: 390, height: 844 },
     insets: { top: 47, left: 0, right: 0, bottom: 34 },
 };
+const navigation = { goBack: jest.fn(), popTo: jest.fn() };
 const renderScreen = () => render(
-    <SafeAreaProvider initialMetrics={metrics}><ThemeProvider><CartScreen onSelectView={jest.fn()} /></ThemeProvider></SafeAreaProvider>,
+    <SafeAreaProvider initialMetrics={metrics}><ThemeProvider><CartScreen {...({ navigation } as unknown as RootScreenProps<'Shopping'>)} /></ThemeProvider></SafeAreaProvider>,
 );
 
 const rice: Ingredient = {
@@ -35,10 +37,13 @@ describe('CartScreen', () => {
         jest.mocked(loadAllIngredients).mockResolvedValue([]);
     });
 
-    it('shows the switch and the empty state when nothing is planned', async () => {
-        const { findByText, getByText } = renderScreen();
+    it('leads back, and shows the empty state when nothing is planned', async () => {
+        const { findByText, getByTestId } = renderScreen();
         expect(await findByText('CartScreen:nothingToBuy')).toBeTruthy();
-        expect(getByText('PantryHeader:ingredients')).toBeTruthy();
+        fireEvent.press(getByTestId('cart-back'));
+        expect(navigation.goBack).toHaveBeenCalled();
+        fireEvent.press(getByTestId('cart-to-planner'));
+        expect(navigation.popTo).toHaveBeenCalledWith('Tabs', { screen: 'Diet' });
     });
 
     it('lists what the plan needs and buys the ticked items', async () => {
@@ -90,7 +95,7 @@ describe('CartScreen', () => {
         const { findByText, getByTestId, queryByTestId } = renderScreen();
         await findByText('Rice');
         expect(queryByTestId('top-fade')).toBeNull();
-        await waitFor(() => expect(setRouteTint).toHaveBeenLastCalledWith('Pantry', expect.stringMatching(/^#/)));
+        await waitFor(() => expect(setRouteTint).toHaveBeenLastCalledWith('Shopping', expect.stringMatching(/^#/)));
 
         // Scrolled down, the fade stays away: the cart has none while its header shows.
         fireEvent.scroll(getByTestId('cart-list'), { nativeEvent: { contentOffset: { y: 400 } } });

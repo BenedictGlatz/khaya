@@ -1,7 +1,7 @@
 import React from 'react';
 import type { ReactElement } from 'react';
-import { Animated, StyleSheet } from 'react-native';
-import { useHeroColor } from '@features/cart/useHeroColor';
+import { StyleSheet, View } from 'react-native';
+import { useTheme } from '@theme/ThemeContext';
 
 /** Props of {@link CartStatusStrip}. */
 export interface CartStatusStripProps {
@@ -11,13 +11,13 @@ export interface CartStatusStripProps {
 
 /**
  * The strip under the status bar in the header's colour, so the list scrolls
- * under it without showing through. Its colour follows a swipe as the header's does.
+ * under it without showing through.
  * @param props - Component props, see {@link CartStatusStripProps}
  * @returns The strip
  */
 const CartStatusStrip = ({ height }: CartStatusStripProps): ReactElement => {
-    const color = useHeroColor();
-    return <Animated.View pointerEvents="none" testID="cart-status-strip" style={[styles.strip, { height, backgroundColor: color }]} />;
+    const { colors } = useTheme();
+    return <View pointerEvents="none" testID="cart-status-strip" style={[styles.strip, { height, backgroundColor: colors.primary }]} />;
 };
 
 const styles = StyleSheet.create({

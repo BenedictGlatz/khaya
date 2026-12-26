@@ -8,14 +8,8 @@ appId: com.fitfuel.mobile
     id: "screen-diet"
 - tapOn:
     id: "tab-pantry"
-# It opens on the list on the shopping day, else on the view shown last.
-- runFlow:
-    when:
-      visible:
-        id: "pantry-ingredients-to-shopping"
-    commands:
-      - tapOn:
-          id: "pantry-ingredients-to-shopping"
+- tapOn:
+    id: "pantry-shopping"
 - assertVisible:
     id: "screen-cart"
 - tapOn:
@@ -24,14 +18,6 @@ appId: com.fitfuel.mobile
     id: "screen-dishes"
 - tapOn:
     id: "tab-pantry"
-# It opens on the list on the shopping day, else on the view shown last.
-- runFlow:
-    when:
-      visible:
-        id: "pantry-shopping-to-ingredients"
-    commands:
-      - tapOn:
-          id: "pantry-shopping-to-ingredients"
 - assertVisible:
     id: "screen-ingredients"
 - tapOn:

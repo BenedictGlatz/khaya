@@ -85,7 +85,8 @@ const TabsNavigator = (): ReactElement => {
                 // frame or two and made the swipe stutter now and then.
                 lazy: false,
                 animationEnabled: slideOver,
-                sceneStyle: { backgroundColor: colors.background },
+                // Nothing is cut at its edge: the shadow of the pantry's button falls into the bar's room.
+                sceneStyle: { backgroundColor: colors.background, overflow: 'visible' },
             }}
         >
             {order.map(renderTabScreen)}

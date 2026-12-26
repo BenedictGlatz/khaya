@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 import { View, Text, StatusBar, ScrollView, TouchableOpacity } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { setRouteTint } from '@shared/pageTint';
 import { TOP_FADE_HEIGHT } from '@core/constants';
@@ -9,12 +8,13 @@ import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
 import ConfirmModal from '@shared/ConfirmModal';
-import Button from '@shared/Button';
+import BackButton from '@shared/BackButton';
+import BarButton, { BAR_BUTTON_CLEARANCE } from '@shared/BarButton';
+import BottomBarSpace from '@shared/BottomBarSpace';
+import ScreenHeader from '@shared/ScreenHeader';
 import Card from '@shared/Card';
 import HapticTap, { withTapFeedback } from '@shared/HapticTap';
 import EmptyState from '@shared/EmptyState';
-import PantryHeader from '@features/pantry/PantryHeader';
-import type { PantryViewProps } from '@features/pantry/pantryView';
 import CartHero, { CartStatusStrip } from '@features/cart/CartHero';
 import { useHeldSectionInPlace } from './useHeldSectionInPlace';
 import CartItemRow from '@features/cart/CartItemRow';
@@ -30,35 +30,31 @@ import strings from './CartScreen.i18n';
 import { messageAlert } from '@core/utils/confirmAlert';
 import { useDragReorder } from '@shared/useDragReorder';
 import { SIDE_EDGES } from '@navigation/tabScreenEdges';
-import { usePauseTabSwipe } from '@navigation/usePauseTabSwipe';
+import type { RootScreenProps } from '@navigation/types';
 import { UNSECTIONED_KEY } from '@core/calculations';
 import TopFade from '@shared/TopFade';
 
-// Bottom padding of the list: room for the bottom nav, or less when the
-// purchase footer already sits above it.
 // The first child of the list, the header with its link, sticks to the top (#343).
 const STICKY_HEADER = [0];
-const LIST_PADDING_WITH_FOOTER = 16;
-const LIST_PADDING_WITHOUT_FOOTER = 40;
-// Above the switch of the empty list, as on the other tabs.
+const LIST_PADDING = 40;
+// Above the title of the empty list, as on the other pages.
 const HEADER_GAP = 16;
 
-// The pantry's route in the tab pager, under which the list asks for its tint.
-const PANTRY_ROUTE = 'Pantry';
+// The name under which the list asks for its tint, as a page that covers the tabs.
+const ROUTE = 'Shopping';
 
 /**
- * The shopping list, a view of the pantry (#243, #448): what the meals planned for the next seven days need,
+ * The shopping list, opened from the pantry (#243, #514): what the meals planned for the next seven days need,
  * minus the stock. An accent card says what it costs; one card lists what is
  * left to buy by store section, and what is ticked as in the cart; what the
  * stock covers is folded below. Ticked items can be bought, which adds their
  * packages to the stock.
- * @param props - Component props, see {@link PantryViewProps}
+ * @param props - Screen props from the navigator
  * @returns Rendered cart screen
  */
-const CartScreen = ({ isShown = true, onSelectView }: PantryViewProps): ReactElement => {
+const CartScreen = ({ navigation }: RootScreenProps<'Shopping'>): ReactElement => {
     const { colors, isDarkMode } = useTheme();
     const { t, language } = useTranslations(strings);
-    const navigation = useNavigation();
     const cart = useShoppingCart();
     const [confirmVisible, setConfirmVisible] = useState(false);
     const sectionTitle = useSectionTitle();
@@ -80,18 +76,11 @@ const CartScreen = ({ isShown = true, onSelectView }: PantryViewProps): ReactEle
     const dragging = drag.draggedIndex !== null;
     // A section held in a scrolled list stays under the finger while the list folds (#268).
     const heldInPlace = useHeldSectionInPlace(dragging);
-    // Web: a sideways twitch while dragging must not turn the tab.
-    const tabSwipe = usePauseTabSwipe();
-    useEffect(() => {
-        if (dragging) tabSwipe.pause();
-        else tabSwipe.resume();
-    }, [dragging, tabSwipe]);
 
     useLoadWhenShown(
         useCallback(() => {
             reload();
         }, [reload]),
-        isShown,
     );
 
     // The hero runs up under the status bar. The cart needs no dark fade there:
@@ -102,11 +91,11 @@ const CartScreen = ({ isShown = true, onSelectView }: PantryViewProps): ReactEle
     const showsHero = cart.items.length > 0;
     // iOS tints the status bar's edge from the page, not from the app: in the
     // green while the list's header shows, so no dark band fades into it.
-    const heroColor = showsHero && isShown ? colors.primary : null;
-    // The tab bar applies it while the pantry is the page the pager shows.
+    const heroColor = showsHero ? colors.primary : null;
+    // The tab bar under this page applies it while the page covers the tabs.
     useEffect(() => {
-        setRouteTint(PANTRY_ROUTE, heroColor);
-        return () => setRouteTint(PANTRY_ROUTE, null);
+        setRouteTint(ROUTE, heroColor);
+        return () => setRouteTint(ROUTE, null);
     }, [heroColor]);
 
     const handleConfirmPurchase = async (): Promise<void> => {
@@ -148,7 +137,7 @@ const CartScreen = ({ isShown = true, onSelectView }: PantryViewProps): ReactEle
         if (cart.items.length === 0) {
             return (
                 <View style={[styles.empty, { paddingTop: topInset + HEADER_GAP }]}>
-                    <PantryHeader view="shopping" onSelectView={onSelectView} />
+                    <ScreenHeader title={t('page')} leading={<BackButton onPress={() => navigation.goBack()} testID="cart-back" />} />
                     {cart.loading ? (
                         <Text style={[styles.loadingText, { color: colors.textSecondary }]}>{t('common:loading')}</Text>
                     ) : (
@@ -156,7 +145,7 @@ const CartScreen = ({ isShown = true, onSelectView }: PantryViewProps): ReactEle
                             title={t('nothingToBuy')}
                             message={t('nothingToBuySubtitle')}
                             actionLabel={t('toPlanner')}
-                            onAction={() => navigation.navigate('Tabs', { screen: 'Diet' })}
+                            onAction={() => navigation.popTo('Tabs', { screen: 'Diet' })}
                             actionTestID="cart-to-planner"
                         />
                     )}
@@ -171,7 +160,7 @@ const CartScreen = ({ isShown = true, onSelectView }: PantryViewProps): ReactEle
                     style={styles.scrollView}
                     contentContainerStyle={[
                         styles.scrollContent,
-                        { paddingBottom: hasCheckedItems ? LIST_PADDING_WITH_FOOTER : LIST_PADDING_WITHOUT_FOOTER },
+                        { paddingBottom: hasCheckedItems ? BAR_BUTTON_CLEARANCE : LIST_PADDING },
                         { minHeight: heldInPlace.minContentHeight },
                     ]}
                     onContentSizeChange={heldInPlace.onContentSizeChange}
@@ -182,7 +171,7 @@ const CartScreen = ({ isShown = true, onSelectView }: PantryViewProps): ReactEle
                     {/* The header and its link stay at the top while the list scrolls under them (#343). */}
                     <View style={{ backgroundColor: colors.background }} testID="cart-sticky-header">
                         <CartHero
-                            onSelectView={onSelectView}
+                            onBack={() => navigation.goBack()}
                             dateRange={cart.dateRange}
                             totalCost={totalCost}
                             itemCount={cart.buyableItems.length}
@@ -247,15 +236,14 @@ const CartScreen = ({ isShown = true, onSelectView }: PantryViewProps): ReactEle
                 </ScrollView>
 
                 {hasCheckedItems ? (
-                    <View style={styles.footer}>
-                        <Button
-                            title={`${t('confirmPurchase')} · ${formatEuro(cart.totalCheckedCost, language)}`}
-                            icon={<CheckIcon color={colors.onPrimary} size={20} strokeWidth={2.6} />}
-                            onPress={() => setConfirmVisible(true)}
-                            haptic
-                            testID="cart-confirm"
-                        />
-                    </View>
+                    <BarButton
+                        icon={<CheckIcon color={colors.onPrimary} size={24} strokeWidth={3} />}
+                        label={t('confirmPurchase')}
+                        detail={formatEuro(cart.totalCheckedCost, language)}
+                        onPress={() => setConfirmVisible(true)}
+                        haptic
+                        testID="cart-confirm"
+                    />
                 ) : null}
             </>
         );
@@ -269,7 +257,9 @@ const CartScreen = ({ isShown = true, onSelectView }: PantryViewProps): ReactEle
                 backgroundColor={colors.background}
             />
 
-            {renderContent()}
+            <View style={styles.page}>{renderContent()}</View>
+            {/* The button brings a fade of its own. */}
+            <BottomBarSpace fade={!hasCheckedItems} />
 
             {/* The strip under the status bar keeps the hero's colour while the list scrolls under it. */}
             {showsHero ? (

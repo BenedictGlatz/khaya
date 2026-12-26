@@ -13,9 +13,9 @@ import ConfirmModal from '@shared/ConfirmModal';
 import AddIngredientModal from '@features/ingredients/AddIngredientModal';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import SelectionBar from '@shared/SelectionBar';
-import PantryHeader from '@features/pantry/PantryHeader';
-import type { PantryViewProps } from '@features/pantry/pantryView';
+import { BAR_BUTTON_CLEARANCE } from '@shared/BarButton';
 import IconButton from '@shared/IconButton';
+import ScreenHeader from '@shared/ScreenHeader';
 import EmptyState from '@shared/EmptyState';
 import { PlusIcon, TrashIcon } from '@shared/icons';
 import IngredientSectionCard from '@features/ingredients/IngredientSectionCard';
@@ -30,7 +30,7 @@ import { TEXT } from '@theme/typography';
 import { PAGE_PADDING, SECTION_GAP } from '@theme/surfaces';
 import strings from './IngredientsScreen.i18n';
 import { dishesUsing, namedDishes } from '@features/ingredients/ingredientUse';
-import { FLOATING_BUTTON_CLEARANCE, TOP_FADE_HEIGHT } from '@core/constants';
+import { TOP_FADE_HEIGHT } from '@core/constants';
 import SearchField, { SearchIcon } from '@shared/SearchField';
 import { matchesSearch } from '@core/utils/search';
 import TopFade from '@shared/TopFade';
@@ -38,15 +38,21 @@ import TopFade from '@shared/TopFade';
 // Alphabetical, ignoring case and accents ("apple" next to "Äpfel").
 const byName = (a: Ingredient, b: Ingredient): number => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
 
+/** Props of {@link IngredientsScreen}. */
+export interface IngredientsScreenProps {
+    /** Called whenever the ingredients are loaded, also after a change; keep it the same between renders. */
+    onLoad?: () => void;
+}
+
 /**
  * What is in the pantry (#243, #448): the ingredients by store section, in the store's order,
  * each with its stock as a bar of packages; tiles count and filter those
  * running low and the empty ones. Tap to edit, + to add. A long press starts choosing
  * several ingredients, which are then deleted together.
- * @param props - Component props, see {@link PantryViewProps}
+ * @param props - Component props, see {@link IngredientsScreenProps}
  * @returns Rendered ingredients screen
  */
-const IngredientsScreen = ({ isShown = true, onSelectView }: PantryViewProps): ReactElement => {
+const IngredientsScreen = ({ onLoad }: IngredientsScreenProps): ReactElement => {
     const { colors, isDarkMode } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
@@ -71,15 +77,15 @@ const IngredientsScreen = ({ isShown = true, onSelectView }: PantryViewProps): R
         const [loadedIngredients, loadedNames] = await Promise.all([loadAllIngredients(), loadSectionNames()]);
         setIngredients([...loadedIngredients].sort(byName));
         setSectionNames(loadedNames);
-    }, []);
+        onLoad?.();
+    }, [onLoad]);
 
     useLoadWhenShown(
         useCallback(() => {
             reload();
-            // Leaving the view ends a selection, so it never waits unseen.
+            // Leaving the page ends a selection, so it never waits unseen.
             return clearSelection;
         }, [reload, clearSelection]),
-        isShown,
     );
 
     const closeModal = (): void => {
@@ -178,7 +184,7 @@ const IngredientsScreen = ({ isShown = true, onSelectView }: PantryViewProps): R
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
             <View style={styles.header}>
-                <PantryHeader view="ingredients" onSelectView={onSelectView}>
+                <ScreenHeader title={t('title')}>
                     {ingredients.length > 0 ? (
                         <IconButton testID="ingredients-search-open" onPress={() => setSearchOpen(open => !open)} accessibilityLabel={t('search')}>
                             <SearchIcon color={colors.text} />
@@ -189,10 +195,10 @@ const IngredientsScreen = ({ isShown = true, onSelectView }: PantryViewProps): R
                             <PlusIcon color={colors.onPrimary} size={24} strokeWidth={2.6} />
                         </IconButton>
                     )}
-                </PantryHeader>
+                </ScreenHeader>
             </View>
 
-            {/* While choosing, the bar sits under the switch, as in the design. */}
+            {/* While choosing, the bar sits under the title, as in the design. */}
             {selection.selecting ? (
                 <SelectionBar
                     count={selection.count}
@@ -270,7 +276,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     listContent: {
         paddingHorizontal: PAGE_PADDING,
         paddingTop: 4,
-        paddingBottom: FLOATING_BUTTON_CLEARANCE,
+        paddingBottom: BAR_BUTTON_CLEARANCE,
         gap: SECTION_GAP,
     },
     emptyText: {
