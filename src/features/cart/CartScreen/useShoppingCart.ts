@@ -1,8 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
 import {
-    loadAllIngredients,
-    loadAllDishes,
-    getRawMealPlansForRange,
     bulkUpdateIngredientStock,
     loadSectionNames,
     moveSection,
@@ -12,14 +9,12 @@ import { moveSectionKey } from '@core/storage/api/sectionOrder';
 import { createLogger } from '@core/logger';
 import { playChoice, playSound, tickSound } from '@core/sound';
 import {
-    CART_DAYS_AHEAD,
-    buildShoppingItems,
     formatDateRange,
-    getUpcomingDates,
     groupBySection,
     stockAfterPurchase,
 } from '@core/calculations';
 import type { ShoppingItem, ShoppingSection } from '@core/calculations';
+import { loadShoppingItems } from '../loadShoppingItems';
 
 const logger = createLogger('useShoppingCart');
 
@@ -66,17 +61,10 @@ export const useShoppingCart = (): ShoppingCart => {
     const load = useCallback(async (keepTicks: boolean): Promise<void> => {
         if (!keepTicks) setLoading(true);
         try {
-            const dates = getUpcomingDates(new Date(), CART_DAYS_AHEAD);
-            setDateRange(formatDateRange(dates));
-
-            const [plannedDishes, dishes, ingredients, names] = await Promise.all([
-                getRawMealPlansForRange(dates[0] ?? '', dates[dates.length - 1] ?? ''),
-                loadAllDishes(),
-                loadAllIngredients(),
-                loadSectionNames(),
-            ]);
+            const [shopping, names] = await Promise.all([loadShoppingItems(), loadSectionNames()]);
+            setDateRange(formatDateRange(shopping.dates));
             setSectionNames(names);
-            setItems(buildShoppingItems(plannedDishes, dishes, ingredients));
+            setItems(shopping.items);
             if (!keepTicks) setCheckedIds(new Set());
         } catch (error) {
             logger.error('Cart load error:', error);

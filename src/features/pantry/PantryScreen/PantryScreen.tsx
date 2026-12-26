@@ -1,32 +1,51 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
-import CartScreen from '@features/cart/CartScreen';
+import { createLogger } from '@core/logger';
+import { CartIcon } from '@features/cart/CartIcons';
+import { loadShoppingItems } from '@features/cart/loadShoppingItems';
 import IngredientsScreen from '@features/ingredients/IngredientsScreen';
-import { usePantryView } from './usePantryView';
+import type { RootScreenProps } from '@navigation/types';
+import BarButton from '@shared/BarButton';
+import { ChevronRightIcon } from '@shared/icons';
+import { useTranslations } from '@i18n/useTranslations';
+import { useTheme } from '@theme/ThemeContext';
+import strings from './PantryScreen.i18n';
+
+const logger = createLogger('PantryScreen');
 
 /**
- * The pantry (#448, ADR 0048): the ingredients and the shopping list in one tab, one of them on
- * display. The other one stays mounted, so switching keeps its place and shows no empty page.
+ * The pantry (ADR 0068): the ingredients, and above the bar a button to the shopping list, which says how much there is to buy.
+ * @param props - Screen props from the navigator
  * @returns Rendered pantry screen
  */
-const PantryScreen = (): ReactElement => {
-    const { view, selectView } = usePantryView();
+const PantryScreen = ({ navigation }: RootScreenProps<'Pantry'>): ReactElement => {
+    const { colors } = useTheme();
+    const { t } = useTranslations(strings);
+    const [toBuy, setToBuy] = useState(0);
+    // Whenever the ingredients are loaded: the stock may have changed, on this page or on the list.
+    const countItems = useCallback((): void => {
+        loadShoppingItems()
+            .then(({ items }) => setToBuy(items.filter(item => item.packagesToBuy > 0).length))
+            .catch((error: unknown) => logger.error('What is to buy could not be counted:', error));
+    }, []);
     return (
         <View style={styles.fill} testID="screen-pantry">
-            <View style={view === 'ingredients' ? styles.fill : styles.hidden}>
-                <IngredientsScreen isShown={view === 'ingredients'} onSelectView={selectView} />
-            </View>
-            <View style={view === 'shopping' ? styles.fill : styles.hidden}>
-                <CartScreen isShown={view === 'shopping'} onSelectView={selectView} />
-            </View>
+            <IngredientsScreen onLoad={countItems} />
+            <BarButton
+                icon={<CartIcon color={colors.onPrimary} />}
+                label={t('shopping')}
+                detail={toBuy > 0 ? t('items', { count: toBuy }) : undefined}
+                after={<ChevronRightIcon color={colors.onPrimary} size={20} strokeWidth={2.8} />}
+                onPress={() => navigation.navigate('Shopping')}
+                testID="pantry-shopping"
+            />
         </View>
     );
 };
 
 const styles = StyleSheet.create({
     fill: { flex: 1 },
-    hidden: { display: 'none' },
 });
 
 export default PantryScreen;

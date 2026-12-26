@@ -11,6 +11,7 @@ import SettingsScreen from '@features/settings/SettingsScreen';
 import WeightLogScreen from '@features/dashboard/WeightLogScreen';
 import TrainingCalendarScreen from '@features/training/TrainingCalendarScreen';
 import ExercisesScreen from '@features/training/ExercisesScreen';
+import CartScreen from '@features/cart/CartScreen';
 import WeeklySetsScreen from '@features/training/WeeklySetsScreen';
 import WorkoutScreen from '@features/training/WorkoutScreen';
 import { setSoundsOn } from '@core/sound';
@@ -162,6 +163,10 @@ const AppNavigator = (): ReactElement => {
                     <RootStack.Screen
                         name="WeeklySets"
                         component={WeeklySetsScreen}
+                    />
+                    <RootStack.Screen
+                        name="Shopping"
+                        component={CartScreen}
                     />
                     <RootStack.Screen
                         name="Workout"

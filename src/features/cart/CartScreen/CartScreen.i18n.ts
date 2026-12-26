@@ -3,7 +3,7 @@ import { defineTranslations } from '@i18n/defineTranslations';
 /** Texts of the shopping cart screen itself; its list parts have their own. */
 export default defineTranslations('CartScreen', {
     en: {
-        title: 'Shopping list',
+        title: 'Shopping list', page: 'Shopping',
         nothingToBuy: 'Nothing to buy!',
         nothingToBuySubtitle: 'Plan meals for the upcoming week and ingredients will appear here.',
         toPlanner: 'To the planner',
@@ -21,7 +21,7 @@ export default defineTranslations('CartScreen', {
         moveError: 'The section could not be moved.',
     },
     de: {
-        title: 'Einkaufsliste',
+        title: 'Einkaufsliste', page: 'Einkauf',
         nothingToBuy: 'Nichts zu kaufen!',
         nothingToBuySubtitle: 'Plane Mahlzeiten für die kommende Woche und die Zutaten erscheinen hier.',
         toPlanner: 'Zum Planer',

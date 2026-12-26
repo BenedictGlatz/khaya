@@ -199,6 +199,8 @@ Goal: plan and log workouts next to the meals (#447,
   behind it (#508, [ADR 0064](adr/0064-up-to-four-trainings-a-day.md), [ADR 0065](adr/0065-stretching-and-sets-by-time.md),
   [ADR 0066](adr/0066-the-calendar-goes-by-the-plan-of-that-day.md)), the page with the tree (#509), the calendar (#510), the plan's sheet (#511),
   the exercises, stretching and its timer (#512, [ADR 0067](adr/0067-the-timer-goes-by-the-clock.md)) and the weekly sets (#513).
+- ✅ The shopping list as a page of its own behind a button in the pantry (#514,
+  [ADR 0068](adr/0068-the-shopping-list-is-a-page-of-its-own.md)).
 - ✅ Cardio in minutes, boxing in rounds and sports of one's own (#501, [ADR 0063](adr/0063-sports-and-exercises-by-time.md)).
 
 Done when: a week is planned and logged in the app, without the spreadsheet.

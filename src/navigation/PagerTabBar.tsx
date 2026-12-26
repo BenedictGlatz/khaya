@@ -1,11 +1,11 @@
-import React, { useEffect, useLayoutEffect } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo } from 'react';
 import type { ReactElement } from 'react';
 import type { MaterialTopTabBarProps } from '@react-navigation/material-top-tabs';
 import BottomBarSpace from '@shared/BottomBarSpace';
 import { TAB_ROUTES } from '@shared/BottomNav';
 import type { TabId } from '@shared/BottomNav';
 import { useTheme } from '@theme/ThemeContext';
-import { setPageTint, setShownShares, useRouteTints } from '@shared/pageTint';
+import { setPageTint, setShownShares, shownShareValue, useRouteTints } from '@shared/pageTint';
 import { mixColors } from '@theme/colorMix';
 import { showPagerBar } from './pagerBar';
 
@@ -20,6 +20,8 @@ export interface PagerTabBarProps extends MaterialTopTabBarProps {
 // The blend under the status bar changes in steps of 1/32 of a page: smooth to the eye,
 // without replacing the tint for every pixel the finger moves.
 const TINT_STEPS = 32;
+// The page over the tabs with a coloured top.
+const COVERING_ROUTE = 'Shopping';
 
 // The tab whose screen is on display, from the navigator's state.
 const focusedTab = (routeName: string | undefined): TabId => {
@@ -39,8 +41,8 @@ const focusedTab = (routeName: string | undefined): TabId => {
 const PagerTabBar = ({ state, navigation, position, onOrderChange, tabsShown = true }: PagerTabBarProps): ReactElement => {
     const { colors } = useTheme();
 
-    // The strip under the status bar takes the tint a page asks for (the cart's green), and
-    // the theme's background otherwise, also while a screen covers the tabs; always set, so
+    // The strip under the status bar takes the tint a page asks for (the green of the shopping list, which
+    // covers the tabs), and the theme's background otherwise; always set, so
     // iOS reads every change at once (see pageTint). Mid-swipe it blends from one page's
     // tint to the next's as the finger moves, instead of switching halfway.
     const tints = useRouteTints();
@@ -49,7 +51,7 @@ const PagerTabBar = ({ state, navigation, position, onOrderChange, tabsShown = t
     useEffect(() => {
         const tintOf = (index: number): string => {
             const route = routes[index]?.name;
-            return (tabsShown && route ? tints.get(route) ?? null : null) ?? background;
+            return (tabsShown ? route && tints.get(route) : tints.get(COVERING_ROUTE)) ?? background;
         };
         // How much of each page shows, for a screen that blends its own coloured top the same way.
         const shareShown = (left: number, share: number): void => {
@@ -85,7 +87,9 @@ const PagerTabBar = ({ state, navigation, position, onOrderChange, tabsShown = t
         showPagerBar({ activeTab, position, openTab: tabId => navigation.navigate(TAB_ROUTES[tabId]), onOrderChange });
     }, [activeTab, position, navigation, onOrderChange, tabsShown]);
 
-    return <BottomBarSpace />;
+    // The pantry's button stands right above the bar and brings a fade of its own.
+    const fadeOpacity = useMemo(() => shownShareValue(TAB_ROUTES.pantry).interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), []);
+    return <BottomBarSpace fadeOpacity={fadeOpacity} />;
 };
 
 export default PagerTabBar;

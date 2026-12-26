@@ -1,6 +1,6 @@
 import React, { useContext, useId } from 'react';
 import type { ReactElement } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { TOP_FADE_HEIGHT } from '@core/constants';
@@ -11,24 +11,27 @@ import { useTheme } from '@theme/ThemeContext';
 export interface BottomBarSpaceProps {
     /** Whether scrolled content fades out above the bar; off where buttons stand right above it. Defaults to true. */
     fade?: boolean;
+    /** How strong the fade is, while a swipe moves between pages with and without one. Defaults to 1. */
+    fadeOpacity?: Animated.AnimatedInterpolation<number>;
 }
 
 /**
  * The room a page leaves at its bottom for the bottom bar, which floats above all pages (ADR 0043),
- * with the fade in which scrolled content ends. The last thing in the page's column.
+ * with the fade in which scrolled content ends. The last thing in the page's column. It has no colour of its own:
+ * the shadow of a button right above it falls into it.
  * @param props - Component props, see {@link BottomBarSpaceProps}
  * @returns The empty space
  */
-const BottomBarSpace = ({ fade = true }: BottomBarSpaceProps): ReactElement => {
+const BottomBarSpace = ({ fade = true, fadeOpacity }: BottomBarSpaceProps): ReactElement => {
     const { colors } = useTheme();
     const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
     // An id of its own: on the web the same one in a page hidden below this one would be taken and draw nothing.
     const fadeId = `bottom-fade-${useId().replace(/[^\w-]/g, '')}`;
 
     return (
-        <View testID="bottom-bar-space" style={{ height: heightOfBarArea(bottomInset), backgroundColor: colors.background }}>
+        <View testID="bottom-bar-space" style={{ height: heightOfBarArea(bottomInset) }}>
             {fade ? (
-                <View pointerEvents="none" style={styles.fade}>
+                <Animated.View pointerEvents="none" style={[styles.fade, fadeOpacity ? { opacity: fadeOpacity } : null]}>
                     <Svg width="100%" height={TOP_FADE_HEIGHT}>
                         <Defs>
                             <LinearGradient id={fadeId} x1="0" y1="0" x2="0" y2="1">
@@ -38,7 +41,7 @@ const BottomBarSpace = ({ fade = true }: BottomBarSpaceProps): ReactElement => {
                         </Defs>
                         <Rect x="0" y="0" width="100%" height={TOP_FADE_HEIGHT} fill={`url(#${fadeId})`} />
                     </Svg>
-                </View>
+                </Animated.View>
             ) : null}
         </View>
     );

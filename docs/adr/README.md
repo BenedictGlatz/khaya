@@ -53,7 +53,7 @@ after the conversation that produced it is gone.
 | [0045](0045-the-chameleon-licks-the-screen.md) | The chameleon licks the screen on a layer over the whole app, with sounds on the web | Accepted |
 | [0046](0046-refeed-days-earned-in-a-cut.md) | Refeed days are earned in a cut, saved up and spent | Accepted |
 | [0047](0047-sounds-and-haptics-only-confirm.md) | Sounds and haptics only confirm what the user did | Accepted |
-| [0048](0048-one-pantry-tab.md) | The ingredients and the shopping list share one Pantry tab | Accepted |
+| [0048](0048-one-pantry-tab.md) | The ingredients and the shopping list share one Pantry tab | Accepted, views superseded by 0068 |
 | [0049](0049-training-plans-and-sets-per-muscle.md) | Training plans, and sets counted by the share of each muscle | Accepted |
 | [0050](0050-best-weekly-sets-by-experience-and-focus.md) | The best range of weekly sets by experience and weak points | Accepted |
 | [0051](0051-a-minimum-of-weekly-sets-and-legs-by-muscle.md) | A minimum of weekly sets, and the legs by muscle | Accepted |
@@ -73,6 +73,7 @@ after the conversation that produced it is gone.
 | [0065](0065-stretching-and-sets-by-time.md) | Stretching, and sets that are held | Accepted |
 | [0066](0066-the-calendar-goes-by-the-plan-of-that-day.md) | The training calendar goes by the plan of that day | Accepted |
 | [0067](0067-the-timer-goes-by-the-clock.md) | The timer goes by the clock and may be heard | Accepted |
+| [0068](0068-the-shopping-list-is-a-page-of-its-own.md) | The shopping list is a page of its own | Accepted |
 
 ## Writing one
 

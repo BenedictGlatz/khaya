@@ -101,7 +101,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **2036 tests across 353 suites, all passing.** A drop in that count means a test file
+Test baseline: **2033 tests across 353 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -143,7 +143,7 @@ assume the database is open and the theme is available; they never re-check.
 right (the start screens `Welcome` and `Tabs` stand still). `rootStack.ts` makes it the native stack;
 `rootStack.web.ts` the JavaScript stack, since the native one cannot animate on the web. From a stack
 screen, go back to the tabs with `popTo('Tabs', { screen: 'Pantry' })`, so no second set of tabs is mounted.
-Its screens: `Welcome`, `ProfileSetup`, `Tabs`, `Settings`, `Workout` (the workout under way), `Exercises` (all exercises, opened from Training), `WeeklySets` (the sets per muscle, opened from the figure there), `TrainingCalendar` (opened from the week on
+Its screens: `Welcome`, `ProfileSetup`, `Tabs`, `Settings`, `Workout` (the workout under way), `Exercises` (all exercises, opened from Training), `WeeklySets` (the sets per muscle, opened from the figure there), `Shopping` (the shopping list, opened from the pantry), `TrainingCalendar` (opened from the week on
 Training) and `WeightLog` (every weigh-in, opened from the weight card on Start). Its
 `initialRouteName` is chosen at runtime: `Tabs` if a profile with a name exists, otherwise `Welcome`.
 
@@ -154,12 +154,12 @@ user gave the bar ([ADR 0015](docs/adr/0015-tab-screens-in-a-pager.md)). On web 
 with the finger and shows the neighbour moving in; all are mounted at the start
 (`lazy: false`), so none mounts mid-swipe. The one bottom bar, `BottomBar` (it wraps `BottomNav`, a floating pill), is drawn by `AppNavigator` above all pages and stands still while they slide ([ADR 0043](docs/adr/0043-one-bottom-bar-above-all-pages.md)); `PagerTabBar` hands it the shown tab and the pager's position, so its accent circle and the active icon move with the pager, both drawn from that one position (#440). Tab screens do **not** render `BottomNav` themselves and pad only the top
 of the safe area (`TAB_SCREEN_EDGES`); they load their data through `useLoadWhenShown` (`@shared`), on mount and whenever their page becomes the shown one, so a neighbour has its content mid-swipe.
-The pantry ([ADR 0048](docs/adr/0048-one-pantry-tab.md)) shows `IngredientsScreen` or `CartScreen`, both mounted, and tells each with `isShown` whether it is on display.
+The pantry ([ADR 0048](docs/adr/0048-one-pantry-tab.md), [ADR 0068](docs/adr/0068-the-shopping-list-is-a-page-of-its-own.md)) is `IngredientsScreen` with a `BarButton` to the shopping list, the stack route `Shopping` (`CartScreen`).
 Inside a tab screen, `navigation.navigate('Pantry')` reaches a sibling tab. `TAB_ROUTES` in `BottomNav.tsx` says which route each tab opens.
-A page over the tabs (`Settings`, `ProfileSetup`, `WeightLog`, `Workout`, `Exercises`, `WeeklySets`, `TrainingCalendar`) leaves room for the bar with `BottomBarSpace` (`@shared`) and uses `TAB_SCREEN_EDGES`, which names every edge because the library pads unnamed ones on the web. A layer over pages and bar, `LickHost` (`features/dashboard/ChameleonLick`, [ADR 0045](docs/adr/0045-the-chameleon-licks-the-screen.md)), is empty until the chameleon on Start licks the screen; what its black hole swallows (Start's cards, the bar) is wrapped in `SuctionPiece`, a plain view the rest of the time. A new card on Start gets one too. Each screen draws its own
+A page over the tabs (`Settings`, `ProfileSetup`, `WeightLog`, `Workout`, `Exercises`, `WeeklySets`, `TrainingCalendar`, `Shopping`) leaves room for the bar with `BottomBarSpace` (`@shared`) and uses `TAB_SCREEN_EDGES`, which names every edge because the library pads unnamed ones on the web. A layer over pages and bar, `LickHost` (`features/dashboard/ChameleonLick`, [ADR 0045](docs/adr/0045-the-chameleon-licks-the-screen.md)), is empty until the chameleon on Start licks the screen; what its black hole swallows (Start's cards, the bar) is wrapped in `SuctionPiece`, a plain view the rest of the time. A new card on Start gets one too. Each screen draws its own
 `TopFade` (the fade under the status bar) as the last child of its root, so it moves with a swipe;
 the shopping list leaves it out while its green header runs up to the edge, and asks for its tint
-under the iOS status bar with `setRouteTint`, which `PagerTabBar` applies, blending between two pages' tints mid-swipe.
+under the iOS status bar with `setRouteTint`, which `PagerTabBar` applies while the list covers the tabs.
 
 The routes and their params are declared once, in `RootStackParamList` and `TabParamList` (`src/navigation/types.ts`),
 which is also registered globally for React Navigation, so `navigation.navigate('Diet')` and
@@ -219,7 +219,7 @@ its test and an `index.ts` barrel.
 src/
   core/         storage/ calculations/ training/ backup/ haptics/ healthImport/ share/ sound/ sync/ logger/ dishImage/
                 constants/ utils/                                    -> @core
-  shared/       Button/ InputField/ ConfirmModal/ DatePickerModal/ BottomNav/ BottomBarSpace/ TopFade/ pageTint/
+  shared/       Button/ InputField/ ConfirmModal/ DatePickerModal/ BottomNav/ BottomBarSpace/ BarButton/ TopFade/ pageTint/
                 HapticSwitch/ HapticPressOverlay/ HapticTap/ HapticDrag/ SearchField/ SelectionBar/ SelectionCheckbox/
                 SectionHeader/ ScreenHeader/ Card/ IconButton/ Tag/ ProgressBar/ MacroBars/
                 SegmentedControl/ CheckCircle/ FloatingAddButton/ SelectableRow/ SheetHeader/ Dialog/
@@ -238,11 +238,11 @@ src/
                 PresetMenuModal/ PresetMenuHome/ SavePresetPage/ LoadPresetPage/
                 AddSnackSheet/ CreatePresetPage/ PresetDayChips/ DraftSlotSection/ PresetDialogModal/
                 EatenCheckbox/ MealPrepNote/
-    pantry/     PantryScreen/ PantryHeader/ (the tab, its two views are the next two)
+    pantry/     PantryScreen/ (the tab: the ingredients and the button to the shopping list)
     training/   TrainingScreen/ (`useTraining.ts` beside it) TrainingOverview/ TrainingTree/ TrainingCalendar/ WeeklySetsTile/ PopupMenu/ PlanSheet/ (the plan in four steps) PlannedExerciseCard/ ExerciseBrowser/ ExercisePicture/ MuscleThumb/ DragGrip/ HintNote/
                 ExercisesScreen/ ExerciseForm/ StretchFields/ SportField/ WeeklySetsScreen/ MuscleSheet/ StatusFill/ FocusPicker/
                 WorkoutScreen/ WorkoutExerciseCard/ StretchCard/ TimerButton/ HoldTimerSheet/ RestBar/ ExerciseProgress/ WorkoutLogSheet/ TrainingCalendarScreen/
-    cart/       CartScreen/
+    cart/       CartScreen/ (the route `Shopping`)
     dishes/     DishesScreen/ AddDishModal/ DishGroupSection/ DishTile/ DishPictureField/ NewPicturesCard/
     ingredients/ IngredientsScreen/ AddIngredientModal/ IngredientSectionCard/ IngredientRow/
                 StockFilterTiles/ StoreSectionField/ StoreSectionPicker/
@@ -359,7 +359,7 @@ chosen on a long press, as the dishes and ingredients), `SearchField`, `InputFie
 title, a subtitle and round close button of a sheet), `BottomSheet` (a sheet sliding up from the bottom; a swipe down on its grip or header closes it; `isTall` for one with steps of its own), `FadeFooter` (the buttons at a sheet's lower edge over a fade), `SheetEntry` (one choice in a sheet that asks what to do: icon on the accent, title, a line), `PageSheet` (a form sliding up over the whole screen, closed the same way), `Dialog` (every small dialog in the middle of the screen),
 `SettingHint` (an explanation in the settings, gone when the user switches hints off; results, states and warnings are plain `Text`s), `StudyNote` (what studies say about a setting, off by default; its sources are in `studies.ts`, and only figures read in the source go in),
 `ArcGauge` (the calorie arc), `MealArt` (a meal's picture), `DishImage` (a dish's own picture, an SVG Claude drew, ADR 0025), `DishAvatar` (a dish in its round frame: its picture, its meal's drawing or a snack's or supplement's first letter), `FilterChips` (a row of chips filtering a list), `MacroShareBar` (the macros' share of the calories in one bar), `EmptyState` (the chameleon's card on an
-empty page), `ChameleonBadge` (the chameleon on its round wash, one of four scenes), `ChameleonAvatar` (the chameleon from the front for a round avatar; the drawing itself is exported data in `@shared/Chameleon`, ADR 0033), `DayChips` (a row of round day chips), `Stepper` (a value between − and + buttons), and the floating `BottomNav`. A look two screens share becomes a part in `@shared` first.
+empty page), `ChameleonBadge` (the chameleon on its round wash, one of four scenes), `ChameleonAvatar` (the chameleon from the front for a round avatar; the drawing itself is exported data in `@shared/Chameleon`, ADR 0033), `DayChips` (a row of round day chips), `Stepper` (a value between − and + buttons), `BarButton` (a page's main action, wide, right above the bottom bar, the list fading out behind it), and the floating `BottomNav`. A look two screens share becomes a part in `@shared` first.
 
 `src/i18n/i18n.ts` initialises i18next with `en` and `de` synchronously, starting in the device
 language; an explicit choice saved in the settings is applied right after, and `App.tsx` waits for

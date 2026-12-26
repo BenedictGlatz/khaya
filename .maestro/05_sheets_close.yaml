@@ -5,14 +5,6 @@ appId: com.fitfuel.mobile
 - runFlow: subflows/open_with_profile.yaml
 - tapOn:
     id: "tab-pantry"
-# It opens on the list on the shopping day, else on the view shown last.
-- runFlow:
-    when:
-      visible:
-        id: "pantry-shopping-to-ingredients"
-    commands:
-      - tapOn:
-          id: "pantry-shopping-to-ingredients"
 - tapOn:
     id: "ingredients-add"
 - assertVisible:

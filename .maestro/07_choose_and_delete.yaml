@@ -22,14 +22,6 @@ appId: com.fitfuel.mobile
 # Ingredients: a long press starts choosing, Cancel ends it again.
 - tapOn:
     id: "tab-pantry"
-# It opens on the list on the shopping day, else on the view shown last.
-- runFlow:
-    when:
-      visible:
-        id: "pantry-shopping-to-ingredients"
-    commands:
-      - tapOn:
-          id: "pantry-shopping-to-ingredients"
 - tapOn:
     id: "ingredients-search-open"
 - tapOn:
