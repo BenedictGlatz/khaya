@@ -17,12 +17,10 @@ describe('useStress', () => {
         expect(result.current.levels).toEqual({ '2026-12-20': 3 });
     });
 
-    it('sets a level for several days at once and clears one, saving at once', () => {
+    it('sets a level for several days at once, saving at once', () => {
         const { result } = renderHook(() => useStress('2026-12-20', 1));
         act(() => result.current.setLevel(['2026-12-19', '2026-12-20'], 5));
         expect(result.current.levels).toEqual({ '2026-12-19': 5, '2026-12-20': 5 });
         expect(saveStressLevel).toHaveBeenLastCalledWith(['2026-12-19', '2026-12-20'], 5);
-        act(() => result.current.setLevel(['2026-12-20'], null));
-        expect(result.current.levels).toEqual({ '2026-12-19': 5 });
     });
 });

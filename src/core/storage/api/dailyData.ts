@@ -158,13 +158,13 @@ export const loadStressLevels = async (dates: readonly ISODate[]): Promise<Parti
  * Notes how stressful some days were, keeping each day's other tracking data;
  * one level for a whole week at once, or for a single day.
  * @param dates - The days, as 'YYYY-MM-DD'
- * @param level - The level, or null to clear it
+ * @param level - The level
  * @returns Whether every day was saved
  */
-export const saveStressLevel = async (dates: readonly ISODate[], level: StressLevel | null): Promise<boolean> => {
+export const saveStressLevel = async (dates: readonly ISODate[], level: StressLevel): Promise<boolean> => {
     let saved = true;
     for (const date of dates) {
-        saved = (await changeDay(date, { stressLevel: level ?? undefined })) && saved;
+        saved = (await changeDay(date, { stressLevel: level })) && saved;
     }
     return saved;
 };

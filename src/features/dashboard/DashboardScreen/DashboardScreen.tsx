@@ -32,6 +32,7 @@ import WaterCard from '@features/dashboard/WaterCard';
 import { useWater } from '@features/dashboard/useWater';
 import StressCard from '@features/dashboard/StressCard';
 import StressWeekSheet from '@features/dashboard/StressWeekSheet';
+import { stressOn } from '@core/utils/stress';
 import { useStress } from '@features/dashboard/useStress';
 import SaunaCard from '@features/dashboard/SaunaCard';
 import SaunaSheet from '@features/dashboard/SaunaSheet';
@@ -146,7 +147,7 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                 return (
                     <StressTile
                         key={card}
-                        level={stress.levels[today] ?? null}
+                        level={stressOn(stress.levels, today)}
                         onChange={level => stress.setLevel([today], level)}
                         onPress={() => setStressWeekOpen(true)}
                     />
@@ -244,7 +245,7 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                 return (
                     <SuctionPiece key={card}>
                         <StressCard
-                            level={stress.levels[today] ?? null}
+                            level={stressOn(stress.levels, today)}
                             onChange={level => stress.setLevel([today], level)}
                             onOpenWeek={() => setStressWeekOpen(true)}
                         />

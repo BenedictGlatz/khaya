@@ -22,7 +22,7 @@ import Card from '@shared/Card';
 import CheckCircle from '@shared/CheckCircle';
 import IconButton from '@shared/IconButton';
 import SheetHeader from '@shared/SheetHeader';
-import { ChevronRightIcon, PlusIcon } from '@shared/icons';
+import { ChevronRightIcon, PlayIcon, PlusIcon } from '@shared/icons';
 import StressDots, { STRESS_DOTS_HEIGHT } from '@features/dashboard/StressDots';
 import type { SaunaState } from '@features/dashboard/useSauna';
 import scaleStrings from '@features/dashboard/StressScale/StressScale.i18n';
@@ -47,15 +47,18 @@ interface TileProps {
     /** A button at the right edge. */
     action?: ReactNode;
     onPress: () => void;
+    /** Holding the tile does something more, which the hint tells a screen reader. */
+    onLongPress?: () => void;
+    hint?: string;
     testID: string;
 }
 
-const Tile = ({ title, value, control, note, noteAccent = false, noteIcon, action, onPress, testID }: TileProps): ReactElement => {
+const Tile = ({ title, value, control, note, noteAccent = false, noteIcon, action, onPress, onLongPress, hint, testID }: TileProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     return (
         <View style={styles.tile}>
-            <Card compact onPress={onPress} style={[styles.card, action ? styles.withAction : null, control ? styles.withControl : null]} testID={testID}>
+            <Card compact onPress={onPress} onLongPress={onLongPress} accessibilityHint={hint} style={[styles.card, action ? styles.withAction : null, control ? styles.withControl : null]} testID={testID}>
                 <Text style={styles.title}>{title}</Text>
                 {control ? <View style={styles.controlSpace} /> : <Text style={styles.value} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>}
                 <View style={styles.noteRow}>
@@ -126,9 +129,9 @@ export const WaterTile = ({ glasses, goal, onAddGlass, onPress }: WaterTileProps
 
 /** Props of {@link StressTile}. */
 export interface StressTileProps {
-    /** Today's level, or null while it is not rated. */
-    level: StressLevel | null;
-    onChange: (level: StressLevel | null) => void;
+    /** Today's level. */
+    level: StressLevel;
+    onChange: (level: StressLevel) => void;
     onPress: () => void;
 }
 
@@ -144,7 +147,7 @@ export const StressTile = ({ level, onChange, onPress }: StressTileProps): React
         <Tile
             title={t('stress')}
             control={<StressDots level={level} onChange={onChange} />}
-            note={level === null ? t('rate') : tScale(`level_${level}`)}
+            note={tScale(`level_${level}`)}
             onPress={onPress}
             testID="stress-tile"
         />
@@ -236,21 +239,21 @@ export const ActivityTile = ({ activity, onPress }: ActivityTileProps): ReactEle
 export type TrainingTileProps = TodaysTrainingProps;
 
 /**
- * Today's training as a tile (#481): its name and sets, or the next one on a rest day. A tap opens
- * a sheet to open it, log it as done or leave it out; with nothing to choose, the training itself.
+ * Today's training as a tile (#481): its name and sets, or the next one on a rest day, and a play button
+ * that starts it or goes on with it. A tap opens the Training tab; holding the tile opens a sheet to log the
+ * training as done, leave it out or train on a rest day.
  * @param props - Component props, see {@link TrainingTileProps}
  * @returns The tile
  */
 export const TrainingTile = (props: TrainingTileProps): ReactElement => {
     const { t } = useTranslations(trainingStrings);
-    const styles = createStyles(useTheme().colors);
+    const { colors } = useTheme();
+    const styles = createStyles(colors);
     const training = useTodaysTraining(props);
     const [isOpen, setIsOpen] = useState(false);
     const close = (): void => setIsOpen(false);
-    const press = (): void => {
-        if (training && training.changes.length > 0) setIsOpen(true);
-        else training?.open();
-    };
+    const start = training?.action?.isStart ? training.action : null;
+    const hasMore = training !== null && training.changes.length > 0;
     return (
         <>
             <Tile
@@ -258,7 +261,15 @@ export const TrainingTile = (props: TrainingTileProps): ReactElement => {
                 value={training?.value ?? ''}
                 note={training?.note ?? ''}
                 noteAccent={training?.isDone}
-                onPress={press}
+                action={start ? (
+                    <IconButton accent onPress={start.run} accessibilityLabel={start.title} testID="training-tile-play">
+                        {/* The triangle's middle of mass, not its box's, belongs in the middle of the circle. */}
+                        <View style={styles.play}><PlayIcon color={colors.onPrimary} size={PLUS_SIZE} /></View>
+                    </IconButton>
+                ) : undefined}
+                onPress={() => training?.openTab()}
+                onLongPress={hasMore ? () => setIsOpen(true) : undefined}
+                hint={hasMore ? t('more') : undefined}
                 testID="training-tile"
             />
             <BottomSheet visible={isOpen} onClose={close} testID="training-sheet">
@@ -307,6 +318,9 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     sheet: {
         paddingHorizontal: PAGE_PADDING,
         paddingBottom: 16,
+    },
+    play: {
+        transform: [{ translateX: 1 }],
     },
     tile: {
         flex: 1,

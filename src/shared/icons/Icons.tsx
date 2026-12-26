@@ -41,6 +41,17 @@ export const PlusIcon = ({ color, size = DEFAULT_SIZE, strokeWidth = DEFAULT_STR
 );
 
 /**
+ * A triangle pointing right, to start a training or a timer.
+ * @param props - Component props, see {@link IconProps}
+ * @returns The icon
+ */
+export const PlayIcon = ({ color, size = DEFAULT_SIZE, strokeWidth = 2.6 }: IconProps): ReactElement => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+        <Path d="M7 4.8v14.4a.8.8 0 0 0 1.2.7l11.6-7.2a.8.8 0 0 0 0-1.4L8.2 4.1A.8.8 0 0 0 7 4.8Z" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+);
+
+/**
  * A cross, for close and remove buttons.
  * @param props - Component props, see {@link IconProps}
  * @returns The icon

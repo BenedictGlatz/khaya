@@ -58,13 +58,11 @@ describe('stress per day', () => {
         expect(await loadStressLevels(['2026-12-20', '2026-12-21', '2026-12-22'])).toEqual({ '2026-12-20': 4 });
     });
 
-    it('notes one level for several days, keeping what else each day holds, and clears it', async () => {
+    it('notes one level for several days, keeping what else each day holds', async () => {
         jest.mocked(loadAllDailyDataFromDB).mockResolvedValue({ '2026-12-20': { waterGlasses: 3, stressLevel: 2 } });
         await saveStressLevel(['2026-12-20', '2026-12-21'], 5);
         expect(saveDailyDataToDB).toHaveBeenCalledWith('2026-12-20', { waterGlasses: 3, stressLevel: 5 });
         expect(saveDailyDataToDB).toHaveBeenCalledWith('2026-12-21', { stressLevel: 5 });
-        await saveStressLevel(['2026-12-20'], null);
-        expect(saveDailyDataToDB).toHaveBeenLastCalledWith('2026-12-20', { waterGlasses: 3 });
     });
 });
 

@@ -8,7 +8,7 @@ import { countRefeedDays } from './refeed';
 import type { ISODate, WeightHistory } from '@core/storage/types';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
 import type { StressLevel } from '@core/utils/stress';
-import { readStressLevel } from '@core/utils/stress';
+import { stressOn } from '@core/utils/stress';
 
 /** Off, suggesting changes to confirm, or changing the target by itself. */
 export type TrackerMode = 'off' | 'confirm' | 'auto';
@@ -213,7 +213,7 @@ interface TrendPoint {
  * last {@link TREND_WINDOW_DAYS} days. A weigh-in on a stressful day counts
  * half: stress holds water, so the scale reads high (#317).
  * @param history - The weight history
- * @param stress - The stress level of each day that has one
+ * @param stress - The stress level of each rated day
  * @param today - Today, as 'YYYY-MM-DD'
  * @returns kg per week, or null with too few weigh-ins or too short a span
  */
@@ -226,11 +226,10 @@ export const weightTrend = (
     const points: TrendPoint[] = [];
     for (const [date, record] of Object.entries(history)) {
         if (date < firstDay || date > today || !(record.weight > 0)) continue;
-        const level = readStressLevel(stress[date]);
         points.push({
             day: fromLocalISODate(date).getTime() / MS_PER_DAY,
             kg: record.weight,
-            weight: level !== null && level >= HIGH_STRESS ? STRESSFUL_DAY_WEIGHT : 1,
+            weight: stressOn(stress, date) >= HIGH_STRESS ? STRESSFUL_DAY_WEIGHT : 1,
         });
     }
     if (points.length < MIN_TREND_WEIGH_INS) return null;
@@ -283,17 +282,13 @@ export interface TrackerInput {
 const withinInterval = (date: ISODate | null, today: ISODate): boolean =>
     date !== null && date > toLocalISODate(addDays(fromLocalISODate(today), -TRACKER_INTERVAL_DAYS));
 
-// The average stress of the last week's rated days, or null with none rated.
-const averageStressOfWeek = (stress: Partial<Record<ISODate, StressLevel>>, today: ISODate): number | null => {
+// The average stress of the last seven days; one that was not rated counts as an ordinary day.
+const averageStressOfWeek = (stress: Partial<Record<ISODate, StressLevel>>, today: ISODate): number => {
     let total = 0;
-    let rated = 0;
     for (let back = 0; back < DAYS_PER_WEEK; back++) {
-        const level = readStressLevel(stress[toLocalISODate(addDays(fromLocalISODate(today), -back))]);
-        if (level === null) continue;
-        total += level;
-        rated++;
+        total += stressOn(stress, toLocalISODate(addDays(fromLocalISODate(today), -back)));
     }
-    return rated > 0 ? total / rated : null;
+    return total / DAYS_PER_WEEK;
 };
 
 /**
@@ -326,8 +321,7 @@ export const suggestTrackerChange = (input: TrackerInput): TrackerSuggestion => 
     if (kcal === currentKcal) return { kind: 'none' };
     if (kcal < currentKcal && countRefeedDays(refeedDays, daysAgo(DAYS_PER_WEEK), today) > 0) return { kind: 'none' };
 
-    const weekStress = averageStressOfWeek(stress, today);
-    if (kcal < currentKcal && weekStress !== null && weekStress >= HIGH_STRESS) {
+    if (kcal < currentKcal && averageStressOfWeek(stress, today) >= HIGH_STRESS) {
         return { kind: 'stress', actualKgPerWeek, expectedKgPerWeek };
     }
     return {

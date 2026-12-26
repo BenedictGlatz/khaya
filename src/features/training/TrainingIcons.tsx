@@ -26,9 +26,6 @@ export const GloveIcon = line('GloveIcon', 'M6 12V8.5a2 2 0 0 1 4 0V8a2 2 0 0 1 
 /** Stretching: someone bending over their legs. */
 export const StretchIcon = line('StretchIcon', 'M3.5 19.5H21M4.5 19C4 13 7.5 9.5 12.5 11M9.5 14.5l8.5 1.5', 44, 1.8, { x: 16.5, y: 8, r: 2.3 });
 
-/** Start a training or a timer. */
-export const PlayIcon = line('PlayIcon', 'M7 4.8v14.4a.8.8 0 0 0 1.2.7l11.6-7.2a.8.8 0 0 0 0-1.4L8.2 4.1A.8.8 0 0 0 7 4.8Z', 24, 2.6);
-
 /** Stop a running timer for a moment. */
 export const PauseIcon = line('PauseIcon', 'M8.5 5v14M15.5 5v14', 38, 2.8);
 

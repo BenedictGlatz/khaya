@@ -16,10 +16,10 @@ const SMALL_CHIP = 34;
 
 /** Props of {@link StressScale}. */
 export interface StressScaleProps {
-    /** The level chosen, or null for none. */
+    /** The level chosen, or null for none, as for a week whose days differ. */
     level: StressLevel | null;
-    /** A tap on a level; on the chosen one it clears it with null. */
-    onChange: (level: StressLevel | null) => void;
+    /** A tap on a level. */
+    onChange: (level: StressLevel) => void;
     /** Smaller chips, for a row of a list. */
     small?: boolean;
     /** testID of the row; each chip gets `-<level>` after it. */
@@ -44,7 +44,7 @@ const StressScale = ({ level, onChange, small = false, testID }: StressScaleProp
                 return (
                     <Pressable
                         key={value}
-                        onPress={withTapFeedback(() => onChange(chosen ? null : value))}
+                        onPress={withTapFeedback(() => onChange(value))}
                         style={[styles.chip, chosen && styles.chosen]}
                         accessibilityRole="radio"
                         accessibilityState={{ checked: chosen }}

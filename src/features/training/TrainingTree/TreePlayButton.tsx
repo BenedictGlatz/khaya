@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { smallSurface } from '@theme/surfaces';
-import { PlayIcon } from '../TrainingIcons';
+import { PlayIcon } from '@shared/icons';
 
 const SIZE = 52;
 const SMALLEST = 0.4;
