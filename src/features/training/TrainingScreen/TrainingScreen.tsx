@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FLOATING_BUTTON_CLEARANCE, TOP_FADE_HEIGHT } from '@core/constants';
 import { playSound } from '@core/sound';
-import { createSplit, createTrainingId, pastWorkouts, weeklySets } from '@core/training';
+import { createSplit, createTrainingId, weeklySets } from '@core/training';
 import type { TrainingDay, TrainingSplit } from '@core/training';
 import { confirmAlert, messageAlert } from '@core/utils/confirmAlert';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
@@ -23,22 +23,17 @@ import { CARD_GAP, LIST_ITEM_GAP, MIN_TOUCH_TARGET, PAGE_PADDING } from '@theme/
 import { TEXT } from '@theme/typography';
 import DayEditor from '../DayEditor';
 import ExerciseLibrarySheet from '../ExerciseLibrarySheet';
-import PastWorkoutCard from '../PastWorkoutCard';
 import ScheduleSection from '../ScheduleSection';
 import SplitSheet from '../SplitSheet';
 import TrainingDayCard from '../TrainingDayCard';
 import TrainingOverview from '../TrainingOverview';
 import WeeklySetsCard from '../WeeklySetsCard';
-import WorkoutLogSheet from '../WorkoutLogSheet';
 import { useTraining } from '../useTraining';
 import strings from './TrainingScreen.i18n';
 
-// How many past workouts the page itself shows; the others are in the sheet.
-const RECENT_WORKOUTS = 3;
-
 /**
  * The Training tab (ADR 0049): the tree with today's trainings, this week, the sets each muscle gets in it,
- * the plan's days and the last workouts, and the way to the other plans and to the exercises. Opened with a day (from Start), it shows that day.
+ * the plan's days, and the way to the other plans and to the exercises. Opened with a day (from Start), it shows that day.
  * @param props - Screen props from the navigator
  * @returns The screen
  */
@@ -50,9 +45,6 @@ const TrainingScreen = ({ navigation, route }: RootScreenProps<'Training'>): Rea
     const [splitsOpen, setSplitsOpen] = useState(false);
     const [libraryOpen, setLibraryOpen] = useState(false);
     const [setsOpen, setSetsOpen] = useState(false);
-    const [logOpen, setLogOpen] = useState(false);
-    const [openWorkoutId, setOpenWorkoutId] = useState<string | null>(null);
-    const past = pastWorkouts(training.workouts);
     // The day in the form. It stays while the sheet slides away, so its content does not vanish mid-slide.
     const [editedDay, setEditedDay] = useState<TrainingDay | null>(null);
     const [dayOpen, setDayOpen] = useState(false);
@@ -105,10 +97,6 @@ const TrainingScreen = ({ navigation, route }: RootScreenProps<'Training'>): Rea
         playSound('done');
         setDayOpen(false);
     };
-    const openLog = (workoutId: string | null): void => {
-        setOpenWorkoutId(workoutId);
-        setLogOpen(true);
-    };
     const askToDeleteDay = (day: TrainingDay): void =>
         confirmAlert(t('deleteDayTitle'), t('deleteDayMessage', { name: day.name }), () => {
             setDayOpen(false);
@@ -150,7 +138,7 @@ const TrainingScreen = ({ navigation, route }: RootScreenProps<'Training'>): Rea
                         onStart={day => { void startDay(day); }}
                         onContinue={() => navigation.navigate('Workout')}
                         onOpenDay={openDay}
-                        onOpenCalendar={() => openLog(null)}
+                        onOpenCalendar={() => navigation.navigate('TrainingCalendar')}
                         onOpenSets={() => setSetsOpen(true)}
                     />
                 ) : null}
@@ -171,17 +159,6 @@ const TrainingScreen = ({ navigation, route }: RootScreenProps<'Training'>): Rea
                             ))}
                         </View>
                         <Button variant="secondary" title={t('addDay')} onPress={() => { void addDay(); }} testID="training-add-day" />
-                    </View>
-                ) : null}
-
-                {past.length > 0 ? (
-                    <View style={styles.section}>
-                        <SectionHeader title={t('recent')} actionLabel={t('allWorkouts')} onAction={() => openLog(null)} actionTestID="training-all-workouts" />
-                        <View style={styles.days}>
-                            {past.slice(0, RECENT_WORKOUTS).map((workout, index) => (
-                                <PastWorkoutCard key={workout.id} workout={workout} onPress={() => openLog(workout.id)} testID={`training-recent-${index + 1}`} />
-                            ))}
-                        </View>
                     </View>
                 ) : null}
             </ScrollView>
@@ -246,14 +223,6 @@ const TrainingScreen = ({ navigation, route }: RootScreenProps<'Training'>): Rea
                 onSave={exercise => orWarn(training.storeExercise(exercise))}
                 onRemove={exercise => orWarn(exercise.origin === 'own' ? training.removeExercise(exercise.id) : training.resetExercise(exercise.id))}
                 onClose={() => setLibraryOpen(false)}
-            />
-            <WorkoutLogSheet
-                visible={logOpen}
-                workouts={past}
-                openId={openWorkoutId}
-                onOpen={setOpenWorkoutId}
-                onDelete={id => { void orWarn(training.removeWorkout(id)); }}
-                onClose={() => setLogOpen(false)}
             />
             <TopFade />
         </SafeAreaView>

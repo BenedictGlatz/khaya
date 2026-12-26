@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text } from 'react-native';
 import { render } from '@testing-library/react-native';
-import WeekSwipeArea from './WeekSwipeArea.web';
+import SwipePages from './SwipePages.web';
 
 const mockSetOptions = jest.fn();
 jest.mock('@react-navigation/native', () => ({
@@ -10,20 +10,20 @@ jest.mock('@react-navigation/native', () => ({
 }));
 
 const renderArea = () => render(
-    <WeekSwipeArea onPrevious={jest.fn()} onNext={jest.fn()} weekKey="2026-12-14" renderWeek={step => <Text>{`week ${step}`}</Text>} />,
+    <SwipePages testID="swipe-area" onPrevious={jest.fn()} onNext={jest.fn()} pageKey="2026-12-14" renderPage={step => <Text>{`page ${step}`}</Text>} />,
 );
 
-describe('WeekSwipeArea on the web', () => {
+describe('SwipePages on the web', () => {
     beforeEach(() => mockSetOptions.mockClear());
 
-    it('shows the week it is given', () => {
-        expect(renderArea().getByText('week 0')).toBeTruthy();
+    it('shows the page it is given', () => {
+        expect(renderArea().getByText('page 0')).toBeTruthy();
     });
 
     it('pauses the swipe between tabs while a finger is on it', () => {
         // Called directly: the testing library sends no touch to a view whose
-        // responder (the week swipe) does not ask for the start of a touch.
-        const area = renderArea().getByTestId('week-swipe-area');
+        // responder (the page swipe) does not ask for the start of a touch.
+        const area = renderArea().getByTestId('swipe-area');
         area.props.onTouchStart();
         expect(mockSetOptions).toHaveBeenLastCalledWith({ swipeEnabled: false });
         area.props.onTouchEnd();

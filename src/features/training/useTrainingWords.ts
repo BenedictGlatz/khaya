@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslations } from '@i18n/useTranslations';
-import { countSets, groupByWeight, isLibrarySport, isTimed, plannedMinutes, toMinutes } from '@core/training';
-import type { BodyPart, LoggedSet, Measure, Muscle, MuscleGroup, PlannedExercise, SetCount } from '@core/training';
+import { countSets, doneAmounts, groupByWeight, isLibrarySport, isTimed, plannedMinutes, toMinutes, workoutMinutes } from '@core/training';
+import type { BodyPart, LoggedSet, Measure, Muscle, MuscleGroup, PlannedExercise, SetCount, Workout } from '@core/training';
 import strings from './training.i18n';
 
 /** How the training pages name muscles and write sets. */
@@ -21,6 +21,8 @@ export interface TrainingWords {
     seconds: (seconds: number) => string;
     /** What is planned in some exercises: "22 sets · 28 min". */
     planned: (exercises: readonly PlannedExercise[]) => string;
+    /** What was done in a workout: "3 rounds, 12 minutes". */
+    done: (workout: Workout) => string;
     /** Sets as they were done: "80 kg × 8, 8 · 60 kg × 12", "8, 7 reps" with bodyweight, by time "6 × 3 min", "20 min · 5 km" or, held, "2 × 45 s". Both sides of a set count once. */
     loggedSets: (sets: readonly LoggedSet[], measure?: Measure) => string;
 }
@@ -59,6 +61,16 @@ export const useTrainingWords = (): TrainingWords => {
                 const count = countSets(exercises);
                 const time = plannedMinutes(exercises);
                 return [...(count.sets + count.drops > 0 || time === 0 ? [sets(count)] : []), ...(time > 0 ? [minutes(time)] : [])].join(' · ');
+            },
+            done: workout => {
+                const done = doneAmounts(workout);
+                // As long as it took, and at least as long as its exercises by time, which can be ticked off all at once afterwards.
+                const time = Math.round(Math.max(workoutMinutes(workout), done.minutes));
+                return [
+                    ...(done.rounds > 0 ? [t('rounds', { count: done.rounds })] : []),
+                    ...(done.sets > 0 || (time === 0 && done.rounds === 0) ? [t('sets', { count: done.sets })] : []),
+                    ...(time > 0 ? [t('minutesLong', { count: time })] : []),
+                ].join(', ');
             },
             sport: sport => (isLibrarySport(sport) ? t(`sport_${sport}`) : sport),
             muscle: muscle => t(`muscle_${muscle}`),

@@ -14,6 +14,12 @@ const lookAtSets = async (page: Page, look: () => Promise<void>): Promise<void> 
 const expectChestSets = (page: Page, sets: string): Promise<void> =>
     lookAtSets(page, () => expect(page.getByTestId('weekly-sets-chest-count')).toHaveText(sets));
 
+// The calendar page, which opens on today with what was done.
+const openToday = async (page: Page): Promise<void> => {
+    await page.getByTestId('training-week').click();
+    await settled(page.getByTestId('calendar-unit-0'));
+};
+
 interface StoredSplit { name: string; days: { name: string; weekdays?: number[]; exercises: { exerciseId: string; sets: number; reps: number }[] }[] }
 
 test('an example plan is added in the settings, and its days and exercises are changed', async ({ page }, testInfo) => {
@@ -135,13 +141,16 @@ test('a day is trained: weights entered, sets ticked off, left and gone on with,
     expect(workouts[0]?.endedAt).not.toBeNull();
     expect(workouts[0]?.exercises.map(exercise => [exercise.exerciseId, exercise.sets.length])).toEqual([['butterfly', 2]]);
 
-    // It is among the last workouts, with its sets and as the exercise's best set.
-    await page.getByTestId('training-recent-1').click();
-    await settled(page.getByTestId('workout-log-1-sets'));
-    await expect(page.getByTestId('workout-log-1-sets')).toContainText('42.5 kg');
+    // It is in the calendar, with its sets and as the exercise's best set.
+    await openToday(page);
+    await page.getByTestId('calendar-unit-0').click();
+    await settled(page.getByTestId('workout-log-sets'));
+    await expect(page.getByTestId('workout-log-sets')).toContainText('42.5 kg');
     await testInfo.attach('workout-log', { body: await page.screenshot(), contentType: 'image/png' });
     await page.getByTestId('workout-log-close').click();
     await expect(page.getByTestId('workout-log')).toHaveCount(0);
+    await page.getByTestId('calendar-back').click();
+    await expect(page.getByTestId('screen-training-calendar')).toHaveCount(0);
     await page.getByTestId('training-exercises').click();
     await settled(page.getByTestId('exercise-butterfly'));
     await page.getByTestId('exercise-butterfly').click();
@@ -158,16 +167,16 @@ test('a day is trained: weights entered, sets ticked off, left and gone on with,
     await expect(page.getByTestId('workout-butterfly-1-kg')).toHaveValue('42.5');
     await expect(page.getByTestId('workout-butterfly-last')).toContainText('42.5 kg');
 
-    // A deleted workout is gone from the list and the storage.
+    // A deleted workout is gone from the calendar and the storage.
     await page.getByTestId('workout-end').click();
     await page.getByTestId('alert-confirm').click();
     await expect(page.getByTestId('screen-workout')).toHaveCount(0);
-    await page.getByTestId('training-all-workouts').click();
-    await settled(page.getByTestId('workout-log-1'));
-    await page.getByTestId('workout-log-1').click();
-    await page.getByTestId('workout-log-1-delete').click();
+    await openToday(page);
+    await page.getByTestId('calendar-unit-0').click();
+    await settled(page.getByTestId('workout-log-delete'));
+    await page.getByTestId('workout-log-delete').click();
     await page.getByTestId('alert-confirm').click();
-    await expect(page.getByTestId('workout-log-1')).toHaveCount(0);
+    await expect(page.getByTestId('calendar-unit-0')).toHaveCount(0);
     expect(await stored(page, '@fit_fuel_workouts')).toEqual({});
 });
 
@@ -222,12 +231,13 @@ test('a boxing day: a sport and an exercise of one\'s own, minutes and rounds, l
     await settled(page.getByTestId('day-log'));
     await page.getByTestId('day-log').click();
     await expect(page.getByTestId('day-editor')).toHaveCount(0);
-    await expect(page.getByTestId('training-recent-1')).toContainText('48 min');
-    await page.getByTestId('training-recent-2').click();
-    await settled(page.getByTestId('workout-log-2-sets'));
-    await expect(page.getByTestId('workout-log-2-sets')).toContainText('10 min · 140 bpm');
-    await expect(page.getByTestId('workout-log-2-sets')).toContainText('6 × 3 min');
-    await expect(page.getByTestId('workout-log-2')).toContainText('28 min');
+    await openToday(page);
+    await expect(page.getByTestId('calendar-unit-1')).toContainText('6 rounds, 48 minutes');
+    await expect(page.getByTestId('calendar-unit-0')).toContainText('6 rounds, 28 minutes');
+    await page.getByTestId('calendar-unit-0').click();
+    await settled(page.getByTestId('workout-log-sets'));
+    await expect(page.getByTestId('workout-log-sets')).toContainText('10 min · 140 bpm');
+    await expect(page.getByTestId('workout-log-sets')).toContainText('6 × 3 min');
     await testInfo.attach('boxing-log', { body: await page.screenshot(), contentType: 'image/png' });
 });
 

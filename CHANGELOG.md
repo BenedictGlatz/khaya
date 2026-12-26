@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- - Training: a calendar behind the week, month by month by arrow or swipe. It shows the days done, partly done, missed and at rest, judged by the plan of that time; tap a day to see its trainings, log a missed one or open its log. It replaces the list of last workouts (#510).
 - Training: up to four trainings can share a day, *Stretching* is a sport with 12 stretches, and exercises can be measured in seconds. Claude plans all of it: several trainings a day, planks and stretches by time, once per side (#508).
 - Training: other sports beside strength. Cardio is planned and logged in minutes, with distance and heart rate if you like, boxing in rounds, such as 6 × 3 min; the exercises are sorted by sport, and you can name sports and exercises of your own, also while adding to a day. Any training day can mix them, and *Done* logs it with one tap. Claude plans them too (#501).
 - The training card on Start says how today went: log the training as done with one tap, leave it out, so that it counts as a rest day, or train on a rest day. The tile offers the same on a tap (#500).

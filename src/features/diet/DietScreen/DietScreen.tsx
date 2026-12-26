@@ -14,7 +14,7 @@ import { confirmAlert } from '@core/utils/confirmAlert';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import WeekNavigator from '@features/diet/WeekNavigator';
 import DayTabs from '@features/diet/DayTabs';
-import WeekSwipeArea from '@features/diet/WeekSwipeArea';
+import SwipePages from '@shared/SwipePages';
 import PlanTargetCard from '@features/diet/PlanTargetCard';
 import type { PlanTargetView } from '@features/diet/PlanTargetCard';
 import MealSlotSection from '@features/diet/MealSlotSection';
@@ -162,11 +162,12 @@ const DietScreen = (): ReactElement => {
                         onOpenCalendar={() => setOpenDialog('calendar')}
                     />
 
-                    <WeekSwipeArea
+                    <SwipePages
+                        testID="week-swipe-area"
                         onPrevious={plannerWeek.previousWeek}
                         onNext={plannerWeek.nextWeek}
-                        weekKey={firstDay?.date ?? ''}
-                        renderWeek={step => (
+                        pageKey={firstDay?.date ?? ''}
+                        renderPage={step => (
                             <DayTabs
                                 week={step === 0 ? week : plannerWeek.weekAt(step)}
                                 selectedIndex={plannerWeek.dayIndex}
