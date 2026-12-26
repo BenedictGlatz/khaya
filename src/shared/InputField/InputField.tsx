@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { ReactElement } from 'react';
+import type { ReactElement, Ref } from 'react';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
 import type { KeyboardTypeOptions, StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
@@ -33,6 +33,10 @@ export interface InputFieldProps {
     selectTextOnFocus?: boolean;
     /** Takes the focus when it appears, for the one field of a dialog. */
     autoFocus?: boolean;
+    /** The text input itself, to give it the focus. */
+    inputRef?: Ref<TextInput>;
+    /** Called with the keyboard's return key. */
+    onSubmit?: () => void;
     /** Sits on a card: the field takes the lighter surface, so it stands out from the card. */
     onCard?: boolean;
     /** Extra styles for the label, as the macro colours on the macro fields. */
@@ -62,6 +66,8 @@ const InputField = ({
     testID,
     selectTextOnFocus = false,
     autoFocus = false,
+    inputRef,
+    onSubmit,
     accessibilityLabel,
     labelStyle,
     onCard = false,
@@ -92,6 +98,8 @@ const InputField = ({
                 ]}
             >
                 <TextInput
+                    ref={inputRef}
+                    onSubmitEditing={onSubmit}
                     style={[styles.input, dynamicStyles.input, inputStyle, multiline && styles.multilineInput]}
                     value={value}
                     onChangeText={onChangeText}

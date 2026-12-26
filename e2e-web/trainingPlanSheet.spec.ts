@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { longPressDrag, stored } from './app';
-import { closePlan, openPlan, openTraining } from './trainingPlan';
+import { openPlan, openTraining } from './trainingPlan';
 
 interface StoredPlan { rhythm?: boolean; days: { id: string; name: string; weekdays?: number[]; exercises: { exerciseId: string; sets: number }[] }[] }
 const storedPlan = async (page: Page): Promise<StoredPlan | undefined> => (await stored<Record<string, StoredPlan>>(page, '@fit_fuel_training_splits'))?.plan;
@@ -15,6 +15,10 @@ test('trainings are put on a weekday in their order, up to four', async ({ page 
     await expect(page.getByTestId('units-menu-detail')).toHaveText('2 of 4');
     await page.getByTestId('unit-1').click();
     await page.getByTestId('unit-new').click();
+    // It goes on to the new training; done with it, back to the week.
+    await expect(page.getByTestId('plan-title')).toHaveText('Training 6');
+    await page.getByTestId('day-done').click();
+    await page.getByTestId('weekday-tue').click();
     await expect(page.getByTestId('units-menu-detail')).toHaveText('4 of 4');
     // Full: no new one, and those not chosen cannot be.
     await expect(page.getByTestId('unit-new')).toHaveCount(0);
@@ -27,7 +31,8 @@ test('trainings are put on a weekday in their order, up to four', async ({ page 
     await expect(page.getByTestId('weekday-tue')).toContainText('Stretching, Upper body and 1 more');
 
     // The tree behind the sheet follows.
-    await closePlan(page);
+    await page.getByTestId('flow-done').click();
+    await expect(page.getByTestId('plan-sheet')).toHaveCount(0);
     await expect(page.getByTestId('training-tree')).toContainText('Stretching');
     await expect(page.getByTestId('training-tree')).toContainText('Upper body');
 });
@@ -47,7 +52,9 @@ test('a training opens from the tree, and its exercise in place: sets, time inst
     // An exercise added, then dragged up by its grip.
     await page.getByTestId('day-add-exercise').click();
     await page.getByTestId('exercise-tile-chest').click();
-    await page.getByTestId('exercise-pushups-add').click();
+    // Anywhere on its row.
+    await page.getByTestId('exercise-pushups-tap').click();
+    await expect(page.getByTestId('picked-pushups')).toHaveText(/1/);
     await page.getByTestId('exercises-done').click();
     await expect(page.getByTestId('planned-remove')).toHaveCount(0);
     await longPressDrag(page, page.getByTestId('planned-pushups-grip'), -110);
@@ -61,10 +68,36 @@ test('a training opens from the tree, and its exercise in place: sets, time inst
 test('a plan is copied, renamed and deleted, and a rhythm takes two trainings on a day', async ({ page }, testInfo) => {
     await openTraining(page, { workouts: [] });
     await openPlan(page, 'plan');
+    // iOS opens the keyboard only for a field that gets the focus while a tap is handled, so note whether each one did.
+    await page.evaluate(() => {
+        const seen = window as unknown as { inTap: boolean; focusedInTap: boolean[] };
+        seen.focusedInTap = [];
+        window.addEventListener('click', () => {
+            seen.inTap = true;
+            setTimeout(() => { seen.inTap = false; }, 0);
+        }, true);
+        document.addEventListener('focusin', event => {
+            if ((event.target as HTMLElement).dataset.testid === 'plan-name') seen.focusedInTap.push(seen.inTap);
+        });
+    });
+    const focusedInTap = () => page.evaluate(() => (window as unknown as { focusedInTap: boolean[] }).focusedInTap.splice(0));
+    await page.getByTestId('plan-new').click();
+    await expect(page.getByTestId('plan-name')).toBeFocused();
+    expect(new Set(await focusedInTap())).toEqual(new Set([true]));
+    await page.keyboard.type('Third');
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('plan-2')).toContainText('Third');
+    await page.getByTestId('plan-more-2').click();
+    await page.getByTestId('plan-more-2-delete').click();
+    await page.getByTestId('alert-confirm').click();
+    await expect(page.getByTestId('plan-2')).toHaveCount(0);
+    await page.getByTestId('plan-1').click();
+
+    // A copy is renamed at once.
     await page.getByTestId('plan-more-1').click();
     await page.getByTestId('plan-more-1-copy').click();
-    await page.getByTestId('plan-more-2').click();
-    await page.getByTestId('plan-more-2-rename').click();
+    await expect(page.getByTestId('plan-name')).toBeFocused();
+    expect(new Set(await focusedInTap())).toEqual(new Set([true]));
     await page.getByTestId('plan-name').fill('Holiday');
     await page.getByTestId('plan-name-save').click();
     await expect(page.getByTestId('plan-2')).toContainText('Holiday');

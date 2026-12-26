@@ -8,7 +8,7 @@ import { useTheme } from '@theme/ThemeContext';
 import { MIN_TOUCH_TARGET } from '@theme/surfaces';
 import PopupMenu, { useMenuAnchor } from '../PopupMenu';
 import type { MenuEntry } from '../PopupMenu';
-import { MoreIcon } from '../TrainingIcons';
+import { MoreIcon, PlayIcon } from '../TrainingIcons';
 import strings from './PlanSheet.i18n';
 
 const MENU_WIDTH = 210;
@@ -20,17 +20,19 @@ export interface MoreMenuProps {
     onCopy: () => void;
     onRename: () => void;
     onDelete: () => void;
+    /** Starts a workout of it, or goes on with it: with its name in the menu, for a training with exercises. */
+    start?: { label: string; onPress: () => void };
     /** On a round button, beside a title; else three dots alone, in a row. */
     isButton?: boolean;
     testID: string;
 }
 
 /**
- * The three dots of a plan or a training: copy, rename, delete.
+ * The three dots of a plan or a training: copy, rename, delete, and start for a training.
  * @param props - Component props, see {@link MoreMenuProps}
  * @returns The button with its menu
  */
-const MoreMenu = ({ name, onCopy, onRename, onDelete, isButton = false, testID }: MoreMenuProps): ReactElement => {
+const MoreMenu = ({ name, onCopy, onRename, onDelete, start, isButton = false, testID }: MoreMenuProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     const { ref, anchor, open, close } = useMenuAnchor();
@@ -39,7 +41,8 @@ const MoreMenu = ({ name, onCopy, onRename, onDelete, isButton = false, testID }
     const copy: MenuEntry = { key: 'copy', label: t('copy'), mark: <CopyIcon color={colors.text} size={20} strokeWidth={2.3} />, onPress: onCopy, testID: `${testID}-copy` };
     const rename: MenuEntry = { key: 'rename', label: t('rename'), mark: <PencilIcon color={colors.text} size={20} strokeWidth={2.3} />, onPress: onRename, testID: `${testID}-rename` };
     const remove: MenuEntry = { key: 'delete', label: t('common:delete'), mark: <TrashIcon color={colors.errorText} size={20} strokeWidth={2.3} />, tone: 'danger', onPress: onDelete, testID: `${testID}-delete` };
-    const entries = (isButton ? [rename, copy, remove] : [copy, rename, remove]).map(entry => ({
+    const first: MenuEntry[] = start ? [{ key: 'start', label: start.label, mark: <PlayIcon color={colors.text} size={20} />, onPress: start.onPress, testID: `${testID}-start` }] : [];
+    const entries = [...first, ...(isButton ? [rename, copy, remove] : [copy, rename, remove])].map(entry => ({
         ...entry,
         onPress: () => {
             close();

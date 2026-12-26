@@ -1,5 +1,5 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported (ADR 0009). */
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { copySplit, createSplit, trainingDayCount, withRhythm } from '@core/training';
@@ -40,14 +40,25 @@ const PlanListStep = ({ training, orWarn, onFlow }: PlanListStepProps): ReactEle
     const { active, splits } = training;
     const [renamingId, setRenamingId] = useState<string | null>(null);
 
-    // A new plan has a name it can keep, which can be typed over at once.
-    const add = async (): Promise<void> => {
-        const split = createSplit(t('newPlanName'), null, day => day);
-        if (await orWarn(training.addSplit(split))) setRenamingId(split.id);
+    // A new plan or a copy, shown before it is stored: its name field has to be there within the tap, or iOS opens no keyboard.
+    const [added, setAdded] = useState<TrainingSplit | null>(null);
+    const adding = useRef<Promise<boolean>>(Promise.resolve(true));
+    const shown = added && !splits.some(({ id }) => id === added.id) ? [...splits, added] : splits;
+
+    // It has a name it can keep, which can be typed over at once.
+    const add = (split: TrainingSplit, store: (split: TrainingSplit) => Promise<boolean>): void => {
+        setAdded(split);
+        setRenamingId(split.id);
+        adding.current = orWarn(store(split)).then(isStored => {
+            setAdded(null);
+            return isStored;
+        });
     };
     const finishRenaming = (split: TrainingSplit, name: string | null): void => {
         setRenamingId(null);
-        if (name) void orWarn(training.storeSplit({ ...split, name }));
+        if (!name) return;
+        if (split.id === active?.id) void orWarn(training.changePlan(current => ({ ...current, name })));
+        else void adding.current.then(isStored => isStored && orWarn(training.storeSplit({ ...split, name })));
     };
     const askToDelete = (split: TrainingSplit): void =>
         confirmAlert(t('deletePlanTitle'), t('deletePlanMessage', { name: split.name }), () => { void orWarn(training.removeSplit(split.id)); }, undefined, { icon: 'trash' });
@@ -74,12 +85,13 @@ const PlanListStep = ({ training, orWarn, onFlow }: PlanListStepProps): ReactEle
     return (
         <StepPage
             title={t('title')}
-            action={<IconButton onPress={() => { void add(); }} accessibilityLabel={t('newPlan')} haptic testID="plan-new"><PlusIcon color={colors.text} size={20} strokeWidth={2.6} /></IconButton>}
+            // No tick on the plus: it would hand the tap on a moment later, and the keyboard would stay closed.
+            action={<IconButton onPress={() => add(createSplit(t('newPlanName'), null, day => day), training.addSplit)} accessibilityLabel={t('newPlan')} testID="plan-new"><PlusIcon color={colors.text} size={20} strokeWidth={2.6} /></IconButton>}
             footer={active ? <>{flowButton(false)}{flowButton(true)}</> : undefined}
             testID="plan-list"
         >
             <View style={styles.list}>
-                {splits.map((split, index) => (
+                {shown.map((split, index) => (
                     <View key={split.id} style={[styles.row, index > 0 ? styles.divider : null]}>
                         {renamingId === split.id ? <NameField name={split.name} onDone={name => finishRenaming(split, name)} /> : (
                             <>
@@ -98,7 +110,7 @@ const PlanListStep = ({ training, orWarn, onFlow }: PlanListStepProps): ReactEle
                                 </Pressable>
                                 <MoreMenu
                                     name={split.name}
-                                    onCopy={() => { void orWarn(training.storeSplit(copySplit(split, t('copyName', { name: split.name })))); }}
+                                    onCopy={() => add(copySplit(split, t('copyName', { name: split.name })), training.storeSplit)}
                                     onRename={() => setRenamingId(split.id)}
                                     onDelete={() => askToDelete(split)}
                                     testID={`plan-more-${index + 1}`}

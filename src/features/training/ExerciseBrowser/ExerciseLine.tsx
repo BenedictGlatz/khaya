@@ -33,7 +33,7 @@ export interface ExerciseLineProps {
 }
 
 /**
- * An exercise in the list: a plus adds it to the training and turns into − 1 × +; without a training a tap opens it.
+ * An exercise in the list: a tap on it or its plus adds it to the training, and the plus turns into − 1 × +; without a training a tap opens it.
  * @param props - Component props, see {@link ExerciseLineProps}
  * @returns The row
  */
@@ -71,7 +71,11 @@ const ExerciseLine = ({ exercise, placeName, isFirst, picking, onOpen }: Exercis
     }
     return (
         <View style={[styles.row, isFirst ? null : styles.divider]} testID={`exercise-${id}`}>
-            {words}
+            {/* Out of the keyboard's and the screen reader's way, which have the plus. */}
+            <Pressable style={styles.tap} onPress={withTapFeedback(() => picking.onAdd(exercise))} tabIndex={-1} accessible={false} testID={`exercise-${id}-tap`}>
+                {words}
+                <HapticTap />
+            </Pressable>
             {times > 0 ? (
                 <View style={styles.picked}>
                     {button('remove', t('remove', { name }), colors.onPrimary, () => picking.onRemove(exercise))}
@@ -86,6 +90,7 @@ const ExerciseLine = ({ exercise, placeName, isFirst, picking, onOpen }: Exercis
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 58 },
     divider: { borderTopWidth: 1.5, borderTopColor: colors.line },
+    tap: { flex: 1, minHeight: 58, flexDirection: 'row', alignItems: 'center' },
     words: { flex: 1, paddingVertical: 8 },
     name: { ...TEXT.button, fontFamily: FONT_FAMILY.body700, color: colors.text },
     detail: { ...TEXT.secondary, color: colors.textMuted },

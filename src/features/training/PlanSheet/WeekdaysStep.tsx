@@ -15,6 +15,7 @@ import { FONT_FAMILY, TEXT } from '@theme/typography';
 import HintNote from '../HintNote';
 import { useMenuAnchor } from '../PopupMenu';
 import { ChooseIcon } from '../TrainingIcons';
+import DoneButton from './DoneButton';
 import StepPage, { STEP_PADDING } from './StepPage';
 import UnitsMenu from './UnitsMenu';
 import strings from './PlanSheet.i18n';
@@ -32,9 +33,11 @@ export interface WeekdaysStepProps {
     /** Makes a new training on a weekday. */
     onNew: (weekday: number) => void;
     onBack: () => void;
+    /** Closes the sheet. */
+    onDone: () => void;
 }
 
-const WeekdayRow = ({ weekday, isToday, split, onToggle, onNew }: Omit<WeekdaysStepProps, 'onBack'> & { weekday: Weekday; isToday: boolean }): ReactElement => {
+const WeekdayRow = ({ weekday, isToday, split, onToggle, onNew }: Omit<WeekdaysStepProps, 'onBack' | 'onDone'> & { weekday: Weekday; isToday: boolean }): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
@@ -78,11 +81,11 @@ const WeekdayRow = ({ weekday, isToday, split, onToggle, onNew }: Omit<WeekdaysS
  * @param props - Component props, see {@link WeekdaysStepProps}
  * @returns The page
  */
-const WeekdaysStep = ({ split, onToggle, onNew, onBack }: WeekdaysStepProps): ReactElement => {
+const WeekdaysStep = ({ split, onToggle, onNew, onBack, onDone }: WeekdaysStepProps): ReactElement => {
     const { t } = useTranslations(strings);
     const today = fromLocalISODate(useToday()).getDay();
     return (
-        <StepPage title={t('weekdays')} onBack={onBack} testID="plan-flow">
+        <StepPage title={t('weekdays')} onBack={onBack} footer={<DoneButton title={t('finished')} onPress={onDone} testID="flow-done" />} testID="plan-flow">
             <View style={layout.rows}>
                 {WEEKDAYS_FROM_MONDAY.map(weekday => <WeekdayRow key={weekday.key} weekday={weekday} isToday={weekday.value === today} split={split} onToggle={onToggle} onNew={onNew} />)}
                 <View style={layout.hint}><HintNote testID="plan-limit-hint">{t('limitHint', { max: MAX_UNITS_PER_DAY })}</HintNote></View>
