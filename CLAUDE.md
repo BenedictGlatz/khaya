@@ -101,7 +101,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **1978 tests across 342 suites, all passing.** A drop in that count means a test file
+Test baseline: **2013 tests across 348 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -223,7 +223,7 @@ src/
                 HapticSwitch/ HapticPressOverlay/ HapticTap/ HapticDrag/ SearchField/ SelectionBar/ SelectionCheckbox/
                 SectionHeader/ ScreenHeader/ Card/ IconButton/ Tag/ ProgressBar/ MacroBars/
                 SegmentedControl/ CheckCircle/ FloatingAddButton/ SelectableRow/ SheetHeader/ Dialog/
-                MealArt/ DishImage/ DishAvatar/ AlertHost/ StartupOverlay/ BackButton/ MacroLine/ FormSection/ ArcGauge/ Chameleon/ ChameleonBadge/ DayChips/ Stepper/ EmptyState/ FilterChips/ MacroShareBar/ SheetEntry/ BottomSheet/ PageSheet/ SwipePages/
+                MealArt/ DishImage/ DishAvatar/ AlertHost/ StartupOverlay/ BackButton/ MacroLine/ FormSection/ ArcGauge/ Chameleon/ ChameleonBadge/ DayChips/ Stepper/ EmptyState/ FilterChips/ MacroShareBar/ SheetEntry/ BottomSheet/ PageSheet/ FadeFooter/ SwipePages/
                 useLoadWhenShown/ useSelection/ useGoalProfile/ useUsualMeals/
                 SettingHint/ StudyNote/ Toggle/ ActivityHourRows/ useSettingInfo/
                 logTraining/ useAutoSave/ AutoSaveNote/ useSheetInsets/ useSheetMotion/ useAppResume/ useToday/ useReducedMotion/
@@ -239,9 +239,9 @@ src/
                 AddSnackSheet/ CreatePresetPage/ PresetDayChips/ DraftSlotSection/ PresetDialogModal/
                 EatenCheckbox/ MealPrepNote/
     pantry/     PantryScreen/ PantryHeader/ (the tab, its two views are the next two)
-    training/   TrainingScreen/ (`useTraining.ts` beside it) TrainingOverview/ TrainingTree/ TrainingCalendar/ WeeklySetsTile/ PopupMenu/ SplitSheet/ TrainingDayCard/ DayEditor/ PlannedExerciseRow/ ExerciseList/
-                ExerciseLibrarySheet/ ExercisePicker/ ExerciseForm/ SportField/ WeeklySetsCard/ SetsRow/ FocusPicker/
-                WorkoutScreen/ WorkoutExerciseCard/ RestBar/ ExerciseProgress/ BodyMap/ ScheduleSection/ WorkoutLogSheet/ TrainingCalendarScreen/
+    training/   TrainingScreen/ (`useTraining.ts` beside it) TrainingOverview/ TrainingTree/ TrainingCalendar/ WeeklySetsTile/ PopupMenu/ PlanSheet/ (the plan in four steps) PlannedExerciseCard/ ExerciseBrowser/ ExercisePicture/ MuscleThumb/ DragGrip/ HintNote/ ExerciseList/
+                ExerciseLibrarySheet/ ExerciseForm/ SportField/ WeeklySetsCard/ SetsRow/ FocusPicker/
+                WorkoutScreen/ WorkoutExerciseCard/ RestBar/ ExerciseProgress/ BodyMap/ WorkoutLogSheet/ TrainingCalendarScreen/
     cart/       CartScreen/
     dishes/     DishesScreen/ AddDishModal/ DishGroupSection/ DishTile/ DishPictureField/ NewPicturesCard/
     ingredients/ IngredientsScreen/ AddIngredientModal/ IngredientSectionCard/ IngredientRow/
@@ -356,7 +356,7 @@ on the right as `IconButton`s), `SectionHeader` (a section's name and its link),
 round tick; without `onToggle` it only shows the state, for a row that takes the tap itself), `Button`
 (`compact`, with an `icon`), `FloatingAddButton`, `SelectableRow` (a list row that opens on a tap and is
 chosen on a long press, as the dishes and ingredients), `SearchField`, `InputField`, `Toggle` (an on/off switch that ticks), `BackButton` (the round back arrow before a page's title), `MacroLine` (macros as coloured letters and grams), `FormSection` (a form's group of fields: a small capitalised heading over a card), `SheetHeader` (the
-title, a subtitle and round close button of a sheet), `BottomSheet` (a sheet sliding up from the bottom; a swipe down on its grip or header closes it), `SheetEntry` (one choice in a sheet that asks what to do: icon on the accent, title, a line), `PageSheet` (a form sliding up over the whole screen, closed the same way), `Dialog` (every small dialog in the middle of the screen),
+title, a subtitle and round close button of a sheet), `BottomSheet` (a sheet sliding up from the bottom; a swipe down on its grip or header closes it; `isTall` for one with steps of its own), `FadeFooter` (the buttons at a sheet's lower edge over a fade), `SheetEntry` (one choice in a sheet that asks what to do: icon on the accent, title, a line), `PageSheet` (a form sliding up over the whole screen, closed the same way), `Dialog` (every small dialog in the middle of the screen),
 `SettingHint` (an explanation in the settings, gone when the user switches hints off; results, states and warnings are plain `Text`s), `StudyNote` (what studies say about a setting, off by default; its sources are in `studies.ts`, and only figures read in the source go in),
 `ArcGauge` (the calorie arc), `MealArt` (a meal's picture), `DishImage` (a dish's own picture, an SVG Claude drew, ADR 0025), `DishAvatar` (a dish in its round frame: its picture, its meal's drawing or a snack's or supplement's first letter), `FilterChips` (a row of chips filtering a list), `MacroShareBar` (the macros' share of the calories in one bar), `EmptyState` (the chameleon's card on an
 empty page), `ChameleonBadge` (the chameleon on its round wash, one of four scenes), `ChameleonAvatar` (the chameleon from the front for a round avatar; the drawing itself is exported data in `@shared/Chameleon`, ADR 0033), `DayChips` (a row of round day chips), `Stepper` (a value between − and + buttons), and the floating `BottomNav`. A look two screens share becomes a part in `@shared` first.

@@ -1,5 +1,6 @@
 import type { Exercise } from './exerciseCatalogue';
-import { asMeasured } from './sports';
+import { suggestedRestOf } from './rest';
+import { HOLD_REST_SECONDS, asMeasured } from './sports';
 import type { SplitTemplate, TemplateDayName } from './splitTemplates';
 import type { PlannedExercise, TrainingDay, TrainingSplit } from './types';
 
@@ -22,7 +23,10 @@ export const createTrainingId = (): string => `${Date.now().toString(36)}-${Math
  */
 export const planExercise = ({ id, group, sport, measure }: Pick<Exercise, 'id' | 'group' | 'sport' | 'measure'>): PlannedExercise => {
     const hasSets = measure === 'sets' && (group !== 'other' || sport !== 'strength');
-    return asMeasured({ id: createTrainingId(), exerciseId: id, sets: hasSets ? NEW_SETS : 0, reps: hasSets ? NEW_REPS : 0, drops: 0 }, measure);
+    const planned = asMeasured({ id: createTrainingId(), exerciseId: id, sets: hasSets ? NEW_SETS : 0, reps: hasSets ? NEW_REPS : 0, drops: 0 }, measure);
+    // One of the user's own is not known as a stretch by its id, so its short rest is stored with it.
+    const isStretchByReps = sport === 'stretching' && suggestedRestOf(planned, {}) > HOLD_REST_SECONDS;
+    return isStretchByReps ? { ...planned, restSeconds: HOLD_REST_SECONDS } : planned;
 };
 
 /**

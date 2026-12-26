@@ -2,6 +2,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { longPressDrag, openApp, openTab, settled, stored } from './app';
+import { closePlan, openPlan, openPlannedDay } from './trainingPlan';
 
 // The bars behind the tile with the body: opened, looked at and closed again.
 const lookAtSets = async (page: Page, look: () => Promise<void>): Promise<void> => {
@@ -30,7 +31,6 @@ test('an example plan is added in the settings, and its days and exercises are c
     await page.getByText('OK', { exact: true }).click();
     await openTab(page, 'training', 'screen-training');
     await expect(page.getByTestId('training-plans')).toBeVisible();
-    await expect(page.getByTestId('training-day-4')).toContainText('Legs');
     await expectChestSets(page, '12.8 + 2');
 
     // The range of sets follows the experience in the profile, which saves itself.
@@ -62,27 +62,26 @@ test('an example plan is added in the settings, and its days and exercises are c
     await expect(page.getByTestId('weekly-sets')).toHaveCount(0);
 
     // A day: one set more of the butterfly, with 12 reps, and an exercise added.
-    await page.getByTestId('training-day-3').click();
+    await openPlannedDay(page, 3);
     await settled(page.getByTestId('planned-butterfly'));
     await page.getByTestId('planned-butterfly').click();
     await page.getByTestId('planned-sets-more').click();
     await page.getByTestId('planned-reps').fill('12');
     await page.getByTestId('day-add-exercise').click();
     await page.getByTestId('exercise-search').fill('push-ups');
-    await page.getByTestId('exercise-pushups').click();
-    await page.getByTestId('exercise-pushups').click();
-    await expect(page.getByTestId('picked-pushups')).toHaveText('2 ×');
+    await page.getByTestId('exercise-pushups-add').click();
+    await page.getByTestId('exercise-pushups-add').click();
+    await expect(page.getByTestId('picked-pushups')).toHaveText(/2\s*×/);
     await testInfo.attach('picked-twice', { body: await page.screenshot(), contentType: 'image/png' });
-    // The minus takes one out, down to none, without adding one by the tap.
-    await page.getByTestId('remove-pushups').click();
-    await expect(page.getByTestId('picked-pushups')).toHaveText('1 ×');
-    await page.getByTestId('remove-pushups').click();
-    await expect(page.getByTestId('remove-pushups')).toHaveCount(0);
-    await page.getByTestId('exercise-pushups').click();
-    await expect(page.getByTestId('picked-pushups')).toHaveText('1 ×');
-    await page.getByTestId('exercise-picker-done').click();
-    await page.getByTestId('day-close').click();
-    await expect(page.getByTestId('day-editor')).toHaveCount(0);
+    // The minus takes one out, down to none.
+    await page.getByTestId('exercise-pushups-remove').click();
+    await expect(page.getByTestId('picked-pushups')).toHaveText(/1\s*×/);
+    await page.getByTestId('exercise-pushups-remove').click();
+    await expect(page.getByTestId('exercise-pushups-remove')).toHaveCount(0);
+    await page.getByTestId('exercise-pushups-add').click();
+    await expect(page.getByTestId('picked-pushups')).toHaveText(/1\s*×/);
+    await page.getByTestId('exercises-done').click();
+    await closePlan(page);
     await expectChestSets(page, '16.8 + 2');
 
     // An exercise: the push-ups count half for the chest.
@@ -115,10 +114,9 @@ test('a day is trained: weights entered, sets ticked off, left and gone on with,
     await page.getByTestId('settings-seed-plans').click();
     await page.getByText('OK', { exact: true }).click();
     await openTab(page, 'training', 'screen-training');
-    await page.getByTestId('training-day-3').click();
+    await openPlannedDay(page, 3);
     await settled(page.getByTestId('day-start'));
     await page.getByTestId('day-start').click();
-    await expect(page.getByTestId('day-editor')).toHaveCount(0);
     await settled(page.getByTestId('workout-butterfly-1-kg'));
     await page.getByTestId('workout-butterfly-1-kg').fill('42.5');
     await expect(page.getByTestId('workout-butterfly-2-kg')).toHaveValue('42.5');
@@ -160,7 +158,7 @@ test('a day is trained: weights entered, sets ticked off, left and gone on with,
     await expect(page.getByTestId('exercise-library')).toHaveCount(0);
 
     // The next workout knows the last one.
-    await page.getByTestId('training-day-3').click();
+    await openPlannedDay(page, 3);
     await settled(page.getByTestId('day-start'));
     await page.getByTestId('day-start').click();
     await settled(page.getByTestId('workout-butterfly-1-kg'));
@@ -180,30 +178,30 @@ test('a day is trained: weights entered, sets ticked off, left and gone on with,
     expect(await stored(page, '@fit_fuel_workouts')).toEqual({});
 });
 
-test('a boxing day: a sport and an exercise of one\'s own, minutes and rounds, logged with one tap (#501)', async ({ page }, testInfo) => {
+test('a boxing day: a sport and an exercise of one\'s own, minutes and rounds, and what was done in the calendar (#501)', async ({ page }, testInfo) => {
     await openApp(page);
     await openTab(page, 'training', 'screen-training');
     await page.getByTestId('training-new-plan').click();
     await page.getByTestId('training-add-day').click();
     await settled(page.getByTestId('day-add-exercise'));
     await page.getByTestId('day-add-exercise').click();
-    await page.getByTestId('exercise-list-sport-cardio').click();
-    await page.getByTestId('exercise-jumpRope').click();
-    await page.getByTestId('exercise-list-sport-boxing').click();
-    await expect(page.getByTestId('exercise-filter-chest')).toHaveCount(0);
-    await page.getByTestId('exercise-heavyBag').click();
-    await testInfo.attach('sports', { body: await page.screenshot(), contentType: 'image/png' });
+    await page.getByTestId('exercise-tile-sport:cardio').click();
+    await page.getByTestId('exercise-jumpRope-add').click();
+    await page.getByTestId('plan-back').click();
+    await page.getByTestId('exercise-tile-sport:boxing').click();
+    await page.getByTestId('exercise-heavyBag-add').click();
 
-    // A new exercise of a new sport goes straight into the day.
-    await page.getByTestId('exercise-picker-new').click();
+    // A new exercise of a new sport goes straight into the training.
+    await page.getByTestId('exercise-new').click();
     await page.getByTestId('exercise-name').fill('Wall');
     await page.getByTestId('exercise-sport-').click();
     await page.getByTestId('exercise-sport-name').fill('Climbing');
     await testInfo.attach('own-sport', { body: await page.screenshot(), contentType: 'image/png' });
     await page.getByTestId('exercise-save').click();
     await expect(page.getByTestId('exercise-form')).toHaveCount(0);
-    await expect(page.getByTestId('exercise-list-sport-Climbing')).toBeVisible();
-    await page.getByTestId('exercise-picker-done').click();
+    await expect(page.getByTestId('plan-title')).toHaveText('Climbing');
+    await expect(page.getByTestId('exercises-done')).toContainText('3');
+    await page.getByTestId('exercises-done').click();
 
     await page.getByTestId('planned-jumpRope').click();
     await page.getByTestId('planned-minutes').fill('10');
@@ -211,8 +209,6 @@ test('a boxing day: a sport and an exercise of one\'s own, minutes and rounds, l
     for (let tap = 0; tap < 3; tap++) await page.getByTestId('planned-sets-more').click();
     await expect(page.getByTestId('planned-heavyBag')).toContainText('6 × 3 min');
     await testInfo.attach('rounds', { body: await page.screenshot(), contentType: 'image/png' });
-    // 10 minutes, 6 rounds of 3 and the usual 20 of the new exercise.
-    await expect(page.getByTestId('day-total')).toHaveText('48 min');
 
     await page.getByTestId('day-start').click();
     await settled(page.getByTestId('workout-heavyBag-all'));
@@ -226,13 +222,7 @@ test('a boxing day: a sport and an exercise of one\'s own, minutes and rounds, l
     await page.getByTestId('alert-confirm').click();
     await expect(page.getByTestId('screen-workout')).toHaveCount(0);
 
-    // The same day with one tap.
-    await page.getByTestId('training-day-1').click();
-    await settled(page.getByTestId('day-log'));
-    await page.getByTestId('day-log').click();
-    await expect(page.getByTestId('day-editor')).toHaveCount(0);
     await openToday(page);
-    await expect(page.getByTestId('calendar-unit-1')).toContainText('6 rounds, 48 minutes');
     await expect(page.getByTestId('calendar-unit-0')).toContainText('6 rounds, 28 minutes');
     await page.getByTestId('calendar-unit-0').click();
     await settled(page.getByTestId('workout-log-sets'));
@@ -249,10 +239,10 @@ test('an exercise is held and dragged to another place, without marking text (#4
     await page.getByTestId('settings-seed-plans').click();
     await page.getByText('OK', { exact: true }).click();
     await openTab(page, 'training', 'screen-training');
-    await page.getByTestId('training-day-3').click();
-    const rows = page.locator('[data-testid^="planned-"][role="button"]');
+    await openPlannedDay(page, 3);
+    const rows = page.locator('[data-testid^="planned-"][data-testid$="-summary"]');
     await settled(rows.first());
-    const order = () => rows.evaluateAll(all => all.map(row => row.getAttribute('data-testid')));
+    const order = () => rows.evaluateAll(all => all.map(row => row.getAttribute('data-testid')?.replace('-summary', '')));
     const [first, second, third, ...others] = await order();
     const held = page.getByTestId(first ?? '');
     await held.click();
@@ -260,7 +250,7 @@ test('an exercise is held and dragged to another place, without marking text (#4
     expect(await held.evaluate(row => [row, ...Array.from(row.querySelectorAll('div'))]
         .map(part => getComputedStyle(part).webkitUserSelect || getComputedStyle(part).userSelect).every(value => value === 'none'))).toBe(true);
 
-    const distance = await page.getByTestId(second ?? '').evaluate(row => row.getBoundingClientRect().height * 2);
+    const distance = await page.getByTestId(second ?? '').evaluate(row => row.getBoundingClientRect().height * 2.5);
     await held.scrollIntoViewIfNeeded();
     const cancelled = await longPressDrag(page, held, distance, async () => {
         await testInfo.attach('dragging', { body: await page.screenshot(), contentType: 'image/png' });
@@ -270,11 +260,10 @@ test('an exercise is held and dragged to another place, without marking text (#4
     await expect(page.getByTestId('planned-remove')).toHaveCount(0);
     expect(await page.evaluate(() => window.getSelection()?.toString())).toBe('');
 
-    await page.getByTestId('day-close').click();
-    await expect(page.getByTestId('day-editor')).toHaveCount(0);
+    await closePlan(page);
     await page.reload();
     await openTab(page, 'training', 'screen-training');
-    await page.getByTestId('training-day-3').click();
+    await openPlannedDay(page, 3);
     await settled(rows.first());
     expect(await order()).toEqual([second, third, first, ...others]);
 });
@@ -287,38 +276,42 @@ test('a plan runs as a rhythm: rest days, order, and the next training on Start 
     await page.getByText('OK', { exact: true }).click();
     await openTab(page, 'training', 'screen-training');
     await expectChestSets(page, '12.8 + 2');
-    await page.getByTestId('schedule-rhythm').click();
+    await openPlan(page, 'plan');
+    await page.getByTestId('plan-rhythm').click();
     // Four trainings and a rest day: each comes round 7 / 5 times a week.
-    await expect(page.getByTestId('schedule-today')).toContainText('Starts over every 5 days.');
-    await expectChestSets(page, '17.9 + 2.8');
+    await expect(page.getByTestId('rhythm-rest-4-count')).toHaveText('1');
     await testInfo.attach('rhythm', { body: await page.screenshot(), contentType: 'image/png' });
+    await closePlan(page);
+    await expectChestSets(page, '17.9 + 2.8');
 
-    await page.getByTestId('training-day-1').click();
-    await settled(page.getByTestId('day-rest-after-more'));
-    const name = await page.getByTestId('day-name').inputValue();
-    await page.getByTestId('day-rest-after-more').click();
-    await page.getByTestId('day-place-more').click();
-    await expect(page.getByTestId('day-place')).toContainText('2 / 4');
-    await testInfo.attach('rhythm-day', { body: await page.screenshot(), contentType: 'image/png' });
-    await page.getByTestId('day-close').click();
-    await expect(page.getByTestId('day-editor')).toHaveCount(0);
-    await expect(page.getByTestId('schedule-today')).toContainText('every 6 days');
-    await expect(page.getByTestId('training-day-2')).toContainText(name);
-    await expect(page.getByTestId('training-day-2')).toContainText('then 1 rest day');
-
+    // A rest more, and the first training dragged by its grip to the second place.
+    await openPlan(page, 'flow');
+    const names = () => page.locator('[data-testid^="rhythm-"][aria-label*=": "]').allInnerTexts();
+    const [first, second] = (await names()).map(text => text.split('\n')[0]);
+    await page.getByTestId('rhythm-rest-2-more').click();
+    await expect(page.getByTestId('rhythm-rest-2-count')).toHaveText('1');
+    await longPressDrag(page, page.getByTestId('rhythm-1-grip'), 110, async () => {
+        await testInfo.attach('rhythm-dragging', { body: await page.screenshot(), contentType: 'image/png' });
+    });
+    await expect(page.getByTestId('rhythm-1')).toContainText(second ?? '');
+    await expect(page.getByTestId('rhythm-2')).toContainText(first ?? '');
+    await page.waitForTimeout(500);
     await page.reload();
     await openTab(page, 'training', 'screen-training');
-    await expect(page.getByTestId('training-day-2')).toContainText('then 1 rest day');
+    await openPlan(page, 'flow');
+    await expect(page.getByTestId('rhythm-2')).toContainText(first ?? '');
 
     // Today is a rest day: said with a tap, and kept (#496). Then a training again.
-    await page.getByTestId('schedule-step-6').click();
-    await expect(page.getByTestId('schedule-today')).toContainText('Today: Rest.');
+    await page.getByTestId('rhythm-rest-4').click();
+    await expect(page.getByTestId('rhythm-rest-4')).toContainText('Today');
     await testInfo.attach('rhythm-moved', { body: await page.screenshot(), contentType: 'image/png' });
     await page.reload();
     await openTab(page, 'training', 'screen-training');
-    await expect(page.getByTestId('schedule-today')).toContainText('Today: Rest.');
-    await page.getByTestId('schedule-step-1').click();
-    await expect(page.getByTestId('schedule-today')).not.toContainText('Today: Rest.');
+    await openPlan(page, 'flow');
+    await expect(page.getByTestId('rhythm-rest-4')).toContainText('Today');
+    await page.getByTestId('rhythm-1').click();
+    await expect(page.getByTestId('rhythm-1')).toContainText('Today');
+    await closePlan(page);
 
     // It also makes today a training day for calories and water, with no weekday chosen (#493).
     await page.getByTestId('training-weekly-sets').click();
@@ -363,17 +356,17 @@ test('a day gets today as its weekday, and the card and the tile on Start open i
     await page.getByTestId('settings-seed-plans').click();
     await page.getByText('OK', { exact: true }).click();
     await openTab(page, 'training', 'screen-training');
-    await page.getByTestId('training-day-3').click();
-    const chip = page.getByTestId(`day-weekday-${weekday}`);
-    await settled(chip);
-    await chip.click();
+    await openPlan(page, 'flow');
+    await page.getByTestId(`weekday-${weekday}`).click();
+    await page.getByTestId('unit-3').click();
     const today = new Date().getDay();
     await expect.poll(async () => Object.values(await stored<Record<string, StoredSplit>>(page, '@fit_fuel_training_splits') ?? {})
         .flatMap(split => split.days.flatMap(day => day.weekdays ?? []))).toEqual([today]);
-    await testInfo.attach('day-editor', { body: await page.screenshot(), contentType: 'image/png' });
-    const name = await page.getByTestId('day-name').inputValue();
-    await page.getByTestId('day-close').click();
-    await expect(page.getByTestId('day-editor')).toHaveCount(0);
+    await testInfo.attach('weekday-menu', { body: await page.screenshot(), contentType: 'image/png' });
+    await page.getByTestId('units-menu-close').click({ position: { x: 5, y: 5 } });
+    await page.getByTestId('plan-step-day').click();
+    const name = await page.getByTestId('plan-title').innerText();
+    await closePlan(page);
 
     await openTab(page, 'home', 'screen-dashboard');
     await page.getByTestId('dashboard-settings').click();
@@ -399,10 +392,9 @@ test('a day gets today as its weekday, and the card and the tile on Start open i
     // Twice: the request is cleared, so the same day opens again.
     for (let time = 0; time < 2; time++) {
         await page.getByTestId('training-card-open').click();
-        await settled(page.getByTestId('day-close'));
-        await expect(page.getByTestId('day-name')).toHaveValue(name);
-        await page.getByTestId('day-close').click();
-        await expect(page.getByTestId('day-editor')).toHaveCount(0);
+        await settled(page.getByTestId('plan-title'));
+        await expect(page.getByTestId('plan-title')).toHaveText(name);
+        await closePlan(page);
         await openTab(page, 'home', 'screen-dashboard');
     }
 });

@@ -8,8 +8,8 @@ import { MIN_TOUCH_TARGET } from '@theme/surfaces';
 import HapticSwitch from '@shared/HapticSwitch';
 import { CheckIcon, MinusIcon } from '@shared/icons';
 
-// Diameters: the next meal on Start, a planned meal, a tick-all box beside a title.
-const SIZES = { large: 48, medium: 34, small: 26 } as const;
+// Diameters: the next meal on Start, a planned meal, the choice of a list, a tick-all box beside a title.
+const SIZES = { large: 48, medium: 34, list: 30, small: 26 } as const;
 const BORDER_WIDTH = 3;
 
 /** How big a {@link CheckCircle} is drawn. */

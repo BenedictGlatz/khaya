@@ -6,12 +6,15 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { useTheme } from '@theme/ThemeContext';
 import { useSheetMotion } from '@shared/useSheetMotion';
 import type { ThemeColors } from '@theme/colors';
-import { CARD_RADIUS } from '@theme/surfaces';
+import { CARD_EDGE_WIDTH, CARD_RADIUS } from '@theme/surfaces';
 
 // The grip at the top, and the room the sheet keeps under the status bar.
 const HANDLE_WIDTH = 44;
 const HANDLE_HEIGHT = 5;
 const MAX_HEIGHT = '92%';
+// A tall sheet leaves the page's title in sight.
+const TALL_HEIGHT = '85%';
+const TALL_RADIUS = 34;
 // Room under the last line when the phone has no home indicator.
 const MIN_BOTTOM_PADDING = 20;
 
@@ -25,6 +28,8 @@ export interface BottomSheetProps {
     avoidKeyboard?: boolean;
     /** Whether a tap on the dimmed page closes it. Off for a form whose typing a stray tap would lose. */
     dismissOnBackdrop?: boolean;
+    /** As tall as most of the screen whatever is in it, with a card's rim. The content keeps clear of the lower edge itself, as `FadeFooter` does. */
+    isTall?: boolean;
     testID?: string;
 }
 
@@ -36,7 +41,7 @@ export interface BottomSheetProps {
  * @param props - Component props, see {@link BottomSheetProps}
  * @returns The sheet
  */
-const BottomSheet = ({ visible, onClose, children, avoidKeyboard = false, dismissOnBackdrop = true, testID }: BottomSheetProps): ReactElement => {
+const BottomSheet = ({ visible, onClose, children, avoidKeyboard = false, dismissOnBackdrop = true, isTall = false, testID }: BottomSheetProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     // Read through the context, which is null outside a SafeAreaProvider (tests).
@@ -51,12 +56,12 @@ const BottomSheet = ({ visible, onClose, children, avoidKeyboard = false, dismis
             <KeyboardAvoidingView style={styles.overlay} behavior={keyboardBehavior}>
                 <Pressable style={StyleSheet.absoluteFill} onPress={dismissOnBackdrop ? onClose : undefined} accessible={false} testID={testID ? `${testID}-backdrop` : undefined} />
                 <Animated.View
-                    style={[styles.sheet, { paddingBottom: bottomPadding }, motion.style]}
+                    style={[styles.sheet, isTall ? styles.tall : { paddingBottom: bottomPadding }, motion.style]}
                     testID={testID}
                     onLayout={motion.onLayout}
                     {...motion.panHandlers}
                 >
-                    <View style={styles.handle} />
+                    <View style={[styles.handle, isTall ? styles.tallHandle : null]} />
                     {children}
                 </Animated.View>
             </KeyboardAvoidingView>
@@ -80,6 +85,16 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         borderTopWidth: 1.5,
         borderColor: colors.edge,
     },
+    tall: {
+        height: TALL_HEIGHT,
+        borderTopLeftRadius: TALL_RADIUS,
+        borderTopRightRadius: TALL_RADIUS,
+        borderWidth: CARD_EDGE_WIDTH,
+        borderTopWidth: CARD_EDGE_WIDTH,
+        borderBottomWidth: 0,
+        overflow: 'hidden',
+    },
+    tallHandle: { backgroundColor: colors.edge },
     handle: {
         alignSelf: 'center',
         width: HANDLE_WIDTH,

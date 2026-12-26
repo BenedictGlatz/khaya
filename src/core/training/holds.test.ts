@@ -4,6 +4,7 @@ import { asMeasured, plannedMinutes, withSetUnit } from './sports';
 import { countSets, weeklySets } from './weeklySets';
 import { asQuickWorkout, doneAmounts, mainMetric, progressOf, startWorkout, withSetAdded, withSetRemoved, withSetToggled } from './workouts';
 import { restOf } from './rest';
+import { planExercise } from './splits';
 import { STRETCH_AREAS } from './types';
 import type { PlannedExercise } from './types';
 
@@ -38,6 +39,11 @@ describe('reps or time', () => {
         const abs = weeklySets({ days: [{ id: 'd', name: '', exercises: [plank], weekdays: [1, 3] }] }, () => ({ abs: 1 })).find(({ part }) => part === 'abs');
         expect(abs?.sets).toBe(6);
         expect(restOf(hip, {})).toBe(10);
+        // A stretch rests as short by reps.
+        expect(restOf(withSetUnit(hip, 'reps'), {})).toBe(10);
+        expect(restOf(swings, {})).toBe(10);
+        const own = planExercise({ id: 'own-1', group: 'other', sport: 'stretching', measure: 'sets' });
+        expect(restOf(own, {})).toBe(10);
     });
 
     it('has every stretch of the library in an area', () => {
