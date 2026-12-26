@@ -16,4 +16,5 @@ export * from './planHistory';
 export * from './trainingCalendar';
 export * from './holdTimer';
 export * from './schedule';
+export * from './planEdits';
 export * from './rhythmDays';

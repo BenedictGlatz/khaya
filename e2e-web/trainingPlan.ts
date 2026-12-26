@@ -1,6 +1,7 @@
 /** The training plan of the design's pictures, for the tests of the Training tab: Tuesday, 22 December 2026. */
+import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { PROFILE, openApp, openTab } from './app';
+import { PROFILE, openApp, openTab, settled } from './app';
 
 /** Noon of the day the tests play on, in the browser's time zone (Berlin). */
 export const TUESDAY = Date.parse('2026-12-22T12:00:00+01:00');
@@ -80,4 +81,36 @@ export const openTraining = async (page: Page, seed: TrainingSeed = {}): Promise
         },
     });
     await openTab(page, 'training', 'screen-training');
+};
+
+/**
+ * Opens the plan's sheet at one of its steps.
+ * @param page - The page, on the Training tab
+ * @param step - The step
+ */
+export const openPlan = async (page: Page, step: 'plan' | 'flow' | 'day' | 'exercises'): Promise<void> => {
+    await page.getByTestId('training-plans').click();
+    await settled(page.getByTestId(`plan-step-${step}`));
+    await page.getByTestId(`plan-step-${step}`).click();
+};
+
+/**
+ * Opens a training of the plan in the sheet.
+ * @param page - The page, on the Training tab
+ * @param number - Which one, from 1
+ */
+export const openPlannedDay = async (page: Page, number: number): Promise<void> => {
+    await openPlan(page, 'day');
+    await page.getByTestId('day-choose').click();
+    await page.getByTestId(`day-choose-${number}`).click();
+    await expect(page.getByTestId('day-choose-menu')).toHaveCount(0);
+};
+
+/**
+ * Closes the plan's sheet with a tap above it.
+ * @param page - The page
+ */
+export const closePlan = async (page: Page): Promise<void> => {
+    await page.getByTestId('plan-sheet-backdrop').click({ position: { x: 20, y: 20 } });
+    await expect(page.getByTestId('plan-sheet')).toHaveCount(0);
 };

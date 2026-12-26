@@ -41,3 +41,9 @@ export const RhythmIcon = line('RhythmIcon', 'M4 11a8 8 0 0 1 14-4.5L20 9M20 4v5
 
 /** Everything else that can be done with a plan or a training. */
 export const MoreIcon = line('MoreIcon', 'M5 12h.01M12 12h.01M19 12h.01', 22, 3);
+
+/** A row that opens a choice. */
+export const ChooseIcon = line('ChooseIcon', 'm8 9.5 4-4 4 4M8 14.5l4 4 4-4', 20, 2.6);
+
+/** A hint: a light bulb. */
+export const BulbIcon = line('BulbIcon', 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z', 20, 2.2);

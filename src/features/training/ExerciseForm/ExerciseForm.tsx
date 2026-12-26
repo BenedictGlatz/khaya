@@ -43,6 +43,8 @@ export interface ExerciseFormProps {
     /** Deletes an own exercise, or puts a changed one of the library back; left out, there is no such button. */
     onRemove?: () => void;
     onClose: () => void;
+    /** On a sheet's colour instead of the page's. */
+    onSheet?: boolean;
 }
 
 /**
@@ -50,7 +52,7 @@ export interface ExerciseFormProps {
  * @param props - Component props, see {@link ExerciseFormProps}
  * @returns The form
  */
-const ExerciseForm = ({ exercise: current, catalogue, initialSport, workouts, onSave, onRemove, onClose }: ExerciseFormProps): ReactElement => {
+const ExerciseForm = ({ exercise: current, catalogue, initialSport, workouts, onSave, onRemove, onClose, onSheet = false }: ExerciseFormProps): ReactElement => {
     // As it was opened: saving a change makes a library exercise a changed one, while the form is still open.
     const [exercise] = useState(current);
     const { colors } = useTheme();
@@ -96,7 +98,7 @@ const ExerciseForm = ({ exercise: current, catalogue, initialSport, workouts, on
     };
 
     return (
-        <View style={styles.container} testID="exercise-form">
+        <View style={[styles.container, onSheet ? styles.onSheet : null]} testID="exercise-form">
             <View style={styles.header}>
                 <ScreenHeader title={exercise ? t('edit') : t('new')} leading={<BackButton onPress={onClose} testID="exercise-form-back" />} />
             </View>
@@ -169,6 +171,7 @@ const ExerciseForm = ({ exercise: current, catalogue, initialSport, workouts, on
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
+    onSheet: { backgroundColor: colors.surface },
     header: { paddingHorizontal: PAGE_PADDING, paddingTop: 16, paddingBottom: 12 },
     content: { paddingHorizontal: PAGE_PADDING, paddingBottom: 24, gap: SECTION_GAP },
     flatField: { marginBottom: 0 },

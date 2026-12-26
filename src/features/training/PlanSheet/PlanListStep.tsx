@@ -1,0 +1,127 @@
+/* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported (ADR 0009). */
+import React, { useState } from 'react';
+import type { ReactElement } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { copySplit, createSplit, trainingDayCount, withRhythm } from '@core/training';
+import type { TrainingSplit } from '@core/training';
+import { confirmAlert } from '@core/utils/confirmAlert';
+import Button from '@shared/Button';
+import CheckCircle from '@shared/CheckCircle';
+import IconButton from '@shared/IconButton';
+import { CalendarIcon, PlusIcon } from '@shared/icons';
+import { useTranslations } from '@i18n/useTranslations';
+import { useTheme } from '@theme/ThemeContext';
+import type { ThemeColors } from '@theme/colors';
+import { TEXT } from '@theme/typography';
+import { RhythmIcon } from '../TrainingIcons';
+import type { Training } from '../useTraining';
+import MoreMenu from './MoreMenu';
+import NameField from './NameField';
+import StepPage, { STEP_PADDING } from './StepPage';
+import strings from './PlanSheet.i18n';
+
+/** Props of {@link PlanListStep}. */
+export interface PlanListStepProps {
+    training: Training;
+    orWarn: (change: Promise<boolean>) => Promise<boolean>;
+    /** Goes on to when the plan's trainings are. */
+    onFlow: () => void;
+}
+
+/**
+ * The first step: every plan, the one in use ticked, and whether it goes by weekdays or in a rhythm.
+ * @param props - Component props, see {@link PlanListStepProps}
+ * @returns The page
+ */
+const PlanListStep = ({ training, orWarn, onFlow }: PlanListStepProps): ReactElement => {
+    const { colors } = useTheme();
+    const styles = createStyles(colors);
+    const { t } = useTranslations(strings);
+    const { active, splits } = training;
+    const [renamingId, setRenamingId] = useState<string | null>(null);
+
+    // A new plan has a name it can keep, which can be typed over at once.
+    const add = async (): Promise<void> => {
+        const split = createSplit(t('newPlanName'), null, day => day);
+        if (await orWarn(training.addSplit(split))) setRenamingId(split.id);
+    };
+    const finishRenaming = (split: TrainingSplit, name: string | null): void => {
+        setRenamingId(null);
+        if (name) void orWarn(training.storeSplit({ ...split, name }));
+    };
+    const askToDelete = (split: TrainingSplit): void =>
+        confirmAlert(t('deletePlanTitle'), t('deletePlanMessage', { name: split.name }), () => { void orWarn(training.removeSplit(split.id)); }, undefined, { icon: 'trash' });
+    const choose = (rhythm: boolean): void => {
+        if ((active?.rhythm ?? false) !== rhythm) void orWarn(training.changePlan(split => withRhythm(split, rhythm)));
+        onFlow();
+    };
+    const flowButton = (rhythm: boolean): ReactElement => {
+        const isChosen = (active?.rhythm ?? false) === rhythm;
+        const color = isChosen ? colors.onPrimary : colors.text;
+        return (
+            <Button
+                variant={isChosen ? 'primary' : 'secondary'}
+                title={t(rhythm ? 'rhythm' : 'weekdays')}
+                icon={rhythm ? <RhythmIcon color={color} size={22} strokeWidth={2.3} /> : <CalendarIcon color={color} size={22} strokeWidth={2.3} />}
+                onPress={() => choose(rhythm)}
+                style={styles.flow}
+                textStyle={styles.flowText}
+                testID={rhythm ? 'plan-rhythm' : 'plan-weekdays'}
+            />
+        );
+    };
+
+    return (
+        <StepPage
+            title={t('title')}
+            action={<IconButton onPress={() => { void add(); }} accessibilityLabel={t('newPlan')} haptic testID="plan-new"><PlusIcon color={colors.text} size={20} strokeWidth={2.6} /></IconButton>}
+            footer={active ? <>{flowButton(false)}{flowButton(true)}</> : undefined}
+            testID="plan-list"
+        >
+            <View style={styles.list}>
+                {splits.map((split, index) => (
+                    <View key={split.id} style={[styles.row, index > 0 ? styles.divider : null]}>
+                        {renamingId === split.id ? <NameField name={split.name} onDone={name => finishRenaming(split, name)} /> : (
+                            <>
+                                <Pressable
+                                    style={styles.choice}
+                                    onPress={() => { if (split.id !== active?.id) void orWarn(training.chooseSplit(split.id)); }}
+                                    accessibilityRole="radio"
+                                    aria-checked={split.id === active?.id}
+                                    testID={`plan-${index + 1}`}
+                                >
+                                    <CheckCircle checked={split.id === active?.id} quiet size="list" />
+                                    <View style={styles.words}>
+                                        <Text style={styles.name}>{split.name}</Text>
+                                        <Text style={styles.detail}>{t('days', { count: trainingDayCount(split) })}</Text>
+                                    </View>
+                                </Pressable>
+                                <MoreMenu
+                                    name={split.name}
+                                    onCopy={() => { void orWarn(training.storeSplit(copySplit(split, t('copyName', { name: split.name })))); }}
+                                    onRename={() => setRenamingId(split.id)}
+                                    onDelete={() => askToDelete(split)}
+                                    testID={`plan-more-${index + 1}`}
+                                />
+                            </>
+                        )}
+                    </View>
+                ))}
+            </View>
+        </StepPage>
+    );
+};
+
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
+    list: { paddingHorizontal: STEP_PADDING },
+    row: { flexDirection: 'row', alignItems: 'center', minHeight: 66 },
+    divider: { borderTopWidth: 1.5, borderTopColor: colors.line },
+    choice: { flex: 1, minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: 12 },
+    words: { flex: 1 },
+    name: { ...TEXT.listItem, color: colors.text },
+    detail: { ...TEXT.secondary, color: colors.textSecondary },
+    flow: { flex: 1, minHeight: 60, borderRadius: 30, paddingHorizontal: 8 },
+    flowText: { fontSize: TEXT.listItem.fontSize },
+});
+
+export default PlanListStep;

@@ -27,7 +27,7 @@ export interface SportFieldProps {
 const SportField = ({ sports, value, onChange }: SportFieldProps): ReactElement => {
     const { t } = useTranslations(strings);
     const words = useTrainingWords();
-    const [isNaming, setIsNaming] = useState(false);
+    const [isNaming, setIsNaming] = useState(value === UNNAMED);
     const choose = (sport: string): void => {
         setIsNaming(sport === UNNAMED);
         onChange(sport);

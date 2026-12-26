@@ -2,7 +2,6 @@ import React from 'react';
 import { act, fireEvent, render, waitFor, within } from '@testing-library/react-native';
 import { deleteExercise, loadActiveSplitId, loadStoredExercises, loadTrainingSplits, loadUserProfile, saveActiveSplitId, saveExercise, saveMuscleFocuses, saveTrainingSplit, saveWorkout } from '@core/storage';
 import type { UserProfile } from '@core/storage/types';
-import { addDays, toLocalISODate } from '@core/utils/dates';
 import { trainingStart } from '@core/training';
 import type { TrainingSplit } from '@core/training';
 import type { RootScreenProps } from '@navigation/types';
@@ -41,43 +40,12 @@ beforeEach(() => {
 });
 
 describe('TrainingScreen', () => {
-    it('opens the day Start asks for, and puts it on a weekday that another training has too (#481, #508)', async () => {
-        const pull = { id: 'd2', name: 'Pull', exercises: [], weekdays: [1, 4] };
-        jest.mocked(loadTrainingSplits).mockResolvedValue([{ ...split, days: [...split.days, pull] }]);
-        const { findByTestId, getByTestId } = open('d1');
-        expect((await findByTestId('day-name')).props.value).toBe('Push');
-        expect(navigation.setParams).toHaveBeenCalledWith({ dayId: undefined });
-        fireEvent.press(getByTestId('day-weekday-mon'));
-        await waitFor(() => expect(lastSaved()?.days.map(day => day.weekdays)).toEqual([[1], [1, 4]]));
-    });
-
-    it('switches the plan to a rhythm, whose day form has rest days and a place instead of weekdays (#489)', async () => {
+    it('opens the training Start asks for (#481)', async () => {
         const pull = { id: 'd2', name: 'Pull', exercises: [] };
-        const { findByTestId } = open();
-        const choice = await findByTestId('schedule-rhythm');
-        await act(async () => { fireEvent.press(choice); });
-        expect(lastSaved()).toMatchObject({ rhythm: true, days: [{ id: 'd1', restAfter: 1 }] });
-
-        jest.mocked(loadTrainingSplits).mockResolvedValue([{ ...split, rhythm: true, days: [...split.days, pull] }]);
-        const second = open('d1');
-        await second.findByTestId('day-place-more');
-        expect(second.queryByTestId('day-weekday-mon')).toBeNull();
-        await act(async () => { fireEvent.press(second.getByTestId('day-place-more')); });
-        expect(lastSaved()?.days.map(day => day.id)).toEqual(['d2', 'd1']);
-        fireEvent.press(second.getByTestId('day-rest-after-more'));
-        await waitFor(() => expect(lastSaved()?.days.find(day => day.id === 'd1')?.restAfter).toBe(1));
-    });
-
-    it('moves the rhythm to what is tapped as today (#496)', async () => {
-        const today = toLocalISODate(new Date());
-        const pull = { id: 'd2', name: 'Pull', exercises: [], restAfter: 1 };
-        jest.mocked(loadTrainingSplits).mockResolvedValue([{ ...split, rhythm: true, rhythmFrom: { date: today, dayId: 'd1' }, days: [...split.days, pull] }]);
-        const { findByTestId, getByTestId } = open();
-        expect((await findByTestId('schedule-step-1')).props.accessibilityState).toEqual({ selected: true });
-        await act(async () => { fireEvent.press(getByTestId('schedule-step-2')); });
-        expect(lastSaved()?.rhythmFrom).toEqual({ date: today, dayId: 'd2' });
-        await act(async () => { fireEvent.press(getByTestId('schedule-step-3')); });
-        expect(lastSaved()?.rhythmFrom).toEqual({ date: toLocalISODate(addDays(new Date(), -1)), dayId: 'd2' });
+        jest.mocked(loadTrainingSplits).mockResolvedValue([{ ...split, days: [...split.days, pull] }]);
+        const { findByTestId } = open('d2');
+        expect(await findByTestId('plan-title')).toHaveTextContent('Pull');
+        expect(navigation.setParams).toHaveBeenCalledWith({ dayId: undefined });
     });
 
     it('starts with an empty plan and makes it the active one', async () => {
@@ -89,17 +57,23 @@ describe('TrainingScreen', () => {
         expect(saveActiveSplitId).toHaveBeenCalledWith(lastSaved()?.id);
     });
 
-    it('adds a plan with the plus of the plans and asks for its name', async () => {
+    it('opens the plans from the name of the plan (#511)', async () => {
         const { findByTestId, getByTestId } = open();
         fireEvent.press(await findByTestId('training-plans'));
-        jest.mocked(saveTrainingSplit).mockImplementationOnce(async added => {
-            jest.mocked(loadTrainingSplits).mockResolvedValue([split, added]);
+        expect(getByTestId('plan-1')).toBeTruthy();
+    });
+
+    it('makes the first training of an empty plan and opens it', async () => {
+        jest.mocked(loadTrainingSplits).mockResolvedValue([{ ...split, days: [] }]);
+        jest.mocked(saveTrainingSplit).mockImplementationOnce(async saved => {
+            jest.mocked(loadTrainingSplits).mockResolvedValue([saved]);
             return true;
         });
-        await act(async () => { fireEvent.press(getByTestId('split-new')); });
-        fireEvent.changeText(getByTestId('split-name'), 'Push pull');
-        await act(async () => { fireEvent.press(getByTestId('split-name-save')); });
-        expect(lastSaved()).toMatchObject({ name: 'Push pull', days: [] });
+        const { findByTestId, getByTestId } = open();
+        const add = await findByTestId('training-add-day');
+        await act(async () => { fireEvent.press(add); });
+        expect(lastSaved()?.days).toEqual([expect.objectContaining({ exercises: [] })]);
+        expect(getByTestId('day-add-exercise')).toBeTruthy();
     });
 
     it('lists the exercises by group, and those of one group by muscle', async () => {
@@ -202,41 +176,14 @@ describe('TrainingScreen', () => {
         expect(getByTestId('weekly-sets-muscle-frontDelts')).toBeTruthy();
     });
 
-    it('changes the sets and reps of a day, adds an exercise and reorders', async () => {
-        const { findByTestId, getByTestId } = open();
-        fireEvent.press(await findByTestId('training-day-1'));
-        fireEvent.press(getByTestId('planned-own-1'));
-        fireEvent.press(getByTestId('planned-sets-more'));
-        fireEvent.changeText(getByTestId('planned-reps'), '12');
-        fireEvent(getByTestId('planned-own-1'), 'accessibilityAction', { nativeEvent: { actionName: 'moveUp' } });
-        fireEvent.press(getByTestId('day-add-exercise'));
-        fireEvent.press(getByTestId('exercise-list-sport-cardio'));
-        fireEvent.press(getByTestId('exercise-cardio'));
-        // Tapped once too often, it is taken out again.
-        fireEvent.press(getByTestId('exercise-cardio'));
-        expect(getByTestId('picked-cardio')).toHaveTextContent('2 ×');
-        fireEvent.press(getByTestId('remove-cardio'));
-        expect(getByTestId('picked-cardio')).toHaveTextContent('1 ×');
-        fireEvent.press(getByTestId('exercise-picker-done'));
-        await waitFor(() => expect(lastSaved()?.days[0]?.exercises).toEqual([
-            { id: 'e2', exerciseId: 'own-1', sets: 3, reps: 12, drops: 0 },
-            split.days[0]?.exercises[0],
-            expect.objectContaining({ exerciseId: 'cardio', sets: 1, seconds: 1200 }),
-        ]));
-    });
-
-    it('starts a day with its exercises and rests, the suggested one or its own', async () => {
-        const { findByTestId, getByTestId, queryByTestId } = open();
-        fireEvent.press(await findByTestId('training-day-1'));
-        fireEvent.press(getByTestId('planned-own-1'));
-        expect(getByTestId('planned-rest')).toHaveTextContent('2:00');
-        expect(getByTestId('planned-rest-suggested')).toBeTruthy();
-        fireEvent.press(getByTestId('planned-rest-less'));
-        expect(queryByTestId('planned-rest-suggested')).toBeNull();
+    it('starts a training with its exercises and rests', async () => {
+        const { findByTestId, getByTestId } = open('d1');
+        await findByTestId('planned-own-1');
         await act(async () => { fireEvent.press(getByTestId('day-start')); });
         const started = jest.mocked(saveWorkout).mock.lastCall?.[0];
         expect(started).toMatchObject({ dayId: 'd1', dayName: 'Push', endedAt: null });
-        expect(started?.exercises.map(({ name, rest, sets }) => [name, rest, sets.length])).toEqual([[expect.any(String), 180, 5], ['My fly', 90, 2]]);
+        expect(started?.exercises.map(({ name, rest, sets }) => [name, rest, sets.length])).toEqual([[expect.any(String), 180, 5], ['My fly', 120, 2]]);
+        expect(navigation.navigate).toHaveBeenCalledWith('Workout');
     });
 
     it('stores only the shares of a changed library exercise, so its name stays translated', async () => {

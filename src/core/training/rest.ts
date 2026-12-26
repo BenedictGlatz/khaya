@@ -1,5 +1,6 @@
 import { HOLD_REST_SECONDS, ROUND_REST_SECONDS, isHold, isTimed } from './sports';
 import { BODY_PARTS, MUSCLES_OF_PART } from './muscleGroups';
+import { EXERCISE_LIBRARY } from './exerciseLibrary';
 import type { LibraryExerciseId } from './exerciseLibrary';
 import type { MuscleShares, PlannedExercise } from './types';
 
@@ -23,15 +24,18 @@ const MULTI_JOINT: ReadonlySet<string> = new Set<LibraryExerciseId>([
     'pulldownMachine', 'pulldownMachine1Arm', 'cableRowsClose', 'deadlift', 'overheadpressMachine', 'bbOverheadpress',
     'squat', 'pausedSquat', 'squatSlow', 'sissySquatMultipress', 'legpress', 'romanianDeadlift', 'hipThrust',
 ]);
+// A stretch tires no muscle, by reps as little as by time.
+const STRETCHES: ReadonlySet<string> = new Set(EXERCISE_LIBRARY.filter(exercise => 'sport' in exercise && exercise.sport === 'stretching').map(({ id }) => id));
 const LARGE_SHARE = 0.5;
 
 /**
- * The rest between two sets that studies suggest for an exercise: longer when several joints and so more muscles work.
+ * The rest between two sets that studies suggest for an exercise: longer when several joints and so more muscles work, short for a stretch.
  * @param exerciseId - The exercise
  * @param muscles - Its shares, by which one of the user's own is judged
  * @returns Seconds
  */
 export const suggestedRest = (exerciseId: string, muscles: MuscleShares): number => {
+    if (STRETCHES.has(exerciseId)) return HOLD_REST_SECONDS;
     const isOwn = exerciseId.startsWith('own-');
     const trainedParts = BODY_PARTS.filter(part => MUSCLES_OF_PART[part].some(muscle => (muscles[muscle] ?? 0) >= LARGE_SHARE));
     return MULTI_JOINT.has(exerciseId) || (isOwn && trainedParts.length > 1) ? MULTI_JOINT_REST : SINGLE_JOINT_REST;
