@@ -6,27 +6,19 @@
  */
 import { PLANNED_EXERCISE_LIMITS } from '@core/constants';
 import {
-    MAX_REST_DAYS, REST_LIMITS, TIME_LIMITS, activeSplitOf, aimsOf, asMeasured, buildCatalogue, createTrainingId, isTimed, keepRhythmToday, measuredSplit, restOf, suggestedRestOf, timesPerWeek, toMinutes, toSeconds, trainingLevel, weeklySets,
+    HOLD_REST_LIMITS, MAX_REST_DAYS, MAX_UNITS_PER_DAY, REST_LIMITS, activeSplitOf, aimsOf, asMeasured, buildCatalogue, createTrainingId, isHold, isTimed,
+    keepRhythmToday, measureOfEntry, measuredSplit, restOf, rhythmGroups, suggestedRestOf, timesPerWeek, toMinutes, toSeconds, trainingLevel, unitsOnWeekday, weeklySets,
 } from '@core/training';
-import type { Exercise, MuscleFocuses, PlannedExercise, StoredExercise, TrainingDay, TrainingLevel, TrainingSplit, Workout } from '@core/training';
+import type { Exercise, MuscleFocuses, PlannedExercise, SetUnit, StoredExercise, TrainingDay, TrainingLevel, TrainingSplit, Workout } from '@core/training';
 import { EXERCISE_NAMES } from '@core/training/exerciseNames';
 import { WEEKDAY_KEYS, addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
 import type { WeekdayKey } from '@core/utils/dates';
 import { ToolInputError, numberArgument, objectListArgument, optionalDateArgument, textArgument } from './toolInput';
 import type { ToolArguments } from './toolInput';
-import { DATE, NO_ARGUMENTS } from './toolSchemas';
-import type { Tool } from './toolSchemas';
 import { loadItems, loadPlans, loadWhole } from './trainingRecords';
+import { HOLD_SECONDS_LIMITS, MAX_DAYS, MAX_EXERCISES_PER_DAY, MAX_ID_LENGTH, MAX_PLAN_NAME_LENGTH, MINUTES_LIMITS, DEFAULT_WORKOUT_DAYS } from './trainingLimits';
 import { DATA_KEYS, WHOLE_ENTRY, writeParts } from './userRecords';
 import type { ToolContext } from './userRecords';
-
-/** How many days back the log goes when no start is given. */
-export const DEFAULT_WORKOUT_DAYS = 28;
-const MAX_PLAN_NAME_LENGTH = 60;
-const MAX_ID_LENGTH = 100;
-const MAX_DAYS = 14;
-const MAX_EXERCISES_PER_DAY = 30;
-const MINUTES_LIMITS = { min: toMinutes(TIME_LIMITS.minSeconds), max: toMinutes(TIME_LIMITS.maxSeconds) };
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const toHundredth = (value: number): number => Math.round(value * 100) / 100;
@@ -58,6 +50,13 @@ const namesOf = (exercise: Exercise | undefined): { name: string; germanName?: s
     return exercise.name === english && german !== undefined && german !== english ? { name: exercise.name, germanName: german } : { name: exercise.name };
 };
 
+// The trainings of each weekday that has several, in the order they are done.
+const sharedWeekdaysOf = (plan: TrainingSplit): { sharedWeekdays?: Record<string, string[]> } => {
+    if (plan.rhythm) return {};
+    const shared = WEEKDAY_KEYS.map((key, weekday) => [key, unitsOnWeekday(plan, weekday).map(day => day.name)] as const).filter(([, names]) => names.length > 1);
+    return shared.length > 0 ? { sharedWeekdays: Object.fromEntries(shared) } : {};
+};
+
 // A plan as Claude reads it, with the sets of each body part beside what it needs, as the card in the app shows them.
 const describePlan = (stored: TrainingSplit, exercises: ReadonlyMap<string, Exercise>, { level, focuses }: Aims): Record<string, unknown> => {
     const plan = measuredSplit(stored, id => exercises.get(id)?.measure ?? 'sets');
@@ -65,19 +64,23 @@ const describePlan = (stored: TrainingSplit, exercises: ReadonlyMap<string, Exer
         planId: plan.id,
         name: plan.name,
         schedule: plan.rhythm ? 'rhythm' : 'weekdays',
+        ...sharedWeekdaysOf(plan),
         days: plan.days.map(day => ({
             dayId: day.id,
             name: day.name,
             weekdays: (day.weekdays ?? []).map(weekday => WEEKDAY_KEYS[weekday]),
             restDaysAfter: day.restAfter ?? 0,
+            ...(day.sameDay ? { sameDay: true } : {}),
             timesPerWeek: toHundredth(timesPerWeek(plan, day)),
             exercises: day.exercises.map(entry => {
                 const exercise = exercises.get(entry.exerciseId);
                 const planned = { exerciseId: entry.exerciseId, ...namesOf(exercise), sets: entry.sets };
+                const eachSide = entry.eachSide ?? exercise?.eachSide ? { eachSide: true } : {};
                 const rest = restOf(entry, exercise?.muscles ?? {});
                 const restSeconds = rest > 0 ? { restSeconds: rest } : {};
+                if (isHold(entry)) return { ...planned, by: 'time', seconds: entry.seconds, ...eachSide, ...restSeconds };
                 if (entry.seconds !== undefined) return { ...planned, minutes: toMinutes(entry.seconds), ...restSeconds };
-                return { ...planned, reps: entry.reps, drops: entry.drops, ...restSeconds };
+                return { ...planned, reps: entry.reps, drops: entry.drops, ...eachSide, ...restSeconds };
             }),
         })),
         weeklySets: weeklySets(plan, id => exercises.get(id)?.muscles ?? {}).map(({ part, sets, drops }) => {
@@ -111,7 +114,8 @@ export const getTrainingPlans = async (context: ToolContext): Promise<unknown> =
  */
 export const listExercises = async (context: ToolContext): Promise<unknown> => ({
     exercises: [...(await loadExercises(context)).values()].map(exercise => ({
-        exerciseId: exercise.id, ...namesOf(exercise), sport: exercise.sport, measure: exercise.measure, group: exercise.group, muscles: exercise.muscles, ...(exercise.origin === 'own' ? { own: true } : {}),
+        exerciseId: exercise.id, ...namesOf(exercise), sport: exercise.sport, measure: exercise.measure, group: exercise.group, muscles: exercise.muscles,
+        ...(exercise.eachSide ? { eachSide: true } : {}), ...(exercise.area ? { area: exercise.area } : {}), ...(exercise.origin === 'own' ? { own: true } : {}),
     })),
 });
 
@@ -122,6 +126,19 @@ const wholeNumber = (args: ToolArguments, name: string, limits: { min: number; m
 };
 
 const isGiven = (args: ToolArguments, name: string): boolean => args[name] !== undefined && args[name] !== null;
+
+const flagArgument = (args: ToolArguments, name: string): boolean | undefined => {
+    if (!isGiven(args, name)) return undefined;
+    if (typeof args[name] !== 'boolean') throw new ToolInputError(`"${name}" must be true or false.`);
+    return args[name];
+};
+
+// Reps or time. Only strength and stretching have the choice.
+const unitArgument = (item: ToolArguments): SetUnit | undefined => {
+    if (!isGiven(item, 'by')) return undefined;
+    if (item.by !== 'reps' && item.by !== 'time') throw new ToolInputError('"by" must be reps or time.');
+    return item.by;
+};
 
 const weekdaysArgument = (day: ToolArguments): number[] => {
     const names = Array.isArray(day.weekdays) ? day.weekdays as unknown[] : [undefined];
@@ -138,10 +155,18 @@ const exercisesArgument = (day: ToolArguments, before: readonly PlannedExercise[
         const place = left.findIndex(entry => entry.exerciseId === exerciseId);
         const same = place >= 0 ? left.splice(place, 1)[0] : undefined;
         if (!known.has(exerciseId) && !same) throw new ToolInputError(`No exercise has the id "${exerciseId}". list_exercises shows them.`);
-        const measure = known.get(exerciseId)?.measure ?? 'sets';
+        const ofExercise = known.get(exerciseId)?.measure ?? 'sets';
+        const hasChoice = ofExercise === 'sets' || ofExercise === 'holds';
+        const by = hasChoice ? unitArgument(item) ?? same?.by : undefined;
+        const measure = measureOfEntry({ by }, ofExercise);
         const isByTime = measure !== 'sets';
-        const minutes = isByTime && isGiven(item, 'minutes') ? numberArgument(item, 'minutes', MINUTES_LIMITS) : null;
-        const seconds = minutes === null ? same?.seconds : toSeconds(minutes);
+        const secondsArgument = (): number | undefined => {
+            if (measure === 'holds' && isGiven(item, 'seconds')) return wholeNumber(item, 'seconds', HOLD_SECONDS_LIMITS);
+            if (measure !== 'holds' && isByTime && isGiven(item, 'minutes')) return toSeconds(numberArgument(item, 'minutes', MINUTES_LIMITS));
+            return isByTime ? same?.seconds : undefined;
+        };
+        const seconds = secondsArgument();
+        const eachSide = hasChoice ? flagArgument(item, 'eachSide') ?? same?.eachSide : undefined;
         const entry = asMeasured({
             id: same?.id ?? createTrainingId(),
             exerciseId,
@@ -149,22 +174,31 @@ const exercisesArgument = (day: ToolArguments, before: readonly PlannedExercise[
             reps: isByTime ? 0 : wholeNumber(item, 'reps', { min: 0, max: PLANNED_EXERCISE_LIMITS.reps }),
             drops: isByTime ? 0 : wholeNumber(item, 'drops', { min: 0, max: PLANNED_EXERCISE_LIMITS.drops, fallback: 0 }),
             ...(seconds === undefined ? {} : { seconds }),
-        }, measure);
-        const restSeconds = isGiven(item, 'restSeconds') ? wholeNumber(item, 'restSeconds', REST_LIMITS) : same?.restSeconds;
+            ...(by === undefined ? {} : { by }),
+            ...(eachSide === undefined ? {} : { eachSide }),
+        }, ofExercise);
+        const restSeconds = isGiven(item, 'restSeconds') ? wholeNumber(item, 'restSeconds', measure === 'holds' ? HOLD_REST_LIMITS : REST_LIMITS) : same?.restSeconds;
         // The suggested rest is not stored, as in the app, so that it follows the suggestion.
         const suggested = suggestedRestOf(entry, known.get(exerciseId)?.muscles ?? {});
         return restSeconds === undefined || restSeconds === suggested ? entry : { ...entry, restSeconds };
     });
 };
 
-// The days of a plan. A weekday named for one day is taken from a day that only kept it.
+// A calendar day holds only so many trainings, on a weekday as in a rhythm.
+const checkDays = (days: readonly TrainingDay[]): void => {
+    if (days[0]?.sameDay) throw new ToolInputError('The first training of a plan has none before it to share a day with: leave out "sameDay".');
+    const onWeekday = (weekday: number): number => days.filter(day => day.weekdays?.includes(weekday)).length;
+    // A group is cut at the limit, so one more on the same day would lead a group of its own.
+    if (WEEKDAY_KEYS.some((_, weekday) => onWeekday(weekday) > MAX_UNITS_PER_DAY) || rhythmGroups(days).some(([lead]) => lead.sameDay)) {
+        throw new ToolInputError(`A day can hold at most ${MAX_UNITS_PER_DAY} trainings.`);
+    }
+};
+
+// The trainings of a plan.
 const daysArgument = (args: ToolArguments, before: readonly TrainingDay[], known: ReadonlyMap<string, Exercise>): TrainingDay[] => {
     const items = objectListArgument(args, 'days', MAX_DAYS);
-    const named = items.flatMap(item => (isGiven(item, 'weekdays') ? weekdaysArgument(item) : []));
-    if (new Set(named).size < named.length) throw new ToolInputError('A weekday can belong to only one day of a plan.');
-
     const used = new Set<string>();
-    return items.map(item => {
+    const days = items.map((item): TrainingDay => {
         const dayId = isGiven(item, 'dayId') ? textArgument(item, 'dayId', MAX_ID_LENGTH) : null;
         const same = before.find(day => day.id === dayId);
         if (dayId !== null && !same) throw new ToolInputError(`The plan has no day with the id "${dayId}". Leave "dayId" out for a new day.`);
@@ -174,10 +208,13 @@ const daysArgument = (args: ToolArguments, before: readonly TrainingDay[], known
             id: same?.id ?? createTrainingId(),
             name: textArgument(item, 'name', MAX_PLAN_NAME_LENGTH),
             exercises: exercisesArgument(item, same?.exercises ?? [], known),
-            weekdays: isGiven(item, 'weekdays') ? weekdaysArgument(item) : (same?.weekdays ?? []).filter(weekday => !named.includes(weekday)),
+            weekdays: isGiven(item, 'weekdays') ? weekdaysArgument(item) : same?.weekdays ?? [],
             restAfter: isGiven(item, 'restDaysAfter') ? wholeNumber(item, 'restDaysAfter', { min: 0, max: MAX_REST_DAYS }) : same?.restAfter,
+            ...(flagArgument(item, 'sameDay') ?? same?.sameDay ? { sameDay: true as const } : {}),
         };
     });
+    checkDays(days);
+    return days;
 };
 
 const rhythmArgument = (args: ToolArguments, before: TrainingSplit | null): boolean => {
@@ -204,6 +241,7 @@ export const saveTrainingPlan = async (context: ToolContext, args: ToolArguments
     const before = isGiven(args, 'planId') ? planOf(plans, args) : null;
     const changed: TrainingSplit = {
         ...(before?.rhythmFrom ? { rhythmFrom: before.rhythmFrom } : {}),
+        ...(before?.unitOrder ? { unitOrder: before.unitOrder } : {}),
         id: before?.id ?? createTrainingId(),
         name: textArgument(args, 'name', MAX_PLAN_NAME_LENGTH),
         createdAt: before?.createdAt ?? new Date(context.now()).toISOString(),
@@ -255,126 +293,12 @@ export const getWorkouts = async (context: ToolContext, args: ToolArguments): Pr
                     exerciseId: exercise.exerciseId,
                     name: exercise.name,
                     // Only what was confirmed was lifted.
-                    sets: exercise.sets.filter(set => set.at !== null).map(({ kg, reps, drop, seconds, km, bpm }) => (isTimed({ seconds })
+                    sets: exercise.sets.filter(set => set.at !== null).map(({ kg, reps, drop, seconds, km, bpm, side }) => (exercise.measure === 'holds' ? { seconds, ...(side ? { side } : {}) } : isTimed({ seconds })
                         ? { minutes: toMinutes(seconds ?? 0), ...(km === undefined ? {} : { km }), ...(bpm === undefined ? {} : { averageHeartRate: bpm }) }
-                        : { kg, reps, ...(drop ? { drop } : {}) })),
+                        : { kg, reps, ...(drop ? { drop } : {}), ...(side ? { side } : {}) })),
                 }))
                 .filter(exercise => exercise.sets.length > 0),
         }))
         .filter(workout => workout.exercises.length > 0);
     return { from, to, workouts };
 };
-
-const PLAN_ID = { type: 'string', maxLength: MAX_ID_LENGTH, description: 'A plan\'s id from get_training_plans.' };
-const NAME = { type: 'string', minLength: 1, maxLength: MAX_PLAN_NAME_LENGTH };
-
-const PLANNED_EXERCISE = {
-    type: 'object',
-    properties: {
-        exerciseId: { type: 'string', maxLength: MAX_ID_LENGTH, description: 'An exercise\'s id from list_exercises.' },
-        sets: { type: 'integer', minimum: 0, maximum: PLANNED_EXERCISE_LIMITS.sets, description: 'The rounds of an exercise measured in rounds; 1 for one in minutes; 0 for a warm-up.' },
-        reps: { type: 'integer', minimum: 0, maximum: PLANNED_EXERCISE_LIMITS.reps, description: 'Needed for an exercise measured in sets.' },
-        minutes: {
-            type: 'number', minimum: MINUTES_LIMITS.min, maximum: MINUTES_LIMITS.max,
-            description: 'For an exercise measured in minutes or rounds: the length of the session or of each round. Left out, it stays as it was or is the usual one.',
-        },
-        drops: { type: 'integer', minimum: 0, maximum: PLANNED_EXERCISE_LIMITS.drops, description: 'Drop sets on top of the sets; 0 when left out.' },
-        restSeconds: {
-            type: 'integer', minimum: REST_LIMITS.min, maximum: REST_LIMITS.max,
-            description: 'Rest after each set. Left out, it stays as it was, or is the one studies suggest.',
-        },
-    },
-    required: ['exerciseId', 'sets'],
-    additionalProperties: false,
-};
-
-const PLAN_DAY = {
-    type: 'object',
-    properties: {
-        dayId: { type: 'string', maxLength: MAX_ID_LENGTH, description: 'The id of a day to keep or change; left out for a new day.' },
-        name: NAME,
-        weekdays: {
-            type: 'array', maxItems: WEEKDAY_KEYS.length, items: { type: 'string', enum: [...WEEKDAY_KEYS] },
-            description: 'When it is trained; each weekday belongs to one day at most. Left out, a kept day keeps its weekdays.',
-        },
-        restDaysAfter: { type: 'integer', minimum: 0, maximum: MAX_REST_DAYS, description: 'Rest days that follow it in a rhythm. Left out, it stays as it was.' },
-        exercises: { type: 'array', maxItems: MAX_EXERCISES_PER_DAY, items: PLANNED_EXERCISE, description: 'All exercises of the day, in order.' },
-    },
-    required: ['name', 'exercises'],
-    additionalProperties: false,
-};
-
-/** The training tools, in the order `tools/list` returns them. */
-export const TRAINING_TOOLS: readonly Tool[] = [
-    {
-        name: 'get_training_plans',
-        title: 'Get training plans',
-        description: 'The user\'s training plans: their days with weekdays, exercises, sets, reps, drop sets and rest, or minutes for cardio and other sports, and the sets each body part gets '
-            + 'in a week (helping muscles count in part). Beside them the minimum that keeps the muscle and the range that builds it best at the user\'s '
-            + 'training level; `focus` marks a weak or strong point, `optional` parts need no sets of their own.',
-        inputSchema: NO_ARGUMENTS,
-        annotations: { readOnlyHint: true },
-        run: getTrainingPlans,
-    },
-    {
-        name: 'list_exercises',
-        title: 'List exercises',
-        description: 'Every exercise a plan can use, with its sport (strength, cardio, boxing or one the user named), its measure (sets, minutes or rounds) and '
-            + 'the share of a set (0 to 1) each muscle gets. The user adds own exercises in the app. A day may mix sports.',
-        inputSchema: NO_ARGUMENTS,
-        annotations: { readOnlyHint: true },
-        run: listExercises,
-    },
-    {
-        name: 'save_training_plan',
-        title: 'Create or change a training plan',
-        description: 'Creates a training plan, or with `planId` replaces the name and days of one: days and exercises left out are removed, so read the '
-            + 'plan with get_training_plans first and give every day to keep with its dayId. Answers with the weekly sets; check them against '
-            + 'minimum and best range. `activate` makes it the plan the user trains now; set it only when they want that.',
-        inputSchema: {
-            type: 'object',
-            properties: {
-                planId: { ...PLAN_ID, description: 'The plan to change; left out for a new one.' },
-                name: NAME,
-                days: { type: 'array', maxItems: MAX_DAYS, items: PLAN_DAY },
-                schedule: {
-                    type: 'string', enum: ['weekdays', 'rhythm'],
-                    description: 'rhythm: the days follow one another in this order with their restDaysAfter, whatever the weekday (push, pull, legs, rest); '
-                        + 'it goes by the calendar, logged or not, and a new one starts today. '
-                        + 'Left out, it stays as it was; weekdays for a new plan.',
-                },
-                activate: { type: 'boolean' },
-            },
-            required: ['name', 'days'],
-            additionalProperties: false,
-        },
-        annotations: { readOnlyHint: false, destructiveHint: true },
-        run: saveTrainingPlan,
-    },
-    {
-        name: 'delete_training_plan',
-        title: 'Delete a training plan',
-        description: 'Deletes a training plan on every device. The logged workouts stay.',
-        inputSchema: { type: 'object', properties: { planId: PLAN_ID }, required: ['planId'], additionalProperties: false },
-        annotations: { readOnlyHint: false, destructiveHint: true },
-        run: deleteTrainingPlan,
-    },
-    {
-        name: 'get_workouts',
-        title: 'Get logged workouts',
-        description: `The workouts the user logged, with the weight and reps of every set done; the last ${DEFAULT_WORKOUT_DAYS} days unless given a range. `
-            + 'kg is null with bodyweight only; cardio and other sports by time have minutes instead. The log is read-only.',
-        inputSchema: {
-            type: 'object',
-            properties: {
-                from: DATE,
-                to: DATE,
-                today: { ...DATE, description: 'The user\'s date today, YYYY-MM-DD.' },
-                exerciseId: { type: 'string', maxLength: MAX_ID_LENGTH, description: 'Only this exercise, e.g. to see its progress.' },
-            },
-            additionalProperties: false,
-        },
-        annotations: { readOnlyHint: true },
-        run: getWorkouts,
-    },
-];

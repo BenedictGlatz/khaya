@@ -3,7 +3,7 @@ import type { LibraryExerciseId } from './exerciseLibrary';
 import { mainGroupOf } from './muscleGroups';
 import type { MuscleGroup } from './muscleGroups';
 import { DEFAULT_SPORT, usualMeasure } from './sports';
-import type { Measure, MuscleShares, StoredExercise } from './types';
+import type { Measure, MuscleShares, StoredExercise, StretchArea } from './types';
 
 /** An exercise as the app shows it: from the library, a changed one of it, or the user's own. */
 export interface Exercise {
@@ -15,13 +15,24 @@ export interface Exercise {
     /** One of the app's sports, or one the user named. */
     sport: string;
     measure: Measure;
+    /** Whether it is usually done once per side. */
+    eachSide?: boolean;
+    /** Where a stretch is listed; left out for one without an area and for other sports. */
+    area?: StretchArea;
     origin: 'library' | 'changed' | 'own';
 }
 
 // What a stored exercise says about its sport and measure, else the library's, else the usual.
-const kindOf = (change: StoredExercise | undefined, original?: StoredExercise): Pick<Exercise, 'sport' | 'measure'> => {
+const kindOf = (change: StoredExercise | undefined, original?: StoredExercise): Pick<Exercise, 'sport' | 'measure' | 'eachSide' | 'area'> => {
     const sport = change?.sport ?? original?.sport ?? DEFAULT_SPORT;
-    return { sport, measure: change?.measure ?? original?.measure ?? usualMeasure(sport) };
+    const eachSide = change?.eachSide ?? original?.eachSide;
+    const area = change?.area ?? original?.area;
+    return {
+        sport,
+        measure: change?.measure ?? original?.measure ?? usualMeasure(sport),
+        ...(eachSide === undefined ? {} : { eachSide }),
+        ...(area ? { area } : {}),
+    };
 };
 
 const LIBRARY_IDS: ReadonlySet<string> = new Set(EXERCISE_LIBRARY.map(exercise => exercise.id));

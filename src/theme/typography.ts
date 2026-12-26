@@ -9,6 +9,7 @@ import type { TextStyle } from 'react-native';
 
 /** The family name of each loaded font weight, as `fonts.ts` registers it. */
 export const FONT_FAMILY = Object.freeze({
+    display500: 'Fredoka_500Medium',
     display600: 'Fredoka_600SemiBold',
     display700: 'Fredoka_700Bold',
     body400: 'Nunito_400Regular',

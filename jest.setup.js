@@ -85,6 +85,7 @@ jest.mock('react-native-svg', () => {
         RadialGradient: createMockComponent('RadialGradient'),
         Ellipse: createMockComponent('Ellipse'),
         ClipPath: createMockComponent('ClipPath'),
+        Pattern: createMockComponent('Pattern'),
         Stop: createMockComponent('Stop'),
         SvgXml: createMockComponent('SvgXml'),
     };
@@ -164,6 +165,7 @@ jest.mock('./src/core/storage/storage', () => ({
     loadWorkouts: jest.fn(() => Promise.resolve([])),
     deleteWorkout: jest.fn(() => Promise.resolve(true)),
     loadMuscleFocuses: jest.fn(() => Promise.resolve({})),
+    recordPlanVersion: jest.fn(() => Promise.resolve([])),
     saveMuscleFocuses: jest.fn(() => Promise.resolve(true)),
     saveExercise: jest.fn(() => Promise.resolve(true)),
     loadStoredExercises: jest.fn(() => Promise.resolve([])),

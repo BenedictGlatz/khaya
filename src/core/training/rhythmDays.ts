@@ -1,7 +1,7 @@
 // Which days a rhythm makes training and rest days, for calories and water (ADR 0060).
 import type { AverageDay, DayType } from '@core/calculations/activityWeek';
 import type { ISODate } from '@core/storage/types';
-import { cycleLength, rhythmStepOn } from './schedule';
+import { cycleLength, rhythmGroups, rhythmStepOn } from './schedule';
 import type { TrainingSplit, Workout } from './types';
 
 /** The days as the rhythm of the plan in use has them. */
@@ -24,6 +24,6 @@ export const rhythmDaysOf = (split: TrainingSplit | null, workouts: readonly Wor
     return {
         // A workout on a rest day makes it a training day; one that is not logged changes nothing.
         typeOn: date => (trainedOn.has(date) || rhythmStepOn(split, date)?.rest === 0 ? 'training' : 'rest'),
-        average: { trainingShare: split.days.length / cycleLength(split) },
+        average: { trainingShare: rhythmGroups(split.days).length / cycleLength(split) },
     };
 };

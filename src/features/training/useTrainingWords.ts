@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslations } from '@i18n/useTranslations';
 import { countSets, groupByWeight, isLibrarySport, isTimed, plannedMinutes, toMinutes } from '@core/training';
-import type { BodyPart, LoggedSet, Muscle, MuscleGroup, PlannedExercise, SetCount } from '@core/training';
+import type { BodyPart, LoggedSet, Measure, Muscle, MuscleGroup, PlannedExercise, SetCount } from '@core/training';
 import strings from './training.i18n';
 
 /** How the training pages name muscles and write sets. */
@@ -18,10 +18,11 @@ export interface TrainingWords {
     /** The same in short for a row: "12.5 + 2". */
     shortSets: (count: SetCount) => string;
     minutes: (minutes: number) => string;
+    seconds: (seconds: number) => string;
     /** What is planned in some exercises: "22 sets · 28 min". */
     planned: (exercises: readonly PlannedExercise[]) => string;
-    /** Sets as they were done: "80 kg × 8, 8 · 60 kg × 12", "8, 7 reps" with bodyweight, by time "6 × 3 min" or "20 min · 5 km". */
-    loggedSets: (sets: readonly LoggedSet[]) => string;
+    /** Sets as they were done: "80 kg × 8, 8 · 60 kg × 12", "8, 7 reps" with bodyweight, by time "6 × 3 min", "20 min · 5 km" or, held, "2 × 45 s". Both sides of a set count once. */
+    loggedSets: (sets: readonly LoggedSet[], measure?: Measure) => string;
 }
 
 /**
@@ -33,9 +34,10 @@ export const useTrainingWords = (): TrainingWords => {
     return useMemo(() => {
         const number = (value: number): string => value.toLocaleString(language, { maximumFractionDigits: 1 });
         const minutes = (value: number): string => t('minutes', { minutes: value.toLocaleString(language, { maximumFractionDigits: 2 }) });
+        const seconds = (value: number): string => t('seconds', { seconds: value });
         const sets = ({ sets: count, drops }: SetCount): string => (drops > 0 ? `${t('sets', { count })} + ${t('drops', { count: drops })}` : t('sets', { count }));
         // Rounds of one length are put together, unless something was noted about one.
-        const timedSets = (done: readonly LoggedSet[]): string => {
+        const timedSets = (done: readonly LoggedSet[], isHeld: boolean): string => {
             const groups: { count: number; set: LoggedSet }[] = [];
             for (const set of done) {
                 const last = groups[groups.length - 1];
@@ -44,13 +46,14 @@ export const useTrainingWords = (): TrainingWords => {
                 else groups.push({ count: 1, set });
             }
             return groups.map(({ count, set }) => [
-                `${count > 1 ? `${count} × ` : ''}${minutes(toMinutes(set.seconds ?? 0))}`,
+                `${count > 1 ? `${count} × ` : ''}${isHeld ? seconds(set.seconds ?? 0) : minutes(toMinutes(set.seconds ?? 0))}`,
                 ...(set.km === undefined ? [] : [t('km', { km: set.km.toLocaleString(language, { maximumFractionDigits: 2 }) })]),
                 ...(set.bpm === undefined ? [] : [t('bpm', { bpm: set.bpm })]),
             ].join(' · ')).join(', ');
         };
         return {
             minutes,
+            seconds,
             sets,
             planned: exercises => {
                 const count = countSets(exercises);
@@ -63,10 +66,15 @@ export const useTrainingWords = (): TrainingWords => {
             part: part => t(`part_${part}`),
             days: count => t('days', { count }),
             shortSets: count => (count.drops > 0 ? `${number(count.sets)} + ${number(count.drops)}` : number(count.sets)),
-            loggedSets: done => (done.some(isTimed) ? timedSets(done) : groupByWeight(done).map(({ kg, reps }) => {
-                const list = reps.join(', ');
-                return kg === null ? t('repsOnly', { reps: list }) : t('weightSets', { kg: kg.toLocaleString(language, { maximumFractionDigits: 2 }), reps: list });
-            }).join(' · ')),
+            loggedSets: (all, measure) => {
+                // The right side counts only where the left one was left out.
+                const done = all.filter((set, index) => set.side !== 'right' || all[index - 1]?.side !== 'left');
+                if (done.some(isTimed)) return timedSets(done, measure === 'holds');
+                return groupByWeight(done).map(({ kg, reps }) => {
+                    const list = reps.join(', ');
+                    return kg === null ? t('repsOnly', { reps: list }) : t('weightSets', { kg: kg.toLocaleString(language, { maximumFractionDigits: 2 }), reps: list });
+                }).join(' · ');
+            },
         };
     }, [t, language]);
 };

@@ -15,8 +15,8 @@ const start = (exercises = day.exercises) => startWorkout({ ...day, exercises },
 
 describe('sports', () => {
     it('are the app\'s, then the user\'s own by name', () => {
-        expect(sportsOf([{ sport: 'Yoga' }, { sport: 'boxing' }, { sport: 'Climbing' }, { sport: 'Yoga' }], 'en')).toEqual(['strength', 'cardio', 'boxing', 'Climbing', 'Yoga']);
-        expect(['strength', 'cardio', 'boxing', 'Yoga'].map(usualMeasure)).toEqual(['sets', 'minutes', 'rounds', 'minutes']);
+        expect(sportsOf([{ sport: 'Yoga' }, { sport: 'boxing' }, { sport: 'Climbing' }, { sport: 'Yoga' }], 'en')).toEqual(['strength', 'cardio', 'boxing', 'stretching', 'Climbing', 'Yoga']);
+        expect(['strength', 'cardio', 'boxing', 'stretching', 'Yoga'].map(usualMeasure)).toEqual(['sets', 'minutes', 'rounds', 'holds', 'minutes']);
     });
 });
 

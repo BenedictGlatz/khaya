@@ -13,11 +13,20 @@ export type Muscle = typeof MUSCLES[number];
 /** How much of a set each muscle gets, 0 to 1; a muscle left out gets nothing. */
 export type MuscleShares = Partial<Record<Muscle, number>>;
 
-/** How an exercise is measured: sets of reps, one session of some minutes, or rounds of some minutes (ADR 0063). */
-export const MEASURES = ['sets', 'minutes', 'rounds'] as const;
+/** How an exercise is measured: sets of reps, one session of some minutes, rounds of some minutes, or sets held for some seconds (ADR 0063). */
+export const MEASURES = ['sets', 'minutes', 'rounds', 'holds'] as const;
 
 /** One way to measure an exercise. */
 export type Measure = typeof MEASURES[number];
+
+/** The part of the body a stretch is listed under. Stretches train no muscle, so their shares cannot tell. */
+export const STRETCH_AREAS = ['hips', 'legs', 'back', 'chestShoulders', 'arms'] as const;
+
+/** One of them. */
+export type StretchArea = typeof STRETCH_AREAS[number];
+
+/** Whether the sets of an exercise are counted in reps or held for a time. */
+export type SetUnit = 'reps' | 'time';
 
 /** An exercise as stored: one of the user's own, or their version of one from the library. */
 export interface StoredExercise {
@@ -30,6 +39,10 @@ export interface StoredExercise {
     sport?: string;
     /** Left out, that of the library or the sport's usual one. */
     measure?: Measure;
+    /** Whether it is usually done once per side. */
+    eachSide?: boolean;
+    /** Where a stretch is listed. */
+    area?: StretchArea;
 }
 
 /** One exercise in a training day. */
@@ -42,21 +55,30 @@ export interface PlannedExercise {
     reps: number;
     /** Drop sets of the whole exercise, on top of the sets. */
     drops: number;
-    /** How long the session or each round takes, for an exercise by time. */
+    /** How long the session, each round or each hold takes, for an exercise by time. */
     seconds?: number;
+    /** Reps or time, chosen for this entry; left out, as the exercise is measured. Only for `sets` and `holds`. */
+    by?: SetUnit;
+    /** Whether each set is done once per side, chosen for this entry; left out, as the exercise says. */
+    eachSide?: boolean;
     /** The rest after each set; left out, the suggested one (`rest.ts`). */
     restSeconds?: number;
 }
 
-/** One day of a split. */
+/** How many trainings one calendar day can hold. */
+export const MAX_UNITS_PER_DAY = 4;
+
+/** One training of a split. Several can fall on one calendar day. */
 export interface TrainingDay {
     id: string;
     name: string;
     exercises: PlannedExercise[];
-    /** The weekdays it is trained on, as `Date.getDay()` numbers; each belongs to one day of the split (ADR 0057). */
+    /** The weekdays it is trained on, as `Date.getDay()` numbers. Up to {@link MAX_UNITS_PER_DAY} days of a split can share one. */
     weekdays?: number[];
     /** The rest days that follow it in a rhythm; left out, none (ADR 0059). */
     restAfter?: number;
+    /** In a rhythm: trained on the same calendar day as the one before it. The rest days are then those of the first of them. */
+    sameDay?: true;
 }
 
 /** A training plan. */
@@ -69,6 +91,8 @@ export interface TrainingSplit {
     rhythm?: boolean;
     /** Where the rhythm is counted from: a day trained on a date (ADR 0061); left out, the first day when the plan was made. */
     rhythmFrom?: { date: ISODate; dayId: string };
+    /** The order of the trainings on a weekday that has several: their ids by `Date.getDay()` number; left out, as in `days`. */
+    unitOrder?: Partial<Record<number, string[]>>;
 }
 
 /** One set of a workout. */
@@ -79,6 +103,8 @@ export interface LoggedSet {
     /** When it was confirmed, in seconds after the workout started; null while it is still to do. */
     at: number | null;
     drop?: true;
+    /** The side it was done on, for an exercise done once per side. */
+    side?: 'left' | 'right';
     /** How long it took, for an exercise by time; such a one has no weight and no reps. */
     seconds?: number;
     /** The distance and the average heart rate of a session, when the user noted them. */

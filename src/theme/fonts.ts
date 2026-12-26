@@ -3,6 +3,7 @@
 // kept in the repository rather than imported from @expo-google-fonts: the web export would put
 // them under assets/node_modules/, and Cloudflare Pages does not upload folders of that name, so
 // the web app fell back to the system font.
+import Fredoka_500Medium from '../../assets/fonts/Fredoka_500Medium.ttf';
 import Fredoka_600SemiBold from '../../assets/fonts/Fredoka_600SemiBold.ttf';
 import Fredoka_700Bold from '../../assets/fonts/Fredoka_700Bold.ttf';
 import Nunito_400Regular from '../../assets/fonts/Nunito_400Regular.ttf';
@@ -13,6 +14,7 @@ import { FONT_FAMILY } from './typography';
 
 /** Family name → font file, for `useFonts`. The names are those of {@link FONT_FAMILY}. */
 export const FONT_FILES = {
+    [FONT_FAMILY.display500]: Fredoka_500Medium,
     [FONT_FAMILY.display600]: Fredoka_600SemiBold,
     [FONT_FAMILY.display700]: Fredoka_700Bold,
     [FONT_FAMILY.body400]: Nunito_400Regular,

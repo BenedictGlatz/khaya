@@ -1,8 +1,11 @@
 import type { MuscleFocuses } from '@core/training/bestSets';
+import { withPlanVersion } from '@core/training/planHistory';
+import type { PlanVersion } from '@core/training/planHistory';
 import { rhythmDaysOf } from '@core/training/rhythmDays';
 import type { RhythmDays } from '@core/training/rhythmDays';
 import { activeSplitOf } from '@core/training/trainingWeek';
 import type { StoredExercise, TrainingSplit, Workout } from '@core/training/types';
+import type { ISODate } from '../types';
 import {
     deleteExerciseFromDB, deleteTrainingSplitFromDB, deleteWorkoutFromDB, loadAppSettingFromDB, loadStoredExercisesFromDB, loadTrainingSplitsFromDB,
     loadWorkoutsFromDB, saveAppSettingToDB, saveExerciseToDB, saveTrainingSplitToDB, saveWorkoutToDB,
@@ -83,6 +86,26 @@ export const loadMuscleFocuses = async (): Promise<MuscleFocuses> => {
 export const saveMuscleFocuses = async (focuses: MuscleFocuses): Promise<boolean> => {
     await ensureDbInitialized();
     return saveAppSettingToDB(MUSCLE_FOCUS_SETTING_KEY, focuses);
+};
+
+// Synced as '@fit_fuel_setting_training_plan_history' on the web.
+const PLAN_HISTORY_SETTING_KEY = 'training_plan_history';
+
+/**
+ * Keep the plan in use as today's version when its schedule changed, so that the calendar judges past days by the plan they had.
+ * Called whenever the plans are loaded: it may have been changed on another device or by Claude.
+ * @param split - The plan in use, or null without one
+ * @param today - Today
+ * @returns Every version, the oldest first
+ */
+export const recordPlanVersion = async (split: TrainingSplit | null, today: ISODate): Promise<readonly PlanVersion[]> => {
+    await ensureDbInitialized();
+    const stored = (await loadAppSettingFromDB<PlanVersion[]>(PLAN_HISTORY_SETTING_KEY)) ?? [];
+    // A device that has not loaded anything yet must not start a history of its own, which would replace the synced one.
+    if (!split && stored.length === 0) return stored;
+    const history = withPlanVersion(stored, split, today);
+    if (history !== stored) await saveAppSettingToDB(PLAN_HISTORY_SETTING_KEY, history);
+    return history;
 };
 
 /**

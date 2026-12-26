@@ -57,7 +57,7 @@ const PastWorkoutCard = ({ workout, open = false, onPress, onDelete, testID }: P
                     {workout.exercises.map(exercise => (
                         <View key={exercise.id}>
                             <Text style={styles.exercise}>{exercise.name}</Text>
-                            <Text style={styles.detail}>{words.loggedSets(exercise.sets.filter(set => set.at !== null))}</Text>
+                            <Text style={styles.detail}>{words.loggedSets(exercise.sets.filter(set => set.at !== null), exercise.measure)}</Text>
                         </View>
                     ))}
                     {onDelete ? (

@@ -9,6 +9,8 @@ export interface ExerciseInfo {
     /** The rest after each set, in seconds. */
     rest: number;
     measure?: Measure;
+    /** Whether each set is done once per side. */
+    eachSide?: boolean;
 }
 
 const isDone = (set: LoggedSet): boolean => set.at !== null;
@@ -50,13 +52,18 @@ export const startWorkout = (
     dayId: day.id,
     dayName: day.name,
     exercises: day.exercises.map(entry => {
-        const { name, rest, measure } = infoOf(entry);
+        const { name, rest, measure, eachSide } = infoOf(entry);
+        // One set per side is two to confirm, the left one first.
+        const perSide = (sets: LoggedSet[]): LoggedSet[] =>
+            (eachSide ? sets.flatMap(set => [{ ...set, side: 'left' as const }, { ...set, side: 'right' as const }]) : sets);
         const base = { id: entry.id, exerciseId: entry.exerciseId, name, rest };
         const { seconds } = entry;
         if (seconds !== undefined) {
-            return { ...base, measure: measure === 'rounds' ? 'rounds' : 'minutes', sets: Array.from({ length: entry.sets }, () => ({ kg: null, reps: 0, seconds, at: null })) };
+            const timed = measure === 'rounds' || measure === 'holds' ? measure : 'minutes';
+            return { ...base, measure: timed, sets: perSide(Array.from({ length: entry.sets }, () => ({ kg: null, reps: 0, seconds, at: null }))) };
         }
-        const last = lastSetsOf(history, entry.exerciseId).filter(set => !isTimed(set));
+        // Both sides of last time stand for one set.
+        const last = lastSetsOf(history, entry.exerciseId).filter(set => !isTimed(set) && set.side !== 'right');
         const fill = (count: number, isDrop: boolean): LoggedSet[] => {
             const before = last.filter(set => Boolean(set.drop) === isDrop);
             return Array.from({ length: count }, (_, index) => {
@@ -64,7 +71,7 @@ export const startWorkout = (
                 return { kg: same?.kg ?? null, reps: same?.reps ?? entry.reps, at: null, ...(isDrop ? { drop: true as const } : {}) };
             });
         };
-        return { ...base, sets: [...fill(entry.sets, false), ...fill(entry.drops, true)] };
+        return { ...base, sets: perSide([...fill(entry.sets, false), ...fill(entry.drops, true)]) };
     }),
 });
 
@@ -130,7 +137,7 @@ export const withSetToggled = (workout: Workout, exerciseId: string, index: numb
 };
 
 /**
- * The workout with one set more at an exercise, like its last one.
+ * The workout with one set more at an exercise, like its last one; both sides of it, where they are done apart.
  * @param workout - The workout
  * @param exerciseId - The exercise's entry in it
  * @returns A new workout
@@ -140,17 +147,18 @@ export const withSetAdded = (workout: Workout, exerciseId: string): Workout =>
         const last = exercise.sets[exercise.sets.length - 1];
         // Distance and heart rate were those of the last one alone.
         const { km: _km, bpm: _bpm, ...same } = last ?? { kg: null, reps: 0 };
+        if (last?.side) return { ...exercise, sets: [...exercise.sets, { ...same, at: null, side: 'left' }, { ...same, at: null, side: 'right' }] };
         return { ...exercise, sets: [...exercise.sets, last ? { ...same, at: null } : { kg: null, reps: 0, at: null }] };
     });
 
 /**
- * The workout without the last set of an exercise.
+ * The workout without the last set of an exercise, both sides of it.
  * @param workout - The workout
  * @param exerciseId - The exercise's entry in it
  * @returns A new workout
  */
 export const withSetRemoved = (workout: Workout, exerciseId: string): Workout =>
-    withExercise(workout, exerciseId, exercise => ({ ...exercise, sets: exercise.sets.slice(0, -1) }));
+    withExercise(workout, exerciseId, exercise => ({ ...exercise, sets: exercise.sets.slice(0, exercise.sets.at(-1)?.side ? -2 : -1) }));
 
 /**
  * How many sets of a workout are confirmed.
@@ -239,7 +247,7 @@ export const groupByWeight = (sets: readonly LoggedSet[]): { kg: number | null; 
 };
 
 /** What an exercise's progress is measured by. */
-export type ProgressMetric = 'kg' | 'reps' | 'minutes' | 'km';
+export type ProgressMetric = 'kg' | 'reps' | 'minutes' | 'km' | 'seconds';
 
 /** An exercise in one workout. */
 export interface ProgressPoint {
@@ -252,6 +260,8 @@ export interface ProgressPoint {
     /** The time and distance of all sets together, 0 for one not by time. */
     minutes: number;
     km: number;
+    /** The longest hold, 0 for one not held. */
+    seconds: number;
     sets: LoggedSet[];
 }
 
@@ -263,14 +273,17 @@ export interface ProgressPoint {
  */
 export const progressOf = (history: readonly Workout[], exerciseId: string): ProgressPoint[] =>
     history.flatMap(workout => {
-        const sets = workout.exercises.filter(exercise => exercise.exerciseId === exerciseId).flatMap(exercise => exercise.sets.filter(isDone));
+        const entries = workout.exercises.filter(exercise => exercise.exerciseId === exerciseId);
+        const sets = entries.flatMap(exercise => exercise.sets.filter(isDone));
         if (sets.length === 0) return [];
+        const isHeld = entries.some(exercise => exercise.measure === 'holds');
         return [{
             workoutId: workout.id,
             date: workout.date,
             kg: Math.max(...sets.map(set => set.kg ?? 0)),
             reps: Math.max(...sets.map(set => set.reps)),
-            minutes: toMinutes(sets.reduce((sum, set) => sum + (set.seconds ?? 0), 0)),
+            minutes: isHeld ? 0 : toMinutes(sets.reduce((sum, set) => sum + (set.seconds ?? 0), 0)),
+            seconds: isHeld ? Math.max(...sets.map(set => set.seconds ?? 0)) : 0,
             km: Math.round(sets.reduce((sum, set) => sum + (set.km ?? 0), 0) * 100) / 100,
             sets,
         }];
@@ -315,21 +328,30 @@ export const workoutMinutes = (workout: Pick<Workout, 'startedAt' | 'endedAt' | 
     (workout.endedAt === null || workout.quick ? 0 : Math.max(1, Math.round((new Date(workout.endedAt).getTime() - new Date(workout.startedAt).getTime()) / 60000)));
 
 /**
- * What to draw for an exercise at first: the minutes of one by time, else the weight, or the reps when it was always done with bodyweight.
+ * What to draw for an exercise at first: the minutes of one by time, the seconds of one held, else the weight, or the reps when it was always done with bodyweight.
  * @param points - Its progress
  * @returns The measure
  */
 export const mainMetric = (points: readonly ProgressPoint[]): ProgressMetric => {
     if (points.some(point => point.minutes > 0)) return 'minutes';
+    if (points.some(point => point.seconds > 0)) return 'seconds';
     return points.some(point => point.kg > 0) ? 'kg' : 'reps';
 };
 
 /**
  * What was done in a workout.
  * @param workout - The workout
- * @returns The confirmed sets, and the minutes of the exercises by time
+ * @returns The confirmed sets, holds among them, and the minutes of sessions and rounds
  */
 export const doneAmounts = (workout: Workout): { sets: number; minutes: number } => {
-    const done = workout.exercises.flatMap(exercise => exercise.sets.filter(isDone));
-    return { sets: done.filter(set => !isTimed(set)).length, minutes: toMinutes(done.reduce((sum, set) => sum + (set.seconds ?? 0), 0)) };
+    let sets = 0;
+    let seconds = 0;
+    for (const exercise of workout.exercises) {
+        for (const set of exercise.sets.filter(isDone)) {
+            if (exercise.measure === 'holds' || !isTimed(set)) sets += set.side ? 0.5 : 1;
+            else seconds += set.seconds ?? 0;
+        }
+    }
+    // Both sides of a set make one; one side alone still counts as done.
+    return { sets: Math.ceil(sets), minutes: toMinutes(seconds) };
 };

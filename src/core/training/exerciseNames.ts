@@ -82,6 +82,10 @@ export const EXERCISE_NAMES: { readonly en: Names; readonly de: Names } = {
         cardio: 'Cardio',
         treadmill: 'Treadmill', exerciseBike: 'Exercise bike', rowingErgometer: 'Rowing (ergometer)', stairClimber: 'Stair climber', crossTrainer: 'Cross trainer', jumpRope: 'Jump rope',
         shadowBoxing: 'Shadow boxing', heavyBag: 'Heavy bag', speedBag: 'Speed bag', padWork: 'Pad work', sparring: 'Sparring',
+        hipFlexorStretch: 'Hip flexor stretch', pigeonPose: 'Pigeon pose', legSwings: 'Leg swings', hamstringStretch: 'Hamstring stretch',
+        quadStretch: 'Front thigh stretch', calfStretch: 'Calf stretch', childsPose: 'Child’s pose', catCow: 'Cat-cow',
+        doorwayChestStretch: 'Chest stretch in a doorway', crossBodyShoulderStretch: 'Shoulder stretch across the body',
+        overheadTricepsStretch: 'Triceps stretch overhead', wristFlexorStretch: 'Forearm stretch',
     },
     de: {
         bbBenchpress1ct: 'Bankdrücken mit Pause (Langhantel)',
@@ -158,5 +162,9 @@ export const EXERCISE_NAMES: { readonly en: Names; readonly de: Names } = {
         cardio: 'Cardio',
         treadmill: 'Laufband', exerciseBike: 'Fahrrad-Ergometer', rowingErgometer: 'Rudern (Ergometer)', stairClimber: 'Treppensteiger', crossTrainer: 'Crosstrainer', jumpRope: 'Seilspringen',
         shadowBoxing: 'Schattenboxen', heavyBag: 'Sandsack', speedBag: 'Boxbirne', padWork: 'Pratzentraining', sparring: 'Sparring',
+        hipFlexorStretch: 'Hüftbeuger', pigeonPose: 'Taube', legSwings: 'Beinpendel', hamstringStretch: 'Beinrückseite',
+        quadStretch: 'Oberschenkel vorn', calfStretch: 'Waden', childsPose: 'Kindhaltung', catCow: 'Katze und Kuh',
+        doorwayChestStretch: 'Brust im Türrahmen', crossBodyShoulderStretch: 'Schultern quer vor der Brust',
+        overheadTricepsStretch: 'Trizeps über Kopf', wristFlexorStretch: 'Unterarme',
     },
 };

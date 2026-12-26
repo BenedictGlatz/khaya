@@ -103,7 +103,7 @@ describe('save_training_plan', () => {
         expect((await savedPlans()).find(item => item.name === 'Boxing')?.days[0]?.exercises).toMatchObject([{ seconds: 1500 }]);
     });
 
-    it('keeps ids, weekdays and rests of what stays, and gives a named weekday to its new day', async () => {
+    it('keeps ids, weekdays and rests of what stays, also where a new day shares a weekday (#508)', async () => {
         await saveTrainingPlan(context, { planId: 'plan', name: 'Hybrid', days: [
             { dayId: 'push', name: 'Push', exercises: [{ exerciseId: 'butterfly', sets: 5, reps: 10 }] },
             { name: 'Arms', weekdays: ['thu'], exercises: [] },
@@ -111,7 +111,7 @@ describe('save_training_plan', () => {
         const [saved] = await savedPlans();
         expect(saved?.createdAt).toBe(plan.createdAt);
         expect(saved?.days).toEqual([
-            { id: 'push', name: 'Push', weekdays: [1], exercises: [{ id: 'e1', exerciseId: 'butterfly', sets: 5, reps: 10, drops: 0, restSeconds: 90 }] },
+            { id: 'push', name: 'Push', weekdays: [1, 4], exercises: [{ id: 'e1', exerciseId: 'butterfly', sets: 5, reps: 10, drops: 0, restSeconds: 90 }] },
             { id: expect.any(String), name: 'Arms', weekdays: [4], exercises: [] },
         ]);
     });
@@ -126,12 +126,37 @@ describe('save_training_plan', () => {
         await expect(saveTrainingPlan(context, { name: 'X', days: [], schedule: 'daily' })).rejects.toThrow(ToolInputError);
     });
 
+    it('plans sets that are held, per side, and a day with two trainings (#508)', async () => {
+        const exercises = [{ exerciseId: 'planks', sets: 3, by: 'time', seconds: 45 }, { exerciseId: 'hipFlexorStretch', sets: 2 }, { exerciseId: 'squat', sets: 3, reps: 8, eachSide: true }];
+        const days = [{ name: 'Core', exercises }, { name: 'Run', sameDay: true, exercises: [] }];
+        const answer = await saveTrainingPlan(context, { name: 'Two', schedule: 'rhythm', days });
+        expect(answer).toMatchObject({ saved: { days: [{ exercises: [
+            { by: 'time', seconds: 45, sets: 3, restSeconds: 10 }, { by: 'time', eachSide: true }, { reps: 8, eachSide: true },
+        ] }, { sameDay: true }] } });
+        const created = (await savedPlans()).find(item => item.name === 'Two')!;
+        const kept = created.days.map(({ id, name }, index) => ({ dayId: id, name, exercises: index === 0 ? [{ exerciseId: 'planks', sets: 4 }] : [] }));
+        await saveTrainingPlan(context, { planId: created.id, name: 'Two', days: kept });
+        expect((await savedPlans()).find(item => item.name === 'Two')?.days).toMatchObject([{ exercises: [{ sets: 4, by: 'time', seconds: 45 }] }, { sameDay: true }]);
+    });
+
+    it('keeps the order of the trainings on a shared weekday, and names it', async () => {
+        await pushRecords(context.db, ME, [{ ...stored(DATA_KEYS.trainingPlans, 'plan', {
+            ...plan, days: plan.days.map(item => ({ ...item, weekdays: [1] })), unitOrder: { 1: ['legs', 'push'] },
+        }), updatedAt: 2000 }]);
+        const days = ['push', 'legs'].map(dayId => ({ dayId, name: dayId, exercises: [] }));
+        expect(await saveTrainingPlan(context, { planId: 'plan', name: 'Hybrid', days })).toMatchObject({ saved: { sharedWeekdays: { mon: ['legs', 'push'] } } });
+        expect((await savedPlans())[0]?.unitOrder).toEqual({ 1: ['legs', 'push'] });
+    });
+
     const day = { name: 'A', exercises: [] };
     it.each([
         ['an unknown plan', { planId: 'gone', name: 'X', days: [] }],
         ['an unknown day', { planId: 'plan', name: 'X', days: [{ ...day, dayId: 'gone' }] }],
         ['a day given twice', { planId: 'plan', name: 'X', days: [{ ...day, dayId: 'push' }, { ...day, dayId: 'push' }] }],
-        ['a weekday on two days', { name: 'X', days: [{ ...day, weekdays: ['mon'] }, { ...day, weekdays: ['mon'] }] }],
+        ['five trainings on a weekday', { name: 'X', days: Array.from({ length: 5 }, () => ({ ...day, weekdays: ['mon'] })) }],
+        ['five on one day of a rhythm', { name: 'X', schedule: 'rhythm', days: [day, ...Array.from({ length: 4 }, () => ({ ...day, sameDay: true }))] }],
+        ['a first training on the day before it', { name: 'X', days: [{ ...day, sameDay: true }] }],
+        ['another unit', { name: 'X', days: [{ name: 'A', exercises: [{ exerciseId: 'planks', sets: 3, by: 'laps' }] }] }],
         ['an unknown weekday', { name: 'X', days: [{ ...day, weekdays: ['Montag'] }] }],
         ['an unknown exercise', { name: 'X', days: [{ name: 'A', exercises: [{ exerciseId: 'gone', sets: 3, reps: 8 }] }] }],
         ['half a set', { name: 'X', days: [{ name: 'A', exercises: [{ exerciseId: 'squat', sets: 2.5, reps: 8 }] }] }],

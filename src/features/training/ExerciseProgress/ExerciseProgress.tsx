@@ -46,9 +46,14 @@ const ExerciseProgress = ({ points }: ExerciseProgressProps): ReactElement => {
     const main = mainMetric(points);
     const metric = chosen ?? main;
     const best = bestSetOf(points);
-    const isTimed = main === 'minutes';
+    const isHeld = main === 'seconds';
+    const isTimed = main === 'minutes' || isHeld;
     // What there is to choose from: with bodyweight only the reps, without a distance only the minutes.
-    const metrics: ProgressMetric[] = isTimed ? ['minutes', ...(points.some(point => point.km > 0) ? ['km' as const] : [])] : main === 'kg' ? ['kg', 'reps'] : ['reps'];
+    const metricsOf = (): ProgressMetric[] => {
+        if (main === 'minutes') return points.some(point => point.km > 0) ? ['minutes', 'km'] : ['minutes'];
+        return main === 'kg' ? ['kg', 'reps'] : [main];
+    };
+    const metrics = metricsOf();
 
     const dateOf = (point: ProgressPoint | undefined): string => (point ? formatDayMonthYear(fromLocalISODate(point.date)) : '');
     const axisText = { fontSize: AXIS_FONT_SIZE, fill: colors.textMuted, fontFamily: FONT_FAMILY.body700 };
@@ -94,13 +99,13 @@ const ExerciseProgress = ({ points }: ExerciseProgressProps): ReactElement => {
             ) : <Text style={styles.caption}>{t('onlyOne')}</Text>}
             {best ? (
                 <Text style={styles.best} testID="progress-best">
-                    {t(isTimed ? 'longest' : 'best', { set: words.loggedSets([best.set]), date: formatDayMonthYear(fromLocalISODate(best.date)) })}
+                    {t(isTimed ? 'longest' : 'best', { set: words.loggedSets([best.set], isHeld ? 'holds' : undefined), date: formatDayMonthYear(fromLocalISODate(best.date)) })}
                 </Text>
             ) : null}
             {points.slice(-LISTED).reverse().map(point => (
                 <View key={point.workoutId} style={styles.row}>
                     <Text style={styles.date}>{dateOf(point)}</Text>
-                    <Text style={styles.sets}>{words.loggedSets(point.sets)}</Text>
+                    <Text style={styles.sets}>{words.loggedSets(point.sets, point.seconds > 0 ? 'holds' : undefined)}</Text>
                 </View>
             ))}
         </View>

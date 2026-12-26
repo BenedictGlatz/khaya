@@ -5,8 +5,8 @@ export default defineTranslations('training', {
     en: {
         group_chest: 'Chest', group_back: 'Back', group_shoulders: 'Shoulders', group_biceps: 'Biceps', group_triceps: 'Triceps',
         group_forearms: 'Forearms', group_abs: 'Abs', group_legs: 'Legs', group_other: 'Other',
-        sport_strength: 'Strength', sport_cardio: 'Cardio', sport_boxing: 'Boxing',
-        minutes: '{{minutes}} min', km: '{{km}} km', bpm: '{{bpm}} bpm',
+        sport_strength: 'Strength', sport_cardio: 'Cardio', sport_boxing: 'Boxing', sport_stretching: 'Stretching',
+        minutes: '{{minutes}} min', seconds: '{{seconds}} s', km: '{{km}} km', bpm: '{{bpm}} bpm',
         // The body parts the weekly sets are counted for.
         part_chest: 'Chest', part_back: 'Back', part_shoulders: 'Shoulders', part_biceps: 'Biceps', part_triceps: 'Triceps',
         part_forearms: 'Forearms', part_abs: 'Abs', part_quads: 'Quads', part_hamstrings: 'Hamstrings', part_glutes: 'Glutes', part_otherLegs: 'Other leg muscles',
@@ -27,8 +27,8 @@ export default defineTranslations('training', {
     de: {
         group_chest: 'Brust', group_back: 'Rücken', group_shoulders: 'Schultern', group_biceps: 'Bizeps', group_triceps: 'Trizeps',
         group_forearms: 'Unterarme', group_abs: 'Bauch', group_legs: 'Beine', group_other: 'Sonstiges',
-        sport_strength: 'Kraft', sport_cardio: 'Cardio', sport_boxing: 'Boxen',
-        minutes: '{{minutes}} min', km: '{{km}} km', bpm: '{{bpm}} bpm',
+        sport_strength: 'Kraft', sport_cardio: 'Cardio', sport_boxing: 'Boxen', sport_stretching: 'Dehnen',
+        minutes: '{{minutes}} min', seconds: '{{seconds}} s', km: '{{km}} km', bpm: '{{bpm}} bpm',
         part_chest: 'Brust', part_back: 'Rücken', part_shoulders: 'Schultern', part_biceps: 'Bizeps', part_triceps: 'Trizeps',
         part_forearms: 'Unterarme', part_abs: 'Bauch', part_quads: 'Quadrizeps', part_hamstrings: 'Beinbeuger', part_glutes: 'Gesäß', part_otherLegs: 'Sonstige Beinmuskeln',
         muscle_chest: 'Brust', muscle_abs: 'Bauch', muscle_biceps: 'Bizeps', muscle_brachialis: 'Brachialis', muscle_forearms: 'Unterarme',

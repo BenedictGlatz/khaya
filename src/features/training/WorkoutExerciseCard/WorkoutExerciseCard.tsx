@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MAX_SET_KG, PLANNED_EXERCISE_LIMITS } from '@core/constants';
-import { TIME_LIMITS, formatRest, toMinutes, toSeconds } from '@core/training';
+import { HOLD_LIMITS, TIME_LIMITS, formatRest, toMinutes, toSeconds } from '@core/training';
 import type { LoggedExercise, LoggedSet, Measure, SetChange } from '@core/training';
 import { parseAmount } from '@core/utils/amounts';
 import Button from '@shared/Button';
@@ -24,7 +24,7 @@ const CHECK_WIDTH = 44;
 
 /** A value of a set to fill in. */
 interface Column {
-    key: 'kg' | 'reps' | 'minutes' | 'km' | 'bpm';
+    key: 'kg' | 'reps' | 'minutes' | 'seconds' | 'km' | 'bpm';
     /** What stands in the field; null leaves it empty. */
     read: (set: LoggedSet) => number | null;
     write: (value: number | null) => SetChange;
@@ -36,6 +36,7 @@ const COLUMNS: Record<Column['key'], Column> = {
     kg: { key: 'kg', read: set => set.kg, write: kg => ({ kg }), max: MAX_SET_KG },
     reps: { key: 'reps', read: set => set.reps || null, write: reps => ({ reps: reps ?? 0 }), max: PLANNED_EXERCISE_LIMITS.reps, whole: true },
     minutes: { key: 'minutes', read: set => (set.seconds ? toMinutes(set.seconds) : null), write: minutes => ({ seconds: toSeconds(minutes ?? 0) }), max: toMinutes(TIME_LIMITS.maxSeconds) },
+    seconds: { key: 'seconds', read: set => set.seconds || null, write: seconds => ({ seconds: seconds ?? 0 }), max: HOLD_LIMITS.max, whole: true },
     km: { key: 'km', read: set => set.km ?? null, write: km => ({ km: km ?? undefined }), max: TIME_LIMITS.km },
     bpm: { key: 'bpm', read: set => set.bpm ?? null, write: bpm => ({ bpm: bpm ?? undefined }), max: TIME_LIMITS.bpm, whole: true },
 };
@@ -43,6 +44,7 @@ const COLUMNS_OF: Record<Measure, readonly Column[]> = {
     sets: [COLUMNS.kg, COLUMNS.reps],
     minutes: [COLUMNS.minutes, COLUMNS.km, COLUMNS.bpm],
     rounds: [COLUMNS.minutes],
+    holds: [COLUMNS.seconds],
 };
 
 interface AmountFieldProps {
@@ -146,6 +148,11 @@ const WorkoutExerciseCard = ({
     const words = useTrainingWords();
     const { exerciseId, sets, measure = 'sets' } = exercise;
     const columns = COLUMNS_OF[measure];
+    // Both sides of a set are one, "1 L" and "1 R".
+    const labelOf = (set: LoggedSet, index: number): string => {
+        if (set.side) return `${Math.floor(index / 2) + 1} ${t(set.side)}`;
+        return set.drop ? t('drop') : String(index + 1);
+    };
     const canRemove = measure === 'sets' ? sets.length > 0 : sets.length > 1;
 
     return (
@@ -154,7 +161,7 @@ const WorkoutExerciseCard = ({
                 <Pressable style={styles.header} onPress={onShowProgress} accessibilityRole="button" accessibilityHint={t('showProgress')} testID={`workout-${exerciseId}-progress`}>
                     <View style={styles.titles}>
                         <Text style={styles.name}>{exercise.name}</Text>
-                        {lastSets.length > 0 ? <Text style={styles.detail} testID={`workout-${exerciseId}-last`}>{t('last', { sets: words.loggedSets(lastSets) })}</Text> : null}
+                        {lastSets.length > 0 ? <Text style={styles.detail} testID={`workout-${exerciseId}-last`}>{t('last', { sets: words.loggedSets(lastSets, measure) })}</Text> : null}
                         {sets.length > 0 && exercise.rest > 0 ? <Text style={styles.detail}>{t('rest', { time: formatRest(exercise.rest) })}</Text> : null}
                     </View>
                     <ChevronRightIcon color={colors.textMuted} size={18} />
@@ -176,7 +183,7 @@ const WorkoutExerciseCard = ({
                     key={index}
                     set={set}
                     columns={columns}
-                    label={set.drop ? t('drop') : String(index + 1)}
+                    label={labelOf(set, index)}
                     onChange={change => onChangeSet(index, change)}
                     onToggle={() => onToggleSet(index)}
                     testID={`workout-${exerciseId}-${index + 1}`}

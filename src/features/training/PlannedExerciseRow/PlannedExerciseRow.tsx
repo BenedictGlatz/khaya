@@ -3,7 +3,7 @@ import React from 'react';
 import type { ReactElement } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { DRAG_LONG_PRESS_MS, PLANNED_EXERCISE_LIMITS } from '@core/constants';
-import { REST_LIMITS, TIME_LIMITS, formatRest, toMinutes, toSeconds } from '@core/training';
+import { HOLD_LIMITS, HOLD_REST_LIMITS, REST_LIMITS, TIME_LIMITS, formatRest, toMinutes, toSeconds } from '@core/training';
 import type { Measure, PlannedExercise } from '@core/training';
 import IconButton from '@shared/IconButton';
 import InputField from '@shared/InputField';
@@ -60,6 +60,7 @@ const PlannedExerciseRow = ({
         onChange({ ...entry, reps: Math.min(limits.reps, Number(digits)) });
     };
     const rest = entry.restSeconds ?? suggestedRest;
+    const restLimits = measure === 'holds' ? HOLD_REST_LIMITS : REST_LIMITS;
     // The suggested rest is not stored, so it follows the suggestion again.
     const changeRest = (seconds: number): void => {
         const { restSeconds: _before, ...others } = entry;
@@ -70,7 +71,7 @@ const PlannedExerciseRow = ({
     const time = t('minutes', { minutes: toMinutes(seconds).toLocaleString(language) });
     const setsAndReps = entry.sets > 0 ? `${entry.sets} × ${entry.reps}${entry.drops > 0 ? ` + ${entry.drops}` : ''}` : '–';
 
-    const summary = { sets: setsAndReps, minutes: time, rounds: `${entry.sets} × ${time}` }[measure];
+    const summary = { sets: setsAndReps, minutes: time, rounds: `${entry.sets} × ${time}`, holds: `${entry.sets} × ${t('seconds', { seconds })}` }[measure];
     const setsLabel = measure === 'rounds' ? 'rounds' : 'sets';
 
     const stepper = (field: 'sets' | 'drops', label: 'sets' | 'rounds' | 'drops', least = 0): ReactElement => (
@@ -117,7 +118,7 @@ const PlannedExerciseRow = ({
             </Pressable>
             {open ? (
                 <View style={styles.fields}>
-                    {measure === 'minutes' ? null : stepper('sets', setsLabel, measure === 'rounds' ? 1 : 0)}
+                    {measure === 'minutes' ? null : stepper('sets', setsLabel, measure === 'sets' ? 0 : 1)}
                     {measure === 'rounds' ? (
                         <View style={styles.field}>
                             <Text style={styles.label}>{t('roundLength')}</Text>
@@ -130,6 +131,21 @@ const PlannedExerciseRow = ({
                                 decreaseLabel={t('fewer', { what: t('roundLength') })}
                                 increaseLabel={t('more', { what: t('roundLength') })}
                                 testID="planned-round"
+                            />
+                        </View>
+                    ) : null}
+                    {measure === 'holds' ? (
+                        <View style={styles.field}>
+                            <Text style={styles.label}>{t('holdLength')}</Text>
+                            <Stepper
+                                value={String(seconds)}
+                                onDecrease={() => onChange({ ...entry, seconds: seconds - HOLD_LIMITS.step })}
+                                onIncrease={() => onChange({ ...entry, seconds: seconds + HOLD_LIMITS.step })}
+                                canDecrease={seconds > HOLD_LIMITS.min}
+                                canIncrease={seconds < HOLD_LIMITS.max}
+                                decreaseLabel={t('fewer', { what: t('holdLength') })}
+                                increaseLabel={t('more', { what: t('holdLength') })}
+                                testID="planned-hold"
                             />
                         </View>
                     ) : null}
@@ -171,10 +187,10 @@ const PlannedExerciseRow = ({
                         </View>
                         <Stepper
                             value={formatRest(rest)}
-                            onDecrease={() => changeRest(rest - REST_LIMITS.step)}
-                            onIncrease={() => changeRest(rest + REST_LIMITS.step)}
-                            canDecrease={rest > REST_LIMITS.min}
-                            canIncrease={rest < REST_LIMITS.max}
+                            onDecrease={() => changeRest(rest - restLimits.step)}
+                            onIncrease={() => changeRest(rest + restLimits.step)}
+                            canDecrease={rest > restLimits.min}
+                            canIncrease={rest < restLimits.max}
                             decreaseLabel={t('fewer', { what: t('rest') })}
                             increaseLabel={t('more', { what: t('rest') })}
                             testID="planned-rest"

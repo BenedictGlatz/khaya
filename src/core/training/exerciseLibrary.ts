@@ -3,7 +3,7 @@ import type { StoredExercise } from './types';
 /**
  * The exercises the app brings along, with how much of a set each muscle gets: 1 for the muscle an
  * exercise is done for, less for those that help. The shares are estimates; the user can change them.
- * Cardio and boxing go by time and train no muscle here. The names are in `exerciseLibrary.i18n.ts`, by id.
+ * Cardio and boxing go by time and train no muscle here, nor does stretching. The names are in `exerciseLibrary.i18n.ts`, by id.
  */
 export const EXERCISE_LIBRARY = [
     { id: 'bbBenchpress1ct', muscles: { chest: 1, abs: 0.2, brachialis: 0.1, forearms: 0.5, frontDelts: 0.3, sideDelts: 0.1, triceps: 0.7, lats: 0.2, teres: 0.1, lowerBack: 0.1, quads: 0.2, glutes: 0.1 } },
@@ -89,6 +89,18 @@ export const EXERCISE_LIBRARY = [
     { id: 'speedBag', muscles: {}, sport: 'boxing', measure: 'rounds' },
     { id: 'padWork', muscles: {}, sport: 'boxing', measure: 'rounds' },
     { id: 'sparring', muscles: {}, sport: 'boxing', measure: 'rounds' },
+    { id: 'hipFlexorStretch', muscles: {}, sport: 'stretching', measure: 'holds', eachSide: true, area: 'hips' },
+    { id: 'pigeonPose', muscles: {}, sport: 'stretching', measure: 'holds', eachSide: true, area: 'hips' },
+    { id: 'legSwings', muscles: {}, sport: 'stretching', measure: 'sets', eachSide: true, area: 'hips' },
+    { id: 'hamstringStretch', muscles: {}, sport: 'stretching', measure: 'holds', eachSide: true, area: 'legs' },
+    { id: 'quadStretch', muscles: {}, sport: 'stretching', measure: 'holds', eachSide: true, area: 'legs' },
+    { id: 'calfStretch', muscles: {}, sport: 'stretching', measure: 'holds', eachSide: true, area: 'legs' },
+    { id: 'childsPose', muscles: {}, sport: 'stretching', measure: 'holds', area: 'back' },
+    { id: 'catCow', muscles: {}, sport: 'stretching', measure: 'sets', area: 'back' },
+    { id: 'doorwayChestStretch', muscles: {}, sport: 'stretching', measure: 'holds', area: 'chestShoulders' },
+    { id: 'crossBodyShoulderStretch', muscles: {}, sport: 'stretching', measure: 'holds', eachSide: true, area: 'chestShoulders' },
+    { id: 'overheadTricepsStretch', muscles: {}, sport: 'stretching', measure: 'holds', eachSide: true, area: 'arms' },
+    { id: 'wristFlexorStretch', muscles: {}, sport: 'stretching', measure: 'holds', eachSide: true, area: 'arms' },
 ] as const satisfies readonly StoredExercise[];
 
 /** The id of an exercise from the library. */

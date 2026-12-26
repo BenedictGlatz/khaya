@@ -35,14 +35,14 @@ beforeEach(() => {
 });
 
 describe('TrainingScreen', () => {
-    it('opens the day Start asks for, and puts it on a weekday that another day had (#481)', async () => {
+    it('opens the day Start asks for, and puts it on a weekday that another training has too (#481, #508)', async () => {
         const pull = { id: 'd2', name: 'Pull', exercises: [], weekdays: [1, 4] };
         jest.mocked(loadTrainingSplits).mockResolvedValue([{ ...split, days: [...split.days, pull] }]);
         const { findByTestId, getByTestId } = open('d1');
         expect((await findByTestId('day-name')).props.value).toBe('Push');
         expect(navigation.setParams).toHaveBeenCalledWith({ dayId: undefined });
         fireEvent.press(getByTestId('day-weekday-mon'));
-        await waitFor(() => expect(lastSaved()?.days.map(day => day.weekdays)).toEqual([[1], [4]]));
+        await waitFor(() => expect(lastSaved()?.days.map(day => day.weekdays)).toEqual([[1], [1, 4]]));
     });
 
     it('switches the plan to a rhythm, whose day form has rest days and a place instead of weekdays (#489)', async () => {
