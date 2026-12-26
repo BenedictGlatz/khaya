@@ -5,7 +5,7 @@ import { ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { REST_EXTENSION_SECONDS, TOP_FADE_HEIGHT } from '@core/constants';
 import { playChoice, tickSound } from '@core/sound';
-import { countDoneSets, lastSetsOf, progressOf, restEndsAt, withRoundsToggled, withSetAdded, withSetChanged, withSetRemoved, withSetToggled } from '@core/training';
+import { countDoneSets, lastSetsOf, nextOpenSet, progressOf, restEndsAt, withRoundsToggled, withSetAdded, withSetChanged, withSetRemoved, withSetToggled, withSetsConfirmed } from '@core/training';
 import type { LoggedExercise, Workout } from '@core/training';
 import { confirmAlert, messageAlert } from '@core/utils/confirmAlert';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
@@ -26,14 +26,17 @@ import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
 import { PAGE_PADDING } from '@theme/surfaces';
 import ExerciseProgress from '../ExerciseProgress';
+import HoldTimerSheet from '../HoldTimerSheet';
+import type { TimerStart } from '../HoldTimerSheet';
 import RestBar from '../RestBar';
+import StretchCard from '../StretchCard';
 import WorkoutExerciseCard from '../WorkoutExerciseCard';
 import { useWorkout } from './useWorkout';
 import strings from './WorkoutScreen.i18n';
 
 /**
  * The workout under way (ADR 0054): the day's exercises with their sets to fill in and tick off, the rest
- * after each set, and the end of the workout. It is stored with every change, so it can be left and opened again.
+ * after each set, the timer for what goes by time, and the end of the workout. It is stored with every change, so it can be left and opened again.
  * @param props - Screen props from the navigator
  * @returns The page
  */
@@ -41,7 +44,7 @@ const WorkoutScreen = ({ navigation }: RootScreenProps<'Workout'>): ReactElement
     const { colors, isDarkMode } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
-    const { workout, history, change, finish, discard } = useWorkout(
+    const { workout, history, stretches, change, finish, discard } = useWorkout(
         () => navigation.goBack(),
         () => messageAlert(t('common:error'), t('errorSave'), 'warning'),
     );
@@ -50,10 +53,15 @@ const WorkoutScreen = ({ navigation }: RootScreenProps<'Workout'>): ReactElement
     // It stays while the sheet slides away, so its content does not vanish mid-slide.
     const [shown, setShown] = useState<LoggedExercise | null>(null);
     const [progressOpen, setProgressOpen] = useState(false);
+    const [timerStart, setTimerStart] = useState<TimerStart | null>(null);
+    const [isTimerOpen, setIsTimerOpen] = useState(false);
 
     const { done, total } = workout ? countDoneSets(workout) : { done: 0, total: 0 };
     const restEnd = workout ? restEndsAt(workout) : null;
     const rest = changedRest !== null && changedRest.end === restEnd ? changedRest : { end: restEnd ?? 0, extra: 0, closed: false };
+
+    const nextSet = workout ? nextOpenSet(workout) : null;
+    const isStretching = workout !== null && workout.exercises.length > 0 && workout.exercises.every(({ exerciseId }) => stretches.has(exerciseId));
 
     const leaveAfter = async (ending: Promise<boolean>): Promise<void> => {
         if (await ending) navigation.goBack();
@@ -72,13 +80,22 @@ const WorkoutScreen = ({ navigation }: RootScreenProps<'Workout'>): ReactElement
             playChoice(tickSound(done, countDoneSets(next).done, total));
             change(next);
         };
+        const startTimer = (): void => {
+            setTimerStart({ exerciseId: exercise.id, set: exercise.sets.findIndex(({ at }) => at === null), key: (timerStart?.key ?? 0) + 1 });
+            setIsTimerOpen(true);
+        };
+        const toggle = (index: number): void => tick(withSetToggled(workout, exercise.id, index, new Date()));
+        if (stretches.has(exercise.exerciseId)) {
+            return <StretchCard key={exercise.id} exercise={exercise} nextSet={nextSet?.exerciseId === exercise.id ? nextSet.set : null} onToggleSet={toggle} onStartTimer={startTimer} />;
+        }
         return (
             <WorkoutExerciseCard
                 key={exercise.id}
                 exercise={exercise}
                 lastSets={lastSetsOf(history, exercise.exerciseId)}
                 onChangeSet={(index, changes) => change(withSetChanged(workout, exercise.id, index, changes))}
-                onToggleSet={index => tick(withSetToggled(workout, exercise.id, index, new Date()))}
+                onToggleSet={toggle}
+                onStartTimer={startTimer}
                 onToggleAll={() => tick(withRoundsToggled(workout, exercise.id, new Date()))}
                 onAddSet={() => change(withSetAdded(workout, exercise.id))}
                 onRemoveSet={() => change(withSetRemoved(workout, exercise.id))}
@@ -96,12 +113,14 @@ const WorkoutScreen = ({ navigation }: RootScreenProps<'Workout'>): ReactElement
             <View style={styles.header}>
                 <ScreenHeader
                     title={workout?.dayName ?? ''}
-                    subtitle={workout ? t('progress', { done, total }) : undefined}
+                    subtitle={workout ? t(isStretching ? 'progressStretching' : 'progress', { done, total }) : undefined}
                     leading={<BackButton onPress={() => navigation.goBack()} testID="workout-back" />}
                 >
-                    <IconButton onPress={askToDiscard} accessibilityLabel={t('discard')} testID="workout-discard">
-                        <TrashIcon color={colors.errorText} size={18} />
-                    </IconButton>
+                    {isStretching ? null : (
+                        <IconButton onPress={askToDiscard} accessibilityLabel={t('discard')} testID="workout-discard">
+                            <TrashIcon color={colors.errorText} size={18} />
+                        </IconButton>
+                    )}
                 </ScreenHeader>
                 <ProgressBar size="thick" progress={total > 0 ? done / total : 0} testID="workout-progress" />
             </View>
@@ -109,12 +128,13 @@ const WorkoutScreen = ({ navigation }: RootScreenProps<'Workout'>): ReactElement
                 {workout?.exercises.map(renderExercise)}
                 {workout ? (
                     <>
-                        {workout.exercises.some(exercise => !exercise.measure) ? <Text style={styles.note}>{t('bodyweight')}</Text> : null}
-                        <Button title={t('end')} onPress={end} testID="workout-end" />
+                        {workout.exercises.some(exercise => !exercise.measure && !stretches.has(exercise.exerciseId)) ? <Text style={styles.note}>{t('bodyweight')}</Text> : null}
+                        <Button variant={isStretching ? 'secondary' : 'primary'} title={t('end')} onPress={end} testID="workout-end" />
                     </>
                 ) : null}
             </ScrollView>
-            {restEnd !== null && !rest.closed ? (
+            {/* The timer has rests of its own. */}
+            {restEnd !== null && !rest.closed && !isTimerOpen ? (
                 <RestBar
                     endsAt={rest.end + rest.extra * 1000}
                     onExtend={() => setChangedRest({ ...rest, extra: rest.extra + REST_EXTENSION_SECONDS })}
@@ -123,6 +143,15 @@ const WorkoutScreen = ({ navigation }: RootScreenProps<'Workout'>): ReactElement
             ) : null}
             <BottomBarSpace fade={restEnd === null || rest.closed} />
 
+            {workout ? (
+                <HoldTimerSheet
+                    visible={isTimerOpen}
+                    workout={workout}
+                    start={timerStart}
+                    onFinished={sets => change(withSetsConfirmed(workout, sets, new Date()))}
+                    onClose={() => setIsTimerOpen(false)}
+                />
+            ) : null}
             <BottomSheet visible={progressOpen} onClose={() => setProgressOpen(false)} testID="workout-progress-sheet">
                 <SheetHeader title={shown?.name ?? ''} onClose={() => setProgressOpen(false)} closeTestID="workout-progress-close" />
                 <ScrollView contentContainerStyle={styles.sheet}>

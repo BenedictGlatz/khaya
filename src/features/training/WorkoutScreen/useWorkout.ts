@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { finishWorkout, openWorkoutOf } from '@core/training';
+import { buildCatalogue, finishWorkout, openWorkoutOf } from '@core/training';
 import type { Workout } from '@core/training';
-import { deleteWorkout, loadWorkouts, saveWorkout } from '@core/storage';
+import { deleteWorkout, loadStoredExercises, loadWorkouts, saveWorkout } from '@core/storage';
 
 /** What {@link useWorkout} gives the workout page. */
 export interface WorkoutLog {
@@ -9,6 +9,8 @@ export interface WorkoutLog {
     workout: Workout | null;
     /** The workouts before it, the oldest first. */
     history: Workout[];
+    /** The ids of all stretches, which are ticked off by side. */
+    stretches: ReadonlySet<string>;
     /** Shows the changed workout at once and stores it. */
     change: (workout: Workout) => void;
     /** Stores what was done as finished, or deletes the workout when that is nothing. Answers whether it worked. */
@@ -27,16 +29,19 @@ export interface WorkoutLog {
 export const useWorkout = (onNone: () => void, onError: () => void): WorkoutLog => {
     const [workout, setWorkout] = useState<Workout | null>(null);
     const [history, setHistory] = useState<Workout[]>([]);
+    const [stretches, setStretches] = useState<ReadonlySet<string>>(new Set());
     const queue = useRef<Promise<unknown>>(Promise.resolve());
     const callbacks = useRef({ onNone, onError });
     useEffect(() => { callbacks.current = { onNone, onError }; });
 
     useEffect(() => {
         let wanted = true;
-        void loadWorkouts().then(workouts => {
+        void Promise.all([loadWorkouts(), loadStoredExercises()]).then(([workouts, stored]) => {
             if (!wanted) return;
             const open = openWorkoutOf(workouts, new Date());
             if (!open) callbacks.current.onNone();
+            // Only their sports matter here, not their names.
+            setStretches(new Set(buildCatalogue(stored, id => id, 'en').filter(({ sport }) => sport === 'stretching').map(({ id }) => id)));
             setWorkout(open);
             setHistory(workouts.filter(other => other.id !== open?.id));
         });
@@ -55,6 +60,7 @@ export const useWorkout = (onNone: () => void, onError: () => void): WorkoutLog 
     return {
         workout,
         history,
+        stretches,
         change: next => {
             setWorkout(next);
             void inTurn(() => saveWorkout(next));

@@ -1,7 +1,7 @@
 import { formatRest, restOf, suggestedRest } from './rest';
 import type { TrainingDay, Workout } from './types';
 import {
-    asQuickWorkout, bestSetOf, countDoneSets, finishWorkout, lastSetsOf, mainMetric, openWorkoutOf, progressOf, restEndsAt, startWorkout, withSetAdded, withSetChanged, withSetRemoved, withSetToggled, workoutMinutes,
+    asQuickWorkout, bestSetOf, countDoneSets, finishWorkout, lastSetsOf, mainMetric, nextOpenSet, openWorkoutOf, progressOf, restEndsAt, startWorkout, withSetAdded, withSetChanged, withSetRemoved, withSetsConfirmed, withSetToggled, workoutMinutes,
 } from './workouts';
 
 const START = new Date(2026, 11, 23, 18, 0);
@@ -34,6 +34,20 @@ describe('startWorkout', () => {
 });
 
 describe('changing a workout', () => {
+    it('confirms the sets a timer ran, and leaves the ones done before as they were', () => {
+        const first = withSetToggled(start(), 'e1', 0, later(60));
+        const ran = withSetsConfirmed(first, [{ exerciseId: 'e1', set: 0 }, { exerciseId: 'e1', set: 1 }], later(200));
+        expect(ran.exercises.map(exercise => exercise.sets.map(set => set.at))).toEqual([[60, 200, null], [null]]);
+    });
+
+    it('finds the next open set, across the exercises', () => {
+        const workout = start();
+        expect(nextOpenSet(workout)).toEqual({ exerciseId: 'e1', set: 0 });
+        const squatDone = withSetsConfirmed(workout, [0, 1, 2].map(set => ({ exerciseId: 'e1', set })), later(60));
+        expect(nextOpenSet(squatDone)).toEqual({ exerciseId: 'e2', set: 0 });
+        expect(nextOpenSet(withSetToggled(squatDone, 'e2', 0, later(90)))).toBeNull();
+    });
+
     it('hands a new weight on to the open sets of the same kind that had the old one', () => {
         const done = withSetToggled(start(), 'e1', 1, later(60));
         const changed = withSetChanged(done, 'e1', 0, { kg: 80 });

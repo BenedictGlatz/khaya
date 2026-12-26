@@ -22,6 +22,7 @@ import { TEXT } from '@theme/typography';
 import { MIN_TOUCH_TARGET, PAGE_PADDING, SECTION_GAP, smallSurface } from '@theme/surfaces';
 import ExerciseProgress from '../ExerciseProgress';
 import SportField from '../SportField';
+import StretchFields from '../StretchFields';
 import { useTrainingWords } from '../useTrainingWords';
 import strings from './ExerciseForm.i18n';
 
@@ -63,6 +64,8 @@ const ExerciseForm = ({ exercise: current, catalogue, initialSport, workouts, on
     const [muscles, setMuscles] = useState<MuscleShares>(exercise?.muscles ?? {});
     const [sport, setSport] = useState(exercise?.sport ?? initialSport);
     const [measure, setMeasure] = useState<Measure>(exercise?.measure ?? usualMeasure(initialSport));
+    const [area, setArea] = useState(exercise?.area);
+    const [eachSide, setEachSide] = useState(exercise?.eachSide);
     // Without the name being typed, so that its chip does not appear letter by letter.
     const [sports] = useState(() => sportsOf(catalogue, language));
     const trained = MUSCLES.filter(muscle => (muscles[muscle] ?? 0) > 0);
@@ -81,15 +84,16 @@ const ExerciseForm = ({ exercise: current, catalogue, initialSport, workouts, on
         if (sports.includes(next) || sports.includes(sport)) setMeasure(usualMeasure(next));
     };
 
+    const isStretch = sport === 'stretching';
     // Holds count as sets of the muscles too; a stretch trains none.
-    const trainsMuscles = (measure === 'sets' || measure === 'holds') && sport !== 'stretching';
+    const trainsMuscles = (measure === 'sets' || measure === 'holds') && !isStretch;
 
     const typed = name.trim();
     const sportName = sport.trim();
     const problem = typed === '' ? t('errorName') : sportName === '' ? t('errorSport') : null;
     // An unchanged name of the library is not stored, so it keeps following the language.
     const keepsName = exercise?.origin === 'library' && typed === exercise.name;
-    const toStore = (id: string): StoredExercise => ({ id, ...(keepsName ? {} : { name: typed }), muscles, sport: sportName, measure, ...(exercise?.eachSide === undefined ? {} : { eachSide: exercise.eachSide }), ...(exercise?.area ? { area: exercise.area } : {}) });
+    const toStore = (id: string): StoredExercise => ({ id, ...(keepsName ? {} : { name: typed }), muscles, sport: sportName, measure, ...(eachSide === undefined ? {} : { eachSide }), ...(isStretch && area ? { area } : {}) });
     useAutoSave(exercise?.id ?? null, exercise && problem === null ? toStore(exercise.id) : null, onSave);
 
     const create = (): void => {
@@ -108,7 +112,10 @@ const ExerciseForm = ({ exercise: current, catalogue, initialSport, workouts, on
                     <Text style={styles.label}>{t('sport')}</Text>
                     <SportField sports={sports} value={sport} onChange={changeSport} />
                 </View>
-                <View style={styles.choice}>
+                {isStretch ? (
+                    // Where a stretch of the app belongs is known.
+                    <StretchFields area={area} onArea={exercise && exercise.origin !== 'own' ? undefined : setArea} measure={measure} onMeasure={setMeasure} eachSide={eachSide ?? false} onEachSide={setEachSide} />
+                ) : <View style={styles.choice}>
                     <Text style={styles.label}>{t('measure')}</Text>
                     <SegmentedControl
                         stretch
@@ -116,7 +123,7 @@ const ExerciseForm = ({ exercise: current, catalogue, initialSport, workouts, on
                         selected={measure}
                         onSelect={setMeasure}
                     />
-                </View>
+                </View>}
                 {progress.length > 0 ? <FormSection title={t('progress')}><ExerciseProgress points={progress} /></FormSection> : null}
                 {trainsMuscles && trained.length > 0 ? (
                     <FormSection title={t('trains')}>

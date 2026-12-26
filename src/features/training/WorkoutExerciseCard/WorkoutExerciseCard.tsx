@@ -16,6 +16,7 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
 import { MIN_TOUCH_TARGET } from '@theme/surfaces';
+import TimerButton from '../TimerButton';
 import { useTrainingWords } from '../useTrainingWords';
 import strings from './WorkoutExerciseCard.i18n';
 
@@ -125,6 +126,8 @@ export interface WorkoutExerciseCardProps {
     lastSets: readonly LoggedSet[];
     onChangeSet: (index: number, change: SetChange) => void;
     onToggleSet: (index: number) => void;
+    /** Starts the timer at the first set still open. */
+    onStartTimer: () => void;
     /** Ticks all rounds off, or none. */
     onToggleAll: () => void;
     onAddSet: () => void;
@@ -135,12 +138,12 @@ export interface WorkoutExerciseCardProps {
 
 /**
  * An exercise of the workout under way: its sets with weight and reps, or its rounds or session with the minutes, to
- * fill in and tick off, and what was done the last time. Rounds can be ticked off all at once. A tap on its name shows its progress.
+ * fill in and tick off, and what was done the last time. Rounds can be ticked off all at once; what goes by time has a timer. A tap on its name shows its progress.
  * @param props - Component props, see {@link WorkoutExerciseCardProps}
  * @returns The card
  */
 const WorkoutExerciseCard = ({
-    exercise, lastSets, onChangeSet, onToggleSet, onToggleAll, onAddSet, onRemoveSet, onShowProgress,
+    exercise, lastSets, onChangeSet, onToggleSet, onStartTimer, onToggleAll, onAddSet, onRemoveSet, onShowProgress,
 }: WorkoutExerciseCardProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
@@ -166,6 +169,9 @@ const WorkoutExerciseCard = ({
                     </View>
                     <ChevronRightIcon color={colors.textMuted} size={18} />
                 </Pressable>
+                {(measure === 'rounds' || measure === 'holds') && sets.some(set => set.at === null) ? (
+                    <TimerButton label={t('timer', { name: exercise.name })} onPress={onStartTimer} testID={`workout-${exerciseId}-timer`} />
+                ) : null}
                 {measure === 'rounds' && sets.length > 1 ? (
                     <CheckCircle checked={sets.every(set => set.at !== null)} onToggle={onToggleAll} label={t('allRounds')} testID={`workout-${exerciseId}-all`} />
                 ) : null}

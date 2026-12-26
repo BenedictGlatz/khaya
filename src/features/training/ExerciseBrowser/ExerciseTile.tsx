@@ -49,11 +49,11 @@ const ExerciseTile = ({ place, name, count, planned, plannedLabel, onPress }: Ex
 };
 
 const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.create({
-    tile: { ...listItemSurface(colors, isDarkMode), flex: 1, minHeight: 124, borderRadius: LIST_ITEM_RADIUS, borderWidth: SMALL_EDGE_WIDTH, borderColor: colors.edge, padding: 10, paddingBottom: 12, justifyContent: 'space-between', gap: 8 },
+    tile: { ...listItemSurface(colors, isDarkMode), flexGrow: 1, minHeight: 124, borderRadius: LIST_ITEM_RADIUS, borderWidth: SMALL_EDGE_WIDTH, borderColor: colors.edge, padding: 10, paddingBottom: 12, justifyContent: 'space-between', gap: 8 },
     chosen: { borderColor: colors.primaryText },
     badge: { position: 'absolute', right: 8, top: 8 },
     // A little wider than the picture, so that "Schultern 13" fits on the narrowest iPhone.
-    foot: { flexDirection: 'row', alignItems: 'baseline', gap: 4, marginHorizontal: -4 },
+    foot: { flexDirection: 'row', alignItems: 'baseline', gap: 2, marginHorizontal: -6 },
     name: { ...TEXT.link, flex: 1, color: colors.text },
     count: { ...TEXT.secondary, color: colors.textSecondary },
 });
