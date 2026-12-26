@@ -128,6 +128,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The Training page shows a tree: yesterday, today and the days after along its trunk. A tap on a hole ticks a training off, also yesterday's, the round button starts it, and on a new day the tree turns once. Under it are this week of the calendar and a body coloured by the sets per week; a tap on it opens the bars. The plan's name in the header opens the plans (#509).
 - With the training card on Start, the activity card is only for what you did on top; your training is counted from the profile. What you entered stays when the kind of day changes (#500).
 - Water: the study note names the recommendation per kg body weight, and how much of it comes from drinks (#499).
 - The start of the week is set in Settings → General only, no longer in the profile as well (#495).
@@ -245,6 +246,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Ticking off a training that is under way ends it with the sets done, instead of logging a second one beside it (#509).
 - Training: an exercise added to a day once too often can be taken out right there, with the minus beside its count (#505).
 - A training day with several weekdays counts that often in the weekly sets, not once (#489).
 - Saving an edited profile goes back to the page it was opened from, and no longer loads all pages a second time (#461).

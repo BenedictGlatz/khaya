@@ -1,4 +1,4 @@
-import { loadDayActivities, loadWorkouts, saveDayActivity, saveWorkout } from '@core/storage';
+import { deleteWorkout, loadDayActivities, loadWorkouts, saveDayActivity, saveWorkout } from '@core/storage';
 import type { Exercise, TrainingDay } from '@core/training';
 import { toLocalISODate } from '@core/utils/dates';
 import { logTraining } from './logTraining';
@@ -44,6 +44,23 @@ describe('logTraining', () => {
         expect(workout).toMatchObject({ date: '2026-12-08', quick: true, dayId: 'push' });
         expect(new Date(workout?.startedAt ?? '').getHours()).toBe(12);
         expect(saveDayActivity).toHaveBeenCalledWith('2026-12-08', { type: null, hours: null });
+    });
+
+    it('ends the training under way as it was done when it is ticked off, and logs it as planned when nothing was', async () => {
+        const at = (done: number | null) => ({
+            id: 'w', date: toLocalISODate(new Date()), startedAt: new Date().toISOString(), endedAt: null, dayId: 'push', dayName: 'Push',
+            exercises: [{ id: 'a', exerciseId: 'dips', name: 'Dips', rest: 90, sets: [{ kg: 20, reps: 8, at: done }, { kg: 20, reps: 8, at: null }] }],
+        });
+        jest.mocked(loadWorkouts).mockResolvedValue([at(60)]);
+        expect(await logTraining(day, exercises, true)).toBe(true);
+        expect(saveWorkout).toHaveBeenCalledTimes(1);
+        expect(jest.mocked(saveWorkout).mock.calls[0]?.[0]).toMatchObject({ id: 'w', endedAt: expect.any(String), exercises: [{ sets: [{ kg: 20, at: 60 }] }] });
+
+        jest.mocked(saveWorkout).mockClear();
+        jest.mocked(loadWorkouts).mockResolvedValue([at(null)]);
+        await logTraining(day, exercises, true);
+        expect(deleteWorkout).toHaveBeenCalledWith('w');
+        expect(jest.mocked(saveWorkout).mock.calls[0]?.[0]).toMatchObject({ quick: true, dayId: 'push' });
     });
 
     it('logs both sides of an exercise done once per side', async () => {

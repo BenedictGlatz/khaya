@@ -1,6 +1,18 @@
 /** The Training tab (#457): an example plan, a day changed, an exercise changed, all still there after a reload. */
 import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { longPressDrag, openApp, openTab, settled, stored } from './app';
+
+// The bars behind the tile with the body: opened, looked at and closed again.
+const lookAtSets = async (page: Page, look: () => Promise<void>): Promise<void> => {
+    await page.getByTestId('training-weekly-sets').click();
+    await settled(page.getByTestId('weekly-sets-close'));
+    await look();
+    await page.getByTestId('weekly-sets-close').click();
+    await expect(page.getByTestId('weekly-sets')).toHaveCount(0);
+};
+const expectChestSets = (page: Page, sets: string): Promise<void> =>
+    lookAtSets(page, () => expect(page.getByTestId('weekly-sets-chest-count')).toHaveText(sets));
 
 interface StoredSplit { name: string; days: { name: string; weekdays?: number[]; exercises: { exerciseId: string; sets: number; reps: number }[] }[] }
 
@@ -13,10 +25,11 @@ test('an example plan is added in the settings, and its days and exercises are c
     await openTab(page, 'training', 'screen-training');
     await expect(page.getByTestId('training-plans')).toBeVisible();
     await expect(page.getByTestId('training-day-4')).toContainText('Legs');
-    const chest = page.getByTestId('weekly-sets-chest-count');
-    await expect(chest).toHaveText('12.8 + 2');
+    await expectChestSets(page, '12.8 + 2');
 
     // The range of sets follows the experience in the profile, which saves itself.
+    await page.getByTestId('training-weekly-sets').click();
+    await settled(page.getByTestId('weekly-sets-close'));
     await page.getByTestId('best-range-profile').click();
     const more = page.getByTestId('profile-experience-more');
     for (let tap = 0; tap < 5; tap++) await more.click();
@@ -24,6 +37,8 @@ test('an example plan is added in the settings, and its days and exercises are c
     await page.getByTestId('profile-back').click();
     await expect(page.getByTestId('screen-profile-setup')).toHaveCount(0);
     await expect(page.getByTestId('screen-training')).toHaveCount(1);
+    await page.getByTestId('training-weekly-sets').click();
+    await settled(page.getByTestId('weekly-sets-close'));
     await expect(page.getByTestId('best-range-note')).toContainText('8–15');
     // A tap on a muscle of the body opens its row.
     await page.getByTestId('body-map').scrollIntoViewIfNeeded();
@@ -37,6 +52,8 @@ test('an example plan is added in the settings, and its days and exercises are c
     await expect(page.getByTestId('weekly-sets-hamstrings-minimum')).toBeVisible();
     await expect(page.getByTestId('weekly-sets-chest-mark')).toHaveText('Weak');
     await expect.poll(() => stored(page, '@fit_fuel_setting_muscle_focus')).toEqual({ chest: 'weak' });
+    await page.getByTestId('weekly-sets-close').click();
+    await expect(page.getByTestId('weekly-sets')).toHaveCount(0);
 
     // A day: one set more of the butterfly, with 12 reps, and an exercise added.
     await page.getByTestId('training-day-3').click();
@@ -60,7 +77,7 @@ test('an example plan is added in the settings, and its days and exercises are c
     await page.getByTestId('exercise-picker-done').click();
     await page.getByTestId('day-close').click();
     await expect(page.getByTestId('day-editor')).toHaveCount(0);
-    await expect(chest).toHaveText('16.8 + 2');
+    await expectChestSets(page, '16.8 + 2');
 
     // An exercise: the push-ups count half for the chest.
     await page.getByTestId('training-exercises').click();
@@ -72,11 +89,11 @@ test('an example plan is added in the settings, and its days and exercises are c
     await expect(page.getByTestId('exercise-form')).toHaveCount(0);
     await page.getByTestId('exercise-library-close').click();
     await expect(page.getByTestId('exercise-library')).toHaveCount(0);
-    await expect(chest).toHaveText('15.3 + 2');
+    await expectChestSets(page, '15.3 + 2');
 
     await page.reload();
     await openTab(page, 'training', 'screen-training');
-    await expect(chest).toHaveText('15.3 + 2');
+    await expectChestSets(page, '15.3 + 2');
     const splits = Object.values(await stored<Record<string, StoredSplit>>(page, '@fit_fuel_training_splits') ?? {});
     expect(splits).toHaveLength(4);
     const hybrid = splits.find(split => split.name === 'Hybrid 4');
@@ -259,12 +276,11 @@ test('a plan runs as a rhythm: rest days, order, and the next training on Start 
     await page.getByTestId('settings-seed-plans').click();
     await page.getByText('OK', { exact: true }).click();
     await openTab(page, 'training', 'screen-training');
-    const chest = page.getByTestId('weekly-sets-chest-count');
-    await expect(chest).toHaveText('12.8 + 2');
+    await expectChestSets(page, '12.8 + 2');
     await page.getByTestId('schedule-rhythm').click();
     // Four trainings and a rest day: each comes round 7 / 5 times a week.
     await expect(page.getByTestId('schedule-today')).toContainText('Starts over every 5 days.');
-    await expect(chest).toHaveText('17.9 + 2.8');
+    await expectChestSets(page, '17.9 + 2.8');
     await testInfo.attach('rhythm', { body: await page.screenshot(), contentType: 'image/png' });
 
     await page.getByTestId('training-day-1').click();
@@ -295,6 +311,8 @@ test('a plan runs as a rhythm: rest days, order, and the next training on Start 
     await expect(page.getByTestId('schedule-today')).not.toContainText('Today: Rest.');
 
     // It also makes today a training day for calories and water, with no weekday chosen (#493).
+    await page.getByTestId('training-weekly-sets').click();
+    await settled(page.getByTestId('weekly-sets-close'));
     await page.getByTestId('best-range-profile').click();
     await page.getByTestId('activity-per-weekday').click();
     await expect(page.getByTestId('activity-follows-rhythm')).toBeVisible();

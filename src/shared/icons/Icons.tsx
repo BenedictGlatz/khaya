@@ -91,6 +91,17 @@ export const ChevronRightIcon = ({ color, size = DEFAULT_SIZE, strokeWidth = DEF
 );
 
 /**
+ * A chevron pointing down: on a name or row that opens a choice, or that is open.
+ * @param props - Component props, see {@link IconProps}
+ * @returns The icon
+ */
+export const ChevronDownIcon = ({ color, size = DEFAULT_SIZE, strokeWidth = DEFAULT_STROKE_WIDTH }: IconProps): ReactElement => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+        <Path d="M5 9L12 16L19 9" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+);
+
+/**
  * A calendar page with a dot: the month calendar, and the dialog that picks a date.
  * @param props - Component props, see {@link IconProps}
  * @returns The icon
