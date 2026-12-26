@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { longPressDrag, openApp, openTab, settled, stored } from './app';
-import { closePlan, openPlan, openPlannedDay } from './trainingPlan';
+import { closePlan, openPlan, openPlannedDay, startFromPlan } from './trainingPlan';
 
 // The bars on the page behind the tile with the body: opened, looked at and closed again.
 const lookAtSets = async (page: Page, look: () => Promise<void>): Promise<void> => {
@@ -112,8 +112,7 @@ test('a day is trained: weights entered, sets ticked off, left and gone on with,
     await page.getByText('OK', { exact: true }).click();
     await openTab(page, 'training', 'screen-training');
     await openPlannedDay(page, 3);
-    await settled(page.getByTestId('day-start'));
-    await page.getByTestId('day-start').click();
+    await startFromPlan(page);
     await settled(page.getByTestId('workout-butterfly-1-kg'));
     await page.getByTestId('workout-butterfly-1-kg').fill('42.5');
     await expect(page.getByTestId('workout-butterfly-2-kg')).toHaveValue('42.5');
@@ -157,8 +156,7 @@ test('a day is trained: weights entered, sets ticked off, left and gone on with,
 
     // The next workout knows the last one.
     await openPlannedDay(page, 3);
-    await settled(page.getByTestId('day-start'));
-    await page.getByTestId('day-start').click();
+    await startFromPlan(page);
     await settled(page.getByTestId('workout-butterfly-1-kg'));
     await expect(page.getByTestId('workout-butterfly-1-kg')).toHaveValue('42.5');
     await expect(page.getByTestId('workout-butterfly-last')).toContainText('42.5 kg');
@@ -206,7 +204,7 @@ test('a boxing day: a sport and an exercise of one\'s own, minutes and rounds, a
     for (let tap = 0; tap < 3; tap++) await page.getByTestId('planned-sets-more').click();
     await expect(page.getByTestId('planned-heavyBag')).toContainText('6 × 3 min');
 
-    await page.getByTestId('day-start').click();
+    await startFromPlan(page);
     await settled(page.getByTestId('workout-heavyBag-all'));
     await page.getByTestId('workout-jumpRope-1-bpm').fill('140');
     await page.getByTestId('workout-jumpRope-1-done').click();

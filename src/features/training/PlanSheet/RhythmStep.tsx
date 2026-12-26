@@ -20,6 +20,7 @@ import DragGrip from '../DragGrip';
 import HintNote from '../HintNote';
 import { useMenuAnchor } from '../PopupMenu';
 import RhythmRail, { RAIL_WIDTH } from './RhythmRail';
+import DoneButton from './DoneButton';
 import StepPage, { STEP_PADDING } from './StepPage';
 import UnitsMenu from './UnitsMenu';
 import { ROW_HEIGHTS, railNodes, rhythmRows } from './rhythmRows';
@@ -40,6 +41,8 @@ export interface RhythmStepProps {
     /** Makes a new training: on the day of another, or on one of its own at the end. */
     onNew: (leadId: string | null) => void;
     onBack: () => void;
+    /** Closes the sheet. */
+    onDone: () => void;
 }
 
 interface RowProps extends Omit<RhythmStepProps, 'onBack'> {
@@ -136,7 +139,7 @@ const Row = ({ row, index, today, drag, split, onToday, onMove, onRest, onShare,
  * @returns The page
  */
 const RhythmStep = (props: RhythmStepProps): ReactElement => {
-    const { split, onMove, onNew, onBack } = props;
+    const { split, onMove, onNew, onBack, onDone } = props;
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
@@ -159,6 +162,7 @@ const RhythmStep = (props: RhythmStepProps): ReactElement => {
             onBack={onBack}
             canScroll={drag.draggedIndex === null}
             action={<IconButton onPress={() => onNew(null)} accessibilityLabel={t('newTraining')} haptic testID="rhythm-new"><PlusIcon color={colors.text} size={20} strokeWidth={2.6} /></IconButton>}
+            footer={<DoneButton title={t('finished')} onPress={onDone} testID="flow-done" />}
             testID="plan-flow"
         >
             {rows.length === 0 ? <Text style={styles.empty}>{t('noDays')}</Text> : null}

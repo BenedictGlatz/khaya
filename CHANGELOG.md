@@ -133,6 +133,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Training: a plan is made with fewer taps. A new plan and a copy can be named at once, with the keyboard open; a new training goes straight on to its exercises, and a tap anywhere on an exercise adds it. *Done* leads from a training back to the schedule, and from there out of the sheet; *Start* is in the training's menu (#524).
 - The Pantry tab shows the ingredients. A button above the bar says how much there is to buy and opens the shopping list as a page of its own with a back arrow; *Confirm purchase* appears in the same place with the first tick. The tab no longer opens on the list on your shopping day (#514).
 - The Training page shows a tree: yesterday, today and the days after along its trunk. A tap on a hole ticks a training off, also yesterday's, the round button starts it, and on a new day the tree turns once. Under it are this week of the calendar and a body coloured by the sets per week; a tap on it opens the bars. The plan's name in the header opens the plans (#509).
 - With the training card on Start, the activity card is only for what you did on top; your training is counted from the profile. What you entered stays when the kind of day changes (#500).

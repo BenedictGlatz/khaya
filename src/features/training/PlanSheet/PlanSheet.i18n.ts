@@ -16,7 +16,7 @@ export default defineTranslations('PlanSheet', {
         moveUp: 'Move up', moveDown: 'Move down', move: 'Move {{name}}', lessRest: 'One rest day less', moreRest: 'One rest day more',
         noDays: 'No training yet.', noExercises: 'No exercises yet.', addExercises: 'Add exercises', unknown: 'Deleted exercise',
         chooseDay: 'Choose another training, {{name}} is shown', start: 'Start', continue: 'Continue workout',
-        newExercise: 'New exercise', done_one: 'Done · {{count}} exercise', done_other: 'Done · {{count}} exercises',
+        newExercise: 'New exercise', finished: 'Done', done_one: 'Done · {{count}} exercise', done_other: 'Done · {{count}} exercises',
     },
     de: {
         steps: 'Schritte', step_plan: 'Plan', step_flow: 'Ablauf', step_day: 'Tag', step_exercises: 'Übungen',
@@ -32,6 +32,6 @@ export default defineTranslations('PlanSheet', {
         moveUp: 'Nach oben', moveDown: 'Nach unten', move: '{{name}} verschieben', lessRest: 'Ein Pausentag weniger', moreRest: 'Ein Pausentag mehr',
         noDays: 'Noch kein Training.', noExercises: 'Noch keine Übungen.', addExercises: 'Übungen hinzufügen', unknown: 'Gelöschte Übung',
         chooseDay: 'Anderes Training wählen, gezeigt wird {{name}}', start: 'Starten', continue: 'Training fortsetzen',
-        newExercise: 'Neue Übung', done_one: 'Fertig · {{count}} Übung', done_other: 'Fertig · {{count}} Übungen',
+        newExercise: 'Neue Übung', finished: 'Fertig', done_one: 'Fertig · {{count}} Übung', done_other: 'Fertig · {{count}} Übungen',
     },
 });

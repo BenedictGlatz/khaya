@@ -3,7 +3,6 @@ import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { buildCatalogue, planExercise, withoutLastOf } from '@core/training';
 import type { Exercise, PlannedExercise, StoredExercise } from '@core/training';
-import Button from '@shared/Button';
 import IconButton from '@shared/IconButton';
 import { PlusIcon } from '@shared/icons';
 import { useTranslations } from '@i18n/useTranslations';
@@ -11,6 +10,7 @@ import { useTheme } from '@theme/ThemeContext';
 import ExerciseBrowser, { placeOf, sportOfPlace, usePlaceName } from '../ExerciseBrowser';
 import type { ExercisePlace } from '../ExerciseBrowser';
 import ExerciseForm from '../ExerciseForm';
+import DoneButton from './DoneButton';
 import StepPage, { STEP_PADDING } from './StepPage';
 import strings from './PlanSheet.i18n';
 
@@ -58,7 +58,7 @@ const ExercisesStep = ({ catalogue, exercises, onChange, onSaveExercise, onDone 
                 title={place ? nameOf(place) : t('step_exercises')}
                 onBack={() => (place ? setPlace(null) : onDone())}
                 action={<IconButton onPress={() => setNewSport(sportOfPlace(place ?? 'other'))} accessibilityLabel={t('newExercise')} testID="exercise-new"><PlusIcon color={colors.text} size={20} strokeWidth={2.6} /></IconButton>}
-                footer={<Button title={t('done', { count: exercises.length })} onPress={onDone} style={styles.done} testID="exercises-done" />}
+                footer={<DoneButton title={t('done', { count: exercises.length })} onPress={onDone} testID="exercises-done" />}
                 testID="plan-exercises"
             >
                 <View style={styles.content}>
@@ -86,7 +86,6 @@ const ExercisesStep = ({ catalogue, exercises, onChange, onSaveExercise, onDone 
 
 const styles = StyleSheet.create({
     content: { paddingHorizontal: STEP_PADDING, paddingTop: 8 },
-    done: { flex: 1, minHeight: 52, borderRadius: 26 },
 });
 
 export default ExercisesStep;

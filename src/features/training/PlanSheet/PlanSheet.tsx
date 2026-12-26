@@ -61,18 +61,18 @@ const PlanSheet = ({ visible, place, onPlace, training, orWarn, onStart, onClose
     const goTo = (next: PlanStep, dayId = place.dayId): void => onPlace({ step: next, dayId });
     const change = (to: (split: TrainingSplit) => TrainingSplit): void => { void orWarn(changePlan(to)); };
 
-    // A new training is stored right away, under a name it can keep; the next step then shows it.
-    const addDay = async (added: TrainingDay, put: (split: TrainingSplit) => TrainingSplit, next: PlanStep): Promise<void> => {
-        if (await orWarn(changePlan(put))) goTo(next, added.id);
+    // A new training is stored right away, under a name it can keep, and shown to put its exercises in.
+    const addDay = async (added: TrainingDay, put: (split: TrainingSplit) => TrainingSplit): Promise<void> => {
+        if (await orWarn(changePlan(put))) goTo('day', added.id);
     };
     const newDay = (): TrainingDay => ({ id: createTrainingId(), name: t('newDayName', { number: (active?.days.length ?? 0) + 1 }), exercises: [] });
     const addOnWeekday = (weekday: number): void => {
         const added = newDay();
-        void addDay(added, split => withUnitsOn(withDay(split, added), weekday, [...unitsOnWeekday(split, weekday).map(({ id }) => id), added.id]), 'flow');
+        void addDay(added, split => withUnitsOn(withDay(split, added), weekday, [...unitsOnWeekday(split, weekday).map(({ id }) => id), added.id]));
     };
     const addInRhythm = (leadId: string | null): void => {
         const added = newDay();
-        void addDay(added, split => (leadId ? withDayAdded(split, leadId, added) : withDay(split, added)), 'flow');
+        void addDay(added, split => (leadId ? withDayAdded(split, leadId, added) : withDay(split, added)));
     };
     const toggleOnWeekday = (weekday: number, dayId: string): void => {
         change(split => {
@@ -103,8 +103,9 @@ const PlanSheet = ({ visible, place, onPlace, training, orWarn, onStart, onClose
                     onShare={(leadId, dayId, isIn) => change(split => withDayShared(split, leadId, dayId, isIn))}
                     onNew={addInRhythm}
                     onBack={() => goTo('plan')}
+                    onDone={onClose}
                 />
-            ) : <WeekdaysStep split={active} onToggle={toggleOnWeekday} onNew={addOnWeekday} onBack={() => goTo('plan')} />;
+            ) : <WeekdaysStep split={active} onToggle={toggleOnWeekday} onNew={addOnWeekday} onBack={() => goTo('plan')} onDone={onClose} />;
         }
         if (!day) return null;
         if (step === 'exercises') {
@@ -130,7 +131,7 @@ const PlanSheet = ({ visible, place, onPlace, training, orWarn, onStart, onClose
                 onRename={name => change(split => ({ ...split, days: split.days.map(other => (other.id === day.id ? { ...other, name } : other)) }))}
                 onCopy={() => {
                     const copy = copyDay({ ...day, exercises: [...exercises] }, t('copyName', { name: day.name }));
-                    void addDay(copy, split => withDay(split, copy), 'day');
+                    void addDay(copy, split => withDay(split, copy));
                 }}
                 onDelete={() => askToDelete(day)}
                 onAdd={() => goTo('exercises', day.id)}

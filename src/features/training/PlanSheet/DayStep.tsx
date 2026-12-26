@@ -14,7 +14,7 @@ import { LIST_ITEM_GAP, MIN_TOUCH_TARGET } from '@theme/surfaces';
 import { TEXT } from '@theme/typography';
 import PlannedExerciseCard from '../PlannedExerciseCard';
 import PopupMenu, { useMenuAnchor } from '../PopupMenu';
-import { PlayIcon } from '../TrainingIcons';
+import DoneButton from './DoneButton';
 import MoreMenu from './MoreMenu';
 import NameField from './NameField';
 import StepPage, { STEP_PADDING } from './StepPage';
@@ -40,12 +40,13 @@ export interface DayStepProps {
     /** Whether a workout of it is under way. */
     isUnderWay: boolean;
     onStart: () => void;
+    /** To when the plan's trainings are, to go on with the next one. */
     onBack: () => void;
 }
 
 /**
- * The third step: a training with its exercises, each opened in place to change it, and the button that starts it. The title
- * leads to the plan's other trainings.
+ * The third step: a training with its exercises, each opened in place to change it, and the way back to the schedule. The title
+ * leads to the plan's other trainings, the menu starts it.
  * @param props - Component props, see {@link DayStepProps}
  * @returns The page
  */
@@ -107,17 +108,18 @@ const DayStep = ({ day, days, onDay, exercises, onChange, exerciseById, onRename
             heading={renderHeading()}
             onBack={onBack}
             canScroll={drag.draggedIndex === null}
-            action={isRenaming ? null : <MoreMenu isButton name={day.name} onCopy={onCopy} onRename={() => setIsRenaming(true)} onDelete={onDelete} testID="day-more" />}
-            footer={(
-                <Button
-                    title={t(isUnderWay ? 'continue' : 'start')}
-                    icon={<PlayIcon color={exercises.length === 0 ? colors.textMuted : colors.onPrimary} size={20} />}
-                    onPress={onStart}
-                    disabled={exercises.length === 0}
-                    style={styles.start}
-                    testID="day-start"
+            action={isRenaming ? null : (
+                <MoreMenu
+                    isButton
+                    name={day.name}
+                    start={exercises.length > 0 ? { label: t(isUnderWay ? 'continue' : 'start'), onPress: onStart } : undefined}
+                    onCopy={onCopy}
+                    onRename={() => setIsRenaming(true)}
+                    onDelete={onDelete}
+                    testID="day-more"
                 />
             )}
+            footer={<DoneButton title={t('finished')} onPress={onBack} testID="day-done" />}
             testID="plan-day"
         >
             <View style={styles.content}>
@@ -155,7 +157,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     list: { gap: LIST_ITEM_GAP },
     empty: { ...TEXT.secondary, color: colors.textSecondary, textAlign: 'center', padding: 24 },
     add: { minHeight: 52, borderRadius: 26 },
-    start: { flex: 1, minHeight: 52, borderRadius: 26 },
 });
 
 export default DayStep;

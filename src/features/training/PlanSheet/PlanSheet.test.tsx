@@ -30,10 +30,11 @@ const plan = (): TrainingSplit | undefined => splits.find(({ id }) => id === 's1
 const names = (): string[] | undefined => plan()?.days.map(({ name }) => name);
 
 const onStart = jest.fn();
+const onClose = jest.fn();
 const Sheet = ({ from }: { from: PlanPlace }) => {
     const training = useTraining();
     const [place, setPlace] = useState(from);
-    return <PlanSheet visible place={place} onPlace={setPlace} training={training} orWarn={change => change} onStart={onStart} onClose={jest.fn()} />;
+    return <PlanSheet visible place={place} onPlace={setPlace} training={training} orWarn={change => change} onStart={onStart} onClose={onClose} />;
 };
 const show = async (stored: TrainingSplit[], from: PlanPlace) => {
     splits = stored;
@@ -67,6 +68,12 @@ describe('the step "Plan"', () => {
         await press('plan-more-1');
         await press('plan-more-1-copy');
         expect(splits).toHaveLength(3);
+        // Its name can be typed at once, and is kept also without "Save".
+        fireEvent.changeText(screen.getByTestId('plan-name'), 'Holiday');
+        await press('plan-weekdays');
+        expect(splits[2]?.name).toBe('Holiday');
+        expect(plan()?.name).toBe('My split');
+        await press('plan-back');
         // The copy is not taken into use.
         expect(saveActiveSplitId).not.toHaveBeenCalled();
         await press('plan-more-2');
@@ -91,6 +98,20 @@ describe('the step "Plan"', () => {
         expect(splits).toHaveLength(2);
         await act(async () => { asked?.onConfirm?.(); });
         expect(splits.map(({ name }) => name)).toEqual(['Push pull']);
+    });
+
+    it('shows the name field within the tap, before the plan is stored, as iOS opens the keyboard only then', async () => {
+        await show([weekly], { step: 'plan' });
+        let store = (): void => undefined;
+        jest.mocked(saveTrainingSplit).mockImplementationOnce(split => new Promise(resolve => {
+            store = () => { splits = [...splits, split]; resolve(true); };
+        }));
+        fireEvent.press(screen.getByTestId('plan-new'));
+        fireEvent.changeText(screen.getByTestId('plan-name'), 'Quick');
+        fireEvent(screen.getByTestId('plan-name'), 'submitEditing');
+        expect(screen.queryByTestId('plan-name')).toBeNull();
+        await act(async () => { store(); });
+        expect(splits.map(({ name }) => name)).toEqual(['My split', 'Quick']);
     });
 
     it('switches to a rhythm and goes on to it', async () => {
@@ -120,13 +141,19 @@ describe('the step "Ablauf" by weekdays', () => {
         expect(plan()?.days.find(({ name }) => name === 'Push')?.weekdays).toEqual([1]);
     });
 
-    it('makes a new training on a day, which the next step then shows', async () => {
+    it('makes a new training on a day and goes on to it; done, it leads back, and done there closes the sheet', async () => {
         await show([weekly], { step: 'flow' });
         await press('weekday-wed');
         await press('unit-new');
         expect(plan()?.days[2]).toMatchObject({ weekdays: [3], exercises: [] });
-        await press('plan-step-day');
         expect(title()).toHaveTextContent(plan()?.days[2]?.name ?? '');
+        // Not renamed yet: its exercises say what it is.
+        expect(screen.queryByTestId('plan-name')).toBeNull();
+        await press('day-done');
+        expect(screen.getByTestId('weekday-wed')).toBeTruthy();
+        expect(onClose).not.toHaveBeenCalled();
+        await press('flow-done');
+        expect(onClose).toHaveBeenCalledTimes(1);
     });
 
     it('takes no fifth training', async () => {
@@ -165,6 +192,9 @@ describe('the step "Ablauf" in a rhythm', () => {
         expect(names()).toEqual(['Push', 'Pull', 'Legs']);
         await press('rhythm-new');
         expect(plan()?.days).toHaveLength(4);
+        await press('day-done');
+        await press('flow-done');
+        expect(onClose).toHaveBeenCalledTimes(1);
         // A day needs a training: its last one stays.
         expect(plan()?.days[0]?.sameDay).toBeFalsy();
     });
@@ -178,7 +208,8 @@ describe('the steps "Tag" and "Übungen"', () => {
         await act(async () => { fireEvent(screen.getByTestId('planned-dips-grip'), 'accessibilityAction', { nativeEvent: { actionName: 'moveUp' } }); });
         await press('day-add-exercise');
         await press('exercise-tile-sport:cardio');
-        await press('exercise-cardio-add');
+        // The row adds it as its plus does.
+        await press('exercise-cardio-tap');
         // Tapped once too often, it is taken out again.
         await press('exercise-cardio-add');
         expect(screen.getByTestId('picked-cardio')).toHaveTextContent(/2/);
@@ -219,7 +250,8 @@ describe('the steps "Tag" and "Übungen"', () => {
         await show([weekly], { step: 'day', dayId: 'Push' });
         await press('planned-dips-summary');
         await press('planned-sets-more');
-        await press('day-start');
+        await press('day-more');
+        await press('day-more-start');
         expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ id: 'Push', exercises: [expect.anything(), expect.objectContaining({ sets: 3 })] }));
     });
 

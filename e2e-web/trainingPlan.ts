@@ -114,3 +114,13 @@ export const closePlan = async (page: Page): Promise<void> => {
     await page.getByTestId('plan-sheet-backdrop').click({ position: { x: 20, y: 20 } });
     await expect(page.getByTestId('plan-sheet')).toHaveCount(0);
 };
+
+/**
+ * Starts the training that the plan's sheet shows, from its menu.
+ * @param page - The page, on the step "Tag"
+ */
+export const startFromPlan = async (page: Page): Promise<void> => {
+    await settled(page.getByTestId('day-more'));
+    await page.getByTestId('day-more').click();
+    await page.getByTestId('day-more-start').click();
+};

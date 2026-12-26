@@ -74,7 +74,8 @@ describe('TrainingScreen', () => {
     it('starts a training with its exercises and rests', async () => {
         const { findByTestId, getByTestId } = open('d1');
         await findByTestId('planned-own-1');
-        await act(async () => { fireEvent.press(getByTestId('day-start')); });
+        fireEvent.press(getByTestId('day-more'));
+        await act(async () => { fireEvent.press(getByTestId('day-more-start')); });
         const started = jest.mocked(saveWorkout).mock.lastCall?.[0];
         expect(started).toMatchObject({ dayId: 'd1', dayName: 'Push', endedAt: null });
         expect(started?.exercises.map(({ name, rest, sets }) => [name, rest, sets.length])).toEqual([[expect.any(String), 180, 5], ['My fly', 120, 2]]);
