@@ -64,6 +64,8 @@ export interface SeedData {
     sectionNames?: Record<string, string>;
     /** Weigh-ins by days from today, with where they came from. */
     weighInsByDayOffset?: Record<number, { weight: number; source?: 'manual' | 'health' }>;
+    /** Anything else, by its storage key; it wins over the rest. */
+    storage?: Record<string, unknown>;
 }
 
 /** A profile, so the app opens on Start instead of the welcome screen. */
@@ -156,6 +158,7 @@ export const openApp = async (page: Page, data: SeedData = {}): Promise<void> =>
             localStorage.setItem('@fit_fuel_weight_history', JSON.stringify(weights));
         }
         if (seed.sectionNames) localStorage.setItem('@fit_fuel_setting_section_names', JSON.stringify(seed.sectionNames));
+        for (const [key, value] of Object.entries(seed.storage ?? {})) localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
     }, [PROFILE, data] as const);
     await page.goto('/');
     await expect(page.getByTestId('screen-dashboard')).toBeVisible();

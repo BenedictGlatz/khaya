@@ -17,6 +17,9 @@ export const CARD_EDGE_WIDTH = 5;
 /** Width of the rim of a small element inside a card: an icon button, a switch, a picture frame. */
 export const SMALL_EDGE_WIDTH = 2;
 
+/** Gap between two cards that stand without headings between them. */
+export const CARD_GAP = 20;
+
 /** Gap between two sections of a page. */
 export const SECTION_GAP = 26;
 
@@ -61,6 +64,22 @@ export const smallSurface = (colors: ThemeColors): ViewStyle => ({
     backgroundColor: colors.surfaceLight,
     borderWidth: SMALL_EDGE_WIDTH,
     borderColor: colors.edge,
+});
+
+/**
+ * The look of a menu that floats over a page: a small surface with a shadow under it.
+ * @param colors - The theme's colours
+ * @param isDarkMode - Whether the dark theme is on
+ * @returns Style to spread into the menu's container
+ */
+export const menuSurface = (colors: ThemeColors, isDarkMode: boolean): ViewStyle => ({
+    ...smallSurface(colors),
+    borderRadius: 24,
+    shadowColor: isDarkMode ? '#000000' : '#1C1A16',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: isDarkMode ? 0.45 : 0.14,
+    shadowRadius: 12,
+    elevation: 12,
 });
 
 /** The floating tab bar: a pill this high, with its corners fully round. */

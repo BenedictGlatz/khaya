@@ -43,7 +43,7 @@ const logPastTraining = async (day: TrainingDay, exerciseById: ReadonlyMap<strin
 
 /**
  * Stores a workout of a training day: under way, or done as planned with one tap. One still under way ends
- * with what was done in it, and a training left out today is not left out any more.
+ * with what was done in it; one of the day itself then is its training. And a training left out today is not left out any more.
  * @param day - The day as planned
  * @param exerciseById - Every exercise; one that is not in it was deleted and is skipped
  * @param isDone - True to log it as done at once
@@ -58,6 +58,8 @@ export const logTraining = async (day: TrainingDay, exerciseById: ReadonlyMap<st
     for (const unfinished of workouts.filter(workout => workout.endedAt === null)) {
         const finished = finishWorkout(unfinished);
         if (!(await (finished ? saveWorkout(finished) : deleteWorkout(unfinished.id)))) return false;
+        // Ticked off while it was under way: what was done in it is the training, not a second one as planned.
+        if (isDone && finished?.dayId === day.id) return withoutRestMark(today);
     }
 
     const workout = workoutOf(day, exerciseById, workouts, now);

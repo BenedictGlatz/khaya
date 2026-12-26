@@ -7,7 +7,8 @@ import {
     saveActiveSplitId, saveExercise, saveMuscleFocuses, saveTrainingSplit,
 } from '@core/storage';
 import { useTranslations } from '@i18n/useTranslations';
-import { toLocalISODate } from '@core/utils/dates';
+import type { ISODate } from '@core/storage/types';
+import { DEFAULT_WEEK_START_DAY, toLocalISODate, toWeekStartDay } from '@core/utils/dates';
 import { logTraining } from '@shared/logTraining';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 
@@ -25,6 +26,8 @@ export interface Training {
     exerciseById: ReadonlyMap<string, Exercise>;
     /** The level the profile's training experience gives, or null without it. */
     level: TrainingLevel | null;
+    /** The weekday weeks start on, 0 = Sunday. */
+    weekStartDay: number;
     /** The weak and strong points. */
     focuses: MuscleFocuses;
     setFocus: (target: BodyPart, focus: MuscleFocus | undefined) => Promise<boolean>;
@@ -47,8 +50,8 @@ export interface Training {
     openWorkout: Workout | null;
     /** Starts a workout of the day, and ends one still under way with what was done in it. */
     startDay: (day: TrainingDay) => Promise<boolean>;
-    /** Logs the day as done, as planned. */
-    logDay: (day: TrainingDay) => Promise<boolean>;
+    /** Logs the day as done, as planned; with a date, for that past day. */
+    logDay: (day: TrainingDay, date?: ISODate) => Promise<boolean>;
     removeWorkout: (id: string) => Promise<boolean>;
     storeExercise: (exercise: StoredExercise) => Promise<boolean>;
     /** Deletes one of the user's own exercises, also from every split. */
@@ -72,6 +75,7 @@ export const useTraining = (): Training => {
 
     const [history, setHistory] = useState<readonly PlanVersion[]>([]);
     const [level, setLevel] = useState<TrainingLevel | null>(null);
+    const [weekStartDay, setWeekStartDay] = useState(DEFAULT_WEEK_START_DAY);
     const [focuses, setFocuses] = useState<MuscleFocuses>({});
 
     const reload = useCallback(async (): Promise<void> => {
@@ -87,6 +91,7 @@ export const useTraining = (): Training => {
         setOpenWorkout(openWorkoutOf(loadedWorkouts, new Date()));
         setFocuses(loadedFocuses);
         setLevel(trainingLevel(profile?.settings?.trainingSince, new Date()));
+        setWeekStartDay(toWeekStartDay(profile?.settings?.weekStartDay));
         setLoaded(true);
     }, []);
     useLoadWhenShown(useCallback(() => { void reload(); }, [reload]));
@@ -145,7 +150,7 @@ export const useTraining = (): Training => {
     };
 
     return {
-        history, level, focuses, setFocus,
+        history, level, weekStartDay, focuses, setFocus,
         loaded, splits, active, catalogue, exerciseById,
         chooseSplit: id => after(saveActiveSplitId(id)),
         addSplit: split => after(addAndChoose(split)),
@@ -158,7 +163,7 @@ export const useTraining = (): Training => {
         setRhythmToday: step => changeActive(split => withRhythmStepOn(split, toLocalISODate(new Date()), step)),
         workouts, openWorkout,
         startDay: day => after(logTraining(day, exerciseById, false)),
-        logDay: day => after(logTraining(day, exerciseById, true)),
+        logDay: (day, date) => after(logTraining(day, exerciseById, true, date)),
         removeWorkout: id => after(deleteWorkout(id)),
         storeExercise: exercise => after(saveExercise(exercise)),
         removeExercise: id => after(deleteEverywhere(id)),

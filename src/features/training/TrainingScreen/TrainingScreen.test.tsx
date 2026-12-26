@@ -25,6 +25,12 @@ const open = (dayId?: string) => {
     const props = { navigation, route: { key: 'Training', name: 'Training', params: { dayId } } } as unknown as RootScreenProps<'Training'>;
     return render(<ThemeProvider><TrainingScreen {...props} /></ThemeProvider>);
 };
+// The page with the bars, behind the tile with the body.
+const openSets = async (dayId?: string) => {
+    const page = open(dayId);
+    fireEvent.press(await page.findByTestId('training-weekly-sets'));
+    return page;
+};
 const lastSaved = () => jest.mocked(saveTrainingSplit).mock.lastCall?.[0];
 
 beforeEach(() => {
@@ -130,7 +136,7 @@ describe('TrainingScreen', () => {
     });
 
     it('names who the best range is by only with studies switched on', async () => {
-        const { findByTestId, getByTestId, queryByTestId } = open();
+        const { findByTestId, getByTestId, queryByTestId } = await openSets();
         await findByTestId('weekly-sets');
         expect(queryByTestId('best-range-source')).toBeNull();
         await act(() => changeSettingInfo({ studies: true }));
@@ -145,7 +151,7 @@ describe('TrainingScreen', () => {
         await act(() => changeSettingInfo({ studies: true }));
         const sourceAfter = async (years: number): Promise<RegExp> => {
             jest.mocked(loadUserProfile).mockResolvedValue({ settings: { trainingSince: trainingStart(years, new Date()) } } as unknown as UserProfile);
-            const { findByTestId, unmount } = open();
+            const { findByTestId, unmount } = await openSets();
             const source = await findByTestId('best-range-source');
             const isStudy = within(source).queryByText(/Baz-Valle/) !== null;
             expect(within(source).getAllByRole('link')).toHaveLength(1);
@@ -160,7 +166,7 @@ describe('TrainingScreen', () => {
 
     it('explains line, frame and shares only while the hints are on', async () => {
         const notes = ['minimum-note', 'best-range-note', 'shares-note'];
-        const { findByTestId, getByTestId, queryByTestId } = open();
+        const { findByTestId, getByTestId, queryByTestId } = await openSets();
         await findByTestId('weekly-sets');
         for (const note of notes) expect(getByTestId(note)).toBeTruthy();
         await act(() => changeSettingInfo({ hints: false }));
@@ -171,18 +177,18 @@ describe('TrainingScreen', () => {
     });
 
     it('fits the range to the experience, and asks for it while it is missing', async () => {
-        const first = open();
+        const first = await openSets();
         expect(await first.findByTestId('best-range-profile')).toBeTruthy();
         first.unmount();
         jest.mocked(loadUserProfile).mockResolvedValue({ settings: { trainingSince: trainingStart(2, new Date()) } } as unknown as UserProfile);
-        const { findByTestId, queryByTestId } = open();
+        const { findByTestId, queryByTestId } = await openSets();
         expect(await findByTestId('best-range-note')).toHaveTextContent(/WeeklySetsCard:intermediate/);
         expect(queryByTestId('best-range-profile')).toBeNull();
         jest.mocked(loadUserProfile).mockResolvedValue(null);
     });
 
     it('marks a weak point, and for the legs a single muscle', async () => {
-        const { findByTestId, getByTestId, queryByTestId } = open();
+        const { findByTestId, getByTestId, queryByTestId } = await openSets();
         fireEvent.press(await findByTestId('weekly-sets-chest'));
         await act(async () => { fireEvent.press(getByTestId('focus-weak')); });
         expect(saveMuscleFocuses).toHaveBeenCalledWith({ chest: 'weak' });
@@ -193,14 +199,14 @@ describe('TrainingScreen', () => {
     });
 
     it('points out a muscle below the minimum', async () => {
-        const { findByTestId, getByTestId, queryByTestId } = open();
+        const { findByTestId, getByTestId, queryByTestId } = await openSets();
         expect(await findByTestId('weekly-sets-abs-warning')).toBeTruthy();
         expect(getByTestId('weekly-sets-abs-minimum')).toBeTruthy();
         expect(queryByTestId('weekly-sets-chest-warning')).toBeNull();
     });
 
     it('asks for nothing at the optional muscles', async () => {
-        const { findByTestId, queryByTestId } = open();
+        const { findByTestId, queryByTestId } = await openSets();
         for (const part of ['forearms', 'otherLegs']) {
             expect(await findByTestId(`weekly-sets-${part}`)).toBeTruthy();
             for (const limit of ['range', 'minimum', 'warning']) expect(queryByTestId(`weekly-sets-${part}-${limit}`)).toBeNull();
@@ -210,7 +216,7 @@ describe('TrainingScreen', () => {
     });
 
     it('shows the week\'s sets by group, the muscles on a tap', async () => {
-        const { findByTestId, getByTestId, queryByTestId } = open();
+        const { findByTestId, getByTestId, queryByTestId } = await openSets();
         expect(await findByTestId('weekly-sets-chest-count')).toHaveTextContent('5 + 2');
         expect(getByTestId('weekly-sets-abs-count')).toHaveTextContent('0.6 + 0.4');
         expect(queryByTestId('weekly-sets-muscle-frontDelts')).toBeNull();
