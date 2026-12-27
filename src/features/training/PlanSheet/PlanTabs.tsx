@@ -12,7 +12,8 @@ import { figureColors } from '../WeeklySetsTile/figureColors';
 import { STEP_PADDING } from './StepPage';
 import strings from './PlanSheet.i18n';
 
-const TABS = ['plan', 'flow', 'muscles'] as const;
+/** The sheet's views, from left to right. */
+export const TABS = ['plan', 'flow', 'muscles'] as const;
 const STRIP_PADDING = 3;
 const BADGE = 20;
 

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Animated, Text } from 'react-native';
 import { render } from '@testing-library/react-native';
 import PageRow from './PageRow';
@@ -28,5 +28,21 @@ describe('PageRow', () => {
         expect(getByTestId('swipe-page-previous', { includeHiddenElements: true }).props.pointerEvents).toBe('none');
         expect(getByTestId('swipe-page-current').props.pointerEvents).toBe('auto');
         expect(getByTestId('swipe-page-next', { includeHiddenElements: true }).props.pointerEvents).toBe('none');
+    });
+
+    it('keeps a named page as it is when it moves from the side to the middle', () => {
+        const unmounted = jest.fn();
+        const Page = ({ name }: { name: string }) => {
+            useEffect(() => () => unmounted(name), [name]);
+            return <Text>{name}</Text>;
+        };
+        const rowAt = (place: number) => (
+            <PageRow slide={slide} isFilling keyOf={step => `page ${place + step}`} renderPage={step => <Page name={`page ${place + step}`} />} />
+        );
+        const slide = slideOfWidth(400);
+        const { rerender, getByText } = render(rowAt(1));
+        rerender(rowAt(2));
+        expect(getByText('page 2')).toBeTruthy();
+        expect(unmounted.mock.calls).toEqual([['page 0']]);
     });
 });

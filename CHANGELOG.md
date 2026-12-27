@@ -135,7 +135,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Training plan: the sheet has three tabs, *Plan*, *Schedule* and *Muscles*, in place of four steps. Tap a training in the schedule to open it; the arrows beside a day choose its trainings. In a rhythm, tap a day's number to make it today (#534).
+- Training plan: the sheet has three tabs, *Plan*, *Schedule* and *Muscles*, in place of four steps. Tap a training in the schedule to open it; the arrows beside a day choose its trainings. In a rhythm, tap a day's number to make it today (#534). Swipe sideways to turn from one tab to the next (#536).
 - Sets per week: more than the best range is now shown as *potentially too much*, in a colour of its own. The colours step aside when your accent colour is too close to them (#534).
 - Adding exercises: what your plan still lacks comes first, and the tiles show how well each muscle is trained (#534).
 - Training tree: the chameleon lets go before the branch grows, the name moves up to make room for it, and taking back a tick is animated too. The leaves after a workout sail out before the circle shrinks (#534).

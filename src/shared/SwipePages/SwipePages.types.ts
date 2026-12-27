@@ -13,5 +13,11 @@ export interface SwipePagesProps {
     renderPage: (step: PageStep) => ReactNode;
     /** Whether the pages are cut off at the edges of the area. Off for one as wide as the screen, whose cards cast shadows. */
     isClipped?: boolean;
+    /** Fills the height it is given, for pages that scroll themselves; else the page shown gives the height. */
+    isFilling?: boolean;
+    /** Names a page for good, so that it stays as it is when it moves from the side to the middle; left out, a turn draws the pages anew. */
+    keyOf?: (step: PageStep) => string;
+    /** True while something inside follows the finger, such as a dragged row: then no page is turned. */
+    isPaused?: boolean;
     testID?: string;
 }

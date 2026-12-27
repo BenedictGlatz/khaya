@@ -17,10 +17,11 @@ import type { SwipePagesProps } from './SwipePages.types';
  * @param props - Component props, see SwipePagesProps in SwipePages.types.ts
  * @returns The area with the page shown
  */
-const SwipePages = ({ onPrevious, onNext, pageKey, renderPage, isClipped = true, testID }: SwipePagesProps): ReactElement => {
+const SwipePages = ({ onPrevious, onNext, pageKey, renderPage, isClipped = true, isFilling = false, keyOf, isPaused = false, testID }: SwipePagesProps): ReactElement => {
     const slide = usePageSlide(onPrevious, onNext, pageKey);
     const swipe = Gesture.Pan()
         .runOnJS(true)
+        .enabled(!isPaused)
         .activeOffsetX([-PAGE_SWIPE_START_NATIVE_PX, PAGE_SWIPE_START_NATIVE_PX])
         .failOffsetY([-PAGE_SWIPE_VERTICAL_FAIL_PX, PAGE_SWIPE_VERTICAL_FAIL_PX])
         .onUpdate(event => slide.drag(event.translationX))
@@ -28,8 +29,8 @@ const SwipePages = ({ onPrevious, onNext, pageKey, renderPage, isClipped = true,
 
     return (
         <GestureDetector gesture={swipe}>
-            <View testID={testID} collapsable={false} style={isClipped ? styles.clip : null} onLayout={slide.onLayout}>
-                <PageRow slide={slide} renderPage={renderPage} />
+            <View testID={testID} collapsable={false} style={[isClipped ? styles.clip : null, isFilling ? styles.filling : null]} onLayout={slide.onLayout}>
+                <PageRow slide={slide} renderPage={renderPage} isFilling={isFilling} keyOf={keyOf} />
             </View>
         </GestureDetector>
     );
@@ -38,6 +39,7 @@ const SwipePages = ({ onPrevious, onNext, pageKey, renderPage, isClipped = true,
 // The neighbouring pages lie outside the area and are cut off at its edges.
 const styles = StyleSheet.create({
     clip: { overflow: 'hidden' },
+    filling: { flex: 1 },
 });
 
 export default SwipePages;

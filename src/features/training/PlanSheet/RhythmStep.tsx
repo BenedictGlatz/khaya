@@ -1,5 +1,5 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported (ADR 0009). */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { DRAG_LONG_PRESS_MS } from '@core/constants';
@@ -45,9 +45,11 @@ export interface RhythmStepProps {
     onNew: (leadId: string | null) => void;
     /** Closes the sheet. */
     onDone: () => void;
+    /** Tells whether a row is being dragged, as the finger then is not for a swipe. */
+    onDragging: (isDragging: boolean) => void;
 }
 
-interface RowProps extends Omit<RhythmStepProps, 'onDone'> {
+interface RowProps extends Omit<RhythmStepProps, 'onDone' | 'onDragging'> {
     row: RhythmRow;
     index: number;
     today: Step | null;
@@ -137,7 +139,7 @@ const Row = ({ row, index, today, drag, split, onOpen, onToday, onMove, onRest, 
  * @returns The page
  */
 const RhythmStep = (props: RhythmStepProps): ReactElement => {
-    const { split, onToday, onMove, onNew, onDone, ...others } = props;
+    const { split, onToday, onMove, onNew, onDone, onDragging, ...others } = props;
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
@@ -150,6 +152,11 @@ const RhythmStep = (props: RhythmStepProps): ReactElement => {
         onMove(from, to);
     };
     const drag = useDragReorder(shown.days.length, move);
+    const isDragging = drag.draggedIndex !== null;
+    useEffect(() => {
+        onDragging(isDragging);
+        return () => onDragging(false);
+    }, [isDragging, onDragging]);
     const rows = rhythmRows(shown.days);
     const today = rhythmStepOn(shown, date);
     const { nodes, height } = railNodes(rows, today);
@@ -157,7 +164,7 @@ const RhythmStep = (props: RhythmStepProps): ReactElement => {
     return (
         <StepPage
             title={t('rhythm')}
-            canScroll={drag.draggedIndex === null}
+            canScroll={!isDragging}
             action={<IconButton onPress={() => onNew(null)} accessibilityLabel={t('newTraining')} haptic testID="rhythm-new"><PlusIcon color={colors.text} size={20} strokeWidth={2.6} /></IconButton>}
             footer={<DoneButton title={t('finished')} onPress={onDone} testID="flow-done" />}
             testID="plan-flow"

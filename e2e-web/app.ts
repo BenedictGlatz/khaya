@@ -208,8 +208,9 @@ export const openTab = async (page: Page, tab: string, screen: string): Promise<
  * @param distance - How far to drag, in pixels (negative: to the left)
  * @param options - Where to start, as a share of the element's width (default: the middle)
  * @param options.from - The share of the width the finger starts at
+ * @param options.holdMs - How long the finger rests before it moves, as when taking hold of a grip
  */
-export const swipe = async (page: Page, target: Locator, distance: number, options: { from?: number } = {}): Promise<void> => {
+export const swipe = async (page: Page, target: Locator, distance: number, options: { from?: number; holdMs?: number } = {}): Promise<void> => {
     const box = await target.boundingBox();
     if (!box) throw new Error('The element to swipe on is not on the screen.');
     const startX = box.x + box.width * (options.from ?? 0.5);
@@ -221,6 +222,7 @@ export const swipe = async (page: Page, target: Locator, distance: number, optio
     const steps = 12;
     const send = await fingerAt(page, startX, y);
     await send('touchstart', startX, y);
+    if (options.holdMs) await page.waitForTimeout(options.holdMs);
     for (let step = 1; step <= steps; step++) {
         await send('touchmove', startX + (distance * step) / steps, y);
         await page.waitForTimeout(16);

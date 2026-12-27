@@ -32,6 +32,8 @@ export interface MusclesStepProps {
     /** How well the plan covers the body, from `planCover`, and for the figure also the optional parts. */
     cover: readonly PartCover[];
     statusOf: ReadonlyMap<BodyPart, SetsStatus>;
+    /** False while it only lies beside the tab shown. */
+    isInFront: boolean;
     /** Changes the exercises of a training. */
     onChange: (dayId: string, to: (exercises: readonly PlannedExercise[]) => PlannedExercise[]) => void;
     /** Closes the sheet. */
@@ -43,18 +45,19 @@ export interface MusclesStepProps {
  * @param props - Component props, see {@link MusclesStepProps}
  * @returns The page
  */
-const MusclesStep = ({ split, catalogue, goals, cover, statusOf, onChange, onDone }: MusclesStepProps): ReactElement => {
+const MusclesStep = ({ split, catalogue, goals, cover, statusOf, isInFront, onChange, onDone }: MusclesStepProps): ReactElement => {
     const { colors, isDarkMode } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
     const words = useTrainingWords();
     const paint = figureColors(colors, isDarkMode);
 
-    // Worked out anew with every change of the plan, but what is shown keeps its place.
-    const [shown, setShown] = useState<{ split: TrainingSplit; advice: PlanAdvice[] }>(() => ({ split, advice: planAdvice(split, catalogue, goals) }));
-    if (shown.split !== split) {
+    // Worked out anew with every change of the plan, but what is shown keeps its place
+    // while the user looks at it.
+    const [shown, setShown] = useState<{ split: TrainingSplit; isInFront: boolean; advice: PlanAdvice[] }>(() => ({ split, isInFront, advice: planAdvice(split, catalogue, goals) }));
+    if (shown.split !== split || shown.isInFront !== isInFront) {
         const fresh = planAdvice(split, catalogue, goals);
-        setShown({ split, advice: shown.split.id === split.id ? keptAdvice(shown.advice, fresh, split, cover) : fresh });
+        setShown({ split, isInFront, advice: isInFront && shown.split.id === split.id ? keptAdvice(shown.advice, fresh, split, cover) : fresh });
     }
 
     const renderAdvice = (advice: PlanAdvice): ReactElement | null => {

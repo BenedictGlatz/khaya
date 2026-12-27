@@ -24,6 +24,8 @@ import strings from './PlanSheet.i18n';
 export interface PlanListStepProps {
     training: Training;
     orWarn: (change: Promise<boolean>) => Promise<boolean>;
+    /** False while it only lies beside the tab shown. */
+    isInFront: boolean;
     /** Goes on to when the plan's trainings are. */
     onFlow: () => void;
 }
@@ -33,12 +35,14 @@ export interface PlanListStepProps {
  * @param props - Component props, see {@link PlanListStepProps}
  * @returns The page
  */
-const PlanListStep = ({ training, orWarn, onFlow }: PlanListStepProps): ReactElement => {
+const PlanListStep = ({ training, orWarn, isInFront, onFlow }: PlanListStepProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
     const { active, splits } = training;
     const [renamingId, setRenamingId] = useState<string | null>(null);
+    // Swiped away while renaming: the field goes, which keeps what was typed and closes the keyboard.
+    if (!isInFront && renamingId !== null) setRenamingId(null);
 
     // A new plan or a copy, shown before it is stored: its name field has to be there within the tap, or iOS opens no keyboard.
     const [added, setAdded] = useState<TrainingSplit | null>(null);
