@@ -16,6 +16,7 @@ export default defineTranslations('StudyNote', {
         saunaWater: 'Two rounds of 10 minutes cost young men about half a litre of sweat; how much varies a lot. Bryan Johnson advises 0.5–1 l to drink after a session.',
         caffeineHalfLife: 'About 5 h on average, but 1.5 to 9.5 h from person to person. With the pill it was 7.9 h instead of 5.4 h. Some 99 % is absorbed within 45 minutes.',
         caffeineBedtime: 'So that sleep does not get shorter: a coffee (107 mg) at least 8.8 h before bed, a pre-workout (217.5 mg) at least 13.2 h. At a half-life of 5 h about 35 mg are then left.',
+        coffeeAndTea: 'Coffee and tea may do good, but probably not only through caffeine. Among some 498,000 Britons, the risk of dying was 12 % lower with 2–3 cups of coffee a day and 13 % lower with 2–3 cups of tea than with none. Decaf did similarly. Type 2 diabetes was rarer with both kinds of coffee too; plant compounds such as chlorogenic acid are suspected. Not so for dementia: there the risk was lower with caffeinated coffee and tea, but not with decaf. All of these are links, not proof.',
     },
     de: {
         title: 'Was Studien sagen',
@@ -31,5 +32,6 @@ export default defineTranslations('StudyNote', {
         saunaWater: 'Zwei Gänge zu 10 Minuten kosteten junge Männer etwa einen halben Liter Schweiß; das schwankt stark. Bryan Johnson rät, nach der Sauna 0,5–1 l zu trinken.',
         caffeineHalfLife: 'Im Schnitt etwa 5 h, je nach Person aber 1,5 bis 9,5 h. Mit der Pille waren es 7,9 statt 5,4 h. Rund 99 % sind nach 45 Minuten aufgenommen.',
         caffeineBedtime: 'Damit der Schlaf nicht kürzer wird: einen Kaffee (107 mg) mindestens 8,8 h vor dem Schlafen, einen Pre-Workout (217,5 mg) mindestens 13,2 h. Bei 5 h Halbwertszeit sind dann noch etwa 35 mg übrig.',
+        coffeeAndTea: 'Kaffee und Tee können guttun, aber wohl nicht nur durch das Koffein. Unter rund 498.000 Briten war das Sterberisiko bei 2–3 Tassen Kaffee am Tag 12 % und bei 2–3 Tassen Tee 13 % niedriger als ganz ohne. Entkoffeinierter Kaffee schnitt ähnlich ab. Auch Typ-2-Diabetes war mit beiden Kaffeesorten seltener; vermutet werden Pflanzenstoffe wie Chlorogensäure. Anders bei Demenz: Dort war das Risiko mit koffeinhaltigem Kaffee und mit Tee niedriger, mit entkoffeiniertem nicht. Das alles sind Zusammenhänge, keine Beweise.',
     },
 });

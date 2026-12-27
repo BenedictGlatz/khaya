@@ -76,6 +76,7 @@ const CaffeineCardSettings = (): ReactElement => {
             </View>
             <SettingHint style={styles.hint}>{t('thresholdHint')}</SettingHint>
             <StudyNote topic="caffeineBedtime" />
+            <StudyNote topic="coffeeAndTea" />
         </View>
     );
 };
