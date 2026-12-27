@@ -28,6 +28,11 @@ const BORACZYNSKI: StudySource = {
 const IOM: StudySource = { name: 'Institute of Medicine 2001', url: 'https://www.ncbi.nlm.nih.gov/books/NBK223808/' };
 const PILL: StudySource = { name: 'Abernethy & Todd 1985', url: 'https://pubmed.ncbi.nlm.nih.gov/4029248/' };
 const GARDINER: StudySource = { name: 'Gardiner et al. 2023', url: 'https://pubmed.ncbi.nlm.nih.gov/36870101/' };
+// Coffee and tea: links seen in large groups, not trials. The first three point away from caffeine, the last one towards it.
+const LOFTFIELD: StudySource = { name: 'Loftfield et al. 2018', url: 'https://pubmed.ncbi.nlm.nih.gov/29971434/' };
+const INOUE_CHOI: StudySource = { name: 'Inoue-Choi et al. 2022', url: 'https://pubmed.ncbi.nlm.nih.gov/36037472/' };
+const DING: StudySource = { name: 'Ding et al. 2014', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3898757/' };
+const ZHANG: StudySource = { name: 'Zhang et al. 2026', url: 'https://pubmed.ncbi.nlm.nih.gov/41661604/' };
 const PEOS: StudySource = { name: 'Peos et al. 2021', url: 'https://pubmed.ncbi.nlm.nih.gov/33587549/' };
 const SIEDLER: StudySource = { name: 'Siedler et al. 2023', url: 'https://pubmed.ncbi.nlm.nih.gov/37181269/' };
 const SENNA: StudySource = { name: 'Senna et al. 2016', url: 'https://pubmed.ncbi.nlm.nih.gov/26907842/' };
@@ -53,6 +58,7 @@ export const STUDY_SOURCES = {
     saunaWater: [BORACZYNSKI, MCGILL, JOHNSON],
     caffeineHalfLife: [IOM, PILL],
     caffeineBedtime: [GARDINER],
+    coffeeAndTea: [LOFTFIELD, INOUE_CHOI, DING, ZHANG],
     rest: [SENNA, SINGER],
     weeklySets: [NIPPARD, BAZ_VALLE],
     minimumSets: [BICKEL],

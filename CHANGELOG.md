@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Settings, caffeine card: what studies say about coffee, tea and health, and whether it is the caffeine (#538).
 - Training plan: a *Muscles* tab shows how well the plan covers each muscle, and suggests exercises that close most gaps at once, or fewer sets where there may be too many. One tap follows a suggestion, another takes it back (#534).
 - Settings, General: *Rest starts small* (#532).
 - Training: the sets per week have a page of their own. Each muscle has one number and a bar in three parts: up to the minimum, on to the best range, and through it. Tap one for its muscles and a tip from a study; tap a muscle to see which exercises its sets come from, change them there or add one that hits it fully (#513).
