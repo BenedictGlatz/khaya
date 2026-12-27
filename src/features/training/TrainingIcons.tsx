@@ -39,6 +39,12 @@ export const RhythmIcon = line('RhythmIcon', 'M4 11a8 8 0 0 1 14-4.5L20 9M20 4v5
 /** Everything else that can be done with a plan or a training. */
 export const MoreIcon = line('MoreIcon', 'M5 12h.01M12 12h.01M19 12h.01', 22, 3);
 
+/** How an exercise went so far. */
+export const ChartIcon = line('ChartIcon', 'M4 19h16M5 15l4.5-5 3.5 3 6-7', 21, 2.4);
+
+/** All rounds of an exercise done. */
+export const RoundsDoneIcon = line('RoundsDoneIcon', 'M2.5 12.5l4 4 8-9M11 16l.5.5 9-9.5', 21, 2.4);
+
 /** A row that opens a choice. */
 export const ChooseIcon = line('ChooseIcon', 'm8 9.5 4-4 4 4M8 14.5l4 4 4-4', 20, 2.6);
 

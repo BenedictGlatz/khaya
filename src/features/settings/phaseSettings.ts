@@ -46,6 +46,8 @@ export interface EditableSettings {
     appSounds: boolean;
     /** The chameleon makes sounds. */
     chameleonSounds: boolean;
+    /** The rest after a set comes as a small capsule instead of the large ring. */
+    restStartsSmall: boolean;
     phasePercents: PerPhase<number>;
     rangeLimiters: PerPhase<number>;
     /** Protein in g per kg of body weight per phase (#323). */
@@ -65,6 +67,7 @@ export interface SettingsChange {
     startCountsPlanned?: boolean;
     appSounds?: boolean;
     chameleonSounds?: boolean;
+    restStartsSmall?: boolean;
     phasePercents?: Partial<PerPhase<number>>;
     rangeLimiters?: Partial<PerPhase<number>>;
     proteinPerKg?: Partial<PerPhase<number>>;
@@ -86,6 +89,7 @@ export const toEditableSettings = (settings: RawProfileSettings | null | undefin
         startCountsPlanned: normalized.startCountsPlanned === true,
         appSounds: normalized.appSounds !== false,
         chameleonSounds: normalized.chameleonSounds !== false,
+        restStartsSmall: normalized.restStartsSmall === true,
         phasePercents: normalized.phasePercents,
         rangeLimiters: normalized.rangeLimiters,
         proteinPerKg: normalized.proteinPerKg,

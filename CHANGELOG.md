@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Settings, General: *Rest starts small* (#532).
 - Training: the sets per week have a page of their own. Each muscle has one number and a bar in three parts: up to the minimum, on to the best range, and through it. Tap one for its muscles and a tip from a study; tap a muscle to see which exercises its sets come from, change them there or add one that hits it fully (#513).
 - Training: a timer for stretches and boxing rounds. It runs through every side, set and rest, counts the last three seconds aloud, ticks off what is done and keeps the screen on; pause it, or go back and on. Stretching has cards of its own with a button for each side (#512).
 - Training: all exercises have a page of their own, behind tiles with the muscles drawn in; stretches are sorted by where they stretch. A stretch of your own gets an area, time or repetitions, and *each side* (#512).
@@ -133,6 +134,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Training: a running workout is a list you go through in any order. The open exercise shows its next set with large fields and one button; what is done goes grey, and the next exercise opens by itself (#532).
+- Training: the rest is a large ring. Swipe it down to a small capsule, tap that to bring it back. When it is over it disappears by itself (#532).
+- Training: while the rest runs the next set is only an outline; it turns to your accent colour when it is time (#532).
+- Training: after the last set the workout ends by itself with a "Done!": the chameleon leaps among flying leaves, then a branch grows on the tree, with what you lifted more than last time (#532).
 - Start: the training tile has a play button that starts today's training, or goes on with it. A tap on the tile opens the Training tab; hold it to log the training as done or leave it out. The large card has *Start training* (#526).
 - Stress is 3 on every day until you change it, so only unusual days need a tap. The smart calorie target counts such days as 3 too (#526).
 - Training: a plan is made with fewer taps. A new plan and a copy can be named at once, with the keyboard open; a new training goes straight on to its exercises, and a tap anywhere on an exercise adds it. *Done* leads from a training back to the schedule, and from there out of the sheet; *Start* is in the training's menu (#524).

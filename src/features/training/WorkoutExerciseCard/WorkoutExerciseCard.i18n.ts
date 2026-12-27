@@ -1,13 +1,19 @@
 import { defineTranslations } from '@i18n/defineTranslations';
 
-/** The texts of an exercise in the workout under way. */
+/** The texts of the open exercise in the workout under way. */
 export default defineTranslations('WorkoutExerciseCard', {
     en: {
-        kg: 'kg', reps: 'Reps', minutes: 'min', seconds: 's', left: 'L', right: 'R', km: 'km', bpm: 'Pulse', drop: 'Drop', done: 'Set {{set}} done', last: 'Last time: {{sets}}', rest: 'Rest {{time}}',
-        addSet: '+ Set', removeSet: '− Set', addRound: '+ Round', removeRound: '− Round', allRounds: 'All rounds done', showProgress: 'Shows the progress', timer: 'Start the timer for {{name}}',
+        kg: 'kg', reps: 'Reps', minutes: 'Minutes', seconds: 'Seconds', km: 'km', bpm: 'Pulse', less: 'Less: {{name}}', more: 'More: {{name}}',
+        set: 'Set {{set}}', round: 'Round {{set}}', session: 'Done', left: '{{set}} left', right: '{{set}} right', drop: 'Drop', dropShort: 'D', leftShort: '{{set}} L', rightShort: '{{set}} R',
+        sets: 'Sets', doneSet: '{{set}}, done', takeBack: 'Takes it back', confirm: 'Ticks it off', doneSets: '{{count}} sets done', takeLastBack: 'Takes the last one back', moreSets: '{{count}} more',
+        last: 'Last time {{sets}}', options: 'More about {{name}}', addSet: 'Add a set', removeSet: 'Leave a set out', addRound: 'Add a round', removeRound: 'Leave a round out',
+        allRounds: 'Tick all rounds off', showProgress: 'See the progress', timer: 'Start the timer for {{name}}',
     },
     de: {
-        kg: 'kg', reps: 'Wdh.', minutes: 'min', seconds: 's', left: 'L', right: 'R', km: 'km', bpm: 'Puls', drop: 'Drop', done: 'Satz {{set}} geschafft', last: 'Letztes Mal: {{sets}}', rest: 'Pause {{time}}',
-        addSet: '+ Satz', removeSet: '− Satz', addRound: '+ Runde', removeRound: '− Runde', allRounds: 'Alle Runden geschafft', showProgress: 'Zeigt den Verlauf', timer: 'Timer für {{name}} starten',
+        kg: 'kg', reps: 'Wdh.', minutes: 'Minuten', seconds: 'Sekunden', km: 'km', bpm: 'Puls', less: 'Weniger: {{name}}', more: 'Mehr: {{name}}',
+        set: 'Satz {{set}}', round: 'Runde {{set}}', session: 'Geschafft', left: '{{set}} links', right: '{{set}} rechts', drop: 'Drop', dropShort: 'D', leftShort: '{{set}} L', rightShort: '{{set}} R',
+        sets: 'Sätze', doneSet: '{{set}}, geschafft', takeBack: 'Nimmt ihn zurück', confirm: 'Hakt ihn ab', doneSets: '{{count}} Sätze geschafft', takeLastBack: 'Nimmt den letzten zurück', moreSets: 'noch {{count}}',
+        last: 'Letztes Mal {{sets}}', options: 'Mehr zu {{name}}', addSet: 'Satz hinzufügen', removeSet: 'Satz weglassen', addRound: 'Runde hinzufügen', removeRound: 'Runde weglassen',
+        allRounds: 'Alle Runden abhaken', showProgress: 'Verlauf ansehen', timer: 'Timer für {{name}} starten',
     },
 });

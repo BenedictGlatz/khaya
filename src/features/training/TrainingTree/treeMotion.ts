@@ -12,10 +12,25 @@ const TURN_AWAY = Easing.bezier(0.45, 0, 0.9, 0.6);
 const TURN_IN = Easing.bezier(0.1, 0.5, 0.4, 1);
 const SLIDE = Easing.bezier(0.45, 0, 0.3, 1);
 
-// How far a value is between two times, along its curve.
-const between = (ms: number, start: number, end: number, curve: (way: number) => number): number =>
+/**
+ * How far a value is between two times, along its curve.
+ * @param ms - The time now
+ * @param start - When it begins to move
+ * @param end - When it has arrived
+ * @param curve - How it speeds up and slows down
+ * @returns 0 before, 1 after
+ */
+export const between = (ms: number, start: number, end: number, curve: (way: number) => number): number =>
     curve(Math.min(1, Math.max(0, (ms - start) / (end - start))));
-const blend = (from: number, to: number, way: number): number => from + (to - from) * way;
+
+/**
+ * A value on its way from one to another.
+ * @param from - The value at 0
+ * @param to - The value at 1
+ * @param way - How far it is
+ * @returns The value there
+ */
+export const blend = (from: number, to: number, way: number): number => from + (to - from) * way;
 
 /** How far the chameleon is out behind the trunk, 0 hidden to 1 looking out; its arm comes last. */
 export interface ChameleonReach {

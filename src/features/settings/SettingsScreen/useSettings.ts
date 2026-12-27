@@ -37,6 +37,8 @@ export interface SettingsState {
     appSounds: boolean;
     /** The chameleon makes sounds. */
     chameleonSounds: boolean;
+    /** The rest after a set comes as a small capsule. */
+    restStartsSmall: boolean;
     /** The percents last stored; the preview and resting sliders use these. */
     phasePercents: PerPhase<number>;
     percentTexts: PhaseTexts;
@@ -59,6 +61,7 @@ export interface SettingsState {
     setStartCountsPlanned: (enabled: boolean) => void;
     setAppSounds: (enabled: boolean) => void;
     setChameleonSounds: (enabled: boolean) => void;
+    setRestStartsSmall: (enabled: boolean) => void;
     setPercentText: (phase: AdjustablePhase, text: string) => void;
     commitPercent: (phase: AdjustablePhase, input: number | string) => Promise<void>;
     setRangeText: (phase: AdjustablePhase, text: string) => void;
@@ -105,6 +108,7 @@ export const useSettings = (): SettingsState => {
     const [startCountsPlanned, setStartCountsPlannedState] = useState(false);
     const [appSounds, setAppSoundsState] = useState(true);
     const [chameleonSounds, setChameleonSoundsState] = useState(true);
+    const [restStartsSmall, setRestStartsSmallState] = useState(false);
     const [phasePercents, setPhasePercents] = useState<PerPhase<number>>(DEFAULT_PHASE_PERCENTS);
     const [percentTexts, setPercentTexts] = useState<PhaseTexts>(toPhaseTexts(DEFAULT_PHASE_PERCENTS));
     const [rangeTexts, setRangeTexts] = useState<PhaseTexts>(toPhaseTexts(DEFAULT_RANGE_LIMITERS));
@@ -135,6 +139,7 @@ export const useSettings = (): SettingsState => {
             setStartCountsPlannedState(settings.startCountsPlanned);
             setAppSoundsState(settings.appSounds);
             setChameleonSoundsState(settings.chameleonSounds);
+            setRestStartsSmallState(settings.restStartsSmall);
             setPhasePercents(settings.phasePercents);
             setPercentTexts(toPhaseTexts(settings.phasePercents));
             setRangeTexts(toPhaseTexts(settings.rangeLimiters));
@@ -174,6 +179,11 @@ export const useSettings = (): SettingsState => {
         setChameleonSoundsState(enabled);
         setSoundsOn('chameleon', enabled);
         void saveSettingsChange({ chameleonSounds: enabled });
+    };
+
+    const setRestStartsSmall = (enabled: boolean): void => {
+        setRestStartsSmallState(enabled);
+        void saveSettingsChange({ restStartsSmall: enabled });
     };
 
     const setPercentText = (phase: AdjustablePhase, text: string): void => {
@@ -237,6 +247,7 @@ export const useSettings = (): SettingsState => {
         startCountsPlanned,
         appSounds,
         chameleonSounds,
+        restStartsSmall,
         phasePercents,
         percentTexts,
         rangeTexts,
@@ -252,6 +263,7 @@ export const useSettings = (): SettingsState => {
         setStartCountsPlanned,
         setAppSounds,
         setChameleonSounds,
+        setRestStartsSmall,
         setPercentText,
         commitPercent,
         setRangeText,

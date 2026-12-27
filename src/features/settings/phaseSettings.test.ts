@@ -107,6 +107,7 @@ describe('toEditableSettings', () => {
         expect(settings.startCountsPlanned).toBe(false);
         expect(settings.chameleonSounds).toBe(true);
         expect(settings.appSounds).toBe(true);
+        expect(settings.restStartsSmall).toBe(false);
         expect(settings.phasePercents.cut).toBe(-15);
     });
 
@@ -115,6 +116,7 @@ describe('toEditableSettings', () => {
         expect(toEditableSettings({ weekStartDay: 9 }).weekStartDay).toBe(DEFAULT_WEEK_START_DAY);
         expect(toEditableSettings({ startCountsPlanned: true }).startCountsPlanned).toBe(true);
         expect(toEditableSettings({ startCountsPlanned: 'yes' }).startCountsPlanned).toBe(false);
+        expect(toEditableSettings({ restStartsSmall: true }).restStartsSmall).toBe(true);
         expect(toEditableSettings({ chameleonSounds: false })).toMatchObject({ chameleonSounds: false, appSounds: true });
         expect(toEditableSettings({ appSounds: false })).toMatchObject({ chameleonSounds: true, appSounds: false });
     });

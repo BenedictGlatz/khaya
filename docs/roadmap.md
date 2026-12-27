@@ -141,6 +141,8 @@ Fuel's own: no copied layouts, icons, colours or brand elements.
   [ADR 0038](adr/0038-activity-hours-by-kind-of-day.md)).
 - ✅ A weight page to see, correct and delete the exact weigh-ins, opened from the trend on Start (#259,
   [ADR 0028](adr/0028-weigh-ins-keep-their-source-and-deletions.md)).
+- ✅ A running workout as a list in any order, with a large rest timer, that ends by itself with "Done!" (#532,
+  [ADR 0069](adr/0069-a-running-workout-is-a-list-in-any-order.md)).
 
 Done when: the owner is happy with the new look on the iPhone web app and Android, in light and
 dark mode.

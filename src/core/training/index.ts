@@ -10,6 +10,7 @@ export * from './splits';
 export * from './rest';
 export * from './sports';
 export * from './workouts';
+export * from './workoutFlow';
 export * from './trainingWeek';
 export * from './dayPlan';
 export * from './planHistory';

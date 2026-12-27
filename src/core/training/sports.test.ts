@@ -1,7 +1,8 @@
 import { asMeasured, measuredSplit, plannedMinutes, sportsOf, usualMeasure } from './sports';
 import type { PlannedExercise, TrainingDay } from './types';
 import { countSets, weeklySets } from './weeklySets';
-import { asQuickWorkout, bestSetOf, doneAmounts, finishWorkout, mainMetric, progressOf, restEndsAt, startWorkout, withRoundsToggled, withSetAdded, withSetChanged, withSetToggled } from './workouts';
+import { asQuickWorkout, bestSetOf, doneAmounts, finishWorkout, mainMetric, progressOf, startWorkout, withRoundsToggled, withSetAdded, withSetChanged, withSetToggled } from './workouts';
+import { runningRest } from './workoutFlow';
 import { restOf } from './rest';
 
 const NOW = new Date(2026, 11, 25, 18, 0);
@@ -39,8 +40,8 @@ describe('planned by time', () => {
 
     it('rests a minute between rounds and not after a session', () => {
         expect([restOf(bag, {}), restOf({ ...bag, restSeconds: 90 }, {}), restOf(run, {})]).toEqual([60, 90, 0]);
-        expect(restEndsAt(withSetToggled(start(), 'run', 0, NOW))).toBeNull();
-        expect(restEndsAt(withSetToggled(start(), 'bag', 0, NOW))).toBe(NOW.getTime() + 60000);
+        expect(runningRest(withSetToggled(start(), 'run', 0, NOW))).toBeNull();
+        expect(runningRest(withSetToggled(start(), 'bag', 0, NOW))?.endsAt).toBe(NOW.getTime() + 60000);
     });
 });
 
