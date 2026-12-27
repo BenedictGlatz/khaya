@@ -98,7 +98,7 @@ jest.mock('react-native-gesture-handler', () => {
     // the last onEnd callback is kept so tests can play a finished swipe.
     const createPan = () => {
         const pan = { handlers: {} };
-        for (const setter of ['runOnJS', 'activeOffsetX', 'failOffsetY', 'onStart', 'onUpdate']) {
+        for (const setter of ['runOnJS', 'enabled', 'activeOffsetX', 'failOffsetY', 'onStart', 'onUpdate']) {
             pan[setter] = () => pan;
         }
         pan.onEnd = (handler) => {

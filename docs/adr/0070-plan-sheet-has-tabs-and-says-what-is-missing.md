@@ -12,7 +12,7 @@ every muscle enough: that was only on the page with the weekly sets, away from w
 ## Decision
 
 - **Three tabs side by side: Plan, Schedule, Muscles.** A training and the exercises to add open from the schedule, with an
-  arrow back; the tab leads back too.
+  arrow back; the tab leads back too. A sideways swipe turns to the tab beside the one shown, not from an open training.
 - **In the schedule a tap on a training opens it.** By weekdays the arrows beside a day choose its trainings, and trainings
   without a weekday are listed below. In a rhythm a tap on a day's number makes it today, which the name did before.
 - **The tab "Muscles" carries the number of parts that are not at their best range,** and it follows every change at once.

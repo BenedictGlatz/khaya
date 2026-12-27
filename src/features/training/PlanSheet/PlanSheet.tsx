@@ -1,12 +1,14 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import {
     aimsOf, copyDay, createTrainingId, planCover, statusOfSets, unitsOn, weeklySets, unitsOnWeekday, withDay, withDayAdded, withDayMoved, withDayShared, withRestDays, withUnitsOn, withoutDay,
 } from '@core/training';
 import type { BodyPart, MuscleShares, PlannedExercise, SetsStatus, TrainingDay, TrainingSplit } from '@core/training';
 import { confirmAlert } from '@core/utils/confirmAlert';
 import BottomSheet from '@shared/BottomSheet';
+import SwipePages from '@shared/SwipePages';
 import { useToday } from '@shared/useToday';
 import { useTranslations } from '@i18n/useTranslations';
 import type { Training } from '../useTraining';
@@ -14,7 +16,8 @@ import DayStep from './DayStep';
 import ExercisesStep from './ExercisesStep';
 import MusclesStep from './MusclesStep';
 import PlanListStep from './PlanListStep';
-import PlanTabs from './PlanTabs';
+import PlanTabs, { TABS } from './PlanTabs';
+import type { PlanTab } from './PlanTabs';
 import RhythmStep from './RhythmStep';
 import WeekdaysStep from './WeekdaysStep';
 import { useDayDraft } from './useDayDraft';
@@ -48,7 +51,7 @@ export interface PlanSheetProps {
 
 /**
  * The sheet with everything about the training plan in three tabs (ADR 0070): the plan in use, its weekdays or rhythm with the
- * trainings to open, and how well it covers the muscles. Everything saves itself.
+ * trainings to open, and how well it covers the muscles. A swipe turns to the tab beside it. Everything saves itself.
  * @param props - Component props, see {@link PlanSheetProps}
  * @returns The sheet
  */
@@ -80,6 +83,7 @@ const PlanSheet = ({ visible, place, onPlace, training, orWarn, onStart, onClose
     const canOpen = (step: PlanStep): boolean => step === 'plan' || (step === 'flow' || step === 'muscles' ? active !== null : day !== null);
     const step = canOpen(place.step) ? place.step : active ? 'flow' : 'plan';
     const goTo = (next: PlanStep, dayId = place.dayId): void => onPlace({ step: next, dayId });
+    const [isDragging, setIsDragging] = useState(false);
     const change = (to: (split: TrainingSplit) => TrainingSplit): void => { void orWarn(changePlan(to)); };
 
     const changeExercises = (id: string, to: (exercises: readonly PlannedExercise[]) => PlannedExercise[]): void => {
@@ -116,9 +120,9 @@ const PlanSheet = ({ visible, place, onPlace, training, orWarn, onStart, onClose
         undefined, { icon: 'trash' },
     );
 
-    const renderStep = (): ReactElement | null => {
-        if (step === 'plan' || !active || !current) return <PlanListStep training={training} orWarn={orWarn} onFlow={() => goTo('flow')} />;
-        if (step === 'flow') {
+    const renderTab = (tab: PlanTab, isInFront: boolean): ReactElement => {
+        if (tab === 'plan' || !active || !current) return <PlanListStep training={training} orWarn={orWarn} isInFront={isInFront} onFlow={() => goTo('flow')} />;
+        if (tab === 'flow') {
             return active.rhythm ? (
                 <RhythmStep
                     split={current}
@@ -128,12 +132,39 @@ const PlanSheet = ({ visible, place, onPlace, training, orWarn, onStart, onClose
                     onRest={(leadId, by) => change(split => withRestDays(split, leadId, by))}
                     onShare={(leadId, dayId, isIn) => change(split => withDayShared(split, leadId, dayId, isIn))}
                     onNew={addInRhythm}
+                    onDragging={setIsDragging}
                     onDone={onClose}
                 />
             ) : <WeekdaysStep split={current} onOpen={id => goTo('day', id)} onToggle={toggleOnWeekday} onNew={addOnWeekday} onDone={onClose} />;
         }
-        if (step === 'muscles') return <MusclesStep split={current} catalogue={catalogue} goals={goals} cover={cover} statusOf={statusOf} onChange={changeExercises} onDone={onClose} />;
-        if (!day) return null;
+        return <MusclesStep split={current} catalogue={catalogue} goals={goals} cover={cover} statusOf={statusOf} isInFront={isInFront} onChange={changeExercises} onDone={onClose} />;
+    };
+    const renderTabs = (tab: PlanTab): ReactElement => {
+        // Without a plan there is only the list to make one in.
+        const tabAt = (by: number): PlanTab | undefined => (by === 0 || active ? TABS[TABS.indexOf(tab) + by] : undefined);
+        const [previous, next] = [tabAt(-1), tabAt(1)];
+        return (
+            // A modal is a window of its own on Android, where gestures need a root of their own.
+            <GestureHandlerRootView style={styles.step}>
+                <SwipePages
+                    pageKey={tab}
+                    onPrevious={previous && (() => goTo(previous))}
+                    onNext={next && (() => goTo(next))}
+                    keyOf={by => tabAt(by) ?? `none${by}`}
+                    renderPage={by => {
+                        const shown = tabAt(by);
+                        return shown ? renderTab(shown, by === 0) : null;
+                    }}
+                    isFilling
+                    isPaused={isDragging}
+                    testID="plan-swipe"
+                />
+            </GestureHandlerRootView>
+        );
+    };
+    const renderStep = (): ReactElement | null => {
+        if (step === 'plan' || step === 'flow' || step === 'muscles') return renderTabs(step);
+        if (!day || !active) return null;
         if (step === 'exercises') {
             return (
                 <ExercisesStep

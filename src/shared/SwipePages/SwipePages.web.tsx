@@ -22,16 +22,16 @@ const isSidewaysSwipe = (gesture: PanResponderGestureState): boolean =>
  * @param props - Component props, see SwipePagesProps in SwipePages.types.ts
  * @returns The area with the page shown
  */
-const SwipePages = ({ onPrevious, onNext, pageKey, renderPage, isClipped = true, testID }: SwipePagesProps): ReactElement => {
+const SwipePages = ({ onPrevious, onNext, pageKey, renderPage, isClipped = true, isFilling = false, keyOf, isPaused = false, testID }: SwipePagesProps): ReactElement => {
     const tabSwipe = usePauseTabSwipe();
     const slide = usePageSlide(onPrevious, onNext, pageKey);
 
     // The responder is made once; the latest callbacks are read through a ref.
-    const latest = useRef({ slide, resumeTabSwipe: tabSwipe.resume });
-    latest.current = { slide, resumeTabSwipe: tabSwipe.resume };
+    const latest = useRef({ slide, isPaused, resumeTabSwipe: tabSwipe.resume });
+    latest.current = { slide, isPaused, resumeTabSwipe: tabSwipe.resume };
     const swipe = useRef(PanResponder.create({
         // Capture: the move is taken from the button it started on.
-        onMoveShouldSetPanResponderCapture: (_event, gesture) => isSidewaysSwipe(gesture),
+        onMoveShouldSetPanResponderCapture: (_event, gesture) => !latest.current.isPaused && isSidewaysSwipe(gesture),
         onPanResponderTerminationRequest: () => false,
         onPanResponderMove: (_event, gesture) => latest.current.slide.drag(gesture.dx),
         onPanResponderRelease: (_event, gesture) => {
@@ -51,10 +51,10 @@ const SwipePages = ({ onPrevious, onNext, pageKey, renderPage, isClipped = true,
             onTouchEnd={tabSwipe.resume}
             onTouchCancel={tabSwipe.resume}
             onLayout={slide.onLayout}
-            style={isClipped ? styles.clip : null}
+            style={[isClipped ? styles.clip : null, isFilling ? styles.filling : null]}
             {...swipe.panHandlers}
         >
-            <PageRow slide={slide} renderPage={renderPage} />
+            <PageRow slide={slide} renderPage={renderPage} isFilling={isFilling} keyOf={keyOf} />
         </View>
     );
 };
@@ -62,6 +62,7 @@ const SwipePages = ({ onPrevious, onNext, pageKey, renderPage, isClipped = true,
 // The neighbouring pages lie outside the area and are cut off at its edges.
 const styles = StyleSheet.create({
     clip: { overflow: 'hidden' },
+    filling: { flex: 1 },
 });
 
 export default SwipePages;

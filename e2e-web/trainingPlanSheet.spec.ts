@@ -1,7 +1,7 @@
 /** The sheet with the training plan in its tabs (#511). */
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { longPressDrag, stored } from './app';
+import { longPressDrag, settled, stored, swipe } from './app';
 import { openPlan, openTraining } from './trainingPlan';
 
 interface StoredPlan { rhythm?: boolean; days: { id: string; name: string; weekdays?: number[]; exercises: { exerciseId: string; sets: number }[] }[] }
@@ -148,4 +148,46 @@ test('the muscles say what the plan lacks, and a suggestion goes into it and out
     await page.getByTestId('plan-tab-muscles').click();
     await page.getByTestId('muscles-done').click();
     await expect(page.getByTestId('plan-sheet')).toHaveCount(0);
+});
+
+test('a swipe turns to the tab beside the one shown, keeps a name being typed, and leaves a dragged row alone', async ({ page }) => {
+    await openTraining(page, { workouts: [] });
+    await openPlan(page, 'plan');
+    const pages = page.getByTestId('plan-swipe');
+    const width = page.viewportSize()?.width ?? 390;
+    const isShown = async (tab: string) => {
+        await expect(page.getByTestId(`plan-tab-${tab}`)).toHaveAttribute('aria-selected', 'true');
+        await expect.poll(async () => Math.round((await pages.getByTestId('swipe-page-current').boundingBox())?.x ?? -999)).toBe(Math.round((await pages.boundingBox())?.x ?? 0));
+    };
+    await settled(pages);
+    // Nothing lies before the first tab.
+    await swipe(page, pages, width * 0.5, { from: 0.3 });
+    await isShown('plan');
+    await page.getByTestId('plan-more-1').click();
+    await page.getByTestId('plan-more-1-rename').click();
+    await page.getByTestId('plan-name').fill('Swiped');
+    await swipe(page, pages, -width * 0.5, { from: 0.8 });
+    await isShown('flow');
+    await expect(page.getByTestId('plan-name')).toHaveCount(0);
+    await expect.poll(async () => (await stored<Record<string, { name: string }>>(page, '@fit_fuel_training_splits'))?.plan?.name).toBe('Swiped');
+    await swipe(page, pages, -width * 0.5, { from: 0.8 });
+    await isShown('muscles');
+    await swipe(page, pages, -width * 0.5, { from: 0.8 });
+    await isShown('muscles');
+    await swipe(page, pages, width * 0.5, { from: 0.2 });
+    await isShown('flow');
+    await swipe(page, pages, width * 0.5, { from: 0.2 });
+    await isShown('plan');
+
+    // A row held by its grip goes with the finger, also when that moves sideways.
+    await page.getByTestId('plan-rhythm').click();
+    await settled(page.getByTestId('rhythm-2-grip'));
+    await swipe(page, page.getByTestId('rhythm-2-grip'), -width * 0.5, { holdMs: 200 });
+    // Longer than a page takes to turn.
+    await page.waitForTimeout(500);
+    await isShown('flow');
+    // The tab bar behind the sheet did not take any of it.
+    await page.getByTestId('flow-done').click();
+    await expect(page.getByTestId('plan-sheet')).toHaveCount(0);
+    expect(Math.round((await page.getByTestId('screen-training').boundingBox())?.x ?? -1)).toBe(0);
 });
