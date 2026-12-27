@@ -1,5 +1,5 @@
 import { armPath } from './armShape';
-import { DAY_CHANGE_MS, TICK_MS, TICK_TO_NEXT_MS, dayChangeFrame, rollingLabel, tickFrame } from './treeMotion';
+import { DAY_CHANGE_MS, TICK_MS, TICK_TO_NEXT_MS, dayChangeFrame, rollingLabel, tickFrame, untickFrame, untickLength, untickStart } from './treeMotion';
 
 const steps = (length: number): number[] => Array.from({ length: Math.ceil(length / 16) + 1 }, (_, index) => Math.min(length, index * 16));
 
@@ -29,12 +29,46 @@ describe('the change of day', () => {
 });
 
 describe('the tick', () => {
-    it('grows the branch, sends the chameleon off and brings it to the next training', () => {
-        expect(tickFrame(0)).toMatchObject({ branch: 0, hole: 1, isHappy: true, here: { head: 1 }, next: { head: 0 } });
+    it('makes the chameleon happy, sends it off, grows the branch and brings it to the next training', () => {
+        expect(tickFrame(0)).toMatchObject({ branch: 0, hole: 1, here: { head: 1 }, next: { head: 0 } });
+        expect(tickFrame(300).hearts.some(({ opacity }) => opacity > 0)).toBe(true);
         expect(tickFrame(TICK_MS)).toMatchObject({ branch: 1, leaves: 1, hole: 0, here: { tail: 0, head: 0, arm: 0 } });
-        expect(tickFrame(TICK_TO_NEXT_MS).next).toEqual({ tail: 1, head: 1, arm: 1 });
-        expect(tickFrame(500).hearts.some(({ opacity }) => opacity > 0)).toBe(true);
         expect(tickFrame(TICK_MS).hearts.every(({ opacity }) => opacity === 0)).toBe(true);
+        expect(tickFrame(TICK_TO_NEXT_MS).next).toEqual({ tail: 1, head: 1, arm: 1 });
+    });
+
+    it('never grows the branch through the arm, and has the chameleon in one place at a time', () => {
+        for (const { branch, here, next } of steps(TICK_TO_NEXT_MS).map(tickFrame)) {
+            if (branch > 0) expect(here.arm).toBe(0);
+            if (next.head > 0 || next.tail > 0) expect(here.head).toBe(0);
+        }
+    });
+});
+
+describe('taking back', () => {
+    const start = untickStart(null);
+
+    it('begins with the whole branch and ends with the chameleon holding on beside an open hole', () => {
+        const first = untickFrame(0, start);
+        expect(first).toMatchObject({ branch: 1, hole: 0, here: { head: 0 }, next: { head: 1 }, hearts: [] });
+        expect(first.leaves).toBeGreaterThan(0.95);
+        expect(untickFrame(untickLength(start), start)).toMatchObject({ branch: 0, leaves: 0, hole: 1, here: { tail: 1, head: 1, arm: 1 }, next: { head: 0 } });
+    });
+
+    it('never lets the arm and the branch, or two chameleons, be there at once', () => {
+        for (const { branch, here, next } of steps(untickLength(start)).map(ms => untickFrame(ms, start))) {
+            if (here.arm > 0) expect(branch).toBe(0);
+            if (here.head > 0 || here.tail > 0) expect(next.head).toBe(0);
+        }
+    });
+
+    it('turns round where a tick is right now', () => {
+        for (const ms of [100, 500, 900, 1200]) {
+            const turned = untickStart(ms);
+            const { hearts: _, ...now } = tickFrame(ms);
+            expect(untickFrame(0, turned)).toMatchObject(now);
+            expect(untickFrame(untickLength(turned), turned)).toMatchObject({ branch: 0, hole: 1, here: { arm: 1 } });
+        }
     });
 });
 

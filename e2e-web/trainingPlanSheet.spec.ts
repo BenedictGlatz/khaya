@@ -1,4 +1,4 @@
-/** The sheet with the training plan in four steps (#511). */
+/** The sheet with the training plan in its tabs (#511). */
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { longPressDrag, stored } from './app';
@@ -10,7 +10,8 @@ const storedPlan = async (page: Page): Promise<StoredPlan | undefined> => (await
 test('trainings are put on a weekday in their order, up to four', async ({ page }, testInfo) => {
     await openTraining(page, { workouts: [] });
     await openPlan(page, 'flow');
-    await expect(page.getByTestId('weekday-tue')).toContainText('Boxing, Stretching');
+    await expect(page.getByTestId('weekday-tue-1')).toContainText('Boxing');
+    await expect(page.getByTestId('weekday-tue-2')).toContainText('Stretching');
     await page.getByTestId('weekday-tue').click();
     await expect(page.getByTestId('units-menu-detail')).toHaveText('2 of 4');
     await page.getByTestId('unit-1').click();
@@ -28,7 +29,9 @@ test('trainings are put on a weekday in their order, up to four', async ({ page 
     await page.getByTestId('unit-2').click();
     await expect(page.getByTestId('units-menu-detail')).toHaveText('3 of 4');
     await page.getByTestId('units-menu-close').click({ position: { x: 5, y: 5 } });
-    await expect(page.getByTestId('weekday-tue')).toContainText('Stretching, Upper body and 1 more');
+    await expect(page.getByTestId('weekday-tue-1')).toContainText('Stretching');
+    await expect(page.getByTestId('weekday-tue-2')).toContainText('Upper body');
+    await expect(page.getByTestId('weekday-tue-3')).toContainText('Training 6');
 
     // The tree behind the sheet follows.
     await page.getByTestId('flow-done').click();
@@ -116,4 +119,33 @@ test('a plan is copied, renamed and deleted, and a rhythm takes two trainings on
     await expect(page.getByTestId('rhythm-4-add')).toBeVisible();
     await testInfo.attach('rhythm-two', { body: await page.screenshot(), contentType: 'image/png' });
     expect((await storedPlan(page))?.rhythm).toBe(true);
+});
+
+test('the muscles say what the plan lacks, and a suggestion goes into it and out again with a tap', async ({ page }, testInfo) => {
+    await openTraining(page, { workouts: [] });
+    await openPlan(page, 'muscles');
+    const open = page.getByTestId('plan-tab-muscles-open');
+    const before = Number(await open.innerText());
+    await expect(page.getByTestId('cover-best')).toHaveText(`${9 - before} of 9`);
+    await testInfo.attach('muscles', { body: await page.screenshot(), contentType: 'image/png' });
+    const add = page.getByTestId('plan-muscles').locator('[data-testid^="exercise-"][data-testid$="-add"]').first();
+    const id = (await add.getAttribute('data-testid'))?.split('-')[1] ?? '';
+    await add.click();
+    await expect(page.getByTestId(`picked-${id}`)).toHaveText(/1/);
+    const planned = async () => (await storedPlan(page))?.days.flatMap(day => day.exercises.map(({ exerciseId }) => exerciseId));
+    await expect.poll(planned).toContain(id);
+    await testInfo.attach('muscles-added', { body: await page.screenshot(), contentType: 'image/png' });
+    await page.getByTestId(`exercise-${id}-remove`).click();
+    await expect.poll(planned).not.toContain(id);
+    await expect(open).toHaveText(String(before));
+
+    // The exercises to add start with what is missing.
+    await page.getByTestId('plan-tab-flow').click();
+    await page.getByTestId('weekday-sat-1').click();
+    await page.getByTestId('day-add-exercise').click();
+    await expect(page.getByText('Still missing something')).toBeVisible();
+    await testInfo.attach('missing', { body: await page.screenshot(), contentType: 'image/png' });
+    await page.getByTestId('plan-tab-muscles').click();
+    await page.getByTestId('muscles-done').click();
+    await expect(page.getByTestId('plan-sheet')).toHaveCount(0);
 });

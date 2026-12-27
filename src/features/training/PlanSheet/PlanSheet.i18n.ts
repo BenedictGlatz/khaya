@@ -1,15 +1,22 @@
 import { defineTranslations } from '@i18n/defineTranslations';
 
-/** The texts of the training plan's sheet with its four steps. */
+/** The texts of the training plan's sheet with its three tabs. */
 export default defineTranslations('PlanSheet', {
     en: {
-        steps: 'Steps', step_plan: 'Plan', step_flow: 'Schedule', step_day: 'Training', step_exercises: 'Exercises',
+        tab_plan: 'Plan', tab_flow: 'Schedule', tab_muscles: 'Muscles', openMuscles_one: 'Muscles, {{count}} not optimal yet', openMuscles_other: 'Muscles, {{count}} not optimal yet',
+        exercisesTitle: 'Exercises', exercises_one: '{{count}} exercise', exercises_other: '{{count}} exercises',
+        noWeekday: 'Without a weekday', chooseUnits: '{{day}}, choose trainings: {{names}}',
+        makeDayToday: 'Make day {{number}} today', dayIsToday: 'Day {{number}} is today', todayHint: 'Tap the number of a day to make it today.',
+        figure: 'Front and back of the body, coloured by the sets of the week', bestOf: '{{best}} of {{all}}', musclesBest: 'Muscles optimal',
+        advice: 'Suggestions', weeklySets: 'Sets per week', beyondBest: '{{sets}} above optimal',
+        adviceAdd: '{{sets}} × {{reps}} in "{{day}}"', adviceLess: '{{from}} → {{to}} sets in "{{day}}"', adviceOut: 'Take out of "{{day}}"',
+        adviceLessFor: 'Less for {{muscles}}', adviceShorten: 'Do less of {{name}}', adviceUndo: 'Take back: {{name}}',
         title: 'Training plan', newPlan: 'New plan', newPlanName: 'My plan', newDayName: 'Training {{number}}',
         days_one: '{{count}} training day', days_other: '{{count}} training days',
         moreAbout: 'More about {{name}}', copy: 'Copy', rename: 'Rename', name: 'Name', copyName: '{{name}} (copy)',
         deletePlanTitle: 'Delete plan?', deletePlanMessage: '"{{name}}" is deleted with all its days.',
         deleteDayTitle: 'Delete training?', deleteDayMessage: '"{{name}}" is deleted with its exercises.',
-        weekdays: 'Weekdays', rhythm: 'Rhythm', rest: 'Rest', today: 'Today', next: 'and {{count}} more',
+        weekdays: 'Weekdays', rhythm: 'Rhythm', rest: 'Rest', today: 'Today',
         newTraining: 'New training', chosen: '{{count}} of {{max}}', dayNumber: 'Day {{number}}',
         limitHint: 'A day can hold up to {{max}} trainings. They appear in the tree in this order.',
         addToDay: 'Add a training to day {{number}}', makeToday: 'Makes it today',
@@ -19,13 +26,20 @@ export default defineTranslations('PlanSheet', {
         newExercise: 'New exercise', finished: 'Done', done_one: 'Done · {{count}} exercise', done_other: 'Done · {{count}} exercises',
     },
     de: {
-        steps: 'Schritte', step_plan: 'Plan', step_flow: 'Ablauf', step_day: 'Tag', step_exercises: 'Übungen',
+        tab_plan: 'Plan', tab_flow: 'Ablauf', tab_muscles: 'Muskeln', openMuscles_one: 'Muskeln, {{count}} noch nicht optimal', openMuscles_other: 'Muskeln, {{count}} noch nicht optimal',
+        exercisesTitle: 'Übungen', exercises_one: '{{count}} Übung', exercises_other: '{{count}} Übungen',
+        noWeekday: 'Ohne Wochentag', chooseUnits: '{{day}}, Training wählen: {{names}}',
+        makeDayToday: 'Tag {{number}} auf heute setzen', dayIsToday: 'Tag {{number}} ist heute', todayHint: 'Tippe auf die Zahl eines Tages, um ihn auf heute zu setzen.',
+        figure: 'Körper von vorn und hinten, gefärbt nach den Sätzen der Woche', bestOf: '{{best}} von {{all}}', musclesBest: 'Muskeln optimal',
+        advice: 'Vorschläge', weeklySets: 'Sätze pro Woche', beyondBest: '{{sets}} über optimal',
+        adviceAdd: '{{sets}} × {{reps}} in „{{day}}“', adviceLess: '{{from}} → {{to}} Sätze in „{{day}}“', adviceOut: 'Aus „{{day}}“ herausnehmen',
+        adviceLessFor: 'Weniger für {{muscles}}', adviceShorten: '{{name}} kürzen', adviceUndo: '{{name}} zurücknehmen',
         title: 'Trainingsplan', newPlan: 'Neuer Plan', newPlanName: 'Mein Plan', newDayName: 'Training {{number}}',
         days_one: '{{count}} Trainingstag', days_other: '{{count}} Trainingstage',
         moreAbout: 'Mehr zu {{name}}', copy: 'Kopieren', rename: 'Umbenennen', name: 'Name', copyName: '{{name}} (Kopie)',
         deletePlanTitle: 'Plan löschen?', deletePlanMessage: '„{{name}}“ wird mit allen Tagen gelöscht.',
         deleteDayTitle: 'Training löschen?', deleteDayMessage: '„{{name}}“ wird mit seinen Übungen gelöscht.',
-        weekdays: 'Wochentage', rhythm: 'Rhythmus', rest: 'Pause', today: 'Heute', next: 'und {{count}} weitere',
+        weekdays: 'Wochentage', rhythm: 'Rhythmus', rest: 'Pause', today: 'Heute',
         newTraining: 'Neues Training', chosen: '{{count}} von {{max}}', dayNumber: 'Tag {{number}}',
         limitHint: 'Pro Tag sind bis zu {{max}} Einheiten möglich. Sie erscheinen im Baum in dieser Reihenfolge.',
         addToDay: 'Einheit an Tag {{number}} hinzufügen', makeToday: 'Setzt es auf heute',

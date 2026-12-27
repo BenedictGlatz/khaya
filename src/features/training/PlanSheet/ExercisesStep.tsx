@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { buildCatalogue, planExercise, withoutLastOf } from '@core/training';
-import type { Exercise, PlannedExercise, StoredExercise } from '@core/training';
+import type { BodyPart, Exercise, PlannedExercise, SetsStatus, StoredExercise } from '@core/training';
 import IconButton from '@shared/IconButton';
 import { PlusIcon } from '@shared/icons';
 import { useTranslations } from '@i18n/useTranslations';
@@ -19,6 +19,8 @@ export interface ExercisesStepProps {
     catalogue: readonly Exercise[];
     /** The exercises of the training, and changing them. */
     exercises: readonly PlannedExercise[];
+    /** How well the plan trains each part of the body, with these exercises. */
+    statusOf: ReadonlyMap<BodyPart, SetsStatus>;
     onChange: (exercises: PlannedExercise[]) => void;
     /** Saves a new exercise; answers whether that worked. */
     onSaveExercise: (exercise: StoredExercise) => Promise<boolean>;
@@ -27,11 +29,11 @@ export interface ExercisesStepProps {
 }
 
 /**
- * The fourth step: adds exercises to the training, takes them out again, and makes new ones, which go into it at once.
+ * The exercises to add to a training, with what the plan still lacks at the top: adds them, takes them out again, and makes new ones, which go into it at once.
  * @param props - Component props, see {@link ExercisesStepProps}
  * @returns The page
  */
-const ExercisesStep = ({ catalogue, exercises, onChange, onSaveExercise, onDone }: ExercisesStepProps): ReactElement => {
+const ExercisesStep = ({ catalogue, exercises, statusOf, onChange, onSaveExercise, onDone }: ExercisesStepProps): ReactElement => {
     const { colors } = useTheme();
     const { t, language } = useTranslations(strings);
     const nameOf = usePlaceName();
@@ -55,7 +57,7 @@ const ExercisesStep = ({ catalogue, exercises, onChange, onSaveExercise, onDone 
             <StepPage
                 // Another tile starts at its top.
                 key={place ?? 'all'}
-                title={place ? nameOf(place) : t('step_exercises')}
+                title={place ? nameOf(place) : t('exercisesTitle')}
                 onBack={() => (place ? setPlace(null) : onDone())}
                 action={<IconButton onPress={() => setNewSport(sportOfPlace(place ?? 'other'))} accessibilityLabel={t('newExercise')} testID="exercise-new"><PlusIcon color={colors.text} size={20} strokeWidth={2.6} /></IconButton>}
                 footer={<DoneButton title={t('done', { count: exercises.length })} onPress={onDone} testID="exercises-done" />}
@@ -65,6 +67,7 @@ const ExercisesStep = ({ catalogue, exercises, onChange, onSaveExercise, onDone 
                     <ExerciseBrowser
                         catalogue={catalogue}
                         place={place}
+                        statusOf={statusOf}
                         onPlace={setPlace}
                         onNewSport={() => setNewSport('')}
                         picking={{

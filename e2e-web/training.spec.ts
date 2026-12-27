@@ -62,6 +62,8 @@ test('an example plan is added in the settings, and its days and exercises are c
     await settled(page.getByTestId('planned-butterfly'));
     await page.getByTestId('planned-butterfly').click();
     await page.getByTestId('planned-sets-more').click();
+    // No finger is as fast as a test: typed before the new number is drawn, one of the two changes would be lost.
+    await expect(page.getByTestId('planned-butterfly-summary')).toHaveText(/^4 ×/);
     await page.getByTestId('planned-reps').fill('12');
     await page.getByTestId('day-add-exercise').click();
     await page.getByTestId('exercise-search').fill('push-ups');
@@ -331,7 +333,7 @@ test('a plan runs as a rhythm: rest days, order, and the next training on Start 
     await openTab(page, 'training', 'screen-training');
     await openPlan(page, 'flow');
     await expect(page.getByTestId('rhythm-rest-4')).toContainText('Today');
-    await page.getByTestId('rhythm-1').click();
+    await page.getByTestId('rhythm-day-1').click();
     await expect(page.getByTestId('rhythm-1')).toContainText('Today');
     await closePlan(page);
 

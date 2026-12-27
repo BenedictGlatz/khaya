@@ -1,5 +1,5 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported (ADR 0009). */
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
@@ -7,12 +7,11 @@ import type { Gain, Workout } from '@core/training';
 import { WEEKDAY_KEYS } from '@core/utils/dates';
 import { weekdayOf } from '@core/utils/weekdays';
 import HapticTap, { withTapFeedback } from '@shared/HapticTap';
-import { useReducedMotion } from '@shared/useReducedMotion';
 import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { CARD_EDGE_WIDTH, CARD_RADIUS, cardSurface } from '@theme/surfaces';
-import { DONE_MOTION_MS, useSpotInWindow } from '../WorkoutDone';
+import { useSpotInWindow } from '../WorkoutDone';
 import type { WindowPoint } from '../WorkoutDone';
 import { HEART_PATH } from './heart';
 import TreeDayRow from './TreeDayRow';
@@ -20,17 +19,15 @@ import { Branch, Foliage, HoldingArm, Hole, PeekingChameleon, Trunk, Twig } from
 import TreePlayButton from './TreePlayButton';
 import strings from './TrainingTree.i18n';
 import { treeColors } from './treeColors';
-import { DAY_CHANGE_DELAY_MS, DAY_CHANGE_MS, TICK_MS, TICK_TO_NEXT_MS, dayChangeFrame, rollingLabel, tickFrame } from './treeMotion';
-import type { ChameleonReach } from './treeMotion';
+import { DAY_CHANGE_MS, dayChangeFrame, rollingLabel, tickFrame, untickFrame } from './treeMotion';
+import type { ChameleonReach, TickFrame } from './treeMotion';
 import { changedRows, nextRow } from './treeRows';
 import type { TreeRow } from './treeRows';
 import { FIRST_ROW_TOP, ROW_HEIGHT, TRUNKS, TRUNK_X } from './treeShapes';
-import { useMotionClock } from './useMotionClock';
+import { useTreeMotion } from './useTreeMotion';
 
 const OUT: ChameleonReach = { tail: 1, head: 1, arm: 1 };
 const CHECKBOX_SIZE = 48;
-// After a workout the page slides back first.
-const RETURN_DELAY_MS = 300;
 // The chameleon sits a little lower than the middle of its row.
 const CHAMELEON_DROP = 4;
 const middleOf = (place: number): number => FIRST_ROW_TOP + ROW_HEIGHT * (place + 0.5);
@@ -61,8 +58,6 @@ export interface TrainingTreeProps {
     onSpot?: (spot: WindowPoint) => void;
 }
 
-type TreeMotion = { is: 'dayChange' } | { is: 'tick'; key: string };
-
 /**
  * The tree on the Training tab: yesterday, today and the days after as rows along a trunk. Trainings to do are holes in it,
  * done ones branches: today's on the right in front, yesterday's on the left behind. The chameleon looks out beside the
@@ -74,29 +69,8 @@ const TrainingTree = ({ rows, rowsBefore, isShown, onDayChange, onToggle, onPlay
     const { colors, isDarkMode } = useTheme();
     const styles = createStyles(colors, isDarkMode);
     const { t, language } = useTranslations(strings);
-    const isReduced = useReducedMotion();
-    const { motion: running, play } = useMotionClock<TreeMotion>();
-    const motion = isReduced ? null : running;
-
-    useEffect(() => {
-        if (!rowsBefore || !isShown) return;
-        play({ is: 'dayChange' }, DAY_CHANGE_MS, DAY_CHANGE_DELAY_MS);
-        onDayChange();
-    // Once for each change of day, whatever else changes meanwhile.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- see above
-    }, [rowsBefore !== null && isShown]);
-
-    // A training done in the workout page since the tree was last seen gets its branch in front of the user, as one that is ticked here.
-    const doneBefore = useRef<readonly string[] | null>(null);
     const landingKey = doneWorkoutId === null ? undefined : rows.find(row => row.when === 'today' && row.workout?.id === doneWorkoutId)?.key;
-    useLayoutEffect(() => {
-        if (!isShown) return;
-        const done = rows.filter(row => row.when === 'today' && row.workout && !row.workout.quick).map(({ key }) => key);
-        // The one that "Done!" shrinks into counts as new also when the tree was not seen before, as after a start from Start.
-        const added = done.find(key => (doneBefore.current ? !doneBefore.current.includes(key) : key === landingKey));
-        doneBefore.current = done;
-        if (added && !rowsBefore && !isReduced) play({ is: 'tick', key: added }, nextRow(rows) < 0 ? TICK_MS : TICK_TO_NEXT_MS, landingKey ? DONE_MOTION_MS.land : RETURN_DELAY_MS);
-    }, [rows, rowsBefore, isShown, isReduced, play, landingKey]);
+    const { motion, isReduced, tick: playTick } = useTreeMotion({ rows, rowsBefore, isShown, onDayChange, landingKey });
 
     const card = useRef<View>(null);
     const landingPlace = isShown ? -1 : rows.findIndex(({ key }) => key === landingKey);
@@ -110,8 +84,10 @@ const TrainingTree = ({ rows, rowsBefore, isShown, onDayChange, onToggle, onPlay
     const change = changeMs === null || !kept ? null : changedRows(kept, rows);
     const units = change?.gone.length ?? 0;
     const day = dayChangeFrame(change ? changeMs ?? 0 : DAY_CHANGE_MS, units);
-    const tickedKey = motion?.kind.is === 'tick' ? motion.kind.key : null;
-    const tick = motion && tickedKey ? tickFrame(motion.ms) : null;
+    // A training just ticked, or taken back: then its row has no workout any more, but its branch is still there for a moment.
+    const taken = motion?.kind.is === 'untick' ? motion.kind : null;
+    const tickedKey = taken?.key ?? (motion?.kind.is === 'tick' ? motion.kind.key : null);
+    const tick: TickFrame | null = motion && tickedKey ? taken ? untickFrame(motion.ms, taken.start) : tickFrame(motion.ms) : null;
 
     const next = nextRow(rows);
     const paint = { tree: treeColors(isDarkMode), accent: colors.primary };
@@ -127,17 +103,23 @@ const TrainingTree = ({ rows, rowsBefore, isShown, onDayChange, onToggle, onPlay
     const labelOf = (row: TreeRow, tomorrow = firstAhead): string => (row.date === tomorrow ? t('tomorrow') : whenOf(row));
     const nameOf = (row: TreeRow): string => row.name ?? t('restDay');
     const detailOf = (row: TreeRow): { text: string; figure: string; opacity: number } | undefined => {
-        const gain = row.when === 'today' && row.workout && !change ? gainOf?.(row.workout) : null;
+        const workout = row.workout ?? (row.key === taken?.key ? taken.workout : null);
+        const gain = row.when === 'today' && workout && !change ? gainOf?.(workout) : null;
         if (!gain) return undefined;
         const figure = gain.by === 'kg' ? t('gainKg', { amount: gain.amount.toLocaleString(language, { maximumFractionDigits: 2 }) }) : t('gainReps', { count: gain.amount });
         return { text: gain.name, figure, opacity: tick && row.key === tickedKey ? tick.leaves : 1 };
     };
-    const isBranch = (row: TreeRow): boolean => row.workout !== null && row.when !== 'ahead';
+    const isBranch = (row: TreeRow): boolean => (row.workout !== null && row.when !== 'ahead') || row.key === taken?.key;
+    // How far the branch under a name has grown: today's, and that of the day that goes, while it turns away.
+    const grownOf = (row: TreeRow, wasToday: boolean): number => {
+        if (!isBranch(row)) return 0;
+        if (row.when === 'yesterday') return wasToday ? 1 - day.name : 0;
+        return tick && row.key === tickedKey ? tick.branch : 1;
+    };
 
     const toggle = (row: TreeRow): void => {
-        if (!row.workout && row.when === 'today' && !isReduced) {
-            const isLast = rows.filter(other => other.when === 'today' && !other.workout).length === 1;
-            play({ is: 'tick', key: row.key }, isLast ? TICK_MS : TICK_TO_NEXT_MS);
+        if (!row.workout && row.when === 'today') {
+            playTick(row.key);
         }
         onToggle(row);
     };
@@ -145,9 +127,12 @@ const TrainingTree = ({ rows, rowsBefore, isShown, onDayChange, onToggle, onPlay
     const chameleonAt = (place: number, reach: ChameleonReach, mood: 'awake' | 'asleep' | 'happy') => ({ y: middleOf(place) + CHAMELEON_DROP, reach, mood, accent: colors.primary });
     const tickedPlace = rows.findIndex(row => row.key === tickedKey);
     const restsToday = rows[next]?.day === null;
-    const seats = tick && tickedPlace >= 0
-        ? [chameleonAt(tickedPlace, tick.here, 'happy'), ...(next >= 0 ? [chameleonAt(next, tick.next, 'awake')] : [])]
-        : next >= 0 ? [chameleonAt(next, change ? day.chameleon : OUT, restsToday ? 'asleep' : 'awake')] : [];
+    // The other training to do, where it goes to or comes from. Is that the one above, it sits there anyway and stays.
+    const other = rows.findIndex(row => row.when === 'today' && !row.workout && row.key !== tickedKey);
+    const staysPut = tick !== null && other >= 0 && other < tickedPlace;
+    const seats = tick && tickedPlace >= 0 && !staysPut
+        ? [chameleonAt(tickedPlace, tick.here, taken ? 'awake' : 'happy'), ...(other >= 0 ? [chameleonAt(other, tick.next, 'awake')] : [])]
+        : next >= 0 ? [chameleonAt(next, change ? day.chameleon : OUT, tick && !taken ? 'happy' : restsToday ? 'asleep' : 'awake')] : [];
     // Only one of them is out at a time; the clips inside have fixed names.
     const seat = seats.find(({ reach }) => reach.tail > 0 || reach.head > 0);
 
@@ -184,7 +169,7 @@ const TrainingTree = ({ rows, rowsBefore, isShown, onDayChange, onToggle, onPlay
         if (row.when !== 'today' || row.workout) return undefined;
         const isOpen = row.day !== null && row.day.id === openDayId;
         const label = row.day === null ? t('trainAnyway') : t(isOpen ? 'goOn' : 'start', { name: nameOf(row) });
-        return <TreePlayButton isMain={index === next && row.day !== null} label={label} onPress={() => onPlay(row)} arrival={change ? day.button : 1} testID={`tree-play-${index}`} />;
+        return <TreePlayButton isMain={index === next && row.day !== null} label={label} onPress={() => onPlay(row)} arrival={change ? day.button : tick && row.key === tickedKey ? 1 - tick.branch : 1} testID={`tree-play-${index}`} />;
     };
 
     return (
@@ -194,7 +179,7 @@ const TrainingTree = ({ rows, rowsBefore, isShown, onDayChange, onToggle, onPlay
                     <Svg width="100%" height={trunk.height}>
                         {seat ? <PeekingChameleon {...seat} /> : null}
                         {tick ? tick.hearts.map((heart, index) => (
-                            <G key={index} transform={`translate(${heart.x} ${(middleOf(tickedPlace) + heart.y).toFixed(2)}) scale(${heart.scale.toFixed(3)})`} opacity={heart.opacity}>
+                            <G key={index} transform={`translate(${heart.x} ${(middleOf(staysPut ? other : tickedPlace) + heart.y).toFixed(2)}) scale(${heart.scale.toFixed(3)})`} opacity={heart.opacity}>
                                 <Path d={HEART_PATH} fill={colors.protein} />
                             </G>
                         )) : null}
@@ -212,6 +197,7 @@ const TrainingTree = ({ rows, rowsBefore, isShown, onDayChange, onToggle, onPlay
                         top={FIRST_ROW_TOP + placeNow(index - units) * ROW_HEIGHT}
                         emphasis={index === 0 ? 0 : 1}
                         isQuiet={index === 0}
+                        grown={index > 0 && isBranch(row) ? 1 : 0}
                         label={t(index === 0 ? 'yesterday' : 'today')}
                         opacity={day.gone}
                         accessibilityLabel=""
@@ -232,6 +218,7 @@ const TrainingTree = ({ rows, rowsBefore, isShown, onDayChange, onToggle, onPlay
                             top={FIRST_ROW_TOP + placeNow(index) * ROW_HEIGHT}
                             emphasis={emphasis}
                             isQuiet={row.name === null || row.when === 'yesterday'}
+                            grown={grownOf(row, before?.when === 'today')}
                             detail={detailOf(row)}
                             label={label}
                             button={button}

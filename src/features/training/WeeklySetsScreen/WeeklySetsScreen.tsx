@@ -4,7 +4,7 @@ import type { ReactElement } from 'react';
 import { Linking, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TOP_FADE_HEIGHT } from '@core/constants';
-import { aimsOf, isOptionalPart, weeklySets } from '@core/training';
+import { aimsOf, isOptionalPart, statusOfSets, weeklySets } from '@core/training';
 import type { BodyPart, Muscle, MuscleShares } from '@core/training';
 import { messageAlert } from '@core/utils/confirmAlert';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
@@ -23,14 +23,11 @@ import type { ThemeColors } from '@theme/colors';
 import { PAGE_PADDING } from '@theme/surfaces';
 import { TEXT } from '@theme/typography';
 import MuscleSheet from '../MuscleSheet';
-import StatusFill from '../StatusFill';
+import StatusLegend from '../StatusLegend';
 import { useTraining } from '../useTraining';
 import PartDetails from './PartDetails';
 import PartRow from './PartRow';
 import strings from './WeeklySetsScreen.i18n';
-
-const DOT = 18;
-const LEGEND = ['low', 'trained', 'best'] as const;
 
 /**
  * How many sets each body part gets in a week of the plan, opened from the figure on the Training tab. A tap on a part shows its
@@ -77,14 +74,7 @@ const WeeklySetsScreen = ({ navigation }: RootScreenProps<'WeeklySets'>): ReactE
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
             <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
                 <ScreenHeader title={t('title')} leading={<BackButton onPress={() => navigation.goBack()} testID="weekly-sets-leave" />} />
-                <View style={styles.legend}>
-                    {LEGEND.map(status => (
-                        <View key={status} style={styles.meaning}>
-                            <StatusFill status={status} width={DOT} height={DOT} />
-                            <Text style={styles.meaningText}>{t(status)}</Text>
-                        </View>
-                    ))}
-                </View>
+                <StatusLegend isRow shown={parts.map(count => statusOfSets(count, aimsOf(count.part, level, focuses[count.part])))} />
                 {parts.length > 0 ? (
                     <Card style={styles.card} testID="weekly-sets">
                         {parts.map((count, index) => {
@@ -142,9 +132,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     // Starts the screen below the fade under the status bar (TopFade).
     container: { flex: 1, paddingTop: TOP_FADE_HEIGHT, backgroundColor: colors.background },
     content: { paddingHorizontal: PAGE_PADDING, paddingTop: 16, paddingBottom: 24, gap: 16 },
-    legend: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 4 },
-    meaning: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    meaningText: { ...TEXT.link, color: colors.text },
     card: { paddingHorizontal: 16, paddingVertical: 2 },
     divided: { borderTopWidth: 1.5, borderTopColor: colors.line },
     sources: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8 },

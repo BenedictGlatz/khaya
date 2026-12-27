@@ -1,6 +1,6 @@
 // Where each exercise is found: behind a tile, and there under a heading (#511).
-import { DEFAULT_SPORT, MUSCLES, STRETCH_AREAS, mainMuscleOf, sportsOf } from '@core/training';
-import type { Exercise, Muscle, MuscleGroup, StretchArea } from '@core/training';
+import { DEFAULT_SPORT, MUSCLES, MUSCLES_OF_GROUP, MUSCLES_OF_PART, STRETCH_AREAS, isOptionalPart, mainMuscleOf, sportsOf } from '@core/training';
+import type { BodyPart, Exercise, Muscle, MuscleGroup, SetsStatus, StretchArea } from '@core/training';
 import { GROUPS_OF_AREA, MUSCLE_AREAS } from '../MuscleThumb';
 import type { MuscleArea } from '../MuscleThumb';
 
@@ -27,6 +27,27 @@ const areaOfGroup = (group: MuscleGroup): MuscleArea => MUSCLE_AREAS.find(area =
 export const placeOf = ({ sport, group }: Pick<Exercise, 'sport' | 'group'>): ExercisePlace => {
     if (sport !== DEFAULT_SPORT) return `${SPORT_PREFIX}${sport}` as ExercisePlace;
     return group === 'other' ? 'other' : areaOfGroup(group);
+};
+
+/**
+ * The body parts an area of the body has.
+ * @param area - The area
+ * @returns Its parts, without the optional ones, whose status is only that they are trained or not
+ */
+const partsOfArea = (area: MuscleArea): BodyPart[] => {
+    const muscles = GROUPS_OF_AREA[area].flatMap(group => MUSCLES_OF_GROUP[group]);
+    return (Object.keys(MUSCLES_OF_PART) as BodyPart[]).filter(part => !isOptionalPart(part) && MUSCLES_OF_PART[part].every(muscle => muscles.includes(muscle)));
+};
+
+/**
+ * The parts of an area that still need sets, those with too few first.
+ * @param area - The area
+ * @param statusOf - How well each body part is trained
+ * @returns The parts; empty when the area has enough
+ */
+export const needsOf = (area: MuscleArea, statusOf: ReadonlyMap<BodyPart, SetsStatus>): BodyPart[] => {
+    const parts = partsOfArea(area);
+    return [...parts.filter(part => statusOf.get(part) === 'low'), ...parts.filter(part => statusOf.get(part) === 'trained')];
 };
 
 /**

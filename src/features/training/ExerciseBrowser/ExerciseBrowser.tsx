@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import type { Exercise } from '@core/training';
+import type { BodyPart, Exercise, SetsStatus } from '@core/training';
 import { matchesSearch } from '@core/utils/search';
 import Card from '@shared/Card';
 import SearchField from '@shared/SearchField';
@@ -14,12 +14,13 @@ import type { ThemeColors } from '@theme/colors';
 import { LIST_ITEM_RADIUS, SMALL_EDGE_WIDTH } from '@theme/surfaces';
 import { TEXT } from '@theme/typography';
 import { MUSCLE_AREAS } from '../MuscleThumb';
+import type { MuscleArea } from '../MuscleThumb';
 import { useTrainingWords } from '../useTrainingWords';
 import ExerciseLine from './ExerciseLine';
 import type { ExercisePicking } from './ExerciseLine';
 import ExerciseSections from './ExerciseSections';
 import ExerciseTile from './ExerciseTile';
-import { otherPlaces, placeOf } from './exercisePlaces';
+import { needsOf, otherPlaces, placeOf } from './exercisePlaces';
 import type { ExercisePlace } from './exercisePlaces';
 import { usePlaceName } from './usePlaceName';
 import strings from './ExerciseBrowser.i18n';
@@ -36,6 +37,8 @@ export interface ExerciseBrowserProps {
     onNewSport: () => void;
     /** Adds exercises to a training; left out, a tap opens an exercise with `onOpen`. */
     picking?: ExercisePicking;
+    /** How well the plan trains each part of the body: the tiles are coloured by it, and those that still need something come first. */
+    statusOf?: ReadonlyMap<BodyPart, SetsStatus>;
     onOpen?: (exercise: Exercise) => void;
 }
 
@@ -45,7 +48,7 @@ export interface ExerciseBrowserProps {
  * @param props - Component props, see {@link ExerciseBrowserProps}
  * @returns The content of the page, to be put into its scroll view
  */
-const ExerciseBrowser = ({ catalogue, place, onPlace, onNewSport, picking, onOpen }: ExerciseBrowserProps): ReactElement => {
+const ExerciseBrowser = ({ catalogue, place, onPlace, onNewSport, picking, statusOf, onOpen }: ExerciseBrowserProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t, language } = useTranslations(strings);
@@ -73,11 +76,18 @@ const ExerciseBrowser = ({ catalogue, place, onPlace, onNewSport, picking, onOpe
                 </View>
             );
         });
-    const renderTile = (of: ExercisePlace): ReactElement => {
+    const renderTile = (of: ExercisePlace, needs?: readonly BodyPart[]): ReactElement => {
         const exercises = behind(of);
         const planned = picking ? exercises.reduce((sum, exercise) => sum + picking.timesPlanned(exercise), 0) : 0;
-        return <ExerciseTile key={of} place={of} name={nameOf(of)} count={exercises.length} planned={planned} plannedLabel={t('planned', { count: planned })} onPress={() => onPlace(of)} />;
+        return <ExerciseTile key={of} place={of} name={nameOf(of)} count={exercises.length} planned={planned} plannedLabel={t('planned', { count: planned })} statusOf={needs ? statusOf : undefined} needs={needs} onPress={() => onPlace(of)} />;
     };
+    const renderAreas = (title: string, areas: readonly MuscleArea[]): ReactElement | null => (areas.length === 0 ? null : (
+        <View style={styles.section}>
+            <SectionHeader title={title} />
+            {renderGrid(areas.map(area => renderTile(area, statusOf && needsOf(area, statusOf))))}
+        </View>
+    ));
+    const needsSets = (area: MuscleArea): boolean => statusOf !== undefined && needsOf(area, statusOf).length > 0;
     const renderContent = (): ReactElement => {
         if (found.length === 0) return <Text style={styles.noMatch}>{t('noMatch')}</Text>;
         if (place) return <ExerciseSections key={place} exercises={found} isSearching={isSearching} picking={picking} onOpen={onOpen} />;
@@ -96,13 +106,11 @@ const ExerciseBrowser = ({ catalogue, place, onPlace, onNewSport, picking, onOpe
         );
         return (
             <>
-                <View style={styles.section}>
-                    <SectionHeader title={words.sport('strength')} />
-                    {renderGrid(MUSCLE_AREAS.map(renderTile))}
-                </View>
+                {renderAreas(t('stillMissing'), MUSCLE_AREAS.filter(needsSets))}
+                {renderAreas(statusOf ? t('enough') : words.sport('strength'), MUSCLE_AREAS.filter(area => !needsSets(area)))}
                 <View style={styles.section}>
                     <SectionHeader title={t('otherSports')} />
-                    {renderGrid([...otherPlaces(catalogue, language).map(renderTile), newSport])}
+                    {renderGrid([...otherPlaces(catalogue, language).map(other => renderTile(other)), newSport])}
                 </View>
             </>
         );

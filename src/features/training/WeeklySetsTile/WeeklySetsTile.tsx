@@ -9,13 +9,11 @@ import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
-import StatusFill from '../StatusFill';
+import StatusLegend from '../StatusLegend';
 import BodyFigures from './BodyFigures';
 import strings from './WeeklySetsTile.i18n';
 
 const FIGURES_WIDTH = 172;
-const DOT = 18;
-const EXPLAINED = ['best', 'trained', 'low'] as const;
 
 /** Props of {@link WeeklySetsTile}. */
 export interface WeeklySetsTileProps {
@@ -42,14 +40,7 @@ const WeeklySetsTile = ({ statusOf, onPress }: WeeklySetsTileProps): ReactElemen
             </View>
             <View style={styles.content}>
                 <BodyFigures statusOf={statusOf} width={FIGURES_WIDTH} label={t('picture')} />
-                <View style={styles.legend}>
-                    {EXPLAINED.map(status => (
-                        <View key={status} style={styles.entry}>
-                            <StatusFill status={status} width={DOT} height={DOT} />
-                            <Text style={styles.meaning}>{t(status)}</Text>
-                        </View>
-                    ))}
-                </View>
+                <StatusLegend shown={statusOf.values()} />
             </View>
         </Card>
     );
@@ -59,10 +50,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     card: { paddingHorizontal: 14, paddingTop: 14, paddingBottom: 18, gap: 10 },
     header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     title: { ...TEXT.section, fontSize: 20, lineHeight: 24, color: colors.text },
-    content: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 2, paddingRight: 10 },
-    legend: { gap: 16 },
-    entry: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    meaning: { ...TEXT.link, color: colors.text },
+    content: { flexDirection: 'row', alignItems: 'center', gap: 22, paddingLeft: 2 },
 });
 
 export default WeeklySetsTile;

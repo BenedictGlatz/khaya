@@ -23,7 +23,7 @@ a distance; and every tap is one with sweaty hands.
 - **When the pause is over it just disappears.** There is no message and nothing to confirm: a sound, and the button of the
   next set turns to the accent and lights up once. The sound is a further exception to [ADR 0047](0047-sounds-and-haptics-only-confirm.md), for the
   same reason as the timer's.
-- **After the last set the workout ends by itself.** "Done!" lies over the whole app for about two seconds
+- **After the last set the workout ends by itself.** "Done!" lies over the whole app for a few seconds
   (`WorkoutDoneHost`, mounted in `App.tsx`): a circle grows out of the last tick, the chameleon leaps among flying leaves, and
   the circle shrinks into the hole in the tree out of which the branch grows, with what was lifted more than last time. A tap
   skips it, its arrow goes back to the workout. The page is changed behind it, and the tree says where the circle has to go;

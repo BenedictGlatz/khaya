@@ -14,10 +14,11 @@ export const STEP_PADDING = 15;
 
 /** Props of {@link StepPage}. */
 export interface StepPageProps {
-    title: string;
+    /** Left out with the heading on a page whose tab says it all: then there is no header. */
+    title?: string;
     /** In place of the title, such as the field that renames it. */
     heading?: ReactNode;
-    /** Goes one step back; left out on the first step. */
+    /** Goes back to where it was opened from; left out on the page of a tab. */
     onBack?: () => void;
     /** The button on the right of the title. */
     action?: ReactNode;
@@ -30,7 +31,7 @@ export interface StepPageProps {
 }
 
 /**
- * One step of the sheet: its title between the back arrow and a button, the content below, and buttons at the lower edge.
+ * One page of the sheet: its title between the back arrow and a button, the content below, and buttons at the lower edge.
  * @param props - Component props, see {@link StepPageProps}
  * @returns The page
  */
@@ -39,11 +40,13 @@ const StepPage = ({ title, heading, onBack, action, children, footer, canScroll 
     const styles = createStyles(colors);
     return (
         <View style={styles.page} testID={testID}>
-            <View style={styles.header}>
-                {onBack ? <BackButton onPress={onBack} testID="plan-back" /> : null}
-                {heading ?? <Text style={styles.title} accessibilityRole="header" numberOfLines={1} testID="plan-title">{title}</Text>}
-                {action}
-            </View>
+            {title !== undefined || heading ? (
+                <View style={styles.header}>
+                    {onBack ? <BackButton onPress={onBack} testID="plan-back" /> : null}
+                    {heading ?? <Text style={styles.title} accessibilityRole="header" numberOfLines={1} testID="plan-title">{title}</Text>}
+                    {action}
+                </View>
+            ) : null}
             <ScrollView
                 style={styles.page}
                 contentContainerStyle={{ paddingBottom: footer ? FADE_FOOTER_CLEARANCE : MIN_TOUCH_TARGET }}

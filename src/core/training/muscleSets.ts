@@ -1,4 +1,5 @@
 // Where the weekly sets of one muscle come from, and changing them right there (#513).
+import { setsBeyond } from './bestSets';
 import type { SetAims } from './bestSets';
 import type { Exercise } from './exerciseCatalogue';
 import { timesPerWeek } from './schedule';
@@ -84,7 +85,7 @@ export interface BarPiece {
  * The bar of a body part in up to three pieces: to the minimum, on to the start of the best range, and that range.
  * @param sets - Its weekly sets, drop sets included
  * @param aims - Its minimum and best range
- * @returns The pieces, without empty ones, and the whole sets beyond the range
+ * @returns The pieces, without empty ones, and the sets beyond the range
  */
 export const setsBar = (sets: number, { minimum, best }: SetAims): { pieces: BarPiece[]; beyond: number } => {
     const limits = [0, minimum, best.min, best.max];
@@ -93,5 +94,5 @@ export const setsBar = (sets: number, { minimum, best }: SetAims): { pieces: Bar
         const size = end - start;
         return { sets: size, filled: size > 0 ? Math.min(1, Math.max(0, (sets - start) / size)) : 0 };
     });
-    return { pieces: pieces.filter(piece => piece.sets > 0), beyond: Math.max(0, Math.round(sets - best.max)) };
+    return { pieces: pieces.filter(piece => piece.sets > 0), beyond: setsBeyond({ sets, drops: 0 }, best) };
 };

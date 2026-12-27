@@ -1,15 +1,14 @@
-import React from 'react';
+import React, { useId } from 'react';
 import type { ReactElement } from 'react';
-import Svg, { Defs, G, Path, Pattern, Rect } from 'react-native-svg';
+import Svg, { G, Path } from 'react-native-svg';
 import type { BodyPart, SetsStatus } from '@core/training';
 import { useTheme } from '@theme/ThemeContext';
+import MuscleStripes from './MuscleStripes';
 import { figureColors } from './figureColors';
 import { BACK_MUSCLES, BODY, FIGURE_BOX, FRONT_MUSCLES } from './figureShapes';
 
-// The room between the two figures, and the stripes of "too little".
+// The room between the two figures.
 const GAP = 8;
-const STRIPE = { every: 11, width: 4.5 } as const;
-const STRIPES_ID = 'weekly-sets-low';
 const TOTAL_WIDTH = 2 * FIGURE_BOX.width + GAP;
 
 /** Props of {@link BodyFigures}. */
@@ -28,10 +27,11 @@ export interface BodyFiguresProps {
  */
 const BodyFigures = ({ statusOf, width, label }: BodyFiguresProps): ReactElement => {
     const { colors, isDarkMode } = useTheme();
+    const stripes = `stripes-${useId().replace(/\W/g, '')}`;
     const paint = figureColors(colors, isDarkMode);
     const fillOf = (part: BodyPart): string => {
         const status = statusOf.get(part) ?? 'untrained';
-        return status === 'low' ? `url(#${STRIPES_ID})` : paint.muscle[status];
+        return status === 'low' ? `url(#${stripes})` : paint.muscle[status];
     };
     return (
         <Svg
@@ -41,12 +41,7 @@ const BodyFigures = ({ statusOf, width, label }: BodyFiguresProps): ReactElement
             accessibilityRole="image"
             accessibilityLabel={label}
         >
-            <Defs>
-                <Pattern id={STRIPES_ID} width={STRIPE.every} height={STRIPE.every} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                    <Rect width={STRIPE.every} height={STRIPE.every} fill={paint.low.fill} />
-                    <Rect width={STRIPE.width} height={STRIPE.every} fill={paint.low.stripe} />
-                </Pattern>
-            </Defs>
+            <MuscleStripes id={stripes} paint={paint} />
             {[FRONT_MUSCLES, BACK_MUSCLES].map((muscles, side) => (
                 <G key={side} transform={`translate(${side * (FIGURE_BOX.width + GAP)} 0)`}>
                     <Path d={BODY} fill={paint.body} />

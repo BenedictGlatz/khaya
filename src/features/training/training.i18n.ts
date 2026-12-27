@@ -8,6 +8,7 @@ export default defineTranslations('training', {
         sport_strength: 'Strength', sport_cardio: 'Cardio', sport_boxing: 'Boxing', sport_stretching: 'Stretching',
         minutes: '{{minutes}} min', seconds: '{{seconds}} s', km: '{{km}} km', bpm: '{{bpm}} bpm',
         // The body parts the weekly sets are counted for.
+        status_best: 'Optimal', status_trained: 'Trained', status_low: 'Too little', status_high: 'Potentially too\u00a0much',
         part_chest: 'Chest', part_back: 'Back', part_shoulders: 'Shoulders', part_biceps: 'Biceps', part_triceps: 'Triceps',
         part_forearms: 'Forearms', part_abs: 'Abs', part_quads: 'Quads', part_hamstrings: 'Hamstrings', part_glutes: 'Glutes', part_otherLegs: 'Other leg muscles',
         muscle_chest: 'Chest', muscle_abs: 'Abs', muscle_biceps: 'Biceps', muscle_brachialis: 'Brachialis', muscle_forearms: 'Forearms',
@@ -31,6 +32,7 @@ export default defineTranslations('training', {
         group_forearms: 'Unterarme', group_abs: 'Bauch', group_legs: 'Beine', group_other: 'Sonstiges',
         sport_strength: 'Kraft', sport_cardio: 'Cardio', sport_boxing: 'Boxen', sport_stretching: 'Dehnen',
         minutes: '{{minutes}} min', seconds: '{{seconds}} s', km: '{{km}} km', bpm: '{{bpm}} bpm',
+        status_best: 'Optimal', status_trained: 'Trainiert', status_low: 'Zu wenig', status_high: 'Potenziell zu\u00a0viel',
         part_chest: 'Brust', part_back: 'Rücken', part_shoulders: 'Schultern', part_biceps: 'Bizeps', part_triceps: 'Trizeps',
         part_forearms: 'Unterarme', part_abs: 'Bauch', part_quads: 'Quadrizeps', part_hamstrings: 'Beinbeuger', part_glutes: 'Gesäß', part_otherLegs: 'Sonstige Beinmuskeln',
         muscle_chest: 'Brust', muscle_abs: 'Bauch', muscle_biceps: 'Bizeps', muscle_brachialis: 'Brachialis', muscle_forearms: 'Unterarme',

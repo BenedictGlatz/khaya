@@ -4,14 +4,20 @@ import { Easing } from 'react-native';
 import { between, blend } from '../TrainingTree/treeMotion';
 
 const BURST = Easing.bezier(0.1, 0.8, 0.3, 1);
-const FALL = Easing.bezier(0.45, 0.05, 0.7, 0.7);
+// Out of the standstill at the top of its flight into an even fall.
+const FALL = Easing.bezier(0.4, 0, 0.8, 0.8);
 
 const COUNT = 34;
 const SEED = 5;
 const BURST_AT = 420;
 const BURST_MS = 620;
-const FALLEN_AT = 2500;
-const GONE_AT = 2750;
+// The leaves leave the picture one after the other, the last one just before the circle shrinks.
+const FIRST_OUT = 2650;
+const LAST_OUT = 3450;
+// So far below the edge that nothing of the largest is left.
+const BELOW_EDGE = 40;
+// They swing to and fro on their way down.
+const SWING_MS = 1500;
 
 /** One leaf, or one of the dots between them. Places are in points from the middle of the burst. */
 export interface ConfettiPiece {
@@ -19,9 +25,14 @@ export interface ConfettiPiece {
     /** Which of the colours it has, counted on and on. */
     color: number;
     start: number;
-    /** Where the burst takes it, and where it has fallen to. */
+    /** When it has sailed out of the picture. */
+    end: number;
+    /** Where the burst takes it, and how far to the side it drifts from there. */
     out: { x: number; y: number };
-    down: { x: number; y: number };
+    drift: number;
+    /** How far it swings, and where in its swing it begins, 0 to 1. */
+    swing: number;
+    swingFrom: number;
     /** In degrees, by the end of the burst. */
     turn: number;
     scale: number;
@@ -47,9 +58,12 @@ const draw = (): ConfettiPiece[] => {
             isDot: index % 4 === 0,
             color: index,
             start: BURST_AT + lot(0, 120),
+            end: lot(FIRST_OUT, LAST_OUT),
             out,
             // They drift apart, and leave the words free.
-            down: { x: out.x * 1.4 + lot(-24, 24), y: out.y + lot(120, 240) },
+            drift: out.x * 0.4 + lot(-24, 24),
+            swing: lot(6, 16),
+            swingFrom: lot(0, 1),
             turn: lot(-260, 260),
             scale: lot(0.75, 1.35),
         };
@@ -65,25 +79,25 @@ export interface ConfettiFrame {
     y: number;
     turn: number;
     scale: number;
-    opacity: number;
 }
 
 /**
  * Where a piece is.
  * @param piece - The piece
  * @param ms - Milliseconds since "Done!" began
+ * @param bottom - The lower edge of the screen, from the middle of the burst
  * @returns See {@link ConfettiFrame}; null before it bursts out and after it is gone
  */
-export const confettiFrame = (piece: ConfettiPiece, ms: number): ConfettiFrame | null => {
-    const { start, out, down, turn, scale } = piece;
-    if (ms <= start || ms >= GONE_AT) return null;
+export const confettiFrame = (piece: ConfettiPiece, ms: number, bottom: number): ConfettiFrame | null => {
+    const { start, end, out, drift, swing, swingFrom, turn, scale } = piece;
+    if (ms <= start || ms >= end) return null;
     const flown = between(ms, start, start + BURST_MS, BURST);
-    const fallen = between(ms, start + BURST_MS, FALLEN_AT, FALL);
+    const fallen = between(ms, start + BURST_MS, end, FALL);
+    const swung = Math.sin(2 * Math.PI * (ms / SWING_MS + swingFrom)) * swing * Math.min(1, fallen * 5);
     return {
-        x: blend(out.x * flown, down.x, fallen),
-        y: blend(out.y * flown, down.y, fallen),
-        turn: turn * (flown + 0.9 * fallen),
+        x: out.x * flown + drift * fallen + swung,
+        y: blend(out.y * flown, bottom + BELOW_EDGE, fallen),
+        turn: turn * (flown + 1.3 * fallen),
         scale: scale * flown,
-        opacity: 1 - between(ms, FALLEN_AT, GONE_AT, Easing.linear),
     };
 };

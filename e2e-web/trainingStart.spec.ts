@@ -22,7 +22,7 @@ test('a day gets today as its weekday, and the card and the tile on Start start 
         .flatMap(split => split.days.flatMap(day => day.weekdays ?? []))).toEqual([today]);
     await testInfo.attach('weekday-menu', { body: await page.screenshot(), contentType: 'image/png' });
     await page.getByTestId('units-menu-close').click({ position: { x: 5, y: 5 } });
-    await page.getByTestId('plan-step-day').click();
+    await page.getByTestId(`weekday-${weekday}-1`).click();
     const name = await page.getByTestId('plan-title').innerText();
     await closePlan(page);
 

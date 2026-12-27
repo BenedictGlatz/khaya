@@ -1,5 +1,4 @@
-import {
-    AA_CONTRAST, MAX_ACCENT_HUE, accentName, applyAccent, clampHue, contrastRatio, deriveAccent, hslToHex, relativeLuminance, hueBetween } from './accent';
+import { AA_CONTRAST, MAX_ACCENT_HUE, accentName, applyAccent, clampHue, contrastRatio, deriveAccent, hslToHex, hueBetween, hueOf, relativeLuminance } from './accent';
 import { darkTheme, lightTheme } from './colors';
 
 describe('hslToHex', () => {
@@ -90,5 +89,12 @@ describe('hueBetween (#435)', () => {
         // From lime to pink through yellow and red.
         expect(hueBetween(82, 330, 0.5)).toBe(26);
         expect(hueBetween(82, 330, 1)).toBe(330);
+    });
+});
+
+describe('hueOf', () => {
+    it('gives the hue a colour was made from', () => {
+        for (const hue of [0, 35, 82, 150, 220, 300]) expect(Math.round(hueOf(hslToHex(hue, 70, 50)))).toBe(hue);
+        expect(hueOf('#808080')).toBe(0);
     });
 });

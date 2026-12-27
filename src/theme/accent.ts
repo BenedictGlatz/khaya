@@ -59,6 +59,20 @@ const channelsOf = (hex: string): [number, number, number] => {
 };
 
 /**
+ * The hue of a colour.
+ * @param hex - The colour as #rrggbb
+ * @returns Its hue in degrees, from 0 up to 360; 0 for a grey
+ */
+export const hueOf = (hex: string): number => {
+    const [red, green, blue] = channelsOf(hex);
+    const most = Math.max(red, green, blue);
+    const range = most - Math.min(red, green, blue);
+    if (range === 0) return 0;
+    const sixths = most === red ? (green - blue) / range : most === green ? 2 + (blue - red) / range : 4 + (red - green) / range;
+    return (sixths * 60 + 360) % 360;
+};
+
+/**
  * The relative luminance of a colour, as WCAG defines it.
  * @param hex - The colour as #rrggbb
  * @returns The luminance, 0 (black) to 1 (white)

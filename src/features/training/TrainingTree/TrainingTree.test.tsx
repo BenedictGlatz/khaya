@@ -67,6 +67,19 @@ describe('TrainingTree', () => {
         expect(screen.getByText('Cable rows')).toBeTruthy();
     });
 
+    it('takes the branch back in front of the user, with what it said', () => {
+        const boxed: Workout = { ...done, id: 'w2', date: TUESDAY, dayId: 'box', dayName: 'Boxing' };
+        const gainOf = (): Gain => ({ name: 'Cable rows', by: 'kg', amount: 2.5 });
+        const props = show({ rows: treeRows({ ...source, workouts: [done, boxed] }, TUESDAY), gainOf });
+        expect(screen.getByTestId('tree-gain')).toHaveStyle({ opacity: 1 });
+        screen.rerender(<ThemeProvider><TrainingTree {...props} rows={today} /></ThemeProvider>);
+        // Folding, not gone at once.
+        expect(screen.getByTestId('tree-gain')).toBeTruthy();
+        act(() => { jest.advanceTimersByTime(1000); });
+        expect(screen.queryByTestId('tree-gain')).toBeNull();
+        expect(screen.getByTestId('tree-play-1')).toBeTruthy();
+    });
+
     it('waits under "Done!" with the branch, also when it was not seen before', () => {
         const boxed: Workout = { ...done, id: 'w2', date: TUESDAY, dayId: 'box', dayName: 'Boxing' };
         const rows = treeRows({ ...source, workouts: [done, boxed] }, TUESDAY);

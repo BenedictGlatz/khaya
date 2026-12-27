@@ -48,8 +48,8 @@ describe('setsBar', () => {
     });
 
     it('tells how far it goes beyond the best range', () => {
-        expect(setsBar(39.1, aims)).toMatchObject({ pieces: [{ filled: 1 }, { filled: 1 }, { filled: 1 }], beyond: 19 });
-        expect(setsBar(20.3, aims).beyond).toBe(0);
+        expect(setsBar(39.1, aims)).toMatchObject({ pieces: [{ filled: 1 }, { filled: 1 }, { filled: 1 }], beyond: 19.1 });
+        expect(setsBar(20, aims).beyond).toBe(0);
     });
 
     it('leaves out the middle where the best range starts at the minimum', () => {

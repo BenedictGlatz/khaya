@@ -2,7 +2,7 @@
 import React from 'react';
 import type { ReactElement } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import type { StretchArea } from '@core/training';
+import type { BodyPart, SetsStatus, StretchArea } from '@core/training';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
@@ -28,6 +28,9 @@ export interface ExercisePictureProps {
     stretchArea?: StretchArea;
     /** Wide for a tile, in a square frame for an exercise in a list, small and quiet for one that is done in a workout. */
     shape: 'tile' | 'row' | 'done';
+    /** Colours the muscles by how well they are trained, and whether they are shown from behind; see `MuscleThumb`. */
+    statusOf?: ReadonlyMap<BodyPart, SetsStatus>;
+    isBack?: boolean;
 }
 
 /**
@@ -36,7 +39,7 @@ export interface ExercisePictureProps {
  * @param props - Component props, see {@link ExercisePictureProps}
  * @returns The picture, for the eye only
  */
-const ExercisePicture = ({ place, stretchArea, shape }: ExercisePictureProps): ReactElement => {
+const ExercisePicture = ({ place, stretchArea, shape, statusOf, isBack }: ExercisePictureProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const nameOf = usePlaceName();
@@ -46,7 +49,7 @@ const ExercisePicture = ({ place, stretchArea, shape }: ExercisePictureProps): R
     const size = ICON_SIZE[shape];
 
     const picture = area
-        ? <MuscleThumb area={area} shape={shape} />
+        ? <MuscleThumb area={area} shape={shape} statusOf={statusOf} isBack={isBack} />
         : Icon ? <Icon color={colors.textSecondary} size={size} /> : <Text style={styles.letter}>{letter}</Text>;
     return <View style={shape === 'tile' ? [styles.tile, area ? null : styles.left] : [styles.row, shape === 'done' ? styles.done : null]} aria-hidden>{picture}</View>;
 };

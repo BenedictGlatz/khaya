@@ -141,7 +141,7 @@ describe('WorkoutScreen', () => {
         await act(async () => { jest.advanceTimersByTime(1000); });
         expect(getByTestId('workout-done-detail')).toBeTruthy();
         expect(lastSaved()?.endedAt).toBeNull();
-        await act(async () => { jest.advanceTimersByTime(3000); });
+        await act(async () => { jest.advanceTimersByTime(4000); });
         expect(popTo).toHaveBeenCalledWith('Tabs', { screen: 'Training' });
         expect(lastSaved()?.endedAt).not.toBeNull();
         expect(lastSaved()?.exercises[0]?.sets).toHaveLength(2);
@@ -159,7 +159,7 @@ describe('WorkoutScreen', () => {
         expect(lastSaved()?.endedAt).toBeNull();
         // It ends on a tap, or with the next last set.
         fireEvent.press(getByTestId('workout-end'));
-        await act(async () => { jest.advanceTimersByTime(3000); });
+        await act(async () => { jest.advanceTimersByTime(4000); });
         expect(popTo).toHaveBeenCalledTimes(1);
         await act(async () => { jest.advanceTimersByTime(3000); });
     });
