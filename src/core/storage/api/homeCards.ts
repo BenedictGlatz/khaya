@@ -7,6 +7,7 @@ import type { CaffeineSettings } from '@core/calculations/caffeine';
 import { normalizeHomeCards } from '@core/utils/homeCards';
 import { normalizeUsualSauna } from '@core/utils/sauna';
 import type { SaunaSession } from '@core/utils/sauna';
+import { normalizeStepsGoal } from '@core/utils/steps';
 import { clampGlassesPerHour, clampWaterGoal } from '@core/utils/water';
 import { readWeekdays } from '@core/utils/weekdays';
 import type { HomeCards } from '@core/utils/homeCards';
@@ -23,6 +24,7 @@ const SAUNA_DAYS_SETTING_KEY = 'sauna_days';
 const SAUNA_WEEKDAYS_SETTING_KEY = 'sauna_weekdays';
 const USUAL_SAUNA_SETTING_KEY = 'sauna_usual';
 const CAFFEINE_SETTING_KEY = 'caffeine';
+const STEPS_GOAL_SETTING_KEY = 'steps_goal';
 
 /**
  * Load which cards Start shows, and in which order.
@@ -199,6 +201,35 @@ export const saveUsualSauna = async (session: SaunaSession): Promise<boolean> =>
         return await saveAppSettingToDB(USUAL_SAUNA_SETTING_KEY, normalizeUsualSauna(session));
     } catch (error) {
         logger.error('Error saving the usual sauna session:', error);
+        return false;
+    }
+};
+
+/**
+ * Load the daily steps goal (#542).
+ * @returns The goal, the default one until set
+ */
+export const loadStepsGoal = async (): Promise<number> => {
+    try {
+        await ensureDbInitialized();
+        return normalizeStepsGoal(await loadAppSettingFromDB<unknown>(STEPS_GOAL_SETTING_KEY));
+    } catch (error) {
+        logger.error('Error loading the steps goal:', error);
+        return normalizeStepsGoal(null);
+    }
+};
+
+/**
+ * Save the daily steps goal.
+ * @param steps - The goal
+ * @returns Success status
+ */
+export const saveStepsGoal = async (steps: number): Promise<boolean> => {
+    try {
+        await ensureDbInitialized();
+        return await saveAppSettingToDB(STEPS_GOAL_SETTING_KEY, normalizeStepsGoal(steps));
+    } catch (error) {
+        logger.error('Error saving the steps goal:', error);
         return false;
     }
 };

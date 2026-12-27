@@ -1,6 +1,6 @@
 import { loadAllDailyDataFromDB, saveDailyDataToDB } from '../database';
 import {
-    addCaffeineIntake, loadCaffeineIntakes, loadSaunaDay, loadSaunaSession, loadStressLevels, loadWaterGlasses, removeCaffeineIntake, saveSaunaDay, saveSaunaSession, saveStressLevel, saveWaterGlasses,
+    addCaffeineIntake, loadCaffeineIntakes, loadSaunaDay, loadSaunaSession, loadStepsDays, loadStressLevels, loadWaterGlasses, removeCaffeineIntake, saveSaunaDay, saveSaunaSession, saveStepsDay, saveStressLevel, saveWaterGlasses,
 } from './dailyData';
 
 jest.mock('../database', () => ({
@@ -23,6 +23,15 @@ describe('water per day', () => {
         jest.mocked(loadAllDailyDataFromDB).mockResolvedValue({ '2026-12-20': { mood: 'good' } });
         await saveWaterGlasses('2026-12-20', 3);
         expect(saveDailyDataToDB).toHaveBeenCalledWith('2026-12-20', { mood: 'good', waterGlasses: 3 });
+    });
+});
+
+describe('steps per day (#542)', () => {
+    it('are read with the cycling, and replace what the day had without touching the rest', async () => {
+        jest.mocked(loadAllDailyDataFromDB).mockResolvedValue({ '2026-12-20': { waterGlasses: 3, steps: 5200, cyclingMinutes: 20 } });
+        expect(await loadStepsDays(['2026-12-20', '2026-12-21'])).toEqual({ '2026-12-20': { steps: 5200, cyclingMinutes: 20 }, '2026-12-21': { steps: 0, cyclingMinutes: 0 } });
+        await saveStepsDay('2026-12-20', { steps: 6100, cyclingMinutes: 0 });
+        expect(saveDailyDataToDB).toHaveBeenLastCalledWith('2026-12-20', { waterGlasses: 3, steps: 6100 });
     });
 });
 

@@ -11,6 +11,8 @@ import { readActivityHours, readDayType } from '@core/calculations/activityWeek'
 import type { DayActivity } from '@core/calculations/activityWeek';
 import type { CaffeineIntake } from '@core/calculations/caffeine';
 import { toLocalISODate } from '@core/utils/dates';
+import { readStepsDay } from '@core/utils/steps';
+import type { StepsDay } from '@core/utils/steps';
 import { readStressLevel } from '@core/utils/stress';
 import type { StressLevel } from '@core/utils/stress';
 
@@ -167,6 +169,29 @@ export const saveStressLevel = async (dates: readonly ISODate[], level: StressLe
         saved = (await changeDay(date, { stressLevel: level })) && saved;
     }
     return saved;
+};
+
+// ==================== STEPS ====================
+
+/**
+ * What was walked and cycled on some days (#542), kept in the days' tracking data.
+ * @param dates - The days, as 'YYYY-MM-DD'
+ * @returns The steps and minutes of each of those days
+ */
+export const loadStepsDays = async (dates: readonly ISODate[]): Promise<Partial<Record<ISODate, StepsDay>>> => {
+    const allDays = await loadAllDailyData();
+    return Object.fromEntries(dates.map(date => [date, readStepsDay(allDays[date])]));
+};
+
+/**
+ * Notes what was walked and cycled on a day in place of what was noted before, keeping the day's other tracking data.
+ * @param date - Date in 'YYYY-MM-DD' format
+ * @param day - The steps and minutes of the whole day
+ * @returns Save result
+ */
+export const saveStepsDay = (date: ISODate, day: StepsDay): Promise<boolean> => {
+    const { steps, cyclingMinutes } = readStepsDay({ ...day });
+    return changeDay(date, { steps: steps || undefined, cyclingMinutes: cyclingMinutes || undefined });
 };
 
 // ==================== CAFFEINE ====================

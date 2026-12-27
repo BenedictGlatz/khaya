@@ -13,6 +13,8 @@ const THIN_HEIGHT = 6;
 export interface ProgressBarProps {
     /** How full the bar is, 0 to 1; more is shown as full. */
     progress: number;
+    /** A paler part right after the fill: more of the same made in another way, 0 to 1. */
+    also?: number;
     /** The fill's colour; the accent by default. */
     color?: string;
     /** A second, warning-coloured part after the fill: how far a target is overshot, 0 to 1. */
@@ -27,15 +29,17 @@ export interface ProgressBarProps {
  * @param props - Component props, see {@link ProgressBarProps}
  * @returns The bar
  */
-const ProgressBar = ({ progress, color, over = 0, size = 'thin', testID }: ProgressBarProps): ReactElement => {
+const ProgressBar = ({ progress, also = 0, color, over = 0, size = 'thin', testID }: ProgressBarProps): ReactElement => {
     const { colors } = useTheme();
     const height = size === 'thick' ? THICK_HEIGHT : THIN_HEIGHT;
     const styles = createStyles(colors, height);
     const filled = Math.max(0, Math.min(1, progress));
+    const alsoShare = Math.max(0, Math.min(1 - filled, also));
     const overShare = Math.max(0, Math.min(1, over));
     return (
         <View style={styles.track} testID={testID}>
             <View style={[styles.part, { width: `${filled * 100}%`, backgroundColor: color ?? colors.primary }]} />
+            {alsoShare > 0 ? <View style={[styles.part, styles.also, { width: `${alsoShare * 100}%` }]} /> : null}
             {overShare > 0 ? <View style={[styles.part, { width: `${overShare * 100}%`, backgroundColor: colors.warning }]} /> : null}
         </View>
     );
@@ -49,6 +53,10 @@ const createStyles = (colors: ThemeColors, height: number) => StyleSheet.create(
         borderRadius: height / 2,
         overflow: 'hidden',
         backgroundColor: colors.track,
+    },
+    also: {
+        backgroundColor: colors.primary,
+        opacity: 0.5,
     },
     part: {
         height: '100%',
