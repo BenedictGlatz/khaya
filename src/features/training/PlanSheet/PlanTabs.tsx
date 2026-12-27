@@ -9,6 +9,7 @@ import type { ThemeColors } from '@theme/colors';
 import { MIN_TOUCH_TARGET } from '@theme/surfaces';
 import { TEXT } from '@theme/typography';
 import { figureColors } from '../WeeklySetsTile/figureColors';
+import { IntroTarget } from '../PlanIntro';
 import { STEP_PADDING } from './StepPage';
 import strings from './PlanSheet.i18n';
 
@@ -44,10 +45,9 @@ const PlanTabs = ({ current, hasPlan, openMuscles, onTab }: PlanTabsProps): Reac
             {TABS.map(tab => {
                 const isCurrent = tab === current;
                 const badge = tab === 'muscles' && hasPlan && openMuscles > 0 ? openMuscles : null;
-                return (
+                const button = (
                     <Pressable
-                        key={tab}
-                        style={[styles.tab, tab === 'muscles' ? styles.wide : null, isCurrent ? styles.current : null]}
+                        style={[styles.tab, isCurrent ? styles.current : null]}
                         onPress={withTapFeedback(() => onTab(tab))}
                         disabled={tab !== 'plan' && !hasPlan}
                         accessibilityRole="tab"
@@ -64,6 +64,9 @@ const PlanTabs = ({ current, hasPlan, openMuscles, onTab }: PlanTabsProps): Reac
                         <HapticTap />
                     </Pressable>
                 );
+                return tab === 'muscles'
+                    ? <IntroTarget key={tab} name="muscles" style={styles.wide}>{button}</IntroTarget>
+                    : <View key={tab} style={styles.slot}>{button}</View>;
             })}
         </View>
     );
@@ -71,7 +74,8 @@ const PlanTabs = ({ current, hasPlan, openMuscles, onTab }: PlanTabsProps): Reac
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     strip: { flexDirection: 'row', marginHorizontal: STEP_PADDING, marginTop: 14, marginBottom: 6, padding: STRIP_PADDING, borderRadius: MIN_TOUCH_TARGET / 2 + STRIP_PADDING, backgroundColor: colors.background },
-    tab: { flex: 1, height: MIN_TOUCH_TARGET, borderRadius: MIN_TOUCH_TARGET / 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
+    slot: { flex: 1 },
+    tab: { height: MIN_TOUCH_TARGET, borderRadius: MIN_TOUCH_TARGET / 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
     // Room for its number.
     wide: { flex: 1.25 },
     current: { backgroundColor: colors.edge },

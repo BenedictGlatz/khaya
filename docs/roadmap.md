@@ -145,6 +145,8 @@ Fuel's own: no copied layouts, icons, colours or brand elements.
   [ADR 0069](adr/0069-a-running-workout-is-a-list-in-any-order.md)).
 - ✅ The training plan in three tabs, one of which says how well it covers each muscle and suggests what is missing (#534,
   [ADR 0070](adr/0070-plan-sheet-has-tabs-and-says-what-is-missing.md)).
+- ✅ The plan's days as keys, a rhythm that starts on a date, muscle colours at the exercises and an introduction to the first plan (#543,
+  [ADR 0071](adr/0071-a-day-is-a-key-and-a-rhythm-starts-on-a-date.md)).
 
 Done when: the owner is happy with the new look on the iPhone web app and Android, in light and
 dark mode.

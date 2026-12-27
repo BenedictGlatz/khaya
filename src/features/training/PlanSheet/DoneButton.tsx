@@ -18,7 +18,7 @@ export interface DoneButtonProps {
 const DoneButton = ({ title, onPress, testID }: DoneButtonProps): ReactElement => <Button title={title} onPress={onPress} style={styles.button} testID={testID} />;
 
 const styles = StyleSheet.create({
-    button: { flex: 1, minHeight: 52, borderRadius: 26 },
+    button: { flex: 1, minHeight: 52, borderRadius: 26, paddingHorizontal: 12 },
 });
 
 export default DoneButton;

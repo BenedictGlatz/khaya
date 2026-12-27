@@ -1,7 +1,8 @@
 import React, { useId } from 'react';
 import type { ReactElement } from 'react';
 import Svg, { G, Path } from 'react-native-svg';
-import type { BodyPart, MuscleGroup, SetsStatus, StretchArea } from '@core/training';
+import { MUSCLES_OF_PART } from '@core/training';
+import type { BodyPart, Muscle, MuscleGroup, SetsStatus, StretchArea } from '@core/training';
 import { useTheme } from '@theme/ThemeContext';
 import MuscleStripes from '../WeeklySetsTile/MuscleStripes';
 import { figureColors } from '../WeeklySetsTile/figureColors';
@@ -60,17 +61,42 @@ export const isFromBehind = (area: MuscleArea, parts: readonly BodyPart[]): bool
     return first !== undefined && behind.includes(first) && !PICTURES[area].lit.includes(first);
 };
 
-const HEIGHT = { tile: 70, row: 60, done: 44 } as const;
+// One muscle close up, for an exercise: as large as fits, and from behind where it is only seen there.
+const CLOSE_UPS: Readonly<Record<BodyPart, { crop: Crop; isBack?: true }>> = {
+    chest: { crop: [-36, 38, 72, 72] },
+    back: { crop: [-36, 40, 72, 72], isBack: true },
+    shoulders: { crop: [-10, 24, 68, 68] },
+    biceps: { crop: [-6, 34, 68, 68] },
+    triceps: { crop: [-6, 34, 68, 68], isBack: true },
+    forearms: { crop: [2, 72, 68, 68] },
+    abs: { crop: [-36, 62, 72, 72] },
+    quads: { crop: [-32, 110, 64, 64] },
+    hamstrings: { crop: [-32, 118, 64, 64], isBack: true },
+    glutes: { crop: [-30, 88, 60, 60], isBack: true },
+    otherLegs: { crop: [-32, 158, 64, 64] },
+};
+
+const closeUpOf = (muscle: Muscle): Picture | null => {
+    const part = (Object.keys(MUSCLES_OF_PART) as BodyPart[]).find(other => MUSCLES_OF_PART[other].includes(muscle));
+    if (!part) return null;
+    const { crop, isBack } = CLOSE_UPS[part];
+    // Of the shoulders the rear is behind.
+    return { lit: [part], tile: crop, row: crop, ...(isBack || muscle === 'rearDelts' ? { isBack: true as const } : {}) };
+};
+
+const HEIGHT = { tile: 70, row: 60, heading: 40, done: 44 } as const;
 
 /** Props of {@link MuscleThumb}. */
 export interface MuscleThumbProps {
     area: MuscleArea;
-    /** Wide for a tile of the library, square for an exercise in a list, small and without colour for one that is done. */
-    shape: 'tile' | 'row' | 'done';
+    /** Wide for a tile of the library, square for an exercise in a list or its heading, small and without colour for one that is done. */
+    shape: 'tile' | 'row' | 'heading' | 'done';
     /** How well its parts are trained, to colour them by; without it all of them are lit up. */
     statusOf?: ReadonlyMap<BodyPart, SetsStatus>;
     /** From behind, where the area has something there. */
     isBack?: boolean;
+    /** Shows only this muscle, close up, in place of the whole area. */
+    muscle?: Muscle;
 }
 
 /**
@@ -78,11 +104,11 @@ export interface MuscleThumbProps {
  * @param props - Component props, see {@link MuscleThumbProps}
  * @returns The picture
  */
-const MuscleThumb = ({ area, shape, statusOf, isBack = false }: MuscleThumbProps): ReactElement => {
+const MuscleThumb = ({ area, shape, statusOf, isBack = false, muscle }: MuscleThumbProps): ReactElement => {
     const { colors, isDarkMode } = useTheme();
     const paint = figureColors(colors, isDarkMode);
     const stripes = `stripes-${useId().replace(/\W/g, '')}`;
-    const picture = (isBack ? FROM_BEHIND[area] : undefined) ?? PICTURES[area];
+    const picture = (muscle && closeUpOf(muscle)) ?? (isBack ? FROM_BEHIND[area] : undefined) ?? PICTURES[area];
     const fillOf = (part: BodyPart): string => {
         if (shape === 'done' || !picture.lit.includes(part)) return paint.muscle.untrained;
         const status = statusOf ? statusOf.get(part) ?? 'untrained' : 'best';

@@ -13,6 +13,7 @@ import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
+import { IntroTarget } from '../PlanIntro';
 import { RhythmIcon } from '../TrainingIcons';
 import type { Training } from '../useTraining';
 import MoreMenu from './MoreMenu';
@@ -91,7 +92,7 @@ const PlanListStep = ({ training, orWarn, isInFront, onFlow }: PlanListStepProps
             title={t('title')}
             // No tick on the plus: it would hand the tap on a moment later, and the keyboard would stay closed.
             action={<IconButton onPress={() => add(createSplit(t('newPlanName'), null, day => day), training.addSplit)} accessibilityLabel={t('newPlan')} testID="plan-new"><PlusIcon color={colors.text} size={20} strokeWidth={2.6} /></IconButton>}
-            footer={active ? <>{flowButton(false)}{flowButton(true)}</> : undefined}
+            footer={active ? <IntroTarget name="flow" style={styles.flows}>{flowButton(false)}{flowButton(true)}</IntroTarget> : undefined}
             testID="plan-list"
         >
             <View style={styles.list}>
@@ -136,6 +137,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     words: { flex: 1 },
     name: { ...TEXT.listItem, color: colors.text },
     detail: { ...TEXT.secondary, color: colors.textSecondary },
+    flows: { flex: 1, flexDirection: 'row', gap: 12 },
     flow: { flex: 1, minHeight: 60, borderRadius: 30, paddingHorizontal: 8 },
     flowText: { fontSize: TEXT.listItem.fontSize },
 });

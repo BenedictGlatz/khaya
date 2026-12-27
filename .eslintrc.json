@@ -166,6 +166,7 @@
                 "src/**/*.test.tsx",
                 "server/**/*.test.ts",
                 "server/**/*.test-helper.ts",
+                "src/**/*.test-helper.tsx",
                 "e2e-web/**/*.spec.ts"
             ],
             "rules": {

@@ -4,7 +4,7 @@ import type { ReactElement } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { DRAG_LONG_PRESS_MS } from '@core/constants';
 import { measureOfEntry, toMinutes } from '@core/training';
-import type { Exercise, PlannedExercise } from '@core/training';
+import type { BodyPart, Exercise, PlannedExercise, SetsStatus } from '@core/training';
 import type { DragReorder } from '@shared/useDragReorder';
 import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
@@ -12,7 +12,7 @@ import type { ThemeColors } from '@theme/colors';
 import { LIST_ITEM_RADIUS, MIN_TOUCH_TARGET, SMALL_EDGE_WIDTH, listItemSurface } from '@theme/surfaces';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
 import DragGrip from '../DragGrip';
-import { placeOf } from '../ExerciseBrowser/exercisePlaces';
+import { muscleOf, placeOf } from '../ExerciseBrowser/exercisePlaces';
 import ExercisePicture from '../ExercisePicture';
 import { useTrainingWords } from '../useTrainingWords';
 import ExerciseFields from './ExerciseFields';
@@ -25,6 +25,8 @@ export interface PlannedExerciseCardProps {
     /** Its exercise, or undefined when that was deleted. */
     exercise: Exercise | undefined;
     name: string;
+    /** How well the plan trains each part of the body in a week: the picture of the exercise's muscle has that colour. */
+    statusOf: ReadonlyMap<BodyPart, SetsStatus>;
     /** Shows the fields to change it. */
     isOpen: boolean;
     onToggle: () => void;
@@ -40,12 +42,12 @@ export interface PlannedExerciseCardProps {
 }
 
 /**
- * An exercise of a training: the muscle it is for, its name and what is planned. A tap opens the fields to change it and to
+ * An exercise of a training: the muscle it is for in the colour of its week, its name and what is planned. A tap opens the fields to change it and to
  * take it out; the grip, or a long press, picks it up to drag it to another place.
  * @param props - Component props, see {@link PlannedExerciseCardProps}
  * @returns The card
  */
-const PlannedExerciseCard = ({ entry, exercise, name, isOpen, onToggle, onChange, index, drag, onPickUp, onMove, onRemove }: PlannedExerciseCardProps): ReactElement => {
+const PlannedExerciseCard = ({ entry, exercise, name, statusOf, isOpen, onToggle, onChange, index, drag, onPickUp, onMove, onRemove }: PlannedExerciseCardProps): ReactElement => {
     const { colors, isDarkMode } = useTheme();
     const styles = createStyles(colors, isDarkMode);
     const { t } = useTranslations(strings);
@@ -78,7 +80,7 @@ const PlannedExerciseCard = ({ entry, exercise, name, isOpen, onToggle, onChange
                     aria-expanded={isOpen}
                     testID={`planned-${entry.exerciseId}`}
                 >
-                    <ExercisePicture place={exercise ? placeOf(exercise) : 'other'} stretchArea={exercise?.area} shape="row" />
+                    <ExercisePicture place={exercise ? placeOf(exercise) : 'other'} stretchArea={exercise?.area} shape="row" statusOf={statusOf} muscle={exercise && muscleOf(exercise)} />
                     <View style={styles.words}>
                         <Text selectable={false} style={styles.name}>{title}</Text>
                         {details ? <Text selectable={false} style={styles.detail}>{details}</Text> : null}

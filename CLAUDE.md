@@ -101,7 +101,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **2110 tests across 364 suites, all passing.** A drop in that count means a test file
+Test baseline: **2137 tests across 370 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -239,7 +239,7 @@ src/
                 AddSnackSheet/ CreatePresetPage/ PresetDayChips/ DraftSlotSection/ PresetDialogModal/
                 EatenCheckbox/ MealPrepNote/
     pantry/     PantryScreen/ (the tab: the ingredients and the button to the shopping list)
-    training/   TrainingScreen/ (`useTraining.ts` beside it) TrainingOverview/ TrainingTree/ TrainingCalendar/ WeeklySetsTile/ PopupMenu/ PlanSheet/ (the plan in three tabs) PlannedExerciseCard/ ExerciseBrowser/ ExercisePicture/ MuscleThumb/ DragGrip/ HintNote/
+    training/   TrainingScreen/ (`useTraining.ts` beside it) TrainingOverview/ TrainingTree/ TrainingCalendar/ WeeklySetsTile/ PopupMenu/ PlanSheet/ (the plan in three tabs) DayChoice/ (a day's key and the choice of its trainings) PlanIntro/ (the introduction over the sheet) PlannedExerciseCard/ ExerciseBrowser/ ExercisePicture/ MuscleThumb/ DragGrip/ HintNote/
                 ExercisesScreen/ ExerciseForm/ StretchFields/ SportField/ WeeklySetsScreen/ MuscleSheet/ StatusFill/ StatusLegend/ SetsBar/ FocusPicker/
                 WorkoutScreen/ WorkoutProgress/ WorkoutExerciseRow/ WorkoutExerciseCard/ StretchCard/ TimerButton/ HoldTimerSheet/ RestTimer/ WorkoutDone/ ("Done!", mounted in `App.tsx`) ExerciseProgress/ WorkoutLogSheet/ TrainingCalendarScreen/
     cart/       CartScreen/ (the route `Shopping`)

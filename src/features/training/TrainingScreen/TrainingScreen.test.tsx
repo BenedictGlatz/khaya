@@ -61,6 +61,8 @@ describe('TrainingScreen', () => {
         const { findByTestId, getByTestId } = open();
         const add = await findByTestId('training-add-day');
         await act(async () => { fireEvent.press(add); });
+        // The sheet asks for its day first.
+        await act(async () => { fireEvent.press(getByTestId('weekday-mon')); });
         expect(lastSaved()?.days).toEqual([expect.objectContaining({ exercises: [] })]);
         expect(getByTestId('day-add-exercise')).toBeTruthy();
     });

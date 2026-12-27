@@ -89,8 +89,11 @@ export interface TrainingSplit {
     days: TrainingDay[];
     /** Its days follow one another with their rest days, whatever the weekday, instead of on weekdays (ADR 0059). */
     rhythm?: boolean;
-    /** Where the rhythm is counted from: a day trained on a date (ADR 0061); left out, the first day when the plan was made. */
-    rhythmFrom?: { date: ISODate; dayId: string };
+    /**
+     * Where the rhythm is counted from: a day trained on a date (ADR 0061); left out, the first day when the plan was made.
+     * With `isStart` it only begins then, and the days before have nothing (ADR 0071).
+     */
+    rhythmFrom?: { date: ISODate; dayId: string; isStart?: true };
     /** The order of the trainings on a weekday that has several: their ids by `Date.getDay()` number; left out, as in `days`. */
     unitOrder?: Partial<Record<number, string[]>>;
 }

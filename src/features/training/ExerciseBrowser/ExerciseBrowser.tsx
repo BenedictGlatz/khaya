@@ -90,11 +90,11 @@ const ExerciseBrowser = ({ catalogue, place, onPlace, onNewSport, picking, statu
     const needsSets = (area: MuscleArea): boolean => statusOf !== undefined && needsOf(area, statusOf).length > 0;
     const renderContent = (): ReactElement => {
         if (found.length === 0) return <Text style={styles.noMatch}>{t('noMatch')}</Text>;
-        if (place) return <ExerciseSections key={place} exercises={found} isSearching={isSearching} picking={picking} onOpen={onOpen} />;
+        if (place) return <ExerciseSections key={place} exercises={found} isSearching={isSearching} statusOf={statusOf} picking={picking} onOpen={onOpen} />;
         if (isSearching) {
             return (
                 <Card style={styles.found}>
-                    {found.map((exercise, index) => <ExerciseLine key={exercise.id} exercise={exercise} placeName={nameOf(placeOf(exercise))} isFirst={index === 0} picking={picking} onOpen={onOpen} />)}
+                    {found.map((exercise, index) => <ExerciseLine key={exercise.id} exercise={exercise} placeName={nameOf(placeOf(exercise))} statusOf={statusOf} isFirst={index === 0} picking={picking} onOpen={onOpen} />)}
                 </Card>
             );
         }

@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FLOATING_BUTTON_CLEARANCE, TOP_FADE_HEIGHT } from '@core/constants';
-import { createSplit, createTrainingId, withDay } from '@core/training';
+import { createSplit } from '@core/training';
 import type { TrainingDay } from '@core/training';
 import { messageAlert } from '@core/utils/confirmAlert';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
@@ -63,11 +63,9 @@ const TrainingScreen = ({ navigation, route }: RootScreenProps<'Training'>): Rea
         return saved;
     };
 
-    const addSplit = (): Promise<boolean> => orWarn(training.addSplit(createSplit(t('newPlanName'), null, day => day)));
-    // The first training of a plan is stored right away, under a name it can keep.
-    const addDay = async (): Promise<void> => {
-        const day: TrainingDay = { id: createTrainingId(), name: t('dayName', { number: 1 }), exercises: [] };
-        if (await orWarn(training.changePlan(split => withDay(split, day)))) openPlan({ step: 'day', dayId: day.id });
+    // On to its sheet, where it gets its trainings.
+    const addSplit = async (): Promise<void> => {
+        if (await orWarn(training.addSplit(createSplit(t('newPlanName'), null, day => day)))) openPlan({ step: 'plan' });
     };
     const startDay = async (day: TrainingDay): Promise<void> => {
         const goesOn = training.openWorkout?.dayId === day.id;
@@ -119,7 +117,7 @@ const TrainingScreen = ({ navigation, route }: RootScreenProps<'Training'>): Rea
                 {active && active.days.length === 0 ? (
                     <View style={styles.section}>
                         <SectionHeader title={t('days')} />
-                        <Button variant="secondary" title={t('addDay')} onPress={() => { void addDay(); }} testID="training-add-day" />
+                        <Button variant="secondary" title={t('addDay')} onPress={() => openPlan({ step: 'flow' })} testID="training-add-day" />
                     </View>
                 ) : null}
             </ScrollView>

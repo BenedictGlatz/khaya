@@ -2,14 +2,16 @@
 import React from 'react';
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import type { Exercise } from '@core/training';
+import type { BodyPart, Exercise, SetsStatus } from '@core/training';
 import HapticTap, { withTapFeedback } from '@shared/HapticTap';
 import { ChevronRightIcon } from '@shared/icons';
 import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
+import ExercisePicture from '../ExercisePicture';
 import PickButtons from './PickButtons';
+import { muscleOf, placeOf } from './exercisePlaces';
 import strings from './ExerciseBrowser.i18n';
 
 /** Adds exercises to a training while they are looked through. */
@@ -26,6 +28,8 @@ export interface ExerciseLineProps {
     exercise: Exercise;
     /** Where it is found, in a list of several places. */
     placeName?: string;
+    /** How well the plan trains each part of the body: then its muscle is shown before the name, in that colour. */
+    statusOf?: ReadonlyMap<BodyPart, SetsStatus>;
     isFirst: boolean;
     /** With a plus that adds it, or left out for a row that opens it. */
     picking?: ExercisePicking;
@@ -37,7 +41,7 @@ export interface ExerciseLineProps {
  * @param props - Component props, see {@link ExerciseLineProps}
  * @returns The row
  */
-const ExerciseLine = ({ exercise, placeName, isFirst, picking, onOpen }: ExerciseLineProps): ReactElement => {
+const ExerciseLine = ({ exercise, placeName, statusOf, isFirst, picking, onOpen }: ExerciseLineProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
@@ -65,6 +69,7 @@ const ExerciseLine = ({ exercise, placeName, isFirst, picking, onOpen }: Exercis
         <View style={[styles.row, isFirst ? null : styles.divider]} testID={`exercise-${id}`}>
             {/* Out of the keyboard's and the screen reader's way, which have the plus. */}
             <Pressable style={styles.tap} onPress={withTapFeedback(() => picking.onAdd(exercise))} tabIndex={-1} accessible={false} testID={`exercise-${id}-tap`}>
+                {statusOf ? <ExercisePicture place={placeOf(exercise)} stretchArea={exercise.area} shape="heading" statusOf={statusOf} muscle={muscleOf(exercise)} /> : null}
                 {words}
                 <HapticTap />
             </Pressable>
@@ -76,7 +81,7 @@ const ExerciseLine = ({ exercise, placeName, isFirst, picking, onOpen }: Exercis
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 58 },
     divider: { borderTopWidth: 1.5, borderTopColor: colors.line },
-    tap: { flex: 1, minHeight: 58, flexDirection: 'row', alignItems: 'center' },
+    tap: { flex: 1, minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 10 },
     words: { flex: 1, paddingVertical: 8 },
     name: { ...TEXT.button, fontFamily: FONT_FAMILY.body700, color: colors.text },
     detail: { ...TEXT.secondary, color: colors.textMuted },

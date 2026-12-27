@@ -1,4 +1,4 @@
-import { cycleLength, keepRhythmToday, nextInRhythm, rhythmStepOn, timesPerWeek, withRhythm, withRhythmStepOn } from './schedule';
+import { cycleLength, keepRhythmToday, nextInRhythm, rhythmAhead, rhythmStart, rhythmStepOn, timesPerWeek, withRhythm, withRhythmStart, withRhythmStepOn } from './schedule';
 import { todaysTraining } from './trainingWeek';
 import type { TrainingDay, TrainingSplit, Workout } from './types';
 import { weeklySets } from './weeklySets';
@@ -103,4 +103,46 @@ it('switches to a rhythm with a rest day at its end, unless rest days were set, 
     const own = { ...plain, days: plain.days.map(day => ({ ...day, restAfter: 0 })) };
     expect(withRhythm(own, true)).toEqual({ ...own, rhythm: true });
     expect(withRhythm(switched, false)).toEqual({ ...switched, rhythm: false });
+});
+
+describe('the start of a rhythm', () => {
+    const [monday, tuesday, thursday] = ['2026-12-21', '2026-12-22', '2026-12-24'];
+
+    it('is the day its present round began', () => {
+        expect(rhythmStart(placed, monday)).toBe(monday);
+        expect(rhythmStart(placed, thursday)).toBe(monday);
+        expect(rhythmStart(placed, '2026-12-26')).toBe('2026-12-25');
+        expect(rhythmStart({ ...placed, days: [] }, monday)).toBe(monday);
+    });
+
+    it('can be put on today or a day before, and goes on from there in both directions', () => {
+        const today = withRhythmStart(placed, tuesday, tuesday);
+        expect(today.rhythmFrom).toEqual({ date: tuesday, dayId: 'push' });
+        expect(stepsOf(today, [monday, tuesday, thursday])).toEqual(['legs1', 'push', 'legs']);
+        expect(stepsOf(withRhythmStart(placed, monday, tuesday), [tuesday])).toEqual(['pull']);
+        expect(withRhythmStart({ ...placed, days: [] }, monday, monday).rhythmFrom).toEqual(placed.rhythmFrom);
+    });
+
+    it('can be a day to come: until then there is nothing', () => {
+        const later = withRhythmStart(placed, thursday, monday);
+        expect(stepsOf(later, [monday, '2026-12-23', thursday, '2026-12-25'])).toEqual(['none', 'none', 'push', 'pull']);
+        expect(rhythmStart(later, monday)).toBe(thursday);
+        // Also when the round is over before it begins.
+        const far = withRhythmStart(placed, '2027-02-01', monday);
+        expect(nextInRhythm(far, monday)).toMatchObject({ day: { id: 'push' }, date: '2027-02-01' });
+        expect(todaysTraining(later, [], null, monday)).toMatchObject({ kind: 'rest', next: { id: 'push' } });
+    });
+
+    it('stays where it is when the plan changes before it, with whatever comes first then', () => {
+        const later = withRhythmStart(placed, thursday, monday);
+        const turned = keepRhythmToday(later, { ...later, days: [pull, push, legs] }, monday);
+        expect(stepsOf(turned, ['2026-12-23', thursday])).toEqual(['none', 'pull']);
+        // Once it runs, a change leaves today what it is.
+        expect(keepRhythmToday(later, { ...later, days: [pull, push, legs] }, '2026-12-25').rhythmFrom).toEqual({ date: '2026-12-25', dayId: 'pull' });
+    });
+
+    it('shows the days ahead by the number of their day, not of their training', () => {
+        const shared: TrainingSplit = { ...placed, days: [push, { ...pull, sameDay: true }, legs] };
+        expect(rhythmAhead(shared, monday, 5)).toEqual([1, 2, null, 1, 2]);
+    });
 });

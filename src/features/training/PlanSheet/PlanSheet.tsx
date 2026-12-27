@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -11,6 +11,7 @@ import BottomSheet from '@shared/BottomSheet';
 import SwipePages from '@shared/SwipePages';
 import { useToday } from '@shared/useToday';
 import { useTranslations } from '@i18n/useTranslations';
+import PlanIntro, { IntroTargetsProvider, introStep, isForSteps, useIntroTargets, usePlanIntro } from '../PlanIntro';
 import type { Training } from '../useTraining';
 import DayStep from './DayStep';
 import ExercisesStep from './ExercisesStep';
@@ -80,9 +81,20 @@ const PlanSheet = ({ visible, place, onPlace, training, orWarn, onStart, onClose
         };
     }, [current, exerciseById, goals]);
 
+    const targets = useIntroTargets();
+    const intro = usePlanIntro();
     const canOpen = (step: PlanStep): boolean => step === 'plan' || (step === 'flow' || step === 'muscles' ? active !== null : day !== null);
     const step = canOpen(place.step) ? place.step : active ? 'flow' : 'plan';
     const goTo = (next: PlanStep, dayId = place.dayId): void => onPlace({ step: next, dayId });
+    const introduced = visible && current ? introStep(intro.state, { step, split: current, dayId: day?.id }) : null;
+    // A first plan has no training yet: from here on it goes through its steps, also once there is one. The muscles are the last.
+    const isNew = visible && current !== null && intro.state === 'new' && isForSteps(intro.state, current);
+    const isLast = visible && intro.state === 'begun' && step === 'muscles';
+    const { begin, finish } = intro;
+    useEffect(() => {
+        if (isNew) begin();
+        if (isLast) finish();
+    }, [isNew, isLast, begin, finish]);
     const [isDragging, setIsDragging] = useState(false);
     const change = (to: (split: TrainingSplit) => TrainingSplit): void => { void orWarn(changePlan(to)); };
 
@@ -97,9 +109,9 @@ const PlanSheet = ({ visible, place, onPlace, training, orWarn, onStart, onClose
         if (await orWarn(changePlan(put))) goTo('day', added.id);
     };
     const newDay = (): TrainingDay => ({ id: createTrainingId(), name: t('newDayName', { number: (active?.days.length ?? 0) + 1 }), exercises: [] });
-    const addOnWeekday = (weekday: number): void => {
+    const addOnWeekday = (weekday: number | null): void => {
         const added = newDay();
-        void addDay(added, split => withUnitsOn(withDay(split, added), weekday, [...unitsOnWeekday(split, weekday).map(({ id }) => id), added.id]));
+        void addDay(added, split => (weekday === null ? withDay(split, added) : withUnitsOn(withDay(split, added), weekday, [...unitsOnWeekday(split, weekday).map(({ id }) => id), added.id])));
     };
     const addInRhythm = (leadId: string | null): void => {
         const added = newDay();
@@ -123,11 +135,14 @@ const PlanSheet = ({ visible, place, onPlace, training, orWarn, onStart, onClose
     const renderTab = (tab: PlanTab, isInFront: boolean): ReactElement => {
         if (tab === 'plan' || !active || !current) return <PlanListStep training={training} orWarn={orWarn} isInFront={isInFront} onFlow={() => goTo('flow')} />;
         if (tab === 'flow') {
+            const isNudging = isInFront && (introduced?.say === 'day' || introduced?.say === 'keys');
             return active.rhythm ? (
                 <RhythmStep
                     split={current}
+                    isInFront={isInFront}
+                    isNudging={isNudging}
                     onOpen={id => goTo('day', id)}
-                    onToday={rhythmStep => { void orWarn(training.setRhythmToday(rhythmStep)); }}
+                    onStart={date => { void orWarn(training.startRhythm(date)); }}
                     onMove={(from, to) => change(split => withDayMoved(split, from, to))}
                     onRest={(leadId, by) => change(split => withRestDays(split, leadId, by))}
                     onShare={(leadId, dayId, isIn) => change(split => withDayShared(split, leadId, dayId, isIn))}
@@ -135,7 +150,7 @@ const PlanSheet = ({ visible, place, onPlace, training, orWarn, onStart, onClose
                     onDragging={setIsDragging}
                     onDone={onClose}
                 />
-            ) : <WeekdaysStep split={current} onOpen={id => goTo('day', id)} onToggle={toggleOnWeekday} onNew={addOnWeekday} onDone={onClose} />;
+            ) : <WeekdaysStep split={current} isInFront={isInFront} isNudging={isNudging} onOpen={id => goTo('day', id)} onToggle={toggleOnWeekday} onNew={addOnWeekday} onDone={onClose} />;
         }
         return <MusclesStep split={current} catalogue={catalogue} goals={goals} cover={cover} statusOf={statusOf} isInFront={isInFront} onChange={changeExercises} onDone={onClose} />;
     };
@@ -186,6 +201,7 @@ const PlanSheet = ({ visible, place, onPlace, training, orWarn, onStart, onClose
                 exercises={exercises}
                 onChange={setExercises}
                 exerciseById={exerciseById}
+                statusOf={statusOf}
                 onRename={name => change(split => ({ ...split, days: split.days.map(other => (other.id === day.id ? { ...other, name } : other)) }))}
                 onCopy={() => {
                     const copy = copyDay({ ...day, exercises: [...exercises] }, t('copyName', { name: day.name }));
@@ -201,14 +217,23 @@ const PlanSheet = ({ visible, place, onPlace, training, orWarn, onStart, onClose
     };
 
     return (
-        <BottomSheet visible={visible} onClose={onClose} isTall avoidKeyboard testID="plan-sheet">
-            <PlanTabs
-                current={step === 'plan' || step === 'muscles' ? step : 'flow'}
-                hasPlan={active !== null}
-                openMuscles={cover.filter(({ status }) => status !== 'best').length}
-                onTab={tab => goTo(tab)}
-            />
-            <View style={styles.step}>{renderStep()}</View>
+        <BottomSheet
+            visible={visible}
+            onClose={onClose}
+            isTall
+            avoidKeyboard
+            overlay={introduced ? <PlanIntro step={introduced} targets={targets} onFinish={finish} /> : null}
+            testID="plan-sheet"
+        >
+            <IntroTargetsProvider value={targets}>
+                <PlanTabs
+                    current={step === 'plan' || step === 'muscles' ? step : 'flow'}
+                    hasPlan={active !== null}
+                    openMuscles={cover.filter(({ status }) => status !== 'best').length}
+                    onTab={tab => goTo(tab)}
+                />
+                <View style={styles.step}>{renderStep()}</View>
+            </IntroTargetsProvider>
         </BottomSheet>
     );
 };

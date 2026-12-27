@@ -21,7 +21,8 @@ test('a day gets today as its weekday, and the card and the tile on Start start 
     await expect.poll(async () => Object.values(await stored<Record<string, StoredSplit>>(page, '@fit_fuel_training_splits') ?? {})
         .flatMap(split => split.days.flatMap(day => day.weekdays ?? []))).toEqual([today]);
     await testInfo.attach('weekday-menu', { body: await page.screenshot(), contentType: 'image/png' });
-    await page.getByTestId('units-menu-close').click({ position: { x: 5, y: 5 } });
+    await page.getByTestId(`weekday-${weekday}`).click();
+    await expect(page.getByTestId('day-choice')).toHaveCount(0);
     await page.getByTestId(`weekday-${weekday}-1`).click();
     const name = await page.getByTestId('plan-title').innerText();
     await closePlan(page);

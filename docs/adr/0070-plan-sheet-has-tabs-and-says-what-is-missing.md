@@ -1,6 +1,6 @@
 # 0070. The plan's sheet has tabs, and one says what the plan lacks
 
-- **Status:** Accepted
+- **Status:** Accepted, the schedule's part superseded by [0071](0071-a-day-is-a-key-and-a-rhythm-starts-on-a-date.md)
 - **Date:** 2026-12-27
 
 ## Context
