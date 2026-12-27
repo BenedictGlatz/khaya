@@ -22,6 +22,7 @@ import { useMenuAnchor } from '../PopupMenu';
 import RhythmRail, { RAIL_WIDTH } from './RhythmRail';
 import DoneButton from './DoneButton';
 import StepPage, { STEP_PADDING } from './StepPage';
+import TrainingLink from './TrainingLink';
 import UnitsMenu from './UnitsMenu';
 import { ROW_HEIGHTS, railNodes, rhythmRows } from './rhythmRows';
 import type { RhythmRow } from './rhythmRows';
@@ -30,6 +31,8 @@ import strings from './PlanSheet.i18n';
 /** Props of {@link RhythmStep}. */
 export interface RhythmStepProps {
     split: TrainingSplit;
+    /** Opens a training. */
+    onOpen: (dayId: string) => void;
     /** Makes a day of the rhythm today's. */
     onToday: (step: Step) => void;
     /** Moves a training to another place among all. */
@@ -40,19 +43,18 @@ export interface RhythmStepProps {
     onShare: (leadId: string, dayId: string, isIn: boolean) => void;
     /** Makes a new training: on the day of another, or on one of its own at the end. */
     onNew: (leadId: string | null) => void;
-    onBack: () => void;
     /** Closes the sheet. */
     onDone: () => void;
 }
 
-interface RowProps extends Omit<RhythmStepProps, 'onBack'> {
+interface RowProps extends Omit<RhythmStepProps, 'onDone'> {
     row: RhythmRow;
     index: number;
     today: Step | null;
     drag: DragReorder;
 }
 
-const Row = ({ row, index, today, drag, split, onToday, onMove, onRest, onShare, onNew }: RowProps): ReactElement => {
+const Row = ({ row, index, today, drag, split, onOpen, onToday, onMove, onRest, onShare, onNew }: RowProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
@@ -63,26 +65,22 @@ const Row = ({ row, index, today, drag, split, onToday, onMove, onRest, onShare,
     const rest = lead.restAfter ?? 0;
     const todayTag = <View style={styles.today}><Text style={styles.todayText}>{t('today')}</Text></View>;
     const isNow = (atRest: boolean): boolean => isTodaysDay && today.rest > 0 === atRest;
-    const makeToday = (atRest: boolean): void => { if (!isNow(atRest)) onToday({ day: lead, rest: atRest ? 1 : 0 }); };
 
     return (
         <Animated.View onLayout={drag.rowLayout(index)} style={[styles.item, drag.rowMotion(index), drag.draggedIndex === index ? styles.pickedUp : null]}>
             <View style={[styles.row, { height: isLead ? ROW_HEIGHTS.lead : ROW_HEIGHTS.also }]}>
                 <Pressable
                     style={styles.nameButton}
-                    onPress={withTapFeedback(() => makeToday(false))}
+                    onPress={() => onOpen(day.id)}
                     onLongPress={() => drag.start(index)}
                     onPressIn={drag.pressIn}
                     onPressOut={drag.release}
                     delayLongPress={DRAG_LONG_PRESS_MS}
                     accessibilityRole="button"
                     accessibilityLabel={`${t('dayNumber', { number })}: ${day.name}${isNow(false) ? `, ${t('today')}` : ''}`}
-                    accessibilityHint={isNow(false) ? undefined : t('makeToday')}
                     testID={`rhythm-${index + 1}`}
                 >
-                    <Text selectable={false} style={styles.name} numberOfLines={1}>{day.name}</Text>
-                    {isLead && isNow(false) ? todayTag : null}
-                    {isNow(false) ? null : <HapticTap />}
+                    <TrainingLink day={day} isToday={isLead && isNow(false)} />
                 </Pressable>
                 {isLead ? (
                     <View ref={ref} collapsable={false}>
@@ -117,7 +115,7 @@ const Row = ({ row, index, today, drag, split, onToday, onMove, onRest, onShare,
             ) : null}
             {row.isLast && rest > 0 ? (
                 <View style={[styles.row, { height: ROW_HEIGHTS.rest }]}>
-                    <Pressable style={styles.nameButton} onPress={withTapFeedback(() => makeToday(true))} accessibilityRole="button" accessibilityHint={isNow(true) ? undefined : t('makeToday')} testID={`rhythm-rest-${number}`}>
+                    <Pressable style={styles.nameButton} onPress={withTapFeedback(() => onToday({ day: lead, rest: 1 }))} disabled={isNow(true)} accessibilityRole="button" accessibilityHint={isNow(true) ? undefined : t('makeToday')} testID={`rhythm-rest-${number}`}>
                         <Text style={styles.restName}>{t('rest')}</Text>
                         {isNow(true) ? todayTag : <HapticTap />}
                     </Pressable>
@@ -133,13 +131,13 @@ const Row = ({ row, index, today, drag, split, onToday, onMove, onRest, onShare,
 };
 
 /**
- * The second step of a plan in a rhythm: its days in a loop with the rests between them. A tap makes a day today's, the plus puts
- * another training on it, the grip moves a training.
+ * The view "Ablauf" of a plan in a rhythm: its days in a loop with the rests between them. A tap on a training opens it, one on the
+ * day's number or its rest makes that today's, the plus puts another training on the day, the grip moves a training.
  * @param props - Component props, see {@link RhythmStepProps}
  * @returns The page
  */
 const RhythmStep = (props: RhythmStepProps): ReactElement => {
-    const { split, onMove, onNew, onBack, onDone } = props;
+    const { split, onToday, onMove, onNew, onDone, ...others } = props;
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
@@ -159,7 +157,6 @@ const RhythmStep = (props: RhythmStepProps): ReactElement => {
     return (
         <StepPage
             title={t('rhythm')}
-            onBack={onBack}
             canScroll={drag.draggedIndex === null}
             action={<IconButton onPress={() => onNew(null)} accessibilityLabel={t('newTraining')} haptic testID="rhythm-new"><PlusIcon color={colors.text} size={20} strokeWidth={2.6} /></IconButton>}
             footer={<DoneButton title={t('finished')} onPress={onDone} testID="flow-done" />}
@@ -167,12 +164,16 @@ const RhythmStep = (props: RhythmStepProps): ReactElement => {
         >
             {rows.length === 0 ? <Text style={styles.empty}>{t('noDays')}</Text> : null}
             <View style={styles.list}>
-                <RhythmRail nodes={nodes} height={height} />
                 <View {...drag.panHandlers}>
-                    {rows.map((row, index) => <Row key={row.day.id} {...props} split={shown} onMove={move} row={row} index={index} today={today} drag={drag} />)}
+                    {rows.map((row, index) => <Row key={row.day.id} {...others} onToday={onToday} onNew={onNew} split={shown} onMove={move} row={row} index={index} today={today} drag={drag} />)}
                 </View>
+                {/* Above the rows, which reach under it: its numbers can be tapped. */}
+                <RhythmRail nodes={nodes} height={height} onToday={number => { const lead = rows.find(row => row.number === number)?.lead; if (lead) onToday({ day: lead, rest: 0 }); }} />
             </View>
-            <View style={styles.hint}><HintNote testID="plan-limit-hint">{t('limitHint', { max: MAX_UNITS_PER_DAY })}</HintNote></View>
+            <View style={styles.hint}>
+                <HintNote testID="plan-today-hint">{t('todayHint')}</HintNote>
+                <HintNote testID="plan-limit-hint">{t('limitHint', { max: MAX_UNITS_PER_DAY })}</HintNote>
+            </View>
         </StepPage>
     );
 };
@@ -183,7 +184,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     pickedUp: { borderRadius: 16, backgroundColor: colors.surfaceLight },
     row: { flexDirection: 'row', alignItems: 'center', gap: 4 },
     nameButton: { flex: 1, height: '100%', flexDirection: 'row', alignItems: 'center', gap: 10, userSelect: 'none' },
-    name: { ...TEXT.meal, flexShrink: 1, flexGrow: 1, color: colors.text },
     today: { backgroundColor: colors.primary, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 3 },
     todayText: { ...TEXT.link, fontSize: 13, lineHeight: 17, color: colors.onPrimary },
     plus: { width: MIN_TOUCH_TARGET, height: MIN_TOUCH_TARGET, alignItems: 'center', justifyContent: 'center' },
@@ -192,7 +192,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     restName: { ...TEXT.button, fontFamily: FONT_FAMILY.body600, flex: 1, color: colors.textSecondary },
     restCount: { fontFamily: FONT_FAMILY.display700, fontSize: 19, minWidth: 26, textAlign: 'center', color: colors.text },
     stepper: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingRight: 6 },
-    hint: { paddingHorizontal: STEP_PADDING, paddingTop: 14 },
+    hint: { paddingHorizontal: STEP_PADDING, paddingTop: 14, gap: 10 },
     empty: { ...TEXT.secondary, color: colors.textSecondary, textAlign: 'center', padding: 32 },
 });
 

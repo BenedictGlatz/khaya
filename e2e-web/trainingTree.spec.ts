@@ -100,3 +100,15 @@ test('after the last set the workout ends by itself, and its branch grows with w
     await expect(page.getByTestId('tree-gain')).toContainText('+ 2.5 kg');
     await testInfo.attach('gain', { body: await page.screenshot(), contentType: 'image/png' });
 });
+
+test('a tick can be taken back at its branch, and the chameleon is there again', async ({ page }) => {
+    await openTraining(page, { workouts: [] });
+    await expect(page.getByTestId('tree-play-1')).toBeVisible();
+    await page.getByTestId('tree-check-1').click();
+    await expect(page.getByTestId('tree-play-1')).toHaveCount(0);
+    // Right away, while the branch still grows.
+    await page.getByTestId('tree-check-1').click();
+    await expect(page.getByTestId('tree-play-1')).toBeVisible();
+    await expect(page.getByTestId('tree-check-1')).toHaveAttribute('aria-checked', 'false');
+    await expect(page.getByTestId('tree-play-1')).toHaveCSS('opacity', '1');
+});

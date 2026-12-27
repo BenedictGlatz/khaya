@@ -35,9 +35,9 @@ describe('the minimum to keep a muscle', () => {
 describe('how well a body part is trained', () => {
     const chest = aimsOf('chest', 'intermediate');
 
-    it('goes from too few over trained to the best range, which has no upper end here', () => {
+    it('goes from too few over trained to the best range, and beyond it', () => {
         expect(chest).toEqual({ minimum: 3, best: { min: 8, max: 15 } });
-        expect([0, 2.9, 3, 7.9, 8, 30].map(sets => statusOfSets({ sets, drops: 0 }, chest))).toEqual(['low', 'low', 'trained', 'trained', 'best', 'best']);
+        expect([0, 2.9, 3, 7.9, 8, 15, 15.1, 30].map(sets => statusOfSets({ sets, drops: 0 }, chest))).toEqual(['low', 'low', 'trained', 'trained', 'best', 'best', 'high', 'high']);
         expect(statusOfSets({ sets: 6, drops: 2 }, chest)).toBe('best');
     });
 

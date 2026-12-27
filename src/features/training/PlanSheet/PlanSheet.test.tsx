@@ -61,7 +61,7 @@ beforeEach(() => {
 });
 afterEach(() => setAlertPresenter(null));
 
-describe('the step "Plan"', () => {
+describe('the tab "Plan"', () => {
     it('chooses, copies and renames a plan', async () => {
         await show([weekly, other], { step: 'plan' });
         expect(screen.getByTestId('plan-1').props['aria-checked'] ?? screen.getByTestId('plan-1').props.accessibilityState?.checked).toBe(true);
@@ -73,7 +73,7 @@ describe('the step "Plan"', () => {
         await press('plan-weekdays');
         expect(splits[2]?.name).toBe('Holiday');
         expect(plan()?.name).toBe('My split');
-        await press('plan-back');
+        await press('plan-tab-plan');
         // The copy is not taken into use.
         expect(saveActiveSplitId).not.toHaveBeenCalled();
         await press('plan-more-2');
@@ -121,15 +121,34 @@ describe('the step "Plan"', () => {
         expect(screen.getByTestId('rhythm-1')).toBeTruthy();
     });
 
-    it('has no other steps without a plan', async () => {
+    it('has nothing in its other tabs without a plan', async () => {
         await show([], { step: 'day' });
         expect(screen.getByTestId('plan-list')).toBeTruthy();
-        await press('plan-step-flow');
+        await press('plan-tab-flow');
+        await press('plan-tab-muscles');
         expect(screen.getByTestId('plan-list')).toBeTruthy();
+        expect(screen.queryByTestId('plan-tab-muscles-open')).toBeNull();
     });
 });
 
-describe('the step "Ablauf" by weekdays', () => {
+describe('the tab "Ablauf" by weekdays', () => {
+    it('opens a training with a tap, and the tab leads back to the week', async () => {
+        await show([weekly], { step: 'flow' });
+        expect(screen.getByTestId('weekday-mon-1')).toHaveTextContent(/Push/);
+        await press('weekday-mon-2');
+        expect(title()).toHaveTextContent('Pull');
+        await press('plan-tab-flow');
+        expect(screen.getByTestId('plan-flow')).toBeTruthy();
+        await press('weekday-tue-rest');
+        expect(screen.getByTestId('unit-1')).toBeTruthy();
+    });
+
+    it('lists a training without a weekday below, or it could not be opened', async () => {
+        await show([{ ...weekly, days: [...weekly.days, day('Spare')] }], { step: 'flow' });
+        await press('weekday-none-1');
+        expect(title()).toHaveTextContent('Spare');
+    });
+
     it('puts trainings on a day in the order they are tapped, and takes them off', async () => {
         await show([weekly], { step: 'flow' });
         await press('weekday-tue');
@@ -166,13 +185,15 @@ describe('the step "Ablauf" by weekdays', () => {
     });
 });
 
-describe('the step "Ablauf" in a rhythm', () => {
-    it('makes a day or its rest today', async () => {
+describe('the tab "Ablauf" in a rhythm', () => {
+    it('makes a day today by its number, or its rest, and opens a training by its name', async () => {
         await show([rhythm], { step: 'flow' });
-        await press('rhythm-2');
+        await press('rhythm-day-2');
         expect(plan()?.rhythmFrom).toMatchObject({ dayId: 'Pull' });
         await press('rhythm-rest-2');
         expect(plan()?.rhythmFrom?.date).not.toBe(toLocalISODate(new Date()));
+        await press('rhythm-3');
+        expect(title()).toHaveTextContent('Legs');
     });
 
     it('adds and takes away rest days', async () => {
@@ -200,7 +221,7 @@ describe('the step "Ablauf" in a rhythm', () => {
     });
 });
 
-describe('the steps "Tag" and "Übungen"', () => {
+describe('a training and its exercises', () => {
     it('changes the sets and reps, reorders, adds and takes out', async () => {
         await show([weekly], { step: 'day', dayId: 'Push' });
         await press('planned-dips-summary');
@@ -277,5 +298,50 @@ describe('the steps "Tag" and "Übungen"', () => {
         await act(async () => { asked?.onConfirm?.(); });
         expect(names()).toEqual(['Push', 'Back']);
         expect(screen.getByTestId('plan-flow')).toBeTruthy();
+    });
+});
+
+describe('the tab "Muskeln"', () => {
+    const open = (): string => screen.getByTestId('plan-tab-muscles-open').props.children as string;
+
+    it('adds a suggested exercise with one tap, keeps it in its place, and takes it back', async () => {
+        await show([weekly], { step: 'muscles' });
+        const before = Number(open());
+        const [first] = screen.getAllByTestId(/^advice-[A-Za-z0-9]+$/);
+        const id = String(first?.props.testID).replace('advice-', '');
+        await press(`exercise-${id}-add`);
+        expect(screen.getAllByTestId(/^advice-[A-Za-z0-9]+$/)[0]?.props.testID).toBe(`advice-${id}`);
+        expect(Number(open())).toBeLessThanOrEqual(before);
+        const planned = () => plan()?.days.flatMap(({ exercises }) => exercises.map(({ exerciseId }) => exerciseId));
+        await waitFor(() => expect(planned()).toContain(id));
+        await press(`exercise-${id}-remove`);
+        await waitFor(() => expect(planned()).not.toContain(id));
+        // Nothing else of the training was touched.
+        expect(plan()?.days[0]?.exercises).toEqual(weekly.days[0]?.exercises);
+    });
+
+    it('says where there may be too many sets, and takes some away', async () => {
+        const raises = ['lateralRaises', 'cableLateralRaises', 'lateralRaisesMachine', 'dumbbellLateralRaises', 'frontRaises', 'reverseButterfly', 'reverseCableButterfly']
+            .map(exerciseId => ({ id: `e-${exerciseId}`, exerciseId, sets: 5, reps: 8, drops: 0 }));
+        await show([{ ...weekly, days: [day('Shoulders', { weekdays: [1], exercises: raises })] }], { step: 'muscles' });
+        expect(screen.getByTestId('cover-shoulders-high')).toBeTruthy();
+        expect(screen.getByTestId('legend-high')).toBeTruthy();
+        const [less] = screen.getAllByTestId(/^advice-.*-less$/);
+        const testID = String(less?.props.testID);
+        const sets = (): number => plan()?.days[0]?.exercises.filter(({ id }) => id.startsWith('e-')).reduce((sum, entry) => sum + entry.sets, 0) ?? 0;
+        await press(testID);
+        await waitFor(() => expect(sets()).toBeLessThan(35));
+        await press(testID);
+        await waitFor(() => expect(sets()).toBe(35));
+    });
+
+    it('closes the sheet when done, and says what is missing where exercises are added', async () => {
+        await show([weekly], { step: 'muscles' });
+        await press('muscles-done');
+        expect(onClose).toHaveBeenCalledTimes(1);
+        await press('plan-tab-flow');
+        await press('weekday-mon-1');
+        await press('day-add-exercise');
+        expect(screen.getByText('ExerciseBrowser:stillMissing')).toBeTruthy();
     });
 });

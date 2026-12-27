@@ -17,17 +17,17 @@ const FADE = Easing.linear;
 /** What it can be doing: it comes, shrinks into the tree, goes back to the workout, or fades when there is no tree to go to. */
 export type DoneMotion = 'come' | 'land' | 'back' | 'fade';
 
-/** How long each takes, in ms. It comes for as long as leaves may fall. */
-export const DONE_MOTION_MS: Readonly<Record<DoneMotion, number>> = { come: 3600, land: 670, back: 380, fade: 300 };
+/** How long each takes, in ms. It comes for as long as the tree may take to answer. */
+export const DONE_MOTION_MS: Readonly<Record<DoneMotion, number>> = { come: 4600, land: 670, back: 380, fade: 300 };
 
 /** From when on the page behind is hidden, in ms after it began to come. */
 export const COVERED_MS = 600;
 
 /** When it stores the workout and opens the tree behind it, in ms after it began to come; from then on there is no way back. */
-export const LEAVE_MS = 2150;
+export const LEAVE_MS = 3250;
 
-/** When it begins to shrink by itself: by then the tree has settled, and leaves are still in the air. */
-export const SHOWN_MS = 2400;
+/** When it begins to shrink by itself: by then the tree has settled, and the last leaf has sailed out of the picture. */
+export const SHOWN_MS = 3500;
 
 /** The moment that stands for all of it where less motion is wanted: everything has arrived, and the leaves are in the air. */
 export const STILL_MS = 1750;
@@ -75,7 +75,7 @@ export interface DoneFrame {
 /** A stop on the way of some values: where they are at that time, and how they got there. */
 type Stop = readonly [ms: number, values: readonly number[], curve: (way: number) => number];
 
-// Two leaps, the second lower: lift, squeeze across, stretch upwards, opacity.
+// Three leaps, each lower than the one before: lift, squeeze across, stretch upwards, opacity.
 const LEAP: readonly Stop[] = [
     [250, [-90, 0.2, 0.2, 0], FADE],
     [650, [46, 0.96, 1.08, 1], UP],
@@ -84,6 +84,11 @@ const LEAP: readonly Stop[] = [
     [1300, [34, 0.97, 1.05, 1], UP],
     [1540, [0, 1.07, 0.92, 1], DOWN],
     [1680, [0, 1, 1, 1], RECOVER],
+    [2150, [0, 1, 1, 1], FADE],
+    [2250, [0, 1.05, 0.94, 1], RECOVER],
+    [2480, [24, 0.98, 1.04, 1], UP],
+    [2690, [0, 1.05, 0.95, 1], DOWN],
+    [2820, [0, 1, 1, 1], RECOVER],
 ];
 // The shade: scale, opacity.
 const SHADE: readonly Stop[] = [
@@ -94,6 +99,10 @@ const SHADE: readonly Stop[] = [
     [1300, [0.7, 0.7], UP],
     [1540, [1.04, 1], DOWN],
     [1680, [1, 1], RECOVER],
+    [2250, [1, 1], FADE],
+    [2480, [0.8, 0.8], UP],
+    [2690, [1.02, 1], DOWN],
+    [2820, [1, 1], RECOVER],
 ];
 
 const along = (stops: readonly Stop[], ms: number): readonly number[] => {
@@ -121,7 +130,7 @@ export const letterFrame = (ms: number, index: number): LetterFrame => {
     return { opacity: Math.min(1, way), drop: blend(34, 0, way), scale: blend(0.3, 1, way), turn: blend(-14, 0, way) };
 };
 
-const RAYS_TURN_PER_MS = 26 / 2400;
+const RAYS_TURN_PER_MS = 0.011;
 
 /**
  * What stands on the circle at a moment.

@@ -84,14 +84,14 @@ export const openTraining = async (page: Page, seed: TrainingSeed = {}): Promise
 };
 
 /**
- * Opens the plan's sheet at one of its steps.
+ * Opens the plan's sheet at one of its tabs.
  * @param page - The page, on the Training tab
- * @param step - The step
+ * @param tab - The tab
  */
-export const openPlan = async (page: Page, step: 'plan' | 'flow' | 'day' | 'exercises'): Promise<void> => {
+export const openPlan = async (page: Page, tab: 'plan' | 'flow' | 'muscles'): Promise<void> => {
     await page.getByTestId('training-plans').click();
-    await settled(page.getByTestId(`plan-step-${step}`));
-    await page.getByTestId(`plan-step-${step}`).click();
+    await settled(page.getByTestId(`plan-tab-${tab}`));
+    await page.getByTestId(`plan-tab-${tab}`).click();
 };
 
 /**
@@ -100,7 +100,8 @@ export const openPlan = async (page: Page, step: 'plan' | 'flow' | 'day' | 'exer
  * @param number - Which one, from 1
  */
 export const openPlannedDay = async (page: Page, number: number): Promise<void> => {
-    await openPlan(page, 'day');
+    await openPlan(page, 'flow');
+    await page.locator('[data-testid^="weekday-"][data-testid$="-1"]').first().click();
     await page.getByTestId('day-choose').click();
     await page.getByTestId(`day-choose-${number}`).click();
     await expect(page.getByTestId('day-choose-menu')).toHaveCount(0);
@@ -117,7 +118,7 @@ export const closePlan = async (page: Page): Promise<void> => {
 
 /**
  * Starts the training that the plan's sheet shows, from its menu.
- * @param page - The page, on the step "Tag"
+ * @param page - The page, with a training open
  */
 export const startFromPlan = async (page: Page): Promise<void> => {
     await settled(page.getByTestId('day-more'));

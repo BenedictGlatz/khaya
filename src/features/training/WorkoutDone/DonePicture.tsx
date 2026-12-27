@@ -68,10 +68,10 @@ const DonePicture = ({ width, height, ms, raysLeft }: DonePictureProps): ReactEl
                 <Path d={RAY_PATH} fill={paint.ray} fillOpacity={paint.rayOpacity} />
             </G>
             {CONFETTI.map((piece, index) => {
-                const frame = confettiFrame(piece, ms);
+                const frame = confettiFrame(piece, ms, height / 2 + RAYS_ABOVE_MIDDLE);
                 if (!frame) return null;
                 return (
-                    <G key={index} transform={`translate(${frame.x.toFixed(1)} ${(frame.y - RAYS_ABOVE_MIDDLE).toFixed(1)}) rotate(${frame.turn.toFixed(1)}) scale(${frame.scale.toFixed(3)})`} opacity={frame.opacity}>
+                    <G key={index} transform={`translate(${frame.x.toFixed(1)} ${(frame.y - RAYS_ABOVE_MIDDLE).toFixed(1)}) rotate(${frame.turn.toFixed(1)}) scale(${frame.scale.toFixed(3)})`}>
                         <Piece isDot={piece.isDot} color={paint.leaves[piece.color % paint.leaves.length] ?? colors.primary} />
                     </G>
                 );

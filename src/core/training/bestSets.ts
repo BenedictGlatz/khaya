@@ -64,6 +64,14 @@ export const minimumWeeklySets = (level: TrainingLevel | null): number =>
 export const isBelowMinimum = (count: SetCount, minimum: number): boolean =>
     Math.round((count.sets + count.drops) * 10) < minimum * 10;
 
+/**
+ * How many sets go beyond the best range.
+ * @param count - The weekly sets; drop sets count too
+ * @param best - The range
+ * @returns The sets above its end, to the decimal the app shows; 0 within it
+ */
+export const setsBeyond = (count: SetCount, best: SetRange): number => Math.max(0, Math.round((count.sets + count.drops - best.max) * 10) / 10);
+
 /** What a body part's weekly sets are measured by. */
 export interface SetAims {
     minimum: number;
@@ -84,19 +92,20 @@ export const aimsOf = (part: BodyPart, level: TrainingLevel | null, focus?: Musc
     return { minimum: Math.min(minimumWeeklySets(level), best.min), best };
 };
 
-/** How well a body part is trained; `untrained` is only said of an optional one. */
-export type SetsStatus = 'untrained' | 'low' | 'trained' | 'best';
+/** How well a body part is trained; `untrained` is only said of an optional one, `high` of one beyond its best range. */
+export type SetsStatus = 'untrained' | 'low' | 'trained' | 'best' | 'high';
 
 /**
  * How well a body part is trained by its weekly sets.
  * @param count - Its weekly sets; drop sets count too
  * @param aims - Its minimum and best range, or null for an optional part
- * @returns `best` from the start of the best range on, also beyond its end
+ * @returns `best` within the best range, to the decimal the app shows; `high` beyond it, which may be too much to recover from
  */
 export const statusOfSets = (count: SetCount, aims: SetAims | null): SetsStatus => {
     if (!aims) return count.sets + count.drops > 0 ? 'trained' : 'untrained';
     if (isBelowMinimum(count, aims.minimum)) return 'low';
-    return isBelowMinimum(count, aims.best.min) ? 'trained' : 'best';
+    if (isBelowMinimum(count, aims.best.min)) return 'trained';
+    return setsBeyond(count, aims.best) > 0 ? 'high' : 'best';
 };
 
 const MONTHS_PER_YEAR = 12;

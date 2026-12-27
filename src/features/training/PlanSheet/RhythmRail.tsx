@@ -1,13 +1,16 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported (ADR 0009). */
 import React from 'react';
 import type { ReactElement } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
+import HapticTap, { withTapFeedback } from '@shared/HapticTap';
+import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
-import { SMALL_EDGE_WIDTH } from '@theme/surfaces';
+import { MIN_TOUCH_TARGET, SMALL_EDGE_WIDTH } from '@theme/surfaces';
 import { FONT_FAMILY } from '@theme/typography';
 import type { RailNode } from './rhythmRows';
+import strings from './PlanSheet.i18n';
 
 /** How wide the line with its numbers is, left of the names. */
 export const RAIL_WIDTH = 86;
@@ -27,17 +30,20 @@ export interface RhythmRailProps {
     /** What stands along the line, from the top. */
     nodes: readonly RailNode[];
     height: number;
+    /** Makes a day today's, by its number. */
+    onToday: (number: number) => void;
 }
 
 /**
  * The line along a rhythm: a number for each day, a dot for another training of the same day, a moon for a rest, and the way back
- * from the last to the first. The rows beside it say the same in words.
+ * from the last to the first. A tap on a number makes that day today's.
  * @param props - Component props, see {@link RhythmRailProps}
  * @returns The drawing
  */
-const RhythmRail = ({ nodes, height }: RhythmRailProps): ReactElement | null => {
+const RhythmRail = ({ nodes, height, onToday }: RhythmRailProps): ReactElement | null => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
+    const { t } = useTranslations(strings);
     const first = nodes[0];
     const last = nodes[nodes.length - 1];
     if (!first || !last) return null;
@@ -56,8 +62,8 @@ const RhythmRail = ({ nodes, height }: RhythmRailProps): ReactElement | null => 
     const hasLoop = nodes.length > 1;
 
     return (
-        <View style={[styles.rail, { height }]} pointerEvents="none" aria-hidden>
-            <Svg width={RAIL_WIDTH} height={height} style={StyleSheet.absoluteFill}>
+        <View style={[styles.rail, { height }]} pointerEvents="box-none">
+            <Svg width={RAIL_WIDTH} height={height} style={[StyleSheet.absoluteFill, styles.drawing]} aria-hidden>
                 <Path d={lines + (hasLoop ? loop : '')} fill="none" stroke={colors.edge} strokeWidth={LINE_WIDTH} strokeLinejoin="round" />
                 {nodes.map(node => {
                     if (node.kind === 'also') return <Circle key={node.y} cx={LINE_X} cy={node.y} r={RADIUS.also} fill={colors.textSecondary} />;
@@ -67,9 +73,20 @@ const RhythmRail = ({ nodes, height }: RhythmRailProps): ReactElement | null => 
                 })}
             </Svg>
             {nodes.map(node => (node.kind === 'day' ? (
-                <View key={node.y} style={[styles.day, node.isToday ? styles.dayToday : null, { top: node.y - RADIUS.day }]}>
-                    <Text style={[styles.number, node.isToday ? styles.numberToday : null]}>{node.number}</Text>
-                </View>
+                <Pressable
+                    key={node.y}
+                    style={[styles.touch, { top: node.y - MIN_TOUCH_TARGET / 2 }]}
+                    onPress={withTapFeedback(() => onToday(node.number ?? 0))}
+                    disabled={node.isToday}
+                    accessibilityRole="button"
+                    accessibilityLabel={node.isToday ? t('dayIsToday', { number: node.number }) : t('makeDayToday', { number: node.number })}
+                    testID={`rhythm-day-${node.number}`}
+                >
+                    <View style={[styles.day, node.isToday ? styles.dayToday : null]}>
+                        <Text selectable={false} style={[styles.number, node.isToday ? styles.numberToday : null]}>{node.number}</Text>
+                    </View>
+                    {node.isToday ? null : <HapticTap />}
+                </Pressable>
             ) : null))}
         </View>
     );
@@ -77,8 +94,10 @@ const RhythmRail = ({ nodes, height }: RhythmRailProps): ReactElement | null => 
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     rail: { position: 'absolute', left: 0, width: RAIL_WIDTH },
+    drawing: { pointerEvents: 'none' },
+    touch: { position: 'absolute', left: LINE_X - MIN_TOUCH_TARGET / 2, width: MIN_TOUCH_TARGET, height: MIN_TOUCH_TARGET, alignItems: 'center', justifyContent: 'center' },
     day: {
-        position: 'absolute', left: LINE_X - RADIUS.day, width: 2 * RADIUS.day, height: 2 * RADIUS.day, borderRadius: RADIUS.day,
+        width: 2 * RADIUS.day, height: 2 * RADIUS.day, borderRadius: RADIUS.day,
         alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceLight, borderWidth: SMALL_EDGE_WIDTH, borderColor: colors.edge,
     },
     dayToday: { backgroundColor: colors.primary, borderColor: colors.primary },

@@ -1,4 +1,4 @@
-import { COVERED_MS, DONE_MOTION_MS, LEAVE_MS, STILL_MS, doneFrame, letterFrame, sceneFrame } from './doneMotion';
+import { COVERED_MS, DONE_MOTION_MS, LEAVE_MS, SHOWN_MS, STILL_MS, doneFrame, letterFrame, sceneFrame } from './doneMotion';
 
 describe('doneFrame', () => {
     it('grows out of the tick until it covers the page, and stays', () => {
@@ -20,12 +20,14 @@ describe('doneFrame', () => {
 });
 
 describe('sceneFrame', () => {
-    it('leaps twice, with a smaller shade in the air, and stands in the end', () => {
+    it('leaps three times, lower each time, with a smaller shade in the air, and stands in the end', () => {
         expect(sceneFrame(0).leap.opacity).toBe(0);
         expect(sceneFrame(650).leap.lift).toBe(46);
         expect(sceneFrame(650).shade.scale).toBeLessThan(sceneFrame(920).shade.scale);
         expect(sceneFrame(920).leap).toMatchObject({ lift: 0, scaleY: 0.88 });
         expect(sceneFrame(1300).leap.lift).toBe(34);
+        expect(sceneFrame(2480).leap.lift).toBe(24);
+        expect(sceneFrame(SHOWN_MS).leap).toEqual(sceneFrame(STILL_MS).leap);
         expect(sceneFrame(STILL_MS)).toMatchObject({ leap: { opacity: 1, lift: 0, scaleX: 1, scaleY: 1 }, shade: { opacity: 1, scale: 1 }, detail: { opacity: 1, drop: 0 } });
     });
 });

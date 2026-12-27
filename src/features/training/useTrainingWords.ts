@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslations } from '@i18n/useTranslations';
 import { countSets, doneAmounts, groupByWeight, isLibrarySport, isTimed, plannedMinutes, toMinutes, workoutMinutes } from '@core/training';
-import type { BodyPart, LoggedSet, Measure, Muscle, MuscleGroup, PlannedExercise, SetCount, Workout } from '@core/training';
+import type { BodyPart, LoggedSet, Measure, Muscle, MuscleGroup, PlannedExercise, SetCount, SetsStatus, Workout } from '@core/training';
 import strings from './training.i18n';
 
 /** How the training pages name muscles and write sets. */
@@ -12,6 +12,8 @@ export interface TrainingWords {
     sport: (sport: string) => string;
     /** A group, or a part of the legs. */
     part: (part: BodyPart) => string;
+    /** How well a muscle is trained: "Optimal". */
+    status: (status: SetsStatus) => string;
     days: (count: number) => string;
     /** "22 sets + 4 drop sets"; without drop sets only the sets. */
     sets: (count: SetCount) => string;
@@ -76,6 +78,8 @@ export const useTrainingWords = (): TrainingWords => {
             muscle: muscle => t(`muscle_${muscle}`),
             group: group => t(`group_${group}`),
             part: part => t(`part_${part}`),
+            // Only an optional part is untrained, and those are not judged.
+            status: status => t(`status_${status === 'untrained' ? 'low' : status}`),
             days: count => t('days', { count }),
             setCount: number,
             loggedSets: (all, measure) => {

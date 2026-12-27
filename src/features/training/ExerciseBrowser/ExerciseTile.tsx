@@ -2,11 +2,14 @@
 import React from 'react';
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import type { BodyPart, SetsStatus } from '@core/training';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { LIST_ITEM_RADIUS, SMALL_EDGE_WIDTH, listItemSurface } from '@theme/surfaces';
 import { TEXT } from '@theme/typography';
 import ExercisePicture from '../ExercisePicture';
+import { isFromBehind } from '../MuscleThumb';
+import type { MuscleArea } from '../MuscleThumb';
 import CountBadge from './CountBadge';
 import type { ExercisePlace } from './exercisePlaces';
 
@@ -19,6 +22,9 @@ export interface ExerciseTileProps {
     planned: number;
     /** What the green number means, for screen readers. */
     plannedLabel: string;
+    /** Colours the picture by how well its muscles are trained; `needs` are those that still need sets. */
+    statusOf?: ReadonlyMap<BodyPart, SetsStatus>;
+    needs?: readonly BodyPart[];
     onPress: () => void;
 }
 
@@ -27,7 +33,7 @@ export interface ExerciseTileProps {
  * @param props - Component props, see {@link ExerciseTileProps}
  * @returns The tile
  */
-const ExerciseTile = ({ place, name, count, planned, plannedLabel, onPress }: ExerciseTileProps): ReactElement => {
+const ExerciseTile = ({ place, name, count, planned, plannedLabel, statusOf, needs = [], onPress }: ExerciseTileProps): ReactElement => {
     const { colors, isDarkMode } = useTheme();
     const styles = createStyles(colors, isDarkMode);
     return (
@@ -38,7 +44,7 @@ const ExerciseTile = ({ place, name, count, planned, plannedLabel, onPress }: Ex
             accessibilityLabel={[name, count, ...(planned > 0 ? [plannedLabel] : [])].join(', ')}
             testID={`exercise-tile-${place}`}
         >
-            <ExercisePicture place={place} shape="tile" />
+            <ExercisePicture place={place} shape="tile" statusOf={statusOf} isBack={needs.length > 0 && isFromBehind(place as MuscleArea, needs)} />
             {planned > 0 ? <View style={styles.badge}><CountBadge count={planned} testID={`exercise-tile-${place}-planned`} /></View> : null}
             <View style={styles.foot}>
                 <Text style={styles.name} numberOfLines={1}>{name}</Text>

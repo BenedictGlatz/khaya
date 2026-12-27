@@ -29,7 +29,7 @@ export interface PlanListStepProps {
 }
 
 /**
- * The first step: every plan, the one in use ticked, and whether it goes by weekdays or in a rhythm.
+ * The view "Plan": every plan, the one in use ticked, and whether it goes by weekdays or in a rhythm.
  * @param props - Component props, see {@link PlanListStepProps}
  * @returns The page
  */

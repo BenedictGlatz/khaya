@@ -143,6 +143,8 @@ Fuel's own: no copied layouts, icons, colours or brand elements.
   [ADR 0028](adr/0028-weigh-ins-keep-their-source-and-deletions.md)).
 - ✅ A running workout as a list in any order, with a large rest timer, that ends by itself with "Done!" (#532,
   [ADR 0069](adr/0069-a-running-workout-is-a-list-in-any-order.md)).
+- ✅ The training plan in three tabs, one of which says how well it covers each muscle and suggests what is missing (#534,
+  [ADR 0070](adr/0070-plan-sheet-has-tabs-and-says-what-is-missing.md)).
 
 Done when: the owner is happy with the new look on the iPhone web app and Android, in light and
 dark mode.

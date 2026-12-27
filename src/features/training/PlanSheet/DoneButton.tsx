@@ -11,7 +11,7 @@ export interface DoneButtonProps {
 }
 
 /**
- * The button at a step's lower edge that is done with it: back to the step before, or out of the sheet. Everything is saved by then.
+ * The button at a page's lower edge that is done with it: back to where it was opened, or out of the sheet. Everything is saved by then.
  * @param props - Component props, see {@link DoneButtonProps}
  * @returns The button
  */

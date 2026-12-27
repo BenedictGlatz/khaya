@@ -19,4 +19,5 @@ export * from './holdTimer';
 export * from './schedule';
 export * from './planEdits';
 export * from './muscleSets';
+export * from './planAdvice';
 export * from './rhythmDays';

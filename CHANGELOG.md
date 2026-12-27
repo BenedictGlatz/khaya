@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Training plan: a *Muscles* tab shows how well the plan covers each muscle, and suggests exercises that close most gaps at once, or fewer sets where there may be too many. One tap follows a suggestion, another takes it back (#534).
 - Settings, General: *Rest starts small* (#532).
 - Training: the sets per week have a page of their own. Each muscle has one number and a bar in three parts: up to the minimum, on to the best range, and through it. Tap one for its muscles and a tip from a study; tap a muscle to see which exercises its sets come from, change them there or add one that hits it fully (#513).
 - Training: a timer for stretches and boxing rounds. It runs through every side, set and rest, counts the last three seconds aloud, ticks off what is done and keeps the screen on; pause it, or go back and on. Stretching has cards of its own with a button for each side (#512).
@@ -134,6 +135,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Training plan: the sheet has three tabs, *Plan*, *Schedule* and *Muscles*, in place of four steps. Tap a training in the schedule to open it; the arrows beside a day choose its trainings. In a rhythm, tap a day's number to make it today (#534).
+- Sets per week: more than the best range is now shown as *potentially too much*, in a colour of its own. The colours step aside when your accent colour is too close to them (#534).
+- Adding exercises: what your plan still lacks comes first, and the tiles show how well each muscle is trained (#534).
+- Training tree: the chameleon lets go before the branch grows, the name moves up to make room for it, and taking back a tick is animated too. The leaves after a workout sail out before the circle shrinks (#534).
 - Training: a running workout is a list you go through in any order. The open exercise shows its next set with large fields and one button; what is done goes grey, and the next exercise opens by itself (#532).
 - Training: the rest is a large ring. Swipe it down to a small capsule, tap that to bring it back. When it is over it disappears by itself (#532).
 - Training: while the rest runs the next set is only an outline; it turns to your accent colour when it is time (#532).

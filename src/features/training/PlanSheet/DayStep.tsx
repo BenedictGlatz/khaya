@@ -40,12 +40,12 @@ export interface DayStepProps {
     /** Whether a workout of it is under way. */
     isUnderWay: boolean;
     onStart: () => void;
-    /** To when the plan's trainings are, to go on with the next one. */
+    /** Back to the schedule. */
     onBack: () => void;
 }
 
 /**
- * The third step: a training with its exercises, each opened in place to change it, and the way back to the schedule. The title
+ * A training of the schedule with its exercises, each opened in place to change it. The title
  * leads to the plan's other trainings, the menu starts it.
  * @param props - Component props, see {@link DayStepProps}
  * @returns The page

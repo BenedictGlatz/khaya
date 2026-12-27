@@ -126,51 +126,109 @@ function softly(way: number): number {
     return 0.35 * way * way * (3 - 2 * way) + 0.65 * (1 - (1 - way) ** 2.6) * start;
 }
 
-/** The tree at a moment after a training was ticked. */
+/** The tree at a moment after a training was ticked, or taken back. */
 export interface TickFrame {
-    /** The new branch, 0 to 1 of its length, and its leaves, which unfold after it. */
+    /** The branch, 0 to 1 of its length, and its leaves, which unfold after it. */
     branch: number;
     leaves: number;
     /** The hole it grows out of. */
     hole: number;
-    isHappy: boolean;
     /** The chameleon where it is; and beside the next training of the day, once it left. */
     here: ChameleonReach;
     next: ChameleonReach;
     hearts: readonly { x: number; y: number; scale: number; opacity: number }[];
 }
 
-/** How long a tick takes until the chameleon is gone, and until it looks out beside the next training of the day. */
-export const TICK_MS = 1500;
-export const TICK_TO_NEXT_MS = 2200;
+/** How long a tick takes until its branch is there, and until the chameleon looks out beside the next training of the day. */
+export const TICK_MS = 1450;
+export const TICK_TO_NEXT_MS = 1820;
 
 // Where the hearts rise beside its head, one after the other.
-const HEARTS = [{ x: 88, y: -32, scale: 1.7, start: 180 }, { x: 101, y: -46, scale: 1.15, start: 330 }, { x: 76, y: -48, scale: 1, start: 480 }] as const;
+const HEARTS = [{ x: 88, y: -32, scale: 1.7, start: 60 }, { x: 101, y: -46, scale: 1.15, start: 190 }, { x: 76, y: -48, scale: 1, start: 320 }] as const;
 const HEART_MS = 760;
 const HEART_RISE = 16;
+// When the chameleon lets go, and when the branch begins: only then is there room for it, as the arm holds on right where it grows.
+const LETS_GO_MS = 420;
+const BRANCH_MS = 790;
 
 /**
- * The tree at a moment after a training was ticked: the branch grows, the chameleon is happy and slips away.
+ * The tree at a moment after a training was ticked: the chameleon is happy, lets go and slips behind the trunk, and the branch
+ * comes out where it was.
  * @param ms - Milliseconds since the tick
  * @returns See {@link TickFrame}
  */
 export const tickFrame = (ms: number): TickFrame => {
-    const leaving = between(ms, 950, TICK_MS - 60, EASE_IN_OUT);
-    const armLeaving = between(ms, 900, 1200, EASE_IN);
+    const armLeaving = between(ms, LETS_GO_MS, 640, EASE_IN_OUT);
+    const leaving = between(ms, 560, 900, EASE_IN_OUT);
     return {
-        branch: between(ms, 60, 480, ARRIVE),
-        leaves: between(ms, 260, 700, ARRIVE),
+        branch: between(ms, BRANCH_MS, 1210, ARRIVE),
+        leaves: between(ms, 980, TICK_MS - 30, ARRIVE),
         hole: 1 - between(ms, 0, 160, EASE_IN),
-        isHappy: ms < TICK_MS,
         here: { tail: 1 - leaving, head: 1 - leaving, arm: 1 - armLeaving },
         next: {
-            tail: between(ms, 1450, 1950, ARRIVE),
-            head: between(ms, 1480, 2020, ARRIVE),
-            arm: between(ms, 1680, TICK_TO_NEXT_MS, softly),
+            tail: between(ms, 1050, 1550, ARRIVE),
+            head: between(ms, 1080, 1620, ARRIVE),
+            arm: between(ms, 1300, TICK_TO_NEXT_MS, softly),
         },
         hearts: HEARTS.map(({ x, y, scale, start }) => {
             const way = Math.min(1, Math.max(0, (ms - start) / HEART_MS));
             return { x, y: y - HEART_RISE * (1 - (1 - way) ** 2), scale: scale * Math.min(1, way / 0.18), opacity: way === 0 ? 0 : Math.min(1, (1 - way) / 0.3) };
         }),
+    };
+};
+
+// Taking back runs the tick backwards, a little faster, and from where the branch begins to move at once.
+const BACK_SPEED = 1.2;
+const BACK_FROM_MS = 1300;
+const HOLE_OPENS_MS = 220;
+const NEXT_LEAVES_MS = 300;
+
+/** Where taking back begins: at a moment of the tick, earlier when that is still under way, with what is out beside the next training. */
+export interface UntickStart {
+    from: number;
+    next: ChameleonReach;
+}
+
+/**
+ * Where taking back begins.
+ * @param tickedMs - How far the tick is, or null when all is still
+ * @returns See {@link UntickStart}
+ */
+export const untickStart = (tickedMs: number | null): UntickStart => ({
+    from: Math.min(BACK_FROM_MS, tickedMs ?? BACK_FROM_MS),
+    next: tickedMs === null ? { tail: 1, head: 1, arm: 1 } : tickFrame(tickedMs).next,
+});
+
+/**
+ * How long taking back takes.
+ * @param start - Where it begins
+ * @returns Milliseconds until the chameleon holds on again
+ */
+export const untickLength = ({ from }: UntickStart): number => Math.max(HOLE_OPENS_MS, (from - LETS_GO_MS) / BACK_SPEED);
+
+/**
+ * The moment of the tick the tree looks like while it is taken back.
+ * @param ms - Milliseconds since it was taken back
+ * @param start - Where that began
+ * @returns Milliseconds into the tick
+ */
+export const tickedAgain = (ms: number, { from }: UntickStart): number => Math.max(0, from - ms * BACK_SPEED);
+
+/**
+ * The tree at a moment after a training was taken back: the leaves fold, the branch goes, the hole opens and the chameleon comes
+ * back to it.
+ * @param ms - Milliseconds since it was taken back
+ * @param start - Where that began, see {@link untickStart}
+ * @returns See {@link TickFrame}
+ */
+export const untickFrame = (ms: number, start: UntickStart): TickFrame => {
+    const frame = tickFrame(tickedAgain(ms, start));
+    const opens = Math.max(0, start.from - BRANCH_MS) / BACK_SPEED;
+    const staying = 1 - between(ms, 0, NEXT_LEAVES_MS, EASE_IN_OUT);
+    return {
+        ...frame,
+        hole: Math.max(frame.hole, between(ms, opens, opens + HOLE_OPENS_MS, EASE_IN_OUT)),
+        next: { tail: start.next.tail * staying, head: start.next.head * staying, arm: start.next.arm * staying },
+        hearts: [],
     };
 };

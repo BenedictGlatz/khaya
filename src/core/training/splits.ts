@@ -6,7 +6,8 @@ import type { PlannedExercise, TrainingDay, TrainingSplit } from './types';
 
 // What a newly added exercise starts with.
 const NEW_SETS = 3;
-const NEW_REPS = 8;
+/** The reps of an exercise that was just added. */
+export const PLANNED_REPS = 8;
 
 /**
  * An id for a new split, day, exercise or entry; made on the device, so it is random enough for two
@@ -23,7 +24,7 @@ export const createTrainingId = (): string => `${Date.now().toString(36)}-${Math
  */
 export const planExercise = ({ id, group, sport, measure }: Pick<Exercise, 'id' | 'group' | 'sport' | 'measure'>): PlannedExercise => {
     const hasSets = measure === 'sets' && (group !== 'other' || sport !== 'strength');
-    const planned = asMeasured({ id: createTrainingId(), exerciseId: id, sets: hasSets ? NEW_SETS : 0, reps: hasSets ? NEW_REPS : 0, drops: 0 }, measure);
+    const planned = asMeasured({ id: createTrainingId(), exerciseId: id, sets: hasSets ? NEW_SETS : 0, reps: hasSets ? PLANNED_REPS : 0, drops: 0 }, measure);
     // One of the user's own is not known as a stretch by its id, so its short rest is stored with it.
     const isStretchByReps = sport === 'stretching' && suggestedRestOf(planned, {}) > HOLD_REST_SECONDS;
     return isStretchByReps ? { ...planned, restSeconds: HOLD_REST_SECONDS } : planned;

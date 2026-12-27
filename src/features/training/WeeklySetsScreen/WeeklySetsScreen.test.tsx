@@ -52,8 +52,10 @@ describe('WeeklySetsScreen', () => {
     it('tells how far a part goes beyond the best range', async () => {
         split.days[0]?.exercises.push(entry('own-1', 20));
         await open();
-        expect(screen.getByTestId('weekly-sets-chest-best')).toBeTruthy();
-        expect(screen.getByTestId('weekly-sets-chest-beyond')).toHaveTextContent('+7');
+        expect(screen.getByTestId('weekly-sets-chest-high')).toBeTruthy();
+        expect(screen.getByTestId('weekly-sets-chest-beyond')).toBeTruthy();
+        // The colour is explained as soon as there is some of it.
+        expect(screen.getByTestId('legend-high')).toBeTruthy();
     });
 
     it('asks for nothing at the optional muscles, which come last', async () => {
