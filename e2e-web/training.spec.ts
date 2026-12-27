@@ -204,7 +204,10 @@ test('a boxing day: a sport and an exercise of one\'s own, minutes and rounds, a
     await openApp(page);
     await openTab(page, 'training', 'screen-training');
     await page.getByTestId('training-new-plan').click();
-    await page.getByTestId('training-add-day').click();
+    await settled(page.getByTestId('plan-weekdays'));
+    await page.getByTestId('plan-weekdays').click();
+    await settled(page.getByTestId('weekday-mon'));
+    await page.getByTestId('weekday-mon').click();
     await settled(page.getByTestId('day-add-exercise'));
     await page.getByTestId('day-add-exercise').click();
     await page.getByTestId('exercise-tile-sport:cardio').click();
@@ -303,7 +306,7 @@ test('a plan runs as a rhythm: rest days, order, and the next training on Start 
     await openPlan(page, 'plan');
     await page.getByTestId('plan-rhythm').click();
     // Four trainings and a rest day: each comes round 7 / 5 times a week.
-    await expect(page.getByTestId('rhythm-rest-4-count')).toHaveText('1');
+    await expect(page.getByTestId('rhythm-rest-4')).toHaveText('Rest');
     await testInfo.attach('rhythm', { body: await page.screenshot(), contentType: 'image/png' });
     await closePlan(page);
     await expectChestSets(page, '20.7');
@@ -312,8 +315,12 @@ test('a plan runs as a rhythm: rest days, order, and the next training on Start 
     await openPlan(page, 'flow');
     const names = () => page.locator('[data-testid^="rhythm-"][aria-label*=": "]').allInnerTexts();
     const [first, second] = (await names()).map(text => text.split('\n')[0]);
-    await page.getByTestId('rhythm-rest-2-more').click();
-    await expect(page.getByTestId('rhythm-rest-2-count')).toHaveText('1');
+    await settled(page.getByTestId('rhythm-day-2'));
+    await page.getByTestId('rhythm-day-2').click();
+    await page.getByTestId('rest-more').click();
+    await expect(page.getByTestId('rest-count')).toHaveText('1');
+    await page.getByTestId('rhythm-day-2').click();
+    await expect(page.getByTestId('day-choice')).toHaveCount(0);
     await longPressDrag(page, page.getByTestId('rhythm-1-grip'), 110, async () => {
         await testInfo.attach('rhythm-dragging', { body: await page.screenshot(), contentType: 'image/png' });
     });
@@ -325,16 +332,11 @@ test('a plan runs as a rhythm: rest days, order, and the next training on Start 
     await openPlan(page, 'flow');
     await expect(page.getByTestId('rhythm-2')).toContainText(first ?? '');
 
-    // Today is a rest day: said with a tap, and kept (#496). Then a training again.
-    await page.getByTestId('rhythm-rest-4').click();
-    await expect(page.getByTestId('rhythm-rest-4')).toContainText('Today');
+    // Moved, the training of today is still that of today (#496): day 1 was yesterday.
+    await expect(page.getByTestId('rhythm-2')).toContainText('Today');
+    await expect(page.getByTestId('rhythm-start')).not.toHaveText('Today');
+    await expect(page.getByTestId('rhythm-ahead-1')).toHaveText('2');
     await testInfo.attach('rhythm-moved', { body: await page.screenshot(), contentType: 'image/png' });
-    await page.reload();
-    await openTab(page, 'training', 'screen-training');
-    await openPlan(page, 'flow');
-    await expect(page.getByTestId('rhythm-rest-4')).toContainText('Today');
-    await page.getByTestId('rhythm-day-1').click();
-    await expect(page.getByTestId('rhythm-1')).toContainText('Today');
     await closePlan(page);
 
     // It also makes today a training day for calories and water, with no weekday chosen (#493).

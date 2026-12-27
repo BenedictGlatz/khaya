@@ -101,7 +101,16 @@ export const openPlan = async (page: Page, tab: 'plan' | 'flow' | 'muscles'): Pr
  */
 export const openPlannedDay = async (page: Page, number: number): Promise<void> => {
     await openPlan(page, 'flow');
-    await page.locator('[data-testid^="weekday-"][data-testid$="-1"]').first().click();
+    const placed = page.locator('[data-testid^="weekday-"][data-testid$="-1"]').first();
+    await settled(page.getByTestId('weekday-mon'));
+    if (await placed.count() === 0) {
+        // An example plan has no weekdays yet: its first training goes onto tomorrow, so that nothing is due today.
+        const tomorrow = await page.evaluate(() => ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][(new Date().getDay() + 1) % 7]);
+        await page.getByTestId(`weekday-${tomorrow}`).click();
+        await page.getByTestId('unit-1').click();
+        await page.getByTestId(`weekday-${tomorrow}`).click();
+    }
+    await placed.click();
     await page.getByTestId('day-choose').click();
     await page.getByTestId(`day-choose-${number}`).click();
     await expect(page.getByTestId('day-choose-menu')).toHaveCount(0);

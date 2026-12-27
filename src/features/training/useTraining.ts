@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { activeSplitOf, buildCatalogue, keepRhythmToday, measuredSplit, openWorkoutOf, trainingLevel, withRhythmStepOn, withoutExercise } from '@core/training';
-import type { BodyPart, Exercise, MuscleFocus, MuscleFocuses, PlanVersion, RhythmStep, StoredExercise, TrainingDay, TrainingLevel, TrainingSplit, Workout } from '@core/training';
+import { activeSplitOf, buildCatalogue, keepRhythmToday, measuredSplit, openWorkoutOf, trainingLevel, withRhythmStart, withoutExercise } from '@core/training';
+import type { BodyPart, Exercise, MuscleFocus, MuscleFocuses, PlanVersion, StoredExercise, TrainingDay, TrainingLevel, TrainingSplit, Workout } from '@core/training';
 import exerciseNames from '@core/training/exerciseLibrary.i18n';
 import {
     deleteExercise, deleteTrainingSplit, deleteWorkout, loadActiveSplitId, loadMuscleFocuses, loadStoredExercises, loadTrainingSplits, loadUserProfile, loadWorkouts, recordPlanVersion,
@@ -39,8 +39,8 @@ export interface Training {
     removeSplit: (id: string) => Promise<boolean>;
     /** Changes the active split, from what is stored at that moment. In a rhythm today stays what it is. */
     changePlan: (change: (split: TrainingSplit) => TrainingSplit) => Promise<boolean>;
-    /** Moves the rhythm, so that this step is today. */
-    setRhythmToday: (step: RhythmStep) => Promise<boolean>;
+    /** Puts the first day of the rhythm on a date; nothing is due before one that is still to come. */
+    startRhythm: (date: ISODate) => Promise<boolean>;
     /** Every workout, the oldest first, and the one under way. */
     workouts: Workout[];
     openWorkout: Workout | null;
@@ -152,7 +152,7 @@ export const useTraining = (): Training => {
         addSplit: split => after(addAndChoose(split)),
         storeSplit: split => after(saveTrainingSplit(split)),
         removeSplit: id => after(deleteTrainingSplit(id)),
-        setRhythmToday: step => changeActive(split => withRhythmStepOn(split, toLocalISODate(new Date()), step)),
+        startRhythm: date => changeActive(split => withRhythmStart(split, date, toLocalISODate(new Date()))),
         workouts, openWorkout,
         startDay: day => after(logTraining(day, exerciseById, false)),
         logDay: (day, date) => after(logTraining(day, exerciseById, true, date)),

@@ -68,10 +68,17 @@ export const otherPlaces = (catalogue: readonly Exercise[], language: string): E
     ...(catalogue.some(exercise => placeOf(exercise) === 'other') ? ['other' as const] : []),
 ];
 
+/**
+ * The muscle a strength exercise is for: the one it trains most.
+ * @param exercise - The exercise
+ * @returns The muscle; undefined for other sports and exercises without a muscle
+ */
+export const muscleOf = ({ sport, group, muscles }: Pick<Exercise, 'sport' | 'group' | 'muscles'>): Muscle | undefined =>
+    (sport !== DEFAULT_SPORT || group === 'other' ? undefined : mainMuscleOf(muscles, group) ?? undefined);
+
 const sectionOf = (exercise: Exercise): SectionKey => {
     if (exercise.sport === 'stretching') return exercise.area ?? 'more';
-    if (exercise.sport !== DEFAULT_SPORT || exercise.group === 'other') return 'all';
-    return mainMuscleOf(exercise.muscles, exercise.group) ?? 'all';
+    return muscleOf(exercise) ?? 'all';
 };
 
 const SECTION_ORDER: readonly SectionKey[] = [...MUSCLES, ...STRETCH_AREAS, 'more', 'all'];

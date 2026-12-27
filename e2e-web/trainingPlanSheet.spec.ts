@@ -13,22 +13,31 @@ test('trainings are put on a weekday in their order, up to four', async ({ page 
     await expect(page.getByTestId('weekday-tue-1')).toContainText('Boxing');
     await expect(page.getByTestId('weekday-tue-2')).toContainText('Stretching');
     await page.getByTestId('weekday-tue').click();
-    await expect(page.getByTestId('units-menu-detail')).toHaveText('2 of 4');
+    await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(2);
     await page.getByTestId('unit-1').click();
     await page.getByTestId('unit-new').click();
     // It goes on to the new training; done with it, back to the week.
     await expect(page.getByTestId('plan-title')).toHaveText('Training 6');
     await page.getByTestId('day-done').click();
+    // The key of another day moves the choice there.
+    await page.getByTestId('weekday-mon').click();
     await page.getByTestId('weekday-tue').click();
-    await expect(page.getByTestId('units-menu-detail')).toHaveText('4 of 4');
+    await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(4);
     // Full: no new one, and those not chosen cannot be.
-    await expect(page.getByTestId('unit-new')).toHaveCount(0);
+    await expect(page.getByTestId('unit-new')).toBeDisabled();
     await expect(page.getByTestId('unit-4')).toBeDisabled();
     await testInfo.attach('full', { body: await page.screenshot(), contentType: 'image/png' });
     // One taken off, the others move up.
     await page.getByTestId('unit-2').click();
-    await expect(page.getByTestId('units-menu-detail')).toHaveText('3 of 4');
-    await page.getByTestId('units-menu-close').click({ position: { x: 5, y: 5 } });
+    await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(3);
+    // The whole choice is above the buttons, also on this short screen.
+    const [choice, done] = [await page.getByTestId('day-choice').boundingBox(), await page.getByTestId('flow-done').boundingBox()];
+    expect((choice?.y ?? 0) + (choice?.height ?? 0)).toBeLessThanOrEqual(done?.y ?? 0);
+    // A tap beside it closes it.
+    await page.getByTestId('weekday-tue').click();
+    await page.getByTestId('weekday-fri').click();
+    await page.getByTestId('day-choice-close').click({ position: { x: 200, y: 20 } });
+    await expect(page.getByTestId('day-choice')).toHaveCount(0);
     await expect(page.getByTestId('weekday-tue-1')).toContainText('Stretching');
     await expect(page.getByTestId('weekday-tue-2')).toContainText('Upper body');
     await expect(page.getByTestId('weekday-tue-3')).toContainText('Training 6');
@@ -110,13 +119,15 @@ test('a plan is copied, renamed and deleted, and a rhythm takes two trainings on
     await expect(page.getByTestId('plan-2')).toHaveCount(0);
 
     await page.getByTestId('plan-rhythm').click();
-    await page.getByTestId('rhythm-2-add').click();
+    await settled(page.getByTestId('rhythm-day-2'));
+    await page.getByTestId('rhythm-day-2').click();
     await page.getByTestId('unit-3').click();
-    await expect(page.getByTestId('units-menu-detail')).toHaveText('2 of 4');
-    await page.getByTestId('units-menu-close').click({ position: { x: 5, y: 5 } });
-    // The second one of a day has no number of its own, so no plus either.
-    await expect(page.getByTestId('rhythm-3-add')).toHaveCount(0);
-    await expect(page.getByTestId('rhythm-4-add')).toBeVisible();
+    await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(2);
+    await page.getByTestId('rhythm-day-2').click();
+    // The second one of a day has no number of its own.
+    await expect(page.getByTestId('rhythm-5')).toBeAttached();
+    await expect(page.getByTestId('rhythm-day-4')).toBeAttached();
+    await expect(page.getByTestId('rhythm-day-5')).toHaveCount(0);
     await testInfo.attach('rhythm-two', { body: await page.screenshot(), contentType: 'image/png' });
     expect((await storedPlan(page))?.rhythm).toBe(true);
 });
@@ -190,4 +201,74 @@ test('a swipe turns to the tab beside the one shown, keeps a name being typed, a
     await page.getByTestId('flow-done').click();
     await expect(page.getByTestId('plan-sheet')).toHaveCount(0);
     expect(Math.round((await page.getByTestId('screen-training').boundingBox())?.x ?? -1)).toBe(0);
+});
+
+test('a rhythm starts on the date it is given, and shows the two weeks from there', async ({ page }, testInfo) => {
+    await openTraining(page, { workouts: [] });
+    await openPlan(page, 'plan');
+    await page.getByTestId('plan-rhythm').click();
+    await settled(page.getByTestId('rhythm-day-1'));
+    await expect(page.getByTestId('rhythm-start')).toHaveText('Today');
+    await expect(page.getByTestId('rhythm-ahead-6')).toHaveText('');
+    await expect(page.getByTestId('rhythm-ahead-7')).toHaveText('1');
+    await page.getByTestId('rhythm-start').click();
+    await page.getByRole('button', { name: '24', exact: true }).click();
+    await page.getByTestId('date-picker-confirm').click();
+    await expect(page.getByTestId('rhythm-start')).toHaveText('Th, Dec 24');
+    await expect(page.getByTestId('rhythm-ahead-1')).toHaveText('1');
+    await testInfo.attach('rhythm-start', { body: await page.screenshot(), contentType: 'image/png' });
+    // Until then nothing is due.
+    await page.getByTestId('flow-done').click();
+    await expect(page.getByTestId('training-tree')).toContainText('Rest day');
+});
+
+test('the introduction leads through the first plan, and does not come back', async ({ page }, testInfo) => {
+    const nothing = { '@fit_fuel_training_splits': {}, '@fit_fuel_setting_active_split': 'null', '@fit_fuel_setting_training_plan_history': [], training_plan_intro: '' };
+    await openTraining(page, { workouts: [], storage: nothing });
+    const intro = page.getByTestId('plan-intro');
+    // The ring keeps the same distance on all sides.
+    const expectRing = async (testID: string) => {
+        await expect(page.getByTestId('intro-ring')).toBeVisible();
+        await expect.poll(async () => {
+            const [ring, target] = [await page.getByTestId('intro-ring').boundingBox(), await page.getByTestId(testID).boundingBox()];
+            if (!ring || !target) return null;
+            return [target.x - ring.x, target.y - ring.y, ring.x + ring.width - target.x - target.width].map(Math.round);
+        }).toEqual([9, 9, 9]);
+    };
+    await page.getByTestId('training-new-plan').click();
+    await expect(intro).toContainText('How do you train?');
+    await page.getByTestId('plan-weekdays').click();
+    await expect(intro).toContainText('Tap a day');
+    await expectRing('weekday-mon');
+    await testInfo.attach('intro-day', { body: await page.screenshot(), contentType: 'image/png' });
+    // Any day will do, but nothing else.
+    await page.getByTestId('flow-done').click({ force: true });
+    await expect(intro).toBeVisible();
+    await page.getByTestId('weekday-tue').click();
+    await expect(intro).toContainText('Add exercises');
+    await expectRing('day-add-exercise');
+    await page.getByTestId('day-add-exercise').click();
+    await expect(intro).toHaveCount(0);
+    await page.getByTestId('exercise-tile-chest').click();
+    await page.getByTestId('exercise-pushups-tap').click();
+    await page.getByTestId('exercises-done').click();
+    await expect(intro).toContainText('Is that enough?');
+    await expectRing('plan-tab-muscles');
+    await page.getByTestId('plan-tab-muscles').click();
+    await expect(page.getByTestId('cover-best')).toBeVisible();
+    await expect(intro).toHaveCount(0);
+    await page.reload();
+    await page.getByTestId('tab-training').click();
+    await openPlan(page, 'flow');
+    await expect(page.getByTestId('weekday-tue-1')).toBeVisible();
+    await expect(intro).toHaveCount(0);
+});
+
+test('who has a plan is told once that the days are keys now', async ({ page }) => {
+    await openTraining(page, { workouts: [], storage: { training_plan_intro: '' } });
+    await openPlan(page, 'flow');
+    await expect(page.getByTestId('plan-intro')).toContainText('The days are keys now');
+    await page.getByTestId('intro-done').click();
+    await page.getByTestId('weekday-wed').click();
+    await expect(page.getByTestId('day-choice')).toBeVisible();
 });

@@ -45,8 +45,5 @@ export const ChartIcon = line('ChartIcon', 'M4 19h16M5 15l4.5-5 3.5 3 6-7', 21, 
 /** All rounds of an exercise done. */
 export const RoundsDoneIcon = line('RoundsDoneIcon', 'M2.5 12.5l4 4 8-9M11 16l.5.5 9-9.5', 21, 2.4);
 
-/** A row that opens a choice. */
-export const ChooseIcon = line('ChooseIcon', 'm8 9.5 4-4 4 4M8 14.5l4 4 4-4', 20, 2.6);
-
 /** A hint: a light bulb. */
 export const BulbIcon = line('BulbIcon', 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z', 20, 2.2);

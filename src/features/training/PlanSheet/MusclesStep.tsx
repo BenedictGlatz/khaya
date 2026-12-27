@@ -122,7 +122,7 @@ const MusclesStep = ({ split, catalogue, goals, cover, statusOf, isInFront, onCh
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     content: { paddingHorizontal: STEP_PADDING, gap: 10 },
-    overview: { flexDirection: 'row', alignItems: 'center', gap: 18, paddingHorizontal: 3, paddingTop: 8 },
+    overview: { flexDirection: 'row', alignItems: 'center', gap: 18, paddingHorizontal: 3, paddingTop: 11 },
     summary: { flex: 1, gap: 10 },
     best: { fontFamily: FONT_FAMILY.display700, fontSize: 32, lineHeight: 36, color: colors.text },
     bestDetail: { ...TEXT.secondary, color: colors.textSecondary },

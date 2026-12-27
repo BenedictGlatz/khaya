@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Training plan: a rhythm starts on a date you choose, today or later, and shows the next two weeks below (#543).
+- Training plan: the first plan comes with a short introduction in four steps, which can be skipped (#543).
+- Training plan: *Create training* is always at hand, also without choosing a day first (#543).
 - Settings, caffeine card: what studies say about coffee, tea and health, and whether it is the caffeine (#538).
 - Training plan: a *Muscles* tab shows how well the plan covers each muscle, and suggests exercises that close most gaps at once, or fewer sets where there may be too many. One tap follows a suggestion, another takes it back (#534).
 - Settings, General: *Rest starts small* (#532).
@@ -136,6 +139,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Training plan: the days are keys now. Tap a day to choose its trainings, tap a training to open it. The rest days of a rhythm are set in the same place (#543).
+- Exercises of a training show the muscle they are for, close up, in the colour of its week (#543).
 - Training plan: the sheet has three tabs, *Plan*, *Schedule* and *Muscles*, in place of four steps. Tap a training in the schedule to open it; the arrows beside a day choose its trainings. In a rhythm, tap a day's number to make it today (#534). Swipe sideways to turn from one tab to the next (#536).
 - Sets per week: more than the best range is now shown as *potentially too much*, in a colour of its own. The colours step aside when your accent colour is too close to them (#534).
 - Adding exercises: what your plan still lacks comes first, and the tiles show how well each muscle is trained (#534).
@@ -257,6 +262,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- Training plan: the list of trainings without a weekday; each day offers them. In a rhythm, tapping a number no longer makes that day today, the start date does (#543).
 - The unused static food list and sample week plans (`src/data/`), which predate the ingredient and dish tables, and their `@data` path alias
 - Unused dependencies `react-native-calendars`, `lodash`, `@react-native-community/datetimepicker` and `expo-status-bar`
 - Fake **Login** button on the welcome screen. It was a `TODO` that navigated straight to the Dashboard; the app has no accounts

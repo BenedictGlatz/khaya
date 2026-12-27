@@ -81,19 +81,29 @@ const holds = (step: RhythmStep, dayId: string | undefined): boolean => step.day
 // time, so that every device and the server name the same day.
 const startOf = (split: TrainingSplit): ISODate => split.rhythmFrom?.date ?? split.createdAt.slice(0, 'YYYY-MM-DD'.length);
 
+// The first day a rhythm that is still to begin is trained on; null for one that runs.
+const beginOf = ({ rhythmFrom }: TrainingSplit): ISODate | null => (rhythmFrom?.isStart ? rhythmFrom.date : null);
+
+// The place of a date in the round, from 0; null before the rhythm begins and without days.
+const placeOn = (split: TrainingSplit, steps: readonly RhythmStep[], date: ISODate): number | null => {
+    const begin = beginOf(split);
+    if (steps.length === 0 || (begin !== null && date < begin)) return null;
+    const first = Math.max(0, steps.findIndex(step => holds(step, split.rhythmFrom?.dayId)));
+    const passed = first + daysBetween(fromLocalISODate(startOf(split)), fromLocalISODate(date));
+    // Dates before the one it is counted from count backwards.
+    return ((passed % steps.length) + steps.length) % steps.length;
+};
+
 /**
  * What a rhythm has for a date. It goes by the calendar alone, whether or not trainings are logged (ADR 0061).
  * @param split - The split
  * @param date - Any date
- * @returns The step, or null for a split without days
+ * @returns The step, or null for a split without days and before its rhythm begins
  */
 export const rhythmStepOn = (split: TrainingSplit, date: ISODate): RhythmStep | null => {
     const steps = rhythmSteps(split);
-    if (steps.length === 0) return null;
-    const first = Math.max(0, steps.findIndex(step => holds(step, split.rhythmFrom?.dayId)));
-    const passed = first + daysBetween(fromLocalISODate(startOf(split)), fromLocalISODate(date));
-    // Dates before the start count backwards.
-    return steps[((passed % steps.length) + steps.length) % steps.length] ?? null;
+    const place = placeOn(split, steps, date);
+    return place === null ? null : steps[place] ?? null;
 };
 
 /**
@@ -105,6 +115,45 @@ export const rhythmStepOn = (split: TrainingSplit, date: ISODate): RhythmStep | 
  */
 export const withRhythmStepOn = (split: TrainingSplit, date: ISODate, step: RhythmStep): TrainingSplit =>
     ({ ...split, rhythmFrom: { date: toLocalISODate(addDays(fromLocalISODate(date), -step.rest)), dayId: step.day.id } });
+
+/**
+ * The date a rhythm's first day falls on: when it begins, or began its present round.
+ * @param split - The split
+ * @param today - Today
+ * @returns The date; today for a split without days
+ */
+export const rhythmStart = (split: TrainingSplit, today: ISODate): ISODate => {
+    const begin = beginOf(split);
+    if (begin !== null && begin > today) return begin;
+    return toLocalISODate(addDays(fromLocalISODate(today), -(placeOn(split, rhythmSteps(split), today) ?? 0)));
+};
+
+/**
+ * The split with the first day of its rhythm on a date. One that is still to come begins the rhythm: until then nothing is due.
+ * @param split - The split
+ * @param date - The date
+ * @param today - Today
+ * @returns A new split, or the same one without days
+ */
+export const withRhythmStart = (split: TrainingSplit, date: ISODate, today: ISODate): TrainingSplit => {
+    const [first] = split.days;
+    return first ? { ...split, rhythmFrom: { date, dayId: first.id, ...(date > today ? { isStart: true as const } : {}) } } : split;
+};
+
+/**
+ * The days ahead in a rhythm.
+ * @param split - The split
+ * @param from - The first date
+ * @param count - How many dates
+ * @returns For each date the number of its training day in the round, from 1; null on a rest day
+ */
+export const rhythmAhead = (split: TrainingSplit, from: ISODate, count: number): (number | null)[] => {
+    const numbers = new Map(rhythmGroups(split.days).map(([lead], index) => [lead.id, index + 1]));
+    return Array.from({ length: count }, (_, ahead) => {
+        const step = rhythmStepOn(split, toLocalISODate(addDays(fromLocalISODate(from), ahead)));
+        return step?.rest === 0 ? numbers.get(step.day.id) ?? null : null;
+    });
+};
 
 /**
  * Keeps today where it is when a split was changed: another order or more rest days change what comes
@@ -124,6 +173,9 @@ export const keepRhythmToday = (before: TrainingSplit | null, after: TrainingSpl
         const rest = day.id === step.day.id ? Math.min(step.rest, day.restAfter ?? 0) : 0;
         return withRhythmStepOn(after, today, { day, rest });
     }
+    // Not begun yet: whatever comes first now is what it begins with.
+    const begin = beginOf(after);
+    if (begin !== null && begin > today) return withRhythmStart(after, begin, today);
     const isPlaced = after.days.some(day => day.id === after.rhythmFrom?.dayId);
     return isPlaced ? after : withRhythmStepOn(after, today, { day: first, rest: 0 });
 };
@@ -135,8 +187,10 @@ export const keepRhythmToday = (before: TrainingSplit | null, after: TrainingSpl
  * @returns The day and its date, today on a training day; null for a split without days
  */
 export const nextInRhythm = (split: TrainingSplit, today: ISODate): { day: TrainingDay; date: ISODate } | null => {
+    const begin = beginOf(split);
+    const from = fromLocalISODate(begin !== null && begin > today ? begin : today);
     for (let ahead = 0; ahead < cycleLength(split); ahead++) {
-        const date = toLocalISODate(addDays(fromLocalISODate(today), ahead));
+        const date = toLocalISODate(addDays(from, ahead));
         const step = rhythmStepOn(split, date);
         if (step?.rest === 0) return { day: step.day, date };
     }

@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { moveItem } from '@core/training';
-import type { Exercise, PlannedExercise, TrainingDay } from '@core/training';
+import type { BodyPart, Exercise, PlannedExercise, SetsStatus, TrainingDay } from '@core/training';
 import Button from '@shared/Button';
 import { ChevronDownIcon, PlusIcon } from '@shared/icons';
 import { useDragReorder } from '@shared/useDragReorder';
@@ -12,6 +12,7 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { LIST_ITEM_GAP, MIN_TOUCH_TARGET } from '@theme/surfaces';
 import { TEXT } from '@theme/typography';
+import { IntroTarget } from '../PlanIntro';
 import PlannedExerciseCard from '../PlannedExerciseCard';
 import PopupMenu, { useMenuAnchor } from '../PopupMenu';
 import DoneButton from './DoneButton';
@@ -32,6 +33,8 @@ export interface DayStepProps {
     exercises: readonly PlannedExercise[];
     onChange: (exercises: PlannedExercise[]) => void;
     exerciseById: ReadonlyMap<string, Exercise>;
+    /** How well the plan trains each part of the body, with these exercises. */
+    statusOf: ReadonlyMap<BodyPart, SetsStatus>;
     onRename: (name: string) => void;
     onCopy: () => void;
     onDelete: () => void;
@@ -50,7 +53,7 @@ export interface DayStepProps {
  * @param props - Component props, see {@link DayStepProps}
  * @returns The page
  */
-const DayStep = ({ day, days, onDay, exercises, onChange, exerciseById, onRename, onCopy, onDelete, onAdd, isUnderWay, onStart, onBack }: DayStepProps): ReactElement => {
+const DayStep = ({ day, days, onDay, exercises, onChange, exerciseById, statusOf, onRename, onCopy, onDelete, onAdd, isUnderWay, onStart, onBack }: DayStepProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
@@ -131,6 +134,7 @@ const DayStep = ({ day, days, onDay, exercises, onChange, exerciseById, onRename
                             entry={entry}
                             exercise={exerciseById.get(entry.exerciseId)}
                             name={exerciseById.get(entry.exerciseId)?.name ?? t('unknown')}
+                            statusOf={statusOf}
                             isOpen={openId === entry.id}
                             onToggle={() => setOpenId(openId === entry.id ? null : entry.id)}
                             onChange={changed => onChange(exercises.map(other => (other.id === changed.id ? changed : other)))}
@@ -143,7 +147,9 @@ const DayStep = ({ day, days, onDay, exercises, onChange, exerciseById, onRename
                         />
                     ))}
                 </View>
-                <Button variant="secondary" title={t('addExercises')} icon={<PlusIcon color={colors.text} size={20} strokeWidth={2.6} />} onPress={onAdd} style={styles.add} testID="day-add-exercise" />
+                <IntroTarget name="exercises">
+                    <Button variant="secondary" title={t('addExercises')} icon={<PlusIcon color={colors.text} size={20} strokeWidth={2.6} />} onPress={onAdd} style={styles.add} testID="day-add-exercise" />
+                </IntroTarget>
             </View>
         </StepPage>
     );

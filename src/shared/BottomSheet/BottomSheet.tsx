@@ -30,6 +30,8 @@ export interface BottomSheetProps {
     dismissOnBackdrop?: boolean;
     /** As tall as most of the screen whatever is in it, with a card's rim. The content keeps clear of the lower edge itself, as `FadeFooter` does. */
     isTall?: boolean;
+    /** Lies over the sheet and the page above it, such as an introduction to what is in it. */
+    overlay?: ReactNode;
     testID?: string;
 }
 
@@ -41,7 +43,7 @@ export interface BottomSheetProps {
  * @param props - Component props, see {@link BottomSheetProps}
  * @returns The sheet
  */
-const BottomSheet = ({ visible, onClose, children, avoidKeyboard = false, dismissOnBackdrop = true, isTall = false, testID }: BottomSheetProps): ReactElement => {
+const BottomSheet = ({ visible, onClose, children, avoidKeyboard = false, dismissOnBackdrop = true, isTall = false, overlay, testID }: BottomSheetProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     // Read through the context, which is null outside a SafeAreaProvider (tests).
@@ -65,6 +67,7 @@ const BottomSheet = ({ visible, onClose, children, avoidKeyboard = false, dismis
                     {children}
                 </Animated.View>
             </KeyboardAvoidingView>
+            {overlay}
         </Modal>
     );
 };

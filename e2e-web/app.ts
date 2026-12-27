@@ -158,6 +158,8 @@ export const openApp = async (page: Page, data: SeedData = {}): Promise<void> =>
             localStorage.setItem('@fit_fuel_weight_history', JSON.stringify(weights));
         }
         if (seed.sectionNames) localStorage.setItem('@fit_fuel_setting_section_names', JSON.stringify(seed.sectionNames));
+        // The introduction to the training plan is over, but where a test takes it back.
+        localStorage.setItem('training_plan_intro', 'over');
         for (const [key, value] of Object.entries(seed.storage ?? {})) localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
     }, [PROFILE, data] as const);
     await page.goto('/');

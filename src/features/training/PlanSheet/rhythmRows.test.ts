@@ -12,15 +12,14 @@ describe('rhythmRows', () => {
         ]);
     });
 
-    it('puts a sign in the middle of each row, and none where a rest could be added', () => {
+    it('puts a key beside the first training of each day, and a ring beside its rest', () => {
         const { nodes, height } = railNodes(rows, { day: boxing, rest: 0 });
         expect(nodes).toEqual([
-            { kind: 'day', number: 1, y: 29, isToday: false },
-            { kind: 'day', number: 2, y: 127, isToday: true },
-            { kind: 'also', y: 182, isToday: false },
-            { kind: 'rest', y: 234, isToday: false },
+            { kind: 'day', number: 1, lead: rows[0]?.lead, y: 34, isToday: false },
+            { kind: 'day', number: 2, lead: boxing, y: 102, isToday: true },
+            { kind: 'rest', number: 2, lead: boxing, y: 216, isToday: false },
         ]);
-        expect(height).toBe(260);
+        expect(height).toBe(240);
     });
 
     it('marks the rest when that is today', () => {

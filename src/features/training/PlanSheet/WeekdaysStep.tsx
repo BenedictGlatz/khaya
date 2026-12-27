@@ -1,8 +1,9 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported (ADR 0009). */
-import React from 'react';
+import React, { useState } from 'react';
 import type { ReactElement } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { MAX_UNITS_PER_DAY, unitsOnWeekday } from '@core/training';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import type { LayoutRectangle } from 'react-native';
+import { unitsOnWeekday } from '@core/training';
 import type { TrainingSplit } from '@core/training';
 import { fromLocalISODate } from '@core/utils/dates';
 import { WEEKDAYS_FROM_MONDAY } from '@shared/DayChips';
@@ -10,135 +11,143 @@ import { useToday } from '@shared/useToday';
 import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
-import { MIN_TOUCH_TARGET } from '@theme/surfaces';
-import { FONT_FAMILY, TEXT } from '@theme/typography';
-import HintNote from '../HintNote';
-import { useMenuAnchor } from '../PopupMenu';
-import { ChooseIcon } from '../TrainingIcons';
-import DoneButton from './DoneButton';
+import { TEXT } from '@theme/typography';
+import DayChoice, { DAY_KEY_HEIGHT, DAY_KEY_WIDTH, DayKey, Dimmable, choiceHeight, useDayChoice } from '../DayChoice';
+import { IntroTarget } from '../PlanIntro';
+import FlowFooter from './FlowFooter';
 import StepPage, { STEP_PADDING } from './StepPage';
 import TrainingLink from './TrainingLink';
-import UnitsMenu from './UnitsMenu';
 import strings from './PlanSheet.i18n';
 
 type Weekday = typeof WEEKDAYS_FROM_MONDAY[number];
 
+const ROW_HEIGHT = 68;
+
 /** Props of {@link WeekdaysStep}. */
 export interface WeekdaysStepProps {
     split: TrainingSplit;
+    /** False while it only lies beside the tab shown. */
+    isInFront: boolean;
+    /** Whether the first day presses itself, to show that it can be pressed. */
+    isNudging: boolean;
     /** Opens a training. */
     onOpen: (dayId: string) => void;
     /** Adds a training to a weekday, or takes it away. */
     onToggle: (weekday: number, dayId: string) => void;
-    /** Makes a new training on a weekday. */
-    onNew: (weekday: number) => void;
+    /** Makes a new training: on a weekday, or without one. */
+    onNew: (weekday: number | null) => void;
     /** Closes the sheet. */
     onDone: () => void;
 }
 
-interface RowProps extends Pick<WeekdaysStepProps, 'split' | 'onOpen' | 'onToggle' | 'onNew'> {
-    weekday: Weekday;
-    isToday: boolean;
-}
-
-const WeekdayRow = ({ weekday, isToday, split, onOpen, onToggle, onNew }: RowProps): ReactElement => {
-    const { colors } = useTheme();
-    const styles = createStyles(colors);
-    const { t } = useTranslations(strings);
-    const { ref, anchor, open, close } = useMenuAnchor();
-    const units = unitsOnWeekday(split, weekday.value);
-    const isRest = units.length === 0;
-    const dayName = t(`common:weekdayLong_${weekday.key}`);
-    return (
-        <View ref={ref} collapsable={false} style={styles.row}>
-            <View style={[styles.day, isRest ? styles.dayRest : null, isToday ? styles.dayToday : null]} aria-hidden>
-                <Text style={[styles.dayName, isRest ? styles.muted : null, isToday ? styles.dayNameToday : null]}>{t(`common:weekday_${weekday.key}`)}</Text>
-            </View>
-            <View style={styles.units}>
-                {units.map((unit, index) => (
-                    <Pressable key={unit.id} style={styles.unit} onPress={() => onOpen(unit.id)} accessibilityRole="button" accessibilityLabel={`${dayName}: ${unit.name}`} testID={`weekday-${weekday.key}-${index + 1}`}>
-                        <TrainingLink day={unit} />
-                    </Pressable>
-                ))}
-                {/* Nothing to open: there a tap chooses a training too. Out of the way of the button beside it, which says so. */}
-                {isRest ? <Pressable style={styles.unit} onPress={() => open()} tabIndex={-1} accessible={false} testID={`weekday-${weekday.key}-rest`}><Text style={[styles.rest, styles.muted]}>{t('rest')}</Text></Pressable> : null}
-            </View>
-            <Pressable
-                style={styles.choose}
-                onPress={() => open()}
-                accessibilityRole="button"
-                accessibilityLabel={t('chooseUnits', { day: dayName, names: isRest ? t('rest') : units.map(unit => unit.name).join(', ') })}
-                aria-expanded={anchor !== null}
-                testID={`weekday-${weekday.key}`}
-            >
-                <ChooseIcon color={anchor ? colors.primaryText : colors.textMuted} />
-            </Pressable>
-            <UnitsMenu
-                anchor={anchor}
-                title={dayName}
-                days={split.days}
-                chosen={units.map(unit => unit.id)}
-                canBeEmpty
-                onToggle={dayId => onToggle(weekday.value, dayId)}
-                onNew={() => onNew(weekday.value)}
-                onClose={close}
-            />
-        </View>
-    );
-};
-
 /**
- * The view "Ablauf" of a plan by weekdays: what is trained on each day of the week. A tap on a training opens it, the arrows beside
- * it choose the day's trainings. Those without a weekday come below, or they could not be opened any more.
+ * The view "Ablauf" of a plan by weekdays: what is trained on each day of the week. A day is a key that opens the choice of its
+ * trainings, a tap on a training opens that. While a choice is open the other days turn pale; their keys move it there.
  * @param props - Component props, see {@link WeekdaysStepProps}
  * @returns The page
  */
-const WeekdaysStep = ({ split, onOpen, onToggle, onNew, onDone }: WeekdaysStepProps): ReactElement => {
+const WeekdaysStep = ({ split, isInFront, isNudging, onOpen, onToggle, onNew, onDone }: WeekdaysStepProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
     const today = fromLocalISODate(useToday()).getDay();
-    const unplaced = split.days.filter(({ weekdays }) => !weekdays?.length);
+    const screen = useWindowDimensions();
+    const [width, setWidth] = useState(screen.width);
+    const [rows, setRows] = useState<Partial<Record<Weekday['key'], LayoutRectangle>>>({});
+    const { open, openAt, close, view } = useDayChoice<Weekday['key']>(isInFront);
+
+    const rowOf = (weekday: Weekday): Pick<LayoutRectangle, 'y' | 'height'> =>
+        rows[weekday.key] ?? { y: WEEKDAYS_FROM_MONDAY.indexOf(weekday) * ROW_HEIGHT, height: ROW_HEIGHT };
+    const keyTop = (weekday: Weekday): number => rowOf(weekday).y + (rowOf(weekday).height - DAY_KEY_HEIGHT) / 2;
+    const height = choiceHeight(split.days.length, false);
+    const opened = WEEKDAYS_FROM_MONDAY.find(({ key }) => key === open?.id);
+
+    // The first training of a plan can only be a new one: nothing to choose from.
+    const press = (weekday: Weekday): void => {
+        if (split.days.length === 0) onNew(weekday.value);
+        else openAt(weekday.key, keyTop(weekday), height);
+    };
+
+    const renderRow = (weekday: Weekday): ReactElement => {
+        const units = unitsOnWeekday(split, weekday.value);
+        const isRest = units.length === 0;
+        const isOpen = open?.id === weekday.key;
+        const dayName = t(`common:weekdayLong_${weekday.key}`);
+        const dayKey = (
+            <DayKey
+                label={t(`common:weekday_${weekday.key}`)}
+                isToday={weekday.value === today}
+                isRest={isRest}
+                isNudging={isNudging && weekday === WEEKDAYS_FROM_MONDAY[0]}
+                onPress={() => press(weekday)}
+                accessibilityLabel={t('chooseUnits', { day: dayName, names: isRest ? t('rest') : units.map(unit => unit.name).join(', ') })}
+                testID={`weekday-${weekday.key}`}
+            />
+        );
+        return (
+            <Dimmable
+                key={weekday.key}
+                isDimmed={open !== null && !isOpen}
+                // It keeps its height while the choice covers it, whatever is chosen: nothing moves under the finger.
+                style={[styles.row, isOpen ? { height: rowOf(weekday).height } : null]}
+                pointerEvents="box-none"
+                onLayout={event => {
+                    const { layout } = event.nativeEvent;
+                    setRows(before => ({ ...before, [weekday.key]: layout }));
+                }}
+            >
+                {/* The choice draws the open day's key itself. */}
+                {isOpen ? <View style={styles.keyRoom} /> : weekday === WEEKDAYS_FROM_MONDAY[0] ? <IntroTarget name="day">{dayKey}</IntroTarget> : dayKey}
+                <View style={styles.units} pointerEvents={open ? 'none' : 'auto'}>
+                    {isOpen ? null : units.map((unit, index) => (
+                        <Pressable key={unit.id} style={styles.unit} onPress={() => onOpen(unit.id)} accessibilityRole="button" accessibilityLabel={`${dayName}: ${unit.name}`} testID={`weekday-${weekday.key}-${index + 1}`}>
+                            <TrainingLink day={unit} />
+                        </Pressable>
+                    ))}
+                    {/* Nothing to open: there a tap chooses too. Out of the way of the key beside it, which says so. */}
+                    {isRest && !isOpen ? <Pressable style={styles.unit} onPress={() => press(weekday)} tabIndex={-1} accessible={false} testID={`weekday-${weekday.key}-rest`}><Text style={styles.rest}>{t('rest')}</Text></Pressable> : null}
+                </View>
+            </Dimmable>
+        );
+    };
+
     return (
-        <StepPage footer={<DoneButton title={t('finished')} onPress={onDone} testID="flow-done" />} testID="plan-flow">
-            <View style={layout.rows}>
-                {WEEKDAYS_FROM_MONDAY.map(weekday => <WeekdayRow key={weekday.key} weekday={weekday} isToday={weekday.value === today} split={split} onOpen={onOpen} onToggle={onToggle} onNew={onNew} />)}
-                {unplaced.length > 0 ? (
-                    <View style={styles.unplaced} testID="weekday-none">
-                        <Text style={styles.unplacedTitle} accessibilityRole="header">{t('noWeekday')}</Text>
-                        {unplaced.map((unit, index) => (
-                            <Pressable key={unit.id} style={styles.unit} onPress={() => onOpen(unit.id)} accessibilityRole="button" accessibilityLabel={unit.name} testID={`weekday-none-${index + 1}`}>
-                                <TrainingLink day={unit} />
-                            </Pressable>
-                        ))}
-                    </View>
+        <StepPage footer={<FlowFooter onNew={() => onNew(null)} onDone={onDone} />} view={view} testID="plan-flow">
+            <View style={[styles.list, open && opened ? { minHeight: keyTop(opened) - open.offset + height } : null]} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
+                {open ? <Pressable style={StyleSheet.absoluteFill} onPress={close} accessible={false} testID="day-choice-close" /> : null}
+                {WEEKDAYS_FROM_MONDAY.map(renderRow)}
+                {open && opened ? (
+                    <DayChoice
+                        key={opened.key}
+                        x={STEP_PADDING}
+                        y={keyTop(opened)}
+                        label={t(`common:weekday_${opened.key}`)}
+                        name={t(`common:weekdayLong_${opened.key}`)}
+                        isToday={opened.value === today}
+                        keyTestID={`weekday-${opened.key}`}
+                        width={width}
+                        offset={open.offset}
+                        days={split.days}
+                        chosen={unitsOnWeekday(split, opened.value).map(({ id }) => id)}
+                        canBeEmpty
+                        onToggle={dayId => onToggle(opened.value, dayId)}
+                        onNew={() => onNew(opened.value)}
+                        onClose={close}
+                    />
                 ) : null}
-                <View style={layout.hint}><HintNote testID="plan-limit-hint">{t('limitHint', { max: MAX_UNITS_PER_DAY })}</HintNote></View>
             </View>
         </StepPage>
     );
 };
 
-const layout = StyleSheet.create({
-    rows: { paddingHorizontal: STEP_PADDING, paddingTop: 4 },
-    hint: { paddingTop: 14 },
-});
-
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
-    row: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 4 },
-    day: { width: MIN_TOUCH_TARGET, height: MIN_TOUCH_TARGET, borderRadius: MIN_TOUCH_TARGET / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceLight },
-    dayRest: { backgroundColor: 'transparent', borderWidth: 2, borderStyle: 'dashed', borderColor: colors.edge },
-    dayToday: { backgroundColor: colors.primary, borderWidth: 0 },
-    dayName: { fontFamily: FONT_FAMILY.display600, fontSize: 17, color: colors.text },
-    dayNameToday: { color: colors.onPrimary },
+    // Down to the footer, so that a tap anywhere closes the choice.
+    list: { flexGrow: 1 },
+    row: { minHeight: ROW_HEIGHT, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 4, paddingHorizontal: STEP_PADDING },
+    keyRoom: { width: DAY_KEY_WIDTH },
     units: { flex: 1 },
     unit: { minHeight: 48, justifyContent: 'center' },
-    rest: { ...TEXT.listItem, fontFamily: FONT_FAMILY.body600 },
-    choose: { width: MIN_TOUCH_TARGET, minHeight: MIN_TOUCH_TARGET, marginRight: -10, alignItems: 'center', justifyContent: 'center' },
-    // In line with the names above.
-    unplaced: { paddingTop: 12, paddingLeft: MIN_TOUCH_TARGET + 14 },
-    unplacedTitle: { ...TEXT.label, color: colors.textMuted },
-    muted: { color: colors.textMuted },
+    rest: { ...TEXT.listItem, fontFamily: TEXT.secondary.fontFamily, color: colors.textMuted },
 });
 
 export default WeekdaysStep;

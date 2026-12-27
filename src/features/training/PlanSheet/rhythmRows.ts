@@ -2,8 +2,8 @@
 import { rhythmGroups } from '@core/training';
 import type { RhythmStep, TrainingDay } from '@core/training';
 
-/** The heights of the rows: a day's first training, another of the same day, its rest days, and the button that adds one. */
-export const ROW_HEIGHTS = { lead: 58, also: 52, rest: 52, addRest: 40 } as const;
+/** The heights of the rows: a day's first training, another of the same day, and its rest days. */
+export const ROW_HEIGHTS = { lead: 68, also: 56, rest: 48 } as const;
 
 /** One training of a rhythm in the list. */
 export interface RhythmRow {
@@ -17,12 +17,14 @@ export interface RhythmRow {
     group: readonly TrainingDay[];
 }
 
-/** A sign on the line: a day's number, a dot, or a moon. */
+/** A sign on the line: a day's key or a ring for its rest. */
 export interface RailNode {
-    kind: 'day' | 'also' | 'rest';
+    kind: 'day' | 'rest';
     /** Its middle, from the top of the list. */
     y: number;
-    number?: number;
+    /** The day it belongs to. */
+    lead: TrainingDay;
+    number: number;
     isToday: boolean;
 }
 
@@ -43,17 +45,15 @@ export const rhythmRows = (days: readonly TrainingDay[]): RhythmRow[] =>
 export const railNodes = (rows: readonly RhythmRow[], today: RhythmStep | null): { nodes: RailNode[]; height: number } => {
     const nodes: RailNode[] = [];
     let top = 0;
-    const add = (node: Omit<RailNode, 'y'>, height: number): void => {
-        nodes.push({ ...node, y: top + height / 2 });
-        top += height;
-    };
     for (const { day, lead, number, isLast } of rows) {
         const isTodaysDay = today?.day.id === lead.id;
         const isLead = day.id === lead.id;
-        add(isLead ? { kind: 'day', number, isToday: isTodaysDay && today.rest === 0 } : { kind: 'also', isToday: false }, isLead ? ROW_HEIGHTS.lead : ROW_HEIGHTS.also);
-        if (!isLast) continue;
-        if ((lead.restAfter ?? 0) > 0) add({ kind: 'rest', isToday: isTodaysDay && today.rest > 0 }, ROW_HEIGHTS.rest);
-        else top += ROW_HEIGHTS.addRest;
+        if (isLead) nodes.push({ kind: 'day', y: top + ROW_HEIGHTS.lead / 2, lead, number, isToday: isTodaysDay && today.rest === 0 });
+        top += isLead ? ROW_HEIGHTS.lead : ROW_HEIGHTS.also;
+        if (isLast && (lead.restAfter ?? 0) > 0) {
+            nodes.push({ kind: 'rest', y: top + ROW_HEIGHTS.rest / 2, lead, number, isToday: isTodaysDay && today.rest > 0 });
+            top += ROW_HEIGHTS.rest;
+        }
     }
     return { nodes, height: top };
 };

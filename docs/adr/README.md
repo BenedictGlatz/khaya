@@ -76,6 +76,7 @@ after the conversation that produced it is gone.
 | [0068](0068-the-shopping-list-is-a-page-of-its-own.md) | The shopping list is a page of its own | Accepted |
 | [0069](0069-a-running-workout-is-a-list-in-any-order.md) | A running workout is a list in any order that ends by itself | Accepted |
 | [0070](0070-plan-sheet-has-tabs-and-says-what-is-missing.md) | The plan's sheet has tabs, and one says what the plan lacks | Accepted |
+| [0071](0071-a-day-is-a-key-and-a-rhythm-starts-on-a-date.md) | A day of the plan is a key, a rhythm starts on a date, and the first plan has an introduction | Accepted |
 
 ## Writing one
 

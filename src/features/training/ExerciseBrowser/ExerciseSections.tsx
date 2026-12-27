@@ -2,8 +2,8 @@
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { STRETCH_AREAS } from '@core/training';
-import type { Exercise, Muscle, StretchArea } from '@core/training';
+import { MUSCLES, STRETCH_AREAS } from '@core/training';
+import type { BodyPart, Exercise, Muscle, SetsStatus, StretchArea } from '@core/training';
 import Card from '@shared/Card';
 import { ChevronDownIcon, ChevronRightIcon } from '@shared/icons';
 import { useTranslations } from '@i18n/useTranslations';
@@ -11,10 +11,11 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
 import { useTrainingWords } from '../useTrainingWords';
+import ExercisePicture from '../ExercisePicture';
 import CountBadge from './CountBadge';
 import ExerciseLine from './ExerciseLine';
 import type { ExercisePicking } from './ExerciseLine';
-import { sectionsOf } from './exercisePlaces';
+import { placeOf, sectionsOf } from './exercisePlaces';
 import type { SectionKey } from './exercisePlaces';
 import strings from './ExerciseBrowser.i18n';
 
@@ -24,10 +25,13 @@ export interface ExerciseSectionsProps {
     exercises: readonly Exercise[];
     /** Opens every heading, for what a search found. */
     isSearching: boolean;
+    /** How well the plan trains each part of the body: then each heading of a muscle has its picture in that colour. */
+    statusOf?: ReadonlyMap<BodyPart, SetsStatus>;
     picking?: ExercisePicking;
     onOpen?: (exercise: Exercise) => void;
 }
 
+const isMuscle = (key: SectionKey): key is Muscle => (MUSCLES as readonly string[]).includes(key);
 const isStretchArea = (key: SectionKey, sport: string | undefined): key is StretchArea => sport === 'stretching' && (STRETCH_AREAS as readonly string[]).includes(key);
 
 /**
@@ -35,7 +39,7 @@ const isStretchArea = (key: SectionKey, sport: string | undefined): key is Stret
  * @param props - Component props, see {@link ExerciseSectionsProps}
  * @returns The cards
  */
-const ExerciseSections = ({ exercises, isSearching, picking, onOpen }: ExerciseSectionsProps): ReactElement => {
+const ExerciseSections = ({ exercises, isSearching, statusOf, picking, onOpen }: ExerciseSectionsProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
@@ -53,12 +57,14 @@ const ExerciseSections = ({ exercises, isSearching, picking, onOpen }: ExerciseS
     return (
         <View style={styles.sections}>
             {sections.map(({ key, exercises: inSection }, index) => {
+                const [first] = inSection;
                 const isOpen = isSearching || key === 'all' || (index === 0) !== turned.includes(key);
                 const planned = picking ? inSection.reduce((sum, exercise) => sum + picking.timesPlanned(exercise), 0) : 0;
                 return (
                     <Card key={key} style={styles.card} testID={`exercise-section-${key}`}>
                         {key === 'all' ? null : (
                             <Pressable style={[styles.heading, isOpen ? styles.headingOpen : null]} onPress={() => toggle(key)} disabled={isSearching} accessibilityRole="button" aria-expanded={isOpen} testID={`exercise-heading-${key}`}>
+                                {statusOf && first && isMuscle(key) ? <ExercisePicture place={placeOf(first)} shape="heading" statusOf={statusOf} muscle={key} /> : null}
                                 <Text style={styles.title}>{nameOf(key)}</Text>
                                 {planned > 0 ? <CountBadge count={planned} /> : null}
                                 <Text style={styles.count}>{inSection.length}</Text>

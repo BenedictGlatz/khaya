@@ -1,6 +1,6 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported (ADR 0009). */
 import React from 'react';
-import type { ReactElement, ReactNode } from 'react';
+import type { MutableRefObject, ReactElement, ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import BackButton from '@shared/BackButton';
 import FadeFooter, { FADE_FOOTER_CLEARANCE } from '@shared/FadeFooter';
@@ -8,9 +8,17 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { MIN_TOUCH_TARGET } from '@theme/surfaces';
 import { TEXT } from '@theme/typography';
+import type { PageView } from '../DayChoice';
+import TopEdgeFade from './TopEdgeFade';
 
 /** Room left and right of the sheet's content, inside its rim. */
 export const STEP_PADDING = 15;
+
+// Between the tabs and the content of a page without a header, which scrolls away under a fade: always the same.
+const TABS_GAP = 4;
+// How much of the page its buttons cover.
+const FOOTER_HEIGHT = 100;
+const SCROLL_THROTTLE_MS = 32;
 
 /** Props of {@link StepPage}. */
 export interface StepPageProps {
@@ -27,6 +35,8 @@ export interface StepPageProps {
     footer?: ReactNode;
     /** False while a row is dragged. */
     canScroll?: boolean;
+    /** Where the page notes what of it is in sight. */
+    view?: MutableRefObject<PageView | null>;
     testID: string;
 }
 
@@ -35,27 +45,37 @@ export interface StepPageProps {
  * @param props - Component props, see {@link StepPageProps}
  * @returns The page
  */
-const StepPage = ({ title, heading, onBack, action, children, footer, canScroll = true, testID }: StepPageProps): ReactElement => {
+const StepPage = ({ title, heading, onBack, action, children, footer, canScroll = true, view, testID }: StepPageProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
+    const hasHeader = title !== undefined || heading !== undefined;
+    const note = (seen: Partial<PageView>): void => {
+        if (view) view.current = { scrolled: 0, height: 0, footer: footer ? FOOTER_HEIGHT : 0, ...view.current, ...seen };
+    };
     return (
         <View style={styles.page} testID={testID}>
-            {title !== undefined || heading ? (
+            {hasHeader ? (
                 <View style={styles.header}>
                     {onBack ? <BackButton onPress={onBack} testID="plan-back" /> : null}
                     {heading ?? <Text style={styles.title} accessibilityRole="header" numberOfLines={1} testID="plan-title">{title}</Text>}
                     {action}
                 </View>
             ) : null}
-            <ScrollView
-                style={styles.page}
-                contentContainerStyle={{ paddingBottom: footer ? FADE_FOOTER_CLEARANCE : MIN_TOUCH_TARGET }}
-                scrollEnabled={canScroll}
-                keyboardShouldPersistTaps="handled"
-                showsVerticalScrollIndicator={false}
-            >
-                {children}
-            </ScrollView>
+            <View style={[styles.page, hasHeader ? null : styles.belowTabs]}>
+                <ScrollView
+                    style={styles.page}
+                    contentContainerStyle={[styles.content, { paddingBottom: footer ? FADE_FOOTER_CLEARANCE : MIN_TOUCH_TARGET }]}
+                    scrollEnabled={canScroll}
+                    onLayout={event => note({ height: event.nativeEvent.layout.height })}
+                    onScroll={event => note({ scrolled: event.nativeEvent.contentOffset.y })}
+                    scrollEventThrottle={SCROLL_THROTTLE_MS}
+                    keyboardShouldPersistTaps="handled"
+                    showsVerticalScrollIndicator={false}
+                >
+                    {children}
+                </ScrollView>
+                {hasHeader ? null : <TopEdgeFade />}
+            </View>
             {footer ? <FadeFooter>{footer}</FadeFooter> : null}
         </View>
     );
@@ -63,6 +83,8 @@ const StepPage = ({ title, heading, onBack, action, children, footer, canScroll 
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     page: { flex: 1 },
+    belowTabs: { marginTop: TABS_GAP },
+    content: { flexGrow: 1 },
     header: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: STEP_PADDING, paddingVertical: 6 },
     title: { ...TEXT.section, fontSize: 24, lineHeight: 29, flex: 1, color: colors.text },
 });
