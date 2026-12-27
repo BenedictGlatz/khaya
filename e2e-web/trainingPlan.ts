@@ -37,7 +37,7 @@ export interface TrainingSeed {
     /** The plan's days in place of those of {@link PLAN}. */
     days?: object[];
     /** The workouts in place of the ones done up to today. */
-    workouts?: ReturnType<typeof quickWorkout>[];
+    workouts?: (Omit<ReturnType<typeof quickWorkout>, 'exercises'> & { exercises: object[] })[];
     /** The day the tree was last seen on, today unless given. */
     treeSeen?: string;
     /** The time the app is opened, that noon unless given. */

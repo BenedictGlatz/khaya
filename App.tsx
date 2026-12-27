@@ -15,6 +15,7 @@ import { startSounds } from '@core/sound';
 import StartupOverlay from '@shared/StartupOverlay';
 import AlertHost from '@shared/AlertHost';
 import { LickHost } from '@features/dashboard/ChameleonLick';
+import { WorkoutDoneHost } from '@features/training/WorkoutDone';
 import { FONT_FILES } from '@theme/fonts';
 
 const logger = createLogger('App');
@@ -61,6 +62,8 @@ export default function App(): ReactElement {
                             <AppNavigator />
                             {/* The chameleon licking the screen: over pages and bar, under the messages */}
                             <LickHost />
+                            {/* "Done!" after a workout, from its last tick into the tree */}
+                            <WorkoutDoneHost />
                             {/* Shows the app's questions and messages (confirmAlert, messageAlert) in its own dialog */}
                             <AlertHost />
                         </ThemeProvider>

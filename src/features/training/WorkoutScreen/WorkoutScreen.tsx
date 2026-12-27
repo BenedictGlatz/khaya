@@ -1,12 +1,12 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import type { ReactElement } from 'react';
-import { ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StatusBar, StyleSheet, View } from 'react-native';
+import type { GestureResponderEvent, LayoutChangeEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { REST_EXTENSION_SECONDS, TOP_FADE_HEIGHT } from '@core/constants';
-import { playChoice, tickSound } from '@core/sound';
-import { countDoneSets, lastSetsOf, nextOpenSet, progressOf, restEndsAt, withRoundsToggled, withSetAdded, withSetChanged, withSetRemoved, withSetToggled, withSetsConfirmed } from '@core/training';
-import type { LoggedExercise, Workout } from '@core/training';
+import { TOP_FADE_HEIGHT } from '@core/constants';
+import { countDoneSets, lastSetsOf, nextOpenSet, progressOf, withRoundsToggled, withSetAdded, withSetChanged, withSetRemoved, withSetToggled, withSetsConfirmed } from '@core/training';
+import type { LoggedExercise } from '@core/training';
 import { confirmAlert, messageAlert } from '@core/utils/confirmAlert';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import type { RootScreenProps } from '@navigation/types';
@@ -15,28 +15,41 @@ import BottomBarSpace from '@shared/BottomBarSpace';
 import BottomSheet from '@shared/BottomSheet';
 import Button from '@shared/Button';
 import IconButton from '@shared/IconButton';
-import ProgressBar from '@shared/ProgressBar';
 import ScreenHeader from '@shared/ScreenHeader';
 import SheetHeader from '@shared/SheetHeader';
 import TopFade from '@shared/TopFade';
-import { TrashIcon } from '@shared/icons';
+import { CheckIcon, TrashIcon } from '@shared/icons';
+import { useReducedMotion } from '@shared/useReducedMotion';
 import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
-import { TEXT } from '@theme/typography';
-import { PAGE_PADDING } from '@theme/surfaces';
+import { LIST_ITEM_GAP, PAGE_PADDING } from '@theme/surfaces';
 import ExerciseProgress from '../ExerciseProgress';
 import HoldTimerSheet from '../HoldTimerSheet';
 import type { TimerStart } from '../HoldTimerSheet';
-import RestBar from '../RestBar';
+import PopupMenu, { useMenuAnchor } from '../PopupMenu';
+import RestTimer from '../RestTimer';
 import StretchCard from '../StretchCard';
+import { MoreIcon } from '../TrainingIcons';
+import { celebrateWorkout } from '../WorkoutDone';
+import type { WindowPoint } from '../WorkoutDone';
 import WorkoutExerciseCard from '../WorkoutExerciseCard';
+import WorkoutExerciseRow from '../WorkoutExerciseRow';
+import WorkoutProgress from '../WorkoutProgress';
+import { scrollToShow } from './scrollToShow';
+import { minutesSince } from './minutesSince';
+import { useUpNext } from './useUpNext';
 import { useWorkout } from './useWorkout';
+import { useWorkoutFlow } from './useWorkoutFlow';
 import strings from './WorkoutScreen.i18n';
 
+const MENU_WIDTH = 252;
+// Above the open exercise the one before stays in sight a little; below it the page fades out and the small rest floats.
+const CARD_MARGINS = { top: 12, bottom: 84 } as const;
+
 /**
- * The workout under way (ADR 0054): the day's exercises with their sets to fill in and tick off, the rest
- * after each set, the timer for what goes by time, and the end of the workout. It is stored with every change, so it can be left and opened again.
+ * The workout under way (ADR 0054, ADR 0069): all exercises of the day as a list, one of them open to fill in and tick off its sets, in any
+ * order. The rest after each set, the next exercise and the end come by themselves. It is stored with every change, so it can be left and opened again.
  * @param props - Screen props from the navigator
  * @returns The page
  */
@@ -44,111 +57,169 @@ const WorkoutScreen = ({ navigation }: RootScreenProps<'Workout'>): ReactElement
     const { colors, isDarkMode } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
-    const { workout, history, stretches, change, finish, discard } = useWorkout(
+    const isReduced = useReducedMotion();
+    const { workout, history, exerciseById, restStartsSmall, change, finish, discard } = useWorkout(
         () => navigation.goBack(),
         () => messageAlert(t('common:error'), t('errorSave'), 'warning'),
     );
-    // The rest the user extended or ended, told by when it would have been over; the next set brings a new one.
-    const [changedRest, setChangedRest] = useState<{ end: number; extra: number; closed: boolean } | null>(null);
     // It stays while the sheet slides away, so its content does not vanish mid-slide.
     const [shown, setShown] = useState<LoggedExercise | null>(null);
     const [progressOpen, setProgressOpen] = useState(false);
     const [timerStart, setTimerStart] = useState<TimerStart | null>(null);
     const [isTimerOpen, setIsTimerOpen] = useState(false);
+    const menu = useMenuAnchor();
+    const scroll = useRef<ScrollView>(null);
+    const seen = useRef({ y: 0, height: 0 });
+    // The exercise that was brought into sight last: one that opens is, one that is changed stays where it is.
+    const broughtId = useRef<string | null>(null);
+    const bringIntoSight = (id: string) => ({ nativeEvent }: LayoutChangeEvent): void => {
+        if (broughtId.current === id || seen.current.height === 0) return;
+        broughtId.current = id;
+        const y = scrollToShow(nativeEvent.layout, seen.current, CARD_MARGINS);
+        if (y !== null) scroll.current?.scrollTo({ y, animated: !isReduced });
+    };
+
+    // To the tree, wherever the workout was opened from: there its branch grows.
+    const finishAndLeave = async (): Promise<boolean> => {
+        const isFinished = await finish();
+        if (isFinished) navigation.popTo('Tabs', { screen: 'Training' });
+        return isFinished;
+    };
+    const discardAndLeave = async (): Promise<void> => {
+        if (await discard()) navigation.goBack();
+    };
+    // Where the page was touched last: "Done!" comes out of the last tick.
+    const touched = useRef<WindowPoint | null>(null);
+    const noteTouch = ({ nativeEvent }: GestureResponderEvent): boolean => {
+        touched.current = { x: nativeEvent.pageX, y: nativeEvent.pageY };
+        // It only looks on: the touch goes to what lies under it.
+        return false;
+    };
+    const celebrate = (): void => {
+        if (!workout) return;
+        const hasSets = workout.exercises.some(({ measure = 'sets' }) => measure !== 'minutes');
+        celebrateWorkout({
+            id: workout.id,
+            sets: hasSets ? countDoneSets(workout).done : null,
+            minutes: minutesSince(workout.startedAt, new Date()),
+            from: touched.current,
+            onLeave: finishAndLeave,
+            onBack: () => flow.stay(),
+        });
+    };
+    const flow = useWorkoutFlow({ workout, change, restStartsSmall, isTimerOpen, onAllDone: celebrate });
+    const { openExercise, rest, tick } = flow;
+    const upNext = useUpNext(flow.upNext, rest?.afterId);
 
     const { done, total } = workout ? countDoneSets(workout) : { done: 0, total: 0 };
-    const restEnd = workout ? restEndsAt(workout) : null;
-    const rest = changedRest !== null && changedRest.end === restEnd ? changedRest : { end: restEnd ?? 0, extra: 0, closed: false };
-
     const nextSet = workout ? nextOpenSet(workout) : null;
-    const isStretching = workout !== null && workout.exercises.length > 0 && workout.exercises.every(({ exerciseId }) => stretches.has(exerciseId));
+    const isStretch = ({ exerciseId }: LoggedExercise): boolean => exerciseById.get(exerciseId)?.sport === 'stretching';
+    const isStretching = workout !== null && workout.exercises.length > 0 && workout.exercises.every(isStretch);
 
-    const leaveAfter = async (ending: Promise<boolean>): Promise<void> => {
-        if (await ending) navigation.goBack();
-    };
     const askToDiscard = (): void =>
-        confirmAlert(t('discardTitle'), t('discardMessage'), () => { void leaveAfter(discard()); }, undefined, { icon: 'trash' });
+        confirmAlert(t('discardTitle'), t('discardMessage'), () => { void discardAndLeave(); }, undefined, { icon: 'trash' });
     const end = (): void => {
         if (done === 0) askToDiscard();
-        else if (done === total) void leaveAfter(finish());
-        else confirmAlert(t('endTitle'), t('endMessage', { count: total - done }), () => { void leaveAfter(finish()); }, undefined, { icon: 'check', danger: false });
+        else if (done === total) celebrate();
+        else confirmAlert(t('endTitle'), t('endMessage', { count: total - done }), () => { void finishAndLeave(); }, undefined, { icon: 'check', danger: false });
     };
 
     const renderExercise = (exercise: LoggedExercise): ReactElement | null => {
         if (!workout) return null;
-        const tick = (next: Workout): void => {
-            playChoice(tickSound(done, countDoneSets(next).done, total));
-            change(next);
-        };
+        const kind = exerciseById.get(exercise.exerciseId);
         const startTimer = (): void => {
             setTimerStart({ exerciseId: exercise.id, set: exercise.sets.findIndex(({ at }) => at === null), key: (timerStart?.key ?? 0) + 1 });
             setIsTimerOpen(true);
         };
         const toggle = (index: number): void => tick(withSetToggled(workout, exercise.id, index, new Date()));
-        if (stretches.has(exercise.exerciseId)) {
+        if (isStretch(exercise)) {
             return <StretchCard key={exercise.id} exercise={exercise} nextSet={nextSet?.exerciseId === exercise.id ? nextSet.set : null} onToggleSet={toggle} onStartTimer={startTimer} />;
         }
+        if (exercise.id !== openExercise?.id) return <WorkoutExerciseRow key={exercise.id} exercise={exercise} kind={kind} onOpen={() => flow.open(exercise.id)} />;
         return (
-            <WorkoutExerciseCard
-                key={exercise.id}
-                exercise={exercise}
-                lastSets={lastSetsOf(history, exercise.exerciseId)}
-                onChangeSet={(index, changes) => change(withSetChanged(workout, exercise.id, index, changes))}
-                onToggleSet={toggle}
-                onStartTimer={startTimer}
-                onToggleAll={() => tick(withRoundsToggled(workout, exercise.id, new Date()))}
-                onAddSet={() => change(withSetAdded(workout, exercise.id))}
-                onRemoveSet={() => change(withSetRemoved(workout, exercise.id))}
-                onShowProgress={() => {
-                    setShown(exercise);
-                    setProgressOpen(true);
-                }}
-            />
+            <View key={exercise.id} onLayout={bringIntoSight(exercise.id)}>
+                <WorkoutExerciseCard
+                    exercise={exercise}
+                    kind={kind}
+                    lastSets={lastSetsOf(history, exercise.exerciseId)}
+                    onClose={flow.close}
+                    onChangeSet={(index, changes) => change(withSetChanged(workout, exercise.id, index, changes))}
+                    onToggleSet={toggle}
+                    onStartTimer={startTimer}
+                    onFinishAll={() => tick(withRoundsToggled(workout, exercise.id, new Date()))}
+                    // It stays open for the set that was added, or while one is left out.
+                    onAddSet={() => { flow.open(exercise.id); tick(withSetAdded(workout, exercise.id)); }}
+                    onRemoveSet={() => { flow.open(exercise.id); tick(withSetRemoved(workout, exercise.id)); }}
+                    onShowProgress={() => {
+                        setShown(exercise);
+                        setProgressOpen(true);
+                    }}
+                    pulse={flow.pulse}
+                    isResting={rest !== null}
+                />
+            </View>
         );
     };
 
+    const progressText = t(isStretching ? 'progressStretching' : 'progress', { done, total });
+    const menuEntry = (key: 'end' | 'discard', mark: ReactElement, onPress: () => void) =>
+        ({ key, label: t(key), mark, testID: `workout-menu-${key}`, onPress: () => { menu.close(); onPress(); } });
     return (
-        <SafeAreaView edges={TAB_SCREEN_EDGES} testID="screen-workout" style={styles.container}>
+        <SafeAreaView edges={TAB_SCREEN_EDGES} testID="screen-workout" style={styles.container} onStartShouldSetResponderCapture={noteTouch}>
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
             <View style={styles.header}>
-                <ScreenHeader
-                    title={workout?.dayName ?? ''}
-                    subtitle={workout ? t(isStretching ? 'progressStretching' : 'progress', { done, total }) : undefined}
-                    leading={<BackButton onPress={() => navigation.goBack()} testID="workout-back" />}
-                >
-                    {isStretching ? null : (
-                        <IconButton onPress={askToDiscard} accessibilityLabel={t('discard')} testID="workout-discard">
-                            <TrashIcon color={colors.errorText} size={18} />
-                        </IconButton>
-                    )}
+                <ScreenHeader title={workout?.dayName ?? ''} subtitle={workout ? progressText : undefined} leading={<BackButton onPress={() => navigation.goBack()} testID="workout-back" />}>
+                    <View ref={menu.ref} collapsable={false}>
+                        <IconButton onPress={() => menu.open()} accessibilityLabel={t('more')} testID="workout-more"><MoreIcon color={colors.textSecondary} /></IconButton>
+                    </View>
                 </ScreenHeader>
-                <ProgressBar size="thick" progress={total > 0 ? done / total : 0} testID="workout-progress" />
+                {workout ? <WorkoutProgress workout={workout} label={progressText} /> : null}
             </View>
-            <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            <ScrollView
+                ref={scroll}
+                style={styles.scroll}
+                contentContainerStyle={styles.content}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+                onLayout={({ nativeEvent }) => { seen.current.height = nativeEvent.layout.height; }}
+                onScroll={({ nativeEvent }) => { seen.current.y = nativeEvent.contentOffset.y; }}
+                scrollEventThrottle={16}
+            >
                 {workout?.exercises.map(renderExercise)}
-                {workout ? (
-                    <>
-                        {workout.exercises.some(exercise => !exercise.measure && !stretches.has(exercise.exerciseId)) ? <Text style={styles.note}>{t('bodyweight')}</Text> : null}
-                        <Button variant={isStretching ? 'secondary' : 'primary'} title={t('end')} onPress={end} testID="workout-end" />
-                    </>
-                ) : null}
+                {workout ? <Button variant="secondary" title={t('end')} onPress={end} style={styles.end} testID="workout-end" /> : null}
             </ScrollView>
-            {/* The timer has rests of its own. */}
-            {restEnd !== null && !rest.closed && !isTimerOpen ? (
-                <RestBar
-                    endsAt={rest.end + rest.extra * 1000}
-                    onExtend={() => setChangedRest({ ...rest, extra: rest.extra + REST_EXTENSION_SECONDS })}
-                    onClose={() => setChangedRest({ ...rest, closed: true })}
+            <BottomBarSpace />
+            {rest ? (
+                <RestTimer
+                    key={rest.key}
+                    endsAt={rest.endsAt}
+                    seconds={rest.seconds}
+                    startsBig={rest.startsBig}
+                    title={upNext.title}
+                    detail={upNext.detail}
+                    canChoose={upNext.isOther}
+                    isReduced={isReduced}
+                    onExtend={flow.extendRest}
+                    onGone={flow.endRest}
                 />
             ) : null}
-            <BottomBarSpace fade={restEnd === null || rest.closed} />
 
+            <PopupMenu
+                anchor={menu.anchor}
+                width={MENU_WIDTH}
+                entries={[
+                    menuEntry('end', <CheckIcon color={colors.text} size={21} strokeWidth={2.4} />, end),
+                    { ...menuEntry('discard', <TrashIcon color={colors.errorText} size={20} />, askToDiscard), tone: 'danger', hasDivider: true },
+                ]}
+                onClose={menu.close}
+                testID="workout-menu"
+            />
             {workout ? (
                 <HoldTimerSheet
                     visible={isTimerOpen}
                     workout={workout}
                     start={timerStart}
-                    onFinished={sets => change(withSetsConfirmed(workout, sets, new Date()))}
+                    onFinished={sets => tick(withSetsConfirmed(workout, sets, new Date()))}
                     onClose={() => setIsTimerOpen(false)}
                 />
             ) : null}
@@ -166,10 +237,10 @@ const WorkoutScreen = ({ navigation }: RootScreenProps<'Workout'>): ReactElement
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     // Starts the screen below the fade under the status bar (TopFade).
     container: { flex: 1, paddingTop: TOP_FADE_HEIGHT, backgroundColor: colors.background },
-    header: { paddingHorizontal: PAGE_PADDING, paddingTop: 16, paddingBottom: 14, gap: 14 },
+    header: { paddingHorizontal: PAGE_PADDING, paddingTop: 16, paddingBottom: 16, gap: 16 },
     scroll: { flex: 1 },
-    content: { paddingHorizontal: PAGE_PADDING, paddingBottom: 40, gap: 14 },
-    note: { ...TEXT.label, color: colors.textMuted, textAlign: 'center' },
+    content: { paddingHorizontal: PAGE_PADDING, paddingBottom: 40, gap: LIST_ITEM_GAP },
+    end: { marginTop: 6 },
     sheet: { paddingHorizontal: PAGE_PADDING, paddingBottom: 12 },
 });
 

@@ -16,6 +16,8 @@ const SMALL_SCALE = 17 / NAME_SIZE;
 const LEAST_SCALE = 14 / NAME_SIZE;
 const WIDEST_NAME = 1200;
 const LABEL_ROOM = 90;
+const DETAIL_LINE = 19;
+const DETAIL_RISE = 23;
 
 /** Props of {@link TreeDayRow}. */
 export interface TreeDayRowProps {
@@ -26,6 +28,8 @@ export interface TreeDayRowProps {
     emphasis: number;
     /** In the quieter colour while it is small, for rest days and yesterday. */
     isQuiet: boolean;
+    /** A line under the name: what went better in today's training. The figure is kept whole when there is little room. */
+    detail?: { text: string; figure: string; opacity: number };
     /** What stands on the right: a word, or the play button. */
     label: string | null;
     button?: ReactNode;
@@ -42,7 +46,7 @@ export interface TreeDayRowProps {
  * @param props - Component props, see {@link TreeDayRowProps}
  * @returns The row
  */
-const TreeDayRow = ({ name, top, emphasis, isQuiet, label, button, rolling, opacity = 1, onPress, accessibilityLabel }: TreeDayRowProps): ReactElement => {
+const TreeDayRow = ({ name, top, emphasis, isQuiet, detail, label, button, rolling, opacity = 1, onPress, accessibilityLabel }: TreeDayRowProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     // The two weights of the font differ in width. Each is stretched by that little, so that both always cover each
@@ -84,7 +88,7 @@ const TreeDayRow = ({ name, top, emphasis, isQuiet, label, button, rolling, opac
             accessibilityRole={onPress && !button ? 'button' : undefined}
             accessibilityLabel={button ? undefined : accessibilityLabel}
         >
-            <View style={styles.name} onLayout={measure('row')}>
+            <View style={[styles.name, detail ? styles.above : null]} onLayout={measure('row')}>
                 <View style={styles.words}>
                     {emphasis < 1 ? <Text numberOfLines={1} onLayout={measure('thin')} style={[styles.word, styles.thin, isQuiet ? styles.quiet : null, layer(widths.thin)]}>{name}</Text> : null}
                     {emphasis > 0 ? <Text numberOfLines={1} onLayout={measure('bold')} style={[styles.word, styles.bold, { opacity: emphasis }, layer(widths.bold)]}>{name}</Text> : null}
@@ -97,7 +101,13 @@ const TreeDayRow = ({ name, top, emphasis, isQuiet, label, button, rolling, opac
                     {rolling.before ? word(rolling.before, rolling.at.before, true) : null}
                 </View>
             ) : null}
-            {button ?? (label && !rolling ? word(label) : null)}
+            {button ?? (label && !rolling ? <View style={detail ? styles.above : null}>{word(label)}</View> : null)}
+            {detail ? (
+                <View style={[styles.detail, { opacity: detail.opacity }]} testID="tree-gain">
+                    <Text numberOfLines={1} style={[styles.detailText, styles.detailName]}>{detail.text}</Text>
+                    <Text style={styles.detailText}>{detail.figure}</Text>
+                </View>
+            ) : null}
         </Row>
     );
 };
@@ -105,6 +115,11 @@ const TreeDayRow = ({ name, top, emphasis, isQuiet, label, button, rolling, opac
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     row: { position: 'absolute', left: 110, right: 14, height: ROW_HEIGHT, flexDirection: 'row', alignItems: 'center', gap: 8 },
     name: { flex: 1, height: NAME_LINE, minWidth: 0 },
+    // Both lines stay above the leaf of today's branch, which reaches under them.
+    above: { transform: [{ translateY: -DETAIL_RISE }] },
+    detail: { position: 'absolute', left: 0, right: 0, top: ROW_HEIGHT / 2 - DETAIL_RISE + NAME_LINE / 2 - 2, height: DETAIL_LINE, flexDirection: 'row', gap: 4 },
+    detailText: { fontFamily: TEXT.link.fontFamily, fontSize: 14, lineHeight: DETAIL_LINE, color: colors.primaryText },
+    detailName: { flexShrink: 1 },
     // Wider than any name, so that a word is as wide as its text and can be measured.
     words: { position: 'absolute', left: 0, top: 0, width: WIDEST_NAME, height: NAME_LINE },
     word: { position: 'absolute', left: 0, top: 0, fontSize: NAME_SIZE, lineHeight: NAME_LINE, color: colors.text },

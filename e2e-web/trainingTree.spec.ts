@@ -74,3 +74,29 @@ test('four trainings a day make the tree a row longer, and long names stay in th
     expect((word?.x ?? 0) + (word?.width ?? 0)).toBeLessThanOrEqual(button?.x ?? 0);
     await testInfo.attach('four', { body: await page.getByTestId('training-tree').screenshot(), contentType: 'image/png' });
 });
+
+test('after the last set the workout ends by itself, and its branch grows with what went better', async ({ page }, testInfo) => {
+    const set = (kg: number, reps: number, at: number) => ({ kg, reps, at });
+    const last = { id: 'last', date: '2026-12-15', startedAt: '2026-12-15T17:00:00.000Z', endedAt: '2026-12-15T17:30:00.000Z', dayId: 'rows', dayName: 'Rows', quick: false,
+        exercises: [{ id: 'e-row', exerciseId: 'cableRowsWide', name: 'Cable rows', rest: 120, sets: [set(55, 8, 60), set(55, 8, 240)] }] };
+    await openTraining(page, { workouts: [last], days: [{ id: 'rows', name: 'Rows', weekdays: [2], exercises: [{ id: 'e-row', exerciseId: 'cableRowsWide', sets: 2, reps: 8, drops: 0 }] }] });
+    await page.locator('[data-testid^="tree-play-"]').first().click();
+    await settled(page.getByTestId('workout-cableRowsWide-options'));
+    await page.getByTestId('workout-cableRowsWide-kg-more').click();
+    await page.getByTestId('workout-cableRowsWide-1-done').click();
+    await settled(page.getByTestId('rest-close'));
+    await page.getByTestId('rest-close').click();
+    await expect(page.getByTestId('rest-sheet')).toHaveCount(0);
+    await page.getByTestId('workout-cableRowsWide-2-done').click();
+    await expect(page.getByTestId('workout-done-detail')).toContainText('2 sets in');
+    // A slip: its arrow goes on with the workout, which then ends on a tap.
+    await page.getByTestId('workout-done-back').click();
+    await expect(page.getByTestId('workout-done')).toHaveCount(0);
+    await expect(page.getByTestId('screen-workout')).toBeVisible();
+    await page.getByTestId('workout-end').click();
+    await expect(page.getByTestId('workout-done')).toHaveCount(1);
+    await expect(page.getByTestId('workout-done')).toHaveCount(0);
+    await expect(page.getByTestId('screen-workout')).toHaveCount(0);
+    await expect(page.getByTestId('tree-gain')).toContainText('+ 2.5 kg');
+    await testInfo.attach('gain', { body: await page.screenshot(), contentType: 'image/png' });
+});

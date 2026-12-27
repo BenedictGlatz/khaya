@@ -102,6 +102,20 @@ test('an example plan is added in the settings, and its days and exercises are c
     expect(hybrid?.days[2]?.exercises.find(exercise => exercise.exerciseId === 'butterfly')).toMatchObject({ sets: 4, reps: 12 });
 });
 
+// An exercise of the workout under way: opened, if it is not the one that is open already.
+const openInWorkout = async (page: Page, exerciseId: string): Promise<void> => {
+    await settled(page.getByTestId('workout-more'));
+    const row = page.getByTestId(`workout-${exerciseId}-open`);
+    if (await row.count() > 0) await row.click();
+    await settled(page.getByTestId(`workout-${exerciseId}-options`));
+};
+// The large rest after a set lies over the page until it is ended.
+const endRest = async (page: Page): Promise<void> => {
+    await settled(page.getByTestId('rest-close'));
+    await page.getByTestId('rest-close').click();
+    await expect(page.getByTestId('rest-sheet')).toHaveCount(0);
+};
+
 interface StoredWorkout { endedAt: string | null; exercises: { exerciseId: string; sets: { kg: number | null; reps: number }[] }[] }
 
 test('a day is trained: weights entered, sets ticked off, left and gone on with, and seen in the progress', async ({ page }, testInfo) => {
@@ -113,19 +127,29 @@ test('a day is trained: weights entered, sets ticked off, left and gone on with,
     await openTab(page, 'training', 'screen-training');
     await openPlannedDay(page, 3);
     await startFromPlan(page);
-    await settled(page.getByTestId('workout-butterfly-1-kg'));
-    await page.getByTestId('workout-butterfly-1-kg').fill('42.5');
-    await expect(page.getByTestId('workout-butterfly-2-kg')).toHaveValue('42.5');
+    await openInWorkout(page, 'butterfly');
+    await page.getByTestId('workout-butterfly-kg').fill('42.5');
+    await testInfo.attach('workout', { body: await page.screenshot(), contentType: 'image/png' });
     await page.getByTestId('workout-butterfly-1-done').click();
     await expect(page.getByTestId('rest-left')).toHaveText(/^(2:00|1:5\d)$/);
+    await settled(page.getByTestId('rest-close'));
+    await testInfo.attach('rest', { body: await page.screenshot(), contentType: 'image/png' });
+    // Tapped beside, it becomes the small capsule; the weight is the next set's too.
+    await page.getByTestId('rest-backdrop').click({ position: { x: 20, y: 20 } });
+    await expect(page.getByTestId('rest-sheet')).toHaveCount(0);
+    await expect(page.getByTestId('rest-capsule')).toHaveText(/^1:\d\d$/);
+    await testInfo.attach('rest-small', { body: await page.screenshot(), contentType: 'image/png' });
+    await expect(page.getByTestId('workout-butterfly-kg')).toHaveValue('42.5');
 
     // It goes on where it was, also after the app was closed.
     await page.reload();
     await openTab(page, 'training', 'screen-training');
     await page.getByTestId('training-continue').click();
     await settled(page.getByTestId('workout-butterfly-2-done'));
-    await expect(page.getByTestId('workout-butterfly-1-kg')).toHaveValue('42.5');
+    await expect(page.getByTestId('workout-butterfly-1-done')).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByTestId('workout-butterfly-kg')).toHaveValue('42.5');
     await page.getByTestId('workout-butterfly-2-done').click();
+    await endRest(page);
     await page.getByTestId('workout-end').click();
     await page.getByTestId('alert-confirm').click();
     await expect(page.getByTestId('screen-workout')).toHaveCount(0);
@@ -157,8 +181,8 @@ test('a day is trained: weights entered, sets ticked off, left and gone on with,
     // The next workout knows the last one.
     await openPlannedDay(page, 3);
     await startFromPlan(page);
-    await settled(page.getByTestId('workout-butterfly-1-kg'));
-    await expect(page.getByTestId('workout-butterfly-1-kg')).toHaveValue('42.5');
+    await openInWorkout(page, 'butterfly');
+    await expect(page.getByTestId('workout-butterfly-kg')).toHaveValue('42.5');
     await expect(page.getByTestId('workout-butterfly-last')).toContainText('42.5 kg');
 
     // A deleted workout is gone from the calendar and the storage.
@@ -205,13 +229,17 @@ test('a boxing day: a sport and an exercise of one\'s own, minutes and rounds, a
     await expect(page.getByTestId('planned-heavyBag')).toContainText('6 × 3 min');
 
     await startFromPlan(page);
-    await settled(page.getByTestId('workout-heavyBag-all'));
-    await page.getByTestId('workout-jumpRope-1-bpm').fill('140');
+    await openInWorkout(page, 'jumpRope');
+    await page.getByTestId('workout-jumpRope-bpm').fill('140');
     await page.getByTestId('workout-jumpRope-1-done').click();
+    // No rest after a session: the next exercise opens by itself.
+    await expect(page.getByTestId('workout-jumpRope-open')).toContainText('140 bpm');
     await expect(page.getByTestId('rest-left')).toHaveCount(0);
-    await page.getByTestId('workout-heavyBag-all').click();
-    await expect(page.getByTestId('rest-left')).toBeVisible();
+    await openInWorkout(page, 'heavyBag');
     await testInfo.attach('boxing', { body: await page.screenshot(), contentType: 'image/png' });
+    await page.getByTestId('workout-heavyBag-options').click();
+    await page.getByTestId('workout-heavyBag-all').click();
+    await endRest(page);
     await page.getByTestId('workout-end').click();
     await page.getByTestId('alert-confirm').click();
     await expect(page.getByTestId('screen-workout')).toHaveCount(0);

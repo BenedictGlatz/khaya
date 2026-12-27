@@ -30,6 +30,7 @@ flowchart TB
     nav -- "otherwise" --> welcome["WelcomeScreen"]
     nav --> others["Training, Diet, Dishes, Pantry,<br/>Settings, WeightLog, Workout, Exercises,<br/>WeeklySets, TrainingCalendar, Shopping, ProfileSetup"]
     providers --> lick["LickHost, over pages and bar<br/>empty until the chameleon licks the screen"]
+    providers --> done["WorkoutDoneHost, over pages and bar<br/>empty until the last set of a workout is ticked off"]
     providers --> alerts["AlertHost, over everything<br/>questions and messages"]
 ```
 

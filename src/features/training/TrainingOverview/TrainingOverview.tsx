@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { playSound } from '@core/sound';
-import { aimsOf, calendarDay, statusOfSets, weekDates, weeklySets } from '@core/training';
+import { aimsOf, biggestGain, calendarDay, statusOfSets, weekDates, weeklySets } from '@core/training';
 import type { TrainingDay, TrainingSplit } from '@core/training';
 import { confirmAlert } from '@core/utils/confirmAlert';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
@@ -17,6 +17,7 @@ import TrainingTree, { treeRows, useNewDay } from '../TrainingTree';
 import type { TreeRow } from '../TrainingTree';
 import { FIRST_ROW_TOP, ROW_HEIGHT, TRUNKS } from '../TrainingTree/treeShapes';
 import WeeklySetsTile from '../WeeklySetsTile';
+import { tellSpot, useDoneStage } from '../WorkoutDone';
 import type { Training } from '../useTraining';
 import strings from './TrainingOverview.i18n';
 
@@ -46,7 +47,10 @@ export interface TrainingOverviewProps {
  */
 const TrainingOverview = ({ training, split, orWarn, onStart, onContinue, onOpenDay, onOpenCalendar, onOpenSets }: TrainingOverviewProps): ReactElement => {
     const { t } = useTranslations(strings);
-    const isShown = useIsFocused();
+    const isFocused = useIsFocused();
+    // Under "Done!" nothing can be seen yet: the tree waits with its branch.
+    const doneStage = useDoneStage();
+    const isShown = isFocused && !doneStage?.isCovered;
     const today = useToday();
     const { isNewDay, markSeen } = useNewDay(today);
     const { ref, anchor, open, close } = useMenuAnchor();
@@ -98,11 +102,14 @@ const TrainingOverview = ({ training, split, orWarn, onStart, onContinue, onOpen
                         rows={rows}
                         rowsBefore={isNewDay ? treeRows(source, yesterday) : null}
                         isShown={isShown}
+                        doneWorkoutId={doneStage?.workout.id ?? null}
+                        onSpot={tellSpot}
                         onDayChange={markSeen}
                         onToggle={toggle}
                         onPlay={play}
                         onOpen={row => { if (row.day) onOpenDay(row.day); }}
                         openDayId={openWorkout?.dayId ?? null}
+                        gainOf={workout => (workout.quick ? null : biggestGain(workout, workouts.filter(({ startedAt }) => startedAt < workout.startedAt)))}
                     />
                 )}
             </View>

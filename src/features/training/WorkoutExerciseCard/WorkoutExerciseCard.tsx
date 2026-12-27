@@ -1,224 +1,130 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
-import React, { useState } from 'react';
+import React from 'react';
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { MAX_SET_KG, PLANNED_EXERCISE_LIMITS } from '@core/constants';
-import { HOLD_LIMITS, TIME_LIMITS, formatRest, toMinutes, toSeconds } from '@core/training';
-import type { LoggedExercise, LoggedSet, Measure, SetChange } from '@core/training';
-import { parseAmount } from '@core/utils/amounts';
-import Button from '@shared/Button';
-import Card from '@shared/Card';
-import CheckCircle from '@shared/CheckCircle';
-import InputField from '@shared/InputField';
-import { ChevronRightIcon } from '@shared/icons';
+import type { Exercise, LoggedExercise, LoggedSet, SetChange } from '@core/training';
+import { MinusIcon, PlusIcon } from '@shared/icons';
+import IconButton from '@shared/IconButton';
 import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
+import { LIST_ITEM_RADIUS, listItemSurface } from '@theme/surfaces';
 import { TEXT } from '@theme/typography';
-import { MIN_TOUCH_TARGET } from '@theme/surfaces';
+import { placeOf } from '../ExerciseBrowser/exercisePlaces';
+import ExercisePicture from '../ExercisePicture';
+import PopupMenu, { useMenuAnchor } from '../PopupMenu';
+import type { MenuEntry } from '../PopupMenu';
 import TimerButton from '../TimerButton';
+import { ChartIcon, MoreIcon, RoundsDoneIcon } from '../TrainingIcons';
 import { useTrainingWords } from '../useTrainingWords';
+import { FIELD_ROWS } from './columns';
+import SetField from './SetField';
+import { setToDo } from './setPieces';
+import SetRow from './SetRow';
 import strings from './WorkoutExerciseCard.i18n';
 
-const NUMBER_WIDTH = 38;
-const CHECK_WIDTH = 44;
-
-/** A value of a set to fill in. */
-interface Column {
-    key: 'kg' | 'reps' | 'minutes' | 'seconds' | 'km' | 'bpm';
-    /** What stands in the field; null leaves it empty. */
-    read: (set: LoggedSet) => number | null;
-    write: (value: number | null) => SetChange;
-    max: number;
-    whole?: boolean;
-}
-
-const COLUMNS: Record<Column['key'], Column> = {
-    kg: { key: 'kg', read: set => set.kg, write: kg => ({ kg }), max: MAX_SET_KG },
-    reps: { key: 'reps', read: set => set.reps || null, write: reps => ({ reps: reps ?? 0 }), max: PLANNED_EXERCISE_LIMITS.reps, whole: true },
-    minutes: { key: 'minutes', read: set => (set.seconds ? toMinutes(set.seconds) : null), write: minutes => ({ seconds: toSeconds(minutes ?? 0) }), max: toMinutes(TIME_LIMITS.maxSeconds) },
-    seconds: { key: 'seconds', read: set => set.seconds || null, write: seconds => ({ seconds: seconds ?? 0 }), max: HOLD_LIMITS.max, whole: true },
-    km: { key: 'km', read: set => set.km ?? null, write: km => ({ km: km ?? undefined }), max: TIME_LIMITS.km },
-    bpm: { key: 'bpm', read: set => set.bpm ?? null, write: bpm => ({ bpm: bpm ?? undefined }), max: TIME_LIMITS.bpm, whole: true },
-};
-const COLUMNS_OF: Record<Measure, readonly Column[]> = {
-    sets: [COLUMNS.kg, COLUMNS.reps],
-    minutes: [COLUMNS.minutes, COLUMNS.km, COLUMNS.bpm],
-    rounds: [COLUMNS.minutes],
-    holds: [COLUMNS.seconds],
-};
-
-interface AmountFieldProps {
-    column: Column;
-    set: LoggedSet;
-    onChange: (change: SetChange) => void;
-    label: string;
-    testID: string;
-}
-
-// One value of a set.
-const AmountField = ({ column, set, onChange, label, testID }: AmountFieldProps): ReactElement => {
-    const { colors } = useTheme();
-    const styles = createStyles(colors);
-    const { language } = useTranslations(strings);
-    const value = column.read(set);
-    const format = (amount: number | null): string => (amount === null ? '' : amount.toLocaleString(language, { maximumFractionDigits: 2, useGrouping: false }));
-    const [text, setText] = useState(format(value));
-    // The value changed elsewhere, taken over from an earlier set; "62," while typing still means 62.
-    if ((parseAmount(text) || null) !== (value || null)) setText(format(value));
-
-    const change = (input: string): void => {
-        const typed = input.replace(column.whole ? /\D/g : /[^\d.,]/g, '');
-        const amount = parseAmount(typed);
-        // Not a number, such as "6,2,": the field keeps what it had.
-        if ((amount === null && typed !== '') || (amount !== null && amount > column.max)) return;
-        setText(typed);
-        onChange(column.write(amount));
-    };
-    return (
-        <InputField
-            onCard
-            value={text}
-            onChangeText={change}
-            placeholder={column.key === 'reps' ? '0' : '–'}
-            keyboardType={column.whole ? 'number-pad' : 'decimal-pad'}
-            selectTextOnFocus
-            accessibilityLabel={label}
-            style={styles.field}
-            inputStyle={styles.input}
-            testID={testID}
-        />
-    );
-};
-
-interface SetFieldsProps {
-    set: LoggedSet;
-    columns: readonly Column[];
-    /** The set's name in the row and for screen readers. */
-    label: string;
-    onChange: (change: SetChange) => void;
-    onToggle: () => void;
-    testID: string;
-}
-
-// A set as a row: its number, what was done in it, and its tick.
-const SetFields = ({ set, columns, label, onChange, onToggle, testID }: SetFieldsProps): ReactElement => {
-    const { colors } = useTheme();
-    const styles = createStyles(colors);
-    const { t } = useTranslations(strings);
-    return (
-        <View style={styles.row}>
-            <Text style={styles.number}>{label}</Text>
-            {columns.map(column => (
-                <AmountField key={column.key} column={column} set={set} onChange={onChange} label={`${label}, ${t(column.key)}`} testID={`${testID}-${column.key}`} />
-            ))}
-            <View style={styles.check}>
-                <CheckCircle quiet checked={set.at !== null} onToggle={onToggle} label={t('done', { set: label })} testID={`${testID}-done`} />
-            </View>
-        </View>
-    );
-};
+const MENU_WIDTH = 262;
 
 /** Props of {@link WorkoutExerciseCard}. */
 export interface WorkoutExerciseCardProps {
     exercise: LoggedExercise;
+    /** What it is, for its picture; undefined when it was deleted. */
+    kind: Exercise | undefined;
     /** The sets of the last time, empty when there was none. */
     lastSets: readonly LoggedSet[];
+    /** A tap on its head closes it. */
+    onClose: () => void;
     onChangeSet: (index: number, change: SetChange) => void;
     onToggleSet: (index: number) => void;
     /** Starts the timer at the first set still open. */
     onStartTimer: () => void;
-    /** Ticks all rounds off, or none. */
-    onToggleAll: () => void;
+    /** Ticks all rounds off. */
+    onFinishAll: () => void;
     onAddSet: () => void;
     onRemoveSet: () => void;
     /** Opens how the exercise went so far. */
     onShowProgress: () => void;
+    /** Another number lights the set to do now up once, see `SetChip`. */
+    pulse: number;
+    /** Whether a rest runs, during which that set stays quiet. */
+    isResting: boolean;
 }
 
 /**
- * An exercise of the workout under way: its sets with weight and reps, or its rounds or session with the minutes, to
- * fill in and tick off, and what was done the last time. Rounds can be ticked off all at once; what goes by time has a timer. A tap on its name shows its progress.
+ * The exercise of the workout that is being done: the values of the set to do now as large numbers, below them its sets with
+ * a button for that one. Everything else, such as another set, is in a menu.
  * @param props - Component props, see {@link WorkoutExerciseCardProps}
  * @returns The card
  */
 const WorkoutExerciseCard = ({
-    exercise, lastSets, onChangeSet, onToggleSet, onStartTimer, onToggleAll, onAddSet, onRemoveSet, onShowProgress,
+    exercise, kind, lastSets, onClose, onChangeSet, onToggleSet, onStartTimer, onFinishAll, onAddSet, onRemoveSet, onShowProgress, pulse, isResting,
 }: WorkoutExerciseCardProps): ReactElement => {
-    const { colors } = useTheme();
-    const styles = createStyles(colors);
+    const { colors, isDarkMode } = useTheme();
+    const styles = createStyles(colors, isDarkMode);
     const { t } = useTranslations(strings);
     const words = useTrainingWords();
-    const { exerciseId, sets, measure = 'sets' } = exercise;
-    const columns = COLUMNS_OF[measure];
-    // Both sides of a set are one, "1 L" and "1 R".
-    const labelOf = (set: LoggedSet, index: number): string => {
-        if (set.side) return `${Math.floor(index / 2) + 1} ${t(set.side)}`;
-        return set.drop ? t('drop') : String(index + 1);
-    };
-    const canRemove = measure === 'sets' ? sets.length > 0 : sets.length > 1;
+    const menu = useMenuAnchor();
+    const { exerciseId, name, sets, measure = 'sets' } = exercise;
+    const isOpen = setToDo(sets) >= 0;
+    // Once all are done the last one can still be corrected.
+    const index = isOpen ? setToDo(sets) : sets.length - 1;
+    const set = sets[index];
+    const isRounds = measure === 'rounds';
+    // The same set of last time, a drop set beside a drop set, or the last of them.
+    const alike = lastSets.filter(last => Boolean(last.drop) === Boolean(set?.drop));
+    const last = alike[sets.slice(0, index).filter(other => Boolean(other.drop) === Boolean(set?.drop)).length] ?? alike[alike.length - 1];
+    const testID = `workout-${exerciseId}`;
+
+    const entry = (key: string, label: string, mark: ReactElement, onPress: () => void, hasDivider = false): MenuEntry =>
+        ({ key, label, mark, hasDivider, testID: `${testID}-${key}`, onPress: () => { menu.close(); onPress(); } });
+    const entries = [
+        ...(isRounds && isOpen && sets.length > 1 ? [entry('all', t('allRounds'), <RoundsDoneIcon color={colors.text} />, onFinishAll)] : []),
+        ...(measure === 'minutes' ? [] : [
+            entry('add', t(isRounds ? 'addRound' : 'addSet'), <PlusIcon color={colors.text} size={21} strokeWidth={2.4} />, onAddSet),
+            ...(sets.length > 1 ? [entry('remove', t(isRounds ? 'removeRound' : 'removeSet'), <MinusIcon color={colors.text} size={21} strokeWidth={2.4} />, onRemoveSet)] : []),
+        ]),
+        entry('progress', t('showProgress'), <ChartIcon color={colors.text} />, onShowProgress, measure !== 'minutes'),
+    ];
 
     return (
-        <Card style={styles.card} testID={`workout-${exerciseId}`}>
-            <View style={styles.row}>
-                <Pressable style={styles.header} onPress={onShowProgress} accessibilityRole="button" accessibilityHint={t('showProgress')} testID={`workout-${exerciseId}-progress`}>
-                    <View style={styles.titles}>
-                        <Text style={styles.name}>{exercise.name}</Text>
-                        {lastSets.length > 0 ? <Text style={styles.detail} testID={`workout-${exerciseId}-last`}>{t('last', { sets: words.loggedSets(lastSets, measure) })}</Text> : null}
-                        {sets.length > 0 && exercise.rest > 0 ? <Text style={styles.detail}>{t('rest', { time: formatRest(exercise.rest) })}</Text> : null}
+        <View style={styles.card} testID={testID}>
+            <View style={styles.head}>
+                <Pressable style={styles.names} onPress={onClose} accessibilityRole="button" aria-expanded testID={`${testID}-close`}>
+                    <ExercisePicture place={kind ? placeOf(kind) : 'other'} stretchArea={kind?.area} shape="row" />
+                    <View style={styles.texts}>
+                        <Text style={styles.name}>{name}</Text>
+                        {last ? <Text style={styles.detail} testID={`${testID}-last`}>{t('last', { sets: words.loggedSets([last], measure) })}</Text> : null}
                     </View>
-                    <ChevronRightIcon color={colors.textMuted} size={18} />
                 </Pressable>
-                {(measure === 'rounds' || measure === 'holds') && sets.some(set => set.at === null) ? (
-                    <TimerButton label={t('timer', { name: exercise.name })} onPress={onStartTimer} testID={`workout-${exerciseId}-timer`} />
-                ) : null}
-                {measure === 'rounds' && sets.length > 1 ? (
-                    <CheckCircle checked={sets.every(set => set.at !== null)} onToggle={onToggleAll} label={t('allRounds')} testID={`workout-${exerciseId}-all`} />
-                ) : null}
+                {(isRounds || measure === 'holds') && isOpen ? <TimerButton label={t('timer', { name })} onPress={onStartTimer} testID={`${testID}-timer`} /> : null}
+                <View ref={menu.ref} collapsable={false}>
+                    <IconButton onPress={() => menu.open()} accessibilityLabel={t('options', { name })} testID={`${testID}-options`}><MoreIcon color={colors.textSecondary} size={20} /></IconButton>
+                </View>
             </View>
-            {sets.length > 0 ? (
-                <View style={styles.row}>
-                    <Text style={styles.number} />
-                    {columns.map(({ key }) => <Text key={key} style={styles.column}>{t(key)}</Text>)}
-                    <View style={styles.check} />
+            {set ? (
+                <View style={styles.inside}>
+                    {FIELD_ROWS[measure].map((row, place) => (
+                        <View key={place} style={styles.fields}>
+                            {row.map(column => <SetField key={column.key} column={column} set={set} onChange={change => onChangeSet(index, change)} testID={`${testID}-${column.key}`} />)}
+                        </View>
+                    ))}
+                    <SetRow sets={sets} measure={measure} onToggle={onToggleSet} pulse={pulse} isResting={isResting} testID={testID} />
                 </View>
             ) : null}
-            {sets.map((set, index) => (
-                <SetFields
-                    // Sets have no id: they are only added and removed at the end.
-                    key={index}
-                    set={set}
-                    columns={columns}
-                    label={labelOf(set, index)}
-                    onChange={change => onChangeSet(index, change)}
-                    onToggle={() => onToggleSet(index)}
-                    testID={`workout-${exerciseId}-${index + 1}`}
-                />
-            ))}
-            {measure === 'minutes' ? null : (
-                <View style={styles.actions}>
-                    <Button compact haptic variant="ghost" title={t(measure === 'rounds' ? 'addRound' : 'addSet')} onPress={onAddSet} testID={`workout-${exerciseId}-add`} />
-                    {canRemove ? <Button compact haptic variant="ghost" title={t(measure === 'rounds' ? 'removeRound' : 'removeSet')} onPress={onRemoveSet} testID={`workout-${exerciseId}-remove`} /> : null}
-                </View>
-            )}
-        </Card>
+            <PopupMenu anchor={menu.anchor} width={MENU_WIDTH} entries={entries} onClose={menu.close} testID={`${testID}-menu`} />
+        </View>
     );
 };
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
-    card: { gap: 8, paddingBottom: 8 },
-    header: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH_TARGET },
-    titles: { flex: 1, gap: 2 },
-    name: { ...TEXT.listItem, color: colors.text },
-    detail: { ...TEXT.label, color: colors.textSecondary },
-    row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    number: { ...TEXT.link, color: colors.textSecondary, width: NUMBER_WIDTH },
-    column: { ...TEXT.label, color: colors.textMuted, flex: 1, textAlign: 'center' },
-    field: { flex: 1, marginBottom: 0 },
-    // Into the field's own padding, so that three digits fit where three fields share a row.
-    input: { textAlign: 'center', paddingVertical: 9, marginHorizontal: -12 },
-    check: { width: CHECK_WIDTH, alignItems: 'flex-end' },
-    actions: { flexDirection: 'row', justifyContent: 'space-between' },
+const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.create({
+    card: { ...listItemSurface(colors, isDarkMode), borderRadius: LIST_ITEM_RADIUS, borderWidth: 3, borderColor: colors.primaryText, paddingLeft: 9, paddingRight: 13, paddingBottom: 14 },
+    head: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 76 },
+    names: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 76 },
+    texts: { flex: 1 },
+    name: { ...TEXT.meal, color: colors.text },
+    detail: { ...TEXT.label, fontSize: 15, lineHeight: 20, color: colors.textSecondary },
+    inside: { gap: 12, paddingLeft: 4, paddingTop: 4 },
+    fields: { flexDirection: 'row', gap: 8 },
 });
 
 export default WorkoutExerciseCard;

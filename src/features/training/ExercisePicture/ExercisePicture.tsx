@@ -15,7 +15,8 @@ import { usePlaceName } from '../ExerciseBrowser/usePlaceName';
 const SPORT_ICONS = { 'sport:cardio': ShoeIcon, 'sport:boxing': GloveIcon, 'sport:stretching': StretchIcon } as const;
 const TILE_HEIGHT = 70;
 const ROW_SIZE = 60;
-const ROW_ICON_SIZE = 34;
+const ICON_SIZE = { tile: undefined, row: 34, done: 26 } as const;
+const DONE_SIZE = 44;
 
 const isArea = (place: ExercisePlace): place is MuscleArea => (MUSCLE_AREAS as readonly string[]).includes(place);
 
@@ -25,8 +26,8 @@ export interface ExercisePictureProps {
     place: ExercisePlace;
     /** What a stretch stretches, which then is shown instead of the sport. */
     stretchArea?: StretchArea;
-    /** Wide for a tile, in a square frame for an exercise in a list. */
-    shape: 'tile' | 'row';
+    /** Wide for a tile, in a square frame for an exercise in a list, small and quiet for one that is done in a workout. */
+    shape: 'tile' | 'row' | 'done';
 }
 
 /**
@@ -42,18 +43,19 @@ const ExercisePicture = ({ place, stretchArea, shape }: ExercisePictureProps): R
     const area = isArea(place) ? place : stretchArea && AREA_OF_STRETCH[stretchArea];
     const Icon = place in SPORT_ICONS ? SPORT_ICONS[place as keyof typeof SPORT_ICONS] : null;
     const letter = nameOf(place).charAt(0).toUpperCase();
-    const size = shape === 'row' ? ROW_ICON_SIZE : undefined;
+    const size = ICON_SIZE[shape];
 
     const picture = area
         ? <MuscleThumb area={area} shape={shape} />
         : Icon ? <Icon color={colors.textSecondary} size={size} /> : <Text style={styles.letter}>{letter}</Text>;
-    return <View style={shape === 'row' ? styles.row : [styles.tile, area ? null : styles.left]} aria-hidden>{picture}</View>;
+    return <View style={shape === 'tile' ? [styles.tile, area ? null : styles.left] : [styles.row, shape === 'done' ? styles.done : null]} aria-hidden>{picture}</View>;
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     tile: { height: TILE_HEIGHT, alignItems: 'center', justifyContent: 'center' },
     left: { alignItems: 'flex-start', paddingLeft: 2 },
     row: { width: ROW_SIZE, height: ROW_SIZE, borderRadius: 18, backgroundColor: colors.surfaceLight, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+    done: { width: DONE_SIZE, height: DONE_SIZE, borderRadius: 14, opacity: 0.6 },
     letter: { ...TEXT.cardNumber, color: colors.textSecondary },
 });
 

@@ -35,13 +35,13 @@ const PICTURES: Readonly<Record<MuscleArea, { lit: readonly BodyPart[]; tile: Cr
     abs: { lit: ['abs'], tile: [-50, 62, 100, 72], row: [-36, 62, 72, 72] },
 };
 
-const HEIGHT = { tile: 70, row: 60 } as const;
+const HEIGHT = { tile: 70, row: 60, done: 44 } as const;
 
 /** Props of {@link MuscleThumb}. */
 export interface MuscleThumbProps {
     area: MuscleArea;
-    /** Wide for a tile of the library, square for an exercise in a list. */
-    shape: 'tile' | 'row';
+    /** Wide for a tile of the library, square for an exercise in a list, small and without colour for one that is done. */
+    shape: 'tile' | 'row' | 'done';
 }
 
 /**
@@ -53,13 +53,13 @@ const MuscleThumb = ({ area, shape }: MuscleThumbProps): ReactElement => {
     const { colors, isDarkMode } = useTheme();
     const paint = figureColors(colors, isDarkMode);
     const picture = PICTURES[area];
-    const [x, y, width, height] = picture[shape];
+    const [x, y, width, height] = picture[shape === 'tile' ? 'tile' : 'row'];
     return (
         <Svg width={(HEIGHT[shape] * width) / height} height={HEIGHT[shape]} viewBox={`${x} ${y} ${width} ${height}`} accessibilityElementsHidden importantForAccessibility="no">
             <G>
                 <Path d={BODY} fill={paint.body} />
                 {(picture.isBack ? BACK_MUSCLES : FRONT_MUSCLES).map(({ part, path }) => (
-                    <Path key={part} d={path} fill={picture.lit.includes(part) ? paint.muscle.best : paint.muscle.untrained} />
+                    <Path key={part} d={path} fill={shape !== 'done' && picture.lit.includes(part) ? paint.muscle.best : paint.muscle.untrained} />
                 ))}
             </G>
         </Svg>

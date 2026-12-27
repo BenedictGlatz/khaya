@@ -311,6 +311,18 @@ export const MAX_SET_KG = 999;
 /** How much "+" adds to a running rest between sets, in seconds. */
 export const REST_EXTENSION_SECONDS = 30;
 
+/** How much − and + change a set's weight, in kg: the smallest pair of plates of most gyms. */
+export const SET_WEIGHT_STEP_KG = 2.5;
+
+/** How much − and + change the minutes of a session or a round. */
+export const SET_MINUTES_STEP = 0.5;
+
+/** From this many sets of an exercise on, those done are drawn as one. */
+export const MANY_SETS = 5;
+
+/** How long after its last set a workout ends by itself, in ms: until its tick has turned. */
+export const WORKOUT_END_DELAY_MS = 450;
+
 /** How much the weight dialog's − and + change the weight, in kg. */
 export const WEIGHT_STEP_KG = 0.1;
 

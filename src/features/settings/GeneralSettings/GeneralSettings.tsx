@@ -13,13 +13,13 @@ import strings from './GeneralSettings.i18n';
 
 /** Props of {@link GeneralSettings}. */
 export interface GeneralSettingsProps {
-    /** The stored settings, for the week start and the notifications. */
+    /** The stored settings, for the week start, the rest and the notifications. */
     settings: SettingsState;
 }
 
 /**
  * The general settings page (#243), in cards: the planner's shopping day
- * and what Start counts as eaten, notifications, the chameleon's sounds, and
+ * and what Start counts as eaten, how a rest starts in a workout, notifications, the sounds, and
  * what the settings explain (#400). The language and the dark
  * mode are on the page Appearance.
  * @param props - Component props, see {@link GeneralSettingsProps}
@@ -42,6 +42,19 @@ const GeneralSettings = ({ settings }: GeneralSettingsProps): ReactElement => {
                         value={settings.startCountsPlanned}
                         onValueChange={settings.setStartCountsPlanned}
                         divided
+                    />
+                </Card>
+            </View>
+
+            <View style={settingsPageStyles.section}>
+                <SectionHeader title={t('training')} />
+                <Card style={settingsPageStyles.rowsCard}>
+                    <SettingToggleRow
+                        label={t('restStartsSmall')}
+                        description={t('restStartsSmallDescription')}
+                        value={settings.restStartsSmall}
+                        onValueChange={settings.setRestStartsSmall}
+                        testID="settings-rest-starts-small"
                     />
                 </Card>
             </View>

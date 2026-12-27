@@ -1,7 +1,7 @@
 import { formatRest, restOf, suggestedRest } from './rest';
 import type { TrainingDay, Workout } from './types';
 import {
-    asQuickWorkout, bestSetOf, countDoneSets, finishWorkout, lastSetsOf, mainMetric, nextOpenSet, openWorkoutOf, progressOf, restEndsAt, startWorkout, withSetAdded, withSetChanged, withSetRemoved, withSetsConfirmed, withSetToggled, workoutMinutes,
+    asQuickWorkout, bestSetOf, countDoneSets, finishWorkout, lastSetsOf, mainMetric, nextOpenSet, openWorkoutOf, progressOf, startWorkout, withSetAdded, withSetChanged, withSetRemoved, withSetsConfirmed, withSetToggled, workoutMinutes,
 } from './workouts';
 
 const START = new Date(2026, 11, 23, 18, 0);
@@ -69,19 +69,6 @@ describe('changing a workout', () => {
         expect(withSetRemoved(longer, 'e2').exercises[1]?.sets).toHaveLength(1);
         const empty = withSetRemoved(start(), 'e2');
         expect(withSetAdded(empty, 'e2').exercises[1]?.sets).toEqual([{ kg: null, reps: 0, at: null }]);
-    });
-});
-
-describe('restEndsAt', () => {
-    it('counts from the latest set, but not before a drop set or after the last set', () => {
-        expect(restEndsAt(start())).toBeNull();
-        const first = withSetToggled(start(), 'e1', 0, later(60));
-        expect(restEndsAt(first)).toBe(later(240).getTime());
-        const second = withSetToggled(first, 'e1', 1, later(300));
-        expect(restEndsAt(second)).toBeNull();
-        const drop = withSetToggled(second, 'e1', 2, later(320));
-        expect(restEndsAt(drop)).toBe(later(500).getTime());
-        expect(restEndsAt(withSetToggled(drop, 'e2', 0, later(600)))).toBeNull();
     });
 });
 

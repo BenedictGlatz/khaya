@@ -74,6 +74,7 @@ after the conversation that produced it is gone.
 | [0066](0066-the-calendar-goes-by-the-plan-of-that-day.md) | The training calendar goes by the plan of that day | Accepted |
 | [0067](0067-the-timer-goes-by-the-clock.md) | The timer goes by the clock and may be heard | Accepted |
 | [0068](0068-the-shopping-list-is-a-page-of-its-own.md) | The shopping list is a page of its own | Accepted |
+| [0069](0069-a-running-workout-is-a-list-in-any-order.md) | A running workout is a list in any order that ends by itself | Accepted |
 
 ## Writing one
 

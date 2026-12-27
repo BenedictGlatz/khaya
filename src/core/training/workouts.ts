@@ -202,28 +202,6 @@ export const countDoneSets = (workout: Workout): { done: number; total: number }
 };
 
 /**
- * When the rest after the latest confirmed set is over. There is none before a drop set, which follows
- * at once, and none after the last set of the workout.
- * @param workout - The workout
- * @returns The time in milliseconds, or null
- */
-export const restEndsAt = (workout: Workout): number | null => {
-    let latest: { at: number; exercise: LoggedExercise; index: number } | null = null;
-    for (const exercise of workout.exercises) {
-        exercise.sets.forEach((set, index) => {
-            if (set.at !== null && (latest === null || set.at >= latest.at)) latest = { at: set.at, exercise, index };
-        });
-    }
-    // TypeScript does not follow the assignment inside the callback.
-    const last = latest as { at: number; exercise: LoggedExercise; index: number } | null;
-    const { done, total } = countDoneSets(workout);
-    if (last === null || done === total || last.exercise.rest === 0) return null;
-    const next = last.exercise.sets[last.index + 1];
-    if (next?.drop && !isDone(next)) return null;
-    return new Date(workout.startedAt).getTime() + (last.at + last.exercise.rest) * 1000;
-};
-
-/**
  * The workout as it is kept: only what was done, ended with the last confirmed set, so that one
  * forgotten and closed days later is not days long.
  * @param workout - The workout
