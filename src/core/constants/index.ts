@@ -328,3 +328,16 @@ export const WEIGHT_STEP_KG = 0.1;
 
 /** How long a form that saves itself waits after the last change, so not every letter is a save. */
 export const AUTO_SAVE_DELAY_MS = 500;
+
+/** The daily steps goal until the user sets their own (#542). */
+export const DEFAULT_STEPS_GOAL = 8000;
+
+/** The smallest and largest daily steps goal the settings offer. */
+export const STEPS_GOAL_LIMITS = { min: 2000, max: 20000, step: 500 } as const;
+
+/** Minutes of easy cycling that take as much energy as 1,000 steps: 10 minutes of walking at 3 MET against 4.3 MET (ADR 0072). */
+export const CYCLING_MINUTES_PER_1000_STEPS = 7;
+
+/** The most steps and minutes of cycling a day can hold; more is a typing mistake. */
+export const MAX_STEPS = 100000;
+export const MAX_CYCLING_MINUTES = 1440;

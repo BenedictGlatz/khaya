@@ -18,6 +18,11 @@ describe('ProgressBar', () => {
         expect(partWidths(<ProgressBar progress={3} testID="bar" />)).toEqual(['100%']);
     });
 
+    it('adds what was made in another way, never past the end', () => {
+        expect(partWidths(<ProgressBar progress={0.5} also={0.25} testID="bar" />)).toEqual(['50%', '25%']);
+        expect(partWidths(<ProgressBar progress={0.75} also={0.5} testID="bar" />)).toEqual(['75%', '25%']);
+    });
+
     it('adds the overshoot as a second part', () => {
         expect(partWidths(<ProgressBar progress={0.9} over={0.1} size="thick" testID="bar" />)).toEqual(['90%', '10%']);
     });

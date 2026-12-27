@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Start: an optional card for your steps, large or compact, with the last seven days. It always says what is missing both ways, as steps or as minutes of easy cycling, and cycling you enter counts. The goal, 8,000 at first, and what studies say are in the settings (#542).
 - Training plan: a rhythm starts on a date you choose, today or later, and shows the next two weeks below (#543).
 - Training plan: the first plan comes with a short introduction in four steps, which can be skipped (#543).
 - Training plan: *Create training* is always at hand, also without choosing a day first (#543).

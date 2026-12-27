@@ -1,5 +1,5 @@
 import { loadAppSettingFromDB, saveAppSettingToDB } from '../database';
-import { loadCaffeineSettings, loadHomeCards, loadUsualSauna, loadWaterGoal, loadWaterPerHour, saveCaffeineSettings, saveHomeCards, saveUsualSauna, saveWaterGoal, saveWaterPerHour } from './homeCards';
+import { loadCaffeineSettings, loadHomeCards, loadStepsGoal, loadUsualSauna, loadWaterGoal, loadWaterPerHour, saveCaffeineSettings, saveHomeCards, saveStepsGoal, saveUsualSauna, saveWaterGoal, saveWaterPerHour } from './homeCards';
 
 jest.mock('../database', () => ({
     loadAppSettingFromDB: jest.fn(),
@@ -16,7 +16,18 @@ describe('the cards of Start', () => {
         expect(saveAppSettingToDB).toHaveBeenCalledWith('home_cards', { order: ['today', 'phase', 'weight', 'water'], hidden: [] });
 
         jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce({ order: ['today'], hidden: [] });
-        expect(await loadHomeCards()).toEqual({ order: ['today', 'phase', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'training'], hidden: ['water', 'sauna', 'stress', 'caffeine', 'activity', 'training'] });
+        expect(await loadHomeCards()).toEqual({ order: ['today', 'phase', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'training', 'steps'], hidden: ['water', 'sauna', 'stress', 'caffeine', 'activity', 'training', 'steps'] });
+    });
+});
+
+describe('the steps goal (#542)', () => {
+    it('is 8000 until set, also when it cannot be read, and is kept within the limits', async () => {
+        jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce(null);
+        expect(await loadStepsGoal()).toBe(8000);
+        jest.mocked(loadAppSettingFromDB).mockRejectedValueOnce(new Error('gone'));
+        expect(await loadStepsGoal()).toBe(8000);
+        await saveStepsGoal(90000);
+        expect(saveAppSettingToDB).toHaveBeenLastCalledWith('steps_goal', 20000);
     });
 });
 

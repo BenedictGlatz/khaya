@@ -86,20 +86,21 @@ describe('DashboardScreen', () => {
     });
 
     it('shows every card, large or as tiles, each in its piece for the black hole', async () => {
-        const order = ['phase', 'today', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity'] as const;
+        const order = ['phase', 'today', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'steps'] as const;
         jest.mocked(loadHomeCards).mockResolvedValue({ order: [...order], hidden: [] });
         const large = renderScreen();
         await large.findByTestId('water-card');
-        for (const id of ['phase-selector', 'today-to-planner', 'weight-adjust', 'sauna-card', 'stress-card', 'caffeine-card', 'activity-card']) {
+        for (const id of ['phase-selector', 'today-to-planner', 'weight-adjust', 'sauna-card', 'stress-card', 'caffeine-card', 'activity-card', 'steps-card']) {
             expect(large.getByTestId(id)).toBeTruthy();
         }
         large.unmount();
 
-        jest.mocked(loadHomeCards).mockResolvedValue({ order: [...order], hidden: [], compact: ['water', 'sauna', 'stress'] });
+        jest.mocked(loadHomeCards).mockResolvedValue({ order: [...order], hidden: [], compact: ['water', 'sauna', 'stress', 'steps'] });
         const small = renderScreen();
         await small.findByText('CompactCards:water');
         expect(small.queryByTestId('water-card')).toBeNull();
         expect(small.getByTestId('caffeine-card')).toBeTruthy();
+        expect(small.getByTestId('steps-tile')).toBeTruthy();
     });
 
     it('shows the stress card when it is on, and rates today and the week (#317)', async () => {
@@ -127,7 +128,7 @@ describe('DashboardScreen', () => {
     it('opens the settings', async () => {
         const { getByLabelText } = renderScreen();
         await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
-        fireEvent.press(getByLabelText('DashboardScreen:openSettings'));
+        fireEvent.press(getByLabelText('SettingsButton:openSettings'));
         expect(navigation.navigate).toHaveBeenCalledWith('Settings');
     });
 
@@ -144,7 +145,7 @@ describe('DashboardScreen', () => {
         const { getByTestId, getByLabelText } = renderScreen();
         await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
         expect(getByTestId('dashboard-sync-dot-waiting')).toBeTruthy();
-        expect(getByLabelText('DashboardScreen:syncWaiting')).toBeTruthy();
+        expect(getByLabelText('SettingsButton:syncWaiting')).toBeTruthy();
     });
 
     it('shows a red dot when only the user can fix the sync', async () => {
@@ -152,7 +153,7 @@ describe('DashboardScreen', () => {
         const { getByTestId, getByLabelText } = renderScreen();
         await waitFor(() => expect(loadUserProfile).toHaveBeenCalled());
         expect(getByTestId('dashboard-sync-dot-action')).toBeTruthy();
-        fireEvent.press(getByLabelText('DashboardScreen:syncAction'));
+        fireEvent.press(getByLabelText('SettingsButton:syncAction'));
         expect(navigation.navigate).toHaveBeenCalledWith('Settings');
         expect(useSyncSnapshot).toHaveBeenCalled();
     });

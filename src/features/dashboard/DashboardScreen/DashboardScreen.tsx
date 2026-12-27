@@ -15,14 +15,13 @@ import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import PhaseIndicator from '@features/dashboard/PhaseIndicator';
 import WeightHistory from '@features/dashboard/WeightHistory';
 import TodayCard, { useTodayNutrition } from '@features/dashboard/TodayCard';
-import { SettingsIcon } from '@features/dashboard/DashboardIcons';
+import SettingsButton from '@features/dashboard/SettingsButton';
+import StepsCard, { StepsTile } from '@features/dashboard/StepsCard';
 import SyncButton from '@features/dashboard/SyncButton';
 import { greetingKey } from '@features/dashboard/greeting';
 import { useGoalProfile } from '@shared/useGoalProfile';
 import strings from './DashboardScreen.i18n';
 import { TOP_FADE_HEIGHT } from '@core/constants';
-import { syncAttention } from '@core/sync';
-import { useSyncSnapshot } from '@shared/useSyncSnapshot';
 import ScreenHeader from '@shared/ScreenHeader';
 import { loadHomeCards } from '@core/storage';
 import { DEFAULT_HOME_CARDS, homeCardRows } from '@core/utils/homeCards';
@@ -46,13 +45,12 @@ import { useCaffeine } from '@features/dashboard/useCaffeine';
 import SmartTargetNote, { hasSmartTargetNote } from '@features/dashboard/SmartTargetNote';
 import { SuctionPiece } from '@features/dashboard/ChameleonLick';
 import { useSmartTracker } from '@features/dashboard/useSmartTracker';
-import IconButton from '@shared/IconButton';
 import TopFade from '@shared/TopFade';
 
 /**
  * The home screen: a greeting, then the cards the user keeps on Start, in their order
  * (#257): the goal phase, today's meals and what has been eaten, the weight history
- * and the optional water, sauna, stress, caffeine, activity and training cards. Pulling down reloads everything.
+ * and the optional water, sauna, stress, caffeine, activity, training and steps cards. Pulling down reloads everything.
  * @param props - Screen props from the navigator
  * @returns Rendered dashboard screen
  */
@@ -63,10 +61,6 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
     const [refreshing, setRefreshing] = useState(false);
 
     const dashboard = useGoalProfile();
-    // A dot on the gear only when the cloud sync needs attention (#154): red when only
-    // the user can fix it, amber when changes wait because the last attempt failed.
-    const attention = syncAttention(useSyncSnapshot());
-    const settingsLabel = { none: t('openSettings'), waiting: t('syncWaiting'), action: t('syncAction') }[attention];
     const { reload: reloadProfile } = dashboard;
 
     // A new day loads everything below afresh, since the loads depend on it.
@@ -164,6 +158,8 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                 );
             case 'training':
                 return <TrainingTile key={card} {...trainingProps} />;
+            case 'steps':
+                return <StepsTile key={card} today={today} />;
             case 'phase':
                 return null;
         }
@@ -268,6 +264,8 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                 );
             case 'training':
                 return <SuctionPiece key={card}><TrainingCard {...trainingProps} /></SuctionPiece>;
+            case 'steps':
+                return <SuctionPiece key={card}><StepsCard today={today} onOpenSettings={openCardSettings} /></SuctionPiece>;
             case 'activity':
                 return (
                     <SuctionPiece key={card}>
@@ -299,15 +297,7 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                         title={dashboard.profile?.name || t('fallbackName')}
                     >
                         <SyncButton />
-                        <IconButton onPress={() => navigation.navigate('Settings')} accessibilityLabel={settingsLabel} testID="dashboard-settings">
-                            <SettingsIcon color={colors.textSecondary} />
-                            {attention === 'none' ? null : (
-                                <View
-                                    testID={`dashboard-sync-dot-${attention}`}
-                                    style={[styles.syncDot, { backgroundColor: attention === 'action' ? colors.error : colors.warning }]}
-                                />
-                            )}
-                        </IconButton>
+                        <SettingsButton onPress={() => navigation.navigate('Settings')} />
                     </ScreenHeader>
                 </SuctionPiece>
 
@@ -381,17 +371,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     tilesBelow: {
         marginTop: LIST_ITEM_GAP - SECTION_GAP,
-    },
-    // Top right on the gear's button, ringed in the button's colour so it stands apart.
-    syncDot: {
-        position: 'absolute',
-        top: 4,
-        right: 4,
-        width: 10,
-        height: 10,
-        borderRadius: 5,
-        borderWidth: 2,
-        borderColor: colors.surfaceLight,
     },
 });
 

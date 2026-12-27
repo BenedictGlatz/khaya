@@ -1,11 +1,8 @@
-/* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React, { useState } from 'react';
-import type { ReactElement, ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import type { ReactElement } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
-import type { ThemeColors } from '@theme/colors';
-import { TEXT } from '@theme/typography';
-import { MIN_TOUCH_TARGET, PAGE_PADDING } from '@theme/surfaces';
+import { PAGE_PADDING } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
 import { WATER_GLASS_ML } from '@core/constants';
 import type { TodaysActivity } from '@shared/useGoalProfile';
@@ -18,60 +15,20 @@ import { formatSigned } from '@core/utils/signedNumber';
 import type { StressLevel } from '@core/utils/stress';
 import { formatLitres } from '@core/utils/water';
 import BottomSheet from '@shared/BottomSheet';
-import Card from '@shared/Card';
 import CheckCircle from '@shared/CheckCircle';
 import IconButton from '@shared/IconButton';
 import SheetHeader from '@shared/SheetHeader';
 import { ChevronRightIcon, PlayIcon, PlusIcon } from '@shared/icons';
-import StressDots, { STRESS_DOTS_HEIGHT } from '@features/dashboard/StressDots';
+import StressDots from '@features/dashboard/StressDots';
 import type { SaunaState } from '@features/dashboard/useSauna';
 import scaleStrings from '@features/dashboard/StressScale/StressScale.i18n';
+import Tile from '@features/dashboard/Tile';
 import { useMomentLabel } from '@features/dashboard/useMomentLabel';
 import { useWeightHistory } from '@features/dashboard/WeightHistory/useWeightHistory';
 import strings from './CompactCards.i18n';
 
 const PLUS_SIZE = 20;
 const ARROW_SIZE = 14;
-
-// What every tile is made of: its name, one figure and a line under it.
-interface TileProps {
-    title: string;
-    value?: string;
-    /** In the place of the value, something to tap: a row {@link STRESS_DOTS_HEIGHT} high. */
-    control?: ReactNode;
-    note: string;
-    /** The note in the accent, for a goal reached. */
-    noteAccent?: boolean;
-    /** Before the note, such as the trend's arrow. */
-    noteIcon?: ReactNode;
-    /** A button at the right edge. */
-    action?: ReactNode;
-    onPress: () => void;
-    /** Holding the tile does something more, which the hint tells a screen reader. */
-    onLongPress?: () => void;
-    hint?: string;
-    testID: string;
-}
-
-const Tile = ({ title, value, control, note, noteAccent = false, noteIcon, action, onPress, onLongPress, hint, testID }: TileProps): ReactElement => {
-    const { colors } = useTheme();
-    const styles = createStyles(colors);
-    return (
-        <View style={styles.tile}>
-            <Card compact onPress={onPress} onLongPress={onLongPress} accessibilityHint={hint} style={[styles.card, action ? styles.withAction : null, control ? styles.withControl : null]} testID={testID}>
-                <Text style={styles.title}>{title}</Text>
-                {control ? <View style={styles.controlSpace} /> : <Text style={styles.value} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>}
-                <View style={styles.noteRow}>
-                    {noteIcon}
-                    <Text style={[styles.note, noteAccent ? styles.noteAccent : null]} numberOfLines={1}>{note}</Text>
-                </View>
-            </Card>
-            {/* Beside the card's own press area, not in it: a button in a button is none on the web. */}
-            {action ? <View style={styles.action}>{action}</View> : null}
-            {control ? <View style={styles.control} pointerEvents="box-none">{control}</View> : null}
-        </View>
-    );
-};
 
 /** Props of {@link TodayTile}. */
 export interface TodayTileProps {
@@ -248,7 +205,6 @@ export type TrainingTileProps = TodaysTrainingProps;
 export const TrainingTile = (props: TrainingTileProps): ReactElement => {
     const { t } = useTranslations(trainingStrings);
     const { colors } = useTheme();
-    const styles = createStyles(colors);
     const training = useTodaysTraining(props);
     const [isOpen, setIsOpen] = useState(false);
     const close = (): void => setIsOpen(false);
@@ -314,66 +270,12 @@ export const WeightTile = ({ initialWeight, onPress }: WeightTileProps): ReactEl
     );
 };
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
+const styles = StyleSheet.create({
     sheet: {
         paddingHorizontal: PAGE_PADDING,
         paddingBottom: 16,
     },
     play: {
         transform: [{ translateX: 1 }],
-    },
-    tile: {
-        flex: 1,
-    },
-    card: {
-        flex: 1,
-        gap: 2,
-    },
-    // Keeps the texts clear of the button.
-    withAction: {
-        paddingRight: MIN_TOUCH_TARGET + 20,
-    },
-    // Title and note are equally high, so the space between them lies in the tile's middle, under the control.
-    withControl: {
-        justifyContent: 'center',
-    },
-    controlSpace: {
-        height: STRESS_DOTS_HEIGHT,
-    },
-    control: {
-        position: 'absolute',
-        left: 14,
-        right: 14,
-        top: 0,
-        bottom: 0,
-        justifyContent: 'center',
-    },
-    title: {
-        ...TEXT.label,
-        color: colors.textSecondary,
-    },
-    value: {
-        ...TEXT.cardTitle,
-        color: colors.text,
-    },
-    noteRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 4,
-    },
-    note: {
-        ...TEXT.label,
-        flexShrink: 1,
-        color: colors.textMuted,
-    },
-    noteAccent: {
-        color: colors.primaryText,
-    },
-    action: {
-        position: 'absolute',
-        right: 14,
-        top: 0,
-        bottom: 0,
-        justifyContent: 'center',
     },
 });

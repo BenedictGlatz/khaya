@@ -33,6 +33,12 @@ const LOFTFIELD: StudySource = { name: 'Loftfield et al. 2018', url: 'https://pu
 const INOUE_CHOI: StudySource = { name: 'Inoue-Choi et al. 2022', url: 'https://pubmed.ncbi.nlm.nih.gov/36037472/' };
 const DING: StudySource = { name: 'Ding et al. 2014', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3898757/' };
 const ZHANG: StudySource = { name: 'Zhang et al. 2026', url: 'https://pubmed.ncbi.nlm.nih.gov/41661604/' };
+// Steps: links seen in large groups. The last two only give the effort of walking and cycling that the conversion rests on (ADR 0072).
+const DING_STEPS: StudySource = { name: 'Ding et al. 2025', url: 'https://doi.org/10.1016/S2468-2667(25)00164-1' };
+const PALUCH: StudySource = { name: 'Paluch et al. 2022', url: 'https://pubmed.ncbi.nlm.nih.gov/35247352/' };
+const KELLY: StudySource = { name: 'Kelly et al. 2014', url: 'https://pubmed.ncbi.nlm.nih.gov/25344355/' };
+const TUDOR_LOCKE: StudySource = { name: 'Tudor-Locke et al. 2011', url: 'https://doi.org/10.1186/1479-5868-8-79' };
+const COMPENDIUM: StudySource = { name: 'Compendium 2024', url: 'https://pacompendium.com/bicycling/' };
 const PEOS: StudySource = { name: 'Peos et al. 2021', url: 'https://pubmed.ncbi.nlm.nih.gov/33587549/' };
 const SIEDLER: StudySource = { name: 'Siedler et al. 2023', url: 'https://pubmed.ncbi.nlm.nih.gov/37181269/' };
 const SENNA: StudySource = { name: 'Senna et al. 2016', url: 'https://pubmed.ncbi.nlm.nih.gov/26907842/' };
@@ -59,6 +65,7 @@ export const STUDY_SOURCES = {
     caffeineHalfLife: [IOM, PILL],
     caffeineBedtime: [GARDINER],
     coffeeAndTea: [LOFTFIELD, INOUE_CHOI, DING, ZHANG],
+    steps: [DING_STEPS, PALUCH, KELLY, TUDOR_LOCKE, COMPENDIUM],
     rest: [SENNA, SINGER],
     weeklySets: [NIPPARD, BAZ_VALLE],
     minimumSets: [BICKEL],

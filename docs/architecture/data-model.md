@@ -97,6 +97,7 @@ Health, and the day's body fat with where it came from, `body_fat` and `body_fat
 [ADR 0030](../adr/0030-body-fat-with-the-weigh-in-and-targets-from-fat-free-mass.md)), `weight_deletions` (the days whose weigh-in was deleted, so the Apple Health import does
 not bring it back, [ADR 0028](../adr/0028-weigh-ins-keep-their-source-and-deletions.md)), `daily_data` (a day's water glasses,
 stress level and caffeine, `waterGlasses`, `stressLevel` and `caffeineIntakes`, among its tracking data,
+the steps and the cycling beside them, `steps` and `cyclingMinutes`, [ADR 0072](../adr/0072-steps-with-cycling-in-their-place.md),
 the sauna, `saunaDay` and `saunaSession`, [ADR 0044](../adr/0044-sauna-as-its-own-card.md),
 and what the user changed about its activity, `dayType` and `activityHours`, [ADR 0042](../adr/0042-todays-activity-and-the-water-goal.md)),
 `day_targets` (the targets each day had, [ADR 0058](../adr/0058-a-day-keeps-its-targets.md)),
