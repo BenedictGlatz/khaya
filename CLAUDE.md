@@ -124,8 +124,8 @@ It runs when the app opens, comes back to the front or gets the network back, ev
 for local changes, pulls at least every 30 s while the app is open, and on the sync button on Start. Screens never call it: `AppNavigator` starts it and mounts every screen afresh
 when it pulled data. The native app stays local-only (its `cloudSync.ts` does nothing). The only
 network calls allowed are those of `@core/sync` and `@core/healthImport` (web only: it pulls
-weigh-ins and steps iOS Shortcuts sent from Apple Health,
-[ADR 0014](docs/adr/0014-weight-from-apple-health-through-a-shortcut.md), [ADR 0074](docs/adr/0074-steps-from-apple-health-the-higher-number-counts.md)); both fail quietly offline.
+weigh-ins, steps and nights iOS Shortcuts sent from Apple Health,
+[ADR 0014](docs/adr/0014-weight-from-apple-health-through-a-shortcut.md), [ADR 0074](docs/adr/0074-steps-from-apple-health-the-higher-number-counts.md), [ADR 0075](docs/adr/0075-sleep-typed-nights-before-apple-health.md)); both fail quietly offline.
 M5 lets Claude edit meal plans over MCP ([ADR 0002](docs/adr/0002-claude-through-subscription-via-mcp.md)),
 reading and writing the same records.
 
@@ -232,7 +232,7 @@ src/
     dashboard/  DashboardScreen/ TodayCard/ PhaseIndicator/
                 PhasePickerModal/ WeightHistory/ WeightChart/
                 WeightInputModal/ WeightField/ WeightLogScreen/ WeighInRow/ WeighInSheet/ BodyFatCalculator/
-                WaterCard/ WaterDrop/ CompactCards/ StressCard/ StressScale/ StressWeekSheet/ CaffeineCard/ CaffeineChart/ CaffeineSheet/ ActivityCard/ ActivitySheet/ StressDots/ TrainingCard/ TrainingToday/ SaunaCard/ SaunaSheet/ StepsCard/ StepsSheet/ Tile/ (what the small tiles are made of) SettingsButton/ SmartTargetNote/ ChameleonLick/ RefeedRow/
+                WaterCard/ WaterDrop/ CompactCards/ StressCard/ StressScale/ StressWeekSheet/ CaffeineCard/ CaffeineChart/ CaffeineSheet/ ActivityCard/ ActivitySheet/ StressDots/ TrainingCard/ TrainingToday/ SaunaCard/ SaunaSheet/ StepsCard/ StepsSheet/ SleepCard/ SleepSheet/ Tile/ (what the small tiles are made of) SettingsButton/ SmartTargetNote/ ChameleonLick/ RefeedRow/
     diet/       DietScreen/ WeekNavigator/ DayTabs/ PlanTargetCard/ MealSlotSection/
                 PlannedMealRow/ DishPickerModal/ CalendarModal/ MonthCalendar/
                 PresetMenuModal/ PresetMenuHome/ SavePresetPage/ LoadPresetPage/

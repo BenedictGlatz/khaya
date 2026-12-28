@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Start: an optional card for your sleep, large or compact. It shows how long last night was and from when to when, the last seven nights, and how far your times lie from their own average. Enter or change a night with two times, or let an iOS Shortcut send them from Apple Health; a night you typed counts first. Settings → Cloud & Apple Health says how to set it up (#530).
 - Steps from Apple Health: an iOS Shortcut sends the days' steps, and the steps card fills itself in. If you typed a number too, the higher one counts; one you lower stays until you have walked more. Settings → Cloud & Apple Health says how to set up the Shortcut (#546).
 - Training: endurance such as boxing or running stands beside the sets. The *Muscles* tab says how many minutes a week the plan has and what is missing for the WHO's recommendation, and how much it demands each muscle. A plan with endurance alone shows it on the figure instead (#540).
 - Training: a muscle's sheet lists the sports that demand it, how much it has to do altogether, and what strength and endurance each are good for (#540).

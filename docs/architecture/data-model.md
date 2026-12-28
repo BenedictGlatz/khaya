@@ -99,6 +99,7 @@ not bring it back, [ADR 0028](../adr/0028-weigh-ins-keep-their-source-and-deleti
 stress level and caffeine, `waterGlasses`, `stressLevel` and `caffeineIntakes`, among its tracking data,
 the steps and the cycling beside them, `steps` and `cyclingMinutes`, [ADR 0072](../adr/0072-steps-with-cycling-in-their-place.md),
 and Apple Health's highest total taken over, `healthSteps`, [ADR 0074](../adr/0074-steps-from-apple-health-the-higher-number-counts.md),
+the night the user woke up from that day, as typed and as Apple Health has it, `sleep` and `healthSleep`, [ADR 0075](../adr/0075-sleep-typed-nights-before-apple-health.md),
 the sauna, `saunaDay` and `saunaSession`, [ADR 0044](../adr/0044-sauna-as-its-own-card.md),
 and what the user changed about its activity, `dayType` and `activityHours`, [ADR 0042](../adr/0042-todays-activity-and-the-water-goal.md)),
 `day_targets` (the targets each day had, [ADR 0058](../adr/0058-a-day-keeps-its-targets.md)),

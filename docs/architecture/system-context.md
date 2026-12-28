@@ -48,13 +48,13 @@ flowchart TB
         access["Cloudflare Access<br/>login: GitHub or e-mail code"]
         pages["Pages: the web app"]
         sync["Pages Function /api/sync<br/>pull / push, scoped to your e-mail"]
-        healthIn["/api/shortcut/weight and /steps<br/>past the login, own import key"]
+        healthIn["/api/shortcut/weight, /steps and /sleep<br/>past the login, own import key"]
         mcp["/api/mcp<br/>meal-planning tools for Claude<br/>own OAuth login"]
         d1[("D1 database<br/>every row belongs to one user")]
     end
 
     subgraph device["iPhone or PC"]
-        health["Apple Health<br/>filled by the scale app<br/>and the phone's step counter"]
+        health["Apple Health<br/>filled by the scale app<br/>the phone's step counter<br/>and the sleep tracking"]
         shortcut["iOS Shortcuts<br/>run when an app is opened or left"]
         app["Khaya web app<br/>(home screen)"]
         local[("Local copy<br/>works offline")]
@@ -68,7 +68,7 @@ flowchart TB
     access --> sync
     sync <--> d1
     health --> shortcut
-    shortcut -- "newest weight, last days' steps, HTTPS" --> healthIn
+    shortcut -- "newest weight, last days' steps and sleep, HTTPS" --> healthIn
     healthIn --> d1
     user -- "Put pasta on Tuesday dinner" --> claudeApp
     claudeApp --> claude
@@ -77,5 +77,5 @@ flowchart TB
 ```
 
 All of a person's data syncs: profile, weight history, daily data, ingredients, dishes, meal plans,
-presets and settings. Weigh-ins from Apple Health, with a smart scale's body fat, and the days' steps arrive through iOS Shortcuts
-([ADR 0014](../adr/0014-weight-from-apple-health-through-a-shortcut.md), [ADR 0074](../adr/0074-steps-from-apple-health-the-higher-number-counts.md)). See [claude-integration.md](claude-integration.md) for the details.
+presets and settings. Weigh-ins from Apple Health, with a smart scale's body fat, the days' steps and the nights' sleep arrive through iOS Shortcuts
+([ADR 0014](../adr/0014-weight-from-apple-health-through-a-shortcut.md), [ADR 0074](../adr/0074-steps-from-apple-health-the-higher-number-counts.md), [ADR 0075](../adr/0075-sleep-typed-nights-before-apple-health.md)). See [claude-integration.md](claude-integration.md) for the details.

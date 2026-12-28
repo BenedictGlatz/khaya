@@ -16,6 +16,7 @@ import PhaseIndicator from '@features/dashboard/PhaseIndicator';
 import WeightHistory from '@features/dashboard/WeightHistory';
 import TodayCard, { useTodayNutrition } from '@features/dashboard/TodayCard';
 import SettingsButton from '@features/dashboard/SettingsButton';
+import SleepCard, { SleepTile } from '@features/dashboard/SleepCard';
 import StepsCard, { StepsTile } from '@features/dashboard/StepsCard';
 import SyncButton from '@features/dashboard/SyncButton';
 import { greetingKey } from '@features/dashboard/greeting';
@@ -50,7 +51,7 @@ import TopFade from '@shared/TopFade';
 /**
  * The home screen: a greeting, then the cards the user keeps on Start, in their order
  * (#257): the goal phase, today's meals and what has been eaten, the weight history
- * and the optional water, sauna, stress, caffeine, activity, training and steps cards. Pulling down reloads everything.
+ * and the optional water, sauna, stress, caffeine, activity, training, steps and sleep cards. Pulling down reloads everything.
  * @param props - Screen props from the navigator
  * @returns Rendered dashboard screen
  */
@@ -160,6 +161,8 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                 return <TrainingTile key={card} {...trainingProps} />;
             case 'steps':
                 return <StepsTile key={card} today={today} />;
+            case 'sleep':
+                return <SleepTile key={card} today={today} />;
             case 'phase':
                 return null;
         }
@@ -266,6 +269,8 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                 return <SuctionPiece key={card}><TrainingCard {...trainingProps} /></SuctionPiece>;
             case 'steps':
                 return <SuctionPiece key={card}><StepsCard today={today} onOpenSettings={openCardSettings} /></SuctionPiece>;
+            case 'sleep':
+                return <SuctionPiece key={card}><SleepCard today={today} /></SuctionPiece>;
             case 'activity':
                 return (
                     <SuctionPiece key={card}>

@@ -80,6 +80,7 @@ after the conversation that produced it is gone.
 | [0072](0072-steps-with-cycling-in-their-place.md) | Steps have a card, and cycling counts in their place | Accepted |
 | [0073](0073-endurance-stands-beside-the-sets.md) | Endurance stands beside the sets: minutes for health, a word at the muscle, no sign on the figure | Accepted |
 | [0074](0074-steps-from-apple-health-the-higher-number-counts.md) | Steps come from Apple Health too, and the higher number counts | Accepted |
+| [0075](0075-sleep-typed-nights-before-apple-health.md) | Sleep is one night per day, and a typed night counts before Apple Health's | Accepted |
 
 ## Writing one
 
