@@ -490,9 +490,10 @@ session, so go by the tokens the agents report when they finish, and add them up
 |---|---|---|
 | Budget per five hours | about 2.5 million | about 1.25 million |
 | 1 % | about 25,000 | about 12,500 |
-| Start no new agent from (70 %) | 1.75 million | 875,000 |
+| Pause from (90 %) | 2.25 million | about 1.1 million |
 
 - A round of design drafts (high) takes about 250,000 to 480,000 tokens. Watching a pull request's CI (medium) took 75,000.
+- Before starting an agent, add its expected tokens to the sum: start it only if it can finish below the pause line.
 - Run at most two agents at once, and prefer one good draft over many variants.
 - It is a rough estimate from one reading on a Pro plan (2026-12-28). Correct the table when a better reading comes in;
   on another plan the numbers differ.
