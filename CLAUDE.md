@@ -481,6 +481,22 @@ Every agent runs on Opus 5.6. Set model and effort explicitly when starting it:
 | 2D: design drafts, screens, cards, icons, SVG drawings, dish pictures | Opus 5.6 | high |
 | 3D assets | Opus 5.6 | xhigh |
 
+#### Token budget
+
+Agents and the chat share one usage limit that starts afresh every five hours. The percentage is not visible from a
+session, so go by the tokens the agents report when they finish, and add them up:
+
+| | Until 2027-01-03 (limit doubled) | From 2027-01-04 |
+|---|---|---|
+| Budget per five hours | about 2.5 million | about 1.25 million |
+| 1 % | about 25,000 | about 12,500 |
+| Start no new agent from (70 %) | 1.75 million | 875,000 |
+
+- A round of design drafts (high) takes about 250,000 to 480,000 tokens. Watching a pull request's CI (medium) took 75,000.
+- Run at most two agents at once, and prefer one good draft over many variants.
+- It is a rough estimate from one reading on a Pro plan (2026-12-28). Correct the table when a better reading comes in;
+  on another plan the numbers differ.
+
 ### Testing layout
 
 Unit and component tests sit **next to the code they cover** as `<Module>.test.ts(x)`. Component and screen folders hold their own test:
