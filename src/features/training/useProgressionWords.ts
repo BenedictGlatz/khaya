@@ -25,6 +25,7 @@ export const useProgressionWords = (): ProgressionWords => {
                 switch (reason.kind) {
                     case 'first': return t('first', { min: reason.min, max: reason.max });
                     case 'raise': return t('raise', { reps: reason.reps, step: number(reason.step) });
+                    case 'reached': return t('reached', { reps: reason.reps });
                     case 'reps': return t('reps', { max: reason.max });
                     case 'lighter': return t('lighter');
                     case 'cycle': return t('cycle', { week: reason.week, weeks: reason.weeks, percent: number(reason.percent), max: number(reason.max) });

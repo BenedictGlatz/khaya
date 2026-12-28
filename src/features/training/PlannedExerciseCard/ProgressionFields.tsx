@@ -53,8 +53,10 @@ const ProgressionFields = ({ entry, name, onChange, workouts, today, weekStartDa
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
     const { t: tCard } = useTranslations(cardStrings);
-    const { number, reason } = useProgressionWords();
+    const { number } = useProgressionWords();
     const progression = progressionOf(entry);
+    // The values most people leave as they are stay out of sight until asked for.
+    const [isAdjusting, setIsAdjusting] = useState(false);
     // What was set before another kind was chosen, for a change of mind.
     const [before, setBefore] = useState<Partial<Record<Progression['kind'], Progression>>>({});
 
@@ -101,29 +103,32 @@ const ProgressionFields = ({ entry, name, onChange, workouts, today, weekStartDa
         const proposal = proposeSets(entry, workouts, today);
         const { max, start, increase, weeks, kg } = PROGRESSION_LIMITS;
         const moveTo = (week: number): void => onChangeAll(inStepWith(cycle, today, other => withCycleWeek(other, week, today)));
-        const shownWeek = now.isDeload ? t('deloadShort') : t('weekOf', { week: now.week, weeks: cycle.weeks });
+        const shownWeek = now.isDeload ? t('deloadWeek') : t('weekOf', { week: now.week, weeks: cycle.weeks });
         return (
             <>
-                <View style={styles.row}>
-                    {tile('calculation-max', t('calculationMax'), cycle.max, max, next => onChangeAll(maxForAll(entry, next, today)), { shown: cycle.max > 0 ? undefined : '', canType: true })}
-                    {tile('rounding', t('rounding'), cycle.rounding, kg, rounding => set({ ...cycle, rounding }))}
-                </View>
-                <View style={styles.row}>
-                    {tile('start', t('start'), cycle.start, start, next => set({ ...cycle, start: next }))}
-                    {tile('increase', t('increase'), cycle.increase, increase, next => set({ ...cycle, increase: next }))}
-                </View>
-                <View style={styles.row}>
-                    {tile('weeks', t('weeks'), cycle.weeks, weeks, next => set(withCycleLength(cycle, next, today)))}
-                    {tile('week', t('week'), now.week, { min: 1, max: cycle.weeks + 1, step: 1 }, moveTo, { shown: shownWeek })}
-                </View>
+                {tile('calculation-max', t('calculationMax'), cycle.max, max, next => onChangeAll(maxForAll(entry, next, today)), { shown: cycle.max > 0 ? undefined : '', canType: true })}
+                {tile('week', t('week'), now.week, { min: 1, max: cycle.weeks + 1, step: 1 }, moveTo, { shown: shownWeek })}
+                <Text style={styles.about} testID="progression-now">{proposal ? t(now.isDeload ? 'nowDeload' : 'now', { kg: number(now.kg), percent: number(now.percent), max: number(cycle.max) }) : t('noMax')}</Text>
                 {highest > FULL_PERCENT ? <Text style={styles.warning} testID="progression-over">{t('over', { percent: number(highest) })}</Text> : null}
-                <Text style={styles.about} testID="progression-now">{proposal ? `${t('thisWeek', { kg: number(now.kg) })} · ${reason(proposal.reason)}` : t('noMax')}</Text>
-                <View style={styles.repeat}>
-                    <Text style={styles.repeatLabel}>{t('repeat')}</Text>
-                    <Toggle value={now.isRepeated} onValueChange={isOn => onChangeAll(inStepWith(cycle, today, other => withWeekRepeated(other, isOn, today)))} label={t('repeat')} testID="progression-repeat" />
-                </View>
-                <Button compact variant="outline" title={t('restart')} onPress={() => moveTo(1)} testID="progression-restart" />
-                <Text style={styles.about}>{t('together')}</Text>
+                <Button compact variant="secondary" title={t(isAdjusting ? 'adjustDone' : 'adjust')} onPress={() => setIsAdjusting(!isAdjusting)} testID="progression-adjust" />
+                {isAdjusting ? (
+                    <>
+                        <View style={styles.row}>
+                            {tile('start', t('start'), cycle.start, start, next => set({ ...cycle, start: next }))}
+                            {tile('increase', t('increase'), cycle.increase, increase, next => set({ ...cycle, increase: next }))}
+                        </View>
+                        <View style={styles.row}>
+                            {tile('weeks', t('weeks'), cycle.weeks, weeks, next => set(withCycleLength(cycle, next, today)))}
+                            {tile('rounding', t('rounding'), cycle.rounding, kg, rounding => set({ ...cycle, rounding }))}
+                        </View>
+                        <View style={styles.repeat}>
+                            <Text style={styles.repeatLabel}>{t('repeat')}</Text>
+                            <Toggle value={now.isRepeated} onValueChange={isOn => onChangeAll(inStepWith(cycle, today, other => withWeekRepeated(other, isOn, today)))} label={t('repeat')} testID="progression-repeat" />
+                        </View>
+                        <Button compact variant="outline" title={t('restart')} onPress={() => moveTo(1)} testID="progression-restart" />
+                        <Text style={styles.about}>{t('together')}</Text>
+                    </>
+                ) : null}
             </>
         );
     };
@@ -144,7 +149,10 @@ const ProgressionFields = ({ entry, name, onChange, workouts, today, weekStartDa
             />
             {progression ? (
                 <>
-                    <Text style={styles.about}><Text style={styles.name}>{t(`${progression.kind}Name`)}</Text>{` · ${t(`${progression.kind}About`)}`}</Text>
+                    <View>
+                        <Text style={styles.name}>{t(`${progression.kind}Name`)}</Text>
+                        <Text style={styles.about}>{t(`${progression.kind}About`)}</Text>
+                    </View>
                     <ProgressionNote entry={entry} name={name} workouts={workouts} today={today} onChangeAll={onChangeAll} />
                     {progression.kind === 'reps' ? renderReps(progression) : renderPercent(progression)}
                 </>
@@ -158,9 +166,9 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     title: { ...TEXT.button, color: colors.text, paddingHorizontal: 4 },
     row: { flexDirection: 'row', gap: 8 },
     about: { ...TEXT.secondary, color: colors.textSecondary, paddingHorizontal: 4 },
-    name: { ...TEXT.button, color: colors.text },
+    name: { ...TEXT.button, color: colors.text, paddingHorizontal: 4 },
     warning: { ...TEXT.secondary, color: colors.warningText, paddingHorizontal: 4 },
-    repeat: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, backgroundColor: colors.surfaceLight, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8 },
+    repeat: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingHorizontal: 4, paddingVertical: 4 },
     repeatLabel: { ...TEXT.button, flexShrink: 1, color: colors.text },
 });
 

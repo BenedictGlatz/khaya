@@ -13,7 +13,7 @@ Powerlifters plan the weight as a share of a calculation max that rises every we
 - **Off, reps, or percent, per planned exercise** (`PlannedExercise.progression`), for sets of reps only. Off is the default. It is read through
   `progressionOf`, which takes anything missing, broken or unknown as off, so no migration is needed.
 - **Reps, then weight:** once every planned set of the last workout reached the top of the range at its heaviest weight, the next one proposes
-  one step more at the bottom. Else the weight stays, with one rep more. No fixed deload: after 3 workouts without progress a note
+  one step more at the bottom. With bodyweight only it keeps the goal and says that the range is reached: only the user knows whether there is weight to add. Else the weight stays, with one rep more. No fixed deload: after 3 workouts without progress a note
   offers a week with about 10 % less weight and one set fewer.
 - **Percent cycle:** percentage *points* of the calculation max are added per week. The deload week goes back to the start with one set fewer.
   More than 100 % is only warned about.

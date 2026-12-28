@@ -111,6 +111,8 @@ export type ProposalReason =
     | { kind: 'first'; min: number; max: number }
     /** Every set reached that many reps: more weight. */
     | { kind: 'raise'; reps: number; step: number }
+    /** Every set reached that many reps with bodyweight only, which cannot go up by itself. */
+    | { kind: 'reached'; reps: number }
     /** The same weight, one rep more. */
     | { kind: 'reps'; max: number }
     /** A lighter week the user took. */

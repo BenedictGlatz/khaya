@@ -2,7 +2,7 @@
 import React from 'react';
 import type { ReactElement } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { cycleWeekOf, progressionOf } from '@core/training';
+import { cycleWeekOf, progressionOf, progressionQuestion } from '@core/training';
 import type { Exercise, PlannedExercise, TrainingDay, TrainingSplit, Workout } from '@core/training';
 import type { ISODate } from '@core/storage/types';
 import Tag from '@shared/Tag';
@@ -27,9 +27,9 @@ export interface ProgressionNotesProps {
 }
 
 /**
- * What there is to know about the plan's progressions on the Training tab: a mark in a deload week, and what the user is asked.
+ * What there is to know about the plan's progressions on the Training tab: a mark in a deload week, and one question to the user at a time.
  * @param props - Component props, see {@link ProgressionNotesProps}
- * @returns The mark and the notes; nothing most of the time
+ * @returns The mark and the question; nothing most of the time
  */
 const ProgressionNotes = ({ split, exerciseById, workouts, today, onChangeAll, onOpenDay }: ProgressionNotesProps): ReactElement => {
     const { colors } = useTheme();
@@ -37,21 +37,16 @@ const ProgressionNotes = ({ split, exerciseById, workouts, today, onChangeAll, o
     const { t } = useTranslations(strings);
 
     const deloads = new Set<string>();
-    // An exercise planned twice with one calculation max is asked about once.
-    const asked = new Set<string>();
-    const notes: ReactElement[] = [];
+    // One question at a time, or a plan whose cycles end together would fill the page; the next one comes after the answer.
+    let note: ReactElement | null = null;
     for (const day of split.days) {
         for (const entry of day.exercises) {
             const name = exerciseById.get(entry.exerciseId)?.name;
             const progression = progressionOf(entry);
             if (name === undefined || !progression) continue;
-            if (progression.kind === 'percent') {
-                if (progression.max > 0 && cycleWeekOf(progression, today).isDeload) deloads.add(name);
-                const key = `${entry.exerciseId} ${progression.max}`;
-                if (asked.has(key)) continue;
-                asked.add(key);
-            }
-            notes.push(<ProgressionNote key={entry.id} entry={entry} name={name} workouts={workouts} today={today} onChangeAll={onChangeAll} onOther={() => onOpenDay(day)} />);
+            if (progression.kind === 'percent' && progression.max > 0 && cycleWeekOf(progression, today).isDeload) deloads.add(name);
+            if (note || progressionQuestion(entry, workouts, today) === null) continue;
+            note = <ProgressionNote key={entry.id} entry={entry} name={name} workouts={workouts} today={today} onChangeAll={onChangeAll} onOther={() => onOpenDay(day)} />;
         }
     }
 
@@ -63,7 +58,7 @@ const ProgressionNotes = ({ split, exerciseById, workouts, today, onChangeAll, o
                     <Text style={styles.names} numberOfLines={2}>{[...deloads].join(', ')}</Text>
                 </View>
             ) : null}
-            {notes}
+            {note}
         </>
     );
 };

@@ -2,7 +2,7 @@
 import React from 'react';
 import type { ComponentProps, ReactElement } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { STALLED_WORKOUTS, cycleWeekOf, isStalled, maxForAll, progressionOf, suggestedMax } from '@core/training';
+import { STALLED_WORKOUTS, maxForAll, progressionOf, progressionQuestion, suggestedMax } from '@core/training';
 import type { PercentProgression, PlannedExercise, RepsProgression, Workout } from '@core/training';
 import type { ISODate } from '@core/storage/types';
 import Button from '@shared/Button';
@@ -42,11 +42,15 @@ const ProgressionNote = ({ entry, name, workouts, today, onChangeAll, onOther }:
     const testID = `progression-note-${entry.id}`;
 
     const button = (key: string, title: string, onPress: () => void, variant: ComponentProps<typeof Button>['variant'] = 'outline'): ReactElement =>
-        <Button key={key} compact variant={variant} title={title} onPress={onPress} testID={`${testID}-${key}`} />;
-    const note = (text: string, buttons: ReactElement[]): ReactElement => (
+        <Button key={key} compact variant={variant} title={title} onPress={onPress} style={styles.button} testID={`${testID}-${key}`} />;
+    const note = (text: string, buttons: ReactElement[], below?: ReactElement): ReactElement => (
         <View style={styles.note} testID={testID}>
-            <Text style={styles.text}>{text}</Text>
+            <View>
+                <Text style={styles.name}>{name}</Text>
+                <Text style={styles.text}>{text}</Text>
+            </View>
             <View style={styles.buttons}>{buttons}</View>
+            {below}
         </View>
     );
 
@@ -57,29 +61,28 @@ const ProgressionNote = ({ entry, name, workouts, today, onChangeAll, onOther }:
         const about = suggested === null ? t('noEstimate') : t(isOther ? 'newMax' : 'sameMax', { kg: number(suggested), old: number(cycle.max) });
         const choose = (max: number) => (): void => onChangeAll(maxForAll(entry, max, today));
         const take = isOther ? [button('take', t('take', { kg: number(suggested) }), choose(suggested), isHigher ? 'primary' : 'outline')] : [];
-        const keep = button('keep', t('keep', { kg: number(cycle.max) }), choose(cycle.max), isHigher ? 'outline' : 'primary');
-        return note(`${t('newCycle', { name })} ${about}`, [
-            ...(isHigher ? [...take, keep] : [keep, ...take]),
-            ...(onOther ? [button('other', t('other'), onOther, 'ghost')] : []),
-        ]);
+        const keep = button('keep', t(isOther ? 'stay' : 'keep', { kg: number(cycle.max) }), choose(cycle.max), isHigher ? 'outline' : 'primary');
+        return note(about, [...take, keep], onOther && button('other', t('other'), onOther, 'ghost'));
     };
     const suggestLighter = (reps: RepsProgression): ReactElement => {
         const change = (to: Partial<RepsProgression>) => (): void =>
             onChangeAll(other => (other.id === entry.id ? { ...other, progression: { ...reps, ...to } } : other));
-        return note(t('stalled', { name, count: STALLED_WORKOUTS }), [
+        return note(t('stalled', { count: STALLED_WORKOUTS }), [
             button('lighter', t('takeLighter'), change({ lighterFrom: today })),
-            button('dismiss', t('dismiss'), change({ hintClosed: today }), 'ghost'),
+            button('dismiss', t('dismiss'), change({ hintClosed: today }), 'secondary'),
         ]);
     };
 
-    if (progression?.kind === 'percent' && progression.max > 0 && cycleWeekOf(progression, today).isMaxDue) return askForMax(progression);
-    return progression?.kind === 'reps' && isStalled(entry, workouts, today) ? suggestLighter(progression) : null;
+    if (!progression || progressionQuestion(entry, workouts, today) === null) return null;
+    return progression.kind === 'percent' ? askForMax(progression) : suggestLighter(progression);
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     note: { gap: 10, backgroundColor: colors.surfaceLight, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 12 },
+    name: { ...TEXT.button, color: colors.text },
     text: { ...TEXT.secondary, color: colors.textSecondary },
-    buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    buttons: { flexDirection: 'row', gap: 8 },
+    button: { flexGrow: 1 },
 });
 
 export default ProgressionNote;

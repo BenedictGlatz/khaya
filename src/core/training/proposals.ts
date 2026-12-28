@@ -68,6 +68,8 @@ const proposeReps = (entry: PlannedExercise, progression: RepsProgression, histo
     }
     const reached = last.filter(set => (set.kg ?? 0) === weight && set.reps >= max);
     if (reached.length === last.length && reached.length >= entry.sets) {
+        // Whether there is a weight to add, only the user knows.
+        if (kg === null) return { sets: toDo(entry.sets, () => ({ kg, reps: max })), reason: { kind: 'reached', reps: max } };
         return { sets: toDo(entry.sets, () => ({ kg: Math.round((weight + step) * 100) / 100, reps: min })), reason: { kind: 'raise', reps: max, step } };
     }
     const repsBefore = (index: number): number => (last[index] ?? last[last.length - 1])?.reps ?? min;
@@ -115,6 +117,8 @@ const isBetter = (sets: readonly LoggedSet[], than: readonly LoggedSet[]): boole
 export const isStalled = (entry: PlannedExercise, history: readonly Workout[], date: ISODate): boolean => {
     const progression = progressionOf(entry);
     if (progression?.kind !== 'reps' || isLighterWeek(progression, date)) return false;
+    // At the top of the range with bodyweight only there is nothing left to improve.
+    if (proposeReps(entry, progression, history, date).reason.kind === 'reached') return false;
     const past = pastSets(entry, history.filter(workout => workout.endedAt !== null));
     const latest = past.slice(-STALLED_WORKOUTS);
     const [best, ...others] = past.slice(0, -STALLED_WORKOUTS);
@@ -123,4 +127,17 @@ export const isStalled = (entry: PlannedExercise, history: readonly Workout[], d
     if (latest.some(workout => workout.date <= since)) return false;
     const record = others.reduce((ahead, workout) => (isBetter(workout.sets, ahead.sets) ? workout : ahead), best);
     return !latest.some(workout => isBetter(workout.sets, record.sets));
+};
+
+/**
+ * Whether the user is to be asked something about an exercise's progression.
+ * @param entry - The planned exercise
+ * @param history - Every workout, the oldest first
+ * @param date - Today
+ * @returns `max` for the calculation max of a new cycle, `lighter` for a lighter week, or null
+ */
+export const progressionQuestion = (entry: PlannedExercise, history: readonly Workout[], date: ISODate): 'max' | 'lighter' | null => {
+    const progression = progressionOf(entry);
+    if (progression?.kind === 'percent') return progression.max > 0 && cycleWeekOf(progression, date).isMaxDue ? 'max' : null;
+    return isStalled(entry, history, date) ? 'lighter' : null;
 };

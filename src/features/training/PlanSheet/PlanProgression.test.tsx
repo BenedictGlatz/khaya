@@ -54,6 +54,7 @@ describe('the progression of an exercise', () => {
         await open(planWith(dips('a', { ...newPercentProgression(0, weekStart()), start: 90 })));
         expect(screen.getByTestId('progression-now')).toHaveTextContent('progression:noMax');
         expect(screen.getByTestId('progression-over')).toBeTruthy();
+        await press('progression-adjust');
         await press('progression-increase-less');
         await press('progression-increase-less');
         expect(screen.queryByTestId('progression-over')).toBeNull();
@@ -62,6 +63,7 @@ describe('the progression of an exercise', () => {
     it('starts again and repeats a week for every exercise in step, also of other trainings', async () => {
         const cycle = newPercentProgression(100, weekStart(-2));
         await open(planWith(dips('a', cycle), dips('b', { ...cycle, max: 80 }), dips('c', { ...cycle, from: weekStart(-1) })));
+        await press('progression-adjust');
         await act(async () => { fireEvent(screen.getByTestId('progression-repeat'), 'valueChange', true); });
         await waitFor(() => expect([stored(0), stored(1), stored(2)].map(entry => (entry?.progression as { repeated?: string }).repeated)).toEqual([weekStart(), weekStart(), undefined]));
         await press('progression-restart');

@@ -100,7 +100,6 @@ const WorkoutExerciseCard = ({
                     <View style={styles.texts}>
                         <Text style={styles.name}>{name}</Text>
                         {last ? <Text style={styles.detail} testID={`${testID}-last`}>{t('last', { sets: words.loggedSets([last], measure) })}</Text> : null}
-                        {exercise.reason ? <Text style={styles.detail} testID={`${testID}-reason`}>{why.reason(exercise.reason)}</Text> : null}
                     </View>
                 </Pressable>
                 {(isRounds || measure === 'holds') && isOpen ? <TimerButton label={t('timer', { name })} onPress={onStartTimer} testID={`${testID}-timer`} /> : null}
@@ -110,6 +109,7 @@ const WorkoutExerciseCard = ({
             </View>
             {set ? (
                 <View style={styles.inside}>
+                    {exercise.reason ? <Text style={styles.reason} testID={`${testID}-reason`}>{why.reason(exercise.reason)}</Text> : null}
                     {FIELD_ROWS[measure].map((row, place) => (
                         <View key={place} style={styles.fields}>
                             {row.map(column => <SetField key={column.key} column={column} set={set} onChange={change => onChangeSet(index, change)} testID={`${testID}-${column.key}`} />)}
@@ -136,6 +136,7 @@ const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.cr
     texts: { flex: 1 },
     name: { ...TEXT.meal, color: colors.text },
     detail: { ...TEXT.label, fontSize: 15, lineHeight: 20, color: colors.textSecondary },
+    reason: { ...TEXT.secondary, color: colors.text },
     inside: { gap: 12, paddingLeft: 4, paddingTop: 4 },
     effort: { gap: 6, paddingTop: 2 },
     effortLabel: { ...TEXT.label, color: colors.textSecondary },

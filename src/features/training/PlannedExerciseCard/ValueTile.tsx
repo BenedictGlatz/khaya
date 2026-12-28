@@ -67,6 +67,8 @@ const ValueTile = ({ label, value, onLess, onMore, canLess, canMore, lessLabel, 
                         value={isDecimal ? text : value}
                         onChangeText={type}
                         keyboardType={isDecimal ? 'decimal-pad' : 'number-pad'}
+                        placeholder="–"
+                        placeholderTextColor={colors.textMuted}
                         selectTextOnFocus
                         accessibilityLabel={label}
                         testID={testID}

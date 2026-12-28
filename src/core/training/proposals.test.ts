@@ -44,8 +44,10 @@ describe('reps, then weight', () => {
         expect(proposed(single, [workout('2026-12-20', [...sides(12, 12), ...sides(12, 10)])])).toEqual({ kg: [20, 20], reps: [12, 11], kind: 'reps' });
     });
 
-    it('adds weight to the body\'s own, too', () => {
-        expect(proposed(entry, [workout('2026-12-20', done(null, 12, 12, 12))]).kg).toEqual([2.5, 2.5, 2.5]);
+    it('only says that the range is reached with bodyweight only', () => {
+        const history = ['2026-12-10', '2026-12-13', '2026-12-16', '2026-12-20'].map(date => workout(date, done(null, 12, 12, 12)));
+        expect(proposed(entry, history)).toEqual({ kg: [null, null, null], reps: [12, 12, 12], kind: 'reached' });
+        expect(isStalled(entry, history, TODAY)).toBe(false);
         expect(proposed(entry, [workout('2026-12-20', done(null, 9, 8, 8))]).kg).toEqual([null, null, null]);
     });
 
