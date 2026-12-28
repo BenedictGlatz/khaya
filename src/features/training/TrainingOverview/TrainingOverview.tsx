@@ -18,6 +18,7 @@ import type { TreeRow } from '../TrainingTree';
 import { FIRST_ROW_TOP, ROW_HEIGHT, TRUNKS } from '../TrainingTree/treeShapes';
 import WeeklySetsTile from '../WeeklySetsTile';
 import { tellSpot, useDoneStage } from '../WorkoutDone';
+import { useEndurance } from '../useEndurance';
 import type { Training } from '../useTraining';
 import strings from './TrainingOverview.i18n';
 
@@ -85,6 +86,7 @@ const TrainingOverview = ({ training, split, orWarn, onStart, onContinue, onOpen
         else onStart(row.day);
     };
 
+    const endurance = useEndurance(split, training.exerciseById);
     const statusOf = new Map(weeklySets(split, id => training.exerciseById.get(id)?.muscles ?? {})
         .map(count => [count.part, statusOfSets(count, aimsOf(count.part, training.level, training.focuses[count.part]))]));
 
@@ -114,7 +116,7 @@ const TrainingOverview = ({ training, split, orWarn, onStart, onContinue, onOpen
                 )}
             </View>
             <WeekCard days={weekDates(today, training.weekStartDay).map(date => calendarDay(date, today, history, workouts))} onPress={onOpenCalendar} />
-            <WeeklySetsTile statusOf={statusOf} onPress={onOpenSets} />
+            <WeeklySetsTile statusOf={statusOf} endurance={endurance} onPress={onOpenSets} />
             <PopupMenu
                 anchor={anchor}
                 width={MENU_WIDTH}

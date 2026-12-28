@@ -1,7 +1,7 @@
 import { toLocalISODate } from '@core/utils/dates';
 import { createTrainingId } from './splits';
 import { isTimed, toMinutes } from './sports';
-import type { LoggedExercise, LoggedSet, Measure, TrainingDay, Workout } from './types';
+import type { Effort, LoggedExercise, LoggedSet, Measure, TrainingDay, Workout } from './types';
 
 /** What starting a workout needs to know about an exercise. */
 export interface ExerciseInfo {
@@ -104,6 +104,16 @@ export const withSetChanged = (workout: Workout, exerciseId: string, index: numb
             }),
         };
     });
+
+/**
+ * The workout with how strenuous an exercise by time was. As usual is not stored: it then follows the exercise.
+ * @param workout - The workout
+ * @param exerciseId - The exercise's entry in it
+ * @param effort - How strenuous it was, or undefined for as usual
+ * @returns A new workout
+ */
+export const withEffort = (workout: Workout, exerciseId: string, effort: Effort | undefined): Workout =>
+    withExercise(workout, exerciseId, ({ effort: _before, ...exercise }) => (effort ? { ...exercise, effort } : exercise));
 
 const secondsInto = (workout: Workout, now: Date): number => Math.max(0, Math.round((now.getTime() - new Date(workout.startedAt).getTime()) / 1000));
 

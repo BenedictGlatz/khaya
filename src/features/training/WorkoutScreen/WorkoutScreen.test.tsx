@@ -229,4 +229,20 @@ describe('WorkoutScreen', () => {
         open();
         await waitFor(() => expect(goBack).toHaveBeenCalled());
     });
+
+    it('takes how strenuous rounds were with one tap, and stores nothing for as usual', async () => {
+        const boxing: Workout = { ...workout, exercises: [{ id: 'e1', exerciseId: 'heavyBag', name: 'Bag', rest: 60, measure: 'rounds', sets: [{ kg: null, reps: 0, seconds: 180, at: null }] }] };
+        jest.mocked(loadWorkouts).mockResolvedValue([boxing]);
+        const { findByTestId, getByTestId } = open();
+        fireEvent.press(await findByTestId('workout-heavyBag-effort-easy'));
+        await waitFor(() => expect(lastSaved()?.exercises[0]?.effort).toBe('easy'));
+        fireEvent.press(getByTestId('workout-heavyBag-effort-hard'));
+        await waitFor(() => expect(lastSaved()?.exercises[0]).not.toHaveProperty('effort'));
+    });
+
+    it('does not ask that about sets', async () => {
+        const { findByTestId, queryByTestId } = open();
+        await findByTestId('workout-squat');
+        expect(queryByTestId('workout-squat-effort-easy')).toBeNull();
+    });
 });

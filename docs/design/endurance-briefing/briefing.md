@@ -1,5 +1,7 @@
 # Briefing für Claude Design: Ausdauer von Kraft unterscheiden
 
+> Umgesetzt. Was daraus wurde, mit Studien und Annahmen: [`ergebnis.md`](ergebnis.md).
+
 Khaya ist eine App für Ernährung und Training, vor allem auf dem iPhone, auf Deutsch und Englisch. Das Training ist fertig gestaltet: Baum, Plan-Blatt mit drei Reitern, Figur mit den Sätzen pro Woche. Dieses Briefing ergänzt es um **eine neue Information**. Das Vorhandene soll nicht umgestaltet werden.
 
 ## Das Problem

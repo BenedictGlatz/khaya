@@ -4,14 +4,16 @@ import type { ReactElement } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { DRAG_LONG_PRESS_MS } from '@core/constants';
 import { rhythmStepOn, withDayMoved } from '@core/training';
-import type { TrainingSplit } from '@core/training';
+import type { Exercise, TrainingSplit } from '@core/training';
 import type { ISODate } from '@core/storage/types';
 import { useDragReorder } from '@shared/useDragReorder';
+import StudyNote from '@shared/StudyNote';
 import { useToday } from '@shared/useToday';
 import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
+import BackToBackNote, { useBackToBack } from '../BackToBackNote';
 import DayChoice, { DAY_KEY_HEIGHT, Dimmable, choiceHeight, useDayChoice } from '../DayChoice';
 import DragGrip from '../DragGrip';
 import FlowFooter from './FlowFooter';
@@ -26,6 +28,8 @@ import strings from './PlanSheet.i18n';
 /** Props of {@link RhythmStep}. */
 export interface RhythmStepProps {
     split: TrainingSplit;
+    /** Every exercise by its id, for the hint about trainings in a row. */
+    exerciseById: ReadonlyMap<string, Exercise>;
     /** False while it only lies beside the tab shown. */
     isInFront: boolean;
     /** Whether the first day presses itself, to show that it can be pressed. */
@@ -55,7 +59,7 @@ export interface RhythmStepProps {
  * @param props - Component props, see {@link RhythmStepProps}
  * @returns The page
  */
-const RhythmStep = ({ split, isInFront, isNudging, onOpen, onStart, onMove, onRest, onShare, onNew, onDone, onDragging }: RhythmStepProps): ReactElement => {
+const RhythmStep = ({ split, exerciseById, isInFront, isNudging, onOpen, onStart, onMove, onRest, onShare, onNew, onDone, onDragging }: RhythmStepProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
@@ -76,6 +80,10 @@ const RhythmStep = ({ split, isInFront, isNudging, onOpen, onStart, onMove, onRe
         onDragging(isDragging);
         return () => onDragging(false);
     }, [isDragging, onDragging]);
+    const { pair, close: closeNote } = useBackToBack(shown, exerciseById);
+    // The hint lies above the days: how far down the page they begin.
+    const [noteHeight, setNoteHeight] = useState(0);
+    const above = pair ? noteHeight : 0;
     const rows = rhythmRows(shown.days);
     const today = rhythmStepOn(shown, date);
     const { nodes, height: railHeight } = railNodes(rows, today);
@@ -84,7 +92,7 @@ const RhythmStep = ({ split, isInFront, isNudging, onOpen, onStart, onMove, onRe
     const group = rows.find(row => row.lead.id === open?.id)?.group ?? [];
     const openLead = (leadId: string): void => {
         const node = nodes.find(({ kind, lead }) => kind === 'day' && lead.id === leadId);
-        if (node) openAt(leadId, node.y - DAY_KEY_HEIGHT / 2, height);
+        if (node) openAt(leadId, above + node.y - DAY_KEY_HEIGHT / 2, height);
     };
     const toggle = (leadId: string, dayId: string): void => {
         // Without its first training the day goes by the name of the next one.
@@ -128,6 +136,11 @@ const RhythmStep = ({ split, isInFront, isNudging, onOpen, onStart, onMove, onRe
 
     return (
         <StepPage canScroll={!isDragging} footer={<FlowFooter onNew={() => onNew(null)} onDone={onDone} />} view={view} testID="plan-flow">
+            {pair ? (
+                <Dimmable isDimmed={open !== null} style={styles.note} pointerEvents={open ? 'none' : 'auto'} onLayout={event => setNoteHeight(event.nativeEvent.layout.height)}>
+                    <BackToBackNote pair={pair} onClose={closeNote} />
+                </Dimmable>
+            ) : null}
             <View style={[styles.page, open && opened ? { minHeight: opened.y - DAY_KEY_HEIGHT / 2 - open.offset + height } : null]} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
                 {open ? <Pressable style={StyleSheet.absoluteFill} onPress={close} accessible={false} testID="day-choice-close" /> : null}
                 {rows.length === 0 ? <Text style={styles.empty}>{t('noDays')}</Text> : null}
@@ -157,11 +170,14 @@ const RhythmStep = ({ split, isInFront, isNudging, onOpen, onStart, onMove, onRe
                     />
                 ) : null}
             </View>
+            {pair ? <StudyNote topic="tiredMuscles" style={styles.studies} /> : null}
         </StepPage>
     );
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
+    note: { paddingHorizontal: STEP_PADDING, paddingTop: 10, paddingBottom: 4 },
+    studies: { marginHorizontal: STEP_PADDING, marginTop: 12 },
     // Down to the footer, so that a tap anywhere closes the choice.
     page: { flexGrow: 1 },
     item: { marginLeft: RAIL_WIDTH, paddingRight: 9, backgroundColor: colors.surface },

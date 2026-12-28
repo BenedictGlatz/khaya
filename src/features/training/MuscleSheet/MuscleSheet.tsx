@@ -3,7 +3,7 @@ import React from 'react';
 import type { ReactElement } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { PLANNED_EXERCISE_LIMITS } from '@core/constants';
-import { fullExercisesFor, muscleSources, withExerciseAdded, withSetsBy } from '@core/training';
+import { enduranceSources, fullExercisesFor, muscleSources, totalLoad, withExerciseAdded, withSetsBy } from '@core/training';
 import type { Exercise, Muscle, MuscleSource, PlannedExercise, TrainingSplit } from '@core/training';
 import BottomSheet from '@shared/BottomSheet';
 import IconButton from '@shared/IconButton';
@@ -14,6 +14,7 @@ import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
 import { useTrainingWords } from '../useTrainingWords';
 import AddExerciseChip from './AddExerciseChip';
+import MuscleEndurance from './MuscleEndurance';
 import strings from './MuscleSheet.i18n';
 
 const PERCENT = 100;
@@ -34,7 +35,7 @@ export interface MuscleSheetProps {
 
 /**
  * Where the weekly sets of one muscle come from: the exercises of the plan that train it, whose sets can be changed right here,
- * and others that hit it fully, to add to a training.
+ * and others that hit it fully, to add to a training. Endurance that demands it stands apart from the sets (ADR 0073).
  * @param props - Component props, see {@link MuscleSheetProps}
  * @returns The sheet
  */
@@ -45,6 +46,7 @@ const MuscleSheet = ({ visible, muscle, split, catalogue, onChange, onClose }: M
     const words = useTrainingWords();
     const byId = new Map(catalogue.map(exercise => [exercise.id, exercise]));
     const sources = muscleSources(split, muscle, id => byId.get(id)?.muscles ?? {});
+    const endurance = enduranceSources(split, muscle, byId);
     const others = fullExercisesFor(split, muscle, catalogue);
     const total = sources.reduce((sum, source) => sum + source.total, 0);
 
@@ -87,9 +89,10 @@ const MuscleSheet = ({ visible, muscle, split, catalogue, onChange, onClose }: M
                 <Text style={[styles.title, styles.grow]} accessibilityRole="header" testID="muscle-title">{words.muscle(muscle)}</Text>
                 <Text style={styles.title} testID="muscle-total">{words.setCount(total)}</Text>
             </View>
-            <Text style={styles.subtitle}>{t(sources.length > 0 ? 'from' : 'none')}</Text>
+            <Text style={styles.subtitle}>{t(sources.length > 0 ? 'from' : endurance.length > 0 ? 'onlyEndurance' : 'none')}</Text>
             <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
                 {sources.map(renderSource)}
+                {endurance.length > 0 ? <MuscleEndurance sources={endurance} total={totalLoad(split, muscle, byId)} /> : null}
                 {others.length > 0 && split.days.length > 0 ? (
                     <>
                         <Text style={styles.heading}>{t('hits', { muscle: t(`the_${muscle}`) })}</Text>

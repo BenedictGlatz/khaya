@@ -5,7 +5,7 @@ import { ScrollView, StatusBar, StyleSheet, View } from 'react-native';
 import type { GestureResponderEvent, LayoutChangeEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TOP_FADE_HEIGHT } from '@core/constants';
-import { countDoneSets, lastSetsOf, nextOpenSet, progressOf, withRoundsToggled, withSetAdded, withSetChanged, withSetRemoved, withSetToggled, withSetsConfirmed } from '@core/training';
+import { countDoneSets, lastSetsOf, nextOpenSet, progressOf, withEffort, withRoundsToggled, withSetAdded, withSetChanged, withSetRemoved, withSetToggled, withSetsConfirmed } from '@core/training';
 import type { LoggedExercise } from '@core/training';
 import { confirmAlert, messageAlert } from '@core/utils/confirmAlert';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
@@ -145,6 +145,7 @@ const WorkoutScreen = ({ navigation }: RootScreenProps<'Workout'>): ReactElement
                     onClose={flow.close}
                     onChangeSet={(index, changes) => change(withSetChanged(workout, exercise.id, index, changes))}
                     onToggleSet={toggle}
+                    onEffort={effort => change(withEffort(workout, exercise.id, effort))}
                     onStartTimer={startTimer}
                     onFinishAll={() => tick(withRoundsToggled(workout, exercise.id, new Date()))}
                     // It stays open for the set that was added, or while one is left out.

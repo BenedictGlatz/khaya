@@ -28,6 +28,24 @@ export type StretchArea = typeof STRETCH_AREAS[number];
 /** Whether the sets of an exercise are counted in reps or held for a time. */
 export type SetUnit = 'reps' | 'time';
 
+/** What an exercise trains above all (ADR 0073). */
+export const TRAINING_KINDS = ['strength', 'endurance', 'both', 'mobility'] as const;
+
+/** One of them. */
+export type TrainingKind = typeof TRAINING_KINDS[number];
+
+/** How strenuous something by time is, told by how well one can still talk (CDC's talk test). */
+export const EFFORTS = ['easy', 'medium', 'hard'] as const;
+
+/** One of them. */
+export type Effort = typeof EFFORTS[number];
+
+/** How much an exercise by time demands a muscle; a muscle left out hardly at all. Rough on purpose: there is no finer figure to go by. */
+export type Demand = 'some' | 'strong';
+
+/** The muscles an exercise by time demands. Unlike {@link MuscleShares} they build nothing up and never count as sets. */
+export type MuscleDemands = Partial<Record<Muscle, Demand>>;
+
 /** An exercise as stored: one of the user's own, or their version of one from the library. */
 export interface StoredExercise {
     /** The library's id for a changed library exercise, else one of its own. */
@@ -43,6 +61,12 @@ export interface StoredExercise {
     eachSide?: boolean;
     /** Where a stretch is listed. */
     area?: StretchArea;
+    /** Left out, that of the library or the usual one, see `endurance.ts`. */
+    trains?: TrainingKind;
+    /** How strenuous it mostly is, for one by time; left out, as above. */
+    effort?: Effort;
+    /** The muscles one by time demands; left out, those of the library. */
+    demands?: MuscleDemands;
 }
 
 /** One exercise in a training day. */
@@ -126,6 +150,8 @@ export interface LoggedExercise {
     rest: number;
     /** Left out for sets of reps. */
     measure?: Exclude<Measure, 'sets'>;
+    /** How strenuous minutes or rounds were, once the user said so; left out, as usual. */
+    effort?: Effort;
     sets: LoggedSet[];
 }
 

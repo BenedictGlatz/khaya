@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslations } from '@i18n/useTranslations';
 import { countSets, doneAmounts, groupByWeight, isLibrarySport, isTimed, plannedMinutes, toMinutes, workoutMinutes } from '@core/training';
-import type { BodyPart, LoggedSet, Measure, Muscle, MuscleGroup, PlannedExercise, SetCount, SetsStatus, Workout } from '@core/training';
+import type { BodyPart, Effort, LoadLevel, LoggedSet, Measure, Muscle, MuscleGroup, PartLoad, PlannedExercise, SetCount, SetsStatus, Workout } from '@core/training';
 import strings from './training.i18n';
 
 /** How the training pages name muscles and write sets. */
@@ -14,6 +14,14 @@ export interface TrainingWords {
     part: (part: BodyPart) => string;
     /** How well a muscle is trained: "Optimal". */
     status: (status: SetsStatus) => string;
+    /** How strenuous: "Hard". */
+    effort: (effort: Effort) => string;
+    /** How much a muscle has to do: "High". */
+    load: (level: LoadLevel) => string;
+    /** "Endurance high", beside the sets. */
+    endurance: (level: LoadLevel) => string;
+    /** A body part that endurance demands; of the other leg muscles the one it is about, such as the calves. */
+    loadedPart: (load: Pick<PartLoad, 'part' | 'muscle'>) => string;
     days: (count: number) => string;
     /** "22 sets + 4 drop sets"; without drop sets only the sets. */
     sets: (count: SetCount) => string;
@@ -80,6 +88,10 @@ export const useTrainingWords = (): TrainingWords => {
             part: part => t(`part_${part}`),
             // Only an optional part is untrained, and those are not judged.
             status: status => t(`status_${status === 'untrained' ? 'low' : status}`),
+            effort: effort => t(`effort_${effort}`),
+            load: level => t(`load_${level}`),
+            endurance: level => t(`endurance_${level}`),
+            loadedPart: ({ part, muscle }) => (part === 'otherLegs' ? t(`muscle_${muscle}`) : t(`part_${part}`)),
             days: count => t('days', { count }),
             setCount: number,
             loggedSets: (all, measure) => {

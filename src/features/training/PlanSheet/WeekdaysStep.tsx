@@ -4,14 +4,16 @@ import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import type { LayoutRectangle } from 'react-native';
 import { unitsOnWeekday } from '@core/training';
-import type { TrainingSplit } from '@core/training';
+import type { Exercise, TrainingSplit } from '@core/training';
 import { fromLocalISODate } from '@core/utils/dates';
 import { WEEKDAYS_FROM_MONDAY } from '@shared/DayChips';
+import StudyNote from '@shared/StudyNote';
 import { useToday } from '@shared/useToday';
 import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
+import BackToBackNote, { useBackToBack } from '../BackToBackNote';
 import DayChoice, { DAY_KEY_HEIGHT, DAY_KEY_WIDTH, DayKey, Dimmable, choiceHeight, useDayChoice } from '../DayChoice';
 import { IntroTarget } from '../PlanIntro';
 import FlowFooter from './FlowFooter';
@@ -26,6 +28,8 @@ const ROW_HEIGHT = 68;
 /** Props of {@link WeekdaysStep}. */
 export interface WeekdaysStepProps {
     split: TrainingSplit;
+    /** Every exercise by its id, for the hint about trainings in a row. */
+    exerciseById: ReadonlyMap<string, Exercise>;
     /** False while it only lies beside the tab shown. */
     isInFront: boolean;
     /** Whether the first day presses itself, to show that it can be pressed. */
@@ -46,7 +50,7 @@ export interface WeekdaysStepProps {
  * @param props - Component props, see {@link WeekdaysStepProps}
  * @returns The page
  */
-const WeekdaysStep = ({ split, isInFront, isNudging, onOpen, onToggle, onNew, onDone }: WeekdaysStepProps): ReactElement => {
+const WeekdaysStep = ({ split, exerciseById, isInFront, isNudging, onOpen, onToggle, onNew, onDone }: WeekdaysStepProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
@@ -55,6 +59,11 @@ const WeekdaysStep = ({ split, isInFront, isNudging, onOpen, onToggle, onNew, on
     const [width, setWidth] = useState(screen.width);
     const [rows, setRows] = useState<Partial<Record<Weekday['key'], LayoutRectangle>>>({});
     const { open, openAt, close, view } = useDayChoice<Weekday['key']>(isInFront);
+
+    const { pair, close: closeNote } = useBackToBack(split, exerciseById);
+    // The hint lies above the days: how far down the page they begin.
+    const [noteHeight, setNoteHeight] = useState(0);
+    const above = pair ? noteHeight : 0;
 
     const rowOf = (weekday: Weekday): Pick<LayoutRectangle, 'y' | 'height'> =>
         rows[weekday.key] ?? { y: WEEKDAYS_FROM_MONDAY.indexOf(weekday) * ROW_HEIGHT, height: ROW_HEIGHT };
@@ -65,7 +74,7 @@ const WeekdaysStep = ({ split, isInFront, isNudging, onOpen, onToggle, onNew, on
     // The first training of a plan can only be a new one: nothing to choose from.
     const press = (weekday: Weekday): void => {
         if (split.days.length === 0) onNew(weekday.value);
-        else openAt(weekday.key, keyTop(weekday), height);
+        else openAt(weekday.key, above + keyTop(weekday), height);
     };
 
     const renderRow = (weekday: Weekday): ReactElement => {
@@ -113,6 +122,11 @@ const WeekdaysStep = ({ split, isInFront, isNudging, onOpen, onToggle, onNew, on
 
     return (
         <StepPage footer={<FlowFooter onNew={() => onNew(null)} onDone={onDone} />} view={view} testID="plan-flow">
+            {pair ? (
+                <Dimmable isDimmed={open !== null} style={styles.note} pointerEvents={open ? 'none' : 'auto'} onLayout={event => setNoteHeight(event.nativeEvent.layout.height)}>
+                    <BackToBackNote pair={pair} onClose={closeNote} />
+                </Dimmable>
+            ) : null}
             <View style={[styles.list, open && opened ? { minHeight: keyTop(opened) - open.offset + height } : null]} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
                 {open ? <Pressable style={StyleSheet.absoluteFill} onPress={close} accessible={false} testID="day-choice-close" /> : null}
                 {WEEKDAYS_FROM_MONDAY.map(renderRow)}
@@ -136,11 +150,14 @@ const WeekdaysStep = ({ split, isInFront, isNudging, onOpen, onToggle, onNew, on
                     />
                 ) : null}
             </View>
+            {pair ? <StudyNote topic="tiredMuscles" style={styles.studies} /> : null}
         </StepPage>
     );
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
+    note: { paddingHorizontal: STEP_PADDING, paddingTop: 10, paddingBottom: 4 },
+    studies: { marginHorizontal: STEP_PADDING, marginTop: 12 },
     // Down to the footer, so that a tap anywhere closes the choice.
     list: { flexGrow: 1 },
     row: { minHeight: ROW_HEIGHT, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 4, paddingHorizontal: STEP_PADDING },

@@ -189,4 +189,16 @@ describe('get_workouts', () => {
         expect(workouts[0]?.exercises).toHaveLength(1);
         await expect(getWorkouts(context, { from: '2026-10-02', to: '2026-10-01' })).rejects.toThrow(ToolInputError);
     });
+
+    it('tells about endurance apart from the sets, and nothing of it in a plan without', async () => {
+        const boxing = { ...plan, id: 'box', name: 'Box', createdAt: '2026-12-02T10:00:00.000Z', days: [{ id: 'b', name: 'Boxing', weekdays: [1, 4, 6], exercises: [{ id: 'x', exerciseId: 'heavyBag', sets: 6, reps: 0, drops: 0, seconds: 180 }] }] };
+        await pushRecords(context.db, ME, [stored(DATA_KEYS.trainingPlans, 'box', boxing)]);
+        const { plans } = await getTrainingPlans(context) as { plans: Record<string, unknown>[] };
+        expect(plans[0]).not.toHaveProperty('weeklyEndurance');
+        expect(plans[1]).toMatchObject({ weeklyEndurance: { minutes: 54, sports: ['boxing'], minutesMissingForWho: 21 } });
+        expect((plans[1]?.enduranceDemands as unknown[])[0]).toEqual({ bodyPart: 'shoulders', level: 'high' });
+        const { exercises } = await listExercises(context) as { exercises: Record<string, unknown>[] };
+        expect(exercises.find(({ exerciseId }) => exerciseId === 'heavyBag')).toMatchObject({ trains: 'endurance', effort: 'hard' });
+        expect(exercises.find(({ exerciseId }) => exerciseId === 'squat')).not.toHaveProperty('trains');
+    });
 });

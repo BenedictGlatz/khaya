@@ -78,6 +78,7 @@ after the conversation that produced it is gone.
 | [0070](0070-plan-sheet-has-tabs-and-says-what-is-missing.md) | The plan's sheet has tabs, and one says what the plan lacks | Accepted |
 | [0071](0071-a-day-is-a-key-and-a-rhythm-starts-on-a-date.md) | A day of the plan is a key, a rhythm starts on a date, and the first plan has an introduction | Accepted |
 | [0072](0072-steps-with-cycling-in-their-place.md) | Steps have a card, and cycling counts in their place | Accepted |
+| [0073](0073-endurance-stands-beside-the-sets.md) | Endurance stands beside the sets: minutes for health, a word at the muscle, no sign on the figure | Accepted |
 
 ## Writing one
 

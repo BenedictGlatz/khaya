@@ -22,8 +22,11 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { PAGE_PADDING } from '@theme/surfaces';
 import { TEXT } from '@theme/typography';
+import EnduranceCard from '../EnduranceCard';
+import EnduranceOverview from '../EnduranceOverview';
 import MuscleSheet from '../MuscleSheet';
 import StatusLegend from '../StatusLegend';
+import { useEndurance } from '../useEndurance';
 import { useTraining } from '../useTraining';
 import PartDetails from './PartDetails';
 import PartRow from './PartRow';
@@ -47,9 +50,15 @@ const WeeklySetsScreen = ({ navigation }: RootScreenProps<'WeeklySets'>): ReactE
     const [muscle, setMuscle] = useState<Muscle>('chest');
     const [isMuscleOpen, setIsMuscleOpen] = useState(false);
 
+    const endurance = useEndurance(active, exerciseById);
+    const isEnduranceOnly = endurance.focus === 'endurance';
+    const openMuscle = (next: Muscle): void => {
+        setMuscle(next);
+        setIsMuscleOpen(true);
+    };
     const musclesOf = (id: string): MuscleShares => exerciseById.get(id)?.muscles ?? {};
     // The optional ones, which only have a number, come last.
-    const parts = (active ? weeklySets(active, musclesOf) : []).sort((a, b) => Number(isOptionalPart(a.part)) - Number(isOptionalPart(b.part)));
+    const parts = (active && !isEnduranceOnly ? weeklySets(active, musclesOf) : []).sort((a, b) => Number(isOptionalPart(a.part)) - Number(isOptionalPart(b.part)));
     // One source each: the study covers trained people, whose range is the advanced one; the ranges below are Nippard's.
     const isTrainedRange = level === null || level === 'advanced';
     const rangeSources = STUDY_SOURCES.weeklySets.filter(source => Boolean(source.trainedOnly) === isTrainedRange);
@@ -73,8 +82,10 @@ const WeeklySetsScreen = ({ navigation }: RootScreenProps<'WeeklySets'>): ReactE
         <SafeAreaView edges={TAB_SCREEN_EDGES} testID="screen-weekly-sets" style={styles.container}>
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
             <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-                <ScreenHeader title={t('title')} leading={<BackButton onPress={() => navigation.goBack()} testID="weekly-sets-leave" />} />
-                <StatusLegend isRow shown={parts.map(count => statusOfSets(count, aimsOf(count.part, level, focuses[count.part])))} />
+                <ScreenHeader title={t(isEnduranceOnly ? 'titleEndurance' : 'title')} leading={<BackButton onPress={() => navigation.goBack()} testID="weekly-sets-leave" />} />
+                {endurance.week && isEnduranceOnly ? <EnduranceOverview week={endurance.week} loads={endurance.loads} onOpenMuscle={openMuscle} /> : null}
+                {isEnduranceOnly ? null : <StatusLegend isRow shown={parts.map(count => statusOfSets(count, aimsOf(count.part, level, focuses[count.part])))} />}
+                {endurance.week && !isEnduranceOnly ? <EnduranceCard isOnPage week={endurance.week} /> : null}
                 {parts.length > 0 ? (
                     <Card style={styles.card} testID="weekly-sets">
                         {parts.map((count, index) => {
@@ -83,17 +94,14 @@ const WeeklySetsScreen = ({ navigation }: RootScreenProps<'WeeklySets'>): ReactE
                             const aims = aimsOf(part, level, focus);
                             return (
                                 <View key={part} style={index > 0 ? styles.divided : null}>
-                                    <PartRow count={count} aims={aims} focus={focus} isOpen={openPart === part} onToggle={() => setOpenPart(openPart === part ? null : part)}>
+                                    <PartRow count={count} aims={aims} focus={focus} isOpen={openPart === part} load={endurance.loadOf.get(part)} onOpenMuscle={openMuscle} onToggle={() => setOpenPart(openPart === part ? null : part)}>
                                         {aims ? (
                                             <PartDetails
                                                 count={count}
                                                 aims={aims}
                                                 focus={focus}
                                                 onFocus={next => { void orWarn(training.setFocus(part, next)); }}
-                                                onOpenMuscle={next => {
-                                                    setMuscle(next);
-                                                    setIsMuscleOpen(true);
-                                                }}
+                                                onOpenMuscle={openMuscle}
                                             />
                                         ) : null}
                                     </PartRow>
@@ -102,10 +110,10 @@ const WeeklySetsScreen = ({ navigation }: RootScreenProps<'WeeklySets'>): ReactE
                         })}
                     </Card>
                 ) : null}
-                {training.loaded && !level ? (
+                {training.loaded && !level && !isEnduranceOnly ? (
                     <Text style={styles.link} onPress={() => navigation.navigate('ProfileSetup')} accessibilityRole="link" testID="best-range-profile">{t('enterExperience')}</Text>
                 ) : null}
-                {studies ? (
+                {studies && !isEnduranceOnly ? (
                     <View>
                         {renderSources(t('rangeSource'), rangeSources, 'best-range-source')}
                         {renderSources(t('minimumSource'), minimumSources, 'minimum-source')}

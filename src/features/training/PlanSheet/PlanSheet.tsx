@@ -12,6 +12,7 @@ import SwipePages from '@shared/SwipePages';
 import { useToday } from '@shared/useToday';
 import { useTranslations } from '@i18n/useTranslations';
 import PlanIntro, { IntroTargetsProvider, introStep, isForSteps, useIntroTargets, usePlanIntro } from '../PlanIntro';
+import { useEndurance } from '../useEndurance';
 import type { Training } from '../useTraining';
 import DayStep from './DayStep';
 import ExercisesStep from './ExercisesStep';
@@ -81,6 +82,8 @@ const PlanSheet = ({ visible, place, onPlace, training, orWarn, onStart, onClose
         };
     }, [current, exerciseById, goals]);
 
+    const endurance = useEndurance(current, exerciseById);
+
     const targets = useIntroTargets();
     const intro = usePlanIntro();
     const canOpen = (step: PlanStep): boolean => step === 'plan' || (step === 'flow' || step === 'muscles' ? active !== null : day !== null);
@@ -139,6 +142,7 @@ const PlanSheet = ({ visible, place, onPlace, training, orWarn, onStart, onClose
             return active.rhythm ? (
                 <RhythmStep
                     split={current}
+                    exerciseById={exerciseById}
                     isInFront={isInFront}
                     isNudging={isNudging}
                     onOpen={id => goTo('day', id)}
@@ -150,9 +154,9 @@ const PlanSheet = ({ visible, place, onPlace, training, orWarn, onStart, onClose
                     onDragging={setIsDragging}
                     onDone={onClose}
                 />
-            ) : <WeekdaysStep split={current} isInFront={isInFront} isNudging={isNudging} onOpen={id => goTo('day', id)} onToggle={toggleOnWeekday} onNew={addOnWeekday} onDone={onClose} />;
+            ) : <WeekdaysStep split={current} exerciseById={exerciseById} isInFront={isInFront} isNudging={isNudging} onOpen={id => goTo('day', id)} onToggle={toggleOnWeekday} onNew={addOnWeekday} onDone={onClose} />;
         }
-        return <MusclesStep split={current} catalogue={catalogue} goals={goals} cover={cover} statusOf={statusOf} isInFront={isInFront} onChange={changeExercises} onDone={onClose} />;
+        return <MusclesStep split={current} catalogue={catalogue} goals={goals} cover={cover} statusOf={statusOf} endurance={endurance} isInFront={isInFront} onChange={changeExercises} onDone={onClose} />;
     };
     const renderTabs = (tab: PlanTab): ReactElement => {
         // Without a plan there is only the list to make one in.
@@ -229,7 +233,8 @@ const PlanSheet = ({ visible, place, onPlace, training, orWarn, onStart, onClose
                 <PlanTabs
                     current={step === 'plan' || step === 'muscles' ? step : 'flow'}
                     hasPlan={active !== null}
-                    openMuscles={cover.filter(({ status }) => status !== 'best').length}
+                    // Whoever trains endurance alone is not asked for sets.
+                    openMuscles={endurance.focus === 'endurance' ? 0 : cover.filter(({ status }) => status !== 'best').length}
                     onTab={tab => goTo(tab)}
                 />
                 <View style={styles.step}>{renderStep()}</View>

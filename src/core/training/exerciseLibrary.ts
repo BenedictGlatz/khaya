@@ -3,7 +3,8 @@ import type { StoredExercise } from './types';
 /**
  * The exercises the app brings along, with how much of a set each muscle gets: 1 for the muscle an
  * exercise is done for, less for those that help. The shares are estimates; the user can change them.
- * Cardio and boxing go by time and train no muscle here, nor does stretching. The names are in `exerciseLibrary.i18n.ts`, by id.
+ * Cardio and boxing go by time: they have no shares but the muscles they demand (ADR 0073), which are estimates too and drawn from no
+ * study. Stretching has neither. The names are in `exerciseLibrary.i18n.ts`, by id.
  */
 export const EXERCISE_LIBRARY = [
     { id: 'bbBenchpress1ct', muscles: { chest: 1, abs: 0.2, brachialis: 0.1, forearms: 0.5, frontDelts: 0.3, sideDelts: 0.1, triceps: 0.7, lats: 0.2, teres: 0.1, lowerBack: 0.1, quads: 0.2, glutes: 0.1 } },
@@ -78,17 +79,17 @@ export const EXERCISE_LIBRARY = [
     { id: 'hipThrust', muscles: { glutes: 1, hamstrings: 0.5 } },
     { id: 'adductors', muscles: { adductors: 1 } },
     { id: 'cardio', muscles: {}, sport: 'cardio', measure: 'minutes' },
-    { id: 'treadmill', muscles: {}, sport: 'cardio', measure: 'minutes' },
-    { id: 'exerciseBike', muscles: {}, sport: 'cardio', measure: 'minutes' },
-    { id: 'rowingErgometer', muscles: {}, sport: 'cardio', measure: 'minutes' },
-    { id: 'stairClimber', muscles: {}, sport: 'cardio', measure: 'minutes' },
-    { id: 'crossTrainer', muscles: {}, sport: 'cardio', measure: 'minutes' },
-    { id: 'jumpRope', muscles: {}, sport: 'cardio', measure: 'minutes' },
-    { id: 'shadowBoxing', muscles: {}, sport: 'boxing', measure: 'rounds' },
-    { id: 'heavyBag', muscles: {}, sport: 'boxing', measure: 'rounds' },
-    { id: 'speedBag', muscles: {}, sport: 'boxing', measure: 'rounds' },
-    { id: 'padWork', muscles: {}, sport: 'boxing', measure: 'rounds' },
-    { id: 'sparring', muscles: {}, sport: 'boxing', measure: 'rounds' },
+    { id: 'treadmill', muscles: {}, sport: 'cardio', measure: 'minutes', demands: { calves: 'strong', quads: 'some', hamstrings: 'some', glutes: 'some' } },
+    { id: 'exerciseBike', muscles: {}, sport: 'cardio', measure: 'minutes', demands: { quads: 'strong', glutes: 'some', hamstrings: 'some', calves: 'some' } },
+    { id: 'rowingErgometer', muscles: {}, sport: 'cardio', measure: 'minutes', demands: { quads: 'strong', lats: 'strong', traps: 'some', teres: 'some', lowerBack: 'some', glutes: 'some', hamstrings: 'some', biceps: 'some', forearms: 'some' } },
+    { id: 'stairClimber', muscles: {}, sport: 'cardio', measure: 'minutes', demands: { quads: 'strong', glutes: 'strong', hamstrings: 'some', calves: 'some' } },
+    { id: 'crossTrainer', muscles: {}, sport: 'cardio', measure: 'minutes', demands: { quads: 'some', glutes: 'some', hamstrings: 'some', calves: 'some' } },
+    { id: 'jumpRope', muscles: {}, sport: 'cardio', measure: 'minutes', effort: 'hard', demands: { calves: 'strong', quads: 'some', sideDelts: 'some', forearms: 'some' } },
+    { id: 'shadowBoxing', muscles: {}, sport: 'boxing', measure: 'rounds', demands: { frontDelts: 'strong', sideDelts: 'some', triceps: 'some', abs: 'some', calves: 'some' } },
+    { id: 'heavyBag', muscles: {}, sport: 'boxing', measure: 'rounds', demands: { frontDelts: 'strong', sideDelts: 'strong', triceps: 'some', biceps: 'some', forearms: 'some', abs: 'some', calves: 'some' } },
+    { id: 'speedBag', muscles: {}, sport: 'boxing', measure: 'rounds', demands: { frontDelts: 'strong', sideDelts: 'strong', forearms: 'some' } },
+    { id: 'padWork', muscles: {}, sport: 'boxing', measure: 'rounds', demands: { frontDelts: 'strong', sideDelts: 'strong', triceps: 'some', biceps: 'some', forearms: 'some', abs: 'some', calves: 'some' } },
+    { id: 'sparring', muscles: {}, sport: 'boxing', measure: 'rounds', demands: { frontDelts: 'strong', sideDelts: 'strong', triceps: 'some', biceps: 'some', abs: 'some', quads: 'some', calves: 'some' } },
     { id: 'hipFlexorStretch', muscles: {}, sport: 'stretching', measure: 'holds', eachSide: true, area: 'hips' },
     { id: 'pigeonPose', muscles: {}, sport: 'stretching', measure: 'holds', eachSide: true, area: 'hips' },
     { id: 'legSwings', muscles: {}, sport: 'stretching', measure: 'sets', eachSide: true, area: 'hips' },

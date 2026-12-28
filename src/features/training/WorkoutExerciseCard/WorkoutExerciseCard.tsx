@@ -2,7 +2,8 @@
 import React from 'react';
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import type { Exercise, LoggedExercise, LoggedSet, SetChange } from '@core/training';
+import { isEndurance } from '@core/training';
+import type { Effort, Exercise, LoggedExercise, LoggedSet, SetChange } from '@core/training';
 import { MinusIcon, PlusIcon } from '@shared/icons';
 import IconButton from '@shared/IconButton';
 import { useTranslations } from '@i18n/useTranslations';
@@ -10,6 +11,7 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { LIST_ITEM_RADIUS, listItemSurface } from '@theme/surfaces';
 import { TEXT } from '@theme/typography';
+import EffortChoice from '../EffortChoice';
 import { placeOf } from '../ExerciseBrowser/exercisePlaces';
 import ExercisePicture from '../ExercisePicture';
 import PopupMenu, { useMenuAnchor } from '../PopupMenu';
@@ -36,6 +38,8 @@ export interface WorkoutExerciseCardProps {
     onClose: () => void;
     onChangeSet: (index: number, change: SetChange) => void;
     onToggleSet: (index: number) => void;
+    /** How strenuous it was; undefined for as usual. */
+    onEffort: (effort: Effort | undefined) => void;
     /** Starts the timer at the first set still open. */
     onStartTimer: () => void;
     /** Ticks all rounds off. */
@@ -57,7 +61,7 @@ export interface WorkoutExerciseCardProps {
  * @returns The card
  */
 const WorkoutExerciseCard = ({
-    exercise, kind, lastSets, onClose, onChangeSet, onToggleSet, onStartTimer, onFinishAll, onAddSet, onRemoveSet, onShowProgress, pulse, isResting,
+    exercise, kind, lastSets, onClose, onChangeSet, onToggleSet, onEffort, onStartTimer, onFinishAll, onAddSet, onRemoveSet, onShowProgress, pulse, isResting,
 }: WorkoutExerciseCardProps): ReactElement => {
     const { colors, isDarkMode } = useTheme();
     const styles = createStyles(colors, isDarkMode);
@@ -109,6 +113,12 @@ const WorkoutExerciseCard = ({
                         </View>
                     ))}
                     <SetRow sets={sets} measure={measure} onToggle={onToggleSet} pulse={pulse} isResting={isResting} testID={testID} />
+                    {kind && isEndurance(kind) ? (
+                        <View style={styles.effort}>
+                            <Text style={styles.effortLabel}>{t('effort')}</Text>
+                            <EffortChoice isQuiet effort={exercise.effort ?? kind.effort} onChange={effort => onEffort(effort === kind.effort ? undefined : effort)} testID={`${testID}-effort`} />
+                        </View>
+                    ) : null}
                 </View>
             ) : null}
             <PopupMenu anchor={menu.anchor} width={MENU_WIDTH} entries={entries} onClose={menu.close} testID={`${testID}-menu`} />
@@ -124,6 +134,8 @@ const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.cr
     name: { ...TEXT.meal, color: colors.text },
     detail: { ...TEXT.label, fontSize: 15, lineHeight: 20, color: colors.textSecondary },
     inside: { gap: 12, paddingLeft: 4, paddingTop: 4 },
+    effort: { gap: 6, paddingTop: 2 },
+    effortLabel: { ...TEXT.label, color: colors.textSecondary },
     fields: { flexDirection: 'row', gap: 8 },
 });
 

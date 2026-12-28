@@ -9,8 +9,12 @@ import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
+import { LoadLegend } from '../EnduranceOverview';
 import StatusLegend from '../StatusLegend';
+import type { PlanEndurance } from '../useEndurance';
+import { useTrainingWords } from '../useTrainingWords';
 import BodyFigures from './BodyFigures';
+import LoadFigures from './LoadFigures';
 import strings from './WeeklySetsTile.i18n';
 
 const FIGURES_WIDTH = 172;
@@ -19,6 +23,8 @@ const FIGURES_WIDTH = 172;
 export interface WeeklySetsTileProps {
     /** How well each body part is trained by the plan's week, from `statusOfSets`. */
     statusOf: ReadonlyMap<BodyPart, SetsStatus>;
+    /** The endurance in the plan: a line below the figure, or the figure itself when the plan has nothing else (ADR 0073). */
+    endurance: PlanEndurance;
     /** Opens the page with the bars. */
     onPress: () => void;
 }
@@ -28,20 +34,32 @@ export interface WeeklySetsTileProps {
  * @param props - Component props, see {@link WeeklySetsTileProps}
  * @returns The card
  */
-const WeeklySetsTile = ({ statusOf, onPress }: WeeklySetsTileProps): ReactElement => {
+const WeeklySetsTile = ({ statusOf, endurance, onPress }: WeeklySetsTileProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
+    const words = useTrainingWords();
+    const { focus, week, loads } = endurance;
+    const isEnduranceOnly = focus === 'endurance';
+    const title = t(isEnduranceOnly ? 'titleEndurance' : 'title');
     return (
-        <Card onPress={onPress} style={styles.card} accessibilityLabel={t('title')} testID="training-weekly-sets">
+        <Card onPress={onPress} style={styles.card} accessibilityLabel={title} testID="training-weekly-sets">
             <View style={styles.header}>
-                <Text style={styles.title}>{t('title')}</Text>
+                <Text style={styles.title}>{title}</Text>
                 <ChevronRightIcon color={colors.textMuted} size={20} strokeWidth={2.6} />
             </View>
             <View style={styles.content}>
-                <BodyFigures statusOf={statusOf} width={FIGURES_WIDTH} label={t('picture')} />
-                <StatusLegend shown={statusOf.values()} />
+                {isEnduranceOnly
+                    ? <LoadFigures levelOf={new Map(loads.map(({ part, level }) => [part, level]))} width={FIGURES_WIDTH} label={t('pictureEndurance')} />
+                    : <BodyFigures statusOf={statusOf} width={FIGURES_WIDTH} label={t('picture')} />}
+                {isEnduranceOnly ? <LoadLegend /> : <StatusLegend shown={statusOf.values()} />}
             </View>
+            {week ? (
+                <View style={styles.endurance} testID="weekly-endurance">
+                    <Text style={styles.sports} numberOfLines={1}>{isEnduranceOnly ? '' : `${t('endurance')} · `}{week.sports.map(words.sport).join(', ')}</Text>
+                    <Text style={styles.minutes}>{words.minutes(week.minutes)}</Text>
+                </View>
+            ) : null}
         </Card>
     );
 };
@@ -50,6 +68,9 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     card: { paddingHorizontal: 14, paddingTop: 14, paddingBottom: 18, gap: 10 },
     header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     title: { ...TEXT.section, fontSize: 20, lineHeight: 24, color: colors.text },
+    endurance: { flexDirection: 'row', alignItems: 'baseline', gap: 10, borderTopWidth: 1.5, borderTopColor: colors.line, paddingTop: 12, marginTop: 4, marginBottom: -4 },
+    sports: { ...TEXT.link, flex: 1, color: colors.textSecondary },
+    minutes: { ...TEXT.link, color: colors.text },
     content: { flexDirection: 'row', alignItems: 'center', gap: 22, paddingLeft: 2 },
 });
 

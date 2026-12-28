@@ -91,4 +91,35 @@ describe('ExercisesScreen', () => {
         expect(screen.getByTestId('exercises-title')).toHaveTextContent('Climbing');
         expect(lastSaved()).not.toHaveProperty('area');
     });
+
+    it('asks a new sport what it trains, how strenuous it is and, if wanted, which muscles it demands', async () => {
+        await open();
+        await press('exercise-add');
+        fireEvent.changeText(screen.getByTestId('exercise-name'), 'Hall');
+        await press('exercise-sport-');
+        fireEvent.changeText(screen.getByTestId('exercise-sport-name'), 'Climbing');
+        await press('exercise-measure-minutes');
+        await press('exercise-trains-both');
+        await press('exercise-effort-hard');
+        expect(screen.queryByTestId('demand-back')).toBeNull();
+        await press('exercise-muscles');
+        await press('demand-forearms');
+        await press('demand-forearms');
+        await press('demand-biceps');
+        await press('exercise-save');
+        expect(lastSaved()).toMatchObject({ sport: 'Climbing', measure: 'minutes', trains: 'both', effort: 'hard', demands: { forearms: 'strong', biceps: 'some', brachialis: 'some' } });
+    });
+
+    it('sums up what is known of a sport, and asks strength nothing new', async () => {
+        await open();
+        fireEvent.changeText(screen.getByTestId('exercise-search'), 'heavyBag');
+        await press('exercise-heavyBag');
+        expect(screen.queryByTestId('exercise-effort-hard')).toBeNull();
+        await press('exercise-endurance');
+        await press('exercise-effort-medium');
+        await waitFor(() => expect(lastSaved()).toMatchObject({ id: 'heavyBag', effort: 'medium', demands: { frontDelts: 'strong' } }));
+        await press('exercise-measure-sets');
+        expect(screen.queryByTestId('exercise-endurance')).toBeNull();
+        expect(screen.queryByTestId('exercise-trains-both')).toBeNull();
+    });
 });
