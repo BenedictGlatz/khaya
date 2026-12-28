@@ -279,6 +279,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Training: the back muscle on the figure has a clean shape, without the small spikes at the spine, and no longer covers the shoulders (#549).
 - Ticking off a training that is under way ends it with the sets done, instead of logging a second one beside it (#509).
 - Training: an exercise added to a day once too often can be taken out right there, with the minus beside its count (#505).
 - A training day with several weekdays counts that often in the weekly sets, not once (#489).
