@@ -465,6 +465,16 @@ how-to is [`docs/guides/development-workflow.md`](docs/guides/development-workfl
    --delete-branch`. No approval is needed and none is asked for: pushing, opening the PR and
    enabling auto-merge are pre-authorized. If CI fails, fix it on the same branch.
 
+### Models for agents
+
+Work handed to an agent always runs on Opus 5.6, with the effort set by the kind of work:
+
+| Work | Model | Effort |
+|---|---|---|
+| Code | Opus 5.6 | medium |
+| 2D assets (icons, SVG drawings, dish pictures) | Opus 5.6 | high |
+| 3D assets | Opus 5.6 | xhigh |
+
 ### Testing layout
 
 Unit and component tests sit **next to the code they cover** as `<Module>.test.ts(x)`. Component and screen folders hold their own test:
