@@ -3,7 +3,7 @@ import React from 'react';
 import type { ReactElement } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { DRAG_LONG_PRESS_MS } from '@core/constants';
-import { measureOfEntry, toMinutes } from '@core/training';
+import { measureOfEntry, progressionOf, toMinutes } from '@core/training';
 import type { BodyPart, Exercise, PlannedExercise, SetsStatus } from '@core/training';
 import type { DragReorder } from '@shared/useDragReorder';
 import { useTranslations } from '@i18n/useTranslations';
@@ -16,6 +16,7 @@ import { muscleOf, placeOf } from '../ExerciseBrowser/exercisePlaces';
 import ExercisePicture from '../ExercisePicture';
 import { useTrainingWords } from '../useTrainingWords';
 import ExerciseFields from './ExerciseFields';
+import type { ProgressionContext } from './ProgressionFields';
 import { splitName } from './splitName';
 import strings from './PlannedExerciseCard.i18n';
 
@@ -31,6 +32,8 @@ export interface PlannedExerciseCardProps {
     isOpen: boolean;
     onToggle: () => void;
     onChange: (entry: PlannedExercise) => void;
+    /** What its progression goes by. */
+    progress: ProgressionContext;
     /** Its place in the list, from 0, and what drags the list's cards. */
     index: number;
     drag: DragReorder;
@@ -47,7 +50,7 @@ export interface PlannedExerciseCardProps {
  * @param props - Component props, see {@link PlannedExerciseCardProps}
  * @returns The card
  */
-const PlannedExerciseCard = ({ entry, exercise, name, statusOf, isOpen, onToggle, onChange, index, drag, onPickUp, onMove, onRemove }: PlannedExerciseCardProps): ReactElement => {
+const PlannedExerciseCard = ({ entry, exercise, name, statusOf, isOpen, onToggle, onChange, progress, index, drag, onPickUp, onMove, onRemove }: PlannedExerciseCardProps): ReactElement => {
     const { colors, isDarkMode } = useTheme();
     const styles = createStyles(colors, isDarkMode);
     const { t } = useTranslations(strings);
@@ -56,7 +59,9 @@ const PlannedExerciseCard = ({ entry, exercise, name, statusOf, isOpen, onToggle
 
     const measure = measureOfEntry(entry, exercise?.measure ?? 'sets');
     const minutes = words.minutes(toMinutes(entry.seconds ?? 0));
-    const setsAndReps = entry.sets > 0 ? `${entry.sets} × ${entry.reps}${entry.drops > 0 ? ` + ${entry.drops}` : ''}` : '–';
+    const progression = progressionOf(entry);
+    const reps = progression?.kind === 'reps' && progression.min < progression.max ? `${progression.min}–${progression.max}` : entry.reps;
+    const setsAndReps = entry.sets > 0 ? `${entry.sets} × ${reps}${entry.drops > 0 ? ` + ${entry.drops}` : ''}` : '–';
     const summary = { sets: setsAndReps, minutes, rounds: `${entry.sets} × ${minutes}`, holds: `${entry.sets} × ${words.seconds(entry.seconds ?? 0)}` }[measure];
     const isEachSide = (measure === 'sets' || measure === 'holds') && (entry.eachSide ?? exercise?.eachSide ?? false);
     const details = [...(detail ? [detail] : []), ...(isEachSide ? [t('eachSideDetail')] : [])].join(' · ');
@@ -91,7 +96,7 @@ const PlannedExerciseCard = ({ entry, exercise, name, statusOf, isOpen, onToggle
             </View>
             {isOpen ? (
                 <View style={styles.open}>
-                    <ExerciseFields entry={entry} exercise={exercise} onChange={onChange} />
+                    <ExerciseFields entry={entry} exercise={exercise} name={name} onChange={onChange} progress={progress} />
                     <Pressable style={styles.remove} onPress={onRemove} accessibilityRole="button" testID="planned-remove">
                         <Text style={styles.removeText}>{t('remove')}</Text>
                     </Pressable>

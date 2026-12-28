@@ -14,6 +14,7 @@ import { LIST_ITEM_GAP, MIN_TOUCH_TARGET } from '@theme/surfaces';
 import { TEXT } from '@theme/typography';
 import { IntroTarget } from '../PlanIntro';
 import PlannedExerciseCard from '../PlannedExerciseCard';
+import type { ProgressionContext } from '../PlannedExerciseCard';
 import PopupMenu, { useMenuAnchor } from '../PopupMenu';
 import DoneButton from './DoneButton';
 import MoreMenu from './MoreMenu';
@@ -32,6 +33,8 @@ export interface DayStepProps {
     /** Its exercises as they are now, and changing them. */
     exercises: readonly PlannedExercise[];
     onChange: (exercises: PlannedExercise[]) => void;
+    /** What their progressions go by. */
+    progress: ProgressionContext;
     exerciseById: ReadonlyMap<string, Exercise>;
     /** How well the plan trains each part of the body, with these exercises. */
     statusOf: ReadonlyMap<BodyPart, SetsStatus>;
@@ -53,7 +56,7 @@ export interface DayStepProps {
  * @param props - Component props, see {@link DayStepProps}
  * @returns The page
  */
-const DayStep = ({ day, days, onDay, exercises, onChange, exerciseById, statusOf, onRename, onCopy, onDelete, onAdd, isUnderWay, onStart, onBack }: DayStepProps): ReactElement => {
+const DayStep = ({ day, days, onDay, exercises, onChange, progress, exerciseById, statusOf, onRename, onCopy, onDelete, onAdd, isUnderWay, onStart, onBack }: DayStepProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
@@ -138,6 +141,7 @@ const DayStep = ({ day, days, onDay, exercises, onChange, exerciseById, statusOf
                             isOpen={openId === entry.id}
                             onToggle={() => setOpenId(openId === entry.id ? null : entry.id)}
                             onChange={changed => onChange(exercises.map(other => (other.id === changed.id ? changed : other)))}
+                            progress={progress}
                             index={index}
                             drag={drag}
                             // Its own fields close; another card's stay, or the held one would slip from under the finger.

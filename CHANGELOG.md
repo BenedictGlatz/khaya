@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Training plan: each exercise can have a *progression*. *Reps, then weight* proposes more weight once every set reached the top of a range of reps. The *percent cycle* raises the weight every week as a share of your calculation max, with a deload week at the end. The workout is filled in with it and says why; everything can still be changed (#529).
+- Training: after a percent cycle the app suggests a new calculation max from your best set, to take or leave. When an exercise has not improved for three workouts, it offers a lighter week (#529).
+- Claude can read and set an exercise's progression (#529).
 - Training: endurance such as boxing or running stands beside the sets. The *Muscles* tab says how many minutes a week the plan has and what is missing for the WHO's recommendation, and how much it demands each muscle. A plan with endurance alone shows it on the figure instead (#540).
 - Training: a muscle's sheet lists the sports that demand it, how much it has to do altogether, and what strength and endurance each are good for (#540).
 - Training: a sport of your own is asked once what it trains and how strenuous it mostly is. Tap the muscles it demands on the figure if you like (#540).

@@ -18,6 +18,7 @@ import PopupMenu, { useMenuAnchor } from '../PopupMenu';
 import type { MenuEntry } from '../PopupMenu';
 import TimerButton from '../TimerButton';
 import { ChartIcon, MoreIcon, RoundsDoneIcon } from '../TrainingIcons';
+import { useProgressionWords } from '../useProgressionWords';
 import { useTrainingWords } from '../useTrainingWords';
 import { FIELD_ROWS } from './columns';
 import SetField from './SetField';
@@ -67,6 +68,7 @@ const WorkoutExerciseCard = ({
     const styles = createStyles(colors, isDarkMode);
     const { t } = useTranslations(strings);
     const words = useTrainingWords();
+    const why = useProgressionWords();
     const menu = useMenuAnchor();
     const { exerciseId, name, sets, measure = 'sets' } = exercise;
     const isOpen = setToDo(sets) >= 0;
@@ -98,6 +100,7 @@ const WorkoutExerciseCard = ({
                     <View style={styles.texts}>
                         <Text style={styles.name}>{name}</Text>
                         {last ? <Text style={styles.detail} testID={`${testID}-last`}>{t('last', { sets: words.loggedSets([last], measure) })}</Text> : null}
+                        {exercise.reason ? <Text style={styles.detail} testID={`${testID}-reason`}>{why.reason(exercise.reason)}</Text> : null}
                     </View>
                 </Pressable>
                 {(isRounds || measure === 'holds') && isOpen ? <TimerButton label={t('timer', { name })} onPress={onStartTimer} testID={`${testID}-timer`} /> : null}

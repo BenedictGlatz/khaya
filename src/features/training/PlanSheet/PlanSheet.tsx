@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import {
-    aimsOf, copyDay, createTrainingId, planCover, statusOfSets, unitsOn, weeklySets, unitsOnWeekday, withDay, withDayAdded, withDayMoved, withDayShared, withRestDays, withUnitsOn, withoutDay,
+    aimsOf, copyDay, createTrainingId, planCover, statusOfSets, unitsOn, weeklySets, unitsOnWeekday, withDay, withDayAdded, withDayMoved, withDayShared, withEachExercise, withRestDays, withUnitsOn, withoutDay,
 } from '@core/training';
 import type { BodyPart, MuscleShares, PlannedExercise, SetsStatus, TrainingDay, TrainingSplit } from '@core/training';
 import { confirmAlert } from '@core/utils/confirmAlert';
@@ -107,6 +107,13 @@ const PlanSheet = ({ visible, place, onPlace, training, orWarn, onStart, onClose
         else change(split => ({ ...split, days: split.days.map(other => (other.id === id ? { ...other, exercises: to(other.exercises) } : other)) }));
     };
 
+    // What concerns several exercises of the plan, such as the week of a cycle they share.
+    const changeAllExercises = (to: (entry: PlannedExercise) => PlannedExercise): void => {
+        setExercises(exercises.map(to));
+        const others = (active?.days ?? []).filter(other => other.id !== dayId).flatMap(other => other.exercises);
+        if (others.some(entry => to(entry) !== entry)) change(split => withEachExercise(split, to, dayId));
+    };
+
     // A new training is stored right away, under a name it can keep, and shown to put its exercises in.
     const addDay = async (added: TrainingDay, put: (split: TrainingSplit) => TrainingSplit): Promise<void> => {
         if (await orWarn(changePlan(put))) goTo('day', added.id);
@@ -204,6 +211,7 @@ const PlanSheet = ({ visible, place, onPlace, training, orWarn, onStart, onClose
                 onDay={dayId => goTo('day', dayId)}
                 exercises={exercises}
                 onChange={setExercises}
+                progress={{ workouts: training.workouts, today, weekStartDay: training.weekStartDay, onChangeAll: changeAllExercises }}
                 exerciseById={exerciseById}
                 statusOf={statusOf}
                 onRename={name => change(split => ({ ...split, days: split.days.map(other => (other.id === day.id ? { ...other, name } : other)) }))}

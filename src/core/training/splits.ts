@@ -97,3 +97,13 @@ export const withoutExercise = (split: TrainingSplit, exerciseId: string): Train
     if (!split.days.some(day => day.exercises.some(entry => entry.exerciseId === exerciseId))) return split;
     return { ...split, days: split.days.map(day => ({ ...day, exercises: day.exercises.filter(entry => entry.exerciseId !== exerciseId) })) };
 };
+
+/**
+ * The split with a change made to each of its planned exercises.
+ * @param split - The split
+ * @param change - Gives the changed exercise, or the same one
+ * @param exceptDay - The id of a day to leave as it is
+ * @returns A new split
+ */
+export const withEachExercise = (split: TrainingSplit, change: (entry: PlannedExercise) => PlannedExercise, exceptDay?: string): TrainingSplit =>
+    ({ ...split, days: split.days.map(day => (day.id === exceptDay ? day : { ...day, exercises: day.exercises.map(change) })) });

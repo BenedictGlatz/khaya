@@ -239,7 +239,7 @@ src/
                 AddSnackSheet/ CreatePresetPage/ PresetDayChips/ DraftSlotSection/ PresetDialogModal/
                 EatenCheckbox/ MealPrepNote/
     pantry/     PantryScreen/ (the tab: the ingredients and the button to the shopping list)
-    training/   TrainingScreen/ (`useTraining.ts` beside it) TrainingOverview/ TrainingTree/ TrainingCalendar/ WeeklySetsTile/ PopupMenu/ PlanSheet/ (the plan in three tabs) DayChoice/ (a day's key and the choice of its trainings) PlanIntro/ (the introduction over the sheet) PlannedExerciseCard/ ExerciseBrowser/ ExercisePicture/ MuscleThumb/ DragGrip/ HintNote/
+    training/   TrainingScreen/ (`useTraining.ts` beside it) TrainingOverview/ TrainingTree/ TrainingCalendar/ WeeklySetsTile/ PopupMenu/ PlanSheet/ (the plan in three tabs) DayChoice/ (a day's key and the choice of its trainings) PlanIntro/ (the introduction over the sheet) PlannedExerciseCard/ ProgressionNote/ ProgressionNotes/ (what is asked about a progression, ADR 0077; `progression.i18n.ts` beside them) ExerciseBrowser/ ExercisePicture/ MuscleThumb/ DragGrip/ HintNote/
                 ExercisesScreen/ ExerciseForm/ StretchFields/ SportField/ WeeklySetsScreen/ MuscleSheet/ StatusFill/ StatusLegend/ SetsBar/ FocusPicker/
                 EnduranceCard/ EnduranceOverview/ EnduranceFields/ EffortChoice/ BackToBackNote/ (endurance beside the sets, ADR 0073; `useEndurance.ts` beside them)
                 WorkoutScreen/ WorkoutProgress/ WorkoutExerciseRow/ WorkoutExerciseCard/ StretchCard/ TimerButton/ HoldTimerSheet/ RestTimer/ WorkoutDone/ ("Done!", mounted in `App.tsx`) ExerciseProgress/ WorkoutLogSheet/ TrainingCalendarScreen/

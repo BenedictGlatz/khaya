@@ -69,6 +69,55 @@ export interface StoredExercise {
     demands?: MuscleDemands;
 }
 
+/** More reps within a range first, then more weight (ADR 0077). */
+export interface RepsProgression {
+    kind: 'reps';
+    /** The range of reps. */
+    min: number;
+    max: number;
+    /** What the weight goes up by once every set reached `max`, in kg. */
+    step: number;
+    /** The day a lighter week began that the user took. */
+    lighterFrom?: ISODate;
+    /** The day the user dismissed the hint that nothing improves any more. */
+    hintClosed?: ISODate;
+}
+
+/** A share of the calculation max that rises every week, followed by a deload week (ADR 0077). */
+export interface PercentProgression {
+    kind: 'percent';
+    /** The calculation max in kg; 0 until the user gave one. */
+    max: number;
+    /** The percentage of it in the first week and in the deload week. */
+    start: number;
+    /** What is added every week, in percentage points. */
+    increase: number;
+    /** The weeks before the deload week. */
+    weeks: number;
+    /** Weights are multiples of this, in kg. */
+    rounding: number;
+    /** The first day of the calendar week the cycle began in. Once it is over the next one follows, and is not confirmed until this moves on to it. */
+    from: ISODate;
+    /** The first day of a week that is done once more: the week after it has the same number. */
+    repeated?: ISODate;
+}
+
+/** How a planned exercise gets harder. */
+export type Progression = RepsProgression | PercentProgression;
+
+/** Why a workout proposed the weight and reps it did; kept with it, so that a lighter week is not taken for a step back. */
+export type ProposalReason =
+    /** Never trained: a weight for that many reps is to be found. */
+    | { kind: 'first'; min: number; max: number }
+    /** Every set reached that many reps: more weight. */
+    | { kind: 'raise'; reps: number; step: number }
+    /** The same weight, one rep more. */
+    | { kind: 'reps'; max: number }
+    /** A lighter week the user took. */
+    | { kind: 'lighter' }
+    | { kind: 'cycle'; week: number; weeks: number; percent: number; max: number }
+    | { kind: 'deload'; percent: number; max: number };
+
 /** One exercise in a training day. */
 export interface PlannedExercise {
     /** Its own id: the same exercise can be planned twice in a day, heavy and light. */
@@ -87,6 +136,8 @@ export interface PlannedExercise {
     eachSide?: boolean;
     /** The rest after each set; left out, the suggested one (`rest.ts`). */
     restSeconds?: number;
+    /** How it gets harder; left out, not at all. Only for sets of reps. Read it with `progressionOf`, which checks it. */
+    progression?: Progression;
 }
 
 /** How many trainings one calendar day can hold. */
@@ -152,6 +203,8 @@ export interface LoggedExercise {
     measure?: Exclude<Measure, 'sets'>;
     /** How strenuous minutes or rounds were, once the user said so; left out, as usual. */
     effort?: Effort;
+    /** What its weight and reps were proposed by, for an exercise with a progression. */
+    reason?: ProposalReason;
     sets: LoggedSet[];
 }
 
