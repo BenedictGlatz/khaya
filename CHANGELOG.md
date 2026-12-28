@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Steps from Apple Health: an iOS Shortcut sends the days' steps, and the steps card fills itself in. If you typed a number too, the higher one counts; one you lower stays until you have walked more. Settings → Cloud & Apple Health says how to set up the Shortcut (#546).
 - Training: endurance such as boxing or running stands beside the sets. The *Muscles* tab says how many minutes a week the plan has and what is missing for the WHO's recommendation, and how much it demands each muscle. A plan with endurance alone shows it on the figure instead (#540).
 - Training: a muscle's sheet lists the sports that demand it, how much it has to do altogether, and what strength and endurance each are good for (#540).
 - Training: a sport of your own is asked once what it trains and how strenuous it mostly is. Tap the muscles it demands on the figure if you like (#540).
@@ -279,6 +280,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Settings, Apple Health: a long address no longer pushes its copy button out of the card (#546).
 - Training: the back muscle on the figure has a clean shape, without the small spikes at the spine, and no longer covers the shoulders (#549).
 - Ticking off a training that is under way ends it with the sets done, instead of logging a second one beside it (#509).
 - Training: an exercise added to a day once too often can be taken out right there, with the minus beside its count (#505).
