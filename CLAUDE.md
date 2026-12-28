@@ -17,6 +17,8 @@ This project is developed AI-first: you start every session without memory, so t
 - **How work flows:** [`docs/guides/development-workflow.md`](docs/guides/development-workflow.md)
   (branch → push → PR → CI → squash merge → release tag). Testing by hand and automatically:
   [`docs/guides/testing.md`](docs/guides/testing.md).
+- **Who does the work:** agents, not the main session: code on Opus 5.6 medium, 2D and design drafts on high, 3D on
+  xhigh. See [Hand the work to an agent](#hand-the-work-to-an-agent) before you start.
 - **The big picture:** Mermaid diagrams in [`docs/architecture/`](docs/architecture/README.md).
 - **Why things are the way they are:** decision records in [`docs/adr/`](docs/adr/README.md). Read
   the index before proposing a structural change. Do not reverse an accepted ADR silently; propose a
@@ -465,14 +467,18 @@ how-to is [`docs/guides/development-workflow.md`](docs/guides/development-workfl
    --delete-branch`. No approval is needed and none is asked for: pushing, opening the PR and
    enabling auto-merge are pre-authorized. If CI fails, fix it on the same branch.
 
-### Models for agents
+### Hand the work to an agent
 
-Work handed to an agent always runs on Opus 5.6, with the effort set by the kind of work:
+**Before you write code or draw anything, start an agent for it.** The main session plans, talks with the user and
+checks the result; it does not do this work itself, so the user can go on talking meanwhile. This holds for every
+design draft too, also a quick first one. Only small text edits (docs, this file) stay in the main session.
+
+Every agent runs on Opus 5.6. Set model and effort explicitly when starting it:
 
 | Work | Model | Effort |
 |---|---|---|
 | Code | Opus 5.6 | medium |
-| 2D assets and design drafts (icons, SVG drawings, dish pictures, screens, cards) | Opus 5.6 | high |
+| 2D: design drafts, screens, cards, icons, SVG drawings, dish pictures | Opus 5.6 | high |
 | 3D assets | Opus 5.6 | xhigh |
 
 ### Testing layout
