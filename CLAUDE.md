@@ -472,7 +472,7 @@ Work handed to an agent always runs on Opus 5.6, with the effort set by the kind
 | Work | Model | Effort |
 |---|---|---|
 | Code | Opus 5.6 | medium |
-| 2D assets (icons, SVG drawings, dish pictures) | Opus 5.6 | high |
+| 2D assets and design drafts (icons, SVG drawings, dish pictures, screens, cards) | Opus 5.6 | high |
 | 3D assets | Opus 5.6 | xhigh |
 
 ### Testing layout
