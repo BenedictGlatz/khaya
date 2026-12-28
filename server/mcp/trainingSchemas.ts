@@ -60,7 +60,9 @@ export const TRAINING_TOOLS: readonly Tool[] = [
         title: 'Get training plans',
         description: 'The user\'s training plans: their days with weekdays, exercises, sets, reps, drop sets and rest, seconds for sets that are held, or minutes for cardio and other sports, `sharedWeekdays` with the order of several trainings on one weekday, and the sets each body part gets '
             + 'in a week (helping muscles count in part). Beside them the minimum that keeps the muscle and the range that builds it best at the user\'s '
-            + 'training level; `focus` marks a weak or strong point, `optional` parts need no sets of their own.',
+            + 'training level; `focus` marks a weak or strong point, `optional` parts need no sets of their own. With endurance in the plan, `weeklyEndurance` has its '
+            + 'minutes and how many are missing for the WHO\'s 150 moderate or 75 vigorous ones a week, and `enduranceDemands` how much it asks of a body part, in rough steps. '
+            + 'Endurance does not count as sets, so never advise fewer sets because of it alone.',
         inputSchema: NO_ARGUMENTS,
         annotations: { readOnlyHint: true },
         run: getTrainingPlans,
@@ -69,7 +71,8 @@ export const TRAINING_TOOLS: readonly Tool[] = [
         name: 'list_exercises',
         title: 'List exercises',
         description: 'Every exercise a plan can use, with its sport (strength, cardio, boxing, stretching or one the user named), its measure (sets, minutes, rounds or holds, which are sets by time) and '
-            + 'the share of a set (0 to 1) each muscle gets; stretches train none and have an area of the body instead. The user adds own exercises in the app. A day may mix sports.',
+            + 'the share of a set (0 to 1) each muscle gets; stretches train none and have an area of the body instead. Those by minutes or rounds have what they train, their usual effort and the '
+            + 'muscles they demand instead, both rough estimates. The user adds own exercises in the app. A day may mix sports.',
         inputSchema: NO_ARGUMENTS,
         annotations: { readOnlyHint: true },
         run: listExercises,
@@ -112,7 +115,7 @@ export const TRAINING_TOOLS: readonly Tool[] = [
         name: 'get_workouts',
         title: 'Get logged workouts',
         description: `The workouts the user logged, with the weight and reps of every set done; the last ${DEFAULT_WORKOUT_DAYS} days unless given a range. `
-            + 'kg is null with bodyweight only; sets that were held have seconds, cardio and other sports by time minutes instead. The log is read-only.',
+            + 'kg is null with bodyweight only; sets that were held have seconds, cardio and other sports by time minutes instead, with `effort` where the user said how strenuous it was. The log is read-only.',
         inputSchema: {
             type: 'object',
             properties: {

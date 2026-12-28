@@ -137,4 +137,34 @@ describe('WeeklySetsScreen', () => {
         expect(split.days[1]?.exercises.map(({ exerciseId }) => exerciseId)).toEqual(['own-2', 'own-3']);
         expect(screen.queryByTestId('muscle-add-own-3')).toBeNull();
     });
+
+    it('sets endurance apart from the sets, and says in a muscle what each is good for', async () => {
+        const bag = { ...entry('heavyBag', 6), reps: 0, seconds: 180 };
+        split = { ...split, days: [...split.days, { id: 'd3', name: 'Boxing', weekdays: [1, 4, 6], exercises: [bag, entry('lateralRaises', 3)] }] };
+        await open();
+        expect(screen.getByTestId('endurance-week')).toBeTruthy();
+        expect(screen.getByTestId('weekly-sets-shoulders-endurance')).toHaveTextContent('training:endurance_high');
+        expect(screen.queryByTestId('weekly-sets-chest-endurance')).toBeNull();
+        await press('weekly-sets-shoulders');
+        await press('weekly-sets-muscle-sideDelts');
+        expect(screen.getByTestId('muscle-endurance-boxing-hard')).toBeTruthy();
+        expect(screen.getByTestId('muscle-load')).toHaveTextContent(/load_high/);
+    });
+
+    it('opens a muscle that has endurance and no sets', async () => {
+        split = { ...split, days: [...split.days, { id: 'd3', name: 'Run', exercises: [{ ...entry('treadmill', 1), reps: 0, seconds: 3600 }] }] };
+        await open();
+        await press('weekly-sets-otherLegs');
+        expect(screen.getByTestId('muscle-title')).toHaveTextContent('training:muscle_calves');
+        expect(screen.getByText('MuscleSheet:onlyEndurance')).toBeTruthy();
+    });
+
+    it('is a page about endurance for a plan with nothing else', async () => {
+        split = { ...split, days: [{ id: 'd3', name: 'Run', exercises: [{ ...entry('treadmill', 1), reps: 0, seconds: 3600 }] }] };
+        render(<ThemeProvider><WeeklySetsScreen {...({ navigation } as unknown as RootScreenProps<'WeeklySets'>)} /></ThemeProvider>);
+        await screen.findByTestId('endurance-overview');
+        expect(screen.queryByTestId('weekly-sets')).toBeNull();
+        await press('load-otherLegs');
+        expect(screen.getByTestId('muscle-endurance')).toBeTruthy();
+    });
 });

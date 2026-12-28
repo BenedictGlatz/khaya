@@ -6,8 +6,8 @@
  */
 import { PLANNED_EXERCISE_LIMITS } from '@core/constants';
 import {
-    HOLD_REST_LIMITS, MAX_REST_DAYS, MAX_UNITS_PER_DAY, REST_LIMITS, activeSplitOf, aimsOf, asMeasured, buildCatalogue, createTrainingId, isHold, isTimed,
-    keepRhythmToday, measureOfEntry, measuredSplit, restOf, rhythmGroups, suggestedRestOf, timesPerWeek, toMinutes, toSeconds, trainingLevel, unitsOnWeekday, weeklySets,
+    HOLD_REST_LIMITS, MAX_REST_DAYS, MAX_UNITS_PER_DAY, REST_LIMITS, activeSplitOf, aimsOf, asMeasured, buildCatalogue, createTrainingId, isByMinutes, isHold, isTimed,
+    enduranceLoads, enduranceWeek, keepRhythmToday, measureOfEntry, measuredSplit, restOf, rhythmGroups, suggestedRestOf, timesPerWeek, toMinutes, toSeconds, trainingLevel, unitsOnWeekday, weeklySets,
 } from '@core/training';
 import type { Exercise, MuscleFocuses, PlannedExercise, SetUnit, StoredExercise, TrainingDay, TrainingLevel, TrainingSplit, Workout } from '@core/training';
 import { EXERCISE_NAMES } from '@core/training/exerciseNames';
@@ -60,6 +60,7 @@ const sharedWeekdaysOf = (plan: TrainingSplit): { sharedWeekdays?: Record<string
 // A plan as Claude reads it, with the sets of each body part beside what it needs, as the card in the app shows them.
 const describePlan = (stored: TrainingSplit, exercises: ReadonlyMap<string, Exercise>, { level, focuses }: Aims): Record<string, unknown> => {
     const plan = measuredSplit(stored, id => exercises.get(id)?.measure ?? 'sets');
+    const endurance = enduranceWeek(plan, exercises);
     return {
         planId: plan.id,
         name: plan.name,
@@ -88,6 +89,10 @@ const describePlan = (stored: TrainingSplit, exercises: ReadonlyMap<string, Exer
             const aims = aimsOf(part, level, focuses[part]);
             return aims ? { ...count, ...aims, ...(focuses[part] ? { focus: focuses[part] } : {}) } : { ...count, optional: true };
         }),
+        ...(endurance ? {
+            weeklyEndurance: { minutes: endurance.minutes, sports: endurance.sports, minutesMissingForWho: endurance.missing },
+            enduranceDemands: enduranceLoads(plan, exercises).map(({ part, level }) => ({ bodyPart: part, level })),
+        } : {}),
     };
 };
 
@@ -115,6 +120,7 @@ export const getTrainingPlans = async (context: ToolContext): Promise<unknown> =
 export const listExercises = async (context: ToolContext): Promise<unknown> => ({
     exercises: [...(await loadExercises(context)).values()].map(exercise => ({
         exerciseId: exercise.id, ...namesOf(exercise), sport: exercise.sport, measure: exercise.measure, group: exercise.group, muscles: exercise.muscles,
+        ...(isByMinutes(exercise.measure) ? { trains: exercise.trains, effort: exercise.effort, demands: exercise.demands } : {}),
         ...(exercise.eachSide ? { eachSide: true } : {}), ...(exercise.area ? { area: exercise.area } : {}), ...(exercise.origin === 'own' ? { own: true } : {}),
     })),
 });
@@ -292,6 +298,7 @@ export const getWorkouts = async (context: ToolContext, args: ToolArguments): Pr
                 .map(exercise => ({
                     exerciseId: exercise.exerciseId,
                     name: exercise.name,
+                    ...(exercise.effort ? { effort: exercise.effort } : {}),
                     // Only what was confirmed was lifted.
                     sets: exercise.sets.filter(set => set.at !== null).map(({ kg, reps, drop, seconds, km, bpm, side }) => (exercise.measure === 'holds' ? { seconds, ...(side ? { side } : {}) } : isTimed({ seconds })
                         ? { minutes: toMinutes(seconds ?? 0), ...(km === undefined ? {} : { km }), ...(bpm === undefined ? {} : { averageHeartRate: bpm }) }

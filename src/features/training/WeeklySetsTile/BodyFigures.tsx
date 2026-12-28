@@ -1,15 +1,10 @@
 import React, { useId } from 'react';
 import type { ReactElement } from 'react';
-import Svg, { G, Path } from 'react-native-svg';
 import type { BodyPart, SetsStatus } from '@core/training';
 import { useTheme } from '@theme/ThemeContext';
+import BodyShapes from './BodyShapes';
 import MuscleStripes from './MuscleStripes';
 import { figureColors } from './figureColors';
-import { BACK_MUSCLES, BODY, FIGURE_BOX, FRONT_MUSCLES } from './figureShapes';
-
-// The room between the two figures.
-const GAP = 8;
-const TOTAL_WIDTH = 2 * FIGURE_BOX.width + GAP;
 
 /** Props of {@link BodyFigures}. */
 export interface BodyFiguresProps {
@@ -33,23 +28,7 @@ const BodyFigures = ({ statusOf, width, label }: BodyFiguresProps): ReactElement
         const status = statusOf.get(part) ?? 'untrained';
         return status === 'low' ? `url(#${stripes})` : paint.muscle[status];
     };
-    return (
-        <Svg
-            width={width}
-            height={(width * FIGURE_BOX.height) / TOTAL_WIDTH}
-            viewBox={`${FIGURE_BOX.x} ${FIGURE_BOX.y} ${TOTAL_WIDTH} ${FIGURE_BOX.height}`}
-            accessibilityRole="image"
-            accessibilityLabel={label}
-        >
-            <MuscleStripes id={stripes} paint={paint} />
-            {[FRONT_MUSCLES, BACK_MUSCLES].map((muscles, side) => (
-                <G key={side} transform={`translate(${side * (FIGURE_BOX.width + GAP)} 0)`}>
-                    <Path d={BODY} fill={paint.body} />
-                    {muscles.map(({ part, path }) => <Path key={part} d={path} fill={fillOf(part)} />)}
-                </G>
-            ))}
-        </Svg>
-    );
+    return <BodyShapes body={paint.body} fillOf={fillOf} width={width} label={label}><MuscleStripes id={stripes} paint={paint} /></BodyShapes>;
 };
 
 export default BodyFigures;

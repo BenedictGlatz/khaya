@@ -2,8 +2,9 @@ import { EXERCISE_LIBRARY } from './exerciseLibrary';
 import type { LibraryExerciseId } from './exerciseLibrary';
 import { mainGroupOf } from './muscleGroups';
 import type { MuscleGroup } from './muscleGroups';
+import { usualKind } from './enduranceKinds';
 import { DEFAULT_SPORT, usualMeasure } from './sports';
-import type { Measure, MuscleShares, StoredExercise, StretchArea } from './types';
+import type { Effort, Measure, MuscleDemands, MuscleShares, StoredExercise, StretchArea, TrainingKind } from './types';
 
 /** An exercise as the app shows it: from the library, a changed one of it, or the user's own. */
 export interface Exercise {
@@ -19,17 +20,27 @@ export interface Exercise {
     eachSide?: boolean;
     /** Where a stretch is listed; left out for one without an area and for other sports. */
     area?: StretchArea;
+    trains: TrainingKind;
+    /** How strenuous it mostly is, for one by time. */
+    effort: Effort;
+    /** The muscles one by time demands. */
+    demands: MuscleDemands;
     origin: 'library' | 'changed' | 'own';
 }
 
 // What a stored exercise says about its sport and measure, else the library's, else the usual.
-const kindOf = (change: StoredExercise | undefined, original?: StoredExercise): Pick<Exercise, 'sport' | 'measure' | 'eachSide' | 'area'> => {
+const kindOf = (change: StoredExercise | undefined, original?: StoredExercise): Pick<Exercise, 'sport' | 'measure' | 'eachSide' | 'area' | 'trains' | 'effort' | 'demands'> => {
     const sport = change?.sport ?? original?.sport ?? DEFAULT_SPORT;
     const eachSide = change?.eachSide ?? original?.eachSide;
     const area = change?.area ?? original?.area;
+    const measure = change?.measure ?? original?.measure ?? usualMeasure(sport);
+    const usual = usualKind(sport, measure);
     return {
         sport,
-        measure: change?.measure ?? original?.measure ?? usualMeasure(sport),
+        measure,
+        trains: change?.trains ?? original?.trains ?? usual.trains,
+        effort: change?.effort ?? original?.effort ?? usual.effort,
+        demands: change?.demands ?? original?.demands ?? {},
         ...(eachSide === undefined ? {} : { eachSide }),
         ...(area ? { area } : {}),
     };

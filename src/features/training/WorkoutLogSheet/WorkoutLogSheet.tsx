@@ -59,7 +59,7 @@ const WorkoutLogSheet = ({ visible, workout, onDelete, onClose }: WorkoutLogShee
                                 {workout.exercises.map(exercise => (
                                     <View key={exercise.id}>
                                         <Text style={styles.exercise}>{exercise.name}</Text>
-                                        <Text style={styles.sets}>{words.loggedSets(exercise.sets.filter(set => set.at !== null), exercise.measure)}</Text>
+                                        <Text style={styles.sets}>{words.loggedSets(exercise.sets.filter(set => set.at !== null), exercise.measure)}{exercise.effort ? ` · ${words.effort(exercise.effort)}` : ''}</Text>
                                     </View>
                                 ))}
                             </Card>

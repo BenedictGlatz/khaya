@@ -2,8 +2,8 @@
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { MEASURES, MUSCLES, createTrainingId, progressOf, sportsOf, usualMeasure } from '@core/training';
-import type { Exercise, Measure, Muscle, MuscleShares, StoredExercise, Workout } from '@core/training';
+import { MEASURES, MUSCLES, createTrainingId, isByMinutes, isLibrarySport, kindOfSport, progressOf, sportsOf, usualMeasure } from '@core/training';
+import type { Exercise, Measure, Muscle, MuscleDemands, MuscleShares, SportKind, StoredExercise, Workout } from '@core/training';
 import { messageAlert } from '@core/utils/confirmAlert';
 import AutoSaveNote from '@shared/AutoSaveNote';
 import BackButton from '@shared/BackButton';
@@ -20,6 +20,7 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
 import { MIN_TOUCH_TARGET, PAGE_PADDING, SECTION_GAP, smallSurface } from '@theme/surfaces';
+import EnduranceFields from '../EnduranceFields';
 import ExerciseProgress from '../ExerciseProgress';
 import SportField from '../SportField';
 import StretchFields from '../StretchFields';
@@ -64,6 +65,8 @@ const ExerciseForm = ({ exercise: current, catalogue, initialSport, workouts, on
     const [muscles, setMuscles] = useState<MuscleShares>(exercise?.muscles ?? {});
     const [sport, setSport] = useState(exercise?.sport ?? initialSport);
     const [measure, setMeasure] = useState<Measure>(exercise?.measure ?? usualMeasure(initialSport));
+    const [kind, setKind] = useState<SportKind>(() => (exercise ? { trains: exercise.trains, effort: exercise.effort } : kindOfSport(catalogue, initialSport, usualMeasure(initialSport))));
+    const [demands, setDemands] = useState<MuscleDemands>(exercise?.demands ?? {});
     const [area, setArea] = useState(exercise?.area);
     const [eachSide, setEachSide] = useState(exercise?.eachSide);
     // Without the name being typed, so that its chip does not appear letter by letter.
@@ -81,19 +84,25 @@ const ExerciseForm = ({ exercise: current, catalogue, initialSport, workouts, on
     const changeSport = (next: string): void => {
         setSport(next);
         // Not with each letter of a new sport's name.
-        if (sports.includes(next) || sports.includes(sport)) setMeasure(usualMeasure(next));
+        if (!sports.includes(next) && !sports.includes(sport)) return;
+        setMeasure(usualMeasure(next));
+        setKind(kindOfSport(catalogue, next, usualMeasure(next)));
     };
 
     const isStretch = sport === 'stretching';
     // Holds count as sets of the muscles too; a stretch trains none.
     const trainsMuscles = (measure === 'sets' || measure === 'holds') && !isStretch;
 
+    const goesByMinutes = isByMinutes(measure) && !isStretch;
+    // Asked once for each sport of the user: its other exercises have the answers.
+    const isKnownSport = exercise !== null || isLibrarySport(sport) || sports.includes(sport);
+
     const typed = name.trim();
     const sportName = sport.trim();
     const problem = typed === '' ? t('errorName') : sportName === '' ? t('errorSport') : null;
     // An unchanged name of the library is not stored, so it keeps following the language.
     const keepsName = exercise?.origin === 'library' && typed === exercise.name;
-    const toStore = (id: string): StoredExercise => ({ id, ...(keepsName ? {} : { name: typed }), muscles, sport: sportName, measure, ...(eachSide === undefined ? {} : { eachSide }), ...(isStretch && area ? { area } : {}) });
+    const toStore = (id: string): StoredExercise => ({ id, ...(keepsName ? {} : { name: typed }), muscles, sport: sportName, measure, ...(eachSide === undefined ? {} : { eachSide }), ...(isStretch && area ? { area } : {}), ...(goesByMinutes ? { ...kind, demands } : {}) });
     useAutoSave(exercise?.id ?? null, exercise && problem === null ? toStore(exercise.id) : null, onSave);
 
     const create = (): void => {
@@ -124,6 +133,7 @@ const ExerciseForm = ({ exercise: current, catalogue, initialSport, workouts, on
                         onSelect={setMeasure}
                     />
                 </View>}
+                {goesByMinutes ? <EnduranceFields key={isKnownSport ? sport : 'new'} kind={kind} onKind={setKind} demands={demands} onDemands={setDemands} isKnown={isKnownSport} /> : null}
                 {progress.length > 0 ? <FormSection title={t('progress')}><ExerciseProgress points={progress} /></FormSection> : null}
                 {trainsMuscles && trained.length > 0 ? (
                     <FormSection title={t('trains')}>

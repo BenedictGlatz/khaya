@@ -49,6 +49,16 @@ const CHAVES: StudySource = { name: 'Chaves et al. 2020', url: 'https://pmc.ncbi
 const LEHMAN: StudySource = { name: 'Lehman et al. 2004', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC449729' };
 const CAMPBELL: StudySource = { name: 'Campbell et al. 2020', url: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7739314/' };
 
+// Endurance and strength: the first three are links seen in large groups, whose certainty the second itself rates as very low; the
+// others are trials with training, and the last is no study but the talk test the three efforts go by (ADR 0073).
+const WHO_ACTIVITY: StudySource = { name: 'WHO 2020', url: 'https://www.who.int/europe/news-room/fact-sheets/detail/physical-activity' };
+const MOMMA: StudySource = { name: 'Momma et al. 2022', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9209691' };
+const COLEMAN: StudySource = { name: 'Coleman et al. 2022', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10064988' };
+const SCHUMANN: StudySource = { name: 'Schumann et al. 2022', url: 'https://pubmed.ncbi.nlm.nih.gov/34757594/' };
+const LUNDBERG: StudySource = { name: 'Lundberg et al. 2022', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9474354' };
+const MARKOV: StudySource = { name: 'Markov et al. 2022', url: 'https://pubmed.ncbi.nlm.nih.gov/34878640/' };
+const CDC: StudySource = { name: 'CDC', url: 'https://www.cdc.gov/physical-activity-basics/measuring/' };
+
 /**
  * What each study note rests on; its text is in StudyNote.i18n.ts under the same key. Only figures
  * read in the source itself or its abstract go into a text.
@@ -67,6 +77,10 @@ export const STUDY_SOURCES = {
     coffeeAndTea: [LOFTFIELD, INOUE_CHOI, DING, ZHANG],
     steps: [DING_STEPS, PALUCH, KELLY, TUDOR_LOCKE, COMPENDIUM],
     rest: [SENNA, SINGER],
+    enduranceAndStrength: [WHO_ACTIVITY, MOMMA, COLEMAN],
+    trainingBoth: [SCHUMANN, LUNDBERG],
+    tiredMuscles: [MARKOV],
+    effort: [CDC],
     weeklySets: [NIPPARD, BAZ_VALLE],
     minimumSets: [BICKEL],
     minimumSetsAdvanced: [NIPPARD],
