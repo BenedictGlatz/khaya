@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Training: endurance such as boxing or running stands beside the sets. The *Muscles* tab says how many minutes a week the plan has and what is missing for the WHO's recommendation, and how much it demands each muscle. A plan with endurance alone shows it on the figure instead (#540).
+- Training: a muscle's sheet lists the sports that demand it, how much it has to do altogether, and what strength and endurance each are good for (#540).
+- Training: a sport of your own is asked once what it trains and how strenuous it mostly is. Tap the muscles it demands on the figure if you like (#540).
+- Training: say with one tap how strenuous a round or session was (#540).
+- Training plan: a hint when two days in a row demand the same muscle a lot. Closed, it stays away (#540).
+- What studies say about strength and endurance, with *Show studies* on. Claude sees the endurance of a plan too (#540).
 - Start: an optional card for your steps, large or compact, with the last seven days. It always says what is missing both ways, as steps or as minutes of easy cycling, and cycling you enter counts. The goal, 8,000 at first, and what studies say are in the settings (#542).
 - Training plan: a rhythm starts on a date you choose, today or later, and shows the next two weeks below (#543).
 - Training plan: the first plan comes with a short introduction in four steps, which can be skipped (#543).

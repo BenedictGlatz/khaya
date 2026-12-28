@@ -211,7 +211,7 @@ Goal: plan and log workouts next to the meals (#447,
   [ADR 0068](adr/0068-the-shopping-list-is-a-page-of-its-own.md)).
 - ✅ Cardio in minutes, boxing in rounds and sports of one's own (#501, [ADR 0063](adr/0063-sports-and-exercises-by-time.md)).
 - ✅ Endurance beside the sets: its minutes against the WHO's recommendation, what it demands of each muscle, and what studies say
-  about both ([ADR 0073](adr/0073-endurance-stands-beside-the-sets.md)).
+  about both (#540, [ADR 0073](adr/0073-endurance-stands-beside-the-sets.md)).
 
 Done when: a week is planned and logged in the app, without the spreadsheet.
 

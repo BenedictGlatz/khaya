@@ -287,6 +287,8 @@ const fingerAt = async (page: Page, x: number, y: number) => {
 export const longPressDrag = async (
     page: Page, target: Locator, distance: number, midway?: () => Promise<void>,
 ): Promise<boolean> => {
+    // A finger only reaches what is in sight: an earlier tap may have scrolled the page past it.
+    await target.scrollIntoViewIfNeeded();
     const box = await target.boundingBox();
     if (!box) throw new Error('The element to hold is not on the screen.');
     const x = box.x + box.width / 2;
