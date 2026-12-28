@@ -233,7 +233,7 @@ src/
                 PhasePickerModal/ WeightHistory/ WeightChart/
                 WeightInputModal/ WeightField/ WeightLogScreen/ WeighInRow/ WeighInSheet/ BodyFatCalculator/
                 WaterCard/ WaterDrop/ CompactCards/ StressCard/ StressScale/ StressWeekSheet/ CaffeineCard/ CaffeineChart/ CaffeineSheet/ ActivityCard/ ActivitySheet/ StressDots/ TrainingCard/ TrainingToday/ SaunaCard/ SaunaSheet/ StepsCard/ StepsSheet/ Tile/ (what the small tiles are made of) SettingsButton/ SmartTargetNote/ ChameleonLick/ RefeedRow/
-    diet/       DietScreen/ WeekNavigator/ DayTabs/ PlanTargetCard/ MealSlotSection/
+    diet/       DietScreen/ WeekNavigator/ DayTabs/ PlanTargetCard/ MicronutrientSheet/ (vitamins and minerals, opened from that card) MealSlotSection/
                 PlannedMealRow/ DishPickerModal/ CalendarModal/ MonthCalendar/
                 PresetMenuModal/ PresetMenuHome/ SavePresetPage/ LoadPresetPage/
                 AddSnackSheet/ CreatePresetPage/ PresetDayChips/ DraftSlotSection/ PresetDialogModal/
@@ -245,7 +245,7 @@ src/
                 WorkoutScreen/ WorkoutProgress/ WorkoutExerciseRow/ WorkoutExerciseCard/ StretchCard/ TimerButton/ HoldTimerSheet/ RestTimer/ WorkoutDone/ ("Done!", mounted in `App.tsx`) ExerciseProgress/ WorkoutLogSheet/ TrainingCalendarScreen/
     cart/       CartScreen/ (the route `Shopping`)
     dishes/     DishesScreen/ AddDishModal/ DishGroupSection/ DishTile/ DishPictureField/ NewPicturesCard/
-    ingredients/ IngredientsScreen/ AddIngredientModal/ IngredientSectionCard/ IngredientRow/
+    ingredients/ IngredientsScreen/ AddIngredientModal/ MicronutrientFieldsCard/ IngredientSectionCard/ IngredientRow/
                 StockFilterTiles/ StoreSectionField/ StoreSectionPicker/
     profile/    WelcomeScreen/ ProfileSetupScreen/ TrainingExperienceField/
     settings/   SettingsScreen/ SettingsMenu/ ProfileHero/ WaterCardSettings/ SaunaCardSettings/ CaffeineCardSettings/ StepsCardSettings/ PlannedPhasesSection/ RefeedSection/
@@ -327,6 +327,10 @@ The one place with real domain logic, and fully unit-tested. The chain:
 
 A meal ticked off keeps its dish's name and nutrition of that moment (`eatenMeal.ts`, [ADR 0055](docs/adr/0055-eaten-meals-keep-what-they-were.md));
 anything that reads eaten meals goes by that record, never by the dish.
+
+Vitamins and minerals (`micronutrients.ts`, [ADR 0076](docs/adr/0076-vitamins-and-minerals-as-marked-estimates.md)) are values per 100 g of an
+ingredient, estimated by Claude over MCP or typed. A missing one is unknown, never 0. The nutrients, their reference amounts and upper
+limits, each with its source, are one list in `@core/constants/micronutrients.ts`; no figure goes in that was not read in its source.
 
 `normalizeProfileSettings()` is the defensive front door for anything read out of storage — every
 screen calls it rather than trusting stored settings, because profiles written by older versions

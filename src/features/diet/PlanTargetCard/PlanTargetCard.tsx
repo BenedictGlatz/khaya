@@ -10,6 +10,7 @@ import { calorieBar } from '@core/calculations';
 import type { DailyTargets } from '@core/calculations';
 import { useTranslations } from '@i18n/useTranslations';
 import Card from '@shared/Card';
+import { ChevronRightIcon } from '@shared/icons';
 import ArcGauge from '@shared/ArcGauge';
 import MacroBars from '@shared/MacroBars';
 import Tag from '@shared/Tag';
@@ -40,17 +41,20 @@ export interface PlanTargetCardProps {
     eaten: EatenState;
     /** Ticks every shown meal off, or all back when every one is ticked. */
     onToggleEaten: () => void;
+    /** Opens the vitamins and minerals (#528), on a tap on the calories, the macros or the line below them. */
+    onOpenMicronutrients: () => void;
 }
 
 /**
  * The planner's target (#243): a switch between the day and the week, the
  * planned calories in an arc that fills towards the target (and goes on in
  * the warning colour past it), what is left or too much, a button ticking
- * off all the meals, and the three macros below.
+ * off all the meals, and the three macros below. A tap on the figures opens the vitamins and minerals (#528);
+ * the switch and the tick button lie beside those areas, not inside them, so a tap never does two things.
  * @param props - Component props, see {@link PlanTargetCardProps}
  * @returns The card
  */
-const PlanTargetCard = ({ view, onChangeView, totals, targets, isRefeed = false, calorieTolerance, eaten, onToggleEaten }: PlanTargetCardProps): ReactElement => {
+const PlanTargetCard = ({ view, onChangeView, totals, targets, isRefeed = false, calorieTolerance, eaten, onToggleEaten, onOpenMicronutrients }: PlanTargetCardProps): ReactElement => {
     const { colors } = useTheme();
     const { t, language } = useTranslations(strings);
     const styles = createStyles(colors);
@@ -94,14 +98,27 @@ const PlanTargetCard = ({ view, onChangeView, totals, targets, isRefeed = false,
             {isRefeed ? <View style={styles.refeed}><Tag label={t('refeed')} tone="accent" testID="planner-refeed" /></View> : null}
 
             <ArcGauge filled={bar.filled} over={bar.over} footer={tickPill}>
-                <Text style={styles.calories} testID="planner-calories">{number(calories)}</Text>
-                <Text style={styles.target}>{t(isWeek ? 'ofTargetAverage' : 'ofTarget', { target: number(targets.calories) })}</Text>
-                <Text style={[styles.status, statusStyle]} testID="planner-status">{statusText}</Text>
+                {/* No button of its own for a screen reader: the line below the macros is it. */}
+                <TouchableOpacity onPress={onOpenMicronutrients} accessible={false} style={styles.figures}>
+                    <Text style={styles.calories} testID="planner-calories">{number(calories)}</Text>
+                    <Text style={styles.target}>{t(isWeek ? 'ofTargetAverage' : 'ofTarget', { target: number(targets.calories) })}</Text>
+                    <Text style={[styles.status, statusStyle]} testID="planner-status">{statusText}</Text>
+                </TouchableOpacity>
             </ArcGauge>
 
-            <View style={styles.macros}>
+            <TouchableOpacity
+                onPress={onOpenMicronutrients}
+                style={styles.macros}
+                accessibilityRole="button"
+                accessibilityLabel={t('micronutrients')}
+                testID="planner-micronutrients"
+            >
                 <MacroBars values={totals} targets={targets} />
-            </View>
+                <View style={styles.moreRow}>
+                    <Text style={styles.moreText}>{t('micronutrients')}</Text>
+                    <ChevronRightIcon color={colors.primaryText} size={16} />
+                </View>
+            </TouchableOpacity>
         </Card>
     );
 };
@@ -164,8 +181,22 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         fontSize: 14,
         color: colors.text,
     },
+    figures: {
+        alignItems: 'center',
+    },
     macros: {
         marginTop: 18,
+        gap: 14,
+    },
+    moreRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 4,
+    },
+    moreText: {
+        ...TEXT.link,
+        color: colors.primaryText,
     },
 });
 

@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Vitamins and minerals: an ingredient can hold twelve of them per 100 g, from vitamin D to omega-3. Type them in the ingredient, in a section that stays folded up, or ask Claude to estimate them; estimates are marked, and Claude never replaces what you typed unless you ask for it (#528).
+- Planner: tap the calories or macros for the vitamins and minerals of the week, on average per day, or of the chosen day. Each one stands against EFSA's reference amount, with supplements shown apart, and says how many ingredients have no value yet, since a missing value is unknown and not 0 (#528).
 - Training: endurance such as boxing or running stands beside the sets. The *Muscles* tab says how many minutes a week the plan has and what is missing for the WHO's recommendation, and how much it demands each muscle. A plan with endurance alone shows it on the figure instead (#540).
 - Training: a muscle's sheet lists the sports that demand it, how much it has to do altogether, and what strength and endurance each are good for (#540).
 - Training: a sport of your own is asked once what it trains and how strenuous it mostly is. Tap the muscles it demands on the figure if you like (#540).
