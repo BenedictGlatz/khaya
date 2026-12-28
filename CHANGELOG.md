@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Start, water card: set to *Only show* in its settings, it just says how much to drink today and what raised it, with no glasses to log. Glasses already logged come back with *Track* (#527).
 - Training: endurance such as boxing or running stands beside the sets. The *Muscles* tab says how many minutes a week the plan has and what is missing for the WHO's recommendation, and how much it demands each muscle. A plan with endurance alone shows it on the figure instead (#540).
 - Training: a muscle's sheet lists the sports that demand it, how much it has to do altogether, and what strength and endurance each are good for (#540).
 - Training: a sport of your own is asked once what it trains and how strenuous it mostly is. Tap the muscles it demands on the figure if you like (#540).

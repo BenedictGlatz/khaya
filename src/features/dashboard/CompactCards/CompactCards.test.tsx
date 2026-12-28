@@ -19,6 +19,15 @@ describe('the small tiles of Start', () => {
         expect(onPress).toHaveBeenCalledTimes(1);
     });
 
+    it('only shows how much to drink, without the button (#527)', () => {
+        const onPress = jest.fn();
+        const { getByTestId, getByText, queryByTestId } = renderTile(<WaterTile mode="show" glasses={8} goal={8} onAddGlass={jest.fn()} onPress={onPress} />);
+        expect(getByText('CompactCards:toDrink')).toBeTruthy();
+        expect(queryByTestId('water-tile-add')).toBeNull();
+        fireEvent.press(getByTestId('water-tile'));
+        expect(onPress).toHaveBeenCalledTimes(1);
+    });
+
     it('names today\'s stress', () => {
         expect(renderTile(<StressTile level={4} onChange={jest.fn()} onPress={jest.fn()} />).getByText('StressScale:level_4')).toBeTruthy();
     });

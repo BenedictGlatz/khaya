@@ -158,6 +158,15 @@ test('the water card is switched on in the settings and counts glasses on Start 
     await page.getByTestId('water-add').click();
     await expect(page.getByTestId('water-litres')).toHaveText('0.5 l');
     await expect.poll(async () => JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).toContain('"waterGlasses":2');
+
+    // Set to only show, the card says the goal and has nothing to tap; the glasses stay stored (#527).
+    await page.getByTestId('water-change-goal').click();
+    await page.getByTestId('water-mode-show').click();
+    await expect.poll(() => stored<string>(page, '@fit_fuel_setting_water_card_mode')).toBe('show');
+    await page.getByTestId('screen-settings-home').getByLabel('Back', { exact: true }).click();
+    await expect(page.getByTestId('water-litres')).toHaveText('2.0 l');
+    await expect(page.getByTestId('water-add')).toHaveCount(0);
+    expect(JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).toContain('"waterGlasses":2');
 });
 
 test('the water card fills up on a long press, and the sauna asks for more (#368, #433)', async ({ page }, testInfo) => {
