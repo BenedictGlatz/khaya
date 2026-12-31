@@ -3,9 +3,21 @@
  * into what storage saves, the derived price per kilo, and the numbering of
  * store sections.
  */
+import { MICRONUTRIENT_KEYS } from '@core/constants/micronutrients';
+import type { MicronutrientKey } from '@core/constants/micronutrients';
+import type { MicronutrientOrigin, Micronutrients } from '@core/calculations';
 import type { Ingredient, IngredientInput } from '@core/storage/types';
 
 const GRAMS_PER_KG = 1000;
+
+/** A vitamin's or mineral's field: its text, and whether Claude estimated it or the user typed it. */
+export interface MicronutrientField {
+    text: string;
+    origin: MicronutrientOrigin;
+}
+
+/** The fields of the vitamins and minerals; an empty one is missing, since its value is unknown. */
+export type MicronutrientFields = Partial<Record<MicronutrientKey, MicronutrientField>>;
 
 /** The form fields, exactly as typed. `storeSection` is '' for none. */
 export interface IngredientFormValues {
@@ -18,7 +30,11 @@ export interface IngredientFormValues {
     fatPer100g: string;
     pricePerPackage: string;
     storeSection: string;
+    micronutrients: MicronutrientFields;
 }
+
+/** The fields that hold a plain text. */
+export type IngredientTextField = Exclude<keyof IngredientFormValues, 'micronutrients'>;
 
 /** The form of a new ingredient. */
 export const EMPTY_INGREDIENT_FORM: IngredientFormValues = {
@@ -31,6 +47,31 @@ export const EMPTY_INGREDIENT_FORM: IngredientFormValues = {
     fatPer100g: '',
     pricePerPackage: '',
     storeSection: '',
+    micronutrients: {},
+};
+
+const toMicronutrientFields = (values: Micronutrients): MicronutrientFields => {
+    const fields: MicronutrientFields = {};
+    for (const key of MICRONUTRIENT_KEYS) {
+        const value = values[key];
+        if (value) fields[key] = { text: String(value.amount), origin: value.origin };
+    }
+    return fields;
+};
+
+/**
+ * The vitamin and mineral fields after the user typed into one: what they type is
+ * no estimate any more, and an emptied field is unknown again.
+ * @param fields - The fields so far
+ * @param key - The nutrient typed into
+ * @param text - The field's new text
+ * @returns The fields afterwards
+ */
+export const typeMicronutrient = (fields: MicronutrientFields, key: MicronutrientKey, text: string): MicronutrientFields => {
+    const next = { ...fields };
+    if (text.trim() === '') delete next[key];
+    else next[key] = { text, origin: 'typed' };
+    return next;
 };
 
 /**
@@ -48,6 +89,7 @@ export const toFormValues = (ingredient: Ingredient): IngredientFormValues => ({
     fatPer100g: String(ingredient.fatPer100g),
     pricePerPackage: String(ingredient.pricePerPackage),
     storeSection: ingredient.storeSection ?? '',
+    micronutrients: toMicronutrientFields(ingredient.micronutrients ?? {}),
 });
 
 /** The first field that blocks saving, in the order the form shows them. */
@@ -58,7 +100,8 @@ export type IngredientFormProblem =
     | 'invalidProtein'
     | 'invalidCarbs'
     | 'invalidFat'
-    | 'invalidPrice';
+    | 'invalidPrice'
+    | 'invalidMicronutrient';
 
 // A number as typed, with a comma or a point as decimal mark; NaN when it is none.
 const parseDecimal = (text: string): number => parseFloat(text.replace(',', '.'));
@@ -71,10 +114,22 @@ const isValidNumber = (text: string, mustBePositive: boolean): boolean => {
     return mustBePositive ? value > 0 : value >= 0;
 };
 
+// The vitamins and minerals to store, or null when a field holds no number of at least 0.
+const parseMicronutrientFields = (fields: MicronutrientFields): Micronutrients | null => {
+    const values: Micronutrients = {};
+    for (const key of MICRONUTRIENT_KEYS) {
+        const field = fields[key];
+        if (!field) continue;
+        if (!isValidNumber(field.text, false)) return null;
+        values[key] = { amount: parseDecimal(field.text), origin: field.origin };
+    }
+    return values;
+};
+
 /**
  * Validates the form and builds the ingredient to save. Package size and price
  * must be above 0; nutrition values must be filled in and not negative; the
- * stock may be left empty (0).
+ * stock may be left empty (0), and so may each vitamin and mineral (unknown).
  * @param values - The fields as typed
  * @returns The ingredient to save, or the first problem found
  */
@@ -89,6 +144,8 @@ export const validateIngredientForm = (
     if (!isValidNumber(values.carbsPer100g, false)) return { problem: 'invalidCarbs' };
     if (!isValidNumber(values.fatPer100g, false)) return { problem: 'invalidFat' };
     if (!isValidNumber(values.pricePerPackage, true)) return { problem: 'invalidPrice' };
+    const micronutrients = parseMicronutrientFields(values.micronutrients);
+    if (!micronutrients) return { problem: 'invalidMicronutrient' };
 
     return {
         ingredient: {
@@ -101,6 +158,7 @@ export const validateIngredientForm = (
             fatPer100g: parseDecimal(values.fatPer100g),
             pricePerPackage: parseDecimal(values.pricePerPackage),
             storeSection: values.storeSection || null,
+            micronutrients,
         },
     };
 };

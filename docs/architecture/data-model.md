@@ -39,6 +39,7 @@ erDiagram
         real grams_per_package
         real grams_in_stock
         text store_section
+        text micronutrients_json "vitamins and minerals per 100 g, ADR 0076"
     }
     dishes {
         int id PK
@@ -91,6 +92,10 @@ it (`eaten_json`, `eaten` on the web, [ADR 0055](../adr/0055-eaten-meals-keep-wh
 grams per portion) and `oneOff` (`{ name, calories, protein, carbs, fat }`, no `dishId`). A week
 preset keeps its meals the same way: a bare dish id for one plain portion, otherwise an object with
 `dishId`, `servingsEaten`, `tuning` or `oneOff`.
+
+An ingredient's `micronutrients_json` (`micronutrients` on the web and in the cloud) holds an `amount` per 100 g and its `origin`,
+`estimate` or `typed`, for each nutrient of `@core/constants/micronutrients` that is known. One that is missing is unknown, never 0
+([ADR 0076](../adr/0076-vitamins-and-minerals-as-marked-estimates.md)). An update that leaves the field out keeps what is stored.
 
 Tables with no relations: `weight_history` (with each weigh-in's `source`, typed in or Apple
 Health, and the day's body fat with where it came from, `body_fat` and `body_fat_source`,

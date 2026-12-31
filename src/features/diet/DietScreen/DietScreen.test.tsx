@@ -123,6 +123,18 @@ describe('DietScreen', () => {
         });
     });
 
+    it('opens the vitamins and minerals from the target card, by the figures or the line below them', async () => {
+        const { getByTestId, queryByTestId, findByTestId } = renderScreen();
+        await waitFor(() => expect(loadAllDishes).toHaveBeenCalled());
+        expect(queryByTestId('micronutrient-sheet')).toBeNull();
+        fireEvent.press(getByTestId('planner-calories'));
+        expect(await findByTestId('micronutrient-sheet')).toBeTruthy();
+        fireEvent.press(getByTestId('micronutrient-sheet-close'));
+        await waitFor(() => expect(queryByTestId('micronutrient-sheet')).toBeNull());
+        fireEvent.press(getByTestId('planner-micronutrients'));
+        expect(await findByTestId('micronutrient-sheet')).toBeTruthy();
+    });
+
     it('opens the preset sheet', async () => {
         const { getByLabelText, findByText } = renderScreen();
         await waitFor(() => expect(loadAllDishes).toHaveBeenCalled());

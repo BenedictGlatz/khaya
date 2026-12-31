@@ -118,7 +118,7 @@ describe('/api/mcp', () => {
         expect((result?.tools as { name: string }[]).map(tool => tool.name)).toEqual([
             'get_planning_notes', 'update_planning_notes', 'get_targets', 'check_plan_targets', 'get_planner_weeks', 'list_dishes', 'list_ingredients', 'get_week_plan', 'list_presets',
             'set_meal', 'clear_meal', 'tune_meal', 'add_one_off_meal', 'make_dish_from_one_off', 'add_dish', 'update_dish', 'delete_dishes', 'add_ingredient', 'update_ingredient',
-            'delete_ingredients',
+            'set_ingredient_micronutrients', 'delete_ingredients',
             'save_preset', 'apply_preset', 'delete_preset', 'check_meal', 'set_meal_prep', 'get_weight_history', 'set_phase', 'set_refeed_days', 'list_store_sections', 'set_ingredient_sections', 'update_store_sections',
             'get_shopping_list', 'get_dish_image_style', 'set_dish_image', 'clear_dish_image',
             'get_training_plans', 'list_exercises', 'save_training_plan', 'delete_training_plan', 'get_workouts',
