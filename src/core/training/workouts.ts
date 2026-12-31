@@ -1,4 +1,5 @@
 import { toLocalISODate } from '@core/utils/dates';
+import { proposeSets } from './proposals';
 import { createTrainingId } from './splits';
 import { isTimed, toMinutes } from './sports';
 import type { Effort, LoggedExercise, LoggedSet, Measure, TrainingDay, Workout } from './types';
@@ -32,7 +33,7 @@ export const lastSetsOf = (history: readonly Workout[], exerciseId: string): Log
 /**
  * A workout of a training day, its sets filled in as they were last time and waiting to be confirmed. A set
  * that is new takes over the last one's weight; an exercise never trained has the planned reps and no weight. One by
- * time has the planned time.
+ * time has the planned time. An exercise with a progression has what that proposes, with the reason.
  * @param day - The day as planned
  * @param history - Every workout, the oldest first
  * @param infoOf - The name and rest of a planned exercise
@@ -62,6 +63,7 @@ export const startWorkout = (
             const timed = measure === 'rounds' || measure === 'holds' ? measure : 'minutes';
             return { ...base, measure: timed, sets: perSide(Array.from({ length: entry.sets }, () => ({ kg: null, reps: 0, seconds, at: null }))) };
         }
+        const proposal = proposeSets(entry, history, toLocalISODate(now));
         // Both sides of last time stand for one set.
         const last = lastSetsOf(history, entry.exerciseId).filter(set => !isTimed(set) && set.side !== 'right');
         const fill = (count: number, isDrop: boolean): LoggedSet[] => {
@@ -71,7 +73,8 @@ export const startWorkout = (
                 return { kg: same?.kg ?? null, reps: same?.reps ?? entry.reps, at: null, ...(isDrop ? { drop: true as const } : {}) };
             });
         };
-        return { ...base, sets: perSide([...fill(entry.sets, false), ...fill(entry.drops, true)]) };
+        const working = proposal?.sets ?? fill(entry.sets, false);
+        return { ...base, ...(proposal ? { reason: proposal.reason } : {}), sets: perSide([...working, ...fill(entry.drops, true)]) };
     }),
 });
 

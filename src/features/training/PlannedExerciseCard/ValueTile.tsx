@@ -1,7 +1,8 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported (ADR 0009). */
-import React from 'react';
+import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { parseAmount } from '@core/utils/amounts';
 import HapticTap, { withTapFeedback } from '@shared/HapticTap';
 import { MinusIcon, PlusIcon } from '@shared/icons';
 import { useTheme } from '@theme/ThemeContext';
@@ -19,8 +20,10 @@ export interface ValueTileProps {
     canMore: boolean;
     lessLabel: string;
     moreLabel: string;
-    /** Lets the value be typed too, for one far from where − and + start; called with the digits. */
+    /** Lets the value be typed too, for one far from where − and + start; called with the number, 0 for an empty field. */
     onType?: (value: number) => void;
+    /** Whether a typed value may have decimals. */
+    isDecimal?: boolean;
     testID: string;
 }
 
@@ -29,9 +32,20 @@ export interface ValueTileProps {
  * @param props - Component props, see {@link ValueTileProps}
  * @returns The tile
  */
-const ValueTile = ({ label, value, onLess, onMore, canLess, canMore, lessLabel, moreLabel, onType, testID }: ValueTileProps): ReactElement => {
+const ValueTile = ({ label, value, onLess, onMore, canLess, canMore, lessLabel, moreLabel, onType, isDecimal = false, testID }: ValueTileProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
+    // "62," while typing still means 62; a value changed elsewhere replaces what was typed.
+    const [text, setText] = useState(value);
+    if ((parseAmount(text) ?? 0) !== (parseAmount(value) ?? 0)) setText(value);
+    const type = (typed: string): void => {
+        if (!isDecimal) return onType?.(Number(typed.replace(/\D/g, '')));
+        const kept = typed.replace(/[^\d.,]/g, '');
+        const amount = parseAmount(kept);
+        if (amount === null && kept !== '') return;
+        setText(kept);
+        onType?.(amount ?? 0);
+    };
     const button = (isMore: boolean, can: boolean, accessibilityLabel: string, onPress: () => void): ReactElement => {
         const Icon = isMore ? PlusIcon : MinusIcon;
         // Not `disabled`: switched off under the finger, a browser would miss it lifting (see IconButton).
@@ -50,9 +64,11 @@ const ValueTile = ({ label, value, onLess, onMore, canLess, canMore, lessLabel, 
                 {onType ? (
                     <TextInput
                         style={[styles.value, styles.input]}
-                        value={value}
-                        onChangeText={text => onType(Number(text.replace(/\D/g, '')))}
-                        keyboardType="number-pad"
+                        value={isDecimal ? text : value}
+                        onChangeText={type}
+                        keyboardType={isDecimal ? 'decimal-pad' : 'number-pad'}
+                        placeholder="–"
+                        placeholderTextColor={colors.textMuted}
                         selectTextOnFocus
                         accessibilityLabel={label}
                         testID={testID}

@@ -18,6 +18,7 @@ import PopupMenu, { useMenuAnchor } from '../PopupMenu';
 import type { MenuEntry } from '../PopupMenu';
 import TimerButton from '../TimerButton';
 import { ChartIcon, MoreIcon, RoundsDoneIcon } from '../TrainingIcons';
+import { useProgressionWords } from '../useProgressionWords';
 import { useTrainingWords } from '../useTrainingWords';
 import { FIELD_ROWS } from './columns';
 import SetField from './SetField';
@@ -67,6 +68,7 @@ const WorkoutExerciseCard = ({
     const styles = createStyles(colors, isDarkMode);
     const { t } = useTranslations(strings);
     const words = useTrainingWords();
+    const why = useProgressionWords();
     const menu = useMenuAnchor();
     const { exerciseId, name, sets, measure = 'sets' } = exercise;
     const isOpen = setToDo(sets) >= 0;
@@ -107,6 +109,7 @@ const WorkoutExerciseCard = ({
             </View>
             {set ? (
                 <View style={styles.inside}>
+                    {exercise.reason ? <Text style={styles.reason} testID={`${testID}-reason`}>{why.reason(exercise.reason)}</Text> : null}
                     {FIELD_ROWS[measure].map((row, place) => (
                         <View key={place} style={styles.fields}>
                             {row.map(column => <SetField key={column.key} column={column} set={set} onChange={change => onChangeSet(index, change)} testID={`${testID}-${column.key}`} />)}
@@ -133,6 +136,7 @@ const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.cr
     texts: { flex: 1 },
     name: { ...TEXT.meal, color: colors.text },
     detail: { ...TEXT.label, fontSize: 15, lineHeight: 20, color: colors.textSecondary },
+    reason: { ...TEXT.secondary, color: colors.text },
     inside: { gap: 12, paddingLeft: 4, paddingTop: 4 },
     effort: { gap: 6, paddingTop: 2 },
     effortLabel: { ...TEXT.label, color: colors.textSecondary },

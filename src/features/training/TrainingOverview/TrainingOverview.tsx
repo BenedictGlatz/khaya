@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { playSound } from '@core/sound';
-import { aimsOf, biggestGain, calendarDay, statusOfSets, weekDates, weeklySets } from '@core/training';
+import { aimsOf, biggestGain, calendarDay, statusOfSets, weekDates, weeklySets, withEachExercise } from '@core/training';
 import type { TrainingDay, TrainingSplit } from '@core/training';
 import { confirmAlert } from '@core/utils/confirmAlert';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
@@ -12,6 +12,7 @@ import Card from '@shared/Card';
 import { useToday } from '@shared/useToday';
 import { useTranslations } from '@i18n/useTranslations';
 import PopupMenu, { useMenuAnchor } from '../PopupMenu';
+import ProgressionNotes from '../ProgressionNotes';
 import { WeekCard } from '../TrainingCalendar';
 import TrainingTree, { treeRows, useNewDay } from '../TrainingTree';
 import type { TreeRow } from '../TrainingTree';
@@ -93,6 +94,14 @@ const TrainingOverview = ({ training, split, orWarn, onStart, onContinue, onOpen
     return (
         <>
             {isElsewhere ? <Button title={t('continue', { name: openWorkout.dayName })} onPress={onContinue} testID="training-continue" /> : null}
+            <ProgressionNotes
+                split={split}
+                exerciseById={training.exerciseById}
+                workouts={workouts}
+                today={today}
+                onChangeAll={to => { void orWarn(training.changePlan(plan => withEachExercise(plan, to))); }}
+                onOpenDay={onOpenDay}
+            />
             <View ref={ref} collapsable={false}>
                 {isNewDay === null ? (
                     // As high as the tree, for the moment in which the last day seen is looked up.
