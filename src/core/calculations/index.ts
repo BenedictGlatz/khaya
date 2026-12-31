@@ -19,3 +19,4 @@ export * from './weightForecast';
 export * from './caffeine';
 export * from './refeed';
 export * from './micronutrients';
+export * from './sugarFibre';

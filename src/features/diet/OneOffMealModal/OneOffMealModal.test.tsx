@@ -20,6 +20,16 @@ describe('OneOffMealModal', () => {
         expect(onSave).toHaveBeenCalledWith({ name: 'Döner', calories: 700, protein: 0, carbs: 0, fat: 0 });
     });
 
+    it('keeps sugar that was typed and leaves the fibre unknown', () => {
+        const onSave = jest.fn();
+        const { getByTestId } = renderModal(onSave);
+        fireEvent.changeText(getByTestId('one-off-name'), 'Cake');
+        fireEvent.changeText(getByTestId('one-off-calories'), '400');
+        fireEvent.changeText(getByTestId('one-off-sugar'), '32,5');
+        fireEvent.press(getByTestId('one-off-save'));
+        expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ sugarFibre: { sugar: { amount: 32.5, origin: 'typed' } } }));
+    });
+
     it('closes without saving on Cancel', () => {
         const onSave = jest.fn();
         const onClose = jest.fn();

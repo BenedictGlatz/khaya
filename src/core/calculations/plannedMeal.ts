@@ -10,6 +10,7 @@
 import { GRAMS_PER_KG, GRAMS_PER_100G } from '@core/constants';
 import { mealEntryNutrition, normalizeServings } from './mealNutrition';
 import type { DishTotals, Nutrition } from './mealNutrition';
+import type { SugarFibre, SugarFibreAmounts } from './sugarFibre';
 
 /**
  * Grams in ONE portion that differ from the dish, by ingredient id (a JSON
@@ -25,11 +26,15 @@ export interface OneOffMeal {
     protein: number;
     carbs: number;
     fat: number;
+    /** Sugar and fibre in one portion (#567); one that is missing is unknown, not 0. */
+    sugarFibre?: SugarFibre;
 }
 
 /** What an eaten meal of a dish was when it was ticked off (ADR 0055): the dish's name, and one portion's worth. */
 export interface EatenMeal extends Nutrition {
     name: string;
+    /** Its sugar and fibre then (#567); absent when nothing was known, as for meals eaten before the app kept them. */
+    sugarFibre?: SugarFibreAmounts;
 }
 
 /** One line of a recipe: an ingredient and its grams. */
@@ -46,6 +51,7 @@ export interface IngredientValues {
     carbsPer100g: number;
     fatPer100g: number;
     pricePerKg: number;
+    sugarFibre?: SugarFibre;
 }
 
 /** A dish as these functions need it: its whole-recipe totals and lines. */

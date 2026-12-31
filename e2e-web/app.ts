@@ -8,6 +8,9 @@
 import { expect } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 
+/** Sugar and fibre in g, each typed or estimated (#567). */
+export type StoredSugarFibre = Partial<Record<'sugar' | 'fibre', { amount: number; origin: 'typed' | 'estimate' }>>;
+
 /** An ingredient as the web backend stores it. */
 export interface StoredIngredient {
     id: number;
@@ -22,6 +25,7 @@ export interface StoredIngredient {
     gramsInStock: number;
     /** The store section's number, as text ('1', '2', …), or null for none. */
     storeSection: string | null;
+    sugarFibre?: StoredSugarFibre;
     createdAt: string;
     updatedAt: string;
 }
@@ -51,7 +55,7 @@ export interface StoredMeal {
     servingsEaten: number;
     consumedAt: string | null;
     tuning?: Record<string, number>;
-    oneOff?: { name: string; calories: number; protein: number; carbs: number; fat: number };
+    oneOff?: { name: string; calories: number; protein: number; carbs: number; fat: number; sugarFibre?: StoredSugarFibre };
     freshlyCooked?: true;
 }
 

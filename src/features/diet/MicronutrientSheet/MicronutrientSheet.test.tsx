@@ -23,9 +23,11 @@ const ingredients = [
 const dishes = [dish(1, 1, 100), dish(2, 2, 1)];
 const full: DayMealPlan = { lunch: [meal(1), meal(null)], supplements: [meal(2)] };
 
-const renderSheet = (week: DayMealPlan[], day: DayMealPlan) => render(
+const targets = { calories: 2000, protein: 120, carbs: 130, fat: 60 };
+const renderSheet = (week: DayMealPlan[], day: DayMealPlan, { age = 30, foods = ingredients } = {}) => render(
     <ThemeProvider>
-        <MicronutrientSheet visible week={week} day={day} dishes={dishes} ingredients={ingredients} person={{ gender: 'M', age: 30 }} onClose={jest.fn()} />
+        <MicronutrientSheet visible week={week} day={day} dishes={dishes} ingredients={foods}
+            weekTargets={week.map(() => targets)} dayTargets={targets} person={{ gender: 'M', age }} onClose={jest.fn()} />
     </ThemeProvider>,
 );
 
@@ -57,5 +59,30 @@ describe('MicronutrientSheet', () => {
         fireEvent.press(getByTestId('micronutrients-day'));
         expect(getByText('MicronutrientSheet:nothingPlanned')).toBeTruthy();
         expect(queryByTestId('micronutrient-iron')).toBeNull();
+    });
+
+    // One dish of 100 g a day, with that much sugar.
+    const sweet = (sugar: number) => ({ foods: [{ ...ingredient(1), sugarFibre: { sugar: { amount: sugar, origin: 'typed' as const } } }] });
+    const lunch: DayMealPlan = { lunch: [meal(1)] };
+
+    it('holds sugar against its limit, and says what is above it (#567)', () => {
+        const below = renderSheet([lunch], {}, sweet(90));
+        expect(below.getByText('MicronutrientSheet:amountAtMost')).toBeTruthy();
+        expect(below.queryByText('MicronutrientSheet:sugarOver')).toBeNull();
+        below.unmount();
+        expect(renderSheet([lunch], {}, sweet(95)).getByText('MicronutrientSheet:sugarOver')).toBeTruthy();
+    });
+
+    it('shows unknown fibre as unknown, without a bar, and names meals that miss from the sugar', () => {
+        const { getByTestId, queryByTestId } = renderSheet([{ lunch: [meal(1), meal(2)] }], {}, sweet(10));
+        expect(within(getByTestId('nutrient-fibre')).getByText('MicronutrientSheet:unknown')).toBeTruthy();
+        expect(queryByTestId('nutrient-bar-fibre')).toBeNull();
+        expect(within(getByTestId('nutrient-sugar')).getByText('MicronutrientSheet:mealsWithoutValue')).toBeTruthy();
+    });
+
+    it('compares nothing for a minor', () => {
+        const { getByTestId, queryByTestId } = renderSheet([lunch], {}, { age: 16, ...sweet(95) });
+        expect(within(getByTestId('nutrient-sugar')).getByText('MicronutrientSheet:amount')).toBeTruthy();
+        expect(queryByTestId('nutrient-bar-sugar')).toBeNull();
     });
 });

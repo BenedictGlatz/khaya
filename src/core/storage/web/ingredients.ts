@@ -95,6 +95,7 @@ export const updateIngredientInDB = async (id: number, ingredient: IngredientInp
             ...ingredient,
             // Values that were not passed stay as they are, as on native.
             micronutrients: ingredient.micronutrients ?? current.micronutrients,
+            sugarFibre: ingredient.sugarFibre ?? current.sugarFibre,
             pricePerKg,
             updatedAt: new Date().toISOString(),
         };

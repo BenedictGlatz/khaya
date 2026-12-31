@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Sugar and fibre: an ingredient can hold both per 100 g, next to its macros, and so can a one-off meal. Leave empty what you don't know: it counts as unknown and not as 0. Claude can estimate them; estimates are marked, and what you typed stays (#567).
+- Planner: a tap on the calories or macros now shows sugar and fibre above the vitamins and minerals. Sugar stands against an upper limit, 90 g at 2,000 kcal, which follows your calorie target; fibre against a minimum of 30 g. The app says when meals have no value yet. A meal ticked off keeps its sugar and fibre (#567).
+- Claude sees sugar and fibre of dishes, planned meals and days, and can set them for ingredients and one-off meals (#567).
 - Start: an optional card for your sleep, large or compact. It shows how long last night was and from when to when, the last seven nights, and how far your times lie from their own average. Enter or change a night with two times, or let an iOS Shortcut send them from Apple Health; a night you typed counts first. Settings → Cloud & Apple Health says how to set it up (#530).
 - Training plan: each exercise can have a *progression*. *Reps, then weight* proposes more weight once every set reached the top of a range of reps. The *percent cycle* raises the weight every week as a share of your calculation max, with a deload week at the end. The workout is filled in with it and says why; everything can still be changed (#529).
 - Training: after a percent cycle the app suggests a new calculation max from your best set, to take or leave. When an exercise has not improved for three workouts, it offers a lighter week (#529).

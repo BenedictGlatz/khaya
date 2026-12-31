@@ -9,6 +9,7 @@ import { eatenMealOf, isSameTuning, normalizeServings, plannedMealNutrition, rec
 import type { MealTuning, Nutrition, OneOffMeal } from '@core/calculations';
 import type { Dish, Ingredient } from '@core/storage/types';
 import { isOneOff, loadDishes, loadIngredients, slotEntries, tuningOf } from './readTools';
+import { sugarFibreArgument } from './sugarFibre';
 import { ToolInputError, dateArgument, numberArgument, objectListArgument, slotArgument, textArgument } from './toolInput';
 import type { ToolArguments } from './toolInput';
 import { DATE, INGREDIENT_LINES, SLOT } from './toolSchemas';
@@ -147,6 +148,7 @@ const oneOffArgument = (args: ToolArguments): OneOffMeal => ({
     protein: numberArgument(args, 'protein', { min: 0, max: MAX_ONE_OFF_MACRO_GRAMS }),
     carbs: numberArgument(args, 'carbs', { min: 0, max: MAX_ONE_OFF_MACRO_GRAMS }),
     fat: numberArgument(args, 'fat', { min: 0, max: MAX_ONE_OFF_MACRO_GRAMS }),
+    ...sugarFibreArgument(args, MAX_ONE_OFF_MACRO_GRAMS),
 });
 
 /**
@@ -154,7 +156,7 @@ const oneOffArgument = (args: ToolArguments): OneOffMeal => ({
  * per portion, for instance estimated from a photo or a description.
  * @param context - Who is asking
  * @param args - `date`, `slot`, `name`, per portion `calories`, `protein`, `carbs`, `fat`,
- * optionally `servings` and `replace` (instead of the slot's meals)
+ * optionally `sugar`, `fibre`, `servings` and `replace` (instead of the slot's meals)
  * @returns The new entry
  */
 export const addOneOffMeal = async (context: ToolContext, args: ToolArguments): Promise<unknown> => {
@@ -274,6 +276,8 @@ export const MEAL_TOOLS: readonly Tool[] = [
                 protein: PER_PORTION('Grams of protein', MAX_ONE_OFF_MACRO_GRAMS),
                 carbs: PER_PORTION('Grams of carbs', MAX_ONE_OFF_MACRO_GRAMS),
                 fat: PER_PORTION('Grams of fat', MAX_ONE_OFF_MACRO_GRAMS),
+                sugar: { ...PER_PORTION('', MAX_ONE_OFF_MACRO_GRAMS), description: 'Grams of all sugar in one portion, a part of the carbs. Leave out if unknown.' },
+                fibre: { ...PER_PORTION('', MAX_ONE_OFF_MACRO_GRAMS), description: 'Grams of fibre in one portion. Leave out if unknown.' },
                 servings: { type: 'number', minimum: 0.1, default: 1, description: 'Portions eaten (steps of 0.1).' },
                 replace: { type: 'boolean', default: false, description: 'Remove the meals the slot held so far.' },
             },

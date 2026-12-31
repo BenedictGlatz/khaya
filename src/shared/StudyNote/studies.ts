@@ -59,6 +59,12 @@ const LUNDBERG: StudySource = { name: 'Lundberg et al. 2022', url: 'https://pmc.
 const MARKOV: StudySource = { name: 'Markov et al. 2022', url: 'https://pubmed.ncbi.nlm.nih.gov/34878640/' };
 const CDC: StudySource = { name: 'CDC', url: 'https://www.cdc.gov/physical-activity-basics/measuring/' };
 
+// Sugar and fibre (ADR 0079): no studies but the figures the app compares with. The WHO's limit is for free sugars, which no label states.
+const EU_LABELS: StudySource = { name: 'EU 1169/2011', url: 'https://www.legislation.gov.uk/eur/2011/1169/annex/XIII' };
+const WHO_SUGARS: StudySource = { name: 'WHO 2015', url: 'https://www.ncbi.nlm.nih.gov/books/NBK285538/' };
+const DGE_FIBRE: StudySource = { name: 'DGE 2021', url: 'https://www.dge.de/fileadmin/dok/gesunde-ernaehrung/faq/DGE-FAQ-Ballaststoffe-2021.pdf' };
+const DGE_FIBRE_LIMIT: StudySource = { name: 'DGE 2026', url: 'https://www.dge.de/fileadmin/dok/wissenschaft/referenzwerte/Erratum_Referenzwerte_1_2026.pdf' };
+
 /**
  * What each study note rests on; its text is in StudyNote.i18n.ts under the same key. Only figures
  * read in the source itself or its abstract go into a text.
@@ -75,6 +81,8 @@ export const STUDY_SOURCES = {
     caffeineHalfLife: [IOM, PILL],
     caffeineBedtime: [GARDINER],
     coffeeAndTea: [LOFTFIELD, INOUE_CHOI, DING, ZHANG],
+    sugar: [EU_LABELS, WHO_SUGARS],
+    fibre: [DGE_FIBRE, DGE_FIBRE_LIMIT],
     steps: [DING_STEPS, PALUCH, KELLY, TUDOR_LOCKE, COMPENDIUM],
     rest: [SENNA, SINGER],
     enduranceAndStrength: [WHO_ACTIVITY, MOMMA, COLEMAN],

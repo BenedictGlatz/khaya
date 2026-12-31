@@ -77,7 +77,7 @@ export const TOOLS: readonly Tool[] = withTargetChecks([
         name: 'list_dishes',
         title: 'List dishes',
         description: 'Every dish the user has saved: its id, name, how many portions the recipe yields, what one '
-            + 'portion holds (kcal, protein, carbs, fat) and its ingredients with grams. Meals are planned with these ids. '
+            + 'portion holds (kcal, protein, carbs, fat, and sugar and fibre where known) and its ingredients with grams. Meals are planned with these ids. '
             + 'usualSlots says how often the user planned it for breakfast, lunch, dinner, a snack or as supplements over the last 8 weeks '
             + 'and the next 2, lastPlanned the latest day (both null: not planned lately). Plan dishes in the meals the user '
             + 'usually has them in, and vary what was planned recently.',
@@ -90,7 +90,7 @@ export const TOOLS: readonly Tool[] = withTargetChecks([
         name: 'get_week_plan',
         title: 'Planned meals',
         description: 'The meals planned for some days in a row, by slot, each with its portions, nutrition and whether '
-            + 'it was eaten, plus each day\'s totals. `slots` is the order the user\'s planner shows the day in, empty snacks included. A dish with `tuning` was adjusted for that meal: those ingredients '
+            + 'it was eaten, plus each day\'s totals. `sugar` and `fibre` are left out where unknown, and `incomplete` where a part has no value. `slots` is the order the user\'s planner shows the day in, empty snacks included. A dish with `tuning` was adjusted for that meal: those ingredients '
             + 'have their own grams per portion (0: left out), the rest is as in the dish. A meal with `oneOff` has no dish, '
             + 'only its name and nutrition. mealPreps: dishes cooked once for several days, with what to cook on cookOn.',
         inputSchema: {
@@ -231,7 +231,7 @@ export const TOOLS: readonly Tool[] = withTargetChecks([
         name: 'add_ingredient',
         title: 'Add an ingredient',
         description: 'Saves a new ingredient with what 100 g hold, for example read from a photo of a nutrition label '
-            + 'or from a reliable source; convert per-portion values to 100 g. Refuses a name that already exists. '
+            + 'or from a reliable source; convert per-portion values to 100 g. Give sugar and fibre too when known. Refuses a name that already exists. '
             + 'Returns the new ingredient id, ready for add_dish.',
         inputSchema: {
             type: 'object',
@@ -241,6 +241,8 @@ export const TOOLS: readonly Tool[] = withTargetChecks([
                 protein: GRAMS_PER_100G('protein'),
                 carbs: GRAMS_PER_100G('carbohydrates'),
                 fat: GRAMS_PER_100G('fat'),
+                sugar: { type: 'number', minimum: 0, maximum: 100, description: 'Grams of all sugar in 100 g, a part of the carbs. Leave out if unknown.' },
+                fibre: { type: 'number', minimum: 0, maximum: 100, description: 'Grams of fibre in 100 g. Leave out if unknown.' },
                 gramsPerPackage: { type: 'number', minimum: 1, default: 1000, description: 'Grams in one package, for the shopping list.' },
                 pricePerPackage: { type: 'number', minimum: 0, default: 0, description: 'Price of one package in euros, if known.' },
             },
@@ -254,7 +256,7 @@ export const TOOLS: readonly Tool[] = withTargetChecks([
         name: 'update_ingredient',
         title: 'Change an ingredient',
         description: 'Corrects a saved ingredient: any of its name, values per 100 g, package size and price; what is '
-            + 'left out stays. Every dish using it gets its nutrition worked out again, so planned meals show the '
+            + 'left out stays (sugar and fibre: set_ingredient_micronutrients). Every dish using it gets its nutrition worked out again, so planned meals show the '
             + 'corrected values. Returns the dishes that changed.',
         inputSchema: {
             type: 'object',

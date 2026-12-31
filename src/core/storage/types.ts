@@ -8,7 +8,7 @@
  * never SQLite rows; the M4 sync layer and the M5 MCP server reuse them.
  */
 import type {
-    ActivityHours, DayTargets, MealTuning, Nutrition, OneOffMeal, PlannedDishPortions, PresetMeal, ProfileSettings, RawProfileSettings,
+    ActivityHours, DayTargets, EatenMeal, MealTuning, Nutrition, OneOffMeal, PlannedDishPortions, PresetMeal, ProfileSettings, RawProfileSettings,
 } from '@core/calculations';
 import type { Ingredient, IngredientInput, StockUpdate } from './ingredientTypes';
 
@@ -188,6 +188,8 @@ export interface MealPlanEntry extends Nutrition {
     tuning?: MealTuning;
     /** The meal's own values when it has no dish (ADR 0019). */
     oneOff?: OneOffMeal;
+    /** What an eaten meal of a dish was when it was ticked off (ADR 0055); absent while the dish counts. */
+    eaten?: EatenMeal;
     /** Portions this entry represents; may be fractional. */
     servingsEaten: number;
     /** When the meal was checked off, or null while it is only planned. */

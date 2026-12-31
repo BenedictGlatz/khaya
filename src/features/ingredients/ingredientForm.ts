@@ -5,12 +5,14 @@
  */
 import { MICRONUTRIENT_KEYS } from '@core/constants/micronutrients';
 import type { MicronutrientKey } from '@core/constants/micronutrients';
-import type { MicronutrientOrigin, Micronutrients } from '@core/calculations';
+import { SUGAR_FIBRE_KEYS } from '@core/constants/sugarFibre';
+import type { SugarFibreKey } from '@core/constants/sugarFibre';
+import type { MicronutrientOrigin, MicronutrientValue } from '@core/calculations';
 import type { Ingredient, IngredientInput } from '@core/storage/types';
 
 const GRAMS_PER_KG = 1000;
 
-/** A vitamin's or mineral's field: its text, and whether Claude estimated it or the user typed it. */
+/** The field of a vitamin, a mineral, sugar or fibre: its text, and whether Claude estimated it or the user typed it. */
 export interface MicronutrientField {
     text: string;
     origin: MicronutrientOrigin;
@@ -18,6 +20,9 @@ export interface MicronutrientField {
 
 /** The fields of the vitamins and minerals; an empty one is missing, since its value is unknown. */
 export type MicronutrientFields = Partial<Record<MicronutrientKey, MicronutrientField>>;
+
+/** The fields of sugar and fibre, in the same way (#567). */
+export type SugarFibreFields = Partial<Record<SugarFibreKey, MicronutrientField>>;
 
 /** The form fields, exactly as typed. `storeSection` is '' for none. */
 export interface IngredientFormValues {
@@ -31,10 +36,11 @@ export interface IngredientFormValues {
     pricePerPackage: string;
     storeSection: string;
     micronutrients: MicronutrientFields;
+    sugarFibre: SugarFibreFields;
 }
 
 /** The fields that hold a plain text. */
-export type IngredientTextField = Exclude<keyof IngredientFormValues, 'micronutrients'>;
+export type IngredientTextField = Exclude<keyof IngredientFormValues, 'micronutrients' | 'sugarFibre'>;
 
 /** The form of a new ingredient. */
 export const EMPTY_INGREDIENT_FORM: IngredientFormValues = {
@@ -48,11 +54,15 @@ export const EMPTY_INGREDIENT_FORM: IngredientFormValues = {
     pricePerPackage: '',
     storeSection: '',
     micronutrients: {},
+    sugarFibre: {},
 };
 
-const toMicronutrientFields = (values: Micronutrients): MicronutrientFields => {
-    const fields: MicronutrientFields = {};
-    for (const key of MICRONUTRIENT_KEYS) {
+const toNutrientFields = <Key extends string>(
+    values: Partial<Record<Key, MicronutrientValue>>,
+    keys: readonly Key[],
+): Partial<Record<Key, MicronutrientField>> => {
+    const fields: Partial<Record<Key, MicronutrientField>> = {};
+    for (const key of keys) {
         const value = values[key];
         if (value) fields[key] = { text: String(value.amount), origin: value.origin };
     }
@@ -60,14 +70,18 @@ const toMicronutrientFields = (values: Micronutrients): MicronutrientFields => {
 };
 
 /**
- * The vitamin and mineral fields after the user typed into one: what they type is
+ * The vitamin and mineral fields, or those of sugar and fibre, after the user typed into one: what they type is
  * no estimate any more, and an emptied field is unknown again.
  * @param fields - The fields so far
  * @param key - The nutrient typed into
  * @param text - The field's new text
  * @returns The fields afterwards
  */
-export const typeMicronutrient = (fields: MicronutrientFields, key: MicronutrientKey, text: string): MicronutrientFields => {
+export const typeNutrient = <Key extends string>(
+    fields: Partial<Record<Key, MicronutrientField>>,
+    key: Key,
+    text: string,
+): Partial<Record<Key, MicronutrientField>> => {
     const next = { ...fields };
     if (text.trim() === '') delete next[key];
     else next[key] = { text, origin: 'typed' };
@@ -89,7 +103,8 @@ export const toFormValues = (ingredient: Ingredient): IngredientFormValues => ({
     fatPer100g: String(ingredient.fatPer100g),
     pricePerPackage: String(ingredient.pricePerPackage),
     storeSection: ingredient.storeSection ?? '',
-    micronutrients: toMicronutrientFields(ingredient.micronutrients ?? {}),
+    micronutrients: toNutrientFields(ingredient.micronutrients ?? {}, MICRONUTRIENT_KEYS),
+    sugarFibre: toNutrientFields(ingredient.sugarFibre ?? {}, SUGAR_FIBRE_KEYS),
 });
 
 /** The first field that blocks saving, in the order the form shows them. */
@@ -100,6 +115,7 @@ export type IngredientFormProblem =
     | 'invalidProtein'
     | 'invalidCarbs'
     | 'invalidFat'
+    | 'invalidSugarFibre'
     | 'invalidPrice'
     | 'invalidMicronutrient';
 
@@ -114,10 +130,13 @@ const isValidNumber = (text: string, mustBePositive: boolean): boolean => {
     return mustBePositive ? value > 0 : value >= 0;
 };
 
-// The vitamins and minerals to store, or null when a field holds no number of at least 0.
-const parseMicronutrientFields = (fields: MicronutrientFields): Micronutrients | null => {
-    const values: Micronutrients = {};
-    for (const key of MICRONUTRIENT_KEYS) {
+// The values of some nutrients to store, or null when a field holds no number of at least 0.
+const parseNutrientFields = <Key extends string>(
+    fields: Partial<Record<Key, MicronutrientField>>,
+    keys: readonly Key[],
+): Partial<Record<Key, MicronutrientValue>> | null => {
+    const values: Partial<Record<Key, MicronutrientValue>> = {};
+    for (const key of keys) {
         const field = fields[key];
         if (!field) continue;
         if (!isValidNumber(field.text, false)) return null;
@@ -129,7 +148,7 @@ const parseMicronutrientFields = (fields: MicronutrientFields): Micronutrients |
 /**
  * Validates the form and builds the ingredient to save. Package size and price
  * must be above 0; nutrition values must be filled in and not negative; the
- * stock may be left empty (0), and so may each vitamin and mineral (unknown).
+ * stock may be left empty (0), and so may sugar, fibre and each vitamin and mineral (unknown).
  * @param values - The fields as typed
  * @returns The ingredient to save, or the first problem found
  */
@@ -143,8 +162,10 @@ export const validateIngredientForm = (
     if (!isValidNumber(values.proteinPer100g, false)) return { problem: 'invalidProtein' };
     if (!isValidNumber(values.carbsPer100g, false)) return { problem: 'invalidCarbs' };
     if (!isValidNumber(values.fatPer100g, false)) return { problem: 'invalidFat' };
+    const sugarFibre = parseNutrientFields(values.sugarFibre, SUGAR_FIBRE_KEYS);
+    if (!sugarFibre) return { problem: 'invalidSugarFibre' };
     if (!isValidNumber(values.pricePerPackage, true)) return { problem: 'invalidPrice' };
-    const micronutrients = parseMicronutrientFields(values.micronutrients);
+    const micronutrients = parseNutrientFields(values.micronutrients, MICRONUTRIENT_KEYS);
     if (!micronutrients) return { problem: 'invalidMicronutrient' };
 
     return {
@@ -159,6 +180,7 @@ export const validateIngredientForm = (
             pricePerPackage: parseDecimal(values.pricePerPackage),
             storeSection: values.storeSection || null,
             micronutrients,
+            sugarFibre,
         },
     };
 };

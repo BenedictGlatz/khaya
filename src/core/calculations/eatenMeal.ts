@@ -7,17 +7,25 @@
 
 import { plannedMealNutrition } from './plannedMeal';
 import type { EatenMeal, IngredientValues, MealTuning, PlannedDish } from './plannedMeal';
+import { mealSugarFibre } from './sugarFibre';
+import type { SugarFibreAmounts } from './sugarFibre';
 
 // Two decimals are plenty, and keep what is stored for years short.
 const round = (value: number): number => Math.round(value * 100) / 100;
 
 const NUMBER_FIELDS = ['calories', 'protein', 'carbs', 'fat', 'price'] as const;
 
+// The amounts as the record keeps them.
+const roundedAmounts = ({ sugar, fibre }: SugarFibreAmounts): SugarFibreAmounts => ({
+    ...(sugar ? { sugar: { ...sugar, amount: round(sugar.amount) } } : {}),
+    ...(fibre ? { fibre: { ...fibre, amount: round(fibre.amount) } } : {}),
+});
+
 /**
  * The record of a dish as it is now: its name and what one portion is worth.
  * @param dish - The dish, with its name
  * @param tuning - Grams per portion that differ from the dish in this meal
- * @param ingredients - All ingredients (needed for a tuned meal only)
+ * @param ingredients - All ingredients, for a tuned meal and for the sugar and fibre
  * @returns The record to keep with the eaten meal
  */
 export const eatenMealOf = (
@@ -26,6 +34,7 @@ export const eatenMealOf = (
     ingredients: readonly IngredientValues[],
 ): EatenMeal => {
     const portion = plannedMealNutrition({ servingsEaten: 1, tuning }, dish, ingredients);
+    const sugarFibre = roundedAmounts(mealSugarFibre({ servingsEaten: 1, tuning }, dish, ingredients));
     return {
         name: dish.name,
         calories: round(portion.calories),
@@ -33,6 +42,7 @@ export const eatenMealOf = (
         carbs: round(portion.carbs),
         fat: round(portion.fat),
         price: round(portion.price),
+        ...(Object.keys(sugarFibre).length > 0 ? { sugarFibre } : {}),
     };
 };
 

@@ -8,11 +8,12 @@ describe('oneOffFromForm', () => {
     });
 
     it('takes empty macros as 0 and reads a decimal comma', () => {
-        expect(oneOffFromForm({ name: ' Döner ', calories: '700', protein: '35,5', carbs: '', fat: '30' }))
+        expect(oneOffFromForm({ ...EMPTY_ONE_OFF_FORM, name: ' Döner ', calories: '700', protein: '35,5', carbs: '', fat: '30' }))
             .toEqual({ name: 'Döner', calories: 700, protein: 35.5, carbs: 0, fat: 30 });
     });
 
     it('refuses a value that is not a number', () => {
-        expect(oneOffFromForm({ name: 'Döner', calories: '700', protein: 'viel', carbs: '', fat: '' })).toBeNull();
+        expect(oneOffFromForm({ ...EMPTY_ONE_OFF_FORM, name: 'Döner', calories: '700', protein: 'viel', carbs: '', fat: '' })).toBeNull();
+        expect(oneOffFromForm({ ...EMPTY_ONE_OFF_FORM, name: 'Döner', calories: '700', sugar: 'viel' })).toBeNull();
     });
 });
