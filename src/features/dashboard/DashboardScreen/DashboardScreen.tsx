@@ -25,6 +25,7 @@ import strings from './DashboardScreen.i18n';
 import { TOP_FADE_HEIGHT } from '@core/constants';
 import ScreenHeader from '@shared/ScreenHeader';
 import { useHomeCards } from '@features/dashboard/useHomeCards';
+import AlcoholCard, { AlcoholTile } from '@features/dashboard/AlcoholCard';
 import TickCard, { TickTile } from '@features/dashboard/TickCard';
 import type { HomeCardKey } from '@core/utils/homeCards';
 import { ActivityTile, CaffeineTile, SaunaTile, StressTile, TodayTile, TrainingTile, WaterTile, WeightTile } from '@features/dashboard/CompactCards';
@@ -53,7 +54,7 @@ import TopFade from '@shared/TopFade';
 /**
  * The home screen: a greeting, then the cards the user keeps on Start, in their order
  * (#257): the goal phase, today's meals and what has been eaten, the weight history
- * and the optional water, sauna, stress, caffeine, activity, training, steps, sleep, contacts, sunscreen and smoking cards. Pulling down reloads everything.
+ * and the optional water, sauna, stress, caffeine, activity, training, steps, sleep, contacts, sunscreen, alcohol and smoking cards. Pulling down reloads everything.
  * @param props - Screen props from the navigator
  * @returns Rendered dashboard screen
  */
@@ -167,6 +168,8 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                 return <StepsTile key={card} today={today} isPassive={isPassive(card)} />;
             case 'sleep':
                 return <SleepTile key={card} today={today} />;
+            case 'alcohol':
+                return <AlcoholTile key={card} today={today} isPassive={isPassive(card)} />;
             case 'contacts':
             case 'sunscreen':
             case 'smoking':
@@ -276,6 +279,8 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                 return <SuctionPiece key={card}><StepsCard today={today} isPassive={isPassive(card)} onOpenSettings={() => openCardSettings(card)} /></SuctionPiece>;
             case 'sleep':
                 return <SuctionPiece key={card}><SleepCard today={today} /></SuctionPiece>;
+            case 'alcohol':
+                return <SuctionPiece key={card}><AlcoholCard today={today} isPassive={isPassive(card)} onOpenSettings={() => openCardSettings(card)} /></SuctionPiece>;
             case 'contacts':
             case 'sunscreen':
             case 'smoking':

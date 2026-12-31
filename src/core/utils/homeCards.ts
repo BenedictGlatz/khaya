@@ -2,7 +2,7 @@
 // without the storage layer.
 
 /** A card Start can show (#257). */
-export type HomeCardKey = 'phase' | 'today' | 'weight' | 'water' | 'sauna' | 'stress' | 'caffeine' | 'activity' | 'training' | 'steps' | 'sleep' | 'contacts' | 'sunscreen' | 'smoking';
+export type HomeCardKey = 'phase' | 'today' | 'weight' | 'water' | 'sauna' | 'stress' | 'caffeine' | 'activity' | 'training' | 'steps' | 'sleep' | 'contacts' | 'sunscreen' | 'alcohol' | 'smoking';
 
 /** Which cards Start shows, and in which order. */
 export interface HomeCards {
@@ -23,7 +23,7 @@ export const ALWAYS_ACTIVE_HOME_CARDS: readonly HomeCardKey[] = ['today', 'train
  * The cards with a choice between active and passive (#565). The rest, but for {@link ALWAYS_ACTIVE_HOME_CARDS}, have nothing
  * to tick off: the activity follows the profile, and the phase, the weight and the caffeine only show something.
  */
-export const TRACKING_CHOICE_CARDS: readonly HomeCardKey[] = ['water', 'sauna', 'stress', 'steps', 'sleep', 'contacts', 'sunscreen', 'smoking'];
+export const TRACKING_CHOICE_CARDS: readonly HomeCardKey[] = ['water', 'sauna', 'stress', 'steps', 'sleep', 'contacts', 'sunscreen', 'alcohol', 'smoking'];
 
 /** How big Start shows a card. */
 export type HomeCardSize = 'off' | 'compact' | 'full';
@@ -42,13 +42,13 @@ export interface EarlierCardSettings {
 }
 
 /** The cards that also come as a small tile. The goal phase does not: its branch is the card. */
-export const COMPACTABLE_HOME_CARDS: readonly HomeCardKey[] = ['today', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'training', 'steps', 'sleep', 'contacts', 'sunscreen', 'smoking'];
+export const COMPACTABLE_HOME_CARDS: readonly HomeCardKey[] = ['today', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'training', 'steps', 'sleep', 'contacts', 'sunscreen', 'alcohol', 'smoking'];
 
 /** Every card there is, in the order Start shows them at first. */
-export const HOME_CARD_KEYS: readonly HomeCardKey[] = ['phase', 'today', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'training', 'steps', 'sleep', 'contacts', 'sunscreen', 'smoking'];
+export const HOME_CARD_KEYS: readonly HomeCardKey[] = ['phase', 'today', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'training', 'steps', 'sleep', 'contacts', 'sunscreen', 'alcohol', 'smoking'];
 
-/** Start's cards at first: all but the optional water, sauna (#433), stress (#317), caffeine (#332), activity (#401), steps (#542), sleep (#530), contacts, sunscreen (#557) and smoking (#568) cards. */
-export const DEFAULT_HOME_CARDS: Readonly<HomeCards> = { order: [...HOME_CARD_KEYS], hidden: ['water', 'sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep', 'contacts', 'sunscreen', 'smoking'], compact: ['training'], active: [] };
+/** Start's cards at first: all but the optional water, sauna (#433), stress (#317), caffeine (#332), activity (#401), steps (#542), sleep (#530), contacts, sunscreen (#557), alcohol and smoking (#568) cards. */
+export const DEFAULT_HOME_CARDS: Readonly<HomeCards> = { order: [...HOME_CARD_KEYS], hidden: ['water', 'sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep', 'contacts', 'sunscreen', 'alcohol', 'smoking'], compact: ['training'], active: [] };
 
 const isHomeCardKey = (value: unknown): value is HomeCardKey =>
     typeof value === 'string' && (HOME_CARD_KEYS as readonly string[]).includes(value);

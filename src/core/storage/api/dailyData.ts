@@ -11,6 +11,8 @@ import { readActivityHours, readDayType } from '@core/calculations/activityWeek'
 import type { DayActivity } from '@core/calculations/activityWeek';
 import type { CaffeineIntake } from '@core/calculations/caffeine';
 import { toLocalISODate } from '@core/utils/dates';
+import { readAlcoholDay } from '@core/utils/alcohol';
+import type { AlcoholDay, LoggedDrink } from '@core/utils/alcohol';
 import { MISSED_FIELDS, isMissed } from '@core/utils/assumedCards';
 import type { AssumedCard } from '@core/utils/assumedCards';
 import { readSleepDay, takeHealthSleep } from '@core/utils/sleep';
@@ -103,6 +105,47 @@ export const loadTick = async (date: ISODate, card: TickCardKey): Promise<boolea
  */
 export const saveTick = (date: ISODate, card: TickCardKey, isDone: boolean | null): Promise<boolean> =>
     changeDay(date, { [TICK_FIELDS[card]]: isDone ?? undefined });
+
+// ==================== ALCOHOL ====================
+
+/**
+ * What some days hold about alcohol (#568).
+ * @param dates - The days, as 'YYYY-MM-DD'
+ * @returns The drinks of each of those days, and whether none was noted
+ */
+export const loadAlcoholDays = async (dates: readonly ISODate[]): Promise<Partial<Record<ISODate, AlcoholDay>>> => {
+    const allDays = await loadAllDailyData();
+    return Object.fromEntries(dates.map(date => [date, readAlcoholDay(allDays[date])]));
+};
+
+// A day with a drink is none without.
+const withDrinks = (drinks: LoggedDrink[]): DailyData => ({ alcoholDrinks: drinks.length > 0 ? drinks : undefined, alcoholNone: undefined });
+
+/**
+ * Notes a drink on a day.
+ * @param date - Date in 'YYYY-MM-DD' format
+ * @param drink - The drink
+ * @returns Save result
+ */
+export const addAlcoholDrink = (date: ISODate, drink: LoggedDrink): Promise<boolean> =>
+    changeDay(date, day => withDrinks([...readAlcoholDay(day).drinks, drink]));
+
+/**
+ * Takes a drink back.
+ * @param date - Date in 'YYYY-MM-DD' format
+ * @param id - The drink's id
+ * @returns Save result
+ */
+export const removeAlcoholDrink = (date: ISODate, id: string): Promise<boolean> =>
+    changeDay(date, day => withDrinks(readAlcoholDay(day).drinks.filter(kept => kept.id !== id)));
+
+/**
+ * Notes that nothing was drunk on a day, or takes that back.
+ * @param date - Date in 'YYYY-MM-DD' format
+ * @param isNone - Whether to note it
+ * @returns Save result
+ */
+export const saveNoAlcohol = (date: ISODate, isNone: boolean): Promise<boolean> => changeDay(date, { alcoholNone: isNone || undefined });
 
 // ==================== WATER ====================
 
