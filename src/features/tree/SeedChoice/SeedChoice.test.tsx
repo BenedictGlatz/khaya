@@ -40,6 +40,8 @@ describe('SeedChoice', () => {
         fireEvent.press(getByTestId('seed-sack'));
         await pass(400);
         for (const seed of ['moon', 'curl', 'lantern']) expect(getByTestId(`seed-${seed}`)).toBeTruthy();
+        // The empty sack is gone, for a finger and a screen reader too.
+        expect(queryByTestId('seed-sack')).toBeNull();
     });
 
     it('lets one look at all seeds and plants only the last', async () => {

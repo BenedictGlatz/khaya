@@ -5,7 +5,7 @@ import { Easing } from 'react-native';
 import { mix, part, smooth } from '../engine/maths';
 
 /** From when to when, in milliseconds. */
-type Span = readonly [from: number, to: number];
+export type Span = readonly [from: number, to: number];
 
 const FRAMES_PER_SECOND = 60;
 
@@ -60,11 +60,16 @@ export const fade = (clock: Animated.Value, from: number, length: number, start:
 export const SHAKE_MS = 520;
 /** When the seeds lie still and can be tapped. */
 export const READY_MS = SHAKE_MS + 1970;
-// Once the last seed is out of its neck, the sack steps back.
-const STEPS_BACK_MS = 1620;
-const STEP_MS = 900;
-/** When the sack has come to rest. */
-export const OPEN_MS = STEPS_BACK_MS + STEP_MS;
+// Once the last seed is out of its neck, the empty sack fades away.
+const SACK_LEAVES_MS = 1620;
+const SACK_FADE_MS = 550;
+/** From here on the sack is no longer there, not for a tap or a screen reader either. */
+export const SACK_GONE_MS = 2220;
+/** When nothing moves any more. */
+export const OPEN_MS = READY_MS;
+// It shrinks a little as it goes, and sinks by a share of its height.
+const SACK_GONE_SIZE = 0.86;
+const SACK_SINKS = 0.03;
 const JOLT_MS = 600;
 
 const shake = (time: number, frames: readonly KeyFrame[]): number => between(frames, EASE_IN_OUT(part(time, 0, SHAKE_MS)));
@@ -91,18 +96,36 @@ export const sackWide = (time: number): number =>
 export const sackHigh = (time: number): number =>
     (time < SHAKE_MS ? shake(time, [[0, 1], [2 / 3, 1], [1, 0.88]]) : jolt(time, [[0, 0.88], [1 / 3, 1.08], [2 / 3, 0.98], [1, 1]]));
 /**
- * A place or a size of the sack on its way: closed, large while the seeds come out, and small above them.
+ * A place or a size of the sack on its way from closed to open.
  * @param time - The clock
  * @param closed - The value while it is closed
- * @param open - The value while it is large
- * @param small - The value at the end
+ * @param open - The value while the seeds come out
  * @returns The value now
  */
-export const sackPlace = (time: number, closed: number, open: number, small: number): number => {
-    const opens = Easing.bezier(0.3, 0.8, 0.3, 1)(part(time, SHAKE_MS, SHAKE_MS + 700));
-    const stepsBack = Easing.bezier(0.4, 0, 0.2, 1)(part(time, STEPS_BACK_MS, OPEN_MS));
-    return mix(mix(closed, open, opens), small, stepsBack);
-};
+export const sackPlace = (time: number, closed: number, open: number): number =>
+    mix(closed, open, Easing.bezier(0.3, 0.8, 0.3, 1)(part(time, SHAKE_MS, SHAKE_MS + 700)));
+
+/** When the empty sack goes. */
+export const SACK_GOES: Span = [SACK_LEAVES_MS, SACK_LEAVES_MS + SACK_FADE_MS];
+const sackAway = (time: number): number => EASE_IN_OUT(part(time, ...SACK_GOES));
+/**
+ * How much of the empty sack is still seen.
+ * @param time - The clock
+ * @returns 1 all of it, 0 gone
+ */
+export const sackSeen = (time: number): number => 1 - sackAway(time);
+/**
+ * How large the sack still is as it goes.
+ * @param time - The clock
+ * @returns A share of its size
+ */
+export const sackShrinks = (time: number): number => mix(1, SACK_GONE_SIZE, sackAway(time));
+/**
+ * How far the sack sinks as it goes.
+ * @param time - The clock
+ * @returns A share of its height
+ */
+export const sackSinks = (time: number): number => SACK_SINKS * sackAway(time);
 
 const NECK_SETTLED_MS = 2000;
 /**

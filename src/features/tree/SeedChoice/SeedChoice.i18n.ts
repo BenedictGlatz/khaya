@@ -4,7 +4,7 @@ import { defineTranslations } from '@i18n/defineTranslations';
 export default defineTranslations('SeedChoice', {
     en: {
         intro: 'There are three seeds in this sack. One of them is yours.', openSack: 'Open the sack', tapSack: 'Tap the sack.',
-        question: 'Which one will you take?', tapSeed: 'Tap a seed.',
+        question: 'Which is yours?', tapSeed: 'Tap a seed.',
         moonSeed: 'Seed with a light blue ball', curlSeed: 'Seed with a pink star', lanternSeed: 'Seed with a yellow core',
         lookAt: 'Look at the {{tree}}', plant: 'Plant this seed', forGood: 'After that it is yours. You cannot swap it any more.',
     },

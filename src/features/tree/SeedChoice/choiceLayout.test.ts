@@ -1,4 +1,4 @@
-import { layOutSack, layOutWorld, shuffled } from './choiceLayout';
+import { HINT_LINE, headingLine, layOutSack, layOutWorld, shuffled } from './choiceLayout';
 import type { Box, ChoiceRoom } from './choiceLayout';
 
 const ROOMS: ChoiceRoom[] = [
@@ -27,13 +27,19 @@ describe.each(ROOMS.map((room) => [`${room.width}x${room.height}`, room] as cons
         expect(layout.hintTop).toBeGreaterThan(bottom(layout.closed));
     });
 
-    it('keeps the large sack below the question, and lets it end small, clear of question and seeds', () => {
-        const { questionTop, open, small, seeds } = layOutSack(room);
+    it('lays the seeds in the middle between the question and the hint, clear of both', () => {
+        const { questionTop, secondHintBottom, seeds: [first, second, third] } = layOutSack(room);
+        const [above, below] = [first.y - questionTop - headingLine(room), room.height - secondHintBottom - HINT_LINE - bottom(third)];
+        expect(above).toBeCloseTo(below);
+        expect(above).toBeGreaterThan(0);
+        expect(first.y).toBe(second.y);
+        expect(first.x + second.x + second.width).toBeCloseTo(room.width);
+    });
+
+    it('keeps the large sack below the question', () => {
+        const { questionTop, open } = layOutSack(room);
         // Its neck begins at about a sixth of the drawing.
         expect(open.y + open.height * 0.1).toBeGreaterThan(questionTop + 31);
-        expect(small.width).toBeLessThan(open.width);
-        expect(seeds[0].y - bottom(small)).toBeGreaterThan(room.height * 0.03);
-        expect(small.y + small.height * 0.1).toBeGreaterThan(questionTop + 31);
     });
 
     it('never covers the other seeds with the button to plant', () => {
