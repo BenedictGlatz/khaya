@@ -1,7 +1,7 @@
 // The i18n setup must be the first import: it registers the translations
 // before any component that uses them is imported or rendered.
 import { i18nReady } from '@i18n/i18n';
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -19,6 +19,11 @@ import { WorkoutDoneHost } from '@features/training/WorkoutDone';
 import { FONT_FILES } from '@theme/fonts';
 
 const logger = createLogger('App');
+
+// A page for trying the tree out (#563), at /#tree-lab. Metro puts the variable's value in and drops the
+// import where it is not set, so the app people use contains neither the page nor, so far, the tree.
+const TreeLab = process.env.EXPO_PUBLIC_TREE_LAB === '1' ? lazy(() => import('@features/tree/TreeLab')) : null;
+const showsTreeLab = TreeLab !== null && globalThis.location?.hash.startsWith('#tree-lab') === true;
 
 /**
  * The app's root: opens the database, applies the saved language and loads
@@ -59,7 +64,7 @@ export default function App(): ReactElement {
                 <GestureHandlerRootView style={styles.container}>
                     <SafeAreaProvider>
                         <ThemeProvider>
-                            <AppNavigator />
+                            {TreeLab && showsTreeLab ? <Suspense fallback={null}><TreeLab /></Suspense> : <AppNavigator />}
                             {/* The chameleon licking the screen: over pages and bar, under the messages */}
                             <LickHost />
                             {/* "Done!" after a workout, from its last tick into the tree */}

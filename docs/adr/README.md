@@ -83,6 +83,7 @@ after the conversation that produced it is gone.
 | [0075](0075-sleep-typed-nights-before-apple-health.md) | Sleep is one night per day, and a typed night counts before Apple Health's | Accepted |
 | [0076](0076-vitamins-and-minerals-as-marked-estimates.md) | Vitamins and minerals: estimated by Claude or typed, unknown is never 0 | Accepted |
 | [0077](0077-progression-per-exercise.md) | An exercise gets harder by reps or by a percent cycle, chosen per exercise | Accepted |
+| [0078](0078-the-tree-is-drawn-in-the-page-and-its-height-is-centimetres.md) | The tree is drawn straight into the page, and its height is whole centimetres | Accepted |
 | [0079](0079-sugar-has-a-limit-fibre-a-minimum.md) | Sugar has an upper limit, fibre a minimum, and unknown is never 0 | Accepted |
 
 ## Writing one

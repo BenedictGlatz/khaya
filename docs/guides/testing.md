@@ -170,6 +170,9 @@ How they work:
   today) into localStorage before the app loads, which takes it over into IndexedDB (ADR 0056).
   `stored(page, key)` reads back what the app saved, `store` changes it as another tab would. `openTab` waits until the tab has slid in, `settled` until a dialog has, and `swipe`
   drags a finger across an element with touch events.
+- The test build also contains the page for trying the tree out, `/#tree-lab` (ADR 0078): seeds, points, days and stages at
+  a tap. `/#tree-lab:4670` begins at a height in centimetres. By hand: `node scripts/build-web-test.js`, then
+  `node scripts/serve-web.js` and http://localhost:8790/#tree-lab.
 - Elements are found by `testID` (`page.getByTestId`), by role and accessible name, or by English
   text.
 - A failed test leaves a screenshot and a trace in `reports/web-e2e-results/`; on GitHub the
