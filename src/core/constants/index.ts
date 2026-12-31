@@ -341,3 +341,6 @@ export const CYCLING_MINUTES_PER_1000_STEPS = 7;
 /** The most steps and minutes of cycling a day can hold; more is a typing mistake. */
 export const MAX_STEPS = 100000;
 export const MAX_CYCLING_MINUTES = 1440;
+
+/** How many nights it takes to say how regular the sleep is (#530). */
+export const MIN_NIGHTS_FOR_REGULARITY = 3;

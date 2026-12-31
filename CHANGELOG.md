@@ -9,13 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- The tree that good days will water: three trees with nine stages, the watering and all changes of stage are drawn. It cannot be reached in the app yet (#563).
+- Start: an optional card for your sleep, large or compact. It shows how long last night was and from when to when, the last seven nights, and how far your times lie from their own average. Enter or change a night with two times, or let an iOS Shortcut send them from Apple Health; a night you typed counts first. Settings → Cloud & Apple Health says how to set it up (#530).
 - Training plan: each exercise can have a *progression*. *Reps, then weight* proposes more weight once every set reached the top of a range of reps. The *percent cycle* raises the weight every week as a share of your calculation max, with a deload week at the end. The workout is filled in with it and says why; everything can still be changed (#529).
 - Training: after a percent cycle the app suggests a new calculation max from your best set, to take or leave. When an exercise has not improved for three workouts, it offers a lighter week (#529).
 - Claude can read and set an exercise's progression (#529).
 - Vitamins and minerals: an ingredient can hold twelve of them per 100 g, from vitamin D to omega-3. Type them in the ingredient, in a section that stays folded up, or ask Claude to estimate them; estimates are marked, and Claude never replaces what you typed unless you ask for it (#528).
 - Planner: tap the calories or macros for the vitamins and minerals of the week, on average per day, or of the chosen day. Each one stands against EFSA's reference amount, with supplements shown apart, and says how many ingredients have no value yet, since a missing value is unknown and not 0 (#528).
 - Start, water card: set to *Only show* in its settings, it just says how much to drink today and what raised it, with no glasses to log. Glasses already logged come back with *Track* (#527).
+- The tree that good days will water: three trees with nine stages, the watering and all changes of stage are drawn. It cannot be reached in the app yet (#563).
 - Steps from Apple Health: an iOS Shortcut sends the days' steps, and the steps card fills itself in. If you typed a number too, the higher one counts; one you lower stays until you have walked more. Settings → Cloud & Apple Health says how to set up the Shortcut (#546).
 - Training: endurance such as boxing or running stands beside the sets. The *Muscles* tab says how many minutes a week the plan has and what is missing for the WHO's recommendation, and how much it demands each muscle. A plan with endurance alone shows it on the figure instead (#540).
 - Training: a muscle's sheet lists the sports that demand it, how much it has to do altogether, and what strength and endurance each are good for (#540).

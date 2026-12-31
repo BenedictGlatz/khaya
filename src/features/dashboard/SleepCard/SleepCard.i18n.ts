@@ -1,0 +1,41 @@
+import { defineTranslations } from '@i18n/defineTranslations';
+
+/** Texts of Start's sleep card, its tile and its sheet. */
+export default defineTranslations('SleepCard', {
+    en: {
+        title: 'Sleep',
+        duration: '{{hours}} h {{minutes}} min',
+        times: '{{asleep}} – {{awake}}',
+        none: 'No times for last night yet',
+        noneShort: 'Enter times',
+        regularity: 'On average, your times are {{minutes}} min off your own average this week.',
+        enter: 'Enter times',
+        day: 'Night to {{day}}: {{night}}',
+        noTimes: 'no times',
+        night: 'Night to {{day}}',
+        asleep: 'Fell asleep',
+        awake: 'Woke up',
+        invalid: 'A time such as 23:10',
+        problem: 'a time is missing or not right',
+        fromHealth: 'Apple Health says {{times}}. Times you enter here count instead.',
+        clear: 'Remove my times',
+    },
+    de: {
+        title: 'Schlaf',
+        duration: '{{hours}} h {{minutes}} min',
+        times: '{{asleep}} – {{awake}}',
+        none: 'Noch keine Zeiten für letzte Nacht',
+        noneShort: 'Zeiten eintragen',
+        regularity: 'Deine Zeiten liegen diese Woche im Schnitt {{minutes}} min neben deinem eigenen Durchschnitt.',
+        enter: 'Zeiten eintragen',
+        day: 'Nacht auf {{day}}: {{night}}',
+        noTimes: 'keine Zeiten',
+        night: 'Nacht auf {{day}}',
+        asleep: 'Eingeschlafen',
+        awake: 'Aufgewacht',
+        invalid: 'Eine Uhrzeit wie 23:10',
+        problem: 'eine Uhrzeit fehlt oder stimmt nicht',
+        fromHealth: 'Apple Health sagt {{times}}. Was du hier einträgst, gilt stattdessen.',
+        clear: 'Eigene Zeiten entfernen',
+    },
+});

@@ -1,14 +1,16 @@
 /**
- * The import from Apple Health, in the web app (ADR 0014, ADR 0074). An iOS
- * Shortcut sends each weigh-in and the days' steps to the server; this module
+ * The import from Apple Health, in the web app (ADR 0014, ADR 0074, ADR 0075). iOS
+ * Shortcuts send each weigh-in, the days' steps and the nights to the server; this module
  * fetches them and adds them to the data on this device. Native is healthImport.ts.
  *
  * Besides the sync module, these are the app's only network calls. Each
  * fails quietly: offline, signed out or before the server is set up, the app
  * simply keeps what it has.
  */
-import { loadWeightDeletions, loadWeightHistory, saveHealthSteps, saveWeightEntry } from '@core/storage';
+import { loadWeightDeletions, loadWeightHistory, saveHealthSleep, saveHealthSteps, saveWeightEntry } from '@core/storage';
 import { getSyncSnapshot, subscribeSync } from '@core/sync';
+import { readNight } from '@core/utils/sleep';
+import type { HealthSleepNight } from '@core/utils/sleep';
 import type { HealthStepsDay } from '@core/utils/steps';
 import { createLogger } from '@core/logger';
 import type { ImportKeyResult } from './shortcutApi';
@@ -74,25 +76,41 @@ const isSynced = (): Promise<boolean> => new Promise(resolve => {
     look();
 });
 
+const isHealthNight = (value: unknown): value is HealthSleepNight =>
+    readNight(value) !== null && typeof (value as HealthSleepNight).date === 'string';
+
+// Fetches a list for the days' tracking data, without what is no such item. Only after a sync: what comes is one
+// field of the day's record, and a device that was away would otherwise send its old water, stress and cycling of
+// that day back as the newest.
+const fetchForDays = async <Item>(path: string, field: string, isItem: (value: unknown) => value is Item): Promise<Item[]> => {
+    if (!(await isSynced())) return [];
+    try {
+        const response = await fetch(path, { headers: { Accept: 'application/json' } });
+        if (!response.ok) return [];
+        const list = ((await response.json()) as Record<string, unknown>)[field];
+        return Array.isArray(list) ? list.filter(isItem) : [];
+    } catch {
+        // Offline, or the login answered with its sign-in page: nothing to import now.
+        return [];
+    }
+};
+
 /**
- * Fetches the days' steps sent from Apple Health and takes over what is new (ADR 0074). Only after a sync: the steps are
- * one field of the day's record, and a device that was away would otherwise send its old water, stress and cycling of
- * that day back as the newest.
+ * Fetches the days' steps sent from Apple Health and takes over what is new (ADR 0074), once the device is synced.
  * @returns How many days changed
  */
 export const importHealthSteps = async (): Promise<number> => {
-    if (!(await isSynced())) return 0;
-    let days: HealthStepsDay[];
-    try {
-        const response = await fetch('/api/imported-steps', { headers: { Accept: 'application/json' } });
-        if (!response.ok) return 0;
-        const list = ((await response.json()) as { days?: unknown }).days;
-        days = Array.isArray(list) ? list.filter(isStepsDay) : [];
-    } catch {
-        // Offline, or the login answered with its sign-in page: nothing to import now.
-        return 0;
-    }
+    const days = await fetchForDays('/api/imported-steps', 'days', isStepsDay);
     return days.length > 0 ? saveHealthSteps(days) : 0;
+};
+
+/**
+ * Fetches the nights sent from Apple Health and takes over what is new (ADR 0075), once the device is synced.
+ * @returns How many days changed
+ */
+export const importHealthSleep = async (): Promise<number> => {
+    const nights = await fetchForDays('/api/imported-sleep', 'nights', isHealthNight);
+    return nights.length > 0 ? saveHealthSleep(nights) : 0;
 };
 
 /**

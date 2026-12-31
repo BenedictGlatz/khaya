@@ -80,6 +80,7 @@ after the conversation that produced it is gone.
 | [0072](0072-steps-with-cycling-in-their-place.md) | Steps have a card, and cycling counts in their place | Accepted |
 | [0073](0073-endurance-stands-beside-the-sets.md) | Endurance stands beside the sets: minutes for health, a word at the muscle, no sign on the figure | Accepted |
 | [0074](0074-steps-from-apple-health-the-higher-number-counts.md) | Steps come from Apple Health too, and the higher number counts | Accepted |
+| [0075](0075-sleep-typed-nights-before-apple-health.md) | Sleep is one night per day, and a typed night counts before Apple Health's | Accepted |
 | [0076](0076-vitamins-and-minerals-as-marked-estimates.md) | Vitamins and minerals: estimated by Claude or typed, unknown is never 0 | Accepted |
 | [0077](0077-progression-per-exercise.md) | An exercise gets harder by reps or by a percent cycle, chosen per exercise | Accepted |
 | [0078](0078-the-tree-is-drawn-in-the-page-and-its-height-is-centimetres.md) | The tree is drawn straight into the page, and its height is whole centimetres | Accepted |

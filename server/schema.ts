@@ -1,6 +1,6 @@
 /**
- * The server's tables: those of the import from Apple Health, where weigh-ins and
- * steps wait until each device has pulled them into its own data, those
+ * The server's tables: those of the import from Apple Health, where weigh-ins,
+ * steps and nights wait until each device has pulled them into its own data, those
  * of the sync (ADR 0016), which keep every user's records, and those of
  * Claude's sign-in (ADR 0017, `oauth/`).
  */
@@ -34,6 +34,18 @@ const STATEMENTS = [
         user TEXT NOT NULL,
         day TEXT NOT NULL,
         steps INTEGER NOT NULL,
+        received_at TEXT NOT NULL,
+        PRIMARY KEY (user, day)
+    )`,
+    // A night's sleep from Apple Health (#530), by the day of waking up, with the phone's own clock times.
+    // "span" is the minutes from asleep to awake, "minutes" those really asleep, where they are known.
+    `CREATE TABLE IF NOT EXISTS health_sleep (
+        user TEXT NOT NULL,
+        day TEXT NOT NULL,
+        asleep TEXT NOT NULL,
+        awake TEXT NOT NULL,
+        minutes INTEGER,
+        span INTEGER NOT NULL,
         received_at TEXT NOT NULL,
         PRIMARY KEY (user, day)
     )`,

@@ -1,6 +1,6 @@
 import { loadAllDailyDataFromDB, saveDailyDataToDB } from '../database';
 import {
-    addCaffeineIntake, loadCaffeineIntakes, loadSaunaDay, loadSaunaSession, loadStepsDays, loadStressLevels, loadWaterGlasses, removeCaffeineIntake, saveSaunaDay, saveSaunaSession, saveHealthSteps, saveStepsDay, saveStressLevel, saveWaterGlasses,
+    addCaffeineIntake, loadCaffeineIntakes, loadSaunaDay, loadSaunaSession, loadSleepDays, loadStepsDays, loadStressLevels, loadWaterGlasses, removeCaffeineIntake, saveSaunaDay, saveSaunaSession, saveHealthSleep, saveHealthSteps, saveStepsDay, saveStressLevel, saveTypedSleep, saveWaterGlasses,
 } from './dailyData';
 
 jest.mock('../database', () => ({
@@ -23,6 +23,28 @@ describe('water per day', () => {
         jest.mocked(loadAllDailyDataFromDB).mockResolvedValue({ '2026-12-20': { mood: 'good' } });
         await saveWaterGlasses('2026-12-20', 3);
         expect(saveDailyDataToDB).toHaveBeenCalledWith('2026-12-20', { mood: 'good', waterGlasses: 3 });
+    });
+});
+
+describe('sleep per night (#530)', () => {
+    it('keeps the typed night beside the one from Apple Health, and writes only days with news', async () => {
+        const health = { asleep: '23:10', awake: '06:50', minutes: 431 };
+        const typed = { asleep: '22:30', awake: '06:50' };
+        const days: Record<string, Record<string, unknown>> = { '2026-12-20': { waterGlasses: 3, sleep: typed }, '2026-12-21': { healthSleep: health } };
+        jest.mocked(loadAllDailyDataFromDB).mockImplementation(async () => ({ ...days }));
+        jest.mocked(saveDailyDataToDB).mockImplementation(async (date, data) => {
+            days[date] = data;
+            return true;
+        });
+        jest.mocked(saveDailyDataToDB).mockClear();
+        expect(await saveHealthSleep([{ date: '2026-12-20', ...health }, { date: '2026-12-21', ...health }])).toBe(1);
+        expect(saveDailyDataToDB).toHaveBeenCalledTimes(1);
+        expect(days['2026-12-20']).toEqual({ waterGlasses: 3, sleep: typed, healthSleep: health });
+        await saveTypedSleep('2026-12-20', null);
+        expect(await loadSleepDays(['2026-12-20', '2026-12-22'])).toEqual({
+            '2026-12-20': { typed: null, health }, '2026-12-22': { typed: null, health: null },
+        });
+        expect(days['2026-12-20']).toEqual({ waterGlasses: 3, healthSleep: health });
     });
 });
 
