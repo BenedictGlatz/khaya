@@ -1,6 +1,6 @@
 import {
-    ARRIVE_MS, FALL_MS, OPEN_MS, READY_MS, SHAKE_MS, arriveWay, bellyLight, between, breath, groundAway, loopOpen, neckOpen, sackHigh, sackPlace, sackTurn,
-    sackWide, seedFall, seedJump, skyComes,
+    ARRIVE_MS, FALL_MS, OPEN_MS, READY_MS, SACK_GONE_MS, SHAKE_MS, arriveWay, bellyLight, between, breath, groundAway, loopOpen, neckOpen, sackHigh, sackPlace, sackSeen,
+    sackShrinks, sackSinks, sackTurn, sackWide, seedFall, seedJump, skyComes,
 } from './choiceMotion';
 
 describe('the sack', () => {
@@ -12,13 +12,17 @@ describe('the sack', () => {
         }
     });
 
-    it('is large while the seeds come out, and steps back once the last one has left its neck', () => {
-        const width = (time: number): number => sackPlace(time, 300, 240, 160);
+    it('keeps its place while the seeds come out, and fades away once the last one has left its neck', () => {
+        const width = (time: number): number => sackPlace(time, 300, 240);
         const lastOut = Array.from({ length: 300 }, (_, step) => step * 10).find((time) => seedJump(2, 0, 0, 100).isOutAt(time)) ?? 0;
         expect([width(0), width(SHAKE_MS)]).toEqual([300, 300]);
         expect(width(1300)).toBeCloseTo(240);
-        expect(width(lastOut)).toBeGreaterThan(230);
-        expect(width(OPEN_MS)).toBe(160);
+        expect(width(OPEN_MS)).toBe(240);
+        expect([sackSeen(1620), sackShrinks(1620), sackSinks(1620)]).toEqual([1, 1, 0]);
+        expect(sackSeen(lastOut)).toBeGreaterThan(0.9);
+        expect([sackSeen(SACK_GONE_MS), sackShrinks(SACK_GONE_MS), sackSinks(SACK_GONE_MS)]).toEqual([0, 0.86, 0.03]);
+        // Before the seeds can be tapped.
+        expect(SACK_GONE_MS).toBeLessThan(READY_MS);
     });
 
     it('slips its loop first, then its neck springs open once', () => {

@@ -8,9 +8,10 @@ import { useTranslations } from '@i18n/useTranslations';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
 import choice from '../data/seedChoice.generated.json';
 import type { Box, ChoiceRoom } from './choiceLayout';
-import { isLowRoom, layOutSack } from './choiceLayout';
+import { HINT_LINE, headingLine, isLowRoom, layOutSack } from './choiceLayout';
 import {
-    BREATH_MS, OPEN_MS, READY_MS, SHAKE_MS, bellyLight, breath, fade, follow, loopOpen, neckOpen, sackHigh, sackPlace, sackTurn, sackWide, seedJump,
+    BREATH_MS, OPEN_MS, READY_MS, SACK_GOES, SACK_GONE_MS, SHAKE_MS, bellyLight, breath, fade, follow, loopOpen, neckOpen, sackHigh, sackPlace, sackSeen,
+    sackShrinks, sackSinks, sackTurn, sackWide, seedJump,
 } from './choiceMotion';
 import { SackBack, SackFront } from './Sack';
 import type { Brightness } from './Sack';
@@ -38,8 +39,8 @@ const CALM_READY_MS = 250;
 const TURNS = { inputRange: [-360, 360], outputRange: ['-360deg', '360deg'] };
 
 /**
- * The first scene of the seed choice: a sack with three lights in it. A tap opens it, the seeds jump out, and
- * a tap on one of them shows its world.
+ * The first scene of the seed choice: a sack with three lights in it. A tap opens it, the seeds jump out, the
+ * empty sack fades away, and a tap on one of the seeds shows its world.
  * @param props - Component props, see {@link SackSceneProps}
  * @returns The scene
  */
@@ -52,8 +53,8 @@ const SackScene = ({ room, order, isCalm, onLook }: SackSceneProps): ReactElemen
     const [breathing] = useState(() => new Animated.Value(0));
     const [isOpening, setIsOpening] = useState(false);
     const [isReady, setIsReady] = useState(false);
-    // How far the sack is open, and how many of the seeds are out of its neck.
-    const [posture, setPosture] = useState({ neck: 0, loop: 0, seedsOut: 0 });
+    // How far the sack is open, how many of the seeds are out of its neck, and whether it has faded away.
+    const [posture, setPosture] = useState({ neck: 0, loop: 0, seedsOut: 0, isGone: false });
 
     useEffect(() => {
         if (isCalm) return undefined;
@@ -65,9 +66,9 @@ const SackScene = ({ room, order, isCalm, onLook }: SackSceneProps): ReactElemen
         if (!isOpening) return undefined;
         const ready = setTimeout(() => setIsReady(true), isCalm ? CALM_READY_MS : READY_MS);
         const listener = clock.addListener(({ value }) => setPosture((last) => {
-            const next = { neck: neckOpen(value), loop: loopOpen(value), seedsOut: jumps.filter((jump) => jump.isOutAt(value)).length };
+            const next = { neck: neckOpen(value), loop: loopOpen(value), seedsOut: jumps.filter((jump) => jump.isOutAt(value)).length, isGone: value >= SACK_GONE_MS };
             // Once the cloth is still, nothing is drawn again.
-            return next.neck === last.neck && next.loop === last.loop && next.seedsOut === last.seedsOut ? last : next;
+            return next.neck === last.neck && next.loop === last.loop && next.seedsOut === last.seedsOut && next.isGone === last.isGone ? last : next;
         }));
         if (isCalm) clock.setValue(OPEN_MS);
         else Animated.timing(clock, { toValue: OPEN_MS, duration: OPEN_MS, easing: Easing.linear, useNativeDriver: false }).start();
@@ -79,8 +80,9 @@ const SackScene = ({ room, order, isCalm, onLook }: SackSceneProps): ReactElemen
     }, [isOpening, isCalm, clock, jumps]);
 
     const motion = useMemo(() => {
-        const { closed, open, small } = layout;
-        const between = (name: keyof Box) => follow(clock, [SHAKE_MS, OPEN_MS], (time) => sackPlace(time, closed[name], open[name], small[name]));
+        const { closed, open } = layout;
+        const between = (name: keyof Box) => follow(clock, [SHAKE_MS, OPEN_MS], (time) => sackPlace(time, closed[name], open[name]));
+        const shrinks = follow(clock, SACK_GOES, sackShrinks);
         const whole: [number, number] = [0, SHAKE_MS + 600];
         return {
             jumps: jumps.map(({ span, x, y, size, turn, opacity }) => ({
@@ -92,7 +94,9 @@ const SackScene = ({ room, order, isCalm, onLook }: SackSceneProps): ReactElemen
             })),
             sack: {
                 left: between('x'), top: between('y'), width: between('width'), height: between('height'),
+                opacity: follow(clock, SACK_GOES, sackSeen),
                 transform: [
+                    { translateY: follow(clock, SACK_GOES, (time) => sackSinks(time) * open.height) }, { scale: shrinks },
                     { rotate: follow(clock, whole, sackTurn).interpolate(TURNS) },
                     { scaleX: follow(clock, whole, sackWide) }, { scaleY: follow(clock, whole, sackHigh) },
                 ],
@@ -112,7 +116,7 @@ const SackScene = ({ room, order, isCalm, onLook }: SackSceneProps): ReactElemen
         return { moon: lightOf('moon'), curl: lightOf('curl'), lantern: lightOf('lantern') };
     }, [breathing, clock, isCalm, isOpening, order]);
 
-    const heading = [styles.heading, BALANCED_TEXT, isLowRoom(room) && styles.lowHeading];
+    const heading = [styles.heading, BALANCED_TEXT, isLowRoom(room) && styles.lowHeading, { lineHeight: headingLine(room) }];
     return (
         <View style={styles.scene} testID="sack-scene">
             <Svg style={[styles.ground, { top: room.height * 0.54, height: room.height * 0.46 }]} viewBox="0 0 390 390" preserveAspectRatio="none" width="100%" height={room.height * 0.46}>
@@ -127,18 +131,18 @@ const SackScene = ({ room, order, isCalm, onLook }: SackSceneProps): ReactElemen
             <Animated.View style={[styles.text, { top: layout.questionTop, opacity: motion.questionComes }]} aria-hidden={!isReady}>
                 <Text style={heading} accessibilityRole="header" accessibilityLiveRegion="polite">{isReady || isOpening ? t('question') : ''}</Text>
             </Animated.View>
-            <Animated.View style={[styles.sack, motion.sack]}>
+            {posture.isGone ? null : <Animated.View style={[styles.sack, motion.sack]}>
                 <Pressable
                     style={StyleSheet.absoluteFill} disabled={isOpening} onPress={() => setIsOpening(true)}
                     accessibilityRole="button" accessibilityLabel={t('openSack')} testID="seed-sack"
                 >
                     <SackBack neck={posture.neck} />
                 </Pressable>
-            </Animated.View>
+            </Animated.View>}
             {/* The seeds rise between the sack's inner side and this front wall, and lie before it once they are out. */}
-            <Animated.View style={[styles.sack, styles.front, motion.sack]} pointerEvents="none">
+            {posture.isGone ? null : <Animated.View style={[styles.sack, styles.front, motion.sack]} pointerEvents="none">
                 <SackFront neck={posture.neck} loop={posture.loop} lights={lights} />
-            </Animated.View>
+            </Animated.View>}
             <Animated.View style={[styles.text, { top: layout.hintTop, opacity: motion.hintGoes }]} pointerEvents="none">
                 <Text style={styles.hint}>{t('tapSack')}</Text>
             </Animated.View>
@@ -163,16 +167,14 @@ const SackScene = ({ room, order, isCalm, onLook }: SackSceneProps): ReactElemen
     );
 };
 
-const HINT_LINE = 22.4;
-
 const styles = StyleSheet.create({
     scene: { ...StyleSheet.absoluteFillObject, backgroundColor: CHOICE_COLORS.night },
     ground: { position: 'absolute', left: 0 },
     // The lowest band of the ground goes on under the bottom bar.
     below: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: CHOICE_COLORS.ground[2] },
     text: { position: 'absolute', left: 24, right: 24 },
-    heading: { fontFamily: FONT_FAMILY.display700, fontSize: 28, lineHeight: 33.04, color: CHOICE_COLORS.text, textAlign: 'center' },
-    lowHeading: { fontSize: 26, lineHeight: 30.68 },
+    heading: { fontFamily: FONT_FAMILY.display700, fontSize: 28, color: CHOICE_COLORS.text, textAlign: 'center' },
+    lowHeading: { fontSize: 26 },
     hint: { ...TEXT.button, fontFamily: FONT_FAMILY.body700, lineHeight: HINT_LINE, color: CHOICE_COLORS.softText, textAlign: 'center' },
     sack: { position: 'absolute', transformOrigin: '50% 100%' },
     front: { zIndex: 2 },
