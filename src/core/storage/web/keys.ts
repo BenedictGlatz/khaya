@@ -25,6 +25,9 @@ export const STORAGE_KEYS = {
     TRAINING_SPLITS: '@fit_fuel_training_splits',
     EXERCISES: '@fit_fuel_exercises',
     WORKOUTS: '@fit_fuel_workouts',
+    TREE_PLANTINGS: '@fit_fuel_tree_plantings',
+    TREE_WATERINGS: '@fit_fuel_tree_waterings',
+    TREE_POINTS: '@fit_fuel_tree_points',
 } as const;
 
 /**

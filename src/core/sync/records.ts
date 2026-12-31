@@ -36,6 +36,10 @@ const MAP_KEYS: ReadonlySet<DataKey> = new Set([
     '@fit_fuel_training_splits',
     '@fit_fuel_exercises',
     '@fit_fuel_workouts',
+    // By device, by day and device, and by day (ADR 0079).
+    '@fit_fuel_tree_plantings',
+    '@fit_fuel_tree_waterings',
+    '@fit_fuel_tree_points',
 ]);
 
 // Between key and part in a record id; a character no key or part contains.

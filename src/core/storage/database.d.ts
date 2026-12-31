@@ -70,3 +70,5 @@ export declare const deleteExerciseFromDB: StorageBackend['deleteExerciseFromDB'
 export declare const saveWorkoutToDB: StorageBackend['saveWorkoutToDB'];
 export declare const loadWorkoutsFromDB: StorageBackend['loadWorkoutsFromDB'];
 export declare const deleteWorkoutFromDB: StorageBackend['deleteWorkoutFromDB'];
+export declare const changeTreeRecordInDB: StorageBackend['changeTreeRecordInDB'];
+export declare const loadTreeRecordsFromDB: StorageBackend['loadTreeRecordsFromDB'];
