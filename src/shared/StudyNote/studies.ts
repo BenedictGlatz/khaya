@@ -39,6 +39,13 @@ const PALUCH: StudySource = { name: 'Paluch et al. 2022', url: 'https://pubmed.n
 const KELLY: StudySource = { name: 'Kelly et al. 2014', url: 'https://pubmed.ncbi.nlm.nih.gov/25344355/' };
 const TUDOR_LOCKE: StudySource = { name: 'Tudor-Locke et al. 2011', url: 'https://doi.org/10.1186/1479-5868-8-79' };
 const COMPENDIUM: StudySource = { name: 'Compendium 2024', url: 'https://pacompendium.com/bicycling/' };
+// Sunscreen: a randomised trial, a recommendation, and a link seen in a large group of women.
+const GREEN: StudySource = { name: 'Green et al. 2011', url: 'https://pubmed.ncbi.nlm.nih.gov/21135266/' };
+const BFS: StudySource = { name: 'BfS 2025', url: 'https://idw-online.de/en/news848251' };
+const LINDQVIST: StudySource = { name: 'Lindqvist et al. 2014', url: 'https://pubmed.ncbi.nlm.nih.gov/24697969/' };
+// Smoking: links seen in large groups.
+const HACKSHAW: StudySource = { name: 'Hackshaw et al. 2018', url: 'https://pubmed.ncbi.nlm.nih.gov/29367388/' };
+const CHO: StudySource = { name: 'Cho et al. 2024', url: 'https://doi.org/10.1056/EVIDoa2300272' };
 const PEOS: StudySource = { name: 'Peos et al. 2021', url: 'https://pubmed.ncbi.nlm.nih.gov/33587549/' };
 const SIEDLER: StudySource = { name: 'Siedler et al. 2023', url: 'https://pubmed.ncbi.nlm.nih.gov/37181269/' };
 const SENNA: StudySource = { name: 'Senna et al. 2016', url: 'https://pubmed.ncbi.nlm.nih.gov/26907842/' };
@@ -93,6 +100,8 @@ export const STUDY_SOURCES = {
     sugar: [EU_LABELS, WHO_SUGARS],
     fibre: [DGE_FIBRE, DGE_FIBRE_LIMIT],
     steps: [DING_STEPS, PALUCH, KELLY, TUDOR_LOCKE, COMPENDIUM],
+    sunscreen: [GREEN, BFS, LINDQVIST],
+    smoking: [HACKSHAW, CHO],
     rest: [SENNA, SINGER],
     enduranceAndStrength: [WHO_ACTIVITY, MOMMA, COLEMAN],
     trainingBoth: [SCHUMANN, LUNDBERG],

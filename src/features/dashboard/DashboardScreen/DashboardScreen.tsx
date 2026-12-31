@@ -24,9 +24,9 @@ import { useGoalProfile } from '@shared/useGoalProfile';
 import strings from './DashboardScreen.i18n';
 import { TOP_FADE_HEIGHT } from '@core/constants';
 import ScreenHeader from '@shared/ScreenHeader';
-import { loadHomeCards } from '@core/storage';
-import { DEFAULT_HOME_CARDS, homeCardGroup, homeCardRows } from '@core/utils/homeCards';
-import type { HomeCardKey, HomeCards } from '@core/utils/homeCards';
+import { useHomeCards } from '@features/dashboard/useHomeCards';
+import TickCard, { TickTile } from '@features/dashboard/TickCard';
+import type { HomeCardKey } from '@core/utils/homeCards';
 import { ActivityTile, CaffeineTile, SaunaTile, StressTile, TodayTile, TrainingTile, WaterTile, WeightTile } from '@features/dashboard/CompactCards';
 import WaterCard from '@features/dashboard/WaterCard';
 import { useWater } from '@features/dashboard/useWater';
@@ -53,7 +53,7 @@ import TopFade from '@shared/TopFade';
 /**
  * The home screen: a greeting, then the cards the user keeps on Start, in their order
  * (#257): the goal phase, today's meals and what has been eaten, the weight history
- * and the optional water, sauna, stress, caffeine, activity, training, steps and sleep cards. Pulling down reloads everything.
+ * and the optional water, sauna, stress, caffeine, activity, training, steps, sleep, contacts, sunscreen and smoking cards. Pulling down reloads everything.
  * @param props - Screen props from the navigator
  * @returns Rendered dashboard screen
  */
@@ -76,16 +76,12 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
 
     const { activity } = dashboard;
     const [activityOpen, setActivityOpen] = useState(false);
-    const [homeCards, setHomeCards] = useState<HomeCards>(DEFAULT_HOME_CARDS);
-    const reloadHomeCards = useCallback(async (): Promise<void> => {
-        setHomeCards(await loadHomeCards());
-    }, []);
-    const isPassive = (card: HomeCardKey): boolean => homeCardGroup(homeCards, card) === 'passive';
+    const { rows, isShown, isPassive, isTileRow, reload: reloadHomeCards } = useHomeCards(today);
     const sauna = useSauna(today, isPassive('sauna'));
     const { reload: reloadSauna } = sauna;
     const [saunaOpen, setSaunaOpen] = useState(false);
     // Without its card there is no telling why the water goal is higher, so it counts only with it.
-    const saunaGlasses = homeCards.hidden.includes('sauna') ? 0 : sauna.extraGlasses;
+    const saunaGlasses = isShown('sauna') ? sauna.extraGlasses : 0;
     const water = useWater(today, activity?.hours.stressful, saunaGlasses);
     const { reload: reloadWater } = water;
     const waterAssumption = useAssumption(today, 'water');
@@ -171,14 +167,14 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                 return <StepsTile key={card} today={today} isPassive={isPassive(card)} />;
             case 'sleep':
                 return <SleepTile key={card} today={today} />;
+            case 'contacts':
+            case 'sunscreen':
+            case 'smoking':
+                return <TickTile key={card} card={card} today={today} isPassive={isPassive(card)} onOpenSettings={() => openCardSettings(card)} />;
             case 'phase':
                 return null;
         }
     };
-
-    // Whether a row holds small tiles; such rows sit closer together than whole sections.
-    const rows = homeCardRows(homeCards);
-    const isTileRow = (row: HomeCardKey[] | undefined): boolean => row?.some(card => homeCards.compact?.includes(card)) ?? false;
 
     // One card of Start, by its key, in the pieces the black hole swallows one by one (ChameleonLick).
     const renderCard = (card: HomeCardKey): ReactElement => {
@@ -280,6 +276,10 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                 return <SuctionPiece key={card}><StepsCard today={today} isPassive={isPassive(card)} onOpenSettings={() => openCardSettings(card)} /></SuctionPiece>;
             case 'sleep':
                 return <SuctionPiece key={card}><SleepCard today={today} /></SuctionPiece>;
+            case 'contacts':
+            case 'sunscreen':
+            case 'smoking':
+                return <SuctionPiece key={card}><TickCard card={card} today={today} isPassive={isPassive(card)} onOpenSettings={() => openCardSettings(card)} /></SuctionPiece>;
             case 'activity':
                 return (
                     <SuctionPiece key={card}>

@@ -13,6 +13,8 @@ import { STRESS_DOTS_HEIGHT } from '@features/dashboard/StressDots';
 export interface TileProps {
     title: string;
     value?: string;
+    /** In the place of the value, a drawing as high as it. */
+    valueIcon?: ReactNode;
     /** In the place of the value, something to tap: a row {@link STRESS_DOTS_HEIGHT} high. */
     control?: ReactNode;
     note: string;
@@ -36,14 +38,16 @@ export interface TileProps {
  * @param props - Component props, see {@link TileProps}
  * @returns The tile
  */
-const Tile = ({ title, value, control, note, noteLines = 1, noteAccent = false, noteIcon, action, onPress, onLongPress, hint, testID }: TileProps): ReactElement => {
+const Tile = ({ title, value, valueIcon, control, note, noteLines = 1, noteAccent = false, noteIcon, action, onPress, onLongPress, hint, testID }: TileProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     return (
         <View style={styles.tile}>
             <Card compact onPress={onPress} onLongPress={onLongPress} accessibilityHint={hint} style={[styles.card, action ? styles.withAction : null, control ? styles.withControl : null]} testID={testID}>
                 <Text style={styles.title}>{title}</Text>
-                {control ? <View style={styles.controlSpace} /> : <Text style={styles.value} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>}
+                {control ? <View style={styles.controlSpace} /> : null}
+                {valueIcon}
+                {control || valueIcon ? null : <Text style={styles.value} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>}
                 <View style={styles.noteRow}>
                     {noteIcon}
                     <Text style={[styles.note, noteAccent ? styles.noteAccent : null]} numberOfLines={noteLines}>{note}</Text>

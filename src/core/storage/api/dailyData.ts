@@ -17,6 +17,8 @@ import { readSleepDay, takeHealthSleep } from '@core/utils/sleep';
 import type { HealthSleepNight, SleepDay, SleepNight } from '@core/utils/sleep';
 import { readStepsDay, takeHealthSteps } from '@core/utils/steps';
 import type { HealthStepsDay, StepsDay } from '@core/utils/steps';
+import { TICK_FIELDS, readTick } from '@core/utils/tickCards';
+import type { TickCardKey } from '@core/utils/tickCards';
 import { readStressLevel } from '@core/utils/stress';
 import type { StressLevel } from '@core/utils/stress';
 
@@ -81,6 +83,26 @@ export const loadIsMissed = async (date: ISODate, card: AssumedCard): Promise<bo
  */
 export const saveIsMissed = (date: ISODate, card: AssumedCard, missed: boolean): Promise<boolean> =>
     changeDay(date, { [MISSED_FIELDS[card]]: missed || undefined });
+
+// ==================== ONE TICK A DAY ====================
+
+/**
+ * What the user said on a day about a card that is one tick a day (#557, #568).
+ * @param date - Date in 'YYYY-MM-DD' format
+ * @param card - The card
+ * @returns Yes or no, or null when nothing was said
+ */
+export const loadTick = async (date: ISODate, card: TickCardKey): Promise<boolean | null> => readTick((await loadAllDailyData())[date], card);
+
+/**
+ * Notes what the user said on a day about such a card.
+ * @param date - Date in 'YYYY-MM-DD' format
+ * @param card - The card
+ * @param isDone - Yes or no, or null to take back what was said
+ * @returns Save result
+ */
+export const saveTick = (date: ISODate, card: TickCardKey, isDone: boolean | null): Promise<boolean> =>
+    changeDay(date, { [TICK_FIELDS[card]]: isDone ?? undefined });
 
 // ==================== WATER ====================
 

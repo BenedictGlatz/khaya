@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
-import { addCaffeineIntake, loadUserProfile, getDayNutrition, getLatestWeight, loadHomeCards, saveStressLevel, saveIsMissed, saveWaterGlasses } from '@core/storage';
+import { addCaffeineIntake, loadUserProfile, getDayNutrition, getLatestWeight, loadHomeCards, loadSunscreenMonths, saveStressLevel, saveIsMissed, saveWaterGlasses } from '@core/storage';
 import { normalizeProfileSettings } from '@core/calculations';
 import type { RootScreenProps } from '@navigation/types';
 import { ThemeProvider } from '@theme/ThemeContext';
@@ -118,6 +118,19 @@ describe('DashboardScreen', () => {
         expect(saveIsMissed).toHaveBeenLastCalledWith(expect.any(String), 'steps', false);
         // The active stress tile has no level until one is chosen.
         expect(getByText('common:stillOpen')).toBeTruthy();
+    });
+
+    it('shows the sunscreen card only in its months (#557)', async () => {
+        jest.mocked(loadHomeCards).mockResolvedValue({ order: ['contacts', 'sunscreen', 'smoking', 'today'], hidden: [], compact: ['smoking'], active: [] });
+        const inSeason = renderScreen();
+        expect(await inSeason.findByTestId('sunscreen-card')).toBeTruthy();
+        expect(inSeason.getByTestId('contacts-card')).toBeTruthy();
+        expect(inSeason.getByTestId('smoking-tile')).toBeTruthy();
+        inSeason.unmount();
+        jest.mocked(loadSunscreenMonths).mockResolvedValueOnce([]).mockResolvedValueOnce([]);
+        const outside = renderScreen();
+        expect(await outside.findByTestId('contacts-card')).toBeTruthy();
+        expect(outside.queryByTestId('sunscreen-card')).toBeNull();
     });
 
     it('shows the stress card when it is on, and rates today and the week (#317)', async () => {

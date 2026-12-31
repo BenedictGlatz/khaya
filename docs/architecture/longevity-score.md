@@ -1,7 +1,7 @@
 # The longevity score and its tree
 
 How the cards add up to one score a day that waters a tree (#563, #564). The calculation is built, `dayScore()` in
-`@core/score`, but nothing calls it yet; the cards for the heart, contacts, alcohol and smoking do not exist. The
+`@core/score`, but nothing calls it yet; the cards for the heart and alcohol do not exist. The
 points are decided, the curves are [proposals](#proposals-to-confirm). Why it is built this way:
 [ADR 0082](../adr/0082-the-score-shares-out-what-is-not-counted.md).
 
@@ -17,7 +17,7 @@ flowchart TB
     plan["Plan history, workouts,<br/>steps card"] --> movement
     eaten["Meals ticked off,<br/>the targets of that day"] --> food
     nights["Nights of the last week"] --> sleep
-    cards["Heart and contacts cards,<br/>to be built (0 to 1)"] -.-> movement
+    cards["Heart card, to be built, and<br/>contacts card (0 to 1)"] -.-> movement
     cards -.-> contacts
 
     movement --> earned["earned<br/>0 to 100"]
@@ -63,7 +63,8 @@ In between, the points follow a straight line.
 Training, food and steps are always counted (#565), so a day on which nothing was done gives no points for them.
 
 **Passive cards** (#565, [ADR 0083](../adr/0083-passive-cards-assume-and-store-only-what-differs.md)) count by what they assume, also while
-they are hidden: the goal for water and steps, the weekly days for the sauna. A measured value always counts first.
+they are hidden: the goal for water and steps, the weekly days for the sauna, a yes for contacts and for a smoke-free day (`readTick` in
+`@core/utils/tickCards`). A measured value always counts first.
 
 ## Example days
 
