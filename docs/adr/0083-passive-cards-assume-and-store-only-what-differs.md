@@ -30,4 +30,5 @@ assumes. An assumption must never look like a measurement, neither in an average
 - Claude's tools mark such goals with `assumed`, and refuse to log glasses on a passive water card.
 - Changing a card between active and passive also changes how days in the past read. The score therefore has to be saved with
   the day when it is connected (`savePointsOfDay`), not worked out again later.
-- A new card with a tick adds its field to `assumedCards.ts` and itself to `TRACKING_CHOICE_CARDS`.
+- Cards that are one tick a day (contacts, sunscreen, smoke-free) store the user's yes or no in a field of their own
+  (`tickCards.ts`); nothing noted is what the card assumes. A new card adds itself to `TRACKING_CHOICE_CARDS`.

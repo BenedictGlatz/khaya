@@ -9,6 +9,7 @@ import { normalizeUsualSauna } from '@core/utils/sauna';
 import type { SaunaSession } from '@core/utils/sauna';
 import { normalizeStepsGoal } from '@core/utils/steps';
 import { clampGlassesPerHour, clampWaterGoal } from '@core/utils/water';
+import { readSunscreenMonths } from '@core/utils/tickCards';
 import { readWeekdays } from '@core/utils/weekdays';
 import type { HomeCards } from '@core/utils/homeCards';
 
@@ -28,6 +29,7 @@ const SAUNA_WEEKDAYS_SETTING_KEY = 'sauna_weekdays';
 const USUAL_SAUNA_SETTING_KEY = 'sauna_usual';
 const CAFFEINE_SETTING_KEY = 'caffeine';
 const STEPS_GOAL_SETTING_KEY = 'steps_goal';
+const SUNSCREEN_MONTHS_SETTING_KEY = 'sunscreen_months';
 
 /**
  * Load which cards Start shows, and in which order.
@@ -267,6 +269,35 @@ export const saveCaffeineSettings = async (settings: CaffeineSettings): Promise<
         return await saveAppSettingToDB(CAFFEINE_SETTING_KEY, normalizeCaffeineSettings(settings));
     } catch (error) {
         logger.error('Error saving the caffeine settings:', error);
+        return false;
+    }
+};
+
+/**
+ * Load the months in which the sunscreen card is on Start (#557).
+ * @returns The months, 1 for January; the default ones until set
+ */
+export const loadSunscreenMonths = async (): Promise<number[]> => {
+    try {
+        await ensureDbInitialized();
+        return readSunscreenMonths(await loadAppSettingFromDB<unknown>(SUNSCREEN_MONTHS_SETTING_KEY));
+    } catch (error) {
+        logger.error('Error loading the months of the sunscreen card:', error);
+        return readSunscreenMonths(null);
+    }
+};
+
+/**
+ * Save the months in which the sunscreen card is on Start.
+ * @param months - The months, 1 for January
+ * @returns Success status
+ */
+export const saveSunscreenMonths = async (months: readonly number[]): Promise<boolean> => {
+    try {
+        await ensureDbInitialized();
+        return await saveAppSettingToDB(SUNSCREEN_MONTHS_SETTING_KEY, readSunscreenMonths(months));
+    } catch (error) {
+        logger.error('Error saving the months of the sunscreen card:', error);
         return false;
     }
 };

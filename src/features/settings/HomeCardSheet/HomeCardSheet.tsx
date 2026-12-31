@@ -9,12 +9,14 @@ import groupStrings from '@features/settings/HomeCardGroup/HomeCardGroup.i18n';
 import cardStrings from '@features/settings/HomeCardsSettings/HomeCardsSettings.i18n';
 import SaunaCardSettings from '@features/settings/SaunaCardSettings';
 import StepsCardSettings from '@features/settings/StepsCardSettings';
+import SunscreenCardSettings from '@features/settings/SunscreenCardSettings';
 import WaterCardSettings from '@features/settings/WaterCardSettings';
 import { useTranslations } from '@i18n/useTranslations';
 import BottomSheet from '@shared/BottomSheet';
 import Button from '@shared/Button';
 import IconButton from '@shared/IconButton';
 import SheetHeader from '@shared/SheetHeader';
+import StudyNote from '@shared/StudyNote';
 import { ChevronDownIcon } from '@shared/icons';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
@@ -84,6 +86,8 @@ const HomeCardSheet = ({ visible, card, cards, onSwitchGroup, onMove, onClose }:
                 {card === 'sauna' ? <SaunaCardSettings isPassive={!isActive} /> : null}
                 {card === 'caffeine' ? <CaffeineCardSettings /> : null}
                 {card === 'steps' ? <StepsCardSettings /> : null}
+                {card === 'sunscreen' ? <SunscreenCardSettings /> : null}
+                {card === 'smoking' ? <StudyNote topic="smoking" /> : null}
             </ScrollView>
         </BottomSheet>
     );

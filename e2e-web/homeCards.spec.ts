@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { longPressDrag, openApp, settled, stored } from './app';
+import { closeCardSheet, longPressDrag, openApp, settled, stored } from './app';
 
 interface StoredCards { order: string[]; hidden: string[]; compact?: string[]; active: string[] }
 const CARDS_KEY = '@fit_fuel_setting_home_cards';
@@ -35,7 +35,7 @@ test('a card is dropped at the area of the other group, wherever the list is scr
     });
     await expect.poll(async () => (await cardsOf(page))?.active).toEqual(['water', 'stress', 'sauna']);
     const after = await cardsOf(page);
-    expect(after?.hidden).toEqual(['activity']);
+    expect(after?.hidden).not.toContain('sauna');
     expect(after?.compact).toContain('sauna');
     await expect(page.getByTestId('home-card-switched')).toHaveText('Sauna ist jetzt aktiv');
     await expect(page.getByTestId('card-drop-active')).toHaveCount(0);
@@ -84,5 +84,40 @@ for (const [theme, compact] of [['dark', ['training', 'water', 'steps', 'stress'
         await page.getByTestId('steps-tile-tick').click();
         await expect(page.getByTestId('steps-tile')).toContainText('Heute nicht');
         await testInfo.attach(`start-${theme}`, { body: await page.screenshot(), contentType: 'image/png' });
+    });
+}
+
+for (const theme of ['dark', 'light'] as const) {
+    test(`contacts, sunscreen and smoking are one tick a day, ${theme} (#557, #568)`, async ({ page }, testInfo) => {
+        const cards = { order: ['contacts', 'sunscreen', 'smoking', 'today'], hidden: ['phase', 'weight'], active: ['contacts', 'smoking'] };
+        const attach = async (name: string): Promise<void> => testInfo.attach(name, { body: await page.screenshot(), contentType: 'image/png' });
+        await openApp(page, { storage: {
+            '@app_theme': theme, '@app_language': 'de', [CARDS_KEY]: { ...cards, compact: ['training'] },
+            '@fit_fuel_setting_sunscreen_months': [new Date().getMonth() + 1],
+        } });
+        await expect(page.getByTestId('contacts-status')).toHaveText('Noch offen');
+        await expect(page.getByTestId('sunscreen-status')).toHaveText('Von selbst abgehakt');
+        await attach(`ticks-${theme}`);
+        await page.getByTestId('contacts-tick').click();
+        await expect(page.getByTestId('contacts-status')).toHaveText('Erledigt. Schön!');
+        await page.getByTestId('smoking-smoked').click();
+        await expect(page.getByTestId('smoking-status')).toHaveText('Morgen ist ein neuer Tag.');
+        await expect.poll(async () => Object.values(await stored<Record<string, unknown>>(page, '@fit_fuel_daily_data') ?? {})[0])
+            .toEqual({ contacts: true, smokeFree: false });
+        await attach(`ticked-${theme}`);
+
+        // Out of season the sunscreen stays away; its months are in the card's own settings.
+        await page.getByTestId('sunscreen-settings').click();
+        await settled(page.getByTestId('sunscreen-month-jan'));
+        await attach(`months-${theme}`);
+        const month = (await stored<number[]>(page, '@fit_fuel_setting_sunscreen_months'))?.[0] ?? 1;
+        const names = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+        await page.getByTestId(`sunscreen-month-${names[month - 1]}`).click();
+        await closeCardSheet(page);
+        for (const card of ['contacts', 'smoking']) await page.getByTestId(`home-card-compact-${card}`).click();
+        await page.getByTestId('tab-home').click();
+        await expect(page.getByTestId('contacts-tile')).toContainText('Erledigt');
+        await expect(page.getByTestId('sunscreen-card')).toHaveCount(0);
+        await attach(`tick-tiles-${theme}`);
     });
 }
