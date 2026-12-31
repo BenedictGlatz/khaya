@@ -1,7 +1,7 @@
 import { getDatabase } from './connection';
 import { createLogger } from '@core/logger';
-import { readMicronutrients } from '@core/calculations';
-import type { Micronutrients } from '@core/calculations';
+import { readMicronutrients, readSugarFibre } from '@core/calculations';
+import type { Micronutrients, SugarFibre } from '@core/calculations';
 import type { Ingredient, IngredientInput, SaveResult } from '../types';
 
 const logger = createLogger('DB:ingredients');
@@ -20,6 +20,7 @@ interface IngredientRow {
     price_per_kg: number;
     store_section: string | null;
     micronutrients_json: string | null;
+    sugar_fibre_json: string | null;
     created_at: string;
     updated_at: string;
 }
@@ -30,6 +31,20 @@ const parseMicronutrients = (json: string): Micronutrients => {
         return readMicronutrients(JSON.parse(json));
     } catch (error) {
         logger.warn('Unreadable micronutrients:', error);
+        return {};
+    }
+};
+
+/**
+ * Sugar and fibre read from their column (#567); text that is no JSON counts as unknown.
+ * @param json - The column's text
+ * @returns The known values
+ */
+export const parseSugarFibre = (json: string): SugarFibre => {
+    try {
+        return readSugarFibre(JSON.parse(json));
+    } catch (error) {
+        logger.warn('Unreadable sugar and fibre:', error);
         return {};
     }
 };
@@ -52,6 +67,7 @@ const toIngredient = (row: IngredientRow): Ingredient => ({
     pricePerKg: row.price_per_kg,
     storeSection: row.store_section || null,
     ...(row.micronutrients_json ? { micronutrients: parseMicronutrients(row.micronutrients_json) } : {}),
+    ...(row.sugar_fibre_json ? { sugarFibre: parseSugarFibre(row.sugar_fibre_json) } : {}),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
 });
@@ -72,13 +88,14 @@ export const saveIngredientToDB = async (ingredient: IngredientInput): Promise<S
         const result = await database.runAsync(
             `INSERT INTO ingredients (name, grams_per_package, grams_in_stock, calories_per_100g,
                 protein_per_100g, carbs_per_100g, fat_per_100g, price_per_package, price_per_kg,
-                store_section, micronutrients_json, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                store_section, micronutrients_json, sugar_fibre_json, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [ingredient.name, ingredient.gramsPerPackage, ingredient.gramsInStock || 0,
                 ingredient.caloriesPer100g, ingredient.proteinPer100g, ingredient.carbsPer100g,
                 ingredient.fatPer100g, ingredient.pricePerPackage, pricePerKg,
                 ingredient.storeSection || null,
                 ingredient.micronutrients ? JSON.stringify(ingredient.micronutrients) : null,
+                ingredient.sugarFibre ? JSON.stringify(ingredient.sugarFibre) : null,
                 new Date().toISOString(), new Date().toISOString()],
         );
         return { success: true, id: result.lastInsertRowId };
@@ -136,13 +153,15 @@ export const updateIngredientInDB = async (id: number, ingredient: IngredientInp
             `UPDATE ingredients SET name = ?, grams_per_package = ?, grams_in_stock = ?,
                 calories_per_100g = ?, protein_per_100g = ?, carbs_per_100g = ?, fat_per_100g = ?,
                 price_per_package = ?, price_per_kg = ?, store_section = ?,
-                micronutrients_json = COALESCE(?, micronutrients_json), updated_at = ?
+                micronutrients_json = COALESCE(?, micronutrients_json),
+                sugar_fibre_json = COALESCE(?, sugar_fibre_json), updated_at = ?
              WHERE id = ?`,
             [ingredient.name, ingredient.gramsPerPackage, ingredient.gramsInStock || 0,
                 ingredient.caloriesPer100g, ingredient.proteinPer100g, ingredient.carbsPer100g,
                 ingredient.fatPer100g, ingredient.pricePerPackage, pricePerKg,
                 ingredient.storeSection || null,
                 ingredient.micronutrients ? JSON.stringify(ingredient.micronutrients) : null,
+                ingredient.sugarFibre ? JSON.stringify(ingredient.sugarFibre) : null,
                 new Date().toISOString(), id],
         );
         return true;

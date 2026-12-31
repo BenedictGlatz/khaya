@@ -7,7 +7,7 @@
  * every tool that changes a day's meals, so it can fix a day before it says
  * the plan is done.
  */
-import { activeActivityWeek, checkDayAgainstTargets, dailyTargets, normalizeProfileSettings, readActivityHours, readDayTargets, readDayType } from '@core/calculations';
+import { activeActivityWeek, calculateAge, checkDayAgainstTargets, dailyTargets, normalizeProfileSettings, readActivityHours, readDayTargets, readDayType, sugarFibreTargets } from '@core/calculations';
 import type { DailyTargets, DayTargetCheck, DayType, GoalPhase } from '@core/calculations';
 import { PLAN_CALORIE_TOLERANCE } from '@core/constants';
 import type { RhythmDays } from '@core/training';
@@ -112,9 +112,12 @@ export const getTargets = async (context: ToolContext): Promise<unknown> => {
         const planned = rhythm.typeOn(date);
         return { date, dayType: planned, ...dailyTargets(usual, weight, goalPhase, bodyFat, { date, planned }) };
     });
+    // At most this much sugar and at least this much fibre (#567), for adults.
+    const sugarFibre = sugarFibreTargets(targets.calories, calculateAge(profile?.birthday) || null);
     return {
         goalPhase,
         ...targets,
+        ...(sugarFibre ? { sugarAtMost: sugarFibre.sugar, fibreAtLeast: sugarFibre.fibre } : {}),
         ...(byDate ? { byDate } : {}),
         ...(byWeekday ? { byWeekday } : {}),
         ...(refeed ? { refeed } : {}),
@@ -241,7 +244,7 @@ export const TARGET_TOOLS: readonly Tool[] = [
             + 'follows the weight trend. With `byWeekday` the user\'s weekdays differ (training, rest or normal): plan each '
             + 'day by its own targets there; the ones at the top are the average day. With `byDate` the rhythm of the training plan decides '
             + 'the training and rest days instead: plan by the targets of each date. check_plan_targets knows a day the user '
-            + 'changed. With `refeed` the user earns refeed days in the cut (set_refeed_days); on the `planned` ones the target is '
+            + 'changed. `sugarAtMost` (all sugar, grows with the calories) and `fibreAtLeast` are in g; raise fibre slowly. With `refeed` the user earns refeed days in the cut (set_refeed_days); on the `planned` ones the target is '
             + 'maintenance, the extra as carbs, and check_plan_targets names it.',
         inputSchema: NO_ARGUMENTS,
         annotations: { readOnlyHint: true },

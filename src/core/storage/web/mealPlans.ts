@@ -79,6 +79,7 @@ const toMealPlanEntry = (
         servingsEaten,
         consumedAt,
         ...(tuning ? { tuning } : {}),
+        ...(eaten ? { eaten } : {}),
         ...(entry.freshlyCooked === true ? { freshlyCooked: true as const } : {}),
     };
 };

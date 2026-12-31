@@ -1,9 +1,11 @@
 import { defineTranslations } from '@i18n/defineTranslations';
 
-/** Texts of the planner's vitamins and minerals. */
+/** Texts of the planner's sugar, fibre, vitamins and minerals. */
 export default defineTranslations('MicronutrientSheet', {
     en: {
-        title: 'Vitamins and minerals',
+        title: 'More nutrients',
+        sugarAndFibre: 'Sugar and fibre',
+        micronutrients: 'Vitamins and minerals',
         week: 'Week',
         day: 'Day',
         average_one: 'Average of {{count}} day with meals',
@@ -13,6 +15,12 @@ export default defineTranslations('MicronutrientSheet', {
         withoutRecipe_one: '{{count}} meal has no recipe and is not counted.',
         withoutRecipe_other: '{{count}} meals have no recipe and are not counted.',
         amount: '{{amount}} {{unit}}',
+        amountAtMost: '{{amount}} g, at most {{target}} g',
+        amountAtLeast: '{{amount}} of at least {{target}} g',
+        sugarOver: '{{amount}} g above the guidance value',
+        mealsWithoutValue_one: 'Values are missing for {{count}} of {{total}} meals, so it may be more',
+        mealsWithoutValue_other: 'Values are missing for {{count}} of {{total}} meals, so it may be more',
+        fibreHint: 'Raise fibre slowly and drink enough with it, so your stomach can get used to it.',
         amountOf: '{{amount}} of {{reference}} {{unit}}',
         unknown: 'unknown',
         fromSupplements: '{{amount}} {{unit}} of it from supplements',
@@ -25,7 +33,9 @@ export default defineTranslations('MicronutrientSheet', {
         source: 'Reference amounts and upper limits: EFSA, for healthy adults who are neither pregnant nor breastfeeding.',
     },
     de: {
-        title: 'Vitamine und Mineralstoffe',
+        title: 'Weitere Nährwerte',
+        sugarAndFibre: 'Zucker und Ballaststoffe',
+        micronutrients: 'Vitamine und Mineralstoffe',
         week: 'Woche',
         day: 'Tag',
         average_one: 'Schnitt aus {{count}} Tag mit Mahlzeiten',
@@ -35,6 +45,12 @@ export default defineTranslations('MicronutrientSheet', {
         withoutRecipe_one: '{{count}} Mahlzeit hat kein Rezept und zählt nicht mit.',
         withoutRecipe_other: '{{count}} Mahlzeiten haben kein Rezept und zählen nicht mit.',
         amount: '{{amount}} {{unit}}',
+        amountAtMost: '{{amount}} g, höchstens {{target}} g',
+        amountAtLeast: '{{amount}} von mindestens {{target}} g',
+        sugarOver: '{{amount}} g über dem Richtwert',
+        mealsWithoutValue_one: 'Bei {{count}} von {{total}} Mahlzeiten fehlen Werte, es kann also mehr sein',
+        mealsWithoutValue_other: 'Bei {{count}} von {{total}} Mahlzeiten fehlen Werte, es kann also mehr sein',
+        fibreHint: 'Steigere Ballaststoffe langsam und trink genug dazu, damit sich dein Bauch daran gewöhnt.',
         amountOf: '{{amount}} von {{reference}} {{unit}}',
         unknown: 'unbekannt',
         fromSupplements: 'davon {{amount}} {{unit}} aus Supplements',

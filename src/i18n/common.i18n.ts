@@ -68,6 +68,11 @@ export default defineTranslations('common', {
         monthLong_oct: 'October',
         monthLong_nov: 'November',
         monthLong_dec: 'December',
+        // Beside the macros (#567). The first is a part of the carbs, as on a label.
+        ofWhichSugar: 'Of which sugar',
+        sugar: 'Sugar',
+        fibre: 'Fibre',
+        unknown: 'unknown',
         // The vitamins and minerals of @core/constants/micronutrients.
         micronutrient_vitaminD: 'Vitamin D',
         micronutrient_vitaminB12: 'Vitamin B12',
@@ -144,6 +149,11 @@ export default defineTranslations('common', {
         monthLong_oct: 'Oktober',
         monthLong_nov: 'November',
         monthLong_dec: 'Dezember',
+        // Beside the macros (#567). The first is a part of the carbs, as on a label.
+        ofWhichSugar: 'davon Zucker',
+        sugar: 'Zucker',
+        fibre: 'Ballaststoffe',
+        unknown: 'unbekannt',
         // The vitamins and minerals of @core/constants/micronutrients.
         micronutrient_vitaminD: 'Vitamin D',
         micronutrient_vitaminB12: 'Vitamin B12',

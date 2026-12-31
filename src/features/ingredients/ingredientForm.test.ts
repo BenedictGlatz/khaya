@@ -5,10 +5,11 @@ import {
     selectionAfterSectionDelete,
     sortSectionKeys,
     toFormValues,
-    typeMicronutrient,
+    typeNutrient,
     validateIngredientForm,
 } from './ingredientForm';
-import type { IngredientFormValues } from './ingredientForm';
+import type { IngredientFormValues, MicronutrientFields } from './ingredientForm';
+import type { MicronutrientKey } from '@core/constants/micronutrients';
 import type { Ingredient } from '@core/storage/types';
 
 const filledForm: IngredientFormValues = {
@@ -22,6 +23,7 @@ const filledForm: IngredientFormValues = {
     pricePerPackage: '6.99',
     storeSection: '2',
     micronutrients: {},
+    sugarFibre: {},
 };
 
 describe('validateIngredientForm', () => {
@@ -38,6 +40,7 @@ describe('validateIngredientForm', () => {
                 pricePerPackage: 6.99,
                 storeSection: '2',
                 micronutrients: {},
+                sugarFibre: {},
             },
         });
     });
@@ -76,6 +79,7 @@ describe('toFormValues', () => {
             name: 'Rice', gramsPerPackage: '1000', gramsInStock: '250', caloriesPer100g: '130', proteinPer100g: '2.7',
             carbsPer100g: '28', fatPer100g: '0.3', pricePerPackage: '2.49', storeSection: '',
             micronutrients: {},
+            sugarFibre: {},
         });
     });
 
@@ -115,19 +119,32 @@ describe('store sections', () => {
 
 describe('vitamins and minerals in the form', () => {
     it('keeps an estimate until it is typed over, and drops an emptied field', () => {
-        const fields = { iron: { text: '2.1', origin: 'estimate' as const }, zinc: { text: '1', origin: 'estimate' as const } };
+        const fields: MicronutrientFields = { iron: { text: '2.1', origin: 'estimate' }, zinc: { text: '1', origin: 'estimate' } };
         expect(validateIngredientForm({ ...filledForm, micronutrients: fields })).toMatchObject({
             ingredient: { micronutrients: { iron: { amount: 2.1, origin: 'estimate' }, zinc: { amount: 1, origin: 'estimate' } } },
         });
-        const typed = typeMicronutrient(typeMicronutrient(fields, 'iron', '3,5'), 'zinc', '');
+        const typed = typeNutrient(typeNutrient<MicronutrientKey>(fields, 'iron', '3,5'), 'zinc', '');
         const result = validateIngredientForm({ ...filledForm, micronutrients: typed });
         // Zinc is unknown again, not 0.
         expect('ingredient' in result && result.ingredient.micronutrients).toEqual({ iron: { amount: 3.5, origin: 'typed' } });
     });
 
     it('takes a typed 0 as a value and refuses what is no number', () => {
-        const zero = validateIngredientForm({ ...filledForm, micronutrients: typeMicronutrient({}, 'vitaminC', '0') });
+        const zero = validateIngredientForm({ ...filledForm, micronutrients: typeNutrient({}, 'vitaminC', '0') });
         expect('ingredient' in zero && zero.ingredient.micronutrients).toEqual({ vitaminC: { amount: 0, origin: 'typed' } });
-        expect(validateIngredientForm({ ...filledForm, micronutrients: typeMicronutrient({}, 'vitaminC', 'abc') })).toEqual({ problem: 'invalidMicronutrient' });
+        expect(validateIngredientForm({ ...filledForm, micronutrients: typeNutrient({}, 'vitaminC', 'abc') })).toEqual({ problem: 'invalidMicronutrient' });
+    });
+});
+
+describe('sugar and fibre in the form', () => {
+    it('stores only what was entered, a 0 included', () => {
+        const result = validateIngredientForm({ ...filledForm, sugarFibre: typeNutrient({}, 'sugar', '0') });
+        expect('ingredient' in result && result.ingredient.sugarFibre).toEqual({ sugar: { amount: 0, origin: 'typed' } });
+        const empty = validateIngredientForm(filledForm);
+        expect('ingredient' in empty && empty.ingredient.sugarFibre).toEqual({});
+    });
+
+    it('refuses what is no number', () => {
+        expect(validateIngredientForm({ ...filledForm, sugarFibre: typeNutrient({}, 'fibre', 'x') })).toEqual({ problem: 'invalidSugarFibre' });
     });
 });

@@ -3,10 +3,11 @@
  * planned meals of some days. The targets are in targetTools.ts. Each reads the records the
  * devices sync and answers with plain JSON for Claude.
  */
-import { currentBodyFat, isTuned, mealEntryNutrition, plannedMealNutrition, readMicronutrients, recordToShow } from '@core/calculations';
-import type { MealTuning, Nutrition, OneOffMeal } from '@core/calculations';
+import { currentBodyFat, isTuned, mealEntryNutrition, mealSugarFibre, plannedMealNutrition, readMicronutrients, readSugarFibre, recordToShow, sumSugarFibre } from '@core/calculations';
+import type { MealTuning, Nutrition, OneOffMeal, SugarFibreAmounts } from '@core/calculations';
 import type { Dish, Ingredient, WeightHistory } from '@core/storage/types';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
+import { daySugarFibreForClaude, sugarFibreForClaude } from './sugarFibre';
 import { dateArgument, numberArgument } from './toolInput';
 import type { ToolArguments } from './toolInput';
 import { slotOrderForDay } from '@core/utils/mealSlotOrder';
@@ -79,7 +80,10 @@ export const listDishes = async (context: ToolContext): Promise<unknown> => {
             ...(dish.pendingImage ? { newImageWaiting: true } : {}),
             // The meal the user filed it under (#341), or null: then only its usual slots say.
             mealKind: readDishMealKind(dish.mealKind),
-            perServing: roundedMacros(mealEntryNutrition(dish, 1)),
+            perServing: {
+                ...roundedMacros(mealEntryNutrition(dish, 1)),
+                ...sugarFibreForClaude(mealSugarFibre({ servingsEaten: 1 }, dish, ingredients)),
+            },
             ingredients: (Array.isArray(dish.ingredients) ? dish.ingredients : []).map(line => ({
                 ingredientId: line.ingredientId,
                 name: ingredientNames.get(line.ingredientId) ?? null,
@@ -111,7 +115,8 @@ export const listIngredients = async (context: ToolContext, args: ToolArguments 
                 carbs: ingredient.carbsPer100g,
                 fat: ingredient.fatPer100g,
             },
-            // A nutrient that is missing here is unknown, not 0.
+            // Sugar and fibre (#567) and the nutrients below: one that is missing here is unknown, not 0.
+            sugarFibrePer100g: readSugarFibre(ingredient.sugarFibre),
             ...(withMicronutrients ? { micronutrientsPer100g: readMicronutrients(ingredient.micronutrients) } : {}),
         })),
     };
@@ -186,6 +191,7 @@ export const getWeekPlan = async (context: ToolContext, args: ToolArguments): Pr
         const stored = plans.get(date);
         const meals: Record<string, unknown[]> = {};
         const total: Nutrition = { calories: 0, protein: 0, carbs: 0, fat: 0, price: 0 };
+        const sugarFibre: SugarFibreAmounts[] = [];
         // The day's meals by slot; then listed in the order the planner shows them, empty snacks too (#355).
         const planned = new Map<string, Record<string, unknown>[]>();
         for (const [slot, slotValue] of Object.entries(isObject(stored) ? stored : {})) {
@@ -210,6 +216,8 @@ export const getWeekPlan = async (context: ToolContext, args: ToolArguments): Pr
                 total.protein += nutrition.protein;
                 total.carbs += nutrition.carbs;
                 total.fat += nutrition.fat;
+                const mealAmounts = mealSugarFibre({ servingsEaten, tuning, oneOff, eaten: record }, dish, ingredients);
+                sugarFibre.push(mealAmounts);
                 if (oneOff) {
                     return {
                         entryId: entry.entryId,
@@ -217,6 +225,7 @@ export const getWeekPlan = async (context: ToolContext, args: ToolArguments): Pr
                         servingsEaten,
                         eaten: typeof entry.consumedAt === 'string',
                         ...roundedMacros(nutrition),
+                        ...sugarFibreForClaude(mealAmounts),
                     };
                 }
                 return {
@@ -236,10 +245,11 @@ export const getWeekPlan = async (context: ToolContext, args: ToolArguments): Pr
                     // Cooked on its own day, not from the day before's meal prep (ADR 0023).
                     ...(entry.freshlyCooked === true ? { freshlyCooked: true } : {}),
                     ...roundedMacros(nutrition),
+                    ...sugarFibreForClaude(mealAmounts),
                 };
             });
         }
-        return { date, slots, meals, total: roundedMacros(total) };
+        return { date, slots, meals, total: { ...roundedMacros(total), ...daySugarFibreForClaude(sumSugarFibre([sugarFibre])) } };
     });
     return { days };
 };

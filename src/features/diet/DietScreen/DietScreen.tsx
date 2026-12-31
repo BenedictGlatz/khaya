@@ -291,6 +291,8 @@ const DietScreen = (): ReactElement => {
                 day={day.plan}
                 dishes={dishes}
                 ingredients={ingredients}
+                weekTargets={week.map(weekDay => targetsOn(weekDay.date))}
+                dayTargets={targetsOn(selectedDate)}
                 person={person}
                 onClose={() => setOpenDialog(null)}
             />

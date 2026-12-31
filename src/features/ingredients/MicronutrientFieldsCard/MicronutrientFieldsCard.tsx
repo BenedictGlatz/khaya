@@ -10,7 +10,7 @@ import { MICRONUTRIENTS, MICRONUTRIENT_KEYS } from '@core/constants/micronutrien
 import FormSection from '@shared/FormSection';
 import InputField from '@shared/InputField';
 import { ChevronDownIcon } from '@shared/icons';
-import { typeMicronutrient } from '../ingredientForm';
+import { typeNutrient } from '../ingredientForm';
 import type { MicronutrientFields } from '../ingredientForm';
 import strings from './MicronutrientFieldsCard.i18n';
 
@@ -66,7 +66,7 @@ const MicronutrientFieldsCard = ({ fields, onChange }: MicronutrientFieldsCardPr
                                     key={key}
                                     label={field?.origin === 'estimate' ? t('estimated', { name }) : name}
                                     value={field?.text ?? ''}
-                                    onChangeText={text => onChange(typeMicronutrient(fields, key, text))}
+                                    onChangeText={text => onChange(typeNutrient(fields, key, text))}
                                     keyboardType="decimal-pad"
                                     suffix={MICRONUTRIENTS[key].unit}
                                     onCard

@@ -26,15 +26,16 @@ export interface MicronutrientValue {
 export type Micronutrients = Partial<Record<MicronutrientKey, MicronutrientValue>>;
 
 /**
- * Stored values read back. Whatever is unreadable counts as unknown.
+ * Stored values of some nutrients read back. Whatever is unreadable counts as unknown.
  * @param stored - The stored value, already parsed
+ * @param keys - The nutrients to read; others are left out
  * @returns The readable values
  */
-export const readMicronutrients = (stored: unknown): Micronutrients => {
-    const values: Micronutrients = {};
+export const readNutrientValues = <Key extends string>(stored: unknown, keys: readonly Key[]): Partial<Record<Key, MicronutrientValue>> => {
+    const values: Partial<Record<Key, MicronutrientValue>> = {};
     if (typeof stored !== 'object' || stored === null) return values;
     const record = stored as Record<string, unknown>;
-    for (const key of MICRONUTRIENT_KEYS) {
+    for (const key of keys) {
         const entry = record[key];
         if (typeof entry !== 'object' || entry === null) continue;
         const { amount, origin } = entry as Record<string, unknown>;
@@ -44,6 +45,13 @@ export const readMicronutrients = (stored: unknown): Micronutrients => {
     }
     return values;
 };
+
+/**
+ * Stored vitamins and minerals read back. Whatever is unreadable counts as unknown.
+ * @param stored - The stored value, already parsed
+ * @returns The readable values
+ */
+export const readMicronutrients = (stored: unknown): Micronutrients => readNutrientValues(stored, MICRONUTRIENT_KEYS);
 
 /** A planned meal as these sums need it. */
 export interface MicronutrientMeal {
