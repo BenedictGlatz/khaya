@@ -22,6 +22,7 @@ const CONTENT_TYPES = {
     '.ico': 'image/x-icon',
     '.ttf': 'font/ttf',
     '.svg': 'image/svg+xml',
+    '.webp': 'image/webp',
     '.mp3': 'audio/mpeg',
 };
 
