@@ -18,7 +18,12 @@ export default defineConfig({
     workers: process.env.CI ? 2 : undefined,
     timeout: 60_000,
     expect: { timeout: 10_000 },
-    reporter: [['list'], ['html', { outputFolder: 'reports/web-e2e', open: 'never' }]],
+    reporter: [
+        ['list'],
+        ['html', { outputFolder: 'reports/web-e2e', open: 'never' }],
+        // The next run empties outputDir; this keeps the traces of failed local runs.
+        ...(process.env.CI ? [] : [['./e2e-web/keepTraces.ts'] as const]),
+    ],
     outputDir: 'reports/web-e2e-results',
     use: {
         baseURL: BASE_URL,
