@@ -1,4 +1,4 @@
-// The tree through the storage API on the web backend, and what two devices make of it through the sync (ADR 0079).
+// The tree through the storage API on the web backend, and what two devices make of it through the sync (ADR 0080).
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { treeOf } from '@core/tree';
 import type { Tree, TreeRecords } from '@core/tree';

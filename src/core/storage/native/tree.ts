@@ -7,7 +7,7 @@ const logger = createLogger('DB:tree');
 
 // ==================== TREE ====================
 
-// One JSON text by id in each table, as the web keeps one map per kind (ADR 0079).
+// One JSON text by id in each table, as the web keeps one map per kind (ADR 0080).
 const TABLES: Record<TreeRecordKind, string> = { plantings: 'tree_plantings', waterings: 'tree_waterings', points: 'tree_points' };
 
 const loadTable = async <Kind extends TreeRecordKind>(kind: Kind): Promise<Record<string, TreeRecords[Kind][string]>> => {

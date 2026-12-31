@@ -12,6 +12,8 @@ export interface SceneColors {
     shine: string;
     shineRim: string;
     wet: string;
+    /** The lowest ground, where a screen is higher than the picture. */
+    ground: string;
     /** The three bands of light in which a new world opens, from the outside in. */
     bands: readonly [string, string, string];
 }
@@ -24,15 +26,15 @@ const DAY_TEXT = '#0E3158';
 export const SCENE_COLORS: Record<TreeSeed, SceneColors> = {
     moon: {
         air: '#0F141D', text: CREAM, softText: SOFT_CREAM, water: '#8CC4F5', gleam: '#D9EDFF',
-        shine: '#8DB7FF', shineRim: 'rgba(141,183,255,.45)', wet: '#5E86C4', bands: ['#1A2842', '#2F4A80', '#86A6E0'],
+        shine: '#8DB7FF', shineRim: 'rgba(141,183,255,.45)', wet: '#5E86C4', ground: '#14171F', bands: ['#1A2842', '#2F4A80', '#86A6E0'],
     },
     curl: {
         air: '#1B111C', text: CREAM, softText: SOFT_CREAM, water: '#9CC6F7', gleam: '#E2EFFF',
-        shine: '#FFA9D6', shineRim: 'rgba(255,169,214,.45)', wet: '#8C6C96', bands: ['#33203A', '#67396A', '#D98DBE'],
+        shine: '#FFA9D6', shineRim: 'rgba(255,169,214,.45)', wet: '#8C6C96', ground: '#1D121A', bands: ['#33203A', '#67396A', '#D98DBE'],
     },
     lantern: {
         air: '#4BB2F0', text: DAY_TEXT, softText: DAY_TEXT, water: '#1C74C4', gleam: '#BFE4FF',
-        shine: '#FFF4C0', shineRim: 'rgba(255,244,192,.45)', wet: '#33201A', bands: ['#74C7F6', '#B6E5FC', '#FFF4C0'],
+        shine: '#FFF4C0', shineRim: 'rgba(255,244,192,.45)', wet: '#33201A', ground: '#462B1B', bands: ['#74C7F6', '#B6E5FC', '#FFF4C0'],
     },
 };
 

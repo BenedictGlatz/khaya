@@ -57,6 +57,14 @@ export class FakeDevice {
     shadow = new Map<string, string>();
     clock = 1000;
 
+    /**
+     *
+     * @param server
+     */
+    /**
+     * A new device.
+     * @param server - The server it syncs with
+     */
     constructor(private server: FakeServer) {}
 
     /**

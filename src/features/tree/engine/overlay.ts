@@ -40,8 +40,8 @@ export interface Overlay {
     show: (state: TreeState) => void;
     /** Counts the height up from one state to another; 1 is the end. */
     countUp: (from: TreeState, to: TreeState, share: number) => void;
-    /** Empties the drop and gets the text of the growth ready. */
-    pour: (grownCm: number) => void;
+    /** Takes the water out of the drop, but for what goes on waiting, and gets the text of the growth ready. */
+    pour: (grownCm: number, leftPoints: number) => void;
     /** Lets the growth appear and go, between two moments. */
     showGrowth: (time: number, from: number, to: number) => void;
     hideGrowth: () => void;
@@ -97,10 +97,10 @@ export const createOverlay = (host: SceneHost, texts: SceneTexts, isCalm: () => 
             const eased = share >= 1 ? 1 : easeOut(share);
             showHeights(mix(from.heightCm, to.heightCm, eased), mix(from.todayCm, to.todayCm, eased));
         },
-        pour: (grownCm) => {
+        pour: (grownCm, leftPoints) => {
             host.plus.textContent = texts.growth(grownCm);
-            showLevel(0);
-            host.count.textContent = '';
+            showLevel(leftPoints);
+            host.count.textContent = leftPoints ? texts.points(leftPoints) : '';
             host.supply.classList.remove('tree-waiting');
         },
         showGrowth: (time, from, to) => {

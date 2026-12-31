@@ -1,6 +1,6 @@
 import type { TreeRecordKind, TreeRecords } from '@core/tree';
 
-/** The tree's part of what a platform backend must provide (ADR 0079); part of `StorageBackend`. */
+/** The tree's part of what a platform backend must provide (ADR 0080); part of `StorageBackend`. */
 export interface TreeStorage {
     /**
      * Changes one record of the tree, or adds it. `change` gets what is stored under the id. Nothing is

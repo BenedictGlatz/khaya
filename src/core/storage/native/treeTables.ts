@@ -1,4 +1,4 @@
-// The tables of the tree (ADR 0079), created with all others in connection.ts: one JSON text by id each.
+// The tables of the tree (ADR 0080), created with all others in connection.ts: one JSON text by id each.
 const tableOf = (name: string): string => `CREATE TABLE IF NOT EXISTS ${name} (id TEXT PRIMARY KEY, data TEXT NOT NULL);`;
 
 /** SQL that creates the tree's tables where they are missing. */

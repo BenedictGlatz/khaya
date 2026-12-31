@@ -34,14 +34,25 @@ export interface TreeEngineOptions {
     texts: SceneTexts;
     state: TreeState;
     isCalm: boolean;
+    /** The height the user has seen; the tree starts there and grows to the state's by itself. */
+    shownCm: number;
+    /** Kept free at the bottom for what lies over the scene, the safe area included; without it only the safe area is. */
+    bottomSpace?: number;
+    /** Where the texts at the top begin from the left, when something stands before them. */
+    headerLeft?: number;
     /** The waiting points were poured; whoever owns the state stores that now. */
     onWater: (points: number) => void;
+    /** The tree stands on the screen at this height, everything before it was seen. */
+    onShown: (heightCm: number) => void;
 }
 
 /** A tree in the page. */
 export interface TreeEngine {
-    /** Shows another state, at once; while something plays, as soon as it is over. */
-    setState: (state: TreeState) => void;
+    /**
+     * Shows another state; while something plays, as soon as it is over. A tree higher than `shownCm`
+     * grows there by itself, any other change is shown at once.
+     */
+    setState: (state: TreeState, shownCm: number) => void;
     setCalm: (isCalm: boolean) => void;
     /** A tap: pours the waiting points, sways when there are none, or skips what is playing. */
     tap: () => void;
@@ -51,12 +62,19 @@ export interface TreeEngine {
 // A second tap right after the first is a double tap, not the wish to skip.
 const SKIP_AFTER_MS = 380;
 const TITLE_STAYS_MS = 2400;
+// Growth the user has not seen yet waits until the page has come to rest.
+const GROWS_BY_ITSELF_AFTER_MS = 1100;
 const LOW_SCENE = 580;
 // The tree's other pictures are fetched once the first ones are surely there.
 const KEEP_ALL_AFTER_MS = 4000;
 // Plane and rocket stay this far below the top of the water drop.
 const DROP_HEIGHT = 96;
 
+// The state as it was when the tree had only the height the user has seen.
+const seenPart = (state: TreeState, shownCm: number): TreeState => {
+    const unseenCm = Math.max(0, state.heightCm - shownCm);
+    return { ...state, heightCm: state.heightCm - unseenCm, todayCm: Math.max(0, state.todayCm - unseenCm) };
+};
 const isSame = (a: TreeState, b: TreeState): boolean => a.heightCm === b.heightCm && a.todayCm === b.todayCm && a.waitingPoints === b.waitingPoints;
 
 /**
@@ -66,15 +84,19 @@ const isSame = (a: TreeState, b: TreeState): boolean => a.heightCm === b.heightC
  * @returns The tree
  */
 export const createTreeEngine = (container: HTMLElement, options: TreeEngineOptions): TreeEngine => {
-    const { seed, data, texts, onWater } = options;
-    let { state, isCalm } = options;
-    let nextState: TreeState | null = null;
+    const { seed, data, texts, onWater, onShown, bottomSpace = 0, headerLeft } = options;
+    let { isCalm } = options;
+    // What is on the screen, and what it is to become.
+    let state = seenPart(options.state, options.shownCm);
+    let wanted = options.state;
+    let seenCm = options.shownCm;
+    let growTimer: ReturnType<typeof setTimeout> | undefined;
     let titleTimer: ReturnType<typeof setTimeout> | undefined;
     let isTitleShown = false;
     let shown: StageView | null = null;
     let sceneSize = '';
 
-    const host = buildHost(container, seed);
+    const host = buildHost(container, seed, { bottomSpace, headerLeft });
     const overlay = createOverlay(host, texts, () => isCalm);
     const pictures = createPictures(data, options.fileUrl);
     const clock = createClock();
@@ -91,7 +113,7 @@ export const createTreeEngine = (container: HTMLElement, options: TreeEngineOpti
         fields.set(stage, known);
         return known;
     };
-    const frame = (): SceneFrame => ({ width: host.root.clientWidth, height: host.root.clientHeight, headerTop: parseFloat(getComputedStyle(host.header).top) });
+    const frame = (): SceneFrame => ({ width: host.root.clientWidth, height: host.root.clientHeight - bottomSpace, headerTop: parseFloat(getComputedStyle(host.header).top) });
     const sizes = (): StageSize[] => {
         const key = `${host.root.clientWidth}x${host.root.clientHeight}`;
         const known = sizesOfScene.get(key) ?? stageSizes(data.stages, frame());
@@ -105,13 +127,13 @@ export const createTreeEngine = (container: HTMLElement, options: TreeEngineOpti
         const placement = placeStage(own, room);
         placement.y -= liftOfStage(own, stage, placement.scale, sizes());
         return buildStageView({
-            seed, stage, data: own, fields: fieldsOf(stage), frame: room, placement, urlOf: pictures.urlOf, dropBottom: host.supply.offsetTop + DROP_HEIGHT,
+            seed, stage, data: own, fields: fieldsOf(stage), width: room.width, height: host.root.clientHeight, placement, urlOf: pictures.urlOf, dropBottom: host.supply.offsetTop + DROP_HEIGHT,
         }, back, front);
     };
 
     // At rest: exactly the scene that belongs to the state.
     const rest = (): void => {
-        host.root.classList.toggle('tree-low', host.root.clientHeight < LOW_SCENE);
+        host.root.classList.toggle('tree-low', host.root.clientHeight - bottomSpace < LOW_SCENE);
         for (const layer of [host.back, host.nextBack, host.front, host.nextFront, host.gesture, host.wet, host.water]) layer.replaceChildren();
         setOpacity(host.cover, 0);
         overlay.hideGrowth();
@@ -125,13 +147,25 @@ export const createTreeEngine = (container: HTMLElement, options: TreeEngineOpti
         rest();
         overlay.show(state);
     };
-    const takeNextState = (): void => {
-        const waiting = nextState;
-        nextState = null;
-        if (!waiting || isSame(waiting, state)) return;
-        const isSameTree = waiting.heightCm === state.heightCm;
-        state = waiting;
-        if (!isSameTree) rest();
+    // Comes to what is wanted once nothing plays: growth the user has not seen plays by itself, after
+    // the page has come to rest. A tap before that pours the waiting points along with it.
+    const settle = (): void => {
+        clearTimeout(growTimer);
+        if (wanted.heightCm > Math.max(state.heightCm, seenCm)) {
+            growTimer = setTimeout(() => grow(wanted), GROWS_BY_ITSELF_AFTER_MS);
+            return;
+        }
+        if (!isSame(wanted, state)) {
+            const isSameTree = wanted.heightCm === state.heightCm;
+            state = wanted;
+            if (!isSameTree) {
+                hideTitle(false);
+                rest();
+            }
+            overlay.show(state);
+        }
+        seenCm = state.heightCm;
+        onShown(state.heightCm);
     };
 
     const play = ({ duration, draw }: Animation, onEnd: () => void): void => {
@@ -141,8 +175,8 @@ export const createTreeEngine = (container: HTMLElement, options: TreeEngineOpti
         }, () => {
             onEnd();
             overlay.setHintOpacity(null);
-            takeNextState();
             overlay.show(state);
+            settle();
         });
     };
     const hideTitle = (isSlow: boolean): void => {
@@ -212,24 +246,30 @@ export const createTreeEngine = (container: HTMLElement, options: TreeEngineOpti
             if (clock.elapsed() > SKIP_AFTER_MS) clock.finish();
             return;
         }
-        if (!shown) return;
-        const points = state.waitingPoints;
-        if (!points) {
-            sway(shown);
-            return;
-        }
-        const from = state;
+        const points = wanted.waitingPoints;
         const grownCm = cmFromPoints(points);
-        state = { heightCm: from.heightCm + grownCm, todayCm: from.todayCm + grownCm, waitingPoints: 0 };
+        if (points) wanted = { heightCm: wanted.heightCm + grownCm, todayCm: wanted.todayCm + grownCm, waitingPoints: 0 };
+        if (wanted.heightCm > state.heightCm) grow(wanted);
+        else if (shown) sway(shown);
+        if (points) onWater(points);
+    };
+    // From what is on the screen to another state, within the stage or through a change of it.
+    const grow = (to: TreeState): void => {
+        clearTimeout(growTimer);
+        if (!shown || clock.isPlaying()) return;
+        const from = state;
+        const grownCm = to.heightCm - from.heightCm;
+        // A centimetre is a point: the water is as much as the tree grows.
+        const points = grownCm;
+        state = to;
         const stage = stageAt(state.heightCm);
         const isChange = stage > stageAt(from.heightCm);
         hideTitle(true);
-        overlay.pour(grownCm);
+        overlay.pour(grownCm, to.waitingPoints);
         if (isChange) changeStage(shown, points, from, stage);
         else waterWithinStage(shown, points, from);
         const news = isChange ? `${texts.stage(stageName(stage))}. ${texts.stageSentence(stageName(stage))}` : texts.nowHigh(state.heightCm);
         overlay.say(`${texts.growth(grownCm)}. ${news}`);
-        onWater(points);
     };
 
     const resized = new ResizeObserver(() => {
@@ -237,8 +277,10 @@ export const createTreeEngine = (container: HTMLElement, options: TreeEngineOpti
         // Nothing to draw while the page holding the scene is hidden.
         if (size === sceneSize || !host.root.clientWidth || !host.root.clientHeight) return;
         sceneSize = size;
+        const isFirst = !shown;
         clock.finish();
         showState();
+        if (isFirst) settle();
     });
     host.root.classList.toggle('tree-calm', isCalm);
     host.tap.addEventListener('click', tap);
@@ -246,13 +288,10 @@ export const createTreeEngine = (container: HTMLElement, options: TreeEngineOpti
     const keepTimer = setTimeout(() => void pictures.keepAll(), KEEP_ALL_AFTER_MS);
 
     return {
-        setState: (wanted) => {
-            nextState = wanted;
-            if (clock.isPlaying()) return;
-            const height = state.heightCm;
-            takeNextState();
-            if (state.heightCm !== height) hideTitle(false);
-            if (shown) overlay.show(state);
+        setState: (next, shownCm) => {
+            wanted = next;
+            seenCm = Math.max(seenCm, shownCm);
+            if (shown && !clock.isPlaying()) settle();
         },
         setCalm: (calm) => {
             isCalm = calm;
@@ -262,6 +301,7 @@ export const createTreeEngine = (container: HTMLElement, options: TreeEngineOpti
         destroy: () => {
             clock.stop();
             clearTimeout(titleTimer);
+            clearTimeout(growTimer);
             clearTimeout(keepTimer);
             resized.disconnect();
             host.root.remove();

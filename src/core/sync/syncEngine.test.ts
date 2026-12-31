@@ -1,4 +1,4 @@
-import { FakeDevice, FakeServer, INGREDIENTS } from './fakeSync.test-helper';
+import { FakeDevice, FakeServer } from './fakeSync.test-helper';
 import { noticeLocalChanges, runSync, PUSH_BATCH_RECORDS } from './syncEngine';
 
 const PROFILE = '@fit_fuel_user_profile';

@@ -1,4 +1,4 @@
-// What the stored records of the tree add up to (ADR 0079). Several devices write them, some of them
+// What the stored records of the tree add up to (ADR 0080). Several devices write them, some of them
 // offline, so nothing here is a running total that one device could overwrite for another: each device
 // adds records of its own, and the tree is their sum.
 import type { ISODate, ISODateTime } from '@core/storage/types';
