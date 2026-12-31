@@ -26,7 +26,7 @@ const TITLE_MS = 2400;
 /**
  * One tree at a height, in its world; a tap waters it. The same props as on the web, where the iPhone
  * runs the app (ADR 0012). Android and native iOS show the picture of the stage for now: it grows softly
- * and a new stage fades in, without the water and the changes the web draws (ADR 0075).
+ * and a new stage fades in, without the water and the changes the web draws (ADR 0078).
  * @param props - Component props, see {@link TreeSceneProps}
  * @returns The scene
  */

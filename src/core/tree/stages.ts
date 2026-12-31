@@ -1,4 +1,4 @@
-// How high the tree is and which of its nine stages that makes (#563, ADR 0075). Heights are whole
+// How high the tree is and which of its nine stages that makes (#563, ADR 0078). Heights are whole
 // centimetres: adding them up never drifts, as metres with decimals would.
 
 /** The three seeds. They are equal; only their looks differ. */

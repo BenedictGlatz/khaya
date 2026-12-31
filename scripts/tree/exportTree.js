@@ -1,5 +1,5 @@
 /**
- * Takes the tree out of its approved prototype and writes what the app needs of it (ADR 0075):
+ * Takes the tree out of its approved prototype and writes what the app needs of it (ADR 0078):
  *
  *   src/features/tree/data/<seed>.generated.json         the shapes and numbers of its nine stages
  *   src/features/tree/data/<seed>Tree.generated.ts       both together, for the app to load at once

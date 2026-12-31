@@ -1,7 +1,7 @@
 # The longevity score and its tree
 
 How the cards would add up to one score a day that waters a tree (#530). **Target, still a proposal:** the
-points and the limits are not decided yet, and nothing of it is built.
+points and the limits are not decided yet, and the score is not built. The tree itself is (below), but nothing leads to it yet.
 
 ```mermaid
 flowchart TB
@@ -30,4 +30,22 @@ flowchart TB
     alcohol --> check
     check -- "yes" --> drop["Drop as large as the score<br/>crown and roots grow"]
     check -- "no" --> lost["Nothing grows, nothing shrinks<br/>shows the points that did not arrive"]
+```
+
+## The tree
+
+`TreeScene` shows one tree at a height ([ADR 0078](../adr/0078-the-tree-is-drawn-in-the-page-and-its-height-is-centimetres.md)).
+The page around it owns the state; storing it is the next step of #563.
+
+```mermaid
+flowchart LR
+    page["Page<br/>seed, height in cm,<br/>waiting points"] -- "props" --> scene["TreeScene"]
+    scene -- "onWater(points)" --> page
+    scene -- "web" --> web["TreeScene.web<br/>loads when opened"]
+    scene -- "Android, native iOS" --> native["Picture of the stage,<br/>grows and fades softly"]
+    web --> engine["engine/<br/>clock, layers, canvas, SVG"]
+    web --> tree["data/ + pictures/<br/>of this one tree, generated"]
+    native --> tree
+    engine --> core["@core/tree<br/>stages, limits, points to cm"]
+    native --> core
 ```

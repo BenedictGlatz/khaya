@@ -1,5 +1,5 @@
 /**
- * Serves the exported web app (`npx expo export --platform web`) for the
+ * Serves the exported web app (scripts/build-web-test.js) for the
  * Playwright tests in e2e-web/: every path that is no file gets index.html,
  * as on Cloudflare Pages. The cloud API is not there: /api/* answers 404, so
  * the app behaves as when the server cannot be reached and works locally.
@@ -27,7 +27,7 @@ const CONTENT_TYPES = {
 };
 
 if (!fs.existsSync(path.join(folder, 'index.html'))) {
-    console.error(`No web build in ${folder}. Run: npx expo export --platform web --output-dir dist-web`);
+    console.error(`No web build in ${folder}. Run: node scripts/build-web-test.js`);
     process.exit(1);
 }
 

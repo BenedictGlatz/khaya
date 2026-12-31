@@ -81,6 +81,7 @@ after the conversation that produced it is gone.
 | [0073](0073-endurance-stands-beside-the-sets.md) | Endurance stands beside the sets: minutes for health, a word at the muscle, no sign on the figure | Accepted |
 | [0074](0074-steps-from-apple-health-the-higher-number-counts.md) | Steps come from Apple Health too, and the higher number counts | Accepted |
 | [0076](0076-vitamins-and-minerals-as-marked-estimates.md) | Vitamins and minerals: estimated by Claude or typed, unknown is never 0 | Accepted |
+| [0078](0078-the-tree-is-drawn-in-the-page-and-its-height-is-centimetres.md) | The tree is drawn straight into the page, and its height is whole centimetres | Accepted |
 
 ## Writing one
 

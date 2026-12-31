@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The tree that good days will water: three trees with nine stages, the watering and all changes of stage are drawn. It cannot be reached in the app yet (#563).
 - Vitamins and minerals: an ingredient can hold twelve of them per 100 g, from vitamin D to omega-3. Type them in the ingredient, in a section that stays folded up, or ask Claude to estimate them; estimates are marked, and Claude never replaces what you typed unless you ask for it (#528).
 - Planner: tap the calories or macros for the vitamins and minerals of the week, on average per day, or of the chosen day. Each one stands against EFSA's reference amount, with supplements shown apart, and says how many ingredients have no value yet, since a missing value is unknown and not 0 (#528).
 - Start, water card: set to *Only show* in its settings, it just says how much to drink today and what raised it, with no glasses to log. Glasses already logged come back with *Track* (#527).

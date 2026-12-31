@@ -12,7 +12,7 @@
     "test:e2e": "node scripts/e2e.js",
     "test:e2e:report": "node scripts/e2e.js --report",
     "test:e2e:flows": "node scripts/e2e.js --no-build",
-    "test:web": "expo export --platform web --output-dir dist-web && playwright test",
+    "test:web": "node scripts/build-web-test.js && playwright test",
     "test:web:run": "playwright test",
     "lint": "eslint src/ server/ functions/ e2e-web/ App.tsx index.ts playwright.config.ts --ext .ts,.tsx --max-warnings 0",
     "lint:fix": "eslint src/ server/ functions/ e2e-web/ App.tsx index.ts playwright.config.ts --ext .ts,.tsx --fix",

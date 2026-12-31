@@ -44,7 +44,8 @@ export default function TreeLab(): ReactElement {
     const nextStage = (): void => setState((now) => {
         const next = TREE_STAGES[stageAt(now.heightCm)];
         if (!next) return now;
-        return { ...now, heightCm: next.fromCm - BEFORE_STAGE_CM, todayCm: 0, waitingPoints: Math.max(now.waitingPoints, STAGE_POINTS), collectedToday: Math.max(now.collectedToday, STAGE_POINTS) };
+        const heightCm = next.fromCm - BEFORE_STAGE_CM;
+        return { ...now, heightCm, todayCm: heightCm < now.todayCm ? 0 : now.todayCm, waitingPoints: Math.max(now.waitingPoints, STAGE_POINTS), collectedToday: Math.max(now.collectedToday, STAGE_POINTS) };
     });
     return (
         <View style={styles.page}>
