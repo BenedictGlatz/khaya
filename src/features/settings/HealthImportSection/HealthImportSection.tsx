@@ -7,7 +7,7 @@ import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
 import { FIELD_RADIUS, SMALL_EDGE_WIDTH, smallSurface } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
-import { createImportKey, SHORTCUT_WEIGHT_PATH } from '@core/healthImport';
+import { createImportKey, SHORTCUT_STEPS_PATH, SHORTCUT_WEIGHT_PATH } from '@core/healthImport';
 import { copyText } from '@core/share';
 import Card from '@shared/Card';
 import SectionHeader from '@shared/SectionHeader';
@@ -24,13 +24,16 @@ export interface HealthImportSectionProps {
     origin: string;
 }
 
-type Field = 'address' | 'key';
+type Field = 'address' | 'steps-address' | 'key';
+
+const STEPS_SETUP = ['stepsSetup1', 'stepsSetup2', 'stepsSetup3', 'stepsSetup4'] as const;
 
 const COPY_ICON_SIZE = 20;
 
 /**
  * Settings → Cloud & Apple Health → Apple Health, in the web app: creates the key the iOS Shortcut
- * sends the weight with, and shows it once together with the address to send to, each ready to copy.
+ * sends the weight and the steps with, and shows it once together with the addresses to send to, each ready to copy;
+ * below, how to set up the Shortcut for the steps (#546).
  * @param props - Component props, see {@link HealthImportSectionProps}
  * @returns The section
  */
@@ -42,7 +45,6 @@ const HealthImportSection = ({ origin }: HealthImportSectionProps): ReactElement
     const [problem, setProblem] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
     const [copiedField, setCopiedField] = useState<Field | null>(null);
-    const address = origin + SHORTCUT_WEIGHT_PATH;
 
     const handleCreate = async (): Promise<void> => {
         setBusy(true);
@@ -85,7 +87,8 @@ const HealthImportSection = ({ origin }: HealthImportSectionProps): ReactElement
             <SectionHeader title={t('title')} />
             <Card style={styles.card}>
                 <SettingHint style={styles.description}>{t('description')}</SettingHint>
-                {renderValue('address', t('address'), address)}
+                {renderValue('address', t('address'), origin + SHORTCUT_WEIGHT_PATH)}
+                {renderValue('steps-address', t('stepsAddress'), origin + SHORTCUT_STEPS_PATH)}
                 {key ? renderValue('key', t('key'), key) : null}
 
                 {key ? (
@@ -105,6 +108,12 @@ const HealthImportSection = ({ origin }: HealthImportSectionProps): ReactElement
                     testID="health-import-create-key"
                 />
                 <Text style={[styles.note, problem ? styles.problem : null]}>{problem ?? t('replaceKey')}</Text>
+                <View style={styles.setup} testID="health-import-steps-setup">
+                    <Text style={styles.label}>{t('stepsSetup')}</Text>
+                    {STEPS_SETUP.map((step, index) => (
+                        <Text key={step} style={styles.description}>{`${index + 1}. ${t(step)}`}</Text>
+                    ))}
+                </View>
             </Card>
         </View>
     );
@@ -120,6 +129,9 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     fieldGroup: {
         gap: 8,
+    },
+    setup: {
+        gap: 6,
     },
     label: {
         ...TEXT.label,
@@ -143,6 +155,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         ...TEXT.listItem,
         color: colors.text,
         flex: 1,
+        // Lets a long address break on the web instead of pushing the copy button out of the card.
+        minWidth: 0,
     },
     note: {
         ...TEXT.label,

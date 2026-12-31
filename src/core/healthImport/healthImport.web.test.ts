@@ -1,8 +1,17 @@
 /**
  * @jest-environment jsdom
  */
-import { loadWeightDeletions, loadWeightHistory, saveWeightEntry } from '@core/storage';
-import { createImportKey, importHealthWeights } from './healthImport.web';
+import { loadWeightDeletions, loadWeightHistory, saveHealthSteps, saveWeightEntry } from '@core/storage';
+import { getSyncSnapshot, subscribeSync } from '@core/sync';
+import type { SyncSnapshot, SyncStatus } from '@core/sync';
+import { createImportKey, importHealthSteps, importHealthWeights } from './healthImport.web';
+
+jest.mock('@core/sync', () => ({ getSyncSnapshot: jest.fn(), subscribeSync: jest.fn(() => jest.fn()) }));
+
+const syncIs = (status: SyncStatus): void => {
+    const snapshot: SyncSnapshot = { status, pendingChanges: 0, lastSyncAt: null, user: null };
+    jest.mocked(getSyncSnapshot).mockReturnValue(snapshot);
+};
 
 const respond = (status: number, body: unknown): Response =>
     ({ ok: status >= 200 && status < 300, status, json: async () => body }) as Response;
@@ -40,6 +49,40 @@ describe('healthImport (web)', () => {
         fetchMock.mockResolvedValueOnce(respond(503, { error: 'not-configured' }));
         expect(await importHealthWeights()).toBe(0);
         expect(saveWeightEntry).not.toHaveBeenCalled();
+    });
+
+    it('takes over the days\' steps, skipping nonsense (#546)', async () => {
+        syncIs('synced');
+        jest.mocked(saveHealthSteps).mockResolvedValue(1);
+        const day = { date: '2026-12-28', steps: 5200 };
+        fetchMock.mockResolvedValue(respond(200, { days: [day, { date: '2026-12-27' }, null] }));
+        expect(await importHealthSteps()).toBe(1);
+        expect(saveHealthSteps).toHaveBeenCalledWith([day]);
+    });
+
+    it('waits for the sync under way, so the day\'s other data is up to date first', async () => {
+        syncIs('syncing');
+        fetchMock.mockResolvedValue(respond(200, { days: [] }));
+        const importing = importHealthSteps();
+        await Promise.resolve();
+        expect(fetchMock).not.toHaveBeenCalled();
+        syncIs('synced');
+        jest.mocked(subscribeSync).mock.lastCall?.[0]();
+        expect(await importing).toBe(0);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('leaves the steps alone offline, signed out and after a failed sync', async () => {
+        jest.mocked(saveHealthSteps).mockClear();
+        syncIs('offline');
+        expect(await importHealthSteps()).toBe(0);
+        expect(fetchMock).not.toHaveBeenCalled();
+        syncIs('synced');
+        fetchMock.mockRejectedValueOnce(new TypeError('offline'));
+        expect(await importHealthSteps()).toBe(0);
+        fetchMock.mockResolvedValueOnce(respond(401, {}));
+        expect(await importHealthSteps()).toBe(0);
+        expect(saveHealthSteps).not.toHaveBeenCalled();
     });
 
     it('creates an import key, and says why when it cannot', async () => {

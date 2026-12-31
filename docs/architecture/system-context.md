@@ -48,14 +48,14 @@ flowchart TB
         access["Cloudflare Access<br/>login: GitHub or e-mail code"]
         pages["Pages: the web app"]
         sync["Pages Function /api/sync<br/>pull / push, scoped to your e-mail"]
-        weightIn["/api/shortcut/weight<br/>past the login, own import key"]
+        healthIn["/api/shortcut/weight and /steps<br/>past the login, own import key"]
         mcp["/api/mcp<br/>meal-planning tools for Claude<br/>own OAuth login"]
         d1[("D1 database<br/>every row belongs to one user")]
     end
 
     subgraph device["iPhone or PC"]
-        health["Apple Health<br/>filled by the scale app"]
-        shortcut["iOS Shortcut<br/>runs when the scale app is left"]
+        health["Apple Health<br/>filled by the scale app<br/>and the phone's step counter"]
+        shortcut["iOS Shortcuts<br/>run when an app is opened or left"]
         app["Khaya web app<br/>(home screen)"]
         local[("Local copy<br/>works offline")]
     end
@@ -68,8 +68,8 @@ flowchart TB
     access --> sync
     sync <--> d1
     health --> shortcut
-    shortcut -- "newest weight, HTTPS" --> weightIn
-    weightIn --> d1
+    shortcut -- "newest weight, last days' steps, HTTPS" --> healthIn
+    healthIn --> d1
     user -- "Put pasta on Tuesday dinner" --> claudeApp
     claudeApp --> claude
     claude -- "MCP over HTTPS" --> mcp
@@ -77,5 +77,5 @@ flowchart TB
 ```
 
 All of a person's data syncs: profile, weight history, daily data, ingredients, dishes, meal plans,
-presets and settings. Weigh-ins from Apple Health, with a smart scale's body fat, arrive through an iOS Shortcut
-([ADR 0014](../adr/0014-weight-from-apple-health-through-a-shortcut.md)). See [claude-integration.md](claude-integration.md) for the details.
+presets and settings. Weigh-ins from Apple Health, with a smart scale's body fat, and the days' steps arrive through iOS Shortcuts
+([ADR 0014](../adr/0014-weight-from-apple-health-through-a-shortcut.md), [ADR 0074](../adr/0074-steps-from-apple-health-the-higher-number-counts.md)). See [claude-integration.md](claude-integration.md) for the details.

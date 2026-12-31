@@ -1,4 +1,4 @@
-import { clampGlassesPerHour, clampWaterGoal, formatLitres, recommendedWaterGlasses, waterGoalForDay } from './water';
+import { clampGlassesPerHour, clampWaterGoal, formatLitres, normalizeWaterCardMode, recommendedWaterGlasses, waterGoalForDay } from './water';
 
 describe('recommendedWaterGlasses', () => {
     it('follows the body weight in whole glasses', () => {
@@ -11,6 +11,13 @@ describe('recommendedWaterGlasses', () => {
         expect(recommendedWaterGlasses(45)).toBe(6);
         expect(recommendedWaterGlasses(null)).toBe(8);
         expect(recommendedWaterGlasses(0)).toBe(8);
+    });
+});
+
+describe('normalizeWaterCardMode', () => {
+    it('counts glasses unless told to only show (#527)', () => {
+        expect(normalizeWaterCardMode('show')).toBe('show');
+        for (const stored of ['track', 'other', null, undefined, 1]) expect(normalizeWaterCardMode(stored)).toBe('track');
     });
 });
 

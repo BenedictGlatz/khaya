@@ -129,6 +129,7 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                 return (
                     <WaterTile
                         key={card}
+                        mode={water.mode}
                         glasses={water.glasses}
                         goal={water.goal}
                         onAddGlass={water.addGlass}
@@ -222,6 +223,7 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                 return (
                     <SuctionPiece key={card}>
                         <WaterCard
+                            mode={water.mode}
                             glasses={water.glasses}
                             goal={water.goal}
                             activityExtra={water.activityExtra}

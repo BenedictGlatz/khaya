@@ -46,6 +46,26 @@ describe('WaterCard', () => {
         expect(renderCard(3, 10, 2).getByTestId('water-sauna')).toBeTruthy();
     });
 
+    it('only shows how much to drink and why more, with nothing to log (#527)', () => {
+        const noop = jest.fn();
+        const card = (activityExtra: number, saunaExtra: number) => (
+            <ThemeProvider>
+                <WaterCard
+                    mode="show" glasses={3} goal={10} activityExtra={activityExtra} saunaExtra={saunaExtra}
+                    onAddGlass={noop} onRemoveGlass={noop} onFillUp={noop} onEmpty={noop} onChangeGoal={noop}
+                />
+            </ThemeProvider>
+        );
+        const { getByTestId, getByText, queryByTestId, rerender } = render(card(2, 2));
+        expect(getByText('WaterCard:toDrink')).toBeTruthy();
+        expect(getByTestId('water-activity')).toBeTruthy();
+        expect(getByTestId('water-sauna')).toBeTruthy();
+        for (const id of ['water-drop', 'water-add', 'water-remove', 'water-note']) expect(queryByTestId(id)).toBeNull();
+        rerender(card(0, 0));
+        expect(queryByTestId('water-activity')).toBeNull();
+        expect(queryByTestId('water-sauna')).toBeNull();
+    });
+
     it('takes a glass back, but not below none', () => {
         const some = renderCard(2);
         fireEvent.press(some.getByTestId('water-remove'));

@@ -11,6 +11,13 @@ export interface StepsDay {
     cyclingMinutes: number;
 }
 
+/** A day's total from Apple Health, as the iOS Shortcut sent it (#546). */
+export interface HealthStepsDay {
+    /** The day in the phone's time zone, as 'YYYY-MM-DD'. */
+    date: string;
+    steps: number;
+}
+
 /** A day without any. */
 export const NO_STEPS: Readonly<StepsDay> = { steps: 0, cyclingMinutes: 0 };
 
@@ -35,6 +42,22 @@ const readCount = (value: unknown, max: number): number =>
  */
 export const readStepsDay = (stored: { steps?: unknown; cyclingMinutes?: unknown } | undefined): StepsDay =>
     ({ steps: readCount(stored?.steps, MAX_STEPS), cyclingMinutes: readCount(stored?.cyclingMinutes, MAX_CYCLING_MINUTES) });
+
+/**
+ * What a day's total from Apple Health changes about the day (ADR 0074): the higher number counts, as the phone misses
+ * steps while it is not carried. The day remembers the highest total it took note of (`healthSteps`), and only a higher
+ * one is looked at again, so a number lowered by hand stays until more was walked.
+ * @param stored - The day's tracking data, possibly nothing
+ * @param total - The day's total from Apple Health
+ * @returns The fields to change, or null when the total says nothing new
+ */
+export const takeHealthSteps = (
+    stored: { steps?: unknown; healthSteps?: unknown } | undefined, total: number,
+): { steps: number; healthSteps: number } | null => {
+    const healthSteps = readCount(total, MAX_STEPS);
+    if (healthSteps <= readCount(stored?.healthSteps, MAX_STEPS)) return null;
+    return { steps: Math.max(readCount(stored?.steps, MAX_STEPS), healthSteps), healthSteps };
+};
 
 /**
  * Makes a stored steps goal safe to use.
