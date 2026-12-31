@@ -8,7 +8,8 @@
  * - The script bundles and assets under /_expo/ and /assets/ carry a content hash
  *   in their name, so a kept copy never goes stale: they are served from the
  *   cache first and fetched only once.
- * - After each fresh page load, bundles the new page no longer uses are dropped.
+ * - After each fresh page load, bundles the app no longer uses are dropped. A part of the app that is
+ *   fetched only when it is opened, such as a tree, stays: a bundle the page loads names it.
  *
  * The data itself is not handled here; it lives in the browser's storage.
  * Plain JavaScript, served as it is from public/.
@@ -18,6 +19,7 @@
 const CACHE_NAME = 'fit-fuel-v1';
 const PAGE_URL = '/';
 const HASHED_PATHS = ['/_expo/', '/assets/'];
+const BUNDLE_FOLDER = '/_expo/static/js/';
 
 self.addEventListener('install', event => {
     event.waitUntil((async () => {
@@ -58,21 +60,22 @@ self.addEventListener('fetch', event => {
     if (url.pathname.startsWith('/api/')) return;
 
     if (request.mode === 'navigate') {
-        event.respondWith(pageFromNetworkFirst(request));
+        event.respondWith(pageFromNetworkFirst(event));
     } else if (HASHED_PATHS.some(path => url.pathname.startsWith(path))) {
         event.respondWith(fromCacheFirst(request));
     }
 });
 
 // The page: fresh when online, the kept copy when not.
-async function pageFromNetworkFirst(request) {
+async function pageFromNetworkFirst(event) {
     const cache = await caches.open(CACHE_NAME);
     try {
-        const response = await fetch(request);
+        const response = await fetch(event.request);
         // Keep only the app's own page, not a login page Access redirected to.
         if (response.ok && !response.redirected) {
             await cache.put(PAGE_URL, response.clone());
-            await dropUnusedBundles(cache, await response.clone().text());
+            // Tidying up must not hold up the page.
+            event.waitUntil(response.clone().text().then(pageHtml => dropUnusedBundles(cache, pageHtml)));
         }
         return response;
     } catch (error) {
@@ -101,13 +104,27 @@ function bundlePaths(pageHtml) {
     return paths;
 }
 
-// Removes kept script bundles the current page does not load any more, so
-// old versions do not pile up after every deploy.
+// Removes kept script bundles the app does not use any more, so old versions do
+// not pile up after every deploy. Used are those the page loads, those they name,
+// and so on.
 async function dropUnusedBundles(cache, pageHtml) {
+    const kept = [];
     for (const request of await cache.keys()) {
         const path = new URL(request.url).pathname;
-        if (path.startsWith('/_expo/static/js/') && !pageHtml.includes(path)) {
-            await cache.delete(request);
-        }
+        if (path.startsWith(BUNDLE_FOLDER)) kept.push(path);
+    }
+    const inPage = bundlePaths(pageHtml);
+    if (kept.every(path => inPage.includes(path))) return;
+    // A new version's own bundles are still on their way: tidy up at the next page load.
+    if (!inPage.every(path => kept.includes(path))) return;
+    const used = new Set(inPage);
+    // The set grows while it is walked through; every bundle is read once.
+    for (const path of used) {
+        if (!kept.includes(path)) continue;
+        const script = await (await cache.match(path)).text();
+        for (const named of script.match(/\/_expo\/static\/js\/[\w./-]+\.js/g) || []) used.add(named);
+    }
+    for (const path of kept) {
+        if (!used.has(path)) await cache.delete(path);
     }
 }

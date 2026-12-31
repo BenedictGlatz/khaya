@@ -53,6 +53,7 @@ flowchart TB
         training["training"]
         profile["profile"]
         settings["settings"]
+        tree["tree"]
     end
     features --> shared["shared/<br/>Button, InputField,<br/>ConfirmModal, BottomNav"]
     features --> core

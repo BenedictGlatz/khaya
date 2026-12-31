@@ -1,0 +1,76 @@
+import React from 'react';
+import { act, fireEvent, render } from '@testing-library/react-native';
+import { data, pictures } from '../data/moonTree.generated';
+import { loadTree } from '../data/loadTree';
+import type { TreeSceneHandle, TreeSceneProps } from './TreeScene.types';
+import TreeScene from './TreeScene';
+
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
+// Jest cannot load parts of the app later on, as Metro does: the tree is handed over instead.
+jest.mock('../data/loadTree', () => ({ loadTree: jest.fn() }));
+const load = loadTree as jest.MockedFunction<typeof loadTree>;
+
+const PROPS: TreeSceneProps = { seed: 'moon', heightCm: 480, todayCm: 0, waitingPoints: 0, onWater: () => undefined };
+const layout = { nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 700 } } };
+
+// Renders the scene and lets the tree arrive.
+const renderScene = async (props: Partial<TreeSceneProps> = {}) => {
+    const scene = render(<TreeScene {...PROPS} {...props} />);
+    await act(async () => undefined);
+    return scene;
+};
+
+describe('TreeScene on Android and native iOS', () => {
+    beforeEach(() => {
+        load.mockClear();
+        load.mockResolvedValue({ data, pictures });
+    });
+    afterEach(() => jest.useRealTimers());
+
+    it('shows the picture of the stage and the height', async () => {
+        const { getByTestId, UNSAFE_root } = await renderScene();
+        fireEvent(getByTestId('tree-tap'), 'layout', layout);
+        expect(getByTestId('tree-metres')).toHaveTextContent('TreeScene:metres');
+        // The sprout under the moon: its sky is a drawing, land and tree are pictures.
+        expect(UNSAFE_root.findAllByProps({ testID: 'SvgXml' }).length).toBeGreaterThan(0);
+    });
+
+    it('pours all waiting points at a tap', async () => {
+        const onWater = jest.fn();
+        const { getByTestId } = await renderScene({ waitingPoints: 15, onWater });
+        fireEvent.press(getByTestId('tree-tap'));
+        expect(onWater).toHaveBeenCalledWith(15);
+    });
+
+    it('names a new stage for a moment', async () => {
+        jest.useFakeTimers();
+        const { getByTestId, queryByTestId } = await renderScene({ waitingPoints: 50 });
+        fireEvent.press(getByTestId('tree-tap'));
+        expect(getByTestId('tree-title')).toHaveTextContent('TreeScene:seedling');
+        act(() => { jest.advanceTimersByTime(3000); });
+        expect(queryByTestId('tree-title')).toBeNull();
+    });
+
+    it('does nothing to the points when none wait', async () => {
+        const onWater = jest.fn();
+        const { getByTestId } = await renderScene({ onWater });
+        fireEvent.press(getByTestId('tree-tap'));
+        expect(onWater).not.toHaveBeenCalled();
+    });
+
+    it('says when the tree cannot be loaded, and tries again at a tap', async () => {
+        load.mockRejectedValueOnce(new Error('offline'));
+        const { findByTestId } = await renderScene();
+        fireEvent.press(await findByTestId('tree-retry'));
+        expect(await findByTestId('tree-tap')).toBeTruthy();
+        expect(load).toHaveBeenCalledTimes(2);
+    });
+
+    it('can be watered by the page', async () => {
+        const onWater = jest.fn();
+        const ref = React.createRef<TreeSceneHandle>();
+        await renderScene({ waitingPoints: 20, onWater, ref });
+        act(() => ref.current?.water());
+        expect(onWater).toHaveBeenCalledWith(20);
+    });
+});
