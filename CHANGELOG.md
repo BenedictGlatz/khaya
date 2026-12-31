@@ -281,6 +281,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Settings, Apple Health: a long address no longer pushes its copy button out of the card (#546).
+- Android: the keyboard no longer covers sheets and dialogs with text fields, such as the one that names a week preset or enters a one-off meal (#522).
 - Training: the back muscle on the figure has a clean shape, without the small spikes at the spine, and no longer covers the shoulders (#549).
 - Ticking off a training that is under way ends it with the sets done, instead of logging a second one beside it (#509).
 - Training: an exercise added to a day once too often can be taken out right there, with the minus beside its count (#505).
