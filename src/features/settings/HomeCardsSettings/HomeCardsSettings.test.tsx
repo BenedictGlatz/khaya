@@ -1,7 +1,8 @@
 import React from 'react';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { ThemeProvider } from '@theme/ThemeContext';
 import { loadHomeCards, saveHomeCards, saveWaterGoal } from '@core/storage';
+import { changeSettingInfo } from '@shared/useSettingInfo';
 import HomeCardsSettings from './HomeCardsSettings';
 
 const renderSection = () => render(<ThemeProvider><HomeCardsSettings /></ThemeProvider>);
@@ -39,5 +40,14 @@ describe('HomeCardsSettings', () => {
         fireEvent.press(getByTestId('home-card-full-weight'));
         expect(saveHomeCards).toHaveBeenLastCalledWith(expect.objectContaining({ compact: [] }));
         expect(queryByTestId('home-card-compact-phase')).toBeNull();
+    });
+
+    it('says what has no card only while the studies are switched on (#558)', async () => {
+        const { getByTestId, queryByTestId } = renderSection();
+        await waitFor(() => expect(loadHomeCards).toHaveBeenCalled());
+        expect(queryByTestId('study-withoutCard')).toBeNull();
+        await act(() => changeSettingInfo({ studies: true }));
+        expect(getByTestId('study-withoutCard')).toBeTruthy();
+        await act(() => changeSettingInfo({ studies: false }));
     });
 });

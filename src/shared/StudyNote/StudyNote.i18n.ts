@@ -24,6 +24,7 @@ export default defineTranslations('StudyNote', {
         trainingBoth: 'Endurance hardly costs you muscle: in a review of 43 studies, muscles and maximal strength grew as well with both as with strength training alone. Only explosive strength may gain less, above all with both in the same session. In 15 studies the single muscle fibres grew a little less with both.',
         tiredMuscles: 'In a review of 15 studies of trained men, the legs were weaker for a while after endurance. For how long, and whether it is the same for the arms, its summary does not say. When the app shows this hint is an estimate.',
         effort: 'This is the talk test: with moderate effort you can talk but not sing, with vigorous effort you cannot say more than a few words without a breath.',
+        withoutCard: 'These have no card on Start:\n\nRegular orgasms: men with many of them had prostate cancer less often, mainly the low-risk kind. The cause is open.\n\nBrushing teeth: people who brush often have less cardiovascular disease. Whether brushing is the reason is open; it does protect teeth and gums.\n\nPsilocybin: only cells in the lab and old mice so far, no proof in people. Not a recommendation, and illegal in Germany and many other countries.\n\nTattoos: a study from Sweden found more melanoma, one from Utah did not.\n\nThere is not enough data on any of them for a card.',
     },
     de: {
         title: 'Was Studien sagen',
@@ -47,5 +48,6 @@ export default defineTranslations('StudyNote', {
         trainingBoth: 'Ausdauer kostet dich kaum Muskeln: In einer Übersicht über 43 Studien wuchsen Muskeln und Maximalkraft mit beidem so gut wie mit Krafttraining allein. Nur die Schnellkraft kann weniger zunehmen, vor allem wenn beides in derselben Einheit liegt. In 15 Studien wuchsen die einzelnen Muskelfasern mit beidem etwas weniger.',
         tiredMuscles: 'In einer Übersicht über 15 Studien mit trainierten Männern waren die Beine nach Ausdauer vorübergehend schwächer. Wie lange, und ob das für die Arme genauso gilt, sagt ihre Zusammenfassung nicht. Ab wann die App diesen Hinweis zeigt, ist eine Schätzung.',
         effort: 'Das ist der Sprechtest: Bei mäßiger Anstrengung kannst du sprechen, aber nicht singen, bei intensiver nur ein paar Worte sagen, ohne Luft zu holen.',
+        withoutCard: 'Diese Themen haben keine Karte auf der Startseite:\n\nRegelmäßige Orgasmen: Männer mit vielen hatten seltener Prostatakrebs, vor allem solchen mit niedrigem Risiko. Die Ursache ist offen.\n\nZähneputzen: Wer oft putzt, hat seltener Herz-Kreislauf-Erkrankungen. Ob es am Putzen liegt, ist offen; Zähne und Zahnfleisch schützt es.\n\nPsilocybin: bisher nur Zellen im Labor und alte Mäuse, kein Beweis beim Menschen. Keine Empfehlung, und in Deutschland und vielen anderen Ländern verboten.\n\nTattoos: Eine Studie aus Schweden fand mehr schwarzen Hautkrebs, eine aus Utah nicht.\n\nFür eine Karte gibt es zu keinem davon genug Daten.',
     },
 });

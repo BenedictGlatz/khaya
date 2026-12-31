@@ -65,6 +65,15 @@ const WHO_SUGARS: StudySource = { name: 'WHO 2015', url: 'https://www.ncbi.nlm.n
 const DGE_FIBRE: StudySource = { name: 'DGE 2021', url: 'https://www.dge.de/fileadmin/dok/gesunde-ernaehrung/faq/DGE-FAQ-Ballaststoffe-2021.pdf' };
 const DGE_FIBRE_LIMIT: StudySource = { name: 'DGE 2026', url: 'https://www.dge.de/fileadmin/dok/wissenschaft/referenzwerte/Erratum_Referenzwerte_1_2026.pdf' };
 
+// What has no card on Start, and why (#558). The first, second and fourth are links seen in groups of people, the third is about cells and
+// mice. KIM is a review that finds no proof of a cause; the Utah study was read in a summary, the brushing one in its abstract.
+const RIDER: StudySource = { name: 'Rider et al. 2016', url: 'https://pubmed.ncbi.nlm.nih.gov/27033442/' };
+const BRUSHING: StudySource = { name: 'Meta-analysis 2024', url: 'https://pubmed.ncbi.nlm.nih.gov/38179951/' };
+const KIM: StudySource = { name: 'Kim et al. 2024', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11612374/' };
+const KATO: StudySource = { name: 'Kato et al. 2025', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12238350/' };
+const RIETZ_LILJEDAHL: StudySource = { name: 'Rietz Liljedahl et al. 2025', url: 'https://link.springer.com/10.1007/s10654-025-01326-6' };
+const MCCARTY: StudySource = { name: 'McCarty et al. 2025', url: 'https://epocrates.com/online/article/does-tattooing-increase-the-risk-of-melanoma' };
+
 /**
  * What each study note rests on; its text is in StudyNote.i18n.ts under the same key. Only figures
  * read in the source itself or its abstract go into a text.
@@ -89,6 +98,7 @@ export const STUDY_SOURCES = {
     trainingBoth: [SCHUMANN, LUNDBERG],
     tiredMuscles: [MARKOV],
     effort: [CDC],
+    withoutCard: [RIDER, BRUSHING, KIM, KATO, RIETZ_LILJEDAHL, MCCARTY],
     weeklySets: [NIPPARD, BAZ_VALLE],
     minimumSets: [BICKEL],
     minimumSetsAdvanced: [NIPPARD],

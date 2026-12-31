@@ -23,6 +23,7 @@ import CaffeineCardSettings from '@features/settings/CaffeineCardSettings';
 import StepsCardSettings from '@features/settings/StepsCardSettings';
 import strings from './HomeCardsSettings.i18n';
 import SettingHint from '@shared/SettingHint';
+import StudyNote from '@shared/StudyNote';
 
 const GRIP_SIZE = 20;
 
@@ -146,6 +147,7 @@ const HomeCardsSettings = (): ReactElement => {
                 </View>
             </Card>
             <SettingHint style={styles.footnote}>{t('footnote')}</SettingHint>
+            <StudyNote topic="withoutCard" style={styles.withoutCard} />
         </View>
     );
 };
@@ -185,6 +187,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         color: colors.textMuted,
         marginTop: 10,
         paddingHorizontal: 4,
+    },
+    withoutCard: {
+        marginTop: 16,
+        marginHorizontal: 4,
     },
 });
 
