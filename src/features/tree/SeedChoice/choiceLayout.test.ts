@@ -27,6 +27,15 @@ describe.each(ROOMS.map((room) => [`${room.width}x${room.height}`, room] as cons
         expect(layout.hintTop).toBeGreaterThan(bottom(layout.closed));
     });
 
+    it('keeps the large sack below the question, and lets it end small, clear of question and seeds', () => {
+        const { questionTop, open, small, seeds } = layOutSack(room);
+        // Its neck begins at about a sixth of the drawing.
+        expect(open.y + open.height * 0.1).toBeGreaterThan(questionTop + 31);
+        expect(small.width).toBeLessThan(open.width);
+        expect(seeds[0].y - bottom(small)).toBeGreaterThan(room.height * 0.03);
+        expect(small.y + small.height * 0.1).toBeGreaterThan(questionTop + 31);
+    });
+
     it('never covers the other seeds with the button to plant', () => {
         const { others, seed } = layOutWorld(room);
         // The button and the two lines below it, from the bottom up.

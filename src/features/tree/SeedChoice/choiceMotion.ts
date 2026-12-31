@@ -2,7 +2,7 @@
 // everything that moves reads its place from it.
 import type { Animated} from 'react-native';
 import { Easing } from 'react-native';
-import { mix, part } from '../engine/maths';
+import { mix, part, smooth } from '../engine/maths';
 
 /** From when to when, in milliseconds. */
 type Span = readonly [from: number, to: number];
@@ -59,10 +59,12 @@ export const fade = (clock: Animated.Value, from: number, length: number, start:
 /** The sack shakes this long before it opens. */
 export const SHAKE_MS = 520;
 /** When the seeds lie still and can be tapped. */
-export const READY_MS = SHAKE_MS + 1850;
-const SLUMP_MS = 2100;
+export const READY_MS = SHAKE_MS + 1970;
+// Once the last seed is out of its neck, the sack steps back.
+const STEPS_BACK_MS = 1620;
+const STEP_MS = 900;
 /** When the sack has come to rest. */
-export const OPEN_MS = SHAKE_MS + SLUMP_MS;
+export const OPEN_MS = STEPS_BACK_MS + STEP_MS;
 const JOLT_MS = 600;
 
 const shake = (time: number, frames: readonly KeyFrame[]): number => between(frames, EASE_IN_OUT(part(time, 0, SHAKE_MS)));
@@ -89,33 +91,48 @@ export const sackWide = (time: number): number =>
 export const sackHigh = (time: number): number =>
     (time < SHAKE_MS ? shake(time, [[0, 1], [2 / 3, 1], [1, 0.88]]) : jolt(time, [[0, 0.88], [1 / 3, 1.08], [2 / 3, 0.98], [1, 1]]));
 /**
- * How far the sack is on its way from its closed to its open place.
+ * A place or a size of the sack on its way: closed, large while the seeds come out, and small above them.
  * @param time - The clock
- * @returns 0 closed, 1 open
+ * @param closed - The value while it is closed
+ * @param open - The value while it is large
+ * @param small - The value at the end
+ * @returns The value now
  */
-export const sackWay = (time: number): number => Easing.bezier(0.3, 0.8, 0.3, 1)(part(time, SHAKE_MS, SHAKE_MS + 700));
+export const sackPlace = (time: number, closed: number, open: number, small: number): number => {
+    const opens = Easing.bezier(0.3, 0.8, 0.3, 1)(part(time, SHAKE_MS, SHAKE_MS + 700));
+    const stepsBack = Easing.bezier(0.4, 0, 0.2, 1)(part(time, STEPS_BACK_MS, OPEN_MS));
+    return mix(mix(closed, open, opens), small, stepsBack);
+};
 
-const SEED_LEAVES_MS = [260, 460, 660];
-const SEED_LIFTS_CLOTH_MS = 200;
-const SLUMPS_AT_MS = 760;
-
+const NECK_SETTLED_MS = 2000;
 /**
- * How far the opened sack has slumped: 0 freshly opened, 1 at rest. Each seed lifts the cloth a little
- * as it leaves; then the cloth gives way and springs back softly once, a little beyond 1.
+ * How wide the neck of the sack is open: it springs open once, a little beyond 1.
  * @param time - The clock
- * @returns The posture
+ * @returns 0 tied, 1 open
  */
-export const sackSlump = (time: number): number => {
-    const since = time - SHAKE_MS;
-    if (since < SLUMPS_AT_MS) {
-        return SEED_LEAVES_MS.reduce((slump, leaves) => {
-            const share = (since - leaves) / SEED_LIFTS_CLOTH_MS;
-            return share > 0 && share < 1 ? slump - 0.13 * Math.sin(Math.PI * share) : slump;
-        }, 0);
-    }
-    if (since >= SLUMP_MS) return 1;
-    const seconds = (since - SLUMPS_AT_MS) / 1000;
-    return 1 - Math.exp(-4.6 * seconds) * (Math.cos(7.2 * seconds) + 0.64 * Math.sin(7.2 * seconds));
+export const neckOpen = (time: number): number => {
+    const seconds = (time - 500) / 1000;
+    if (seconds <= 0) return 0;
+    if (time > NECK_SETTLED_MS) return 1;
+    return 1 - Math.exp(-10 * seconds) * (Math.cos(9 * seconds) + (10 / 9) * Math.sin(9 * seconds));
+};
+/**
+ * How far the loop has slipped open; it does so before the neck widens.
+ * @param time - The clock
+ * @returns 0 tied, 1 open
+ */
+export const loopOpen = (time: number): number => part(time, 180, 560) ** 2;
+
+const SEED_LEAVES_MS = [380, 580, 780];
+/**
+ * The light of a seed on the sack's belly goes out as the seed leaves.
+ * @param time - The clock
+ * @param index - Which seed, in the order they come out
+ * @returns How bright it still is, 1 to 0
+ */
+export const bellyLight = (time: number, index: number): number => {
+    const leaves = SHAKE_MS + (SEED_LEAVES_MS[index] ?? 0);
+    return 1 - part(time, leaves, leaves + 160);
 };
 
 const JUMP_MS = 820;
@@ -132,28 +149,38 @@ export interface SeedJump {
     /** Degrees. */
     turn: (time: number) => number;
     opacity: (time: number) => number;
+    /** From here on it is out of the neck and in front of the sack; before, it rises behind the front wall. */
+    isOutAt: (time: number) => boolean;
 }
 
+// The share of the way a seed takes to rise out of the neck.
+const RISES = 0.36;
+
 /**
- * The jump of a seed out of the sack: in an arc, rolling, and a small hop when it has landed.
+ * The jump of a seed out of the sack: straight up through the neck, then down in front of it to its place, rolling, and
+ * a small hop when it has landed.
  * @param index - Which seed, 0 to 2
  * @param fromX - The sack's opening, seen from the seed's place
  * @param fromY - The same, up and down
- * @param roomHeight - The room's height; the arc is that much higher
+ * @param rise - How far it rises above the opening
  * @returns The jump
  */
-export const seedJump = (index: number, fromX: number, fromY: number, roomHeight: number): SeedJump => {
+export const seedJump = (index: number, fromX: number, fromY: number, rise: number): SeedJump => {
     const leaves = SHAKE_MS + (SEED_LEAVES_MS[index] ?? 0);
     const lands = leaves + JUMP_MS;
     const way = (time: number): number => jumpEase(part(time, leaves, lands));
+    const risen = (time: number): number => 1 - (1 - part(way(time), 0, RISES)) ** 2;
+    const fallen = (time: number): number => part(way(time), RISES, 1);
+    const aside = (time: number): number => 1 - smooth(fallen(time));
     const hop = (time: number): number => between([[0, 0], [0.5, -14, EASE_IN], [1, 0]], EASE_OUT(part(time, lands, lands + HOP_MS)));
     return {
         span: [leaves, lands + HOP_MS],
-        x: (time) => fromX * (1 - way(time)),
-        y: (time) => fromY * (1 - way(time)) - roomHeight * 0.42 * way(time) * (1 - way(time)) + hop(time),
-        size: (time) => 0.25 + 0.75 * Math.min(1, way(time) * 1.5),
+        x: (time) => fromX * aside(time),
+        y: (time) => (fromY - rise * risen(time)) * (1 - fallen(time) ** 1.8) + hop(time),
+        size: (time) => 0.25 + 0.12 * part(way(time), 0, RISES) + 0.63 * Math.min(1, fallen(time) * 1.6),
         turn: (time) => (SEED_TURNS[index] ?? 0) * (1 - way(time)),
         opacity: (time) => Math.min(1, way(time) * 24),
+        isOutAt: (time) => way(time) > RISES,
     };
 };
 

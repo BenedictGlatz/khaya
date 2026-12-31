@@ -1,12 +1,10 @@
 /**
  * Takes the drawings of the seed choice out of its approved preview (ADR 0080) and writes
  *
- *   src/features/tree/data/seedChoice.generated.json   the closed sack, the seeds, and the three trees as silhouettes
- *   src/features/tree/data/openSack.generated.json     the opened sack alone, the one part that can be exchanged
+ *   src/features/tree/data/seedChoice.generated.json   the seeds, and the three trees as silhouettes
+ *   src/features/tree/data/sack.generated.json         the sack in its layers, tied and open
  *
  *   node scripts/tree/exportSeedChoice.js <page of the preview> <folder with its pictures>
- *
- * The page is the preview with one of the drafts of the opened sack in it. Another draft: run it with that page.
  */
 const fs = require('fs');
 const path = require('path');
@@ -28,39 +26,25 @@ const between = (start, end, from = 0) => {
 const svg = (viewBox, content) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${content.trim().replace(/\n/g, '')}</svg>`;
 const SACK_BOX = '0 0 300 330';
 
-// The closed sack: cloth, the three lights that breathe each in its own time, and what lies over them.
-const closed = between('<svg class="zu" viewBox="0 0 300 330" aria-hidden="true">', '</svg>');
-const lights = [...closed.matchAll(/<g class="schein">(.*?)<\/g>/gs)];
-const last = lights[lights.length - 1];
-const closedSack = {
-    cloth: svg(SACK_BOX, closed.slice(0, lights[0].index)),
-    lights: lights.map(([, light]) => svg(SACK_BOX, light)),
-    cord: svg(SACK_BOX, closed.slice(last.index + last[0].length)),
-};
-
-// The opened sack in both postures, freshly opened and slumped. Its light breathes, so it is a layer of its own.
-const openLayers = (name) => {
-    const drawing = between(`${name} = \``, '`');
-    const light = drawing.indexOf('<g class="glut">');
-    const lightEnd = drawing.indexOf('</g>', light) + '</g>'.length;
-    const rim = drawing.lastIndexOf('<path');
-    const clip = /<clipPath id="(oe\w*)">.*?<\/clipPath>/s.exec(drawing);
-    if (light < 0 || !clip || !drawing.slice(rim).includes('class="glut"')) throw new Error('The opened sack is built differently');
-    // The group around the light only clips it to the opening: close it before the light, and clip the light by itself.
-    const bodyStart = drawing.indexOf('</g>', lightEnd) + '</g>'.length;
-    return [
-        `${drawing.slice(0, light)}</g>`,
-        `${clip[0].replace(clip[1], 'sack-light')}<g clip-path="url(#sack-light)">${drawing.slice(light, lightEnd)}</g>`,
-        drawing.slice(bodyStart, rim),
-        drawing.slice(rim),
-    ].map((layer) => svg(SACK_BOX, layer.replace(/ class="glut"/g, '')));
-};
-const fresh = openLayers('SACK0');
-const slumped = openLayers('SACK1');
-const shape = (layer) => layer.replace(/\d+(\.\d+)?/g, '#');
-fresh.forEach((layer, index) => {
-    if (shape(layer) !== shape(slumped[index])) throw new Error('The two postures do not have the same shapes');
+// The sack from back to front: its inner side, the front wall, the band and the loop. The seeds rise between the
+// first two. Each layer is there tied and open, with the same shapes, so everything in between can be drawn.
+const list = between('const LAGEN = [', '].map(');
+const drawings = [...list.matchAll(/`([^`]*)`/g)].map(([, drawing]) => svg(SACK_BOX, drawing.replace(/id="/g, 'id="sack-').replace(/url\(#/g, 'url(#sack-')));
+if (drawings.length !== 8) throw new Error(`The sack has ${drawings.length / 2} layers instead of 4`);
+const shape = (drawing) => drawing.replace(/-?\d+(\.\d+)?/g, '#');
+const layers = [0, 1, 2, 3].map((index) => {
+    const [tied, open] = drawings.slice(2 * index, 2 * index + 2);
+    if (shape(tied) !== shape(open)) throw new Error(`Layer ${index} does not have the same shapes tied and open`);
+    return { tied, open };
 });
+const shadow = /<ellipse cx="150" cy="309"[^>]*>/.exec(page.slice(page.indexOf('<button id="sack"')));
+const lights = [...page.slice(page.indexOf('<div id="sackvorn"')).matchAll(/<g class="schein">(.*?)<\/g>/gs)].slice(0, 3);
+if (!shadow || lights.length < 3) throw new Error('The sack is built differently');
+const sack = {
+    shadow: svg(SACK_BOX, shadow[0]), layers,
+    /** The light of each seed on the belly, in the order the preview draws them. */
+    lights: Object.fromEntries(Object.keys(SEEDS).map((seed, index) => [seed, svg(SACK_BOX, lights[index][1])])),
+};
 
 const picture = (name) => fs.readFileSync(path.join(pictureFolder, `${name}.svg`), 'utf8').trim().replace(/\n/g, '');
 const seeds = {};
@@ -75,5 +59,5 @@ for (const [seed, letter] of Object.entries(SEEDS)) {
 }
 
 const write = (name, data) => fs.writeFileSync(path.join(DATA_FOLDER, name), `${JSON.stringify(data, null, 1)}\n`);
-write('seedChoice.generated.json', { closedSack, seeds });
-write('openSack.generated.json', { fresh, slumped });
+write('seedChoice.generated.json', { seeds });
+write('sack.generated.json', sack);

@@ -18,10 +18,17 @@ export interface Box {
 
 // Rooms up to this height get smaller texts and buttons.
 const LOW_ROOM = 700;
+// The sack at the end: small and clear of the seeds. Its width by the room's and at most by the large sack's, the gap
+// to the seeds' light by the room's height.
+const SMALL_SACK = { ofWidth: 0.3, ofLarge: 0.58, gapOfHeight: 0.05 };
+// The lower edge of the sack's shadow in its drawing, measured by the width.
+const SHADOW_OF_WIDTH = 322 / 300;
 // What the texts need: three lines of the intro, and the button to plant with the two lines below it.
 const INTRO_HEIGHT = 105;
 const PLANT_HEIGHT = 127;
 const SACK_RATIO = 330 / 300;
+// Where the sack touches the ground in its drawing, measured by the width.
+const GROUND_OF_WIDTH = 1.03;
 const SEED_OF_WIDTH = 0.46;
 const SEED_OF_HEIGHT = 0.245;
 // The page's own back button stands in the upper left corner; the longer text keeps clear of it.
@@ -39,7 +46,10 @@ export const isLowRoom = (room: ChoiceRoom): boolean => room.height <= LOW_ROOM;
 /** The first scene: the sack, and the three seeds below it once it is open. */
 export interface SackLayout {
     closed: Box;
+    /** While the seeds come out, the sack is large. */
     open: Box;
+    /** Afterwards it stands small above them. */
+    small: Box;
     /** The seeds in the order they come out: left, right, and below the two. */
     seeds: readonly [Box, Box, Box];
     /** The middle of the sack's opening, where the seeds come from. */
@@ -60,21 +70,26 @@ export const layOutSack = (room: ChoiceRoom): SackLayout => {
     // All of it stands below the status bar.
     const height = room.height - top;
     const closedWidth = Math.min(width * 0.76, height * 0.4);
-    const openWidth = Math.min(width * 0.7, height * 0.335);
     // The seeds stand in a triangle, so their rings of light do not cross.
     const seed = Math.min(width * SEED_OF_WIDTH, height * SEED_OF_HEIGHT);
     const aside = Math.min(width * 0.25, seed * 0.56);
     const row = top + height * 0.5;
+    // The large sack stands above where the seeds will lie, and keeps clear of the question.
+    const openGround = row - seed / 2 - 14;
+    const openWidth = Math.min(width * 0.6, ((openGround - top - height * 0.045 - 50) * 300) / 279);
+    const smallWidth = Math.min(width * SMALL_SACK.ofWidth, openWidth * SMALL_SACK.ofLarge);
+    const sackAt = (sackWidth: number, y: number): Box => ({ x: (width - sackWidth) / 2, y, width: sackWidth, height: sackWidth * SACK_RATIO });
+    const open = sackAt(openWidth, openGround - openWidth * GROUND_OF_WIDTH);
     const below = row + Math.sqrt(Math.max(0, seed * seed * 1.03 - aside * aside));
     const introTop = Math.max(BELOW_BACK_BUTTON, height * 0.08) + top;
     // In a low room the sack makes way for the text above it.
     const closedTop = Math.max(top + height * 0.25, introTop + INTRO_HEIGHT);
-    const openTop = row - seed / 2 - 12 - openWidth * 1.03;
     return {
         closed: { x: (width - closedWidth) / 2, y: closedTop, width: closedWidth, height: closedWidth * SACK_RATIO },
-        open: { x: (width - openWidth) / 2, y: openTop, width: openWidth, height: openWidth * SACK_RATIO },
+        open,
+        small: sackAt(smallWidth, row - seed / 2 - height * SMALL_SACK.gapOfHeight - smallWidth * SHADOW_OF_WIDTH),
         seeds: [square(width / 2 - aside, row, seed), square(width / 2 + aside, row, seed), square(width / 2, below, seed)],
-        mouth: { x: width / 2, y: openTop + openWidth * 0.42 },
+        mouth: { x: width / 2, y: open.y + openWidth * 0.5 },
         introTop,
         questionTop: height * 0.045 + top,
         hintTop: Math.max(top + height * 0.69, closedTop + closedWidth * SACK_RATIO + 4),

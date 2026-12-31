@@ -28,8 +28,8 @@ later from the score (#564), and may still change afterwards.
   pours the waiting points in the same movement. The height is noted when the movement has ended, so one that was
   interrupted is played again. A device that never showed the tree takes it as it is.
 - **The page `Tree`** shows the seed choice until a seed is planted, then the tree. The choice is drawn in React Native, so it is the
-  same on every platform; it follows the approved preview, whose drawings `scripts/tree/exportSeedChoice.js` takes over. The opened sack is one
-  part, `OpenSack` with `openSack.generated.json`, so another draft is another file.
+  same on every platform; it follows the approved preview, whose drawings `scripts/tree/exportSeedChoice.js` takes over. The sack
+  is drawn in layers (`Sack.tsx`, `sack.generated.json`), each tied and open, so the seeds rise between its inner side and its front wall.
 - **Nothing leads there yet.** Only the build of the web tests has the page, at `/#tree-page`; `/#tree-page:50` lets today earn 50 points.
 
 ## Consequences

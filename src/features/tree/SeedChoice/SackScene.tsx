@@ -3,14 +3,17 @@ import type { ReactElement } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path, SvgXml } from 'react-native-svg';
 import type { TreeSeed } from '@core/tree';
+import { TREE_SEEDS } from '@core/tree';
 import { useTranslations } from '@i18n/useTranslations';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
 import choice from '../data/seedChoice.generated.json';
-import { mix } from '../engine/maths';
 import type { Box, ChoiceRoom } from './choiceLayout';
 import { isLowRoom, layOutSack } from './choiceLayout';
-import { BREATH_MS, OPEN_MS, READY_MS, SHAKE_MS, breath, fade, follow, sackHigh, sackSlump, sackTurn, sackWay, sackWide, seedJump } from './choiceMotion';
-import OpenSack from './OpenSack';
+import {
+    BREATH_MS, OPEN_MS, READY_MS, SHAKE_MS, bellyLight, breath, fade, follow, loopOpen, neckOpen, sackHigh, sackPlace, sackTurn, sackWide, seedJump,
+} from './choiceMotion';
+import { SackBack, SackFront } from './Sack';
+import type { Brightness } from './Sack';
 import { BALANCED_TEXT } from './balancedText';
 import strings from './SeedChoice.i18n';
 import { CHOICE_COLORS } from './seedWorlds';
@@ -26,7 +29,10 @@ export interface SackSceneProps {
 }
 
 const FADE_MS = 350;
-const CLOTH_FADE_MS = 160;
+const INTRO_FADE_MS = 150;
+const HINT_FADE_MS = 300;
+// How far a seed rises above the opening, measured by the sack's width.
+const RISE_OF_WIDTH = 0.56;
 const QUESTION_AFTER_MS = 1100;
 const CALM_READY_MS = 250;
 const TURNS = { inputRange: [-360, 360], outputRange: ['-360deg', '360deg'] };
@@ -40,22 +46,29 @@ const TURNS = { inputRange: [-360, 360], outputRange: ['-360deg', '360deg'] };
 const SackScene = ({ room, order, isCalm, onLook }: SackSceneProps): ReactElement => {
     const { t } = useTranslations(strings);
     const layout = useMemo(() => layOutSack(room), [room]);
+    const jumps = useMemo(() => layout.seeds.map((box, index) =>
+        seedJump(index, layout.mouth.x - box.x - box.width / 2, layout.mouth.y - box.y - box.height / 2, layout.open.width * RISE_OF_WIDTH)), [layout]);
     const [clock] = useState(() => new Animated.Value(0));
     const [breathing] = useState(() => new Animated.Value(0));
     const [isOpening, setIsOpening] = useState(false);
     const [isReady, setIsReady] = useState(false);
-    const [slump, setSlump] = useState(0);
+    // How far the sack is open, and how many of the seeds are out of its neck.
+    const [posture, setPosture] = useState({ neck: 0, loop: 0, seedsOut: 0 });
 
     useEffect(() => {
         if (isCalm) return undefined;
-        const loop = Animated.loop(Animated.timing(breathing, { toValue: 1, duration: BREATH_MS, easing: Easing.linear, useNativeDriver: false }));
+        const loop = Animated.loop(Animated.timing(breathing, { toValue: BREATH_MS, duration: BREATH_MS, easing: Easing.linear, useNativeDriver: false }));
         loop.start();
         return () => loop.stop();
     }, [breathing, isCalm]);
     useEffect(() => {
         if (!isOpening) return undefined;
         const ready = setTimeout(() => setIsReady(true), isCalm ? CALM_READY_MS : READY_MS);
-        const listener = clock.addListener(({ value }) => setSlump(sackSlump(value)));
+        const listener = clock.addListener(({ value }) => setPosture((last) => {
+            const next = { neck: neckOpen(value), loop: loopOpen(value), seedsOut: jumps.filter((jump) => jump.isOutAt(value)).length };
+            // Once the cloth is still, nothing is drawn again.
+            return next.neck === last.neck && next.loop === last.loop && next.seedsOut === last.seedsOut ? last : next;
+        }));
         if (isCalm) clock.setValue(OPEN_MS);
         else Animated.timing(clock, { toValue: OPEN_MS, duration: OPEN_MS, easing: Easing.linear, useNativeDriver: false }).start();
         return () => {
@@ -63,25 +76,20 @@ const SackScene = ({ room, order, isCalm, onLook }: SackSceneProps): ReactElemen
             clock.removeListener(listener);
             clock.stopAnimation();
         };
-    }, [isOpening, isCalm, clock]);
+    }, [isOpening, isCalm, clock, jumps]);
 
     const motion = useMemo(() => {
-        const { closed, open, mouth } = layout;
-        const move: [number, number] = [SHAKE_MS, SHAKE_MS + 700];
-        const jumps = layout.seeds.map((box, index) => {
-            const jump = seedJump(index, mouth.x - box.x - box.width / 2, mouth.y - box.y - box.height / 2, room.height);
-            return {
-                opacity: follow(clock, jump.span, jump.opacity),
-                transform: [
-                    { translateX: follow(clock, jump.span, jump.x) }, { translateY: follow(clock, jump.span, jump.y) },
-                    { scale: follow(clock, jump.span, jump.size) }, { rotate: follow(clock, jump.span, jump.turn).interpolate(TURNS) },
-                ],
-            };
-        });
-        const between = (name: keyof Box) => follow(clock, move, (time) => mix(closed[name], open[name], sackWay(time)));
+        const { closed, open, small } = layout;
+        const between = (name: keyof Box) => follow(clock, [SHAKE_MS, OPEN_MS], (time) => sackPlace(time, closed[name], open[name], small[name]));
         const whole: [number, number] = [0, SHAKE_MS + 600];
         return {
-            jumps,
+            jumps: jumps.map(({ span, x, y, size, turn, opacity }) => ({
+                opacity: follow(clock, span, opacity),
+                transform: [
+                    { translateX: follow(clock, span, x) }, { translateY: follow(clock, span, y) },
+                    { scale: follow(clock, span, size) }, { rotate: follow(clock, span, turn).interpolate(TURNS) },
+                ],
+            })),
             sack: {
                 left: between('x'), top: between('y'), width: between('width'), height: between('height'),
                 transform: [
@@ -89,14 +97,20 @@ const SackScene = ({ room, order, isCalm, onLook }: SackSceneProps): ReactElemen
                     { scaleX: follow(clock, whole, sackWide) }, { scaleY: follow(clock, whole, sackHigh) },
                 ],
             },
-            opened: fade(clock, SHAKE_MS, CLOTH_FADE_MS, 0, 1),
-            closed: fade(clock, SHAKE_MS, CLOTH_FADE_MS, 1, 0),
-            introGoes: fade(clock, SHAKE_MS, FADE_MS, 1, 0),
+            introGoes: fade(clock, SHAKE_MS, INTRO_FADE_MS, 1, 0),
+            hintGoes: fade(clock, SHAKE_MS, HINT_FADE_MS, 1, 0),
             questionComes: fade(clock, SHAKE_MS + QUESTION_AFTER_MS, FADE_MS, 0, 1),
         };
-    }, [layout, clock, room.height]);
-    // Each of the three lights breathes in its own time.
-    const lights = useMemo(() => [0, 1 / 3, 2 / 3].map((ahead) => (isCalm ? 1 : breathing.interpolate({ inputRange: Array.from({ length: 61 }, (_, step) => step / 60), outputRange: Array.from({ length: 61 }, (_, step) => breath(step / 60 + ahead)) }))), [breathing, isCalm]);
+    }, [layout, clock, jumps]);
+    // Each of the three lights breathes in its own time, until the sack is opened. Then it goes out with its seed.
+    const lights = useMemo(() => {
+        const lightOf = (seed: TreeSeed): Brightness => {
+            if (isOpening) return follow(clock, [SHAKE_MS, READY_MS], (time) => bellyLight(time, order.indexOf(seed)));
+            const ahead = TREE_SEEDS.indexOf(seed) / TREE_SEEDS.length;
+            return isCalm ? 1 : follow(breathing, [0, BREATH_MS], (time) => breath(time / BREATH_MS + ahead));
+        };
+        return { moon: lightOf('moon'), curl: lightOf('curl'), lantern: lightOf('lantern') };
+    }, [breathing, clock, isCalm, isOpening, order]);
 
     const heading = [styles.heading, BALANCED_TEXT, isLowRoom(room) && styles.lowHeading];
     return (
@@ -118,24 +132,21 @@ const SackScene = ({ room, order, isCalm, onLook }: SackSceneProps): ReactElemen
                     style={StyleSheet.absoluteFill} disabled={isOpening} onPress={() => setIsOpening(true)}
                     accessibilityRole="button" accessibilityLabel={t('openSack')} testID="seed-sack"
                 >
-                    <Animated.View style={[StyleSheet.absoluteFill, { opacity: motion.closed }]}>
-                        <SackLayer xml={choice.closedSack.cloth} />
-                        {choice.closedSack.lights.map((light, index) => <SackLayer key={index} xml={light} opacity={lights[index]} />)}
-                        <SackLayer xml={choice.closedSack.cord} />
-                    </Animated.View>
-                    <Animated.View style={[StyleSheet.absoluteFill, { opacity: motion.opened }]}>
-                        {isOpening ? <OpenSack slump={slump} light={lights[0] ?? 1} /> : null}
-                    </Animated.View>
+                    <SackBack neck={posture.neck} />
                 </Pressable>
             </Animated.View>
-            <Animated.View style={[styles.text, { top: layout.hintTop, opacity: motion.introGoes }]} pointerEvents="none">
+            {/* The seeds rise between the sack's inner side and this front wall, and lie before it once they are out. */}
+            <Animated.View style={[styles.sack, styles.front, motion.sack]} pointerEvents="none">
+                <SackFront neck={posture.neck} loop={posture.loop} lights={lights} />
+            </Animated.View>
+            <Animated.View style={[styles.text, { top: layout.hintTop, opacity: motion.hintGoes }]} pointerEvents="none">
                 <Text style={styles.hint}>{t('tapSack')}</Text>
             </Animated.View>
             {isOpening ? order.map((seed, index) => {
                 const box = layout.seeds[index];
                 if (!box) return null;
                 return (
-                    <Animated.View key={seed} style={[styles.seed, { left: box.x, top: box.y, width: box.width, height: box.height }, motion.jumps[index]]}>
+                    <Animated.View key={seed} style={[styles.seed, index < posture.seedsOut && styles.seedOut, { left: box.x, top: box.y, width: box.width, height: box.height }, motion.jumps[index]]}>
                         <Pressable
                             style={StyleSheet.absoluteFill} disabled={!isReady} onPress={() => onLook(seed, box)}
                             accessibilityRole="button" accessibilityLabel={t(`${seed}Seed`)} testID={`seed-${seed}`}
@@ -152,12 +163,6 @@ const SackScene = ({ room, order, isCalm, onLook }: SackSceneProps): ReactElemen
     );
 };
 
-const SackLayer = ({ xml, opacity = 1 }: { xml: string; opacity?: Animated.AnimatedInterpolation<number> | number }): ReactElement => (
-    <Animated.View style={[StyleSheet.absoluteFill, { opacity }]}>
-        <SvgXml xml={xml} width="100%" height="100%" />
-    </Animated.View>
-);
-
 const HINT_LINE = 22.4;
 
 const styles = StyleSheet.create({
@@ -170,7 +175,9 @@ const styles = StyleSheet.create({
     lowHeading: { fontSize: 26, lineHeight: 30.68 },
     hint: { ...TEXT.button, fontFamily: FONT_FAMILY.body700, lineHeight: HINT_LINE, color: CHOICE_COLORS.softText, textAlign: 'center' },
     sack: { position: 'absolute', transformOrigin: '50% 100%' },
-    seed: { position: 'absolute' },
+    front: { zIndex: 2 },
+    seed: { position: 'absolute', zIndex: 1 },
+    seedOut: { zIndex: 3 },
 });
 
 export default SackScene;
