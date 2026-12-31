@@ -1,6 +1,6 @@
 import { loadAllDailyDataFromDB, saveDailyDataToDB } from '../database';
 import {
-    addCaffeineIntake, loadCaffeineIntakes, loadSaunaDay, loadSaunaSession, loadSleepDays, loadStepsDays, loadStressLevels, loadWaterGlasses, removeCaffeineIntake, saveSaunaDay, saveSaunaSession, saveHealthSleep, saveHealthSteps, saveStepsDay, saveStressLevel, saveTypedSleep, saveWaterGlasses,
+    addAlcoholDrink, addCaffeineIntake, loadAlcoholDays, loadCaffeineIntakes, loadIsMissed, loadSaunaDay, loadSaunaSession, loadSleepDays, loadStepsDays, loadStressLevels, loadTick, loadWaterGlasses, removeAlcoholDrink, removeCaffeineIntake, saveIsMissed, saveNoAlcohol, saveSaunaDay, saveSaunaSession, saveHealthSleep, saveHealthSteps, saveStepsDay, saveStressLevel, saveTick, saveTypedSleep, saveWaterGlasses,
 } from './dailyData';
 
 jest.mock('../database', () => ({
@@ -138,5 +138,40 @@ describe('caffeine per day (#332)', () => {
         await removeCaffeineIntake(morning);
         await removeCaffeineIntake(noon);
         expect(days['2026-12-22']).toEqual({ waterGlasses: 3 });
+    });
+});
+
+describe('what the user says about a day (#565, #568)', () => {
+    const DAY = '2026-12-20';
+    let days: Record<string, Record<string, unknown>>;
+    beforeEach(() => {
+        days = { [DAY]: { waterGlasses: 3 } };
+        jest.mocked(loadAllDailyDataFromDB).mockImplementation(async () => ({ ...days }));
+        jest.mocked(saveDailyDataToDB).mockImplementation(async (date, data) => {
+            days[date] = data;
+            return true;
+        });
+    });
+
+    it('keeps only what differs from a passive card, and a tick with its no', async () => {
+        await saveIsMissed(DAY, 'water', true);
+        await saveTick(DAY, 'smoking', false);
+        expect(days[DAY]).toEqual({ waterGlasses: 3, waterMissed: true, smokeFree: false });
+        expect([await loadIsMissed(DAY, 'water'), await loadIsMissed(DAY, 'steps'), await loadTick(DAY, 'smoking'), await loadTick(DAY, 'contacts')])
+            .toEqual([true, false, false, null]);
+        await saveIsMissed(DAY, 'water', false);
+        await saveTick(DAY, 'smoking', null);
+        expect(days[DAY]).toEqual({ waterGlasses: 3 });
+    });
+
+    it('takes the tick for no alcohol away with the first drink', async () => {
+        await saveNoAlcohol(DAY, true);
+        expect((await loadAlcoholDays([DAY]))[DAY]).toEqual({ drinks: [], isNoneNoted: true });
+        await addAlcoholDrink(DAY, { id: 'a', drink: 'wine' });
+        await addAlcoholDrink(DAY, { id: 'b', drink: 'beerSmall' });
+        expect(days[DAY]).toEqual({ waterGlasses: 3, alcoholDrinks: [{ id: 'a', drink: 'wine' }, { id: 'b', drink: 'beerSmall' }] });
+        await removeAlcoholDrink(DAY, 'a');
+        await removeAlcoholDrink(DAY, 'b');
+        expect(days[DAY]).toEqual({ waterGlasses: 3 });
     });
 });

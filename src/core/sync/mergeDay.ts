@@ -46,6 +46,7 @@ const mergeEntries = ({ base, local, remote }: FieldChange): unknown[] | undefin
 // The fields where both changes count when both sides made one.
 const MERGED_FIELDS: Readonly<Record<string, (change: FieldChange) => unknown>> = {
     caffeineIntakes: mergeEntries,
+    alcoholDrinks: mergeEntries,
     // Glasses drunk on both sides add up.
     waterGlasses: ({ base, local, remote }) => Math.max(0, toNumber(remote) + toNumber(local) - toNumber(base)),
     // The higher number counts (ADR 0074), so a typed one never hides what was measured.

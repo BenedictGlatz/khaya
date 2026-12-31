@@ -28,6 +28,9 @@ describe('mergeRecord', () => {
         expect(merge({ caffeineIntakes: [coffee] }, { caffeineIntakes: [coffee, tea] }, { caffeineIntakes: [coffee, espresso] })).toEqual({ caffeineIntakes: [coffee, espresso, tea] });
         expect(merge({ caffeineIntakes: [coffee] }, {}, { caffeineIntakes: [coffee, espresso] })).toEqual({ caffeineIntakes: [espresso] });
         expect(merge({ caffeineIntakes: [coffee, tea] }, { caffeineIntakes: [coffee] }, { caffeineIntakes: [tea] })).toEqual({});
+        // Drinks come together the same way (#568).
+        const [wine, beer] = [{ id: 'w', drink: 'wine' }, { id: 'b', drink: 'beerSmall' }];
+        expect(merge({}, { alcoholDrinks: [wine] }, { alcoholDrinks: [beer] })).toEqual({ alcoholDrinks: [beer, wine] });
     });
 
     it('counts the higher steps, so a typed number never hides a measured one', () => {

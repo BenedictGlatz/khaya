@@ -57,7 +57,7 @@ test('a card is dropped at the area of the other group, wherever the list is scr
 test('let go anywhere else a card is only sorted, and meals and training have no area (#565)', async ({ page }) => {
     await openCards(page, {});
     // Clear of the bar over the lower edge.
-    await page.getByTestId('home-card-row-sleep').scrollIntoViewIfNeeded();
+    await page.getByTestId('home-card-row-caffeine').scrollIntoViewIfNeeded();
     const weight = page.getByTestId('home-card-row-weight');
     const height = (await weight.boundingBox())?.height ?? 0;
     await longPressDrag(page, page.getByTestId('home-card-open-weight'), height);
@@ -119,5 +119,49 @@ for (const theme of ['dark', 'light'] as const) {
         await expect(page.getByTestId('contacts-tile')).toContainText('Erledigt');
         await expect(page.getByTestId('sunscreen-card')).toHaveCount(0);
         await attach(`tick-tiles-${theme}`);
+    });
+}
+
+for (const theme of ['dark', 'light'] as const) {
+    test(`the alcohol card logs drinks and names the risk of the week, ${theme} (#568)`, async ({ page }, testInfo) => {
+        await page.setViewportSize(theme === 'dark' ? { width: 360, height: 640 } : { width: 390, height: 844 });
+        const attach = async (name: string): Promise<void> => testInfo.attach(name, { body: await page.screenshot(), contentType: 'image/png' });
+        await openApp(page, { storage: {
+            '@app_theme': theme, '@app_language': 'de', [CARDS_KEY]: { order: ['alcohol', 'today'], hidden: ['phase', 'weight'], compact: ['training'], active: ['alcohol'] },
+        } });
+        await expect(page.getByTestId('alcohol-status')).toHaveText('Noch offen');
+        await attach(`alcohol-open-${theme}`);
+        await page.getByTestId('alcohol-none').click();
+        await expect(page.getByTestId('alcohol-status')).toHaveText('Eingetragen');
+        await page.getByTestId('alcohol-beer').click();
+        await attach(`alcohol-beer-${theme}`);
+        await page.getByTestId('alcohol-beer-large').click();
+        await expect(page.getByTestId('alcohol-today')).toHaveText('Heute 1 Bier');
+        await expect(page.getByTestId('alcohol-risk')).toHaveText('Unter 27 g ist das Risiko gering. Gar keiner ist am besten.');
+        await page.getByTestId('alcohol-wine').click();
+        await expect(page.getByTestId('alcohol-today')).toHaveText('Heute 1 Bier, 1 Wein');
+        await expect(page.getByTestId('alcohol-grams')).toHaveText('32 g Alkohol');
+        await expect(page.getByTestId('alcohol-risk')).toHaveText('27 bis 81 g: mittleres Risiko.');
+        await attach(`alcohol-${theme}`);
+        await page.reload();
+        await expect(page.getByTestId('alcohol-today')).toHaveText('Heute 1 Bier, 1 Wein');
+        await page.getByTestId('alcohol-undo').click();
+        await page.getByTestId('alcohol-undo').click();
+        await expect(page.getByTestId('alcohol-status')).toHaveText('Noch offen');
+        await expect.poll(async () => JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).not.toContain('alcohol');
+
+        await page.getByTestId('alcohol-settings').click();
+        await settled(page.getByTestId('home-card-switch-group'));
+        await closeCardSheet(page);
+        await page.getByTestId('home-card-compact-alcohol').click();
+        await page.getByTestId('tab-home').click();
+        await page.getByTestId('alcohol-tile').click({ position: { x: 30, y: 30 } });
+        await settled(page.getByTestId('alcohol-spirits'));
+        await page.getByTestId('alcohol-spirits').click();
+        await attach(`alcohol-sheet-${theme}`);
+        await page.getByTestId('alcohol-close').click();
+        await expect(page.getByTestId('alcohol-tile')).toContainText('1 in 7 Tagen');
+        await expect(page.getByTestId('alcohol-sheet')).toHaveCount(0);
+        await attach(`alcohol-tile-${theme}`);
     });
 }
