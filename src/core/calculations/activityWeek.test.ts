@@ -1,4 +1,4 @@
-import { activityHoursFor, carryOverHours, dayTypeOn, readActivityWeek, sameActivityHours, stepDayActivity } from './activityWeek';
+import { activityHoursFor, carryOverHours, dayTypeOn, readActivityWeek, sameActivityHours, stepDayActivity, withDayHours, withDayType } from './activityWeek';
 import { dailyTargets, profileTdee } from './dailyTargets';
 import { normalizeProfileSettings } from './calculations';
 import type { UserProfile } from '@core/storage/types';
@@ -103,5 +103,24 @@ describe('the hours of a single day (#420)', () => {
         expect(carryOverHours(walked, training, rest)).toEqual({ ...rest, sit: 10, walkStand: 3 });
         // A shorter training cannot be taken off a day without one.
         expect(carryOverHours({ ...training, stressful: 2, sit: 9 }, training, rest)).toEqual(rest);
+    });
+});
+
+describe('what is stored about a changed day', () => {
+    // 2026-12-21 is a Monday, a training day.
+    const monday = { date: '2026-12-21' };
+
+    it('is the kind only where it is not the planned one, with what was done on top', () => {
+        const profile = profileWith(WEEK);
+        expect(withDayType(profile, monday, {}, 'rest')).toEqual({ type: 'rest', hours: null });
+        expect(withDayType(profile, monday, { type: 'rest' }, null)).toEqual({ type: null, hours: null });
+        const walked = { ...TRAINING, sit: 7, walkStand: 3 };
+        expect(withDayType(profile, monday, { hours: walked }, 'rest')).toEqual({ type: 'rest', hours: { ...REST, sit: 10, walkStand: 3 } });
+    });
+
+    it('is the hours only where they are not those of its kind', () => {
+        const profile = profileWith(WEEK);
+        expect(withDayHours(profile, monday, {}, TRAINING)).toEqual({ type: null, hours: null });
+        expect(withDayHours(profile, monday, { type: 'rest' }, TRAINING)).toEqual({ type: 'rest', hours: TRAINING });
     });
 });

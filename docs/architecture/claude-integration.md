@@ -77,6 +77,10 @@ formats, so a change by Claude reaches every device like an edit on another devi
 | `get_training_plans()`, `list_exercises()` | The training plans with weekdays, exercises and the week's sets per body part beside minimum and best range at the user's level (ADR 0049 to 0052); every exercise with its muscle shares, and those by minutes or rounds with their effort and the muscles they demand. A plan with endurance also says its minutes, what is missing for the WHO's recommendation and how much it demands each part ([ADR 0073](../adr/0073-endurance-stands-beside-the-sets.md)). An exercise's `progression` comes with the week its percent cycle is in, and can be set with the plan ([ADR 0077](../adr/0077-progression-per-exercise.md)). Worked out with `@core/training` (#485) |
 | `save_training_plan(name, days[], planId?, schedule?, activate?)`, `delete_training_plan(planId)` | Create a plan or replace one's name and days (days given with their `dayId` keep weekdays and rests that are left out); delete one, the log stays |
 | `get_workouts(from?, to?, exerciseId?, today?)` | The logged workouts with the sets done, the last 28 days by default; read-only |
+| `get_day(date)` | A day at a glance in one call (#560): targets, eaten, planned with its distance to the target, meals, trainings and whether they are done, and the cards the user keeps on Start with their goals |
+| `get_day_log(from?, to?, cards?, today?)` | What was logged on up to 31 days (default the last 7): water, caffeine, sauna, stress, steps with cycling, activity and sleep, with Apple Health's values the app has not taken in yet |
+| `log_water(date, add \| total)`, `log_caffeine(at, drink?, mg?)`, `log_sauna(date, minutes?, temperature?)`, `log_stress(date, level)`, `log_steps(date, steps?, cyclingMinutes?)`, `log_activity(date, kind?, hours?)`, `log_sleep(date, asleep, awake)` | Log on one card, stored as the app stores it. Steps and nights are refused where Apple Health measured them. The day is changed as it is at that moment, so nothing a device pushed meanwhile is lost ([ADR 0081](../adr/0081-a-day-changed-on-two-sides-is-merged.md)) |
+| `delete_day_entry(date, entry, id?)` | Take one entry back: a caffeine intake by its id, or the day's sauna, stress, typed night or changed activity; never a whole day |
 | `get_planning_notes()`, `update_planning_notes(notes)` | The user's planning notes from Settings → Claude (app setting `claude_notes`); they also come with the instructions at `initialize`, like an extra system prompt |
 | `get_dish_image_style()`, `set_dish_image(dishId, svg)`, `clear_dish_image(dishId)` | Dish pictures (#288, [ADR 0025](../adr/0025-dish-pictures-are-svg-drawn-by-claude.md)): the style rules, palette and reference SVGs; a picture is checked by the shared `validateDishImage` and stored rewritten in the dish's `pendingImage`, or refused with every problem named. The app shows it at the top of Dishes beside the old picture, and only the user's yes there moves it to `image` (#290); `list_dishes` says `hasImage` and `newImageWaiting` |
 
@@ -101,7 +105,8 @@ Rules (details in ADR 0013):
 - Every device works offline; sync runs on app open, when the network returns and shortly after a
   local edit. While changes are only on the device, the app says so.
 - Every synced row carries a globally unique id and `updated_at`. On conflict, the newer
-  `updated_at` wins.
+  `updated_at` wins. Only a day's tracking data (water, caffeine, sauna, …) is merged field by field
+  when both sides changed it ([ADR 0081](../adr/0081-a-day-changed-on-two-sides-is-merged.md)).
 - Deletions are soft (`deleted_at`) so they sync like any other change.
 - All user data syncs: profile, weight and daily data included.
 

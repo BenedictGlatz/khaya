@@ -4,7 +4,7 @@
  * other edit. A list (dishes, ingredients) has one record per item, a map
  * (meal plans, weight history) one per date, anything else one whole record.
  */
-import { pushRecords } from '../sync';
+import { pushRecords, readRecord, replaceRecord } from '../sync';
 import type { SyncRecordIn } from '../sync';
 
 /** The entries of the web app's storage the tools read and write. */
@@ -25,6 +25,16 @@ export const DATA_KEYS = {
     workouts: '@fit_fuel_workouts',
     activePlan: '@fit_fuel_setting_active_split',
     muscleFocus: '@fit_fuel_setting_muscle_focus',
+    /** Which cards Start shows, and what they work with (#560). */
+    homeCards: '@fit_fuel_setting_home_cards',
+    saunaDays: '@fit_fuel_setting_sauna_days',
+    saunaWeekdays: '@fit_fuel_setting_sauna_weekdays',
+    usualSauna: '@fit_fuel_setting_sauna_usual',
+    waterMode: '@fit_fuel_setting_water_card_mode',
+    waterGoal: '@fit_fuel_setting_water_goal_glasses',
+    waterActivity: '@fit_fuel_setting_water_activity',
+    waterPerHour: '@fit_fuel_setting_water_per_strenuous_hour',
+    stepsGoal: '@fit_fuel_setting_steps_goal',
     /** Followed by a date: each day's slot list is an entry of its own. */
     daySlotsPrefix: '@fit_fuel_dynamic_slots_',
 } as const;
@@ -78,6 +88,21 @@ export const readParts = async (context: ToolContext, key: string, range?: PartR
         if (parsed !== undefined) parts.set(part, parsed);
     }
     return parts;
+};
+
+/**
+ * Several entries that are kept whole, such as settings, in one query.
+ * @param context - Who is asking
+ * @param keys - The entries' keys
+ * @returns Key → its value; one that is not stored is left out
+ */
+export const readWholeEntries = async (context: ToolContext, keys: readonly string[]): Promise<Map<string, unknown>> => {
+    const { results } = await context.db
+        .prepare(`SELECT data_key, value FROM sync_records
+            WHERE user = ? AND part = ? AND value IS NOT NULL AND data_key IN (SELECT value FROM json_each(?))`)
+        .bind(context.user, WHOLE_ENTRY, JSON.stringify(keys))
+        .all<{ data_key: string; value: string }>();
+    return new Map(results.map(({ data_key: key, value }) => [key, parse(value)]));
 };
 
 /**
@@ -136,4 +161,31 @@ export const writeParts = async (context: ToolContext, key: string, changes: Map
         records.push({ key, part, value: value === null ? null : JSON.stringify(value), updatedAt });
     }
     await pushRecords(context.db, context.user, records);
+};
+
+// A device pushes every few seconds at most, so a second try nearly always goes through.
+const MAX_CHANGE_TRIES = 5;
+
+/**
+ * Changes one record on the basis of what it holds, and works the change out again when a device
+ * pushed another version in between, so that nothing logged meanwhile is lost (ADR 0081).
+ * @param context - Who is asking
+ * @param key - The entry's key
+ * @param part - The part of the entry
+ * @param change - Gets the stored value (undefined: none) and returns the new one; it may refuse with an error
+ * @returns The stored value
+ */
+export const changePart = async <Value>(
+    context: ToolContext, key: string, part: string, change: (stored: unknown) => Value,
+): Promise<Value> => {
+    for (let attempt = 0; attempt < MAX_CHANGE_TRIES; attempt++) {
+        const before = await readRecord(context.db, context.user, key, part);
+        const changed = change(before?.value ? parse(before.value) : undefined);
+        const value = JSON.stringify(changed);
+        if (value === before?.value) return changed;
+        // Always newer than what it replaces, also when the device's clock runs ahead of the server's.
+        const updatedAt = Math.max(context.now(), (before?.updatedAt ?? 0) + 1);
+        if (await replaceRecord(context.db, context.user, { key, part, value, updatedAt }, before)) return changed;
+    }
+    throw new Error(`The record ${key} kept changing.`);
 };
