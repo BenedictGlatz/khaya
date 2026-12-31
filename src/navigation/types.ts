@@ -1,6 +1,7 @@
 import type { CompositeScreenProps, NavigatorScreenParams } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { MaterialTopTabScreenProps } from '@react-navigation/material-top-tabs';
+import type { HomeCardKey } from '@core/utils/homeCards';
 import type { SettingsPage } from '@features/settings/settingsPages';
 
 /**
@@ -28,7 +29,8 @@ export type RootStackParamList = {
     ProfileSetup: undefined;
     Tabs: NavigatorScreenParams<TabParamList> | undefined;
     /** Without a page: the settings menu; with one: that page of it. */
-    Settings: { page?: SettingsPage } | undefined;
+    /** `card` opens the settings of one of Start's cards on the page `home`. */
+    Settings: { page?: SettingsPage; card?: HomeCardKey } | undefined;
     /** Every weigh-in, to correct or delete (#259); opened from the weight card on Start. */
     WeightLog: undefined;
     /** How each day of a month went by the training plan (#510); opened from the week on Training. */

@@ -3,8 +3,8 @@ import { defineTranslations } from '@i18n/defineTranslations';
 /** Texts of Settings → Start page. */
 export default defineTranslations('HomeCardsSettings', {
     en: {
-        title: 'Cards on Start',
-        dragHint: 'Hold to sort',
+        nowActive: '{{card}} is active now',
+        nowPassive: '{{card}} is passive now',
         phase: 'Goal phase',
         phaseHint: 'Branch with the chameleon and the day',
         today: 'Today',
@@ -27,15 +27,11 @@ export default defineTranslations('HomeCardsSettings', {
         stepsHint: 'Steps of the day; cycling counts too',
         sleep: 'Sleep',
         sleepHint: 'Last night, the week and how regular your times are',
-        full: 'Full',
-        compact: 'Compact',
-        moveUp: 'Move up',
-        moveDown: 'Move down',
-        footnote: 'Cards switched off only leave Start; their data stays. Two compact cards in a row sit side by side.',
+        footnote: 'Tap a card for its settings, hold it to move it. Cards switched off only leave Start; their data stays. Two compact cards in a row sit side by side.',
     },
     de: {
-        title: 'Karten auf Start',
-        dragHint: 'Halten zum Sortieren',
+        nowActive: '{{card}} ist jetzt aktiv',
+        nowPassive: '{{card}} ist jetzt passiv',
         phase: 'Ziel-Phase',
         phaseHint: 'Ast mit Chamäleon und Tag',
         today: 'Heute',
@@ -58,10 +54,6 @@ export default defineTranslations('HomeCardsSettings', {
         stepsHint: 'Schritte am Tag; Radfahren zählt mit',
         sleep: 'Schlaf',
         sleepHint: 'Letzte Nacht, die Woche und wie regelmäßig deine Zeiten sind',
-        full: 'Groß',
-        compact: 'Kompakt',
-        moveUp: 'Nach oben',
-        moveDown: 'Nach unten',
-        footnote: 'Ausgeschaltete Karten verschwinden nur von Start; ihre Daten bleiben erhalten. Zwei kompakte Karten hintereinander stehen nebeneinander.',
+        footnote: 'Antippen öffnet die Einstellungen einer Karte, Halten verschiebt sie. Ausgeschaltete Karten verschwinden nur von Start; ihre Daten bleiben erhalten. Zwei kompakte Karten hintereinander stehen nebeneinander.',
     },
 });

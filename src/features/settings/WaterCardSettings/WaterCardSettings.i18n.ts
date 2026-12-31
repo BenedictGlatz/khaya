@@ -1,12 +1,8 @@
 import { defineTranslations } from '@i18n/defineTranslations';
 
-/** Texts of the water card's own settings, under its row in the cards on Start. */
+/** Texts of the water card's own settings. */
 export default defineTranslations('WaterCardSettings', {
     en: {
-        track: 'Track',
-        show: 'Only show',
-        trackHint: 'Tap the drop for a glass, hold it to fill up',
-        showHint: 'Start only says how much to drink today',
         dailyGoal: 'Daily goal',
         litres: '{{litres}} l',
         less: 'A glass less',
@@ -19,10 +15,6 @@ export default defineTranslations('WaterCardSettings', {
         perHourHint: 'Your own amount: weigh yourself before and after an hour of training. 1\u00a0kg less is about 1\u00a0l, plus what you drank.',
     },
     de: {
-        track: 'Mitzählen',
-        show: 'Nur anzeigen',
-        trackHint: 'Tropfen antippen für ein Glas, halten füllt auf',
-        showHint: 'Auf Start steht nur, wie viel du heute trinken solltest',
         dailyGoal: 'Tagesziel',
         litres: '{{litres}} l',
         less: 'Ein Glas weniger',

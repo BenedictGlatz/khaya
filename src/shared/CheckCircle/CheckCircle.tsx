@@ -26,6 +26,8 @@ export interface CheckCircleProps {
     size?: CheckCircleSize;
     /** Draws the empty ring muted instead of in the accent, for a list of many circles. */
     quiet?: boolean;
+    /** A tick the app set by itself (#565): paler than one the user set. */
+    isAssumed?: boolean;
     testID?: string;
 }
 
@@ -36,7 +38,7 @@ export interface CheckCircleProps {
  * @param props - Component props, see {@link CheckCircleProps}
  * @returns The check circle
  */
-const CheckCircle = ({ checked, onToggle, label, size = 'medium', quiet = false, testID }: CheckCircleProps): ReactElement => {
+const CheckCircle = ({ checked, onToggle, label, size = 'medium', quiet = false, isAssumed = false, testID }: CheckCircleProps): ReactElement => {
     const { colors } = useTheme();
     const diameter = SIZES[size];
     const styles = createStyles(colors, diameter);
@@ -47,8 +49,8 @@ const CheckCircle = ({ checked, onToggle, label, size = 'medium', quiet = false,
     const iconSize = Math.round(diameter * 0.5);
 
     const circle = (
-        <View style={[styles.circle, quiet && !isChecked ? styles.quiet : null, isChecked ? styles.filled : null, isMixed ? styles.mixed : null]} testID={onToggle ? undefined : testID}>
-            {isChecked ? <CheckIcon color={colors.onPrimary} size={iconSize} strokeWidth={3} /> : null}
+        <View style={[styles.circle, quiet && !isChecked ? styles.quiet : null, isChecked ? styles.filled : null, isMixed ? styles.mixed : null, isChecked && isAssumed ? styles.assumed : null]} testID={onToggle ? undefined : testID}>
+            {isChecked ? <CheckIcon color={isAssumed ? colors.primaryText : colors.onPrimary} size={iconSize} strokeWidth={3} /> : null}
             {isMixed ? <MinusIcon color={colors.primaryText} size={iconSize} strokeWidth={3} /> : null}
             {/* Web only: a real switch under the finger, for the iPhone's haptic tick */}
             {onToggle ? <HapticSwitch checked={isChecked} onToggle={onToggle} label={label ?? ''} /> : null}
@@ -86,6 +88,10 @@ const createStyles = (colors: ThemeColors, diameter: number) => StyleSheet.creat
     },
     quiet: {
         borderColor: colors.textMuted,
+    },
+    assumed: {
+        borderColor: 'transparent',
+        backgroundColor: colors.primarySoft,
     },
     mixed: {
         backgroundColor: colors.primarySoft,

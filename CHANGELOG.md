@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Settings → Start page: the cards now stand in two groups. *Active* cards wait for what you enter, *passive* ones go by themselves and you only take the tick away when it was not so. Hold a card and drop it at the area that appears to move it to the other group, or tap its name. Three small pictures say how big it is: off, compact or large. Meals and training are always active and always on Start (#565).
+- Start: a passive water or steps card counts the goal as reached and says *By itself*. What Apple Health measured or you entered always counts first (#565).
+- A tap on a card's name in Settings → Start page opens its own settings, and moves it up or down on Start (#565).
+- Claude knows which goals only count as reached because a card is passive (#565).
 - Settings → Start page: with *Show studies* on, a note below the cards says what has no card and why, such as brushing teeth and tattoos (#558).
 - Claude can tell how a day is going in one call: targets, what was eaten and is planned, the training and the cards you keep on Start. It can also look back over what you logged on several days (#560).
 - Claude can log water, caffeine, sauna, stress, steps with cycling, activity and sleep for you, and take a single entry back. Steps and nights from Apple Health stay as measured (#560).
@@ -21,7 +25,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Claude can read and set an exercise's progression (#529).
 - Vitamins and minerals: an ingredient can hold twelve of them per 100 g, from vitamin D to omega-3. Type them in the ingredient, in a section that stays folded up, or ask Claude to estimate them; estimates are marked, and Claude never replaces what you typed unless you ask for it (#528).
 - Planner: tap the calories or macros for the vitamins and minerals of the week, on average per day, or of the chosen day. Each one stands against EFSA's reference amount, with supplements shown apart, and says how many ingredients have no value yet, since a missing value is unknown and not 0 (#528).
-- Start, water card: set to *Only show* in its settings, it just says how much to drink today and what raised it, with no glasses to log. Glasses already logged come back with *Track* (#527).
 - The tree that good days will water: three trees with nine stages, the watering and all changes of stage are drawn. A seed is chosen from a sack and planted for good, and waterings of several devices add up. It cannot be reached in the app yet (#563).
 - Steps from Apple Health: an iOS Shortcut sends the days' steps, and the steps card fills itself in. If you typed a number too, the higher one counts; one you lower stays until you have walked more. Settings → Cloud & Apple Health says how to set up the Shortcut (#546).
 - Training: endurance such as boxing or running stands beside the sets. The *Muscles* tab says how many minutes a week the plan has and what is missing for the WHO's recommendation, and how much it demands each muscle. A plan with endurance alone shows it on the figure instead (#540).

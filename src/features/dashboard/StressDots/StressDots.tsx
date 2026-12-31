@@ -18,7 +18,8 @@ const MAX_WIDTH = 240;
 
 /** Props of {@link StressDots}. */
 export interface StressDotsProps {
-    level: StressLevel;
+    /** Null while none is chosen. */
+    level: StressLevel | null;
     /** A tap on a dot. */
     onChange: (level: StressLevel) => void;
 }
@@ -45,7 +46,7 @@ const StressDots = ({ level, onChange }: StressDotsProps): ReactElement => {
                     accessibilityLabel={t('choose', { level: value, name: t(`level_${value}`) })}
                     testID={`stress-dot-${value}`}
                 >
-                    <View style={[styles.dot, value <= level ? styles.filled : null]} />
+                    <View style={[styles.dot, level !== null && value <= level ? styles.filled : null]} />
                 </Pressable>
             ))}
         </View>

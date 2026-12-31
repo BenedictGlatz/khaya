@@ -6,14 +6,15 @@ import { activeActivityWeek, activityHoursFor, dayTypeOn, readActivityHours, rea
 import type { ActivityHours, CaffeineIntake, DayActivity, DayType } from '@core/calculations';
 import { EXTRA_GLASSES_PER_STRENUOUS_HOUR } from '@core/constants';
 import type { DailyData, ISODate } from '@core/storage/types';
-import { normalizeHomeCards } from '@core/utils/homeCards';
+import { isMissed } from '@core/utils/assumedCards';
+import { homeCardGroup, normalizeHomeCards } from '@core/utils/homeCards';
 import type { HomeCardKey } from '@core/utils/homeCards';
 import { normalizeUsualSauna, readSaunaSession, saunaExtraGlasses } from '@core/utils/sauna';
 import type { SaunaSession } from '@core/utils/sauna';
 import { nightOf, readSleepDay, sleepMinutes } from '@core/utils/sleep';
 import { normalizeStepsGoal, readStepsDay, stepsProgress } from '@core/utils/steps';
 import { readStressLevel } from '@core/utils/stress';
-import { clampGlassesPerHour, clampWaterGoal, normalizeWaterCardMode, waterGoalForDay } from '@core/utils/water';
+import { clampGlassesPerHour, clampWaterGoal, waterGoalForDay } from '@core/utils/water';
 import { readWeekdays, weekdayOf } from '@core/utils/weekdays';
 import type { UserTargets } from './targetTools';
 import { DATA_KEYS, readWholeEntries } from './userRecords';
@@ -29,11 +30,14 @@ export type DayCard = typeof DAY_CARDS[number];
 export interface CardSettings {
     /** The cards Start shows. */
     shown: ReadonlySet<HomeCardKey>;
-    /** False: the water card only says how much to drink, without glasses to log (#527). */
+    /** False: the water card is passive and only says how much to drink, without glasses to log (#527, #565). */
     countsWater: boolean;
+    /** The cards that count their goal as reached until the user says otherwise (#565). */
+    passive: ReadonlySet<HomeCardKey>;
     ownWaterGoal: number | null;
     /** Glasses a strenuous hour adds, 0 when activity is left out. */
     waterPerHour: number;
+    /** The weekdays the sauna ticks itself off on; none while the card is active. */
     saunaWeekdays: readonly number[];
     usualSauna: SaunaSession;
     stepsGoal: number;
@@ -49,16 +53,21 @@ const isNumber = (value: unknown): value is number => typeof value === 'number' 
 export const loadCardSettings = async (context: ToolContext): Promise<CardSettings> => {
     const { homeCards, saunaDays, saunaWeekdays, usualSauna, waterMode, waterGoal, waterActivity, waterPerHour, stepsGoal } = DATA_KEYS;
     const stored = await readWholeEntries(context, [homeCards, saunaDays, saunaWeekdays, usualSauna, waterMode, waterGoal, waterActivity, waterPerHour, stepsGoal]);
-    const cards = normalizeHomeCards(stored.get(homeCards), stored.get(saunaDays) === true);
+    const weekdays = readWeekdays(stored.get(saunaWeekdays));
+    const cards = normalizeHomeCards(stored.get(homeCards), {
+        hadSaunaDays: stored.get(saunaDays) === true, hasSaunaWeekdays: weekdays.length > 0, waterOnlyShown: stored.get(waterMode) === 'show',
+    });
+    const passive = new Set(cards.order.filter(card => homeCardGroup(cards, card) === 'passive'));
     const goal = stored.get(waterGoal);
     const perHour = stored.get(waterPerHour);
     const glassesPerHour = isNumber(perHour) ? clampGlassesPerHour(perHour) : EXTRA_GLASSES_PER_STRENUOUS_HOUR;
     return {
         shown: new Set(cards.order.filter(card => !cards.hidden.includes(card))),
-        countsWater: normalizeWaterCardMode(stored.get(waterMode)) === 'track',
+        countsWater: cards.hidden.includes('water') || !passive.has('water'),
+        passive,
         ownWaterGoal: isNumber(goal) ? clampWaterGoal(goal) : null,
         waterPerHour: stored.get(waterActivity) === false ? 0 : glassesPerHour,
-        saunaWeekdays: readWeekdays(stored.get(saunaWeekdays)),
+        saunaWeekdays: passive.has('sauna') ? weekdays : [],
         usualSauna: normalizeUsualSauna(stored.get(usualSauna)),
         stepsGoal: normalizeStepsGoal(stored.get(stepsGoal)),
     };
@@ -149,15 +158,17 @@ export const cardsForClaude = (
     const saunaGlasses = settings.shown.has('sauna') ? extraGlasses : 0;
     const steps = readStepsDay(day);
     const progress = stepsProgress(steps, settings.stepsGoal);
+    // A passive card counts the goal as reached while nothing is known and the user did not take the tick away.
+    const isAssumed = settings.passive.has('steps') && steps.steps === 0 && steps.cyclingMinutes === 0 && !isMissed(day, 'steps');
     return {
         water: {
-            ...(settings.countsWater ? { glasses: glassesOf(day) } : {}),
+            ...(settings.countsWater ? { glasses: glassesOf(day) } : { goalReached: !isMissed(day, 'water'), assumed: !isMissed(day, 'water') }),
             goalGlasses: waterGoalForDay(settings.ownWaterGoal, user.weight, saunaGlasses, activity?.hours.stressful, settings.waterPerHour),
         },
         caffeine: caffeineForClaude(readCaffeineIntakes(day.caffeineIntakes)),
         sauna: session && { ...session, extraGlasses },
         stress: readStressLevel(day.stressLevel),
-        steps: { ...steps, goalSteps: settings.stepsGoal, goalReached: progress.isReached, missingSteps: progress.missingSteps, fromAppleHealth: isNumber(day.healthSteps) },
+        steps: { ...steps, goalSteps: settings.stepsGoal, goalReached: isAssumed || progress.isReached, missingSteps: isAssumed ? 0 : progress.missingSteps, fromAppleHealth: isNumber(day.healthSteps), ...(isAssumed ? { assumed: true } : {}) },
         activity,
         sleep: sleepForClaude(day),
     };

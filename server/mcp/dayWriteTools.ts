@@ -56,7 +56,7 @@ export const logWater = async (context: ToolContext, args: ToolArguments): Promi
     const total = added === null ? wholeNumber(args, 'total', { min: 0, max: MAX_GLASSES }) : 0;
     const { countsWater } = await loadCardSettings(context);
     if (!countsWater) {
-        throw new ToolInputError('The user set the water card to only show how much to drink, so no glasses are counted. They can switch it to "Track" in the card\'s settings.');
+        throw new ToolInputError('The water card is passive, so no glasses are counted. The user can make it active in Settings → Start page.');
     }
     const day = await changeDay(context, date, before => {
         const waterGlasses = added === null ? total : glassesOf(before) + added;

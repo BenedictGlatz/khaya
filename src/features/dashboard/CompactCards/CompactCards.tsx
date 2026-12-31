@@ -14,13 +14,13 @@ import activityStrings from '@features/dashboard/ActivityCard/ActivityCard.i18n'
 import { formatSigned } from '@core/utils/signedNumber';
 import type { StressLevel } from '@core/utils/stress';
 import { formatLitres } from '@core/utils/water';
-import type { WaterCardMode } from '@core/utils/water';
 import BottomSheet from '@shared/BottomSheet';
 import CheckCircle from '@shared/CheckCircle';
 import IconButton from '@shared/IconButton';
 import SheetHeader from '@shared/SheetHeader';
 import { ChevronRightIcon, PlayIcon, PlusIcon } from '@shared/icons';
 import StressDots from '@features/dashboard/StressDots';
+import type { Assumption } from '@features/dashboard/useAssumption';
 import type { SaunaState } from '@features/dashboard/useSauna';
 import scaleStrings from '@features/dashboard/StressScale/StressScale.i18n';
 import Tile from '@features/dashboard/Tile';
@@ -52,8 +52,8 @@ export const TodayTile = ({ calories, target, onPress }: TodayTileProps): ReactE
 
 /** Props of {@link WaterTile}. */
 export interface WaterTileProps {
-    /** `show` leaves out the glasses and the button: only how much to drink today (#527). */
-    mode?: WaterCardMode;
+    /** For the passive card (#565): how much to drink today, with a tick in place of the glasses and the button (#527). */
+    assumption?: Assumption;
     /** The glasses drunk today, and the day's goal in glasses. */
     glasses: number;
     goal: number;
@@ -62,15 +62,24 @@ export interface WaterTileProps {
 }
 
 /**
- * The water as a tile: the litres drunk, the goal, and a button for one more glass; or only today's litres (#527).
+ * The water as a tile: the litres drunk, the goal, and a button for one more glass; or today's litres with a tick (#565).
  * @param props - Component props, see {@link WaterTileProps}
  * @returns The tile
  */
-export const WaterTile = ({ mode = 'track', glasses, goal, onAddGlass, onPress }: WaterTileProps): ReactElement => {
+export const WaterTile = ({ assumption, glasses, goal, onAddGlass, onPress }: WaterTileProps): ReactElement => {
     const { colors } = useTheme();
     const { t, language } = useTranslations(strings);
-    if (mode === 'show') {
-        return <Tile title={t('water')} value={t('litres', { litres: formatLitres(goal, language) })} note={t('toDrink')} onPress={onPress} testID="water-tile" />;
+    if (assumption) {
+        return (
+            <Tile
+                title={t('water')}
+                value={t('litres', { litres: formatLitres(goal, language) })}
+                note={t(assumption.holds ? 'common:byItself' : 'common:notToday')}
+                action={<CheckCircle checked={assumption.holds} onToggle={assumption.toggle} label={t('drunk')} isAssumed quiet testID="water-tile-tick" />}
+                onPress={onPress}
+                testID="water-tile"
+            />
+        );
     }
     const reached = glasses >= goal;
     return (
@@ -92,8 +101,8 @@ export const WaterTile = ({ mode = 'track', glasses, goal, onAddGlass, onPress }
 
 /** Props of {@link StressTile}. */
 export interface StressTileProps {
-    /** Today's level. */
-    level: StressLevel;
+    /** Today's level; null while an active card waits for it (#565). */
+    level: StressLevel | null;
     onChange: (level: StressLevel) => void;
     onPress: () => void;
 }
@@ -110,7 +119,7 @@ export const StressTile = ({ level, onChange, onPress }: StressTileProps): React
         <Tile
             title={t('stress')}
             control={<StressDots level={level} onChange={onChange} />}
-            note={tScale(`level_${level}`)}
+            note={level === null ? t('common:stillOpen') : tScale(`level_${level}`)}
             onPress={onPress}
             testID="stress-tile"
         />

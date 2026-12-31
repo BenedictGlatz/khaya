@@ -62,8 +62,8 @@ describe('log_water', () => {
         await expect(call('log_water', { date: DAY, add: 1, total: 1 })).rejects.toThrow('either');
         await expect(call('log_water', { date: DAY, add: 38 })).rejects.toThrow('40');
         await expect(call('log_water', { date: '2027-01-01', add: 1 })).rejects.toThrow('still to come');
-        await push(DATA_KEYS.waterMode, WHOLE_ENTRY, 'show');
-        await expect(call('log_water', { date: DAY, add: 1 })).rejects.toThrow('Track');
+        await push(DATA_KEYS.homeCards, WHOLE_ENTRY, { order: ['water'], hidden: [], active: [] });
+        await expect(call('log_water', { date: DAY, add: 1 })).rejects.toThrow('passive');
         expect(await stored()).toMatchObject({ waterGlasses: 3 });
     });
 
@@ -218,6 +218,24 @@ describe('get_day', () => {
         });
         expect(Object.keys(day.cards as object)).toEqual(['water', 'steps', 'sleep']);
         await expect(call('get_day', {})).rejects.toThrow('"date"');
+    });
+
+    it('marks what a passive card only assumes, until it is measured or taken back (#565)', async () => {
+        await push(DATA_KEYS.homeCards, WHOLE_ENTRY, { order: ['water', 'steps'], hidden: [], active: [] });
+        await push(DATA_KEYS.dailyData, DAY, {});
+        const cardsOf = async () => (await call('get_day', { date: DAY })).cards;
+        expect(await cardsOf()).toMatchObject({
+            water: { goalReached: true, assumed: true },
+            steps: { steps: 0, goalReached: true, missingSteps: 0, assumed: true },
+        });
+        // Nothing was logged, so a list of days leaves it out.
+        expect(await call('get_day_log', {})).toMatchObject({ days: [] });
+        await push(DATA_KEYS.dailyData, DAY, { waterMissed: true, stepsMissed: true });
+        expect(await cardsOf()).toMatchObject({ water: { goalReached: false, assumed: false }, steps: { goalReached: false } });
+        await push(DATA_KEYS.dailyData, DAY, { steps: 3000 });
+        const measured = await cardsOf();
+        expect(measured).toMatchObject({ steps: { steps: 3000, goalReached: false } });
+        expect(measured).not.toHaveProperty('steps.assumed');
     });
 
     it('works for a user without anything yet', async () => {

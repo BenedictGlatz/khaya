@@ -1,5 +1,5 @@
 import { loadAppSettingFromDB, saveAppSettingToDB } from '../database';
-import { loadCaffeineSettings, loadHomeCards, loadStepsGoal, loadUsualSauna, loadWaterCardMode, loadWaterGoal, loadWaterPerHour, saveCaffeineSettings, saveHomeCards, saveStepsGoal, saveUsualSauna, saveWaterCardMode, saveWaterGoal, saveWaterPerHour } from './homeCards';
+import { loadCaffeineSettings, loadHomeCards, loadStepsGoal, loadUsualSauna, loadWaterGoal, loadWaterPerHour, saveCaffeineSettings, saveHomeCards, saveStepsGoal, saveUsualSauna, saveWaterGoal, saveWaterPerHour } from './homeCards';
 
 jest.mock('../database', () => ({
     loadAppSettingFromDB: jest.fn(),
@@ -12,11 +12,11 @@ describe('the cards of Start', () => {
 
     it('are stored as an app setting and read back complete', async () => {
         const cards = { order: ['today', 'phase', 'weight', 'water'] as const, hidden: [] };
-        await saveHomeCards({ order: [...cards.order], hidden: [] });
-        expect(saveAppSettingToDB).toHaveBeenCalledWith('home_cards', { order: ['today', 'phase', 'weight', 'water'], hidden: [] });
+        await saveHomeCards({ order: [...cards.order], hidden: [], active: [] });
+        expect(saveAppSettingToDB).toHaveBeenCalledWith('home_cards', { order: ['today', 'phase', 'weight', 'water'], hidden: [], active: [] });
 
         jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce({ order: ['today'], hidden: [] });
-        expect(await loadHomeCards()).toEqual({ order: ['today', 'phase', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'training', 'steps', 'sleep'], hidden: ['water', 'sauna', 'stress', 'caffeine', 'activity', 'training', 'steps', 'sleep'] });
+        expect(await loadHomeCards()).toEqual({ order: ['today', 'phase', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'training', 'steps', 'sleep'], hidden: ['water', 'sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep'], compact: ['training'], active: [] });
     });
 });
 
@@ -47,18 +47,16 @@ describe('the water goal', () => {
 
 });
 
-describe('what the water card does (#527)', () => {
-    it('counts glasses until set, also when it is unknown or cannot be read', async () => {
-        for (const stored of [null, 'other']) {
-            jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce(stored);
-            expect(await loadWaterCardMode()).toBe('track');
-        }
-        jest.mocked(loadAppSettingFromDB).mockRejectedValueOnce(new Error('gone'));
-        expect(await loadWaterCardMode()).toBe('track');
-        jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce('show');
-        expect(await loadWaterCardMode()).toBe('show');
-        await saveWaterCardMode('show');
-        expect(saveAppSettingToDB).toHaveBeenLastCalledWith('water_card_mode', 'show');
+describe('what earlier settings say about a card (#565)', () => {
+    it('makes a water card that only showed the goal and weekly sauna days passive', async () => {
+        const stored = { order: ['water', 'sauna', 'steps'], hidden: [] };
+        const settings: Record<string, unknown> = { home_cards: stored, sauna_weekdays: [6], water_card_mode: 'show' };
+        jest.mocked(loadAppSettingFromDB).mockImplementation(key => Promise.resolve(settings[key] ?? null));
+        expect((await loadHomeCards()).active).toEqual(['steps']);
+        delete settings.sauna_weekdays;
+        settings.water_card_mode = 'track';
+        expect((await loadHomeCards()).active).toEqual(['water', 'sauna', 'steps']);
+        jest.mocked(loadAppSettingFromDB).mockReset();
     });
 });
 

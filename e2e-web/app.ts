@@ -379,3 +379,34 @@ export const store = (page: Page, key: string, value: unknown): Promise<void> =>
         };
     };
 }), [key, JSON.stringify(value)] as const);
+
+/**
+ * Opens a card's own settings on the page with Start's cards.
+ * @param page - The page, on Settings → Start page
+ * @param card - The card
+ */
+export const openCardSheet = async (page: Page, card: string): Promise<void> => {
+    await page.getByTestId(`home-card-open-${card}`).click();
+    await settled(page.getByTestId('home-card-sheet-close'));
+};
+
+/**
+ * Closes a card's own settings.
+ * @param page - The page with the sheet open
+ */
+export const closeCardSheet = async (page: Page): Promise<void> => {
+    await page.getByTestId('home-card-sheet-close').click();
+    await expect(page.getByTestId('home-card-sheet')).toHaveCount(0);
+};
+
+/**
+ * Shows a card large on Start that the user fills in, by its settings instead of dragging it (#565).
+ * @param page - The page, on Settings → Start page
+ * @param card - A passive card
+ */
+export const makeCardActive = async (page: Page, card: string): Promise<void> => {
+    await openCardSheet(page, card);
+    await page.getByTestId('home-card-switch-group').click();
+    await closeCardSheet(page);
+    await page.getByTestId(`home-card-full-${card}`).click();
+};

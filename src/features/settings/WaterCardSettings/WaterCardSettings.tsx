@@ -8,19 +8,15 @@ import { TEXT } from '@theme/typography';
 import { MIN_TOUCH_TARGET } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
 import { EXTRA_GLASSES_PER_STRENUOUS_HOUR, STRENUOUS_HOUR_GLASSES_LIMITS, WATER_GOAL_LIMITS } from '@core/constants';
-import { loadBodyWeight, loadWaterActivityOn, loadWaterCardMode, loadWaterGoal, loadWaterPerHour, saveWaterActivityOn, saveWaterCardMode, saveWaterGoal, saveWaterPerHour } from '@core/storage';
+import { loadBodyWeight, loadWaterActivityOn, loadWaterGoal, loadWaterPerHour, saveWaterActivityOn, saveWaterGoal, saveWaterPerHour } from '@core/storage';
 import { clampWaterGoal, formatLitres, recommendedWaterGlasses } from '@core/utils/water';
-import type { WaterCardMode } from '@core/utils/water';
-import SegmentedControl from '@shared/SegmentedControl';
 import Stepper from '@shared/Stepper';
 import strings from './WaterCardSettings.i18n';
 import SettingHint from '@shared/SettingHint';
 import StudyNote from '@shared/StudyNote';
 
-const MODES: readonly WaterCardMode[] = ['track', 'show'];
-
 /**
- * The water card's own settings (#368): whether it counts glasses or only shows how much to drink (#527), the daily goal in litres, which follows the amount
+ * The water card's own settings (#368): the daily goal in litres, which follows the amount
  * recommended for the body weight until it is changed and can be set back to it, and whether
  * the day's strenuous hours raise it (#421) and by how much each (#438). Each change is saved at once.
  * @returns The rows
@@ -29,7 +25,6 @@ const WaterCardSettings = (): ReactElement => {
     const { colors } = useTheme();
     const { t, language } = useTranslations(strings);
     const styles = createStyles(colors);
-    const [mode, setMode] = useState<WaterCardMode>('track');
     // Null while the goal follows the recommendation.
     const [ownGoal, setOwnGoal] = useState<number | null>(null);
     const [recommended, setRecommended] = useState(() => recommendedWaterGlasses(null));
@@ -38,23 +33,18 @@ const WaterCardSettings = (): ReactElement => {
 
     useEffect(() => {
         let active = true;
-        void Promise.all([loadWaterGoal(), loadBodyWeight(), loadWaterActivityOn(), loadWaterPerHour(), loadWaterCardMode()]).then(([storedGoal, weight, countsActivity, storedPerHour, storedMode]) => {
+        void Promise.all([loadWaterGoal(), loadBodyWeight(), loadWaterActivityOn(), loadWaterPerHour()]).then(([storedGoal, weight, countsActivity, storedPerHour]) => {
             if (!active) return;
             setOwnGoal(storedGoal);
             setRecommended(recommendedWaterGlasses(weight));
             setActivityOn(countsActivity);
             setPerHour(storedPerHour);
-            setMode(storedMode);
         });
         return () => { active = false; };
     }, []);
 
     const goal = ownGoal ?? recommended;
     const litres = (glasses: number): string => formatLitres(glasses, language);
-    const changeMode = (next: WaterCardMode): void => {
-        setMode(next);
-        void saveWaterCardMode(next);
-    };
     const changeGoal = (next: number | null): void => {
         setOwnGoal(next);
         void saveWaterGoal(next);
@@ -70,13 +60,6 @@ const WaterCardSettings = (): ReactElement => {
 
     return (
         <View style={styles.rows}>
-            <SegmentedControl
-                options={MODES.map(value => ({ value, label: t(value), testID: `water-mode-${value}` }))}
-                selected={mode}
-                onSelect={changeMode}
-                tone="quiet"
-            />
-            <SettingHint style={styles.hint}>{t(`${mode}Hint`)}</SettingHint>
             <View style={[styles.row, styles.goalRow]}>
                 <Text style={styles.label}>{t('dailyGoal')}</Text>
                 <Stepper
@@ -136,10 +119,8 @@ const WaterCardSettings = (): ReactElement => {
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
-    // In line with the row's texts, past the grip.
     rows: {
         width: '100%',
-        paddingLeft: 32,
         gap: 6,
     },
     row: {

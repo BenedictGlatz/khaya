@@ -351,9 +351,9 @@ test('a plan runs as a rhythm: rest days, order, and the next training on Start 
     await openTab(page, 'home', 'screen-dashboard');
     await page.getByTestId('dashboard-settings').click();
     await page.getByTestId('settings-open-home').click();
-    await settled(page.getByTestId('home-card-activity'));
-    await page.getByTestId('home-card-activity').click();
-    await page.getByTestId('home-card-training').click();
+    await settled(page.getByTestId('home-card-full-activity'));
+    await page.getByTestId('home-card-full-activity').click();
+    await page.getByTestId('home-card-full-training').click();
     await page.getByTestId('tab-home').click();
     await expect(page.getByTestId('today-stressful')).toHaveText(/3\s*h/);
     await expect(page.getByTestId('today-reset')).toHaveCount(0);

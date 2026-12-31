@@ -62,6 +62,9 @@ In between, the points follow a straight line.
 
 Training, food and steps are always counted (#565), so a day on which nothing was done gives no points for them.
 
+**Passive cards** (#565, [ADR 0083](../adr/0083-passive-cards-assume-and-store-only-what-differs.md)) count by what they assume, also while
+they are hidden: the goal for water and steps, the weekly days for the sauna. A measured value always counts first.
+
 ## Example days
 
 They are tests (`dayScore.test.ts`). A target of 2,400 kcal, 1,900 in the cut, 8,000 steps, training on three days a week.

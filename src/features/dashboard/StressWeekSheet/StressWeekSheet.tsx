@@ -26,6 +26,8 @@ export interface StressWeekSheetProps {
     weeks: Record<StressWeek, readonly ISODate[]>;
     today: ISODate;
     levels: Partial<Record<ISODate, StressLevel>>;
+    /** Days not rated show no level: the card is active, so nothing is assumed (#565). */
+    isActive?: boolean;
     /** Sets one level for some days. */
     onChange: (dates: readonly ISODate[], level: StressLevel) => void;
     onClose: () => void;
@@ -38,16 +40,17 @@ export interface StressWeekSheetProps {
  * @param props - Component props, see {@link StressWeekSheetProps}
  * @returns The sheet
  */
-const StressWeekSheet = ({ visible, weeks, today, levels, onChange, onClose }: StressWeekSheetProps): ReactElement => {
+const StressWeekSheet = ({ visible, weeks, today, levels, isActive = false, onChange, onClose }: StressWeekSheetProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
     const [week, setWeek] = useState<StressWeek>('current');
     const days = weeks[week].filter(day => day <= today);
 
+    const levelOn = (day: ISODate): StressLevel | null => (isActive ? levels[day] ?? null : stressOn(levels, day));
     // The week's level shows only while every day has the same one.
-    const firstLevel = days[0] ? stressOn(levels, days[0]) : null;
-    const weekLevel = days.every(day => stressOn(levels, day) === firstLevel) ? firstLevel : null;
+    const firstLevel = days[0] ? levelOn(days[0]) : null;
+    const weekLevel = days.every(day => levelOn(day) === firstLevel) ? firstLevel : null;
 
     const dayName = (date: ISODate): string => {
         if (date === today) return t('today');
@@ -75,7 +78,7 @@ const StressWeekSheet = ({ visible, weeks, today, levels, onChange, onClose }: S
                     <View key={date} style={styles.row}>
                         <Text style={styles.dayLabel}>{dayName(date)}</Text>
                         <StressScale
-                            level={stressOn(levels, date)}
+                            level={levelOn(date)}
                             onChange={level => onChange([date], level)}
                             small
                             testID={`stress-day-${date}`}

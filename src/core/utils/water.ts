@@ -12,16 +12,6 @@ import {
 
 const ML_PER_LITRE = 1000;
 
-/** What the water card does (#527): `track` counts the glasses, `show` only says how much to drink today. */
-export type WaterCardMode = 'track' | 'show';
-
-/**
- * Reads what the water card does from storage.
- * @param stored - The stored value, of any shape
- * @returns The mode; `track` for anything unknown or missing
- */
-export const normalizeWaterCardMode = (stored: unknown): WaterCardMode => (stored === 'show' ? 'show' : 'track');
-
 /**
  * Keeps a water goal within the limits the settings offer.
  * @param glasses - Any number of glasses

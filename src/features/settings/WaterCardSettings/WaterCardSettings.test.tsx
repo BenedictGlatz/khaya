@@ -1,7 +1,7 @@
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { ThemeProvider } from '@theme/ThemeContext';
-import { loadBodyWeight, loadWaterCardMode, loadWaterGoal, saveWaterActivityOn, saveWaterCardMode, saveWaterGoal, saveWaterPerHour } from '@core/storage';
+import { loadBodyWeight, loadWaterGoal, saveWaterActivityOn, saveWaterGoal, saveWaterPerHour } from '@core/storage';
 import WaterCardSettings from './WaterCardSettings';
 
 const renderSettings = () => render(<ThemeProvider><WaterCardSettings /></ThemeProvider>);
@@ -27,18 +27,6 @@ describe('WaterCardSettings', () => {
         expect(await findByTestId('water-goal-reset')).toBeTruthy();
         fireEvent.press(getByTestId('water-goal-less'));
         expect(saveWaterGoal).toHaveBeenLastCalledWith(11);
-    });
-
-    it('switches between counting and only showing, and keeps the goal in both (#527)', async () => {
-        jest.mocked(loadWaterCardMode).mockResolvedValueOnce('show');
-        const { findByText, getByTestId, getByText } = renderSettings();
-        expect(await findByText('WaterCardSettings:showHint')).toBeTruthy();
-        expect(getByTestId('water-goal-more')).toBeTruthy();
-        fireEvent.press(getByTestId('water-mode-track'));
-        expect(saveWaterCardMode).toHaveBeenLastCalledWith('track');
-        expect(getByText('WaterCardSettings:trackHint')).toBeTruthy();
-        fireEvent.press(getByTestId('water-mode-show'));
-        expect(saveWaterCardMode).toHaveBeenLastCalledWith('show');
     });
 
     it('lets the goal leave out the activity (#421), and sets what an hour adds (#438)', async () => {
