@@ -4,6 +4,7 @@ import { HOLD_REST_LIMITS, MAX_REST_DAYS, MAX_UNITS_PER_DAY, REST_LIMITS } from 
 import { WEEKDAY_KEYS } from '@core/utils/dates';
 import { DATE, NO_ARGUMENTS } from './toolSchemas';
 import type { Tool } from './toolSchemas';
+import { PROGRESSION_SCHEMA } from './trainingProgression';
 import { DEFAULT_WORKOUT_DAYS, HOLD_SECONDS_LIMITS, MAX_DAYS, MAX_EXERCISES_PER_DAY, MAX_ID_LENGTH, MAX_PLAN_NAME_LENGTH, MINUTES_LIMITS } from './trainingLimits';
 import { deleteTrainingPlan, getTrainingPlans, getWorkouts, listExercises, saveTrainingPlan } from './trainingTools';
 
@@ -31,6 +32,7 @@ const PLANNED_EXERCISE = {
             type: 'integer', minimum: REST_LIMITS.min, maximum: REST_LIMITS.max,
             description: `Rest after each set, at most ${HOLD_REST_LIMITS.max} for sets by time. Left out, it stays as it was, or is the suggested one.`,
         },
+        progression: PROGRESSION_SCHEMA,
     },
     required: ['exerciseId', 'sets'],
     additionalProperties: false,
@@ -58,7 +60,7 @@ export const TRAINING_TOOLS: readonly Tool[] = [
     {
         name: 'get_training_plans',
         title: 'Get training plans',
-        description: 'The user\'s training plans: their days with weekdays, exercises, sets, reps, drop sets and rest, seconds for sets that are held, or minutes for cardio and other sports, `sharedWeekdays` with the order of several trainings on one weekday, and the sets each body part gets '
+        description: 'The user\'s training plans: their days with weekdays, exercises, sets, reps, drop sets and rest, seconds for sets that are held, or minutes for cardio and other sports, `progression` with how an exercise gets harder and the week a percent cycle is in, `sharedWeekdays` with the order of several trainings on one weekday, and the sets each body part gets '
             + 'in a week (helping muscles count in part). Beside them the minimum that keeps the muscle and the range that builds it best at the user\'s '
             + 'training level; `focus` marks a weak or strong point, `optional` parts need no sets of their own. With endurance in the plan, `weeklyEndurance` has its '
             + 'minutes and how many are missing for the WHO\'s 150 moderate or 75 vigorous ones a week, and `enduranceDemands` how much it asks of a body part, in rough steps. '

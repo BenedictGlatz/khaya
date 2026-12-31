@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Training plan: each exercise can have a *progression*. *Reps, then weight* proposes more weight once every set reached the top of a range of reps. The *percent cycle* raises the weight every week as a share of your calculation max, with a deload week at the end. The workout is filled in with it and says why; everything can still be changed (#529).
+- Training: after a percent cycle the app suggests a new calculation max from your best set, to take or leave. When an exercise has not improved for three workouts, it offers a lighter week (#529).
+- Claude can read and set an exercise's progression (#529).
 - Vitamins and minerals: an ingredient can hold twelve of them per 100 g, from vitamin D to omega-3. Type them in the ingredient, in a section that stays folded up, or ask Claude to estimate them; estimates are marked, and Claude never replaces what you typed unless you ask for it (#528).
 - Planner: tap the calories or macros for the vitamins and minerals of the week, on average per day, or of the chosen day. Each one stands against EFSA's reference amount, with supplements shown apart, and says how many ingredients have no value yet, since a missing value is unknown and not 0 (#528).
 - Start, water card: set to *Only show* in its settings, it just says how much to drink today and what raised it, with no glasses to log. Glasses already logged come back with *Track* (#527).

@@ -148,7 +148,25 @@ describe('save_training_plan', () => {
         expect((await savedPlans())[0]?.unitOrder).toEqual({ 1: ['legs', 'push'] });
     });
 
+    it('sets a progression, keeps it when it is left out, and switches it off (#529)', async () => {
+        const save = async (progression?: unknown): Promise<unknown> => {
+            await saveTrainingPlan(context, { planId: 'plan', name: 'Hybrid', days: [{ dayId: 'push', name: 'Push', exercises: [{ exerciseId: 'butterfly', sets: 4, reps: 10, ...(progression ? { progression } : {}) }] }] });
+            return (await savedPlans())[0]?.days[0]?.exercises[0]?.progression;
+        };
+        const range = { kind: 'reps', min: 6, max: 10, step: 5 };
+        expect(await save({ kind: 'reps', minReps: 6, maxReps: 10, weightStep: 5 })).toEqual(range);
+        expect(await save()).toEqual(range);
+        expect((await savedPlans())[0]?.days[0]?.exercises[0]?.reps).toBe(6);
+        // The 20th is a Sunday, the end of the week that began on the 14th.
+        const cycle = { kind: 'percent', max: 200, start: 75, increase: 2.5, weeks: 6, rounding: 2.5, from: '2026-12-14' };
+        expect(await save({ kind: 'percent', calculationMax: 200 })).toEqual(cycle);
+        expect(await save({ kind: 'percent', week: 3, startPercent: 70 })).toEqual({ ...cycle, start: 70, from: '2026-11-30' });
+        expect(await getTrainingPlans(context)).toMatchObject({ plans: [{ days: [{ exercises: [{ progression: { kind: 'percent', calculationMax: 200, week: 3, thisWeek: { percent: 75, kg: 150 } } }] }] }] });
+        expect(await save({ kind: 'off' })).toBeUndefined();
+    });
+
     const day = { name: 'A', exercises: [] };
+    const withProgression = (progression: unknown, more = {}) => ({ name: 'X', days: [{ name: 'A', exercises: [{ exerciseId: 'squat', sets: 3, reps: 8, progression, ...more }] }] });
     it.each([
         ['an unknown plan', { planId: 'gone', name: 'X', days: [] }],
         ['an unknown day', { planId: 'plan', name: 'X', days: [{ ...day, dayId: 'gone' }] }],
@@ -159,6 +177,13 @@ describe('save_training_plan', () => {
         ['another unit', { name: 'X', days: [{ name: 'A', exercises: [{ exerciseId: 'planks', sets: 3, by: 'laps' }] }] }],
         ['an unknown weekday', { name: 'X', days: [{ ...day, weekdays: ['Montag'] }] }],
         ['an unknown exercise', { name: 'X', days: [{ name: 'A', exercises: [{ exerciseId: 'gone', sets: 3, reps: 8 }] }] }],
+        ['a range upside down', withProgression({ kind: 'reps', minReps: 12, maxReps: 8 })],
+        ['an unknown progression', withProgression({ kind: 'waves' })],
+        ['a cycle without a max', withProgression({ kind: 'percent' })],
+        ['a start above 100 percent', withProgression({ kind: 'percent', calculationMax: 100, startPercent: 110 })],
+        ['a week the cycle does not have', withProgression({ kind: 'percent', calculationMax: 100, weeks: 4, week: 6 })],
+        ['a progression for sets by time', withProgression({ kind: 'reps' }, { by: 'time' })],
+        ['a progression for a stretch by reps', withProgression({ kind: 'reps' }, { exerciseId: 'hipFlexorStretch', by: 'reps' })],
         ['half a set', { name: 'X', days: [{ name: 'A', exercises: [{ exerciseId: 'squat', sets: 2.5, reps: 8 }] }] }],
     ])('refuses %s and saves nothing', async (_what, args) => {
         await expect(saveTrainingPlan(context, args)).rejects.toThrow(ToolInputError);
