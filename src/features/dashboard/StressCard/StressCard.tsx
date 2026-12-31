@@ -15,8 +15,8 @@ import strings from './StressCard.i18n';
 
 /** Props of {@link StressCard}. */
 export interface StressCardProps {
-    /** Today's level. */
-    level: StressLevel;
+    /** Today's level; null while an active card waits for it (#565). */
+    level: StressLevel | null;
     onChange: (level: StressLevel) => void;
     /** Opens the sheet with the whole week. */
     onOpenWeek: () => void;
@@ -40,7 +40,7 @@ const StressCard = ({ level, onChange, onOpenWeek }: StressCardProps): ReactElem
             <Card style={styles.card}>
                 <Text style={styles.question}>{t('question')}</Text>
                 <StressScale level={level} onChange={onChange} testID="stress-today" />
-                <Text style={styles.note} testID="stress-note">{t('level', { level, name: tScale(`level_${level}`) })}</Text>
+                <Text style={[styles.note, level === null ? styles.open : null]} testID="stress-note">{level === null ? t('common:stillOpen') : t('level', { level, name: tScale(`level_${level}`) })}</Text>
             </Card>
         </View>
     );
@@ -57,6 +57,9 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     note: {
         ...TEXT.label,
         color: colors.primaryText,
+    },
+    open: {
+        color: colors.textMuted,
     },
 });
 

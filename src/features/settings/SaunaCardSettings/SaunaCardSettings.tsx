@@ -19,12 +19,19 @@ import strings from './SaunaCardSettings.i18n';
 
 const WEEKDAY_CHIP_SIZE = 36;
 
+/** Props of {@link SaunaCardSettings}. */
+export interface SaunaCardSettingsProps {
+    /** Whether the weekly sauna days tick themselves off; an active card has none (#565). */
+    isPassive: boolean;
+}
+
 /**
  * The sauna card's own settings (#433): the usual session, which a day has until it is changed on
  * the card, and the weekdays that are sauna days every week (#399). Each change is saved at once.
+ * @param props - Component props, see {@link SaunaCardSettingsProps}
  * @returns The rows
  */
-const SaunaCardSettings = (): ReactElement => {
+const SaunaCardSettings = ({ isPassive }: SaunaCardSettingsProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     const styles = createStyles(colors);
@@ -61,24 +68,26 @@ const SaunaCardSettings = (): ReactElement => {
             <SettingHint style={styles.hint}>{t('usualHint')}</SettingHint>
             <StudyNote topic="sauna" />
             <StudyNote topic="saunaWater" />
-            <Text style={[styles.label, styles.below]}>{t('everyWeek')}</Text>
-            <DayChips
-                days={WEEKDAYS_FROM_MONDAY.map(day => ({ value: day.value, label: t(`common:weekday_${day.key}`), testID: `sauna-weekday-${day.key}` }))}
-                selected={weekdays}
-                onSelect={changeWeekday}
-                role="checkbox"
-                size={WEEKDAY_CHIP_SIZE}
-            />
-            <SettingHint style={styles.hint}>{t('everyWeekHint')}</SettingHint>
+            {isPassive ? (
+                <>
+                    <Text style={[styles.label, styles.below]}>{t('everyWeek')}</Text>
+                    <DayChips
+                        days={WEEKDAYS_FROM_MONDAY.map(day => ({ value: day.value, label: t(`common:weekday_${day.key}`), testID: `sauna-weekday-${day.key}` }))}
+                        selected={weekdays}
+                        onSelect={changeWeekday}
+                        role="checkbox"
+                        size={WEEKDAY_CHIP_SIZE}
+                    />
+                    <SettingHint style={styles.hint}>{t('everyWeekHint')}</SettingHint>
+                </>
+            ) : null}
         </View>
     );
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
-    // In line with the row's texts, past the grip.
     rows: {
         width: '100%',
-        paddingLeft: 32,
         gap: 6,
     },
     label: {

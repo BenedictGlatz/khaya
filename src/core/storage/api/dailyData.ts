@@ -11,6 +11,8 @@ import { readActivityHours, readDayType } from '@core/calculations/activityWeek'
 import type { DayActivity } from '@core/calculations/activityWeek';
 import type { CaffeineIntake } from '@core/calculations/caffeine';
 import { toLocalISODate } from '@core/utils/dates';
+import { MISSED_FIELDS, isMissed } from '@core/utils/assumedCards';
+import type { AssumedCard } from '@core/utils/assumedCards';
 import { readSleepDay, takeHealthSleep } from '@core/utils/sleep';
 import type { HealthSleepNight, SleepDay, SleepNight } from '@core/utils/sleep';
 import { readStepsDay, takeHealthSteps } from '@core/utils/steps';
@@ -58,6 +60,27 @@ const changeDay = (date: ISODate, changes: DailyData | ((day: DailyData) => Dail
     lastChange = change.catch(() => undefined);
     return change;
 };
+
+// ==================== PASSIVE CARDS ====================
+
+/**
+ * Whether the user took the tick away that a passive card starts the day with (#565). What a passive card assumes is never
+ * stored; only that it was not so is.
+ * @param date - Date in 'YYYY-MM-DD' format
+ * @param card - The card
+ * @returns True when the assumption does not hold on that day
+ */
+export const loadIsMissed = async (date: ISODate, card: AssumedCard): Promise<boolean> => isMissed((await loadAllDailyData())[date], card);
+
+/**
+ * Notes that a passive card's assumption does not hold on a day, or that it does after all.
+ * @param date - Date in 'YYYY-MM-DD' format
+ * @param card - The card
+ * @param missed - Whether the tick is taken away
+ * @returns Save result
+ */
+export const saveIsMissed = (date: ISODate, card: AssumedCard, missed: boolean): Promise<boolean> =>
+    changeDay(date, { [MISSED_FIELDS[card]]: missed || undefined });
 
 // ==================== WATER ====================
 

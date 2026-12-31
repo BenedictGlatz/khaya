@@ -26,6 +26,10 @@ export default defineTranslations('common', {
         items: 'items',
         back: 'Back',
         close: 'Close',
+        // A passive card on Start: ticked by the app, or the tick taken away.
+        byItself: 'By itself',
+        notToday: 'Not today',
+        stillOpen: 'Still open',
         // Short month names, January first.
         month_jan: 'Jan',
         month_feb: 'Feb',
@@ -107,6 +111,9 @@ export default defineTranslations('common', {
         items: 'Artikel',
         back: 'Zurück',
         close: 'Schließen',
+        byItself: 'Von selbst',
+        notToday: 'Heute nicht',
+        stillOpen: 'Noch offen',
         // Short month names, January first.
         month_jan: 'Jan',
         month_feb: 'Feb',

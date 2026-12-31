@@ -1,6 +1,6 @@
 // Start and Settings: logging a weight, the mode and accent colour, and the language.
 import { expect, test } from '@playwright/test';
-import { openApp, settled, store, stored } from './app';
+import { closeCardSheet, makeCardActive, openApp, openCardSheet, settled, store, stored } from './app';
 
 test('a logged weight shows on Start and is kept', async ({ page }) => {
     await openApp(page);
@@ -148,7 +148,7 @@ test('the water card is switched on in the settings and counts glasses on Start 
     await expect(page.getByTestId('water-card')).toHaveCount(0);
     await page.getByTestId('dashboard-settings').click();
     await page.getByTestId('settings-open-home').click();
-    await page.getByTestId('home-card-water').click();
+    await makeCardActive(page, 'water');
     // Shown now; other optional cards (the stress card) stay hidden.
     await expect.poll(async () => (await stored<{ hidden: string[] }>(page, '@fit_fuel_setting_home_cards'))?.hidden).not.toContain('water');
 
@@ -159,28 +159,36 @@ test('the water card is switched on in the settings and counts glasses on Start 
     await expect(page.getByTestId('water-litres')).toHaveText('0.5 l');
     await expect.poll(async () => JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).toContain('"waterGlasses":2');
 
-    // Set to only show, the card says the goal and has nothing to tap; the glasses stay stored (#527).
+    // Made passive, the card says the goal and ticks itself off; the glasses stay stored (#527, #565).
     await page.getByTestId('water-change-goal').click();
-    await page.getByTestId('water-mode-show').click();
-    await expect.poll(() => stored<string>(page, '@fit_fuel_setting_water_card_mode')).toBe('show');
+    await settled(page.getByTestId('home-card-switch-group'));
+    await page.getByTestId('home-card-switch-group').click();
+    await expect.poll(async () => (await stored<{ active: string[] }>(page, '@fit_fuel_setting_home_cards'))?.active).toEqual([]);
+    await closeCardSheet(page);
     await page.getByTestId('screen-settings-home').getByLabel('Back', { exact: true }).click();
     await expect(page.getByTestId('water-litres')).toHaveText('2.0 l');
     await expect(page.getByTestId('water-add')).toHaveCount(0);
     expect(JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).toContain('"waterGlasses":2');
+    await expect(page.getByTestId('water-assumed')).toHaveText('By itself');
+    await page.getByTestId('water-tick').click();
+    await expect(page.getByTestId('water-assumed')).toHaveText('Not today');
+    await expect.poll(async () => JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).toContain('"waterMissed":true');
 });
 
 test('the water card fills up on a long press, and the sauna asks for more (#368, #433)', async ({ page }, testInfo) => {
     await openApp(page);
     await page.getByTestId('dashboard-settings').click();
     await page.getByTestId('settings-open-home').click();
-    await page.getByTestId('home-card-water').click();
+    await makeCardActive(page, 'water');
+    await openCardSheet(page, 'water');
     // 80 kg: 2 l recommended. Changed, it can be set back.
     await expect(page.getByTestId('water-goal')).toHaveText('2.0 l');
     await page.getByTestId('water-goal-more').click();
     await expect(page.getByTestId('water-goal')).toHaveText('2.25 l');
     await page.getByTestId('water-goal-reset').click();
     await expect(page.getByTestId('water-goal')).toHaveText('2.0 l');
-    await page.getByTestId('home-card-sauna').click();
+    await closeCardSheet(page);
+    await page.getByTestId('home-card-full-sauna').click();
     await expect.poll(async () => (await stored<{ hidden: string[] }>(page, '@fit_fuel_setting_home_cards'))?.hidden).not.toContain('sauna');
     // Ticked and unticked on the card first: that must not win over the weekday picked afterwards (#426).
     const backToStart = async (): Promise<void> => {
@@ -204,11 +212,13 @@ test('the water card fills up on a long press, and the sauna asks for more (#368
     ));
     await page.getByTestId('dashboard-settings').click();
     await page.getByTestId('settings-open-home').click();
+    await openCardSheet(page, 'sauna');
     // Today's weekday as a weekly sauna day: ticked by itself, and it can be unticked (#399).
     const weekday = await page.evaluate(() => ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date().getDay()] ?? '');
     await page.getByTestId(`sauna-weekday-${weekday}`).click();
     await expect.poll(() => stored<number[]>(page, '@fit_fuel_setting_sauna_weekdays')).toHaveLength(1);
     await testInfo.attach('sauna-weekdays', { body: await page.screenshot(), contentType: 'image/png' });
+    await closeCardSheet(page);
     await backToStart();
 
     await expect(page.getByTestId('water-card')).toContainText('of 2.5 l');
@@ -243,10 +253,10 @@ test('two compact cards sit side by side on Start (#331)', async ({ page }) => {
     await openApp(page);
     await page.getByTestId('dashboard-settings').click();
     await page.getByTestId('settings-open-home').click();
-    await page.getByTestId('home-card-water').click();
+    await makeCardActive(page, 'water');
     await page.getByTestId('home-card-compact-water').click();
     await page.getByTestId('home-card-compact-weight').click();
-    await expect.poll(async () => (await stored<{ compact?: string[] }>(page, '@fit_fuel_setting_home_cards'))?.compact).toEqual(['water', 'weight']);
+    await expect.poll(async () => (await stored<{ compact?: string[] }>(page, '@fit_fuel_setting_home_cards'))?.compact).toEqual(['training', 'water', 'weight']);
     await page.getByTestId('screen-settings-home').getByLabel('Back', { exact: true }).click();
     await page.getByTestId('screen-settings').getByLabel('Back', { exact: true }).click();
 
@@ -263,11 +273,13 @@ test('the caffeine card logs a coffee and suggests a bedtime (#332)', async ({ p
     await openApp(page);
     await page.getByTestId('dashboard-settings').click();
     await page.getByTestId('settings-open-home').click();
-    await page.getByTestId('home-card-caffeine').click();
+    await page.getByTestId('home-card-full-caffeine').click();
+    await openCardSheet(page, 'caffeine');
     await expect(page.getByTestId('caffeine-half-life')).toContainText('5');
     await page.getByTestId('caffeine-half-life-more').click();
     await expect.poll(() => stored(page, '@fit_fuel_setting_caffeine')).toEqual({ halfLifeHours: 5.5, thresholdMg: 35 });
     await testInfo.attach('caffeine-settings', { body: await page.screenshot(), contentType: 'image/png' });
+    await closeCardSheet(page);
     await page.getByTestId('screen-settings-home').getByLabel('Back', { exact: true }).click();
     await page.getByTestId('screen-settings').getByLabel('Back', { exact: true }).click();
 
@@ -333,13 +345,15 @@ test('today\'s activity can be changed on Start, and calories and water follow (
     // The profile's usual day: 2 strenuous hours, and today's weekday is a training day with 3.
     await page.getByTestId('dashboard-settings').click();
     await page.getByTestId('settings-open-home').click();
-    await page.getByTestId('home-card-activity').click();
-    await page.getByTestId('home-card-water').click();
+    await page.getByTestId('home-card-full-activity').click();
+    await makeCardActive(page, 'water');
+    await openCardSheet(page, 'water');
     // The user's own amount per strenuous hour (#438).
     await page.getByTestId('water-per-hour-more').click();
     await expect.poll(() => stored<number>(page, '@fit_fuel_setting_water_per_strenuous_hour')).toBe(3);
     await testInfo.attach('water-per-hour', { body: await page.screenshot(), contentType: 'image/png' });
     await page.getByTestId('water-per-hour-less').click();
+    await closeCardSheet(page);
     await page.getByTestId('screen-settings-home').getByLabel('Back', { exact: true }).click();
     await page.getByTestId('settings-open-goals').click();
     await page.getByTestId('goals-edit-profile').click();

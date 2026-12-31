@@ -30,9 +30,9 @@ test('a day gets today as its weekday, and the card and the tile on Start start 
     await openTab(page, 'home', 'screen-dashboard');
     await page.getByTestId('dashboard-settings').click();
     await page.getByTestId('settings-open-home').click();
-    await settled(page.getByTestId('home-card-training'));
-    await page.getByTestId('home-card-training').click();
-    await expect.poll(async () => (await stored<{ hidden: string[] }>(page, '@fit_fuel_setting_home_cards'))?.hidden).not.toContain('training');
+    await settled(page.getByTestId('home-card-full-training'));
+    await page.getByTestId('home-card-full-training').click();
+    await expect.poll(async () => (await stored<{ compact: string[] }>(page, '@fit_fuel_setting_home_cards'))?.compact).toEqual([]);
     await page.reload();
     await expect(page.getByTestId('training-card-name')).toHaveText(name);
     await page.getByTestId('training-card-open').scrollIntoViewIfNeeded();

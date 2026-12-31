@@ -161,7 +161,7 @@ export const getDayLog = async (context: ToolContext, args: ToolArguments): Prom
     return { from, to, days };
 };
 
-const CARD_FIELDS = 'water in glasses of 250 ml with the day\'s goal; caffeine in mg, each intake with its `id` and its time in UTC '
+const CARD_FIELDS = '`assumed` marks a goal that only counts as reached because the card is passive, nothing was logged or measured; water in glasses of 250 ml with the day\'s goal; caffeine in mg, each intake with its `id` and its time in UTC '
     + '(say it in the user\'s time zone); sauna in minutes and °C with the glasses it adds to the water goal; stress from 1 (relaxed) to 5 '
     + '(very stressful); steps with cycling in minutes, which counts towards the goal; activity as the kind of day and its 24 hours; '
     + 'sleep under the day of waking up, with local clock times and minutes asleep';

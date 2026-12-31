@@ -1,15 +1,17 @@
 import { expect, test } from '@playwright/test';
-import { dayKey, openApp, settled, stored } from './app';
+import { closeCardSheet, dayKey, makeCardActive, openApp, openCardSheet, settled, stored } from './app';
 
 test('the steps card says what is missing as steps or cycling, and cycling counts (#542)', async ({ page }, testInfo) => {
     await openApp(page, { storage: { '@fit_fuel_setting_setting_info': { hints: true, studies: true } } });
     await page.getByTestId('dashboard-settings').click();
     await page.getByTestId('settings-open-home').click();
-    await page.getByTestId('home-card-steps').click();
+    await makeCardActive(page, 'steps');
+    await openCardSheet(page, 'steps');
     await expect(page.getByTestId('steps-goal')).toHaveText('8,000');
     await expect(page.getByTestId('study-steps')).toContainText('57 studies');
     await page.getByTestId('study-steps').scrollIntoViewIfNeeded();
     await testInfo.attach('steps-settings', { body: await page.screenshot(), contentType: 'image/png' });
+    await closeCardSheet(page);
     await page.getByTestId('screen-settings-home').getByLabel('Back', { exact: true }).click();
     await page.getByTestId('screen-settings').getByLabel('Back', { exact: true }).click();
 

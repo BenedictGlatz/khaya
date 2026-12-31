@@ -58,10 +58,8 @@ const StepsCardSettings = (): ReactElement => {
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
-    // In line with the row's texts, past the grip.
     rows: {
         width: '100%',
-        paddingLeft: 32,
         gap: 6,
     },
     // On a narrow phone the buttons go under the label.

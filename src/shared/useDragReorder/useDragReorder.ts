@@ -25,6 +25,14 @@ export interface DragReorder {
     rowMotion: (index: number) => { transform: { translateY: Animated.Value }[]; zIndex: number };
 }
 
+/** What a list may do with the held row beyond sorting it (#565). */
+export interface DragExtras {
+    /** The finger moved while a row is held: where it is, in the window. */
+    onFinger?: (index: number, fingerY: number) => void;
+    /** The row was let go at this place in the window. True when that was somewhere outside the list that took it: then it is not sorted. */
+    onDrop?: (index: number, fingerY: number) => boolean;
+}
+
 // How long a row takes to slide aside for the held one.
 const MAKE_ROOM_MS = 150;
 
@@ -37,9 +45,10 @@ const MAKE_ROOM_MS = 150;
  * change its look after the long press (the shopping list folds up) before that.
  * @param count - How many rows the list has
  * @param onMove - Called on letting go with the row's index and its new place, when it moved
+ * @param extras - What else to do with the held row, see {@link DragExtras}
  * @returns The held row and the handlers and styles for the rows
  */
-export const useDragReorder = (count: number, onMove: (fromIndex: number, toIndex: number) => void): DragReorder => {
+export const useDragReorder = (count: number, onMove: (fromIndex: number, toIndex: number) => void, extras: DragExtras = {}): DragReorder => {
     const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
 
     // Refs for the responder below, which is created once.
@@ -51,6 +60,8 @@ export const useDragReorder = (count: number, onMove: (fromIndex: number, toInde
     const following = useRef(false);
     const onMoveRef = useRef(onMove);
     onMoveRef.current = onMove;
+    const extrasRef = useRef(extras);
+    extrasRef.current = extras;
     const countRef = useRef(count);
     countRef.current = count;
 
@@ -102,6 +113,7 @@ export const useDragReorder = (count: number, onMove: (fromIndex: number, toInde
             const current = drag.current;
             if (!current) return;
             offsetOf(current.index).setValue(gesture.dy);
+            extrasRef.current.onFinger?.(current.index, gesture.moveY);
             current.place = nearestPlace(current.centers, current.index, gesture.dy);
             // The rows between the start and the finger slide aside.
             for (let row = 0; row < current.centers.length; row++) {
@@ -112,7 +124,11 @@ export const useDragReorder = (count: number, onMove: (fromIndex: number, toInde
                 Animated.timing(offsetOf(row), { toValue: shift, duration: MAKE_ROOM_MS, useNativeDriver: false }).start();
             }
         },
-        onPanResponderRelease: () => finish(true),
+        onPanResponderRelease: (_event, gesture) => {
+            const current = drag.current;
+            const isTaken = current !== null && extrasRef.current.onDrop?.(current.index, gesture.moveY) === true;
+            finish(!isTaken);
+        },
         onPanResponderTerminate: () => finish(false),
     })).current;
 

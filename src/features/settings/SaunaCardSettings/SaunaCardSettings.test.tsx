@@ -4,8 +4,8 @@ import { ThemeProvider } from '@theme/ThemeContext';
 import { saveSaunaDay, saveSaunaWeekdays, saveUsualSauna } from '@core/storage';
 import SaunaCardSettings from './index';
 
-const renderSettings = async () => {
-    const view = render(<ThemeProvider><SaunaCardSettings /></ThemeProvider>);
+const renderSettings = async (isPassive = true) => {
+    const view = render(<ThemeProvider><SaunaCardSettings isPassive={isPassive} /></ThemeProvider>);
     await act(async () => undefined);
     return view;
 };
@@ -17,6 +17,12 @@ describe('SaunaCardSettings', () => {
         const { getByTestId } = await renderSettings();
         fireEvent.press(getByTestId('usual-sauna-minutes-less'));
         expect(saveUsualSauna).toHaveBeenLastCalledWith({ minutes: 15, temperature: 90 });
+    });
+
+    it('has no weekly days while the card is active: every day starts unticked (#565)', async () => {
+        const { getByTestId, queryByTestId } = await renderSettings(false);
+        expect(getByTestId('usual-sauna-minutes-less')).toBeTruthy();
+        expect(queryByTestId('sauna-weekday-wed')).toBeNull();
     });
 
     it('picks the weekly sauna days (#399)', async () => {

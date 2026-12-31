@@ -35,17 +35,18 @@ interface SaunaParts {
  * The day's sauna for Start (#433): on by itself on the weekly days, with the usual session until
  * another one is set for the day. Each change is saved at once.
  * @param date - The day, as 'YYYY-MM-DD'
+ * @param isPassive - Whether the weekly days tick themselves off; an active card starts every day unticked (#565)
  * @returns The session and how to change it
  */
-export const useSauna = (date: ISODate): SaunaState => {
+export const useSauna = (date: ISODate, isPassive = true): SaunaState => {
     const [parts, setParts] = useState<SaunaParts>({ isOn: false, isWeekly: false, own: null, usual: USUAL_SAUNA_SESSION });
 
     const reload = useCallback(async (): Promise<void> => {
         const [chosen, own, weekdays, usual] = await Promise.all([loadSaunaDay(date), loadSaunaSession(date), loadSaunaWeekdays(), loadUsualSauna()]);
-        const isWeekly = weekdays.includes(weekdayOf(date));
+        const isWeekly = isPassive && weekdays.includes(weekdayOf(date));
         // The day's own choice wins over the weekly sauna days.
         setParts({ isOn: chosen ?? isWeekly, isWeekly, own, usual });
-    }, [date]);
+    }, [date, isPassive]);
 
     const session = parts.own ?? parts.usual;
 

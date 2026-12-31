@@ -1,7 +1,7 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { View, StyleSheet, ScrollView, StatusBar, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@theme/ThemeContext';
@@ -57,6 +57,8 @@ const SettingsScreen = ({ navigation, route }: RootScreenProps<'Settings'>): Rea
     const dataActions = useDataActions(navigation);
     const attention = syncAttention(useSyncSnapshot());
     const page = route.params?.page;
+    // What a page keeps in sight however far it is scrolled, such as where to drop a card.
+    const [overlay, setOverlay] = useState<ReactNode>(null);
     // The profile card of the menu: loaded again on coming back, as the
     // profile or the goals may have changed meanwhile.
     const goalProfile = useGoalProfile();
@@ -83,7 +85,7 @@ const SettingsScreen = ({ navigation, route }: RootScreenProps<'Settings'>): Rea
             case 'appearance':
                 return <AppearanceSettings />;
             case 'home':
-                return <HomeCardsSettings />;
+                return <HomeCardsSettings openCard={route.params?.card} onOverlay={setOverlay} />;
             case 'goals':
                 return (
                     <GoalSettings
@@ -148,9 +150,12 @@ const SettingsScreen = ({ navigation, route }: RootScreenProps<'Settings'>): Rea
                 />
             </View>
 
-            <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-                {renderContent()}
-            </ScrollView>
+            <View style={styles.scroll}>
+                <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+                    {renderContent()}
+                </ScrollView>
+                {overlay}
+            </View>
 
             <BottomBarSpace />
             {/* Content scrolled up fades out under the status bar; drawn by the screen, so it moves with a swipe. */}

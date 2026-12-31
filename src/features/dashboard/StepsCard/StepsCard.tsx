@@ -9,6 +9,8 @@ import StepsSheet from '@features/dashboard/StepsSheet';
 import { useSteps } from '@features/dashboard/useSteps';
 import Button from '@shared/Button';
 import Card from '@shared/Card';
+import CheckCircle from '@shared/CheckCircle';
+import { useAssumption } from '@features/dashboard/useAssumption';
 import ProgressBar from '@shared/ProgressBar';
 import SectionHeader from '@shared/SectionHeader';
 import { useTranslations } from '@i18n/useTranslations';
@@ -23,6 +25,8 @@ const BAR_WIDTH = 14;
 /** Props of {@link StepsCard}. */
 export interface StepsCardProps {
     today: ISODate;
+    /** The goal counts as reached while nothing is known of today (#565). */
+    isPassive?: boolean;
     /** Opens the settings with the goal. */
     onOpenSettings: () => void;
 }
@@ -33,7 +37,7 @@ export interface StepsCardProps {
  * @param props - Component props, see {@link StepsCardProps}
  * @returns The card
  */
-const StepsCard = ({ today, onOpenSettings }: StepsCardProps): ReactElement => {
+const StepsCard = ({ today, isPassive = false, onOpenSettings }: StepsCardProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t, language } = useTranslations(strings);
@@ -46,7 +50,12 @@ const StepsCard = ({ today, onOpenSettings }: StepsCardProps): ReactElement => {
     };
     const number = (value: number): string => value.toLocaleString(language);
     const day = steps.dayOf(today);
-    const progress = stepsProgress(day, steps.goal);
+    const assumption = useAssumption(today, 'steps');
+    // What was measured or entered always wins over the assumption.
+    const isUnknown = isPassive && day.steps === 0 && day.cyclingMinutes === 0;
+    const isAssumed = isUnknown && assumption.holds;
+    const progress = stepsProgress(isAssumed ? { steps: steps.goal, cyclingMinutes: 0 } : day, steps.goal);
+    const missing = progress.isReached ? t('reached') : t('missing', { steps: number(progress.missingSteps), minutes: progress.missingMinutes });
 
     const renderDay = (date: ISODate): ReactElement => {
         const ofDay = steps.dayOf(date);
@@ -75,13 +84,18 @@ const StepsCard = ({ today, onOpenSettings }: StepsCardProps): ReactElement => {
             <SectionHeader title={t('title')} actionLabel={t('settings')} onAction={onOpenSettings} actionTestID="steps-settings" />
             <Card style={styles.card}>
                 <View style={styles.figures}>
-                    <Text style={styles.steps} testID="steps-today">{number(day.steps)}</Text>
+                    <Text style={styles.steps} testID="steps-today">{number(isAssumed ? steps.goal : day.steps)}</Text>
                     <Text style={styles.goal}>{t('ofGoal', { goal: number(steps.goal) })}</Text>
                     {day.cyclingMinutes > 0 ? <Text style={styles.cycling} testID="steps-cycled">{t('cycled', { minutes: day.cyclingMinutes })}</Text> : null}
+                    {isUnknown ? (
+                        <View style={styles.tick}>
+                            <CheckCircle checked={assumption.holds} onToggle={assumption.toggle} label={t('walked')} isAssumed quiet testID="steps-tick" />
+                        </View>
+                    ) : null}
                 </View>
                 <ProgressBar progress={progress.walked} also={progress.cycled} size="thick" testID="steps-bar" />
-                <Text style={[styles.missing, progress.isReached ? styles.reached : null]} testID="steps-missing">
-                    {progress.isReached ? t('reached') : t('missing', { steps: number(progress.missingSteps), minutes: progress.missingMinutes })}
+                <Text style={[styles.missing, progress.isReached && !isUnknown ? styles.reached : null]} testID="steps-missing">
+                    {isUnknown ? t(assumption.holds ? 'common:byItself' : 'common:notToday') : missing}
                 </Text>
                 <View style={styles.week}>{steps.dates.map(renderDay)}</View>
                 <Button title={t('enter')} onPress={() => openDay(today)} variant="secondary" compact testID="steps-enter" />
@@ -114,6 +128,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         ...TEXT.link,
         marginLeft: 'auto',
         color: colors.textSecondary,
+    },
+    tick: {
+        alignSelf: 'center',
+        marginLeft: 'auto',
     },
     missing: {
         ...TEXT.secondary,
