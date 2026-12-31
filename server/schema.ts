@@ -1,6 +1,6 @@
 /**
- * The server's tables: those of the weight import, where imported weigh-ins
- * wait until each device has pulled them into its own weight history, those
+ * The server's tables: those of the import from Apple Health, where weigh-ins and
+ * steps wait until each device has pulled them into its own data, those
  * of the sync (ADR 0016), which keep every user's records, and those of
  * Claude's sign-in (ADR 0017, `oauth/`).
  */
@@ -28,6 +28,14 @@ const STATEMENTS = [
         measured_at TEXT NOT NULL,
         percent REAL NOT NULL,
         PRIMARY KEY (user, measured_at)
+    )`,
+    // A day's steps from Apple Health (#546): one total per day, the newest sent. The day is the phone's own.
+    `CREATE TABLE IF NOT EXISTS health_steps (
+        user TEXT NOT NULL,
+        day TEXT NOT NULL,
+        steps INTEGER NOT NULL,
+        received_at TEXT NOT NULL,
+        PRIMARY KEY (user, day)
     )`,
     // One row per record of a user's data: a removed record keeps its row with
     // value NULL, so other devices remove it too. seq is the cursor devices pull from.

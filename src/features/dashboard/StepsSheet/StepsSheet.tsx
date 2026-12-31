@@ -39,9 +39,14 @@ const StepsSheet = ({ visible, initialDate, steps, onClose }: StepsSheetProps): 
     const [date, setDate] = useState<ISODate>(initialDate);
     const [stepsText, setStepsText] = useState('');
     const [minutesText, setMinutesText] = useState('');
+    // The day's steps the field was last filled with or that were saved from it.
+    const [knownSteps, setKnownSteps] = useState(0);
+    const walked = parseCount(stepsText, MAX_STEPS);
+    const cycled = parseCount(minutesText, MAX_CYCLING_MINUTES);
     const fill = (next: ISODate): void => {
         const day = steps.dayOf(next);
         setDate(next);
+        setKnownSteps(day.steps);
         setStepsText(asText(day.steps));
         setMinutesText(asText(day.cyclingMinutes));
     };
@@ -49,10 +54,13 @@ const StepsSheet = ({ visible, initialDate, steps, onClose }: StepsSheetProps): 
     if (visible !== wasVisible) {
         setWasVisible(visible);
         if (visible) fill(initialDate);
+    } else if (visible && steps.dayOf(date).steps !== knownSteps) {
+        // Apple Health sent more while the sheet is open (#546): an untouched field follows, or saving the cycling would
+        // put the old steps back.
+        setKnownSteps(steps.dayOf(date).steps);
+        if (walked === knownSteps) setStepsText(asText(steps.dayOf(date).steps));
     }
 
-    const walked = parseCount(stepsText, MAX_STEPS);
-    const cycled = parseCount(minutesText, MAX_CYCLING_MINUTES);
     const isValid = walked !== null && cycled !== null;
     // The day is part of what is saved, as a save can still wait when another day is chosen.
     useAutoSave(visible ? date : null, isValid ? { date, steps: walked, cyclingMinutes: cycled } : null, ({ date: savedDate, ...day }) => steps.save(savedDate, day));

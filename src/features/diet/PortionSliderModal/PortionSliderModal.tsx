@@ -137,6 +137,8 @@ const PortionSliderModal = ({ meal, dish, ingredients, onClose, onSave, onRemove
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     body: {
+        // Above an open keyboard there is less room: the ingredients shrink and scroll, the buttons stay.
+        flexShrink: 1,
         paddingHorizontal: PAGE_PADDING,
         gap: 14,
     },

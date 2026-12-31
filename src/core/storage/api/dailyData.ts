@@ -11,8 +11,8 @@ import { readActivityHours, readDayType } from '@core/calculations/activityWeek'
 import type { DayActivity } from '@core/calculations/activityWeek';
 import type { CaffeineIntake } from '@core/calculations/caffeine';
 import { toLocalISODate } from '@core/utils/dates';
-import { readStepsDay } from '@core/utils/steps';
-import type { StepsDay } from '@core/utils/steps';
+import { readStepsDay, takeHealthSteps } from '@core/utils/steps';
+import type { HealthStepsDay, StepsDay } from '@core/utils/steps';
 import { readStressLevel } from '@core/utils/stress';
 import type { StressLevel } from '@core/utils/stress';
 
@@ -179,6 +179,8 @@ export const saveStressLevel = async (dates: readonly ISODate[], level: StressLe
  * @returns The steps and minutes of each of those days
  */
 export const loadStepsDays = async (dates: readonly ISODate[]): Promise<Partial<Record<ISODate, StepsDay>>> => {
+    // What is being saved counts already.
+    await lastChange;
     const allDays = await loadAllDailyData();
     return Object.fromEntries(dates.map(date => [date, readStepsDay(allDays[date])]));
 };
@@ -192,6 +194,24 @@ export const loadStepsDays = async (dates: readonly ISODate[]): Promise<Partial<
 export const saveStepsDay = (date: ISODate, day: StepsDay): Promise<boolean> => {
     const { steps, cyclingMinutes } = readStepsDay({ ...day });
     return changeDay(date, { steps: steps || undefined, cyclingMinutes: cyclingMinutes || undefined });
+};
+
+/**
+ * Takes over the days' totals from Apple Health where they say something new (#546, {@link takeHealthSteps}); the cycling
+ * and the days' other tracking data stay. Other days are not written, so the sync sees no change there.
+ * @param totals - The days with their totals
+ * @returns How many days changed
+ */
+export const saveHealthSteps = async (totals: readonly HealthStepsDay[]): Promise<number> => {
+    await lastChange;
+    const allDays = await loadAllDailyData();
+    let changed = 0;
+    for (const { date, steps } of totals) {
+        if (!takeHealthSteps(allDays[date], steps)) continue;
+        // Decided again on the day as it is when its turn comes.
+        if (await changeDay(date, day => takeHealthSteps(day, steps) ?? {})) changed++;
+    }
+    return changed;
 };
 
 // ==================== CAFFEINE ====================
