@@ -3,7 +3,7 @@
  * planned meals of some days. The targets are in targetTools.ts. Each reads the records the
  * devices sync and answers with plain JSON for Claude.
  */
-import { currentBodyFat, isTuned, mealEntryNutrition, plannedMealNutrition, recordToShow } from '@core/calculations';
+import { currentBodyFat, isTuned, mealEntryNutrition, plannedMealNutrition, readMicronutrients, recordToShow } from '@core/calculations';
 import type { MealTuning, Nutrition, OneOffMeal } from '@core/calculations';
 import type { Dish, Ingredient, WeightHistory } from '@core/storage/types';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
@@ -95,10 +95,12 @@ export const listDishes = async (context: ToolContext): Promise<unknown> => {
 /**
  * list_ingredients: each ingredient with what 100 g hold.
  * @param context - Who is asking
+ * @param args - `includeMicronutrients` adds the vitamins and minerals (#528); left out by default, as they are long
  * @returns The ingredients for Claude
  */
-export const listIngredients = async (context: ToolContext): Promise<unknown> => {
+export const listIngredients = async (context: ToolContext, args: ToolArguments = {}): Promise<unknown> => {
     const ingredients = await loadIngredients(context);
+    const withMicronutrients = args.includeMicronutrients === true;
     return {
         ingredients: ingredients.map(ingredient => ({
             id: ingredient.id,
@@ -109,6 +111,8 @@ export const listIngredients = async (context: ToolContext): Promise<unknown> =>
                 carbs: ingredient.carbsPer100g,
                 fat: ingredient.fatPer100g,
             },
+            // A nutrient that is missing here is unknown, not 0.
+            ...(withMicronutrients ? { micronutrientsPer100g: readMicronutrients(ingredient.micronutrients) } : {}),
         })),
     };
 };

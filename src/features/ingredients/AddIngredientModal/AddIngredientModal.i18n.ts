@@ -21,6 +21,7 @@ export default defineTranslations('AddIngredientModal', {
         invalidCarbs: 'Please enter valid carbs',
         invalidFat: 'Please enter valid fat',
         invalidPrice: 'Please enter valid price',
+        invalidMicronutrient: 'Please enter vitamins and minerals as numbers, or leave them empty',
     },
     de: {
         addIngredient: 'Zutat hinzufügen',
@@ -41,5 +42,6 @@ export default defineTranslations('AddIngredientModal', {
         invalidCarbs: 'Bitte gib gültige Kohlenhydrate ein',
         invalidFat: 'Bitte gib gültiges Fett ein',
         invalidPrice: 'Bitte gib einen gültigen Preis ein',
+        invalidMicronutrient: 'Bitte gib Vitamine und Mineralstoffe als Zahl ein oder lass sie leer',
     },
 });

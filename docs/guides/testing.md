@@ -173,7 +173,8 @@ How they work:
 - Elements are found by `testID` (`page.getByTestId`), by role and accessible name, or by English
   text.
 - A failed test leaves a screenshot and a trace in `reports/web-e2e-results/`; on GitHub the
-  workflow keeps them as the `web-e2e-report` artifact.
+  workflow keeps them as the `web-e2e-report` artifact. The next local run empties that folder, so
+  the files are also copied to `reports/web-e2e-failures/`, which nothing cleans up but you.
 
 What they cover: the bottom bar and tab swipes, Settings, the planner (picking a dish, check-off,
 portions by button and slider, fine-tuning, one-off meals, the week swipe and arrows), presets

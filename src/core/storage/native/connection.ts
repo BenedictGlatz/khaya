@@ -125,6 +125,7 @@ export const initDatabase = async (): Promise<SQLiteDatabase> => {
                 price_per_package REAL NOT NULL,
                 price_per_kg REAL,
                 store_section TEXT DEFAULT 'Sonstiges',
+                micronutrients_json TEXT,
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL
             );
@@ -246,6 +247,10 @@ const ensureIngredientSchema = async (database: SQLiteDatabase): Promise<void> =
     const hasStoreSection = tableInfo.some((column) => column.name === 'store_section');
     if (!hasStoreSection) {
         await database.execAsync("ALTER TABLE ingredients ADD COLUMN store_section TEXT DEFAULT 'Sonstiges';");
+    }
+    // Vitamins and minerals per 100 g (#528, ADR 0076) came after the table.
+    if (!tableInfo.some((column) => column.name === 'micronutrients_json')) {
+        await database.execAsync('ALTER TABLE ingredients ADD COLUMN micronutrients_json TEXT;');
     }
 };
 

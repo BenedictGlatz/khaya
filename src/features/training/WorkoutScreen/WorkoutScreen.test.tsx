@@ -60,6 +60,16 @@ describe('WorkoutScreen', () => {
         await waitFor(() => expect(lastSaved()?.exercises[0]?.sets[1]?.kg).toBeNull());
     });
 
+    it('says why a weight is proposed, and nothing for a reason it does not know', async () => {
+        const withReason = (reason: unknown): Workout => ({ ...workout, exercises: workout.exercises.map(exercise => ({ ...exercise, reason }) as Workout['exercises'][number]) });
+        jest.mocked(loadWorkouts).mockResolvedValue([withReason({ kind: 'raise', reps: 12, step: 2.5 })]);
+        const first = open();
+        expect(await first.findByTestId('workout-squat-reason')).toHaveTextContent('progression:raise');
+        first.unmount();
+        jest.mocked(loadWorkouts).mockResolvedValue([withReason({ kind: 'wave' })]);
+        expect(await open().findByTestId('workout-squat-reason')).toHaveTextContent('');
+    });
+
     it('brings the rest after a set large, extends it, and lets it go by itself', async () => {
         const { findByTestId, getByTestId, queryByTestId } = open();
         fireEvent.press(await findByTestId('workout-squat-1-done'));

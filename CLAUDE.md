@@ -103,7 +103,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **2231 tests across 379 suites, all passing.** A drop in that count means a test file
+Test baseline: **2383 tests across 392 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -235,19 +235,19 @@ src/
                 PhasePickerModal/ WeightHistory/ WeightChart/
                 WeightInputModal/ WeightField/ WeightLogScreen/ WeighInRow/ WeighInSheet/ BodyFatCalculator/
                 WaterCard/ WaterDrop/ CompactCards/ StressCard/ StressScale/ StressWeekSheet/ CaffeineCard/ CaffeineChart/ CaffeineSheet/ ActivityCard/ ActivitySheet/ StressDots/ TrainingCard/ TrainingToday/ SaunaCard/ SaunaSheet/ StepsCard/ StepsSheet/ SleepCard/ SleepSheet/ Tile/ (what the small tiles are made of) SettingsButton/ SmartTargetNote/ ChameleonLick/ RefeedRow/
-    diet/       DietScreen/ WeekNavigator/ DayTabs/ PlanTargetCard/ MealSlotSection/
+    diet/       DietScreen/ WeekNavigator/ DayTabs/ PlanTargetCard/ MicronutrientSheet/ (vitamins and minerals, opened from that card) MealSlotSection/
                 PlannedMealRow/ DishPickerModal/ CalendarModal/ MonthCalendar/
                 PresetMenuModal/ PresetMenuHome/ SavePresetPage/ LoadPresetPage/
                 AddSnackSheet/ CreatePresetPage/ PresetDayChips/ DraftSlotSection/ PresetDialogModal/
                 EatenCheckbox/ MealPrepNote/
     pantry/     PantryScreen/ (the tab: the ingredients and the button to the shopping list)
-    training/   TrainingScreen/ (`useTraining.ts` beside it) TrainingOverview/ TrainingTree/ TrainingCalendar/ WeeklySetsTile/ PopupMenu/ PlanSheet/ (the plan in three tabs) DayChoice/ (a day's key and the choice of its trainings) PlanIntro/ (the introduction over the sheet) PlannedExerciseCard/ ExerciseBrowser/ ExercisePicture/ MuscleThumb/ DragGrip/ HintNote/
+    training/   TrainingScreen/ (`useTraining.ts` beside it) TrainingOverview/ TrainingTree/ TrainingCalendar/ WeeklySetsTile/ PopupMenu/ PlanSheet/ (the plan in three tabs) DayChoice/ (a day's key and the choice of its trainings) PlanIntro/ (the introduction over the sheet) PlannedExerciseCard/ ProgressionNote/ ProgressionNotes/ (what is asked about a progression, ADR 0077; `progression.i18n.ts` beside them) ExerciseBrowser/ ExercisePicture/ MuscleThumb/ DragGrip/ HintNote/
                 ExercisesScreen/ ExerciseForm/ StretchFields/ SportField/ WeeklySetsScreen/ MuscleSheet/ StatusFill/ StatusLegend/ SetsBar/ FocusPicker/
                 EnduranceCard/ EnduranceOverview/ EnduranceFields/ EffortChoice/ BackToBackNote/ (endurance beside the sets, ADR 0073; `useEndurance.ts` beside them)
                 WorkoutScreen/ WorkoutProgress/ WorkoutExerciseRow/ WorkoutExerciseCard/ StretchCard/ TimerButton/ HoldTimerSheet/ RestTimer/ WorkoutDone/ ("Done!", mounted in `App.tsx`) ExerciseProgress/ WorkoutLogSheet/ TrainingCalendarScreen/
     cart/       CartScreen/ (the route `Shopping`)
     dishes/     DishesScreen/ AddDishModal/ DishGroupSection/ DishTile/ DishPictureField/ NewPicturesCard/
-    ingredients/ IngredientsScreen/ AddIngredientModal/ IngredientSectionCard/ IngredientRow/
+    ingredients/ IngredientsScreen/ AddIngredientModal/ MicronutrientFieldsCard/ IngredientSectionCard/ IngredientRow/
                 StockFilterTiles/ StoreSectionField/ StoreSectionPicker/
     profile/    WelcomeScreen/ ProfileSetupScreen/ TrainingExperienceField/
     settings/   SettingsScreen/ SettingsMenu/ ProfileHero/ WaterCardSettings/ SaunaCardSettings/ CaffeineCardSettings/ StepsCardSettings/ PlannedPhasesSection/ RefeedSection/
@@ -329,6 +329,10 @@ The one place with real domain logic, and fully unit-tested. The chain:
 
 A meal ticked off keeps its dish's name and nutrition of that moment (`eatenMeal.ts`, [ADR 0055](docs/adr/0055-eaten-meals-keep-what-they-were.md));
 anything that reads eaten meals goes by that record, never by the dish.
+
+Vitamins and minerals (`micronutrients.ts`, [ADR 0076](docs/adr/0076-vitamins-and-minerals-as-marked-estimates.md)) are values per 100 g of an
+ingredient, estimated by Claude over MCP or typed. A missing one is unknown, never 0. The nutrients, their reference amounts and upper
+limits, each with its source, are one list in `@core/constants/micronutrients.ts`; no figure goes in that was not read in its source.
 
 `normalizeProfileSettings()` is the defensive front door for anything read out of storage — every
 screen calls it rather than trusting stored settings, because profiles written by older versions

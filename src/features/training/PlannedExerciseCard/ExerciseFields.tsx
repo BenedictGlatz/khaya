@@ -3,7 +3,7 @@ import React from 'react';
 import type { ReactElement } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { PLANNED_EXERCISE_LIMITS } from '@core/constants';
-import { HOLD_LIMITS, HOLD_REST_LIMITS, REST_LIMITS, TIME_LIMITS, formatRest, measureOfEntry, suggestedRestOf, toMinutes, toSeconds, withSetUnit } from '@core/training';
+import { HOLD_LIMITS, HOLD_REST_LIMITS, REST_LIMITS, TIME_LIMITS, formatRest, measureOfEntry, progressionOf, suggestedRestOf, toMinutes, toSeconds, withSetUnit } from '@core/training';
 import type { Exercise, PlannedExercise, SetUnit } from '@core/training';
 import SegmentedControl from '@shared/SegmentedControl';
 import StudyNote from '@shared/StudyNote';
@@ -12,6 +12,8 @@ import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
+import ProgressionFields from './ProgressionFields';
+import type { ProgressionContext } from './ProgressionFields';
 import ValueTile from './ValueTile';
 import strings from './PlannedExerciseCard.i18n';
 
@@ -23,7 +25,10 @@ export interface ExerciseFieldsProps {
     entry: PlannedExercise;
     /** Its exercise, or undefined when that was deleted. */
     exercise: Exercise | undefined;
+    name: string;
     onChange: (entry: PlannedExercise) => void;
+    /** What its progression goes by. */
+    progress: ProgressionContext;
 }
 
 /**
@@ -32,7 +37,7 @@ export interface ExerciseFieldsProps {
  * @param props - Component props, see {@link ExerciseFieldsProps}
  * @returns The fields
  */
-const ExerciseFields = ({ entry, exercise, onChange }: ExerciseFieldsProps): ReactElement => {
+const ExerciseFields = ({ entry, exercise, name, onChange, progress }: ExerciseFieldsProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
@@ -73,6 +78,8 @@ const ExerciseFields = ({ entry, exercise, onChange }: ExerciseFieldsProps): Rea
             testID={`planned-${id}`}
         />
     );
+    // A range of reps stands in the progression's own fields.
+    const hasRange = progressionOf(entry)?.kind === 'reps';
     const { sets, reps, drops } = PLANNED_EXERCISE_LIMITS;
     const setsTile = tile('sets', t(measure === 'rounds' ? 'rounds' : 'sets'), entry.sets, { min: measure === 'sets' ? 0 : 1, max: sets, step: 1 }, next => onChange({ ...entry, sets: next }));
     const setReps = (next: number): void => onChange({ ...entry, reps: Math.min(reps, next) });
@@ -88,7 +95,7 @@ const ExerciseFields = ({ entry, exercise, onChange }: ExerciseFieldsProps): Rea
     const repsTile = tile('reps', t('reps'), entry.reps, { min: 0, max: reps, step: 1 }, setReps, entry.reps > 0 ? String(entry.reps) : '', setReps);
     const minutes = Math.round(toMinutes(seconds));
     const tiles = {
-        sets: isStretch ? [setsTile, repsTile, restTile, sideTile] : [setsTile, repsTile, tile('drops', t('drops'), entry.drops, { min: 0, max: drops, step: 1 }, next => onChange({ ...entry, drops: next })), restTile],
+        sets: isStretch ? [setsTile, repsTile, restTile, sideTile] : [setsTile, ...(hasRange ? [] : [repsTile]), tile('drops', t('drops'), entry.drops, { min: 0, max: drops, step: 1 }, next => onChange({ ...entry, drops: next })), restTile],
         holds: [setsTile, tile('hold', t('holdLength'), seconds, HOLD_LIMITS, setSeconds), restTile, sideTile],
         rounds: [setsTile, tile('round', t('roundLength'), seconds, { min: TIME_LIMITS.minSeconds, max: TIME_LIMITS.maxSeconds, step: TIME_LIMITS.step }, setSeconds, formatRest(seconds)), restTile],
         minutes: [tile('minutes', t('length'), minutes, { min: 1, max: TIME_LIMITS.maxSeconds / SECONDS_PER_MINUTE, step: 1 }, setMinutes, minutes > 0 ? String(minutes) : '', setMinutes)],
@@ -107,6 +114,7 @@ const ExerciseFields = ({ entry, exercise, onChange }: ExerciseFieldsProps): Rea
             ) : null}
             {Array.from({ length: Math.ceil(tiles.length / COLUMNS) }, (_, row) => <View key={row} style={styles.row}>{tiles.slice(row * COLUMNS, (row + 1) * COLUMNS)}</View>)}
             {measure === 'sets' && !isStretch ? <StudyNote topic="rest" /> : null}
+            {measure === 'sets' && !isStretch && entry.sets > 0 ? <ProgressionFields entry={entry} name={name} onChange={onChange} {...progress} /> : null}
         </View>
     );
 };

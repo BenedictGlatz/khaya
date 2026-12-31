@@ -185,6 +185,8 @@ jest.mock('./src/core/storage/storage', () => ({
     loadAccentHue: jest.fn(() => Promise.resolve(null)),
     loadHomeCards: jest.fn(() => Promise.resolve({ order: ['phase', 'today', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity'], hidden: ['water', 'sauna', 'stress', 'caffeine', 'activity'] })),
     saveHomeCards: jest.fn(() => Promise.resolve(true)),
+    loadWaterCardMode: jest.fn(() => Promise.resolve('track')),
+    saveWaterCardMode: jest.fn(() => Promise.resolve(true)),
     loadWaterGoal: jest.fn(() => Promise.resolve(null)),
     DEFAULT_SETTING_INFO: { hints: true, studies: false },
     loadSettingInfo: jest.fn(() => Promise.resolve({ hints: true, studies: false })),

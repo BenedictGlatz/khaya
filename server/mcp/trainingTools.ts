@@ -11,10 +11,12 @@ import {
 } from '@core/training';
 import type { Exercise, MuscleFocuses, PlannedExercise, SetUnit, StoredExercise, TrainingDay, TrainingLevel, TrainingSplit, Workout } from '@core/training';
 import { EXERCISE_NAMES } from '@core/training/exerciseNames';
-import { WEEKDAY_KEYS, addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
+import { WEEKDAY_KEYS, addDays, fromLocalISODate, toLocalISODate, toWeekStartDay } from '@core/utils/dates';
 import type { WeekdayKey } from '@core/utils/dates';
 import { ToolInputError, numberArgument, objectListArgument, optionalDateArgument, textArgument } from './toolInput';
 import type { ToolArguments } from './toolInput';
+import { describeProgression, withProgressionArgument } from './trainingProgression';
+import type { ProgressionCalendar } from './trainingProgression';
 import { loadItems, loadPlans, loadWhole } from './trainingRecords';
 import { HOLD_SECONDS_LIMITS, MAX_DAYS, MAX_EXERCISES_PER_DAY, MAX_ID_LENGTH, MAX_PLAN_NAME_LENGTH, MINUTES_LIMITS, DEFAULT_WORKOUT_DAYS } from './trainingLimits';
 import { DATA_KEYS, WHOLE_ENTRY, writeParts } from './userRecords';
@@ -29,8 +31,9 @@ const loadExercises = async (context: ToolContext): Promise<Map<string, Exercise
     return new Map(buildCatalogue(stored, id => EXERCISE_NAMES.en[id], 'en').map(exercise => [exercise.id, exercise]));
 };
 
-/** What the plans are judged by. */
+/** What the plans are judged by, and the calendar their progressions go by. */
 interface Aims {
+    calendar: ProgressionCalendar;
     level: TrainingLevel | null;
     focuses: MuscleFocuses;
 }
@@ -38,7 +41,8 @@ interface Aims {
 const loadAims = async (context: ToolContext): Promise<Aims> => {
     const [profile, focuses] = await Promise.all([loadWhole(context, DATA_KEYS.profile), loadWhole(context, DATA_KEYS.muscleFocus)]);
     const settings = isObject(profile) && isObject(profile.settings) ? profile.settings : {};
-    return { level: trainingLevel(settings.trainingSince, new Date(context.now())), focuses: isObject(focuses) ? focuses as MuscleFocuses : {} };
+    const calendar = { today: toLocalISODate(new Date(context.now())), weekStartDay: toWeekStartDay(settings.weekStartDay) };
+    return { calendar, level: trainingLevel(settings.trainingSince, new Date(context.now())), focuses: isObject(focuses) ? focuses as MuscleFocuses : {} };
 };
 
 // An exercise's name, with the German one the app shows when it is the library's and unchanged. The
@@ -58,7 +62,7 @@ const sharedWeekdaysOf = (plan: TrainingSplit): { sharedWeekdays?: Record<string
 };
 
 // A plan as Claude reads it, with the sets of each body part beside what it needs, as the card in the app shows them.
-const describePlan = (stored: TrainingSplit, exercises: ReadonlyMap<string, Exercise>, { level, focuses }: Aims): Record<string, unknown> => {
+const describePlan = (stored: TrainingSplit, exercises: ReadonlyMap<string, Exercise>, { level, focuses, calendar }: Aims): Record<string, unknown> => {
     const plan = measuredSplit(stored, id => exercises.get(id)?.measure ?? 'sets');
     const endurance = enduranceWeek(plan, exercises);
     return {
@@ -81,7 +85,7 @@ const describePlan = (stored: TrainingSplit, exercises: ReadonlyMap<string, Exer
                 const restSeconds = rest > 0 ? { restSeconds: rest } : {};
                 if (isHold(entry)) return { ...planned, by: 'time', seconds: entry.seconds, ...eachSide, ...restSeconds };
                 if (entry.seconds !== undefined) return { ...planned, minutes: toMinutes(entry.seconds), ...restSeconds };
-                return { ...planned, reps: entry.reps, drops: entry.drops, ...eachSide, ...restSeconds };
+                return { ...planned, reps: entry.reps, drops: entry.drops, ...eachSide, ...restSeconds, ...describeProgression(entry, calendar.today) };
             }),
         })),
         weeklySets: weeklySets(plan, id => exercises.get(id)?.muscles ?? {}).map(({ part, sets, drops }) => {
@@ -154,7 +158,7 @@ const weekdaysArgument = (day: ToolArguments): number[] => {
 };
 
 // The exercises of a day. One the day already had keeps its id, and its rest when none is given.
-const exercisesArgument = (day: ToolArguments, before: readonly PlannedExercise[], known: ReadonlyMap<string, Exercise>): PlannedExercise[] => {
+const exercisesArgument = (day: ToolArguments, before: readonly PlannedExercise[], known: ReadonlyMap<string, Exercise>, calendar: ProgressionCalendar): PlannedExercise[] => {
     const left = [...before];
     return objectListArgument(day, 'exercises', MAX_EXERCISES_PER_DAY).map(item => {
         const exerciseId = textArgument(item, 'exerciseId', MAX_ID_LENGTH);
@@ -173,7 +177,7 @@ const exercisesArgument = (day: ToolArguments, before: readonly PlannedExercise[
         };
         const seconds = secondsArgument();
         const eachSide = hasChoice ? flagArgument(item, 'eachSide') ?? same?.eachSide : undefined;
-        const entry = asMeasured({
+        const planned = asMeasured({
             id: same?.id ?? createTrainingId(),
             exerciseId,
             sets: wholeNumber(item, 'sets', { min: 0, max: PLANNED_EXERCISE_LIMITS.sets }),
@@ -183,6 +187,7 @@ const exercisesArgument = (day: ToolArguments, before: readonly PlannedExercise[
             ...(by === undefined ? {} : { by }),
             ...(eachSide === undefined ? {} : { eachSide }),
         }, ofExercise);
+        const entry = withProgressionArgument(planned, item, same?.progression, !isByTime && known.get(exerciseId)?.sport !== 'stretching', calendar);
         const restSeconds = isGiven(item, 'restSeconds') ? wholeNumber(item, 'restSeconds', measure === 'holds' ? HOLD_REST_LIMITS : REST_LIMITS) : same?.restSeconds;
         // The suggested rest is not stored, as in the app, so that it follows the suggestion.
         const suggested = suggestedRestOf(entry, known.get(exerciseId)?.muscles ?? {});
@@ -201,7 +206,7 @@ const checkDays = (days: readonly TrainingDay[]): void => {
 };
 
 // The trainings of a plan.
-const daysArgument = (args: ToolArguments, before: readonly TrainingDay[], known: ReadonlyMap<string, Exercise>): TrainingDay[] => {
+const daysArgument = (args: ToolArguments, before: readonly TrainingDay[], known: ReadonlyMap<string, Exercise>, calendar: ProgressionCalendar): TrainingDay[] => {
     const items = objectListArgument(args, 'days', MAX_DAYS);
     const used = new Set<string>();
     const days = items.map((item): TrainingDay => {
@@ -213,7 +218,7 @@ const daysArgument = (args: ToolArguments, before: readonly TrainingDay[], known
         return {
             id: same?.id ?? createTrainingId(),
             name: textArgument(item, 'name', MAX_PLAN_NAME_LENGTH),
-            exercises: exercisesArgument(item, same?.exercises ?? [], known),
+            exercises: exercisesArgument(item, same?.exercises ?? [], known, calendar),
             weekdays: isGiven(item, 'weekdays') ? weekdaysArgument(item) : same?.weekdays ?? [],
             restAfter: isGiven(item, 'restDaysAfter') ? wholeNumber(item, 'restDaysAfter', { min: 0, max: MAX_REST_DAYS }) : same?.restAfter,
             ...(flagArgument(item, 'sameDay') ?? same?.sameDay ? { sameDay: true as const } : {}),
@@ -251,7 +256,7 @@ export const saveTrainingPlan = async (context: ToolContext, args: ToolArguments
         id: before?.id ?? createTrainingId(),
         name: textArgument(args, 'name', MAX_PLAN_NAME_LENGTH),
         createdAt: before?.createdAt ?? new Date(context.now()).toISOString(),
-        days: daysArgument(args, before?.days ?? [], exercises),
+        days: daysArgument(args, before?.days ?? [], exercises, aims.calendar),
         rhythm: rhythmArgument(args, before),
     };
     // Today stays the training or rest day it is, as in the app.

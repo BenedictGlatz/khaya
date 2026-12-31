@@ -7,6 +7,7 @@ import type { Ingredient, IngredientInput } from '@core/storage/types';
 import InputField from '@shared/InputField';
 import Button from '@shared/Button';
 import StoreSectionField from '@features/ingredients/StoreSectionField';
+import MicronutrientFieldsCard from '@features/ingredients/MicronutrientFieldsCard';
 import ScreenHeader from '@shared/ScreenHeader';
 import BackButton from '@shared/BackButton';
 import FormSection from '@shared/FormSection';
@@ -14,7 +15,7 @@ import PageSheet from '@shared/PageSheet';
 import { useAutoSave } from '@shared/useAutoSave';
 import AutoSaveNote from '@shared/AutoSaveNote';
 import { EMPTY_INGREDIENT_FORM, pricePerKgText, toFormValues, validateIngredientForm } from '../ingredientForm';
-import type { IngredientFormValues } from '../ingredientForm';
+import type { IngredientFormValues, IngredientTextField } from '../ingredientForm';
 import { styles } from './AddIngredientModal.styles';
 import strings from './AddIngredientModal.i18n';
 import { messageAlert } from '@core/utils/confirmAlert';
@@ -31,8 +32,8 @@ export interface AddIngredientModalProps {
 }
 
 /**
- * Full-screen form that creates or edits an ingredient (#243), in three cards: name, package,
- * stock and store section; nutrition per 100 g; price, with the derived price per kilo.
+ * Full-screen form that creates or edits an ingredient (#243), in cards: name, package,
+ * stock and store section; nutrition per 100 g; vitamins and minerals, folded up (#528); price, with the derived price per kilo.
  * @param props - Component props, see {@link AddIngredientModalProps}
  * @returns The modal
  */
@@ -54,7 +55,7 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
     }
 
     // value and onChangeText for one field of the form.
-    const bind = (field: keyof IngredientFormValues) => ({
+    const bind = (field: IngredientTextField) => ({
         value: form[field],
         onChangeText: (text: string) => setForm(previous => ({ ...previous, [field]: text })),
     });
@@ -173,6 +174,13 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                             />
                         </View>
                     </FormSection>
+
+                    <MicronutrientFieldsCard
+                        // Another ingredient starts folded up again.
+                        key={initialData?.id ?? 'new'}
+                        fields={form.micronutrients}
+                        onChange={micronutrients => setForm(previous => ({ ...previous, micronutrients }))}
+                    />
 
                     <FormSection title={t('pricing')}>
                         <InputField

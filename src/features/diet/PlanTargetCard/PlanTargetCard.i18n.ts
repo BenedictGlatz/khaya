@@ -16,6 +16,7 @@ export default defineTranslations('PlanTargetCard', {
         tickWeek: 'Tick off week',
         untickWeek: 'Reopen week',
         refeed: 'Refeed day',
+        micronutrients: 'Vitamins and minerals',
     },
     de: {
         day: 'Tagesziel',
@@ -31,5 +32,6 @@ export default defineTranslations('PlanTargetCard', {
         tickWeek: 'Woche abhaken',
         untickWeek: 'Woche wieder öffnen',
         refeed: 'Refeed-Tag',
+        micronutrients: 'Vitamine und Mineralstoffe',
     },
 });

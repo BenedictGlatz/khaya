@@ -1,5 +1,5 @@
 import { loadAppSettingFromDB, saveAppSettingToDB } from '../database';
-import { loadCaffeineSettings, loadHomeCards, loadStepsGoal, loadUsualSauna, loadWaterGoal, loadWaterPerHour, saveCaffeineSettings, saveHomeCards, saveStepsGoal, saveUsualSauna, saveWaterGoal, saveWaterPerHour } from './homeCards';
+import { loadCaffeineSettings, loadHomeCards, loadStepsGoal, loadUsualSauna, loadWaterCardMode, loadWaterGoal, loadWaterPerHour, saveCaffeineSettings, saveHomeCards, saveStepsGoal, saveUsualSauna, saveWaterCardMode, saveWaterGoal, saveWaterPerHour } from './homeCards';
 
 jest.mock('../database', () => ({
     loadAppSettingFromDB: jest.fn(),
@@ -45,6 +45,21 @@ describe('the water goal', () => {
         expect(saveAppSettingToDB).toHaveBeenLastCalledWith('water_goal_glasses', null);
     });
 
+});
+
+describe('what the water card does (#527)', () => {
+    it('counts glasses until set, also when it is unknown or cannot be read', async () => {
+        for (const stored of [null, 'other']) {
+            jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce(stored);
+            expect(await loadWaterCardMode()).toBe('track');
+        }
+        jest.mocked(loadAppSettingFromDB).mockRejectedValueOnce(new Error('gone'));
+        expect(await loadWaterCardMode()).toBe('track');
+        jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce('show');
+        expect(await loadWaterCardMode()).toBe('show');
+        await saveWaterCardMode('show');
+        expect(saveAppSettingToDB).toHaveBeenLastCalledWith('water_card_mode', 'show');
+    });
 });
 
 describe('the water for a strenuous hour (#438)', () => {
