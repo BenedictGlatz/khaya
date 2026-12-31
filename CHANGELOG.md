@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Settings → Start page: with *Show studies* on, a note below the cards says what has no card and why, such as brushing teeth and tattoos (#558).
 - Claude can tell how a day is going in one call: targets, what was eaten and is planned, the training and the cards you keep on Start. It can also look back over what you logged on several days (#560).
 - Claude can log water, caffeine, sauna, stress, steps with cycling, activity and sleep for you, and take a single entry back. Steps and nights from Apple Health stay as measured (#560).
 - Sugar and fibre: an ingredient can hold both per 100 g, next to its macros, and so can a one-off meal. Leave empty what you don't know: it counts as unknown and not as 0. Claude can estimate them; estimates are marked, and what you typed stays (#567).
