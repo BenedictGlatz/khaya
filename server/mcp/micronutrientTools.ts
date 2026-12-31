@@ -1,13 +1,15 @@
 /**
- * Claude's side of the vitamins and minerals (#528, ADR 0076): reading an
+ * Claude's side of the vitamins and minerals (#528, ADR 0076) and of sugar and fibre (#567, ADR 0079): reading an
  * ingredient's values, and setting estimates for many ingredients at once.
  * Whatever Claude sets is stored as an estimate, and a value the user typed
  * stays unless they asked for it to be replaced.
  */
-import { readMicronutrients } from '@core/calculations';
+import { readMicronutrients, readSugarFibre } from '@core/calculations';
 import { GRAMS_PER_100G } from '@core/constants';
 import { MICRONUTRIENTS, MICRONUTRIENT_KEYS } from '@core/constants/micronutrients';
 import type { MicronutrientKey, MicronutrientUnit } from '@core/constants/micronutrients';
+import { SUGAR_FIBRE_KEYS } from '@core/constants/sugarFibre';
+import type { SugarFibreKey } from '@core/constants/sugarFibre';
 import type { Ingredient } from '@core/storage/types';
 import { listIngredients, loadIngredients } from './readTools';
 import { ToolInputError, numberArgument, objectListArgument } from './toolInput';
@@ -20,27 +22,32 @@ import type { ToolContext } from './userRecords';
 export const MAX_MICRONUTRIENT_INGREDIENTS = 50;
 // 100 g of an ingredient cannot hold more than 100 g of anything.
 const UNITS_PER_GRAM: Record<MicronutrientUnit, number> = { mg: 1000, 'µg': 1_000_000 };
-const mostPer100g = (key: MicronutrientKey): number => GRAMS_PER_100G * UNITS_PER_GRAM[MICRONUTRIENTS[key].unit];
+type NutrientKey = SugarFibreKey | MicronutrientKey;
+const NUTRIENT_KEYS: readonly NutrientKey[] = [...SUGAR_FIBRE_KEYS, ...MICRONUTRIENT_KEYS];
+const isSugarFibre = (key: NutrientKey): key is SugarFibreKey => (SUGAR_FIBRE_KEYS as readonly string[]).includes(key);
+const unitOf = (key: NutrientKey): string => (isSugarFibre(key) ? 'g' : MICRONUTRIENTS[key].unit);
+const mostPer100g = (key: NutrientKey): number =>
+    (isSugarFibre(key) ? GRAMS_PER_100G : GRAMS_PER_100G * UNITS_PER_GRAM[MICRONUTRIENTS[key].unit]);
 
-const isKey = (name: string): name is MicronutrientKey => (MICRONUTRIENT_KEYS as readonly string[]).includes(name);
+const isKey = (name: string): name is NutrientKey => (NUTRIENT_KEYS as readonly string[]).includes(name);
 
 // The values of one item: an amount per nutrient, or null to take an estimate away.
-const valuesArgument = (item: ToolArguments): Map<MicronutrientKey, number | null> => {
+const valuesArgument = (item: ToolArguments): Map<NutrientKey, number | null> => {
     const { values } = item;
     if (typeof values !== 'object' || values === null || Array.isArray(values)) {
         throw new ToolInputError('"values" must be an object of nutrients and their amounts in 100 g.');
     }
     const given = values as ToolArguments;
-    const amounts = new Map<MicronutrientKey, number | null>();
+    const amounts = new Map<NutrientKey, number | null>();
     for (const name of Object.keys(given)) {
-        if (!isKey(name)) throw new ToolInputError(`"${name}" is not a nutrient of the app. It knows ${MICRONUTRIENT_KEYS.join(', ')}.`);
+        if (!isKey(name)) throw new ToolInputError(`"${name}" is not a nutrient of the app. It knows ${NUTRIENT_KEYS.join(', ')}.`);
         amounts.set(name, given[name] === null ? null : numberArgument(given, name, { min: 0, max: mostPer100g(name) }));
     }
     return amounts;
 };
 
 /**
- * set_ingredient_micronutrients: estimates of vitamins and minerals for some
+ * set_ingredient_micronutrients: estimates of sugar, fibre, vitamins and minerals for some
  * ingredients. Nutrients that are not named stay as they are. All or nothing:
  * an unknown id or a wrong value stops the whole call.
  * @param context - Who is asking
@@ -62,41 +69,42 @@ export const setIngredientMicronutrients = async (context: ToolContext, args: To
 
     const updatedAt = new Date(context.now()).toISOString();
     const changed = new Map<string, Ingredient>();
-    const keptTyped: { id: number; name: string; nutrients: MicronutrientKey[] }[] = [];
+    const keptTyped: { id: number; name: string; nutrients: NutrientKey[] }[] = [];
     for (const { id, values } of items) {
         // An ingredient named twice goes on from its first change.
         const current = changed.get(String(id)) ?? byId.get(id);
         if (!current) continue;
-        const micronutrients = readMicronutrients(current.micronutrients);
-        const kept: MicronutrientKey[] = [];
+        const stored = { ...readMicronutrients(current.micronutrients), ...readSugarFibre(current.sugarFibre) };
+        const kept: NutrientKey[] = [];
         let hasChange = false;
         for (const [key, amount] of values) {
-            const before = micronutrients[key];
+            const before = stored[key];
             if (before?.origin === 'typed' && !replaceTyped) {
                 kept.push(key);
                 continue;
             }
-            if (amount === null) delete micronutrients[key];
-            else micronutrients[key] = { amount, origin: 'estimate' };
+            if (amount === null) delete stored[key];
+            else stored[key] = { amount, origin: 'estimate' };
             hasChange = true;
         }
         if (kept.length > 0) keptTyped.push({ id, name: current.name, nutrients: kept });
-        if (hasChange) changed.set(String(id), { ...current, micronutrients, updatedAt });
+        // Each field picks its own nutrients out of them.
+        if (hasChange) changed.set(String(id), { ...current, micronutrients: readMicronutrients(stored), sugarFibre: readSugarFibre(stored), updatedAt });
     }
     if (changed.size > 0) await writeParts(context, DATA_KEYS.ingredients, changed);
     return { changed: changed.size, keptTyped };
 };
 
-const VALUE_PROPERTIES = Object.fromEntries(MICRONUTRIENT_KEYS.map(key => [
+const VALUE_PROPERTIES = Object.fromEntries(NUTRIENT_KEYS.map(key => [
     key,
-    { type: ['number', 'null'], minimum: 0, maximum: mostPer100g(key), description: `${MICRONUTRIENTS[key].unit} in 100 g.` },
+    { type: ['number', 'null'], minimum: 0, maximum: mostPer100g(key), description: `${unitOf(key)} in 100 g.` },
 ]));
 
 /** The list of ingredients, with their vitamins and minerals on request. */
 export const LIST_INGREDIENTS: Tool = {
     name: 'list_ingredients',
     title: 'List ingredients',
-    description: 'Every ingredient the user has saved, with its id and what 100 g hold. Needed to add a dish; '
+    description: 'Every ingredient the user has saved, with its id and what 100 g hold, sugar and fibre in g with their `origin`. Needed to add a dish; '
         + 'check here before add_ingredient, so a food is not added twice. With `includeMicronutrients` also the vitamins '
         + 'and minerals: `origin` says whether a value is an estimate or typed by the user, and a nutrient that is missing is unknown, not 0.',
     inputSchema: {
@@ -108,14 +116,14 @@ export const LIST_INGREDIENTS: Tool = {
     run: listIngredients,
 };
 
-/** Setting estimates of vitamins and minerals. */
+/** Setting estimates of sugar, fibre, vitamins and minerals. */
 export const SET_MICRONUTRIENTS: Tool = {
     name: 'set_ingredient_micronutrients',
-    title: 'Estimate vitamins and minerals',
-    description: 'Stores your estimates of vitamins and minerals in 100 g of saved ingredients, many at once; the app marks them '
+    title: 'Estimate sugar, fibre, vitamins and minerals',
+    description: 'Stores your estimates of sugar, fibre, vitamins and minerals in 100 g of saved ingredients, many at once; the app marks them '
         + 'as estimates. Go by common food composition data for the food as it is saved (raw or cooked, fortified or not), and by '
         + 'the label for a supplement, converted to 100 g of the product. Leave out every nutrient you cannot estimate well: '
-        + 'missing means unknown, while 0 claims there is none. null takes an estimate away. Folate is the total in food and the '
+        + 'missing means unknown, while 0 claims there is none. null takes an estimate away. Sugar is all sugar as on a label, so a part of the carbs. Folate is the total in food and the '
         + 'folic acid in a supplement; omega3 is EPA and DHA together, without ALA. Values the user typed are kept and reported in '
         + '`keptTyped`; set `replaceTyped` only when the user explicitly asks to replace them. '
         + 'See what is there first with list_ingredients and `includeMicronutrients`.',

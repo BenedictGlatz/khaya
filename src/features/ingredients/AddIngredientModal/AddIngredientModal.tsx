@@ -4,6 +4,7 @@ import { View, Text, ScrollView } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
 import type { Ingredient, IngredientInput } from '@core/storage/types';
+import type { SugarFibreKey } from '@core/constants/sugarFibre';
 import InputField from '@shared/InputField';
 import Button from '@shared/Button';
 import StoreSectionField from '@features/ingredients/StoreSectionField';
@@ -14,7 +15,7 @@ import FormSection from '@shared/FormSection';
 import PageSheet from '@shared/PageSheet';
 import { useAutoSave } from '@shared/useAutoSave';
 import AutoSaveNote from '@shared/AutoSaveNote';
-import { EMPTY_INGREDIENT_FORM, pricePerKgText, toFormValues, validateIngredientForm } from '../ingredientForm';
+import { EMPTY_INGREDIENT_FORM, pricePerKgText, toFormValues, typeNutrient, validateIngredientForm } from '../ingredientForm';
 import type { IngredientFormValues, IngredientTextField } from '../ingredientForm';
 import { styles } from './AddIngredientModal.styles';
 import strings from './AddIngredientModal.i18n';
@@ -33,7 +34,7 @@ export interface AddIngredientModalProps {
 
 /**
  * Full-screen form that creates or edits an ingredient (#243), in cards: name, package,
- * stock and store section; nutrition per 100 g; vitamins and minerals, folded up (#528); price, with the derived price per kilo.
+ * stock and store section; nutrition per 100 g, sugar and fibre only if known (#567); vitamins and minerals, folded up (#528); price, with the derived price per kilo.
  * @param props - Component props, see {@link AddIngredientModalProps}
  * @returns The modal
  */
@@ -59,6 +60,17 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
         value: form[field],
         onChangeText: (text: string) => setForm(previous => ({ ...previous, [field]: text })),
     });
+
+    // The same for sugar and fibre: an empty field is unknown, and an estimate says so until the user types over it.
+    const bindSugarFibre = (key: SugarFibreKey) => {
+        const field = form.sugarFibre[key];
+        const name = t(key === 'sugar' ? 'common:ofWhichSugar' : 'common:fibre');
+        return {
+            label: field?.origin === 'estimate' ? t('estimated', { name }) : name,
+            value: field?.text ?? '',
+            onChangeText: (text: string) => setForm(previous => ({ ...previous, sugarFibre: typeNutrient(previous.sugarFibre, key, text) })),
+        };
+    };
 
     const result = validateIngredientForm(form);
     useAutoSave(visible && initialData ? initialData.id : null, 'problem' in result ? null : result.ingredient, onSave);
@@ -171,6 +183,26 @@ const AddIngredientModal = ({ visible, onClose, onSave, initialData, isEditing }
                                 onCard
                                 style={styles.halfField}
                                 {...bind('fatPer100g')}
+                            />
+                        </View>
+                        <View style={[styles.row, styles.levelRow]}>
+                            <InputField
+                                testID="ingredient-sugar"
+                                placeholder={t('common:unknown')}
+                                keyboardType="decimal-pad"
+                                suffix="g"
+                                onCard
+                                style={styles.halfField}
+                                {...bindSugarFibre('sugar')}
+                            />
+                            <InputField
+                                testID="ingredient-fibre"
+                                placeholder={t('common:unknown')}
+                                keyboardType="decimal-pad"
+                                suffix="g"
+                                onCard
+                                style={styles.halfField}
+                                {...bindSugarFibre('fibre')}
                             />
                         </View>
                     </FormSection>

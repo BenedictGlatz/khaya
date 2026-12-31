@@ -1,16 +1,12 @@
-/* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React from 'react';
 import type { ReactElement } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { useTheme } from '@theme/ThemeContext';
-import type { ThemeColors } from '@theme/colors';
-import { TEXT } from '@theme/typography';
 import { useTranslations } from '@i18n/useTranslations';
 import { MICRONUTRIENTS } from '@core/constants/micronutrients';
 import type { MicronutrientKey } from '@core/constants/micronutrients';
 import { micronutrientStanding } from '@core/calculations';
 import type { MicronutrientSum, ReferencePerson } from '@core/calculations';
 import ProgressBar from '@shared/ProgressBar';
+import NutrientLine from './NutrientLine';
 import strings from './MicronutrientSheet.i18n';
 
 // Below this an amount keeps one decimal; from it on a whole number says enough.
@@ -33,9 +29,7 @@ export interface MicronutrientRowProps {
  * @returns The row
  */
 const MicronutrientRow = ({ nutrient, sum, ingredientCount, person }: MicronutrientRowProps): ReactElement => {
-    const { colors } = useTheme();
     const { t, language } = useTranslations(strings);
-    const styles = createStyles(colors);
     const { unit } = MICRONUTRIENTS[nutrient];
     const { amount, reference, isLow, passedLimit } = micronutrientStanding(nutrient, sum, person);
     const number = (value: number): string =>
@@ -56,11 +50,7 @@ const MicronutrientRow = ({ nutrient, sum, ingredientCount, person }: Micronutri
     if (sum.withoutValue > 0) notes.push(t('withoutValue', { count: sum.withoutValue, total: ingredientCount }));
 
     return (
-        <View style={styles.row} testID={`micronutrient-${nutrient}`}>
-            <View style={styles.line}>
-                <Text style={styles.name}>{t(`common:micronutrient_${nutrient}`)}</Text>
-                <Text style={styles.amount}>{amountText}</Text>
-            </View>
+        <NutrientLine name={t(`common:micronutrient_${nutrient}`)} amount={amountText} notes={notes} testID={`micronutrient-${nutrient}`}>
             {amount !== null && reference !== null ? (
                 <ProgressBar
                     progress={(sum.food ?? 0) / reference}
@@ -68,37 +58,8 @@ const MicronutrientRow = ({ nutrient, sum, ingredientCount, person }: Micronutri
                     testID={`micronutrient-bar-${nutrient}`}
                 />
             ) : null}
-            {notes.map(note => <Text key={note} style={styles.note}>{note}</Text>)}
-        </View>
+        </NutrientLine>
     );
 };
-
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
-    row: {
-        gap: 6,
-        paddingVertical: 12,
-        borderTopWidth: 1,
-        borderTopColor: colors.line,
-    },
-    line: {
-        flexDirection: 'row',
-        alignItems: 'baseline',
-        justifyContent: 'space-between',
-        gap: 12,
-    },
-    name: {
-        ...TEXT.listItem,
-        flexShrink: 1,
-        color: colors.text,
-    },
-    amount: {
-        ...TEXT.label,
-        color: colors.textSecondary,
-    },
-    note: {
-        ...TEXT.secondary,
-        color: colors.textSecondary,
-    },
-});
 
 export default MicronutrientRow;

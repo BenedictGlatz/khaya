@@ -103,7 +103,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **2559 tests across 398 suites, all passing.** A drop in that count means a test file
+Test baseline: **2645 tests across 411 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -235,7 +235,7 @@ src/
                 PhasePickerModal/ WeightHistory/ WeightChart/
                 WeightInputModal/ WeightField/ WeightLogScreen/ WeighInRow/ WeighInSheet/ BodyFatCalculator/
                 WaterCard/ WaterDrop/ CompactCards/ StressCard/ StressScale/ StressWeekSheet/ CaffeineCard/ CaffeineChart/ CaffeineSheet/ ActivityCard/ ActivitySheet/ StressDots/ TrainingCard/ TrainingToday/ SaunaCard/ SaunaSheet/ StepsCard/ StepsSheet/ SleepCard/ SleepSheet/ Tile/ (what the small tiles are made of) SettingsButton/ SmartTargetNote/ ChameleonLick/ RefeedRow/
-    diet/       DietScreen/ WeekNavigator/ DayTabs/ PlanTargetCard/ MicronutrientSheet/ (vitamins and minerals, opened from that card) MealSlotSection/
+    diet/       DietScreen/ WeekNavigator/ DayTabs/ PlanTargetCard/ MicronutrientSheet/ (sugar, fibre, vitamins and minerals, opened from that card) MealSlotSection/
                 PlannedMealRow/ DishPickerModal/ CalendarModal/ MonthCalendar/
                 PresetMenuModal/ PresetMenuHome/ SavePresetPage/ LoadPresetPage/
                 AddSnackSheet/ CreatePresetPage/ PresetDayChips/ DraftSlotSection/ PresetDialogModal/
@@ -334,6 +334,8 @@ anything that reads eaten meals goes by that record, never by the dish.
 Vitamins and minerals (`micronutrients.ts`, [ADR 0076](docs/adr/0076-vitamins-and-minerals-as-marked-estimates.md)) are values per 100 g of an
 ingredient, estimated by Claude over MCP or typed. A missing one is unknown, never 0. The nutrients, their reference amounts and upper
 limits, each with its source, are one list in `@core/constants/micronutrients.ts`; no figure goes in that was not read in its source.
+Sugar and fibre (`sugarFibre.ts`, [ADR 0079](docs/adr/0079-sugar-has-a-limit-fibre-a-minimum.md)) are known or unknown in the same way, on ingredients
+and one-off meals; sums say when a part is missing, and an eaten meal keeps its own.
 
 `normalizeProfileSettings()` is the defensive front door for anything read out of storage — every
 screen calls it rather than trusting stored settings, because profiles written by older versions

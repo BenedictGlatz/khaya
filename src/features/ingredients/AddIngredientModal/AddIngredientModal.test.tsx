@@ -81,6 +81,24 @@ describe('AddIngredientModal', () => {
         await waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ micronutrients: { iron: { amount: 7.5, origin: 'typed' } } })));
     });
 
+    it('shows an estimate of the sugar until it is typed over, and unknown fibre as empty', async () => {
+        const onSave = jest.fn();
+        const jam: Ingredient = {
+            id: 6, name: 'Jam', gramsPerPackage: 340, gramsInStock: 0, caloriesPer100g: 250, proteinPer100g: 0, carbsPer100g: 60,
+            fatPer100g: 0, pricePerPackage: 2, pricePerKg: 6, storeSection: null, createdAt: '', updatedAt: '',
+            sugarFibre: { sugar: { amount: 55, origin: 'estimate' } },
+        };
+        const { getByTestId, getByText, queryByText } = renderWithTheme(
+            <AddIngredientModal visible onClose={jest.fn()} onSave={onSave} initialData={jam} isEditing />,
+        );
+        await settle();
+        expect(getByText('AddIngredientModal:estimated')).toBeTruthy();
+        expect(getByTestId('ingredient-fibre').props.value).toBe('');
+        fireEvent.changeText(getByTestId('ingredient-sugar'), '58');
+        expect(queryByText('AddIngredientModal:estimated')).toBeNull();
+        await waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ sugarFibre: { sugar: { amount: 58, origin: 'typed' } } })));
+    });
+
     it('names the first invalid field instead of saving', async () => {
         const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
         const onSave = jest.fn();

@@ -4,7 +4,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { normalizeServings, plannedMealNutrition, readEatenMeal, recordToShow } from '@core/calculations';
 import type { EatenMeal, IngredientLine, PlannedDish } from '@core/calculations';
-import { loadAllIngredientsFromDB } from './ingredients';
+import { loadAllIngredientsFromDB, parseSugarFibre } from './ingredients';
 import type { MealPlanEntry, MealSlot, MealTuning, OneOffMeal } from '../types';
 
 /** A `meal_plans` row with its dish's totals; the dish columns are empty for a one-off meal. */
@@ -22,6 +22,7 @@ interface MealPlanJoinRow {
     one_off_protein: number | null;
     one_off_carbs: number | null;
     one_off_fat: number | null;
+    one_off_sugar_fibre_json: string | null;
     dish_name: string | null;
     servings: number | null;
     total_calories: number | null;
@@ -96,6 +97,7 @@ const oneOffOf = (row: MealPlanJoinRow): OneOffMeal | undefined => {
         protein: row.one_off_protein ?? 0,
         carbs: row.one_off_carbs ?? 0,
         fat: row.one_off_fat ?? 0,
+        ...(row.one_off_sugar_fibre_json ? { sugarFibre: parseSugarFibre(row.one_off_sugar_fibre_json) } : {}),
     };
 };
 
@@ -125,7 +127,7 @@ export const parseEatenMeal = (json: string | null): EatenMeal | undefined => {
 export const loadPlannedMeals = async (database: SQLiteDatabase, where: string, params: string[]): Promise<PlannedMealRow[]> => {
     const rows = await database.getAllAsync<MealPlanJoinRow>(`
         SELECT mp.id, mp.date, mp.meal_slot, mp.dish_id, mp.servings_eaten, mp.consumed_at, mp.freshly_cooked, mp.eaten_json,
-               mp.one_off_name, mp.one_off_calories, mp.one_off_protein, mp.one_off_carbs, mp.one_off_fat,
+               mp.one_off_name, mp.one_off_calories, mp.one_off_protein, mp.one_off_carbs, mp.one_off_fat, mp.one_off_sugar_fibre_json,
                d.name as dish_name, d.servings,
                d.total_calories, d.total_protein, d.total_carbs, d.total_fat, d.total_price
         FROM meal_plans mp
@@ -191,6 +193,7 @@ export const loadPlannedMeals = async (database: SQLiteDatabase, where: string, 
                 servingsEaten,
                 consumedAt,
                 ...(tuning ? { tuning } : {}),
+                ...(eaten ? { eaten } : {}),
                 ...(row.freshly_cooked === 1 ? { freshlyCooked: true as const } : {}),
             },
         });

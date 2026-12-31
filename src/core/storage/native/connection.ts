@@ -34,6 +34,7 @@ const MEAL_PLANS_COLUMNS = `
     one_off_protein REAL,
     one_off_carbs REAL,
     one_off_fat REAL,
+    one_off_sugar_fibre_json TEXT,
     eaten_json TEXT,
     freshly_cooked INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (dish_id) REFERENCES dishes(id)
@@ -127,6 +128,7 @@ export const initDatabase = async (): Promise<SQLiteDatabase> => {
                 price_per_kg REAL,
                 store_section TEXT DEFAULT 'Sonstiges',
                 micronutrients_json TEXT,
+                sugar_fibre_json TEXT,
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL
             );
@@ -251,9 +253,10 @@ const ensureIngredientSchema = async (database: SQLiteDatabase): Promise<void> =
     if (!hasStoreSection) {
         await database.execAsync("ALTER TABLE ingredients ADD COLUMN store_section TEXT DEFAULT 'Sonstiges';");
     }
-    // Vitamins and minerals per 100 g (#528, ADR 0076) came after the table.
-    if (!tableInfo.some((column) => column.name === 'micronutrients_json')) {
-        await database.execAsync('ALTER TABLE ingredients ADD COLUMN micronutrients_json TEXT;');
+    // Vitamins and minerals (#528, ADR 0076) and sugar and fibre (#567, ADR 0079) per 100 g came after the table.
+    for (const added of ['micronutrients_json', 'sugar_fibre_json']) {
+        if (tableInfo.some((column) => column.name === added)) continue;
+        await database.execAsync(`ALTER TABLE ingredients ADD COLUMN ${added} TEXT;`);
     }
 };
 
@@ -307,6 +310,10 @@ const ensureMealPlanSchema = async (database: SQLiteDatabase): Promise<void> => 
     // What the dish was when the meal was ticked off (ADR 0055).
     if (!columnNames.includes('eaten_json')) {
         await database.execAsync('ALTER TABLE meal_plans ADD COLUMN eaten_json TEXT;');
+    }
+    // Sugar and fibre of a one-off meal (#567).
+    if (!columnNames.includes('one_off_sugar_fibre_json')) {
+        await database.execAsync('ALTER TABLE meal_plans ADD COLUMN one_off_sugar_fibre_json TEXT;');
     }
 
     // Databases from before one-off meals require a dish on every row. SQLite

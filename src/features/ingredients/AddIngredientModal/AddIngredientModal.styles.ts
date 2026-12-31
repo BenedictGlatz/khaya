@@ -11,6 +11,8 @@ export const styles = StyleSheet.create({
     // Inside a card the fields keep their distance by the card's gap, not their own margin.
     field: { marginBottom: 0 },
     row: { flexDirection: 'row', gap: 12 },
+    // A label that wraps to two lines leaves its neighbour's field level with its own.
+    levelRow: { alignItems: 'flex-end' },
     halfField: { flex: 1, marginBottom: 0 },
     pricePerKg: { ...TEXT.secondary, marginLeft: 4 },
     footer: { paddingHorizontal: PAGE_PADDING, paddingTop: 12, paddingBottom: 32 },

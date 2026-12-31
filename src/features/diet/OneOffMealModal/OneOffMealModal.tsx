@@ -56,7 +56,7 @@ const OneOffMealModal = ({ visible, slotLabel, onClose, onSave }: OneOffMealModa
                 <Text style={styles.hint}>{t('hint')}</Text>
 
                 <InputField label={t('name')} value={form.name} onChangeText={field('name')} placeholder={t('namePlaceholder')} testID="one-off-name" />
-                {/* The four values two by two, each with its unit. */}
+                {/* The values two by two, each with its unit. */}
                 <View style={styles.pair}>
                     <InputField label={t('calories')} value={form.calories} onChangeText={field('calories')} keyboardType="decimal-pad" suffix="kcal" testID="one-off-calories" style={styles.half} />
                     <InputField label={t('protein')} value={form.protein} onChangeText={field('protein')} keyboardType="decimal-pad" suffix="g" style={styles.half} />
@@ -64,6 +64,10 @@ const OneOffMealModal = ({ visible, slotLabel, onClose, onSave }: OneOffMealModa
                 <View style={styles.pair}>
                     <InputField label={t('carbs')} value={form.carbs} onChangeText={field('carbs')} keyboardType="decimal-pad" suffix="g" style={styles.half} />
                     <InputField label={t('fat')} value={form.fat} onChangeText={field('fat')} keyboardType="decimal-pad" suffix="g" style={styles.half} />
+                </View>
+                <View style={styles.pair}>
+                    <InputField label={t('common:ofWhichSugar')} value={form.sugar} onChangeText={field('sugar')} placeholder={t('common:unknown')} keyboardType="decimal-pad" suffix="g" testID="one-off-sugar" style={styles.half} />
+                    <InputField label={t('common:fibre')} value={form.fibre} onChangeText={field('fibre')} placeholder={t('common:unknown')} keyboardType="decimal-pad" suffix="g" testID="one-off-fibre" style={styles.half} />
                 </View>
             </ScrollView>
 

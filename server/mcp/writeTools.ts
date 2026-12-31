@@ -7,6 +7,7 @@
 import { normalizeServings } from '@core/calculations';
 import type { Dish, DishIngredient, Ingredient } from '@core/storage/types';
 import { loadDishes, loadIngredients, slotEntries } from './readTools';
+import { sugarFibreArgument } from './sugarFibre';
 import {
     ToolInputError, dateArgument, numberArgument, objectListArgument, optionalSlotArgument, slotArgument, textArgument,
 } from './toolInput';
@@ -212,7 +213,7 @@ const DEFAULT_PACKAGE_GRAMS = 1000;
  * the same food does not end up twice.
  * @param context - Who is asking
  * @param args - `name`, per 100 g `calories`, `protein`, `carbs`, `fat`, and optionally
- * `gramsPerPackage` and `pricePerPackage` (for the shopping list)
+ * `sugar`, `fibre`, `gramsPerPackage` and `pricePerPackage` (for the shopping list)
  * @returns The new ingredient's id, ready for add_dish
  */
 export const addIngredient = async (context: ToolContext, args: ToolArguments): Promise<unknown> => {
@@ -236,6 +237,7 @@ export const addIngredient = async (context: ToolContext, args: ToolArguments): 
     const createdAt = new Date(now).toISOString();
     const ingredient: Ingredient = {
         id, name, caloriesPer100g, proteinPer100g, carbsPer100g, fatPer100g,
+        ...sugarFibreArgument(args, GRAMS_PER_100),
         gramsPerPackage, pricePerPackage,
         // The app works the price per kg out on every save, the same way.
         pricePerKg: pricePerPackage / (gramsPerPackage / GRAMS_PER_KG),

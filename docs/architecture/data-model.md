@@ -40,6 +40,7 @@ erDiagram
         real grams_in_stock
         text store_section
         text micronutrients_json "vitamins and minerals per 100 g, ADR 0076"
+        text sugar_fibre_json "sugar and fibre per 100 g, ADR 0079"
     }
     dishes {
         int id PK
@@ -96,6 +97,9 @@ preset keeps its meals the same way: a bare dish id for one plain portion, other
 An ingredient's `micronutrients_json` (`micronutrients` on the web and in the cloud) holds an `amount` per 100 g and its `origin`,
 `estimate` or `typed`, for each nutrient of `@core/constants/micronutrients` that is known. One that is missing is unknown, never 0
 ([ADR 0076](../adr/0076-vitamins-and-minerals-as-marked-estimates.md)). An update that leaves the field out keeps what is stored.
+`sugar_fibre_json` (`sugarFibre`) holds sugar and fibre in g in the same way. A one-off meal has them for one portion (`oneOff.sugarFibre`, natively
+`one_off_sugar_fibre_json`), and an eaten meal's record as a sum that also says whether an estimate is in it and whether a part had no value
+([ADR 0079](../adr/0079-sugar-has-a-limit-fibre-a-minimum.md)). A dish stores none: they are worked out from its ingredients.
 
 Tables with no relations: `weight_history` (with each weigh-in's `source`, typed in or Apple
 Health, and the day's body fat with where it came from, `body_fat` and `body_fat_source`,

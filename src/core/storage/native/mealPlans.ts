@@ -63,9 +63,10 @@ export const saveOneOffMealToDB = async (
         const database = await getDatabase();
         await database.runAsync(
             `INSERT INTO meal_plans (date, meal_slot, dish_id, servings_eaten,
-                one_off_name, one_off_calories, one_off_protein, one_off_carbs, one_off_fat)
-             VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?)`,
-            [date, mealSlot, normalizeServings(servingsEaten), meal.name, meal.calories, meal.protein, meal.carbs, meal.fat],
+                one_off_name, one_off_calories, one_off_protein, one_off_carbs, one_off_fat, one_off_sugar_fibre_json)
+             VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, ?)`,
+            [date, mealSlot, normalizeServings(servingsEaten), meal.name, meal.calories, meal.protein, meal.carbs, meal.fat,
+                meal.sugarFibre ? JSON.stringify(meal.sugarFibre) : null],
         );
         return true;
     } catch (error) {

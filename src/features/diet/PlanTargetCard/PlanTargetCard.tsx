@@ -41,7 +41,7 @@ export interface PlanTargetCardProps {
     eaten: EatenState;
     /** Ticks every shown meal off, or all back when every one is ticked. */
     onToggleEaten: () => void;
-    /** Opens the vitamins and minerals (#528), on a tap on the calories, the macros or the line below them. */
+    /** Opens sugar, fibre, vitamins and minerals (#528, #567), on a tap on the calories, the macros or the line below them. */
     onOpenMicronutrients: () => void;
 }
 
@@ -49,7 +49,7 @@ export interface PlanTargetCardProps {
  * The planner's target (#243): a switch between the day and the week, the
  * planned calories in an arc that fills towards the target (and goes on in
  * the warning colour past it), what is left or too much, a button ticking
- * off all the meals, and the three macros below. A tap on the figures opens the vitamins and minerals (#528);
+ * off all the meals, and the three macros below. A tap on the figures opens sugar, fibre, vitamins and minerals (#528, #567);
  * the switch and the tick button lie beside those areas, not inside them, so a tap never does two things.
  * @param props - Component props, see {@link PlanTargetCardProps}
  * @returns The card
