@@ -1,9 +1,10 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
+import { useKeyboardAvoidance } from '@shared/useKeyboardAvoidance';
 import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
 import { CARD_PADDING, PAGE_PADDING, cardSurface } from '@theme/surfaces';
@@ -26,7 +27,7 @@ export interface DialogProps {
     children: ReactNode;
     /** Whether a tap beside the dialog closes it. Off for a dialog that must be answered. */
     dismissOnBackdrop?: boolean;
-    /** Lifts the dialog above the keyboard (iOS), for one with a text field. */
+    /** Lifts the dialog above the keyboard (iOS and Android), for one with a text field. */
     avoidKeyboard?: boolean;
     /** An icon above the title, on a soft round wash. */
     icon?: ReactNode;
@@ -52,11 +53,11 @@ const Dialog = ({
     let iconWash = null;
     if (iconTone === 'danger') iconWash = styles.iconDanger;
     if (iconTone === 'warning') iconWash = styles.iconWarning;
-    const keyboardBehavior = avoidKeyboard && Platform.OS === 'ios' ? 'padding' : undefined;
+    const keyboardAvoidance = useKeyboardAvoidance(avoidKeyboard);
 
     return (
         <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-            <KeyboardAvoidingView style={styles.overlay} behavior={keyboardBehavior}>
+            <KeyboardAvoidingView style={styles.overlay} {...keyboardAvoidance}>
                 {/* Behind the card, so a tap on the card never reaches it. */}
                 <Pressable
                     style={StyleSheet.absoluteFill}
