@@ -209,6 +209,7 @@ jest.mock('./src/core/storage/storage', () => ({
     saveWaterGlasses: jest.fn(() => Promise.resolve(true)),
     loadStepsDays: jest.fn(() => Promise.resolve({})),
     saveStepsDay: jest.fn(() => Promise.resolve(true)),
+    saveHealthSteps: jest.fn(() => Promise.resolve(0)),
     loadStepsGoal: jest.fn(() => Promise.resolve(8000)),
     saveStepsGoal: jest.fn(() => Promise.resolve(true)),
     loadStressLevels: jest.fn(() => Promise.resolve({})),
