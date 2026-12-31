@@ -11,6 +11,8 @@ import { readActivityHours, readDayType } from '@core/calculations/activityWeek'
 import type { DayActivity } from '@core/calculations/activityWeek';
 import type { CaffeineIntake } from '@core/calculations/caffeine';
 import { toLocalISODate } from '@core/utils/dates';
+import { readSleepDay, takeHealthSleep } from '@core/utils/sleep';
+import type { HealthSleepNight, SleepDay, SleepNight } from '@core/utils/sleep';
 import { readStepsDay, takeHealthSteps } from '@core/utils/steps';
 import type { HealthStepsDay, StepsDay } from '@core/utils/steps';
 import { readStressLevel } from '@core/utils/stress';
@@ -210,6 +212,46 @@ export const saveHealthSteps = async (totals: readonly HealthStepsDay[]): Promis
         if (!takeHealthSteps(allDays[date], steps)) continue;
         // Decided again on the day as it is when its turn comes.
         if (await changeDay(date, day => takeHealthSteps(day, steps) ?? {})) changed++;
+    }
+    return changed;
+};
+
+// ==================== SLEEP ====================
+
+/**
+ * What is known about some nights (#530), each under the day of waking up, kept in the days' tracking data.
+ * @param dates - The days, as 'YYYY-MM-DD'
+ * @returns The typed night and the one from Apple Health of each of those days
+ */
+export const loadSleepDays = async (dates: readonly ISODate[]): Promise<Partial<Record<ISODate, SleepDay>>> => {
+    // What is being saved counts already.
+    await lastChange;
+    const allDays = await loadAllDailyData();
+    return Object.fromEntries(dates.map(date => [date, readSleepDay(allDays[date])]));
+};
+
+/**
+ * Notes a night the user typed, which then counts before the one from Apple Health (ADR 0075).
+ * @param date - The day of waking up, as 'YYYY-MM-DD'
+ * @param night - The night, or null to take the typed one away again
+ * @returns Save result
+ */
+export const saveTypedSleep = (date: ISODate, night: SleepNight | null): Promise<boolean> =>
+    changeDay(date, { sleep: night ?? undefined });
+
+/**
+ * Takes over the nights from Apple Health that are new or changed, beside what the user typed. Other days are not
+ * written, so the sync sees no change there.
+ * @param nights - The nights with their days
+ * @returns How many days changed
+ */
+export const saveHealthSleep = async (nights: readonly HealthSleepNight[]): Promise<number> => {
+    await lastChange;
+    const allDays = await loadAllDailyData();
+    let changed = 0;
+    for (const { date, ...night } of nights) {
+        const changes = takeHealthSleep(allDays[date], night);
+        if (changes && await changeDay(date, { ...changes })) changed++;
     }
     return changed;
 };

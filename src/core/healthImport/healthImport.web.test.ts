@@ -1,10 +1,10 @@
 /**
  * @jest-environment jsdom
  */
-import { loadWeightDeletions, loadWeightHistory, saveHealthSteps, saveWeightEntry } from '@core/storage';
+import { loadWeightDeletions, loadWeightHistory, saveHealthSleep, saveHealthSteps, saveWeightEntry } from '@core/storage';
 import { getSyncSnapshot, subscribeSync } from '@core/sync';
 import type { SyncSnapshot, SyncStatus } from '@core/sync';
-import { createImportKey, importHealthSteps, importHealthWeights } from './healthImport.web';
+import { createImportKey, importHealthSleep, importHealthSteps, importHealthWeights } from './healthImport.web';
 
 jest.mock('@core/sync', () => ({ getSyncSnapshot: jest.fn(), subscribeSync: jest.fn(() => jest.fn()) }));
 
@@ -58,6 +58,16 @@ describe('healthImport (web)', () => {
         fetchMock.mockResolvedValue(respond(200, { days: [day, { date: '2026-12-27' }, null] }));
         expect(await importHealthSteps()).toBe(1);
         expect(saveHealthSteps).toHaveBeenCalledWith([day]);
+    });
+
+    it('takes over the nights, skipping nonsense (#530)', async () => {
+        syncIs('synced');
+        jest.mocked(saveHealthSleep).mockResolvedValue(1);
+        const night = { date: '2026-12-28', asleep: '23:10', awake: '06:50', minutes: 431 };
+        fetchMock.mockResolvedValue(respond(200, { nights: [night, { date: '2026-12-27', asleep: '23:10' }, null] }));
+        expect(await importHealthSleep()).toBe(1);
+        expect(fetchMock).toHaveBeenLastCalledWith('/api/imported-sleep', expect.anything());
+        expect(saveHealthSleep).toHaveBeenCalledWith([night]);
     });
 
     it('waits for the sync under way, so the day\'s other data is up to date first', async () => {

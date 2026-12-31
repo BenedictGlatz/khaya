@@ -16,6 +16,8 @@ import type { ServerEnv } from './env';
 import { HTTP, json, notConfigured } from './http';
 import { importKeyUser } from './importKeys';
 import { ensureSchema } from './schema';
+import { readList } from './shortcutBody';
+import type { ShortcutBodyError } from './shortcutBody';
 
 /** The most days one request may bring, and the most the app is given: it shows the last seven. */
 export const MAX_DAYS = 31;
@@ -23,20 +25,6 @@ export const MAX_DAYS = 31;
 // East of Greenwich the phone's day begins before the server's.
 const ALLOWED_FUTURE_MS = 24 * 60 * 60 * 1000;
 const EARLIEST_DAY = '2000-01-01';
-
-/** Why a body was refused, with the value that was sent, so the Shortcut shows what went wrong. */
-export interface StepsBodyError {
-    error: string;
-    received?: unknown;
-}
-
-// Shortcuts gives several values as a list, or as text with one on each line.
-const readList = (value: unknown): unknown[] => {
-    const items: unknown[] = Array.isArray(value) ? value : [value];
-    return items
-        .flatMap(item => (typeof item === 'string' ? item.split('\n').map(line => line.trim()) : [item]))
-        .filter(item => item !== undefined && item !== null && item !== '');
-};
 
 // A day's total: a number, or text such as "5234", "5.234 Schritte" or "5234,66". Unlike with the
 // weight, a separator before exactly three digits stands for the thousands.
@@ -63,7 +51,7 @@ const readDay = (value: unknown, now: number): string | null => {
  * @param now - The current time, in ms since 1970
  * @returns The days with their totals, or an error code saying what is wrong
  */
-export const parseStepsBody = (body: unknown, now: number): HealthStepsDay[] | StepsBodyError => {
+export const parseStepsBody = (body: unknown, now: number): HealthStepsDay[] | ShortcutBodyError => {
     if (typeof body !== 'object' || body === null || Array.isArray(body)) {
         return { error: 'body-not-an-object', received: body };
     }

@@ -148,7 +148,10 @@ Fuel's own: no copied layouts, icons, colours or brand elements.
 - ✅ The plan's days as keys, a rhythm that starts on a date, muscle colours at the exercises and an introduction to the first plan (#543,
   [ADR 0071](adr/0071-a-day-is-a-key-and-a-rhythm-starts-on-a-date.md)).
 - ✅ Steps on Start, with easy cycling as the other way to the goal (#542,
-  [ADR 0072](adr/0072-steps-with-cycling-in-their-place.md)). Taking them from Apple Health is still to come (#546).
+  [ADR 0072](adr/0072-steps-with-cycling-in-their-place.md)). Taking them from Apple Health followed (#546,
+  [ADR 0074](adr/0074-steps-from-apple-health-the-higher-number-counts.md)).
+- Sleep on Start, typed or from Apple Health, is there ([ADR 0075](adr/0075-sleep-typed-nights-before-apple-health.md)); the
+  longevity score that is to use it is still to come (#530).
 
 Done when: the owner is happy with the new look on the iPhone web app and Android, in light and
 dark mode.

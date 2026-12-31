@@ -107,7 +107,7 @@ Cloudflare connects it when the deploy lands (checked with the first deploy in #
 Hand the Database ID and the AUD tag to whoever wires up the server (#98). The database tables are
 created by the sync function itself on its first call.
 
-## 6. Weight and steps from Apple Health
+## 6. Weight, steps and sleep from Apple Health
 
 The scale app writes the weight to Apple Health; an iOS Shortcut sends it on to Fit Fuel
 ([ADR 0014](../adr/0014-weight-from-apple-health-through-a-shortcut.md)). Needs section 5 done.
@@ -159,7 +159,19 @@ same key; the login is already open for them (step 1).
 5. **Automation → + → App** → an app you open often → **Is Opened** (Wird geöffnet) → **Run Immediately**. Health is probably not
    readable while the iPhone is locked, so a fixed time at night is less reliable. *Still to be checked on an iPhone.*
 
-A lost or leaked key: create a new one (step 2) and paste it into both Shortcuts; the old one stops
+**The sleep** ([ADR 0075](../adr/0075-sleep-typed-nights-before-apple-health.md)) has a third Shortcut, again with the same key.
+
+1. Duplicate the one for the steps and name it `Schlaf an Khaya`.
+2. **Find Health Samples**: type **Sleep** (Schlaf), **Start Date is in the last 7 days**, **no grouping**, no limit.
+3. **Get Contents of URL**: the *Address for the sleep*, and in the **JSON** body, all of type **Text**
+   - `start`: the variable *Health Samples*, property **Start Date**, date format **ISO 8601** with the time
+   - `end`: the variable *Health Samples*, property **End Date** (Enddatum), in the same format
+   - `kind`: the variable *Health Samples*, property **Value** (Wert), such as REM or In Bed
+4. Run it once by hand: it should list the `nights` with `asleep`, `awake` and `minutes`; compare them with Health. An empty list
+   means that Health has only time in bed. `start-invalid` shows a time without the hours or without its offset (`+01:00`).
+5. Add it to the automation of the steps. *Still to be checked on an iPhone.*
+
+A lost or leaked key: create a new one (step 2) and paste it into all Shortcuts; the old one stops
 working at once.
 
 ## 7. Claude plans meals (M5)
