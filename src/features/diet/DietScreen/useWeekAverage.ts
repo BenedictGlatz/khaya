@@ -20,6 +20,8 @@ export interface WeekTotals {
     average: MacroTotals;
     /** Every planned meal of the week, for ticking the whole week off (#245). */
     meals: WeekMeal[];
+    /** Each day's plan, for the week's vitamins and minerals (#528). */
+    days: readonly DayMealPlan[];
 }
 
 // Every planned meal of some days, in day and slot order.
@@ -41,7 +43,7 @@ const mealsOf = (plans: readonly DayMealPlan[]): WeekMeal[] => {
  * @returns The average day's totals and the meals
  */
 export const useWeekAverage = (dates: readonly ISODate[], changeMarker: unknown): WeekTotals => {
-    const [totals, setTotals] = useState<WeekTotals>({ average: ZERO, meals: [] });
+    const [totals, setTotals] = useState<WeekTotals>({ average: ZERO, meals: [], days: [] });
     // The dependency is the week's dates as one string, since a new array arrives each render.
     const weekKey = dates.join(',');
 
@@ -49,7 +51,7 @@ export const useWeekAverage = (dates: readonly ISODate[], changeMarker: unknown)
         let isCurrent = true;
         const load = async (): Promise<void> => {
             const plans = await Promise.all(weekKey.split(',').map(date => getMealPlanForDate(date)));
-            if (isCurrent) setTotals({ average: averageWeekDay(plans.map(sumDay)), meals: mealsOf(plans) });
+            if (isCurrent) setTotals({ average: averageWeekDay(plans.map(sumDay)), meals: mealsOf(plans), days: plans });
         };
         load().catch(error => logger.error('Failed to load the week:', error));
         return () => {

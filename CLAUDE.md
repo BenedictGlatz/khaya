@@ -17,6 +17,8 @@ This project is developed AI-first: you start every session without memory, so t
 - **How work flows:** [`docs/guides/development-workflow.md`](docs/guides/development-workflow.md)
   (branch → push → PR → CI → squash merge → release tag). Testing by hand and automatically:
   [`docs/guides/testing.md`](docs/guides/testing.md).
+- **Who does the work:** agents, not the main session: code on Opus 5.6 medium, 2D and design drafts on high, 3D on
+  xhigh. See [Hand the work to an agent](#hand-the-work-to-an-agent) before you start.
 - **The big picture:** Mermaid diagrams in [`docs/architecture/`](docs/architecture/README.md).
 - **Why things are the way they are:** decision records in [`docs/adr/`](docs/adr/README.md). Read
   the index before proposing a structural change. Do not reverse an accepted ADR silently; propose a
@@ -101,7 +103,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **2250 tests across 381 suites, all passing.** A drop in that count means a test file
+Test baseline: **2327 tests across 388 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -124,8 +126,8 @@ It runs when the app opens, comes back to the front or gets the network back, ev
 for local changes, pulls at least every 30 s while the app is open, and on the sync button on Start. Screens never call it: `AppNavigator` starts it and mounts every screen afresh
 when it pulled data. The native app stays local-only (its `cloudSync.ts` does nothing). The only
 network calls allowed are those of `@core/sync` and `@core/healthImport` (web only: it pulls
-weigh-ins an iOS Shortcut sent from Apple Health,
-[ADR 0014](docs/adr/0014-weight-from-apple-health-through-a-shortcut.md)); both fail quietly offline.
+weigh-ins and steps iOS Shortcuts sent from Apple Health,
+[ADR 0014](docs/adr/0014-weight-from-apple-health-through-a-shortcut.md), [ADR 0074](docs/adr/0074-steps-from-apple-health-the-higher-number-counts.md)); both fail quietly offline.
 M5 lets Claude edit meal plans over MCP ([ADR 0002](docs/adr/0002-claude-through-subscription-via-mcp.md)),
 reading and writing the same records.
 
@@ -226,14 +228,14 @@ src/
                 MealArt/ DishImage/ DishAvatar/ AlertHost/ StartupOverlay/ BackButton/ MacroLine/ FormSection/ ArcGauge/ Chameleon/ ChameleonBadge/ DayChips/ Stepper/ EmptyState/ FilterChips/ MacroShareBar/ SheetEntry/ BottomSheet/ PageSheet/ FadeFooter/ SwipePages/
                 useLoadWhenShown/ useSelection/ useGoalProfile/ useUsualMeals/
                 SettingHint/ StudyNote/ Toggle/ ActivityHourRows/ useSettingInfo/
-                logTraining/ useAutoSave/ AutoSaveNote/ useSheetInsets/ useSheetMotion/ useAppResume/ useToday/ useReducedMotion/ useKeepAwake/
+                logTraining/ useAutoSave/ AutoSaveNote/ useSheetInsets/ useSheetMotion/ useKeyboardAvoidance/ useAppResume/ useToday/ useReducedMotion/ useKeepAwake/
                 icons/                                               -> @shared
   features/                                                          -> @features
     dashboard/  DashboardScreen/ TodayCard/ PhaseIndicator/
                 PhasePickerModal/ WeightHistory/ WeightChart/
                 WeightInputModal/ WeightField/ WeightLogScreen/ WeighInRow/ WeighInSheet/ BodyFatCalculator/
                 WaterCard/ WaterDrop/ CompactCards/ StressCard/ StressScale/ StressWeekSheet/ CaffeineCard/ CaffeineChart/ CaffeineSheet/ ActivityCard/ ActivitySheet/ StressDots/ TrainingCard/ TrainingToday/ SaunaCard/ SaunaSheet/ StepsCard/ StepsSheet/ Tile/ (what the small tiles are made of) SettingsButton/ SmartTargetNote/ ChameleonLick/ RefeedRow/
-    diet/       DietScreen/ WeekNavigator/ DayTabs/ PlanTargetCard/ MealSlotSection/
+    diet/       DietScreen/ WeekNavigator/ DayTabs/ PlanTargetCard/ MicronutrientSheet/ (vitamins and minerals, opened from that card) MealSlotSection/
                 PlannedMealRow/ DishPickerModal/ CalendarModal/ MonthCalendar/
                 PresetMenuModal/ PresetMenuHome/ SavePresetPage/ LoadPresetPage/
                 AddSnackSheet/ CreatePresetPage/ PresetDayChips/ DraftSlotSection/ PresetDialogModal/
@@ -245,7 +247,7 @@ src/
                 WorkoutScreen/ WorkoutProgress/ WorkoutExerciseRow/ WorkoutExerciseCard/ StretchCard/ TimerButton/ HoldTimerSheet/ RestTimer/ WorkoutDone/ ("Done!", mounted in `App.tsx`) ExerciseProgress/ WorkoutLogSheet/ TrainingCalendarScreen/
     cart/       CartScreen/ (the route `Shopping`)
     dishes/     DishesScreen/ AddDishModal/ DishGroupSection/ DishTile/ DishPictureField/ NewPicturesCard/
-    ingredients/ IngredientsScreen/ AddIngredientModal/ IngredientSectionCard/ IngredientRow/
+    ingredients/ IngredientsScreen/ AddIngredientModal/ MicronutrientFieldsCard/ IngredientSectionCard/ IngredientRow/
                 StockFilterTiles/ StoreSectionField/ StoreSectionPicker/
     profile/    WelcomeScreen/ ProfileSetupScreen/ TrainingExperienceField/
     settings/   SettingsScreen/ SettingsMenu/ ProfileHero/ WaterCardSettings/ SaunaCardSettings/ CaffeineCardSettings/ StepsCardSettings/ PlannedPhasesSection/ RefeedSection/
@@ -327,6 +329,10 @@ The one place with real domain logic, and fully unit-tested. The chain:
 
 A meal ticked off keeps its dish's name and nutrition of that moment (`eatenMeal.ts`, [ADR 0055](docs/adr/0055-eaten-meals-keep-what-they-were.md));
 anything that reads eaten meals goes by that record, never by the dish.
+
+Vitamins and minerals (`micronutrients.ts`, [ADR 0076](docs/adr/0076-vitamins-and-minerals-as-marked-estimates.md)) are values per 100 g of an
+ingredient, estimated by Claude over MCP or typed. A missing one is unknown, never 0. The nutrients, their reference amounts and upper
+limits, each with its source, are one list in `@core/constants/micronutrients.ts`; no figure goes in that was not read in its source.
 
 `normalizeProfileSettings()` is the defensive front door for anything read out of storage — every
 screen calls it rather than trusting stored settings, because profiles written by older versions
@@ -464,6 +470,38 @@ how-to is [`docs/guides/development-workflow.md`](docs/guides/development-workfl
    on `main`) and `Closes #<issue>` in the body, then `gh pr merge --squash --auto
    --delete-branch`. No approval is needed and none is asked for: pushing, opening the PR and
    enabling auto-merge are pre-authorized. If CI fails, fix it on the same branch.
+
+### Hand the work to an agent
+
+**Before you write code or draw anything, start an agent for it.** The main session plans, talks with the user and
+checks the result; it does not do this work itself, so the user can go on talking meanwhile. This holds for every
+design draft too, also a quick first one. Only small text edits (docs, this file) stay in the main session.
+
+Every agent runs on Opus 5.6. Set model and effort explicitly when starting it:
+
+| Work | Model | Effort |
+|---|---|---|
+| Code | Opus 5.6 | medium |
+| 2D: design drafts, screens, cards, icons, SVG drawings, dish pictures | Opus 5.6 | high |
+| 3D assets | Opus 5.6 | xhigh |
+
+#### Token budget
+
+Agents and the chat share one usage limit that starts afresh every five hours. The percentage is not visible from a
+session, so go by the tokens the agents report when they finish, and add them up:
+
+| | Until 2027-01-03 (limit doubled) | From 2027-01-04 |
+|---|---|---|
+| Budget per five hours | about 5 million | about 2.5 million |
+| 1 % | about 50,000 | about 25,000 |
+| Pause from (90 %) | 4.5 million | 2.25 million |
+
+- A round of design drafts (high) takes about 250,000 to 480,000 tokens. Watching a pull request's CI (medium) took 75,000.
+- Before starting an agent, add its expected tokens to the sum: start it only if it can finish below the pause line.
+- Run at most two agents at once, and prefer one good draft over many variants.
+- It is an estimate from two readings on a Pro plan (2026-12-28): about 725,000 agent tokens and a quiet chat took 12
+  points, rounded down here. A long chat takes its own share, which the agents' numbers leave out. Correct the table when a better reading comes in;
+  on another plan the numbers differ.
 
 ### Testing layout
 

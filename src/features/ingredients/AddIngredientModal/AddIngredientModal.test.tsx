@@ -60,6 +60,27 @@ describe('AddIngredientModal', () => {
         expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ name: 'Oats', pricePerPackage: 1.49 }));
     });
 
+    it('folds the vitamins and minerals away, marks estimates and saves a typed value as typed', async () => {
+        const onSave = jest.fn();
+        const lentils: Ingredient = {
+            id: 5, name: 'Lentils', gramsPerPackage: 500, gramsInStock: 0, caloriesPer100g: 350, proteinPer100g: 24, carbsPer100g: 50,
+            fatPer100g: 1, pricePerPackage: 2, pricePerKg: 4, storeSection: null, createdAt: '', updatedAt: '',
+            micronutrients: { iron: { amount: 6, origin: 'estimate' } },
+        };
+        const { getByTestId, queryByTestId, getByText, queryByText } = renderWithTheme(
+            <AddIngredientModal visible onClose={jest.fn()} onSave={onSave} initialData={lentils} isEditing />,
+        );
+        await settle();
+        expect(getByText('MicronutrientFieldsCard:filledWithEstimates')).toBeTruthy();
+        expect(queryByTestId('ingredient-iron')).toBeNull();
+        fireEvent.press(getByTestId('ingredient-micronutrients'));
+        expect(getByTestId('ingredient-iron').props.value).toBe('6');
+        expect(getByText('MicronutrientFieldsCard:estimated')).toBeTruthy();
+        fireEvent.changeText(getByTestId('ingredient-iron'), '7,5');
+        expect(queryByText('MicronutrientFieldsCard:estimated')).toBeNull();
+        await waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ micronutrients: { iron: { amount: 7.5, origin: 'typed' } } })));
+    });
+
     it('names the first invalid field instead of saving', async () => {
         const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
         const onSave = jest.fn();

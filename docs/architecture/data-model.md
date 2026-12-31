@@ -39,6 +39,7 @@ erDiagram
         real grams_per_package
         real grams_in_stock
         text store_section
+        text micronutrients_json "vitamins and minerals per 100 g, ADR 0076"
     }
     dishes {
         int id PK
@@ -92,12 +93,17 @@ grams per portion) and `oneOff` (`{ name, calories, protein, carbs, fat }`, no `
 preset keeps its meals the same way: a bare dish id for one plain portion, otherwise an object with
 `dishId`, `servingsEaten`, `tuning` or `oneOff`.
 
+An ingredient's `micronutrients_json` (`micronutrients` on the web and in the cloud) holds an `amount` per 100 g and its `origin`,
+`estimate` or `typed`, for each nutrient of `@core/constants/micronutrients` that is known. One that is missing is unknown, never 0
+([ADR 0076](../adr/0076-vitamins-and-minerals-as-marked-estimates.md)). An update that leaves the field out keeps what is stored.
+
 Tables with no relations: `weight_history` (with each weigh-in's `source`, typed in or Apple
 Health, and the day's body fat with where it came from, `body_fat` and `body_fat_source`,
 [ADR 0030](../adr/0030-body-fat-with-the-weigh-in-and-targets-from-fat-free-mass.md)), `weight_deletions` (the days whose weigh-in was deleted, so the Apple Health import does
 not bring it back, [ADR 0028](../adr/0028-weigh-ins-keep-their-source-and-deletions.md)), `daily_data` (a day's water glasses,
 stress level and caffeine, `waterGlasses`, `stressLevel` and `caffeineIntakes`, among its tracking data,
 the steps and the cycling beside them, `steps` and `cyclingMinutes`, [ADR 0072](../adr/0072-steps-with-cycling-in-their-place.md),
+and Apple Health's highest total taken over, `healthSteps`, [ADR 0074](../adr/0074-steps-from-apple-health-the-higher-number-counts.md),
 the sauna, `saunaDay` and `saunaSession`, [ADR 0044](../adr/0044-sauna-as-its-own-card.md),
 and what the user changed about its activity, `dayType` and `activityHours`, [ADR 0042](../adr/0042-todays-activity-and-the-water-goal.md)),
 `day_targets` (the targets each day had, [ADR 0058](../adr/0058-a-day-keeps-its-targets.md)),

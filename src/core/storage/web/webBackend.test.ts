@@ -344,3 +344,26 @@ describe('web dish totals after an ingredient change', () => {
         expect(dishes.find(entry => entry.name === 'Chili')?.totalCalories).toBe(2000);
     });
 });
+
+// The same steps as native/micronutrients.test.ts, so both backends behave alike.
+describe('web vitamins and minerals of an ingredient', () => {
+    const lentils: IngredientInput = {
+        name: 'Lentils', gramsPerPackage: 500, caloriesPer100g: 350, proteinPer100g: 24, carbsPer100g: 50, fatPer100g: 1, pricePerPackage: 2,
+    };
+
+    it('stores them, keeps them when an update leaves them out, and clears them with an empty set', async () => {
+        const saved = await saveIngredientToDB({ ...lentils, micronutrients: { iron: { amount: 6, origin: 'estimate' } } });
+        if (!saved.success) throw new Error('saving the ingredient failed');
+        const stored = async () => (await loadAllIngredientsFromDB()).find(entry => entry.id === saved.id)?.micronutrients;
+
+        await updateIngredientInDB(saved.id, { ...lentils, name: 'Red lentils' });
+        expect(await stored()).toEqual({ iron: { amount: 6, origin: 'estimate' } });
+        await updateIngredientInDB(saved.id, { ...lentils, micronutrients: {} });
+        expect(await stored()).toEqual({});
+    });
+
+    it('has none for an ingredient saved without', async () => {
+        await saveIngredientToDB(lentils);
+        expect((await loadAllIngredientsFromDB()).find(entry => entry.name === 'Lentils')?.micronutrients).toBeUndefined();
+    });
+});

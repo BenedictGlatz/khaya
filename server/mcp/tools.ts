@@ -3,7 +3,8 @@
  * Claude reads to choose one, the arguments they take (JSON Schema), and the
  * function that runs each.
  */
-import { MAX_PLAN_DAYS, getWeekPlan, listDishes, listIngredients } from './readTools';
+import { MAX_PLAN_DAYS, getWeekPlan, listDishes } from './readTools';
+import { LIST_INGREDIENTS, SET_MICRONUTRIENTS } from './micronutrientTools';
 import { MEAL_TOOLS } from './mealTools';
 import { CHECK_TOOLS } from './checkTools';
 import { MEAL_PREP_TOOLS } from './mealPrepTools';
@@ -84,15 +85,7 @@ export const TOOLS: readonly Tool[] = withTargetChecks([
         annotations: { readOnlyHint: true },
         run: listDishes,
     },
-    {
-        name: 'list_ingredients',
-        title: 'List ingredients',
-        description: 'Every ingredient the user has saved, with its id and what 100 g hold. Needed to add a dish; '
-            + 'check here before add_ingredient, so a food is not added twice.',
-        inputSchema: NO_ARGUMENTS,
-        annotations: { readOnlyHint: true },
-        run: listIngredients,
-    },
+    LIST_INGREDIENTS,
     {
         name: 'get_week_plan',
         title: 'Planned meals',
@@ -281,6 +274,7 @@ export const TOOLS: readonly Tool[] = withTargetChecks([
         annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
         run: updateIngredient,
     },
+    SET_MICRONUTRIENTS,
     {
         name: 'delete_ingredients',
         title: 'Delete ingredients',

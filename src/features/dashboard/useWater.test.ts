@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react-native';
-import { loadBodyWeight, loadWaterActivityOn, loadWaterGlasses, loadWaterGoal, loadWaterPerHour, saveWaterGlasses } from '@core/storage';
+import { loadBodyWeight, loadWaterActivityOn, loadWaterCardMode, loadWaterGlasses, loadWaterGoal, loadWaterPerHour, saveWaterGlasses } from '@core/storage';
 import { playChoice } from '@core/sound';
 import { useWater } from './useWater';
 
@@ -55,6 +55,18 @@ describe('useWater', () => {
         jest.mocked(loadWaterActivityOn).mockResolvedValueOnce(false);
         await act(() => result.current.reload());
         expect(result.current).toMatchObject({ goal: 8, activityExtra: 0 });
+    });
+
+    it('keeps the logged glasses while it only shows the goal (#527)', async () => {
+        jest.mocked(loadWaterGlasses).mockResolvedValue(3);
+        jest.mocked(loadWaterCardMode).mockResolvedValueOnce('show');
+        const { result } = renderHook(() => useWater(DATE));
+        await act(() => result.current.reload());
+        expect(result.current).toMatchObject({ mode: 'show', goal: 8 });
+        await act(() => result.current.reload());
+        expect(result.current).toMatchObject({ mode: 'track', glasses: 3 });
+        expect(saveWaterGlasses).not.toHaveBeenCalled();
+        jest.mocked(loadWaterGlasses).mockResolvedValue(0);
     });
 
     describe('filling up', () => {

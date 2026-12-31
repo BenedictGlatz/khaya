@@ -9,6 +9,7 @@ import { useTranslations } from '@i18n/useTranslations';
 import i18n from '@i18n/i18n';
 import { WATER_GLASS_ML } from '@core/constants';
 import { formatLitres } from '@core/utils/water';
+import type { WaterCardMode } from '@core/utils/water';
 import Card from '@shared/Card';
 import SectionHeader from '@shared/SectionHeader';
 import Button from '@shared/Button';
@@ -21,6 +22,8 @@ import strings from './WaterCard.i18n';
 
 /** Props of {@link WaterCard}. */
 export interface WaterCardProps {
+    /** `show` leaves out the drop and the buttons: only how much to drink today, and why more (#527). */
+    mode?: WaterCardMode;
     /** The glasses drunk today. */
     glasses: number;
     /** While the card fills up or empties: where to and how long, so the water moves there in one go. */
@@ -47,17 +50,38 @@ const DROP_WIDTH = 100;
  * Start's optional water card (#257): a drop that fills with each glass, the litres drunk against
  * the goal, and buttons for one glass more or back. Tapping the drop drinks a glass too, and
  * holding it or the button fills up to the goal (#368); holding the minus empties it (#386).
+ * Set to only show, it says how much to drink today and nothing on it logs a glass (#527).
  * @param props - Component props, see {@link WaterCardProps}
  * @returns The card
  */
 const WaterCard = ({
-    glasses, run = null, goal, activityExtra = 0, saunaExtra = 0, onAddGlass, onRemoveGlass, onFillUp, onEmpty, onChangeGoal,
+    mode = 'track', glasses, run = null, goal, activityExtra = 0, saunaExtra = 0, onAddGlass, onRemoveGlass, onFillUp, onEmpty, onChangeGoal,
 }: WaterCardProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     const styles = createStyles(colors);
     const reached = glasses >= goal;
     const litres = (count: number): string => formatLitres(count, i18n.language);
+    // What raised today's goal, the same in both modes.
+    const extras = (
+        <>
+            {activityExtra > 0 ? <Text style={styles.note} testID="water-activity">{t('activity', { litres: litres(activityExtra) })}</Text> : null}
+            {saunaExtra > 0 ? <Text style={styles.note} testID="water-sauna">{t('sauna', { litres: litres(saunaExtra) })}</Text> : null}
+        </>
+    );
+
+    if (mode === 'show') {
+        return (
+            <View testID="water-card">
+                <SectionHeader title={t('title')} actionLabel={t('changeGoal')} onAction={onChangeGoal} actionTestID="water-change-goal" />
+                <Card style={styles.figures}>
+                    <Text style={styles.litres} testID="water-litres">{t('litres', { litres: litres(goal) })}</Text>
+                    <Text style={styles.goal}>{t('toDrink')}</Text>
+                    {extras}
+                </Card>
+            </View>
+        );
+    }
 
     return (
         <View testID="water-card">
@@ -86,8 +110,7 @@ const WaterCard = ({
                     <View style={styles.figures}>
                         <Text style={styles.litres} testID="water-litres">{t('litres', { litres: litres(glasses) })}</Text>
                         <Text style={styles.goal}>{t('ofGoal', { litres: litres(goal) })}</Text>
-                        {activityExtra > 0 ? <Text style={styles.note} testID="water-activity">{t('activity', { litres: litres(activityExtra) })}</Text> : null}
-                        {saunaExtra > 0 ? <Text style={styles.note} testID="water-sauna">{t('sauna', { litres: litres(saunaExtra) })}</Text> : null}
+                        {extras}
                         <Text style={[styles.note, reached ? styles.noteReached : null]} testID="water-note">
                             {reached ? t('reached') : t('progress', { glasses, goal, ml: WATER_GLASS_ML })}
                         </Text>
