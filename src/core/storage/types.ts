@@ -13,6 +13,7 @@ import type {
 import type { Ingredient, IngredientInput, StockUpdate } from './ingredientTypes';
 
 import type { TrainingStorage } from './trainingStorage';
+import type { TreeStorage } from './treeStorage';
 
 export type { MealTuning, OneOffMeal, PresetMeal, PresetMealDetails } from '@core/calculations';
 
@@ -298,7 +299,7 @@ export type DataEntryChanges = Record<string, string | null>;
 // ==================== THE CONTRACT ====================
 
 /** Everything a platform backend must provide. The api/ layer calls only these. */
-export interface StorageBackend extends TrainingStorage {
+export interface StorageBackend extends TrainingStorage, TreeStorage {
     initDatabase: () => Promise<unknown>;
 
     saveUserProfileToDB: (profileData: UserProfileInput) => Promise<boolean>;

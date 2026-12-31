@@ -35,12 +35,18 @@ flowchart TB
 ## The tree
 
 `TreeScene` shows one tree at a height ([ADR 0078](../adr/0078-the-tree-is-drawn-in-the-page-and-its-height-is-centimetres.md)).
-The page around it owns the state; storing it is the next step of #563.
+The page `Tree` around it adds the state up from the stored records
+([ADR 0080](../adr/0080-the-tree-is-the-sum-of-its-waterings.md)) and lets the user choose a seed first.
 
 ```mermaid
 flowchart LR
-    page["Page<br/>seed, height in cm,<br/>waiting points"] -- "props" --> scene["TreeScene"]
-    scene -- "onWater(points)" --> page
+    score["Score of the day (#564)"] -. "savePointsOfDay(date, points)" .-> records[("Plantings, waterings<br/>by day and device,<br/>points by day")]
+    records -- "treeOf(): the sum" --> page["Tree page<br/>seed, height in cm,<br/>waiting points"]
+    page -- "plantSeed, waterTree" --> records
+    records <-- "sync" --> cloud["Other devices"]
+    page -- "no seed yet" --> choice["SeedChoice"]
+    page -- "props" --> scene["TreeScene"]
+    scene -- "onWater(points),<br/>onShown(height)" --> page
     scene -- "web" --> web["TreeScene.web<br/>loads when opened"]
     scene -- "Android, native iOS" --> native["Picture of the stage,<br/>grows and fades softly"]
     web --> engine["engine/<br/>clock, layers, canvas, SVG"]

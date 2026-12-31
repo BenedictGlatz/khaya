@@ -1,5 +1,5 @@
 /**
- * Brings two changes of one day's tracking data together (ADR 0080).
+ * Brings two changes of one day's tracking data together (ADR 0081).
  *
  * A day is one record for all its cards, so a glass of water noted on the phone and a coffee Claude
  * logged meanwhile change the same record. Here "newer wins" would drop one of them. What both sides

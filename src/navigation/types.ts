@@ -39,6 +39,8 @@ export type RootStackParamList = {
     WeeklySets: undefined;
     /** The shopping list of the coming days (#514); opened from the pantry. */
     Shopping: undefined;
+    /** The tree, or the choice of its seed (ADR 0080). Nothing leads there yet, see treePage.tsx. */
+    Tree: undefined;
     /** The workout under way (ADR 0054); started from a training day. */
     Workout: undefined;
 };

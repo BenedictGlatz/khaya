@@ -3,7 +3,7 @@ import type { TreeSeed } from '@core/tree';
 import type { LayerName, Point, StageData } from '../data/treeData.types';
 import type { Grid, TreeFields } from './contour';
 import { contourPath } from './contour';
-import type { Placement, SceneFrame } from './layout';
+import type { Placement } from './layout';
 import { clamp, easeOut, mix } from './maths';
 import type { PictureUrl } from './treePictures';
 
@@ -53,7 +53,9 @@ export interface StageViewParts {
     stage: number;
     data: StageData;
     fields: TreeFields;
-    frame: SceneFrame;
+    /** The whole scene, also what lies below the room the stage was placed in. */
+    width: number;
+    height: number;
     placement: Placement;
     urlOf: PictureUrl;
     /** Plane and rocket keep below this line on the right, where the water drop is. */
@@ -81,7 +83,7 @@ const layerElement = (parent: HTMLElement): HTMLElement => {
  * @returns The stage's view
  */
 export const buildStageView = (parts: StageViewParts, backParent: HTMLElement, frontParent: HTMLElement): StageView => {
-    const { seed, stage, data, fields, frame, placement, urlOf } = parts;
+    const { seed, stage, data, fields, width, height, placement, urlOf } = parts;
     const { scale } = placement;
     const toX = (x: number): number => placement.x + x * scale;
     const toY = (y: number): number => placement.y + y * scale;
@@ -125,6 +127,15 @@ export const buildStageView = (parts: StageViewParts, backParent: HTMLElement, f
     for (const layer of BACK_BEFORE_RINGS) place(layer, back);
     placeRings(0);
     for (const layer of BACK_AFTER_RINGS) place(layer, back);
+    // On a high screen the ground goes on below its picture.
+    const { land } = layers;
+    land?.addEventListener('load', () => {
+        const bottom = (places.land?.[1] ?? 0) + ((data.boxes.land?.[2] ?? 0) * scale * land.naturalHeight) / land.naturalWidth;
+        if (bottom >= height) return;
+        const ground = document.createElement('div');
+        ground.className = 'tree-ground';
+        land.before(ground);
+    });
     place('tree', front);
     for (const copy of GLOW_COPIES) place('glow', front, copy);
     place('clouds', front);
@@ -134,7 +145,7 @@ export const buildStageView = (parts: StageViewParts, backParent: HTMLElement, f
     // Plane and rocket make room for the water drop.
     const craftPlace = places.craft;
     const craftWidth = (data.boxes.craft?.[2] ?? 0) * scale;
-    if (layers.craft && craftPlace && craftPlace[1] < parts.dropBottom && craftPlace[0] + craftWidth > frame.width - DROP_SPACE) {
+    if (layers.craft && craftPlace && craftPlace[1] < parts.dropBottom && craftPlace[0] + craftWidth > width - DROP_SPACE) {
         craftPlace[1] = parts.dropBottom;
         layers.craft.style.top = `${parts.dropBottom}px`;
     }
@@ -143,13 +154,13 @@ export const buildStageView = (parts: StageViewParts, backParent: HTMLElement, f
     if (layers.tree) layers.tree.style.willChange = 'transform';
     const mainLight = data.lights[0] ?? [0, 0, 0, 0];
     return {
-        seed, stage, data, scale, width: frame.width, height: frame.height, foot, toX, toY, layers, places, back, front, rings, fields,
+        seed, stage, data, scale, width, height, foot, toX, toY, layers, places, back, front, rings, fields,
         glowGrid: { x: toX(fields.x) - glowLeft, y: toY(fields.y) - glowTop, cell: fields.cell * scale, columns: fields.columns, rows: fields.rows },
         light: [toX(mainLight[0]), toY(mainLight[1])],
         // On a seed the water lands on the ground above it, else beside the trunk.
         landing: {
             y: stage === 1 ? toY(SEED_GROUND) : foot[1] + 6 * scale * (stage > 5 ? 2 : 1),
-            spread: stage === 1 ? 60 * scale : Math.min(frame.width * 0.3, (stage > 5 ? 190 : 100) * scale),
+            spread: stage === 1 ? 60 * scale : Math.min(width * 0.3, (stage > 5 ? 190 : 100) * scale),
         },
         size: 1,
     };

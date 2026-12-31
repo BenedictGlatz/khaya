@@ -24,7 +24,9 @@ const logger = createLogger('TreeScene');
  * @param props - Component props, see {@link TreeSceneProps}
  * @returns The scene
  */
-export default function TreeScene({ seed, heightCm, todayCm, waitingPoints, onWater, ref }: TreeSceneProps): ReactElement {
+export default function TreeScene({
+    seed, heightCm, todayCm, waitingPoints, onWater, shownCm = heightCm, onShown, bottomSpace, headerLeft, ref,
+}: TreeSceneProps): ReactElement {
     const { t } = useTranslations(strings);
     const texts = useSceneTexts(seed);
     const isCalm = useReducedMotion();
@@ -33,13 +35,20 @@ export default function TreeScene({ seed, heightCm, todayCm, waitingPoints, onWa
     const [attempt, setAttempt] = useState(0);
     const [hasFailed, setHasFailed] = useState(false);
     // What the engine starts with once it is loaded, whatever changed meanwhile.
-    const latest = useRef({ heightCm, todayCm, waitingPoints, isCalm, onWater });
+    const latest = useRef({ state: { heightCm, todayCm, waitingPoints }, shownCm, isCalm, onWater, onShown });
 
     useEffect(() => {
-        latest.current = { heightCm, todayCm, waitingPoints, isCalm, onWater };
-        engine.current?.setState({ heightCm, todayCm, waitingPoints });
+        latest.current = { ...latest.current, onWater, onShown };
+    }, [onWater, onShown]);
+    useEffect(() => {
+        const state = { heightCm, todayCm, waitingPoints };
+        latest.current = { ...latest.current, state, shownCm };
+        engine.current?.setState(state, shownCm);
+    }, [heightCm, todayCm, waitingPoints, shownCm]);
+    useEffect(() => {
+        latest.current = { ...latest.current, isCalm };
         engine.current?.setCalm(isCalm);
-    }, [heightCm, todayCm, waitingPoints, isCalm, onWater]);
+    }, [isCalm]);
 
     useEffect(() => {
         let isMounted = true;
@@ -48,10 +57,11 @@ export default function TreeScene({ seed, heightCm, todayCm, waitingPoints, onWa
                 // On the web a View is an element of the page.
                 const element = container.current as unknown as HTMLElement | null;
                 if (!isMounted || !element) return;
-                const { isCalm: calm, onWater: _onWater, ...state } = latest.current;
                 engine.current = createTreeEngine(element, {
-                    seed, data: tree.data, fileUrl: (stage, layer) => pictureUrl(tree, stage, layer), texts, state, isCalm: calm,
+                    seed, data: tree.data, fileUrl: (stage, layer) => pictureUrl(tree, stage, layer), texts, bottomSpace, headerLeft,
+                    state: latest.current.state, shownCm: latest.current.shownCm, isCalm: latest.current.isCalm,
                     onWater: (points) => latest.current.onWater(points),
+                    onShown: (height) => latest.current.onShown?.(height),
                 });
             })
             .catch((error: unknown) => {
@@ -63,7 +73,7 @@ export default function TreeScene({ seed, heightCm, todayCm, waitingPoints, onWa
             engine.current?.destroy();
             engine.current = null;
         };
-    }, [seed, texts, attempt]);
+    }, [seed, texts, attempt, bottomSpace, headerLeft]);
 
     useImperativeHandle(ref, () => ({ water: () => engine.current?.tap() }), []);
 

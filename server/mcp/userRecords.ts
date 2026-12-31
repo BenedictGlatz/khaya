@@ -168,7 +168,7 @@ const MAX_CHANGE_TRIES = 5;
 
 /**
  * Changes one record on the basis of what it holds, and works the change out again when a device
- * pushed another version in between, so that nothing logged meanwhile is lost (ADR 0080).
+ * pushed another version in between, so that nothing logged meanwhile is lost (ADR 0081).
  * @param context - Who is asking
  * @param key - The entry's key
  * @param part - The part of the entry

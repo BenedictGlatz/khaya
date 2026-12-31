@@ -72,12 +72,17 @@ const buildDrop = (parent: HTMLElement): { level: SVGGElement; gleam: SVGPathEle
  * Builds the scene's elements.
  * @param container - The element to fill
  * @param seed - The tree, for its colours
+ * @param margins - Where something else stands
+ * @param margins.bottomSpace - Kept free at the bottom, the safe area included; 0 keeps only that free
+ * @param margins.headerLeft - Where the texts at the top begin from the left
  * @returns The elements
  */
-export const buildHost = (container: HTMLElement, seed: TreeSeed): SceneHost => {
+export const buildHost = (container: HTMLElement, seed: TreeSeed, margins: { bottomSpace?: number; headerLeft?: number } = {}): SceneHost => {
     addSceneStyles();
     const root = element('div', 'tree-scene', container);
     applySceneColors(root, seed);
+    if (margins.bottomSpace) root.style.setProperty('--tree-bottom', `${margins.bottomSpace}px`);
+    if (margins.headerLeft) root.style.setProperty('--tree-left', `${margins.headerLeft}px`);
     // Without a class these four hold the layers of a stage; each of those lies over the whole scene.
     const back = element('div', '', root);
     const cover = element('div', 'tree-cover', root);

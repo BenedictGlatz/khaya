@@ -1,6 +1,6 @@
 /**
  * Logging on Start's cards (#560): one narrow tool per card, and one that takes a single entry back.
- * Each changes only its own fields of the day, on the day as it is at that moment (ADR 0080), and none
+ * Each changes only its own fields of the day, on the day as it is at that moment (ADR 0081), and none
  * replaces what Apple Health measured.
  */
 import { ACTIVITY_NAMES, CAFFEINE_DRINKS, DAY_TYPES, readActivityHours, readCaffeineIntakes, readDayType, withDayHours, withDayType } from '@core/calculations';

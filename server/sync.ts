@@ -163,7 +163,7 @@ export const readRecord = (db: D1Database, user: string, key: string, part: stri
         .first<StoredRecord>();
 
 /**
- * Stores one record only if it is still the version it was worked out from (ADR 0080), so what a
+ * Stores one record only if it is still the version it was worked out from (ADR 0081), so what a
  * device pushed in between is never written over.
  * @param db - The D1 database
  * @param user - The signed-in user

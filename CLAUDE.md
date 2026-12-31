@@ -84,7 +84,7 @@ component documents its props once, on its exported `<Name>Props` interface, and
 
 `npm run lint` covers `src/`, `server/`, `functions/`, `e2e-web/` and the entry files `App.tsx`, `index.ts` and `playwright.config.ts`. The config files
 (`babel.config.js`, `metro.config.js`, `jest.setup*.js`) and the plain-Node tool scripts
-`scripts/e2e.js`, `scripts/serve-web.js`, `scripts/build-web-test.js` and `scripts/tree/exportTree.js` are the only JavaScript left, and are not linted.
+`scripts/e2e.js`, `scripts/serve-web.js`, `scripts/build-web-test.js` and `scripts/tree/*.js` are the only JavaScript left, and are not linted.
 
 **The lint is clean, and `npm run lint` keeps it so:** it runs with `--max-warnings 0`, so a single
 warning fails it, the pre-push hook and CI. A warning that is genuinely wrong for one spot is
@@ -103,7 +103,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **2611 tests across 404 suites, all passing.** A drop in that count means a test file
+Test baseline: **2672 tests across 413 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -122,7 +122,7 @@ login (M4, [ADR 0013](docs/adr/0013-every-users-data-in-the-cloud-local-first.md
 `@core/sync`: it splits the stored web entries into records (one per ingredient, dish, preset, day of
 the meal plan, …), finds local changes by comparing with a shadow copy of the last synced state, and
 pulls then pushes through `GET`/`POST /api/sync` ([ADR 0016](docs/adr/0016-sync-records-of-the-web-storage.md)).
-The newer version of a record wins; only a day's tracking data is merged field by field (`mergeDay.ts`, [ADR 0080](docs/adr/0080-a-day-changed-on-two-sides-is-merged.md)).
+The newer version of a record wins; only a day's tracking data is merged field by field (`mergeDay.ts`, [ADR 0081](docs/adr/0081-a-day-changed-on-two-sides-is-merged.md)).
 It runs when the app opens, comes back to the front or gets the network back, every 10 s looks
 for local changes, pulls at least every 30 s while the app is open, and on the sync button on Start. Screens never call it: `AppNavigator` starts it and mounts every screen afresh
 when it pulled data. The native app stays local-only (its `cloudSync.ts` does nothing). The only
@@ -175,7 +175,7 @@ props with `RootScreenProps<'Diet'>`.
 src/core/storage/
   storage.ts             the only API the app calls  ->  import from '@core/storage'
      ↓ imports './database'
-  database.native.ts     iOS + Android — expo-sqlite, 18 tables
+  database.native.ts     iOS + Android — expo-sqlite, 21 tables
   database.web.ts        web — IndexedDB, key-value, through entryStore.web.ts (ADR 0056)
   types.ts               the contract: domain types + the StorageBackend interface
   database.d.ts          what './database' means to TypeScript: exactly StorageBackend
@@ -202,9 +202,9 @@ ingredients by joining `meal_plans → dishes → dish_ingredients → ingredien
 the same API over key-value blobs. A query that is one line of SQL on native can be a full
 load-and-filter on web.
 
-The 18 tables: `user_profile`, `user_activities`, `weight_history`, `weight_deletions`, `daily_data`, `day_targets`, `ingredients`,
+The 21 tables: `user_profile`, `user_activities`, `weight_history`, `weight_deletions`, `daily_data`, `day_targets`, `ingredients`,
 `dishes`, `dish_ingredients`, `meal_plans`, `meal_plan_tuning`, `week_presets`, `week_preset_days`, `dynamic_slots`,
-`app_settings`, `training_splits`, `exercises` and `workouts` (one JSON text by id, [ADR 0049](docs/adr/0049-training-plans-and-sets-per-muscle.md), [ADR 0054](docs/adr/0054-workouts-are-logged-on-their-own.md)), plus indexes. Schema changes go in the `CREATE TABLE IF NOT EXISTS` block, and
+`app_settings`, `training_splits`, `exercises`, `workouts`, `tree_plantings`, `tree_waterings` and `tree_points` ([ADR 0080](docs/adr/0080-the-tree-is-the-sum-of-its-waterings.md)) (one JSON text by id, [ADR 0049](docs/adr/0049-training-plans-and-sets-per-muscle.md), [ADR 0054](docs/adr/0054-workouts-are-logged-on-their-own.md)), plus indexes. Schema changes go in the `CREATE TABLE IF NOT EXISTS` block, and
 column additions to existing tables go through an `ensure*Schema()` migration helper (see
 `ensureUserProfileSchema` / `ensureIngredientSchema`) which reads `PRAGMA table_info` and adds what
 is missing. Those run on every open, so an old database upgrades itself.
@@ -251,7 +251,7 @@ src/
     ingredients/ IngredientsScreen/ AddIngredientModal/ MicronutrientFieldsCard/ IngredientSectionCard/ IngredientRow/
                 StockFilterTiles/ StoreSectionField/ StoreSectionPicker/
     profile/    WelcomeScreen/ ProfileSetupScreen/ TrainingExperienceField/
-    tree/       TreeScene/ (one tree at a height; web and native differ, ADR 0078) engine/ (draws it on the web, plain DOM without React; loaded when opened) data/ and pictures/ (generated by `scripts/tree/exportTree.js`) TreeLab/ (`/#tree-lab`, only in the build of `npm run test:web`)
+    tree/       TreeScene/ (one tree at a height; web and native differ, ADR 0078) engine/ (draws it on the web, plain DOM without React; loaded when opened) data/ and pictures/ (generated by `scripts/tree/exportTree.js`) SeedChoice/ TreeScreen/ (the route `Tree`: the seed choice, then the tree; ADR 0080) TreeLab/ (`/#tree-lab` and the page at `/#tree-page`, only in the build of `npm run test:web`, see `navigation/treePage.tsx`)
     settings/   SettingsScreen/ SettingsMenu/ ProfileHero/ WaterCardSettings/ SaunaCardSettings/ CaffeineCardSettings/ StepsCardSettings/ PlannedPhasesSection/ RefeedSection/
   navigation/  theme/  i18n/
 ```

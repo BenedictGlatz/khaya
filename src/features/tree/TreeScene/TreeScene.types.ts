@@ -26,5 +26,16 @@ export interface TreeSceneProps {
      * `cmFromPoints(points)` to the height and takes the points away; the scene shows both already.
      */
     onWater: (points: number) => void;
+    /**
+     * The height the user has seen, by default the height itself. A higher tree starts there and grows
+     * to its height by itself after a moment, so that nothing happens unseen.
+     */
+    shownCm?: number;
+    /** Called whenever the tree has come to rest at a height, with everything before it seen. */
+    onShown?: (heightCm: number) => void;
+    /** Kept free at the bottom for a bar over the scene, the safe area included. */
+    bottomSpace?: number;
+    /** Where the texts at the top begin from the left, for a button before them. */
+    headerLeft?: number;
     ref?: Ref<TreeSceneHandle>;
 }

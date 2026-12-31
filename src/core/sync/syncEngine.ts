@@ -7,7 +7,7 @@
  * - A record that differs from the shadow copy (the state at the last sync)
  *   is a local change, dated when a run first noticed it.
  * - Pulled records replace local ones unless the local change is newer. A day's tracking data is
- *   merged instead when both sides changed it (ADR 0080, `mergeDay.ts`).
+ *   merged instead when both sides changed it (ADR 0081, `mergeDay.ts`).
  * - Pushed records replace the server's unless the server's is newer; then
  *   the server's comes back and replaces the local one.
  * - First sync with an account: an empty account receives the device's data;

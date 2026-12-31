@@ -1,4 +1,4 @@
-# 0080. A day changed on two sides is merged, and Claude logs without writing over anything
+# 0081. A day changed on two sides is merged, and Claude logs without writing over anything
 
 - **Status:** Accepted
 - **Date:** 2026-12-31
