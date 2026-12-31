@@ -1,5 +1,7 @@
 import { getDatabase } from './connection';
 import { createLogger } from '@core/logger';
+import { readMicronutrients } from '@core/calculations';
+import type { Micronutrients } from '@core/calculations';
 import type { Ingredient, IngredientInput, SaveResult } from '../types';
 
 const logger = createLogger('DB:ingredients');
@@ -17,9 +19,20 @@ interface IngredientRow {
     price_per_package: number;
     price_per_kg: number;
     store_section: string | null;
+    micronutrients_json: string | null;
     created_at: string;
     updated_at: string;
 }
+
+// The stored vitamins and minerals; text that is no JSON counts as none.
+const parseMicronutrients = (json: string): Micronutrients => {
+    try {
+        return readMicronutrients(JSON.parse(json));
+    } catch (error) {
+        logger.warn('Unreadable micronutrients:', error);
+        return {};
+    }
+};
 
 /**
  * Map an `ingredients` row to the app's camelCase shape.
@@ -38,6 +51,7 @@ const toIngredient = (row: IngredientRow): Ingredient => ({
     pricePerPackage: row.price_per_package,
     pricePerKg: row.price_per_kg,
     storeSection: row.store_section || null,
+    ...(row.micronutrients_json ? { micronutrients: parseMicronutrients(row.micronutrients_json) } : {}),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
 });
@@ -58,12 +72,13 @@ export const saveIngredientToDB = async (ingredient: IngredientInput): Promise<S
         const result = await database.runAsync(
             `INSERT INTO ingredients (name, grams_per_package, grams_in_stock, calories_per_100g,
                 protein_per_100g, carbs_per_100g, fat_per_100g, price_per_package, price_per_kg,
-                store_section, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                store_section, micronutrients_json, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [ingredient.name, ingredient.gramsPerPackage, ingredient.gramsInStock || 0,
                 ingredient.caloriesPer100g, ingredient.proteinPer100g, ingredient.carbsPer100g,
                 ingredient.fatPer100g, ingredient.pricePerPackage, pricePerKg,
                 ingredient.storeSection || null,
+                ingredient.micronutrients ? JSON.stringify(ingredient.micronutrients) : null,
                 new Date().toISOString(), new Date().toISOString()],
         );
         return { success: true, id: result.lastInsertRowId };
@@ -117,14 +132,17 @@ export const updateIngredientInDB = async (id: number, ingredient: IngredientInp
         const pricePerKg = ingredient.pricePerPackage / (ingredient.gramsPerPackage / 1000);
 
         await database.runAsync(
+            // Values that were not passed stay as they are, as on the web.
             `UPDATE ingredients SET name = ?, grams_per_package = ?, grams_in_stock = ?,
                 calories_per_100g = ?, protein_per_100g = ?, carbs_per_100g = ?, fat_per_100g = ?,
-                price_per_package = ?, price_per_kg = ?, store_section = ?, updated_at = ?
+                price_per_package = ?, price_per_kg = ?, store_section = ?,
+                micronutrients_json = COALESCE(?, micronutrients_json), updated_at = ?
              WHERE id = ?`,
             [ingredient.name, ingredient.gramsPerPackage, ingredient.gramsInStock || 0,
                 ingredient.caloriesPer100g, ingredient.proteinPer100g, ingredient.carbsPer100g,
                 ingredient.fatPer100g, ingredient.pricePerPackage, pricePerKg,
                 ingredient.storeSection || null,
+                ingredient.micronutrients ? JSON.stringify(ingredient.micronutrients) : null,
                 new Date().toISOString(), id],
         );
         return true;

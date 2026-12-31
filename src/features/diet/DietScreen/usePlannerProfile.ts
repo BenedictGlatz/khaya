@@ -2,8 +2,8 @@ import { useCallback, useState } from 'react';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { loadUserProfile, getLatestWeight, loadAllDishes, loadAllIngredients, loadWeightHistory, loadDayActivities, loadDayTargets, loadRhythmDays } from '@core/storage';
 import type { Dish, ISODate, Ingredient, UserProfile } from '@core/storage/types';
-import { FALLBACK_TARGETS, activeRefeedDays, currentBodyFat, dailyTargets, normalizeProfileSettings } from '@core/calculations';
-import type { DailyTargets, DayActivity, KeptTargets } from '@core/calculations';
+import { FALLBACK_TARGETS, activeRefeedDays, calculateAge, currentBodyFat, dailyTargets, normalizeProfileSettings } from '@core/calculations';
+import type { DailyTargets, DayActivity, KeptTargets, ReferencePerson } from '@core/calculations';
 import type { RhythmDays } from '@core/training';
 import { createLogger } from '@core/logger';
 import { DEFAULT_WEEK_START_DAY, toLocalISODate, toWeekStartDay } from '@core/utils/dates';
@@ -24,6 +24,8 @@ export interface PlannerProfile {
     dishes: Dish[];
     /** Every ingredient, for tuning a planned dish. */
     ingredients: Ingredient[];
+    /** Sex and age, which the reference amounts of vitamins and minerals go by (#528). */
+    person: ReferencePerson;
 }
 
 interface LoadedProfile {
@@ -82,5 +84,7 @@ export const usePlannerProfile = (): PlannerProfile => {
         calorieToleranceOn: date => settings.rangeLimiters[keptOn(date)?.phase ?? settings.goalPhase],
         dishes,
         ingredients,
+        // An unreadable birthday gives the age 0, which means unknown here.
+        person: { gender: profile?.gender ?? null, age: calculateAge(profile?.birthday) || null },
     };
 };

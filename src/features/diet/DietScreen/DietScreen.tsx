@@ -25,6 +25,7 @@ import PortionSliderModal from '@features/diet/PortionSliderModal';
 import OneOffMealModal from '@features/diet/OneOffMealModal';
 import CalendarModal from '@features/diet/CalendarModal';
 import AddSnackSheet from '@features/diet/AddSnackSheet';
+import MicronutrientSheet from '@features/diet/MicronutrientSheet';
 import PresetMenuModal from '@features/diet/PresetMenuModal';
 import { LayersIcon } from '@features/diet/DietIcons';
 import ScreenHeader from '@shared/ScreenHeader';
@@ -44,7 +45,7 @@ import strings from './DietScreen.i18n';
 import TopFade from '@shared/TopFade';
 
 /** Which dialog is open, if any. */
-type OpenDialog = 'calendar' | 'presets' | 'addSnack' | null;
+type OpenDialog = 'calendar' | 'presets' | 'addSnack' | 'micronutrients' | null;
 
 /**
  * The meal planner: a week of days, the selected day's meals by slot, and the
@@ -68,7 +69,7 @@ const DietScreen = (): ReactElement => {
     // Whether the target card sums up the selected day or the week.
     const [targetView, setTargetView] = useState<PlanTargetView>('day');
 
-    const { weekStartDay, targetsOn, refeedDays, calorieToleranceOn, dishes, ingredients } = usePlannerProfile();
+    const { weekStartDay, targetsOn, refeedDays, calorieToleranceOn, dishes, ingredients, person } = usePlannerProfile();
     const plannerWeek = usePlannerWeek(weekStartDay);
     const { week, selectedDate } = plannerWeek;
     const day = useDayPlan(selectedDate);
@@ -188,6 +189,7 @@ const DietScreen = (): ReactElement => {
                         calorieTolerance={calorieToleranceOn(selectedDate)}
                         eaten={isWeekView ? weekState : dayState}
                         onToggleEaten={isWeekView ? handleWeekCheck : () => { void day.setDayEaten(dayState !== 'all'); }}
+                        onOpenMicronutrients={() => setOpenDialog('micronutrients')}
                     />
                     <View {...drag.panHandlers}>
                         {slots.map((slot, index) => (
@@ -281,6 +283,15 @@ const DietScreen = (): ReactElement => {
                     setOpenDialog(null);
                     void day.addSnack(dates);
                 }}
+                onClose={() => setOpenDialog(null)}
+            />
+            <MicronutrientSheet
+                visible={openDialog === 'micronutrients'}
+                week={weekTotals.days}
+                day={day.plan}
+                dishes={dishes}
+                ingredients={ingredients}
+                person={person}
                 onClose={() => setOpenDialog(null)}
             />
             <PresetMenuModal
