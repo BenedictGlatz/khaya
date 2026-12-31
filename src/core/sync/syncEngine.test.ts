@@ -177,3 +177,63 @@ describe('noticeLocalChanges', () => {
     });
 });
 
+
+// A day is one record for all its cards, so two changes of it are merged (ADR 0081).
+describe('a day changed on both sides', () => {
+    const DAILY = '@fit_fuel_daily_data';
+    const DAY = '2026-12-30';
+    const dayOn = (device: FakeDevice): unknown => JSON.parse(device.entries[DAILY] ?? '{}')[DAY];
+    const setDay = (device: FakeDevice, day: unknown): void => { device.entries[DAILY] = JSON.stringify({ [DAY]: day }); };
+    // Claude, or another device, writes straight to the account.
+    const writeToAccount = (day: unknown, updatedAt: number): Promise<unknown> => server.push([{ key: DAILY, part: DAY, value: JSON.stringify(day), updatedAt }]);
+    const inAccount = (): unknown => JSON.parse(server.records.get(`${server.user}|${DAILY}|${DAY}`)?.value ?? 'null');
+
+    beforeEach(async () => {
+        setDay(phone, { waterGlasses: 3 });
+        await phone.sync();
+    });
+
+    it.each([['older', -500], ['newer', 5000]])('keeps the phone\'s glass and the account\'s %s entry', async (_name, offset) => {
+        setDay(phone, { waterGlasses: 4 });
+        phone.clock += 1000;
+        await noticeLocalChanges(phone.deps());
+        await writeToAccount({ waterGlasses: 3, stressLevel: 5 }, phone.clock + offset);
+        expect(await phone.sync()).toMatchObject({ status: 'synced', changedLocally: true });
+        expect(dayOn(phone)).toEqual({ waterGlasses: 4, stressLevel: 5 });
+        expect(inAccount()).toEqual({ waterGlasses: 4, stressLevel: 5 });
+        expect(phone.state.pending).toEqual({});
+        // Nothing is counted again by the next runs.
+        await phone.sync();
+        await phone.sync();
+        expect(dayOn(phone)).toEqual({ waterGlasses: 4, stressLevel: 5 });
+    });
+
+    it('keeps both when the account changes between the pull and the push', async () => {
+        setDay(phone, { waterGlasses: 4 });
+        phone.clock += 1000;
+        await runSync(phone.deps({
+            push: async records => {
+                if (server.pushes === 1) await writeToAccount({ waterGlasses: 5 }, phone.clock + 5000);
+                return server.push(records);
+            },
+        }));
+        expect(dayOn(phone)).toEqual({ waterGlasses: 6 });
+        await phone.sync();
+        expect(inAccount()).toEqual({ waterGlasses: 6 });
+        expect(dayOn(phone)).toEqual({ waterGlasses: 6 });
+    });
+
+    it('keeps a glass noted while the sync waited for the network', async () => {
+        await writeToAccount({ waterGlasses: 3, stressLevel: 5 }, phone.clock + 100);
+        phone.clock += 1000;
+        await runSync(phone.deps({
+            pull: async since => {
+                setDay(phone, { waterGlasses: 4 });
+                return server.pull(since);
+            },
+        }));
+        expect(dayOn(phone)).toEqual({ waterGlasses: 4, stressLevel: 5 });
+        await phone.sync();
+        expect(inAccount()).toEqual({ waterGlasses: 4, stressLevel: 5 });
+    });
+});

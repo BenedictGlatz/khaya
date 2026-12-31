@@ -202,3 +202,36 @@ export const carryOverHours = (hours: ActivityHours, before: ActivityHours, afte
  */
 export const sameActivityHours = (one: ActivityHours, other: ActivityHours): boolean =>
     ACTIVITY_NAMES.every(name => Math.abs(one[name] - other[name]) <= HOURS_TOLERANCE);
+
+/**
+ * A day made another kind of day. What was entered on top of the old kind is kept, and whatever is as
+ * the profile has it is not remembered, so that it goes on following the profile.
+ * @param profile - The stored profile
+ * @param planned - The day as planned, without what the user changed
+ * @param current - What the user changed about it so far
+ * @param chosen - The new kind, or null for the planned one
+ * @returns What to store about the day
+ */
+export const withDayType = (profile: UserProfile, planned: TargetDay, current: DayActivity, chosen: DayType | null): DayActivity => {
+    const week = activeActivityWeek(profile);
+    const plannedType = dayTypeOn(week, planned);
+    const next = chosen ?? plannedType;
+    const before = activityHoursFor(profile, { date: planned.date, type: dayTypeOn(week, { ...planned, ...current }) });
+    const after = activityHoursFor(profile, { date: planned.date, type: next });
+    const carried = current.hours && before && after ? carryOverHours(current.hours, before, after) : null;
+    return { type: next === plannedType ? null : next, hours: carried && after && !sameActivityHours(carried, after) ? carried : null };
+};
+
+/**
+ * A day with hours of its own; hours that are those of its kind are not remembered.
+ * @param profile - The stored profile
+ * @param planned - The day as planned, without what the user changed
+ * @param current - What the user changed about it so far
+ * @param hours - The day's hours, 24 in all
+ * @returns What to store about the day
+ */
+export const withDayHours = (profile: UserProfile, planned: TargetDay, current: DayActivity, hours: ActivityHours): DayActivity => {
+    const type = dayTypeOn(activeActivityWeek(profile), { ...planned, ...current });
+    const usual = activityHoursFor(profile, { date: planned.date, type });
+    return { type: current.type ?? null, hours: usual && sameActivityHours(hours, usual) ? null : hours };
+};

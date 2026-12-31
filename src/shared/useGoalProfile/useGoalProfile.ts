@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { loadUserProfile, getLatestWeight, loadWeightHistory, saveUserProfile, loadDayActivities, loadRhythmDays, saveDayActivity } from '@core/storage';
 import type { ISODate, UserProfile } from '@core/storage/types';
 import {
-    DEFAULT_GOAL_PHASE, activeRefeedDays, addRefeed, activeActivityWeek, activityHoursFor, carryOverHours, dayTypeOn, sameActivityHours, currentBodyFat, datePlannedPhases, weightPlanLine, normalizePlannedPhases, phasePaces, startPlannedPhase, dailyTargets, normalizeProfileSettings, normalizeSmartTracker, resetTrackerChange,
+    DEFAULT_GOAL_PHASE, activeRefeedDays, addRefeed, activeActivityWeek, activityHoursFor, dayTypeOn, withDayHours, withDayType, sameActivityHours, currentBodyFat, datePlannedPhases, weightPlanLine, normalizePlannedPhases, phasePaces, startPlannedPhase, dailyTargets, normalizeProfileSettings, normalizeSmartTracker, resetTrackerChange,
 } from '@core/calculations';
 import { fromLocalISODate, toLocalISODate } from '@core/utils/dates';
 import type { ActivityHours, DailyTargets, DayActivity, DayType, ForecastPoint, GoalPhase, RefeedPlan, WeighInPoint } from '@core/calculations';
@@ -191,21 +191,14 @@ export const useGoalProfile = (): GoalProfile => {
         const plannedType = dayTypeOn(activityWeek, asPlanned);
         const type = dayTypeOn(activityWeek, today);
         const plannedHours = activityHoursFor(profile, asPlanned);
-        const hoursOf = (kind: DayType): ActivityHours => activityHoursFor(profile, { date: today.date, type: kind }) ?? hours;
-        const ownHours = (next: ActivityHours, kind: DayType): ActivityHours | null => (sameActivityHours(next, hoursOf(kind)) ? null : next);
         return {
             hours,
             chosenType: dayActivity.type ?? null,
             type: activityWeek ? type : null,
             changed: type !== plannedType || (plannedHours !== null && !sameActivityHours(hours, plannedHours)),
             calorieChange: targets.calories - dailyTargets(profile, weight, phase, bodyFat, asPlanned).calories,
-            // Whatever is as the profile has it needs no remembering, so it goes on following the profile.
-            setType: chosen => {
-                const next = chosen ?? plannedType;
-                const carried = dayActivity.hours ? ownHours(carryOverHours(dayActivity.hours, hoursOf(type), hoursOf(next)), next) : null;
-                changeActivity({ type: next === plannedType ? null : next, hours: carried });
-            },
-            setHours: next => changeActivity({ type: dayActivity.type, hours: ownHours(next, type) }),
+            setType: chosen => changeActivity(withDayType(profile, asPlanned, dayActivity, chosen)),
+            setHours: next => changeActivity(withDayHours(profile, asPlanned, dayActivity, next)),
             reset: () => changeActivity({}),
         };
     };

@@ -6,7 +6,8 @@
  * The rules:
  * - A record that differs from the shadow copy (the state at the last sync)
  *   is a local change, dated when a run first noticed it.
- * - Pulled records replace local ones unless the local change is newer.
+ * - Pulled records replace local ones unless the local change is newer. A day's tracking data is
+ *   merged instead when both sides changed it (ADR 0081, `mergeDay.ts`).
  * - Pushed records replace the server's unless the server's is newer; then
  *   the server's comes back and replaces the local one.
  * - First sync with an account: an empty account receives the device's data;
@@ -14,6 +15,7 @@
  *   (`needs-decision` until then) if the device has data of its own.
  */
 import { changedRecordIds, entriesToRecords, recordId, recordsToEntries, splitRecordId } from './records';
+import { mergeRecord } from './mergeDay';
 import type { ApiResult, PullPage, PushAnswer } from './syncApi';
 import type { SyncState } from './syncState';
 import type { RemoteRecord, SyncOutcome } from './syncTypes';
@@ -105,7 +107,8 @@ const batches = (records: RemoteRecord[]): RemoteRecord[][] => {
 
 /**
  * Takes the account's records, unless the device's own change of a record is
- * newer. Updates `current`, `shadow` and `state` in place.
+ * newer; a day both sides changed is merged and stays pending, so the account
+ * gets the merged one. Updates `current`, `shadow` and `state` in place.
  * @param remote - The account's records
  * @param current - The device's records, updated in place
  * @param shadow - The records as last synced, updated in place
@@ -122,7 +125,21 @@ const applyRemote = (
     for (const record of remote) {
         const id = recordId(record.key, record.part);
         const localChange = state.pending[id];
-        if (localChange !== undefined && localChange > record.updatedAt) continue;
+        const isLocalNewer = localChange !== undefined && localChange > record.updatedAt;
+        const merged = localChange !== undefined && record.value !== null
+            ? mergeRecord(record.key, { base: shadow.get(id), local: current.get(id), remote: record.value }, isLocalNewer)
+            : null;
+        if (merged !== null && record.value !== null && merged !== record.value) {
+            shadow.set(id, record.value);
+            // Newer than the account's version, which already is part of it.
+            state.pending[id] = Math.max(localChange ?? 0, record.updatedAt + 1);
+            if (current.get(id) !== merged) {
+                current.set(id, merged);
+                changes.set(id, merged);
+            }
+            continue;
+        }
+        if (merged === null && isLocalNewer) continue;
 
         if (record.value === null) {
             shadow.delete(id);
@@ -146,20 +163,33 @@ const applyRemote = (
  * Writes pulled changes to the device. The entries are read again first and
  * only the pulled records laid over them, so an edit saved while the sync
  * waited for the network is kept (it is noticed and pushed by the next run).
+ * One made meanwhile to a pulled day is merged into it.
  * @param deps - Storage access
  * @param changes - Record id → new text, or null for a removed record
+ * @param before - The device's records as this run knows them, updated in place
  * @returns False when the storage failed
  */
-const writeChanges = async (deps: SyncDeps, changes: ReadonlyMap<string, string | null>): Promise<boolean> => {
+const writeChanges = async (
+    deps: SyncDeps, changes: ReadonlyMap<string, string | null>, before: Map<string, string>,
+): Promise<boolean> => {
     if (changes.size === 0) return true;
     const fresh = await deps.readEntries();
     if (!fresh) return false;
     const records = entriesToRecords(fresh);
     const touched = new Set<string>();
     for (const [id, value] of changes) {
-        if (value === null) records.delete(id);
-        else records.set(id, value);
-        touched.add(splitRecordId(id).key);
+        const { key } = splitRecordId(id);
+        const stored = records.get(id);
+        const isEditedMeanwhile = stored !== undefined && stored !== before.get(id);
+        if (value === null) {
+            records.delete(id);
+            before.delete(id);
+        } else {
+            const merged = isEditedMeanwhile ? mergeRecord(key, { base: before.get(id), local: stored, remote: value }, true) : null;
+            records.set(id, merged ?? value);
+            before.set(id, value);
+        }
+        touched.add(key);
     }
     return deps.writeEntries(recordsToEntries(records, touched));
 };
@@ -190,6 +220,8 @@ export const runSync = async (deps: SyncDeps, options: { replaceDeviceData?: boo
     const entries = await deps.readEntries();
     if (!entries) return { status: 'failed' };
     const current = entriesToRecords(entries);
+    // What the device's storage holds as far as this run knows, to find edits made while it runs.
+    const onDevice = new Map(current);
     const shadow = await deps.loadShadow();
     const state = await deps.loadState();
     notice(current, shadow, state, deps.now());
@@ -232,7 +264,7 @@ export const runSync = async (deps: SyncDeps, options: { replaceDeviceData?: boo
         state.user = user;
     } else {
         const changes = applyRemote(remote, current, shadow, state);
-        if (!(await writeChanges(deps, changes))) return { status: 'failed' };
+        if (!(await writeChanges(deps, changes, onDevice))) return { status: 'failed' };
         changedLocally = changes.size > 0;
     }
     state.cursor = cursor;
@@ -247,15 +279,18 @@ export const runSync = async (deps: SyncDeps, options: { replaceDeviceData?: boo
     for (const batch of batches(toPush)) {
         const answer = await deps.push(batch);
         if (!answer.ok) return { status: answer.problem };
+        // One the server refused stays a change of the device until its newer version is taken below.
+        const refused = new Set(answer.value.rejected.map(record => recordId(record.key, record.part)));
         for (const record of batch) {
             const id = recordId(record.key, record.part);
+            if (refused.has(id)) continue;
             if (record.value === null) shadow.delete(id);
             else shadow.set(id, record.value);
             delete state.pending[id];
         }
         // The server kept a newer version of some: take those.
         const changes = applyRemote(answer.value.rejected, current, shadow, state);
-        if (!(await writeChanges(deps, changes))) return { status: 'failed' };
+        if (!(await writeChanges(deps, changes, onDevice))) return { status: 'failed' };
         if (changes.size > 0) changedLocally = true;
         await deps.saveShadow(shadow);
         await deps.saveState(state);
