@@ -142,6 +142,49 @@ export const pushRecords = async (db: D1Database, user: string, records: SyncRec
     return results;
 };
 
+/** A record as the server has it, with what a careful change of it goes by. */
+export interface StoredRecord {
+    value: string | null;
+    updatedAt: number;
+    seq: number;
+}
+
+/**
+ * One stored record.
+ * @param db - The D1 database
+ * @param user - The signed-in user
+ * @param key - The entry's key
+ * @param part - The part of the entry
+ * @returns The record, also a removed one, or null when there never was one
+ */
+export const readRecord = (db: D1Database, user: string, key: string, part: string): Promise<StoredRecord | null> =>
+    db.prepare('SELECT value, updated_at AS updatedAt, seq FROM sync_records WHERE user = ? AND data_key = ? AND part = ?')
+        .bind(user, key, part)
+        .first<StoredRecord>();
+
+/**
+ * Stores one record only if it is still the version it was worked out from (ADR 0080), so what a
+ * device pushed in between is never written over.
+ * @param db - The D1 database
+ * @param user - The signed-in user
+ * @param record - The new version
+ * @param before - The version it was worked out from, or null when there was none
+ * @returns False when the record changed meanwhile; nothing is stored then
+ */
+export const replaceRecord = async (db: D1Database, user: string, record: SyncRecordIn, before: StoredRecord | null): Promise<boolean> => {
+    // A batch is one transaction: no device can pull past the new seq before the record is there.
+    const [, written] = await db.batch([
+        db.prepare('INSERT INTO sync_counters (user, seq) VALUES (?1, 1) ON CONFLICT (user) DO UPDATE SET seq = seq + 1 RETURNING seq').bind(user),
+        db.prepare(`INSERT INTO sync_records (user, data_key, part, value, updated_at, seq)
+            SELECT ?1, ?2, ?3, ?4, ?5, seq FROM sync_counters WHERE user = ?1
+            ON CONFLICT (user, data_key, part) DO UPDATE SET
+                value = excluded.value, updated_at = excluded.updated_at, seq = excluded.seq
+            WHERE sync_records.seq = ?6
+            RETURNING seq`).bind(user, record.key, record.part, record.value, record.updatedAt, before?.seq ?? null),
+    ]);
+    return (written?.results.length ?? 0) > 0;
+};
+
 /**
  * The checks every call on the user's records starts with (/api/sync, /api/mcp):
  * set up, and signed in.

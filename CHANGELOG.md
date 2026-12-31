@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude can tell how a day is going in one call: targets, what was eaten and is planned, the training and the cards you keep on Start. It can also look back over what you logged on several days (#560).
+- Claude can log water, caffeine, sauna, stress, steps with cycling, activity and sleep for you, and take a single entry back. Steps and nights from Apple Health stay as measured (#560).
 - Sugar and fibre: an ingredient can hold both per 100 g, next to its macros, and so can a one-off meal. Leave empty what you don't know: it counts as unknown and not as 0. Claude can estimate them; estimates are marked, and what you typed stays (#567).
 - Planner: a tap on the calories or macros now shows sugar and fibre above the vitamins and minerals. Sugar stands against an upper limit, 90 g at 2,000 kcal, which follows your calorie target; fibre against a minimum of 30 g. The app says when meals have no value yet. A meal ticked off keeps its sugar and fibre (#567).
 - Claude sees sugar and fibre of dishes, planned meals and days, and can set them for ingredients and one-off meals (#567).
@@ -291,6 +293,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Sync: something logged on Start on the phone is no longer lost when the same day was changed on another device or by Claude in the meantime. Both changes count now, and glasses of water add up (#560).
 - Settings, Apple Health: a long address no longer pushes its copy button out of the card (#546).
 - Android: the keyboard no longer covers sheets and dialogs with text fields, such as the one that names a week preset or enters a one-off meal (#522).
 - Training: the back muscle on the figure has a clean shape, without the small spikes at the spine, and no longer covers the shoulders (#549).
