@@ -1,9 +1,10 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React, { useContext } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, KeyboardAvoidingView, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { useTheme } from '@theme/ThemeContext';
+import { useKeyboardAvoidance } from '@shared/useKeyboardAvoidance';
 import { useSheetMotion } from '@shared/useSheetMotion';
 import type { ThemeColors } from '@theme/colors';
 import { CARD_EDGE_WIDTH, CARD_RADIUS } from '@theme/surfaces';
@@ -24,7 +25,7 @@ export interface BottomSheetProps {
     /** Called by the back button and a tap on the dimmed page above. */
     onClose: () => void;
     children: ReactNode;
-    /** Lifts the sheet above the keyboard (iOS), for one with text fields. */
+    /** Lifts the sheet above the keyboard (iOS and Android), for one with text fields. */
     avoidKeyboard?: boolean;
     /** Whether a tap on the dimmed page closes it. Off for a form whose typing a stray tap would lose. */
     dismissOnBackdrop?: boolean;
@@ -49,13 +50,13 @@ const BottomSheet = ({ visible, onClose, children, avoidKeyboard = false, dismis
     // Read through the context, which is null outside a SafeAreaProvider (tests).
     const insets = useContext(SafeAreaInsetsContext);
     const bottomPadding = Math.max(MIN_BOTTOM_PADDING, insets?.bottom ?? 0);
-    const keyboardBehavior = avoidKeyboard && Platform.OS === 'ios' ? 'padding' : undefined;
+    const keyboardAvoidance = useKeyboardAvoidance(avoidKeyboard);
     const motion = useSheetMotion(onClose, { visible });
 
     return (
         <Modal visible={motion.mounted} transparent animationType="none" onRequestClose={onClose}>
             <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, motion.backdropStyle]} />
-            <KeyboardAvoidingView style={styles.overlay} behavior={keyboardBehavior}>
+            <KeyboardAvoidingView style={styles.overlay} {...keyboardAvoidance}>
                 <Pressable style={StyleSheet.absoluteFill} onPress={dismissOnBackdrop ? onClose : undefined} accessible={false} testID={testID ? `${testID}-backdrop` : undefined} />
                 <Animated.View
                     style={[styles.sheet, isTall ? styles.tall : { paddingBottom: bottomPadding }, motion.style]}

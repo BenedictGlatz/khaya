@@ -1,6 +1,6 @@
 import { loadAllDailyDataFromDB, saveDailyDataToDB } from '../database';
 import {
-    addCaffeineIntake, loadCaffeineIntakes, loadSaunaDay, loadSaunaSession, loadStepsDays, loadStressLevels, loadWaterGlasses, removeCaffeineIntake, saveSaunaDay, saveSaunaSession, saveStepsDay, saveStressLevel, saveWaterGlasses,
+    addCaffeineIntake, loadCaffeineIntakes, loadSaunaDay, loadSaunaSession, loadStepsDays, loadStressLevels, loadWaterGlasses, removeCaffeineIntake, saveSaunaDay, saveSaunaSession, saveHealthSteps, saveStepsDay, saveStressLevel, saveWaterGlasses,
 } from './dailyData';
 
 jest.mock('../database', () => ({
@@ -32,6 +32,28 @@ describe('steps per day (#542)', () => {
         expect(await loadStepsDays(['2026-12-20', '2026-12-21'])).toEqual({ '2026-12-20': { steps: 5200, cyclingMinutes: 20 }, '2026-12-21': { steps: 0, cyclingMinutes: 0 } });
         await saveStepsDay('2026-12-20', { steps: 6100, cyclingMinutes: 0 });
         expect(saveDailyDataToDB).toHaveBeenLastCalledWith('2026-12-20', { waterGlasses: 3, steps: 6100 });
+    });
+
+    it('take over Apple Health\'s totals, keep the cycling, and leave a corrected day and days without news unwritten (#546)', async () => {
+        const days: Record<string, Record<string, unknown>> = {
+            '2026-12-20': { waterGlasses: 3, steps: 3000, cyclingMinutes: 20 },
+            '2026-12-21': { steps: 9000, healthSteps: 9000 },
+        };
+        jest.mocked(loadAllDailyDataFromDB).mockImplementation(async () => ({ ...days }));
+        jest.mocked(saveDailyDataToDB).mockImplementation(async (date, data) => {
+            days[date] = data;
+            return true;
+        });
+        jest.mocked(saveDailyDataToDB).mockClear();
+        const totals = [{ date: '2026-12-20', steps: 5200 }, { date: '2026-12-21', steps: 9000 }];
+        expect(await saveHealthSteps(totals)).toBe(1);
+        expect(days['2026-12-20']).toEqual({ waterGlasses: 3, steps: 5200, healthSteps: 5200, cyclingMinutes: 20 });
+        // Lowered by hand, the number stays although the server sends the same total again.
+        await saveStepsDay('2026-12-20', { steps: 4000, cyclingMinutes: 20 });
+        jest.mocked(saveDailyDataToDB).mockClear();
+        expect(await saveHealthSteps(totals)).toBe(0);
+        expect(saveDailyDataToDB).not.toHaveBeenCalled();
+        expect(await loadStepsDays(['2026-12-20'])).toEqual({ '2026-12-20': { steps: 4000, cyclingMinutes: 20 } });
     });
 });
 

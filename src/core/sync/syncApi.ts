@@ -1,6 +1,6 @@
 /**
  * The two calls to the sync server (`server/sync.ts`): pull a page of the
- * account's changed records, push the device's changes. Besides the weight
+ * account's changed records, push the device's changes. Besides the health
  * import, the app's only network calls (ADR 0013). They never throw; a
  * failed call says why.
  */

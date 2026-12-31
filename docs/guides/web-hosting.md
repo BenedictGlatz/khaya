@@ -107,7 +107,7 @@ Cloudflare connects it when the deploy lands (checked with the first deploy in #
 Hand the Database ID and the AUD tag to whoever wires up the server (#98). The database tables are
 created by the sync function itself on its first call.
 
-## 6. Weight from Apple Health
+## 6. Weight and steps from Apple Health
 
 The scale app writes the weight to Apple Health; an iOS Shortcut sends it on to Fit Fuel
 ([ADR 0014](../adr/0014-weight-from-apple-health-through-a-shortcut.md)). Needs section 5 done.
@@ -120,8 +120,8 @@ The scale app writes the weight to Apple Health; an iOS Shortcut sends it on to 
    - Save. The endpoint itself refuses every request without a valid import key.
    Check: `curl -i -X POST https://fit-fuel-mobile.pages.dev/api/shortcut/weight` answers `401`
    (not `302`).
-2. **Create the key** (each user). In the web app: **Settings → Cloud & Apple Health → Create key
-   for the Shortcut**. Keep the page open; the key is shown only now.
+2. **Create the key** (each user). In the web app: **Settings → Cloud & Apple Health → Create
+   key**. Keep the page open; the key is shown only now.
 3. **Build the Shortcut** (each user, on the iPhone). Shortcuts app (English names, German in brackets):
    1. **+** → name it `Gewicht an Fit Fuel`.
    2. **Wait** (Warten) 5 seconds: some scale apps write to Health a few seconds late.
@@ -129,7 +129,7 @@ The scale app writes the weight to Apple Health; an iOS Shortcut sends it on to 
       Date** (Startdatum), **Latest First** (Neueste zuerst), limit **1**.
    4. Optional, for a scale that measures body fat: a second **Find Health Samples**: type **Body
       Fat Percentage** (Körperfettanteil), sorted and limited as above.
-   5. **Get Contents of URL** (Inhalte von URL abrufen): URL = the *Address* from Settings; method
+   5. **Get Contents of URL** (Inhalte von URL abrufen): URL = the *Address for the weight* from Settings; method
       **POST**; header `Authorization` = `Bearer ` followed by the key (one space after Bearer);
       request body **JSON** with
       - `kg`, type **Number**: the variable *Health Samples*, property **Value** (Wert)
@@ -145,7 +145,21 @@ The scale app writes the weight to Apple Health; an iOS Shortcut sends it on to 
    **Is Closed** (Wird geschlossen), not Is Opened → **Run Immediately** (Sofort ausführen) →
    the Shortcut from step 3. "Closed" includes leaving the app for the home screen or another app.
 
-A lost or leaked key: create a new one (step 2) and paste it into the Shortcut; the old one stops
+**The steps** ([ADR 0074](../adr/0074-steps-from-apple-health-the-higher-number-counts.md)) have a Shortcut of their own, with the
+same key; the login is already open for them (step 1).
+
+1. **+** → name it `Schritte an Khaya`.
+2. **Find Health Samples** (Health-Samples suchen): type **Steps** (Schritte), **Start Date** (Startdatum) **is in the last 7 days**,
+   **Group by** (Gruppieren nach) **Day** (Tag), no limit. Seven days, so that the steps after the last run of a day still arrive.
+3. **Get Contents of URL** as above, but with the *Address for the steps*, and in the **JSON** body
+   - `steps`, type **Text**: the variable *Health Samples*, property **Value** (Wert)
+   - `date`, type **Text**: the variable *Health Samples*, property **Start Date**, date format **ISO 8601**
+4. Run it once by hand: it should end with `"stored":true` and list the days with their totals; compare them with Health. The
+   error `day-sent-twice` or `too-many-days` means that the samples are not grouped by day.
+5. **Automation → + → App** → an app you open often → **Is Opened** (Wird geöffnet) → **Run Immediately**. Health is probably not
+   readable while the iPhone is locked, so a fixed time at night is less reliable. *Still to be checked on an iPhone.*
+
+A lost or leaked key: create a new one (step 2) and paste it into both Shortcuts; the old one stops
 working at once.
 
 ## 7. Claude plans meals (M5)

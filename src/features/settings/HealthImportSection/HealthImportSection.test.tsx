@@ -7,6 +7,7 @@ import HealthImportSection from './HealthImportSection';
 
 jest.mock('@core/healthImport', () => ({
     createImportKey: jest.fn(),
+    SHORTCUT_STEPS_PATH: '/api/shortcut/steps',
     SHORTCUT_WEIGHT_PATH: '/api/shortcut/weight',
 }));
 jest.mock('@core/share', () => ({ copyText: jest.fn().mockResolvedValue(true) }));
@@ -34,6 +35,14 @@ describe('HealthImportSection', () => {
         fireEvent.press(getByTestId('health-import-copy-address'));
         expect(await findByLabelText('HealthImportSection:copied')).toBeTruthy();
         expect(copyText).toHaveBeenCalledWith('https://app.example/api/shortcut/weight');
+    });
+
+    it('shows the address for the steps and how to set up their Shortcut (#546)', async () => {
+        const { getByTestId, getByText, findByLabelText } = renderSection();
+        fireEvent.press(getByTestId('health-import-copy-steps-address'));
+        expect(await findByLabelText('HealthImportSection:copied')).toBeTruthy();
+        expect(copyText).toHaveBeenCalledWith('https://app.example/api/shortcut/steps');
+        expect(getByText('4. HealthImportSection:stepsSetup4')).toBeTruthy();
     });
 
     it('says when the database is not set up yet', async () => {

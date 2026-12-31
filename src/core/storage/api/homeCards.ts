@@ -8,7 +8,8 @@ import { normalizeHomeCards } from '@core/utils/homeCards';
 import { normalizeUsualSauna } from '@core/utils/sauna';
 import type { SaunaSession } from '@core/utils/sauna';
 import { normalizeStepsGoal } from '@core/utils/steps';
-import { clampGlassesPerHour, clampWaterGoal } from '@core/utils/water';
+import { clampGlassesPerHour, clampWaterGoal, normalizeWaterCardMode } from '@core/utils/water';
+import type { WaterCardMode } from '@core/utils/water';
 import { readWeekdays } from '@core/utils/weekdays';
 import type { HomeCards } from '@core/utils/homeCards';
 
@@ -16,6 +17,7 @@ const logger = createLogger('Storage:homeCards');
 
 // All synced as '@fit_fuel_setting_…' on the web, so every device shows the same Start.
 const HOME_CARDS_SETTING_KEY = 'home_cards';
+const WATER_MODE_SETTING_KEY = 'water_card_mode';
 const WATER_GOAL_SETTING_KEY = 'water_goal_glasses';
 const WATER_ACTIVITY_SETTING_KEY = 'water_activity';
 const WATER_PER_HOUR_SETTING_KEY = 'water_per_strenuous_hour';
@@ -54,6 +56,35 @@ export const saveHomeCards = async (cards: HomeCards): Promise<boolean> => {
         return await saveAppSettingToDB(HOME_CARDS_SETTING_KEY, cards);
     } catch (error) {
         logger.error('Error saving the cards of Start:', error);
+        return false;
+    }
+};
+
+/**
+ * Load whether the water card counts glasses or only shows how much to drink (#527).
+ * @returns The mode, counting until set
+ */
+export const loadWaterCardMode = async (): Promise<WaterCardMode> => {
+    try {
+        await ensureDbInitialized();
+        return normalizeWaterCardMode(await loadAppSettingFromDB<unknown>(WATER_MODE_SETTING_KEY));
+    } catch (error) {
+        logger.error('Error loading what the water card does:', error);
+        return normalizeWaterCardMode(null);
+    }
+};
+
+/**
+ * Save whether the water card counts glasses or only shows how much to drink.
+ * @param mode - The mode
+ * @returns Success status
+ */
+export const saveWaterCardMode = async (mode: WaterCardMode): Promise<boolean> => {
+    try {
+        await ensureDbInitialized();
+        return await saveAppSettingToDB(WATER_MODE_SETTING_KEY, mode);
+    } catch (error) {
+        logger.error('Error saving what the water card does:', error);
         return false;
     }
 };

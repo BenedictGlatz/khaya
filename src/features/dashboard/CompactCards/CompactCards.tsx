@@ -14,6 +14,7 @@ import activityStrings from '@features/dashboard/ActivityCard/ActivityCard.i18n'
 import { formatSigned } from '@core/utils/signedNumber';
 import type { StressLevel } from '@core/utils/stress';
 import { formatLitres } from '@core/utils/water';
+import type { WaterCardMode } from '@core/utils/water';
 import BottomSheet from '@shared/BottomSheet';
 import CheckCircle from '@shared/CheckCircle';
 import IconButton from '@shared/IconButton';
@@ -51,6 +52,8 @@ export const TodayTile = ({ calories, target, onPress }: TodayTileProps): ReactE
 
 /** Props of {@link WaterTile}. */
 export interface WaterTileProps {
+    /** `show` leaves out the glasses and the button: only how much to drink today (#527). */
+    mode?: WaterCardMode;
     /** The glasses drunk today, and the day's goal in glasses. */
     glasses: number;
     goal: number;
@@ -59,13 +62,16 @@ export interface WaterTileProps {
 }
 
 /**
- * The water as a tile: the litres drunk, the goal, and a button for one more glass.
+ * The water as a tile: the litres drunk, the goal, and a button for one more glass; or only today's litres (#527).
  * @param props - Component props, see {@link WaterTileProps}
  * @returns The tile
  */
-export const WaterTile = ({ glasses, goal, onAddGlass, onPress }: WaterTileProps): ReactElement => {
+export const WaterTile = ({ mode = 'track', glasses, goal, onAddGlass, onPress }: WaterTileProps): ReactElement => {
     const { colors } = useTheme();
     const { t, language } = useTranslations(strings);
+    if (mode === 'show') {
+        return <Tile title={t('water')} value={t('litres', { litres: formatLitres(goal, language) })} note={t('toDrink')} onPress={onPress} testID="water-tile" />;
+    }
     const reached = glasses >= goal;
     return (
         <Tile
