@@ -91,7 +91,7 @@ export const sackWide = (time: number): number =>
 export const sackHigh = (time: number): number =>
     (time < SHAKE_MS ? shake(time, [[0, 1], [2 / 3, 1], [1, 0.88]]) : jolt(time, [[0, 0.88], [1 / 3, 1.08], [2 / 3, 0.98], [1, 1]]));
 /**
- * A place or a size of the sack on its way: closed, large while the seeds come out, and small behind them.
+ * A place or a size of the sack on its way: closed, large while the seeds come out, and small above them.
  * @param time - The clock
  * @param closed - The value while it is closed
  * @param open - The value while it is large
