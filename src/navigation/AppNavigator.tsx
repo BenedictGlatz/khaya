@@ -31,6 +31,7 @@ import { createLogger } from '@core/logger';
 import { useReducedMotion } from '@shared/useReducedMotion';
 import { reloadSettingInfo } from '@shared/useSettingInfo';
 import { RootStack, rootNavigatorProps, rootScreenOptions } from './rootStack';
+import { TreePage, openTreeFromAddress } from './treePage';
 
 const logger = createLogger('Navigation');
 
@@ -119,7 +120,10 @@ const AppNavigator = (): ReactElement => {
                 key={dataVersion}
                 ref={navigation}
                 initialState={navigationState.current}
-                onReady={() => setBarPlace(barPlaceOf(navigation.getRootState()))}
+                onReady={() => {
+                    setBarPlace(barPlaceOf(navigation.getRootState()));
+                    openTreeFromAddress(() => navigation.navigate('Tree'));
+                }}
                 onStateChange={state => {
                     navigationState.current = state;
                     setBarPlace(barPlaceOf(state));
@@ -172,6 +176,7 @@ const AppNavigator = (): ReactElement => {
                         name="Workout"
                         component={WorkoutScreen}
                     />
+                    {TreePage ? <RootStack.Screen name="Tree" component={TreePage} /> : null}
                 </RootStack.Navigator>
             </NavigationContainer>
             {/* Above all pages, so it stands still while they slide (ADR 0043). */}

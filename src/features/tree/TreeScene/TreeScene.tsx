@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useImperativeHandle, useRef, useState } 
 import type { ReactElement } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { cmFromPoints, stageAt, stageName } from '@core/tree';
+import { stageAt, stageName } from '@core/tree';
 import { createLogger } from '@core/logger';
 import { useTranslations } from '@i18n/useTranslations';
 import { useReducedMotion } from '@shared/useReducedMotion';
@@ -22,6 +22,7 @@ const GROW_MS = 900;
 const FADE_MS = 700;
 const SWAY_MS = 260;
 const TITLE_MS = 2400;
+const GROWS_BY_ITSELF_AFTER_MS = 1100;
 
 /**
  * One tree at a height, in its world; a tap waters it. The same props as on the web, where the iPhone
@@ -30,7 +31,9 @@ const TITLE_MS = 2400;
  * @param props - Component props, see {@link TreeSceneProps}
  * @returns The scene
  */
-export default function TreeScene({ seed, heightCm, todayCm, waitingPoints, onWater, ref }: TreeSceneProps): ReactElement {
+export default function TreeScene({
+    seed, heightCm, todayCm, waitingPoints, onWater, shownCm = heightCm, onShown, bottomSpace, headerLeft = 20, ref,
+}: TreeSceneProps): ReactElement {
     const { t } = useTranslations(strings);
     const texts = useSceneTexts(seed);
     const isCalm = useReducedMotion();
@@ -39,6 +42,9 @@ export default function TreeScene({ seed, heightCm, todayCm, waitingPoints, onWa
     const [attempt, setAttempt] = useState(0);
     const [hasFailed, setHasFailed] = useState(false);
     const [room, setRoom] = useState<Omit<SceneFrame, 'headerTop'> | null>(null);
+    // The height on the screen: it follows the tree's by itself after a moment, and at once after a tap.
+    const [visibleCm, setVisibleCm] = useState(Math.min(shownCm, heightCm));
+    const wasTapped = useRef(false);
     const [newStage, setNewStage] = useState<number | null>(null);
     const [growth] = useState(() => new Animated.Value(1));
     const [opacity] = useState(() => new Animated.Value(1));
@@ -65,15 +71,27 @@ export default function TreeScene({ seed, heightCm, todayCm, waitingPoints, onWa
             if (!isCalm) move(growth, 1.015, SWAY_MS);
             return;
         }
-        const stage = stageAt(heightCm + cmFromPoints(waitingPoints));
-        if (stage > stageAt(heightCm)) {
-            move(opacity, 0, FADE_MS);
-            setNewStage(stage);
-            clearTimeout(titleTimer.current);
-            titleTimer.current = setTimeout(() => setNewStage(null), TITLE_MS);
-        } else if (!isCalm) move(growth, 0.97, GROW_MS);
+        wasTapped.current = true;
         onWater(waitingPoints);
-    }, [waitingPoints, heightCm, isCalm, growth, opacity, move, onWater]);
+    }, [waitingPoints, isCalm, growth, move, onWater]);
+    useEffect(() => {
+        if (!tree) return undefined;
+        const show = (): void => {
+            const stage = stageAt(heightCm);
+            if (heightCm > visibleCm && stage > stageAt(visibleCm)) {
+                move(opacity, 0, FADE_MS);
+                setNewStage(stage);
+                clearTimeout(titleTimer.current);
+                titleTimer.current = setTimeout(() => setNewStage(null), TITLE_MS);
+            } else if (heightCm > visibleCm && !isCalm) move(growth, 0.97, GROW_MS);
+            setVisibleCm(heightCm);
+            onShown?.(heightCm);
+        };
+        const isUnseen = heightCm > Math.max(visibleCm, shownCm) && !wasTapped.current;
+        wasTapped.current = false;
+        const timer = setTimeout(show, isUnseen ? GROWS_BY_ITSELF_AFTER_MS : 0);
+        return () => clearTimeout(timer);
+    }, [tree, heightCm, visibleCm, shownCm, isCalm, growth, opacity, move, onShown]);
     useImperativeHandle(ref, () => ({ water }), [water]);
 
     const tryAgain = (): void => {
@@ -97,14 +115,14 @@ export default function TreeScene({ seed, heightCm, todayCm, waitingPoints, onWa
         >
             {tree && room ? (
                 <Animated.View style={[StyleSheet.absoluteFill, { opacity }]}>
-                    <StagePicture tree={tree} heightCm={heightCm} frame={{ ...room, headerTop }} growth={growth} />
+                    <StagePicture tree={tree} heightCm={visibleCm} frame={{ width: room.width, height: room.height - (bottomSpace ?? 0), headerTop }} growth={growth} />
                 </Animated.View>
             ) : null}
-            <View style={[styles.header, { top: headerTop }]}>
+            <View style={[styles.header, { top: headerTop, left: headerLeft }]}>
                 {newStage === null ? (
                     <>
-                        <Text style={[styles.name, { color: softText }]}>{texts.heading(stageName(stageAt(heightCm)))}</Text>
-                        <Text style={[styles.metres, { color: text }]} testID="tree-metres">{texts.height(heightCm)}</Text>
+                        <Text style={[styles.name, { color: softText }]}>{texts.heading(stageName(stageAt(visibleCm)))}</Text>
+                        <Text style={[styles.metres, { color: text }]} testID="tree-metres">{texts.height(visibleCm)}</Text>
                         {todayCm > 0 ? <Text style={[styles.name, { color: softText }]}>{texts.today(todayCm)}</Text> : null}
                     </>
                 ) : (
@@ -115,7 +133,7 @@ export default function TreeScene({ seed, heightCm, todayCm, waitingPoints, onWa
                 )}
             </View>
             {waitingPoints > 0 ? (
-                <View style={[styles.foot, { bottom: 20 + bottom }]}>
+                <View style={[styles.foot, { bottom: 20 + (bottomSpace ?? bottom) }]}>
                     <Text style={styles.waiting} testID="tree-waiting">{texts.points(waitingPoints)}</Text>
                     <Text style={styles.waiting}>{texts.hint}</Text>
                 </View>
@@ -127,7 +145,7 @@ export default function TreeScene({ seed, heightCm, todayCm, waitingPoints, onWa
 const styles = StyleSheet.create({
     scene: { flex: 1, overflow: 'hidden' },
     failed: { alignItems: 'center', justifyContent: 'center', padding: 32 },
-    header: { position: 'absolute', left: 20, right: 20 },
+    header: { position: 'absolute', right: 20 },
     name: { ...TEXT.button },
     metres: { ...TEXT.cardNumber },
     sentence: { ...TEXT.listItem },

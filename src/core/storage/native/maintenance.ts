@@ -27,6 +27,9 @@ const USER_DATA_TABLES = [
     'training_splits',
     'exercises',
     'workouts',
+    'tree_plantings',
+    'tree_waterings',
+    'tree_points',
 ] as const;
 
 /**

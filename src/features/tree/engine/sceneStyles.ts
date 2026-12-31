@@ -7,16 +7,17 @@ import { FOOT_TEXT, SCENE_COLORS } from './palette';
 const STYLE_ID = 'tree-scene-styles';
 
 const CSS = `
-.tree-scene{position:absolute;inset:0;overflow:hidden;isolation:isolate;background:var(--tree-air);color:${FOOT_TEXT};font:16px/1.4 ${FONT_FAMILY.body700},system-ui,sans-serif;--tree-top:env(safe-area-inset-top,0px);--tree-bottom:env(safe-area-inset-bottom,0px);-webkit-tap-highlight-color:transparent}
+.tree-scene{position:absolute;inset:0;overflow:hidden;isolation:isolate;background:var(--tree-air);color:${FOOT_TEXT};font:16px/1.4 ${FONT_FAMILY.body700},system-ui,sans-serif;--tree-left:20px;--tree-top:env(safe-area-inset-top,0px);--tree-bottom:env(safe-area-inset-bottom,0px);-webkit-tap-highlight-color:transparent}
 .tree-scene *{box-sizing:border-box;margin:0}
 .tree-layer,.tree-layer>*,.tree-cover,.tree-gesture{position:absolute;inset:0}
 .tree-layer{pointer-events:none}
 .tree-layer img{position:absolute;inset:auto;height:auto;max-width:none}
 .tree-layer .tree-ring{position:absolute;inset:auto;border-radius:50%;opacity:0}
+.tree-layer .tree-ground{inset:auto 0 0;height:12%;background:var(--tree-ground)}
 .tree-cover{background:var(--tree-air);opacity:0;pointer-events:none}
 .tree-gesture,.tree-water,.tree-wet{pointer-events:none;width:100%;height:100%}
 .tree-water,.tree-wet{position:absolute;inset:0;overflow:visible}
-.tree-header{position:absolute;left:20px;right:20px;top:calc(14px + var(--tree-top));pointer-events:none;color:var(--tree-text);transition:opacity .35s}
+.tree-header{position:absolute;left:var(--tree-left);right:20px;top:calc(14px + var(--tree-top));pointer-events:none;color:var(--tree-text);transition:opacity .35s}
 .tree-header p{line-height:22px;color:var(--tree-soft-text)}
 .tree-metres{font:36px/42px ${FONT_FAMILY.display700},sans-serif;font-variant-numeric:tabular-nums}
 .tree-header .tree-today{font-family:${FONT_FAMILY.body800},system-ui,sans-serif}
@@ -33,7 +34,7 @@ const CSS = `
 .tree-low .tree-hint{font-size:15px;line-height:24px}
 .tree-low .tree-foot .tree-plus{padding:1px 16px}
 .tree-plus{font:32px/40px ${FONT_FAMILY.display700},sans-serif;opacity:0}
-.tree-title{position:absolute;left:20px;width:min(66%,280px);top:calc(18px + var(--tree-top));opacity:0;pointer-events:none;color:var(--tree-text)}
+.tree-title{position:absolute;left:var(--tree-left);width:min(66%,280px);top:calc(18px + var(--tree-top));opacity:0;pointer-events:none;color:var(--tree-text)}
 .tree-title h2{font:38px/44px ${FONT_FAMILY.display700},sans-serif}
 .tree-title p{font-size:18px;line-height:24px;margin-top:4px;text-wrap:balance}
 .tree-tap{position:absolute;inset:0;width:100%;height:100%;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
@@ -63,7 +64,7 @@ export const applySceneColors = (root: HTMLElement, seed: TreeSeed): void => {
     const colors = SCENE_COLORS[seed];
     const variables = {
         '--tree-air': colors.air, '--tree-text': colors.text, '--tree-soft-text': colors.softText, '--tree-water': colors.water,
-        '--tree-gleam': colors.gleam, '--tree-shine': colors.shine, '--tree-shine-rim': colors.shineRim, '--tree-wet': colors.wet,
+        '--tree-gleam': colors.gleam, '--tree-shine': colors.shine, '--tree-shine-rim': colors.shineRim, '--tree-wet': colors.wet, '--tree-ground': colors.ground,
     };
     for (const [name, value] of Object.entries(variables)) root.style.setProperty(name, value);
 };

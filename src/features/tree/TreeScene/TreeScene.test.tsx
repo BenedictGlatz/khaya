@@ -17,6 +17,8 @@ const layout = { nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 700 } 
 const renderScene = async (props: Partial<TreeSceneProps> = {}) => {
     const scene = render(<TreeScene {...PROPS} {...props} />);
     await act(async () => undefined);
+    // The height comes a moment after the tree.
+    if (!('clock' in setTimeout)) await act(() => new Promise((resolve) => { setTimeout(resolve, 0); }));
     return scene;
 };
 
@@ -42,10 +44,13 @@ describe('TreeScene on Android and native iOS', () => {
         expect(onWater).toHaveBeenCalledWith(15);
     });
 
-    it('names a new stage for a moment', async () => {
+    it('grows by itself from the height last seen, and names a new stage for a moment', async () => {
         jest.useFakeTimers();
-        const { getByTestId, queryByTestId } = await renderScene({ waitingPoints: 50 });
-        fireEvent.press(getByTestId('tree-tap'));
+        const onShown = jest.fn();
+        const { getByTestId, queryByTestId } = await renderScene({ heightCm: 530, shownCm: 480, onShown });
+        expect(onShown).not.toHaveBeenCalled();
+        act(() => { jest.advanceTimersByTime(1200); });
+        expect(onShown).toHaveBeenCalledWith(530);
         expect(getByTestId('tree-title')).toHaveTextContent('TreeScene:seedling');
         act(() => { jest.advanceTimersByTime(3000); });
         expect(queryByTestId('tree-title')).toBeNull();

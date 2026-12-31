@@ -1,0 +1,218 @@
+// The movements of the seed choice as functions of time. One clock runs through each scene in milliseconds, and
+// everything that moves reads its place from it.
+import type { Animated} from 'react-native';
+import { Easing } from 'react-native';
+import { mix, part } from '../engine/maths';
+
+/** From when to when, in milliseconds. */
+type Span = readonly [from: number, to: number];
+
+const FRAMES_PER_SECOND = 60;
+
+/**
+ * Lets a value follow a function of the clock.
+ * @param clock - The clock, in milliseconds
+ * @param span - When the function changes; before and after it stays at its ends
+ * @param at - The value at a time
+ * @returns The value, for a style
+ */
+export const follow = (clock: Animated.Value, [from, to]: Span, at: (time: number) => number): Animated.AnimatedInterpolation<number> => {
+    const steps = Math.max(1, Math.ceil(((to - from) / 1000) * FRAMES_PER_SECOND));
+    const times = Array.from({ length: steps + 1 }, (_, step) => from + ((to - from) * step) / steps);
+    return clock.interpolate({ inputRange: times, outputRange: times.map(at), extrapolate: 'clamp' });
+};
+
+/** A frame of a movement: when it is reached (0 to 1), its value, and how the way to the next one is eased. */
+type KeyFrame = readonly [share: number, value: number, ease?: (share: number) => number];
+
+/**
+ * The value between frames.
+ * @param frames - The frames in order, the first at 0 and the last at 1
+ * @param share - Where, 0 to 1
+ * @returns The value there
+ */
+export const between = (frames: readonly KeyFrame[], share: number): number => {
+    let index = 0;
+    while (index < frames.length - 2 && share > (frames[index + 1]?.[0] ?? 1)) index += 1;
+    const [from, start, ease = (value: number) => value] = frames[index] ?? [0, 0];
+    const [to, end] = frames[index + 1] ?? [1, start];
+    return mix(start, end, ease(part(share, from, to)));
+};
+
+const EASE_IN = Easing.bezier(0.42, 0, 1, 1);
+const EASE_OUT = Easing.bezier(0, 0, 0.58, 1);
+const EASE_IN_OUT = Easing.bezier(0.42, 0, 0.58, 1);
+const EASE = Easing.bezier(0.25, 0.1, 0.25, 1);
+
+/**
+ * A fade that starts and stops gently.
+ * @param clock - The clock
+ * @param from - When it begins
+ * @param length - How long it takes
+ * @param start - How much is seen before it
+ * @param end - How much is seen after it
+ * @returns The opacity
+ */
+export const fade = (clock: Animated.Value, from: number, length: number, start: number, end: number): Animated.AnimatedInterpolation<number> =>
+    follow(clock, [from, from + length], (time) => mix(start, end, EASE(part(time, from, from + length))));
+
+/** The sack shakes this long before it opens. */
+export const SHAKE_MS = 520;
+/** When the seeds lie still and can be tapped. */
+export const READY_MS = SHAKE_MS + 1850;
+const SLUMP_MS = 2100;
+/** When the sack has come to rest. */
+export const OPEN_MS = SHAKE_MS + SLUMP_MS;
+const JOLT_MS = 600;
+
+const shake = (time: number, frames: readonly KeyFrame[]): number => between(frames, EASE_IN_OUT(part(time, 0, SHAKE_MS)));
+const jolt = (time: number, frames: readonly KeyFrame[]): number => between(frames, EASE_OUT(part(time, SHAKE_MS, SHAKE_MS + JOLT_MS)));
+
+/**
+ * How the sack turns, in degrees, while it is shaken and opens.
+ * @param time - The clock
+ * @returns Degrees
+ */
+export const sackTurn = (time: number): number => shake(time, [[0, 0], [1 / 3, -3], [2 / 3, 3], [1, 0]]);
+/**
+ * How wide the sack is meanwhile.
+ * @param time - The clock
+ * @returns A share of its width
+ */
+export const sackWide = (time: number): number =>
+    (time < SHAKE_MS ? shake(time, [[0, 1], [2 / 3, 1], [1, 1.08]]) : jolt(time, [[0, 1.08], [1 / 3, 0.95], [2 / 3, 1.02], [1, 1]]));
+/**
+ * How high the sack is meanwhile.
+ * @param time - The clock
+ * @returns A share of its height
+ */
+export const sackHigh = (time: number): number =>
+    (time < SHAKE_MS ? shake(time, [[0, 1], [2 / 3, 1], [1, 0.88]]) : jolt(time, [[0, 0.88], [1 / 3, 1.08], [2 / 3, 0.98], [1, 1]]));
+/**
+ * How far the sack is on its way from its closed to its open place.
+ * @param time - The clock
+ * @returns 0 closed, 1 open
+ */
+export const sackWay = (time: number): number => Easing.bezier(0.3, 0.8, 0.3, 1)(part(time, SHAKE_MS, SHAKE_MS + 700));
+
+const SEED_LEAVES_MS = [260, 460, 660];
+const SEED_LIFTS_CLOTH_MS = 200;
+const SLUMPS_AT_MS = 760;
+
+/**
+ * How far the opened sack has slumped: 0 freshly opened, 1 at rest. Each seed lifts the cloth a little
+ * as it leaves; then the cloth gives way and springs back softly once, a little beyond 1.
+ * @param time - The clock
+ * @returns The posture
+ */
+export const sackSlump = (time: number): number => {
+    const since = time - SHAKE_MS;
+    if (since < SLUMPS_AT_MS) {
+        return SEED_LEAVES_MS.reduce((slump, leaves) => {
+            const share = (since - leaves) / SEED_LIFTS_CLOTH_MS;
+            return share > 0 && share < 1 ? slump - 0.13 * Math.sin(Math.PI * share) : slump;
+        }, 0);
+    }
+    if (since >= SLUMP_MS) return 1;
+    const seconds = (since - SLUMPS_AT_MS) / 1000;
+    return 1 - Math.exp(-4.6 * seconds) * (Math.cos(7.2 * seconds) + 0.64 * Math.sin(7.2 * seconds));
+};
+
+const JUMP_MS = 820;
+const HOP_MS = 340;
+const SEED_TURNS = [300, -300, 200];
+const jumpEase = Easing.bezier(0.35, 0.1, 0.7, 0.9);
+
+/** One of the three seeds on its way out of the sack: its span, and where it is seen from its place. */
+export interface SeedJump {
+    span: Span;
+    x: (time: number) => number;
+    y: (time: number) => number;
+    size: (time: number) => number;
+    /** Degrees. */
+    turn: (time: number) => number;
+    opacity: (time: number) => number;
+}
+
+/**
+ * The jump of a seed out of the sack: in an arc, rolling, and a small hop when it has landed.
+ * @param index - Which seed, 0 to 2
+ * @param fromX - The sack's opening, seen from the seed's place
+ * @param fromY - The same, up and down
+ * @param roomHeight - The room's height; the arc is that much higher
+ * @returns The jump
+ */
+export const seedJump = (index: number, fromX: number, fromY: number, roomHeight: number): SeedJump => {
+    const leaves = SHAKE_MS + (SEED_LEAVES_MS[index] ?? 0);
+    const lands = leaves + JUMP_MS;
+    const way = (time: number): number => jumpEase(part(time, leaves, lands));
+    const hop = (time: number): number => between([[0, 0], [0.5, -14, EASE_IN], [1, 0]], EASE_OUT(part(time, lands, lands + HOP_MS)));
+    return {
+        span: [leaves, lands + HOP_MS],
+        x: (time) => fromX * (1 - way(time)),
+        y: (time) => fromY * (1 - way(time)) - roomHeight * 0.42 * way(time) * (1 - way(time)) + hop(time),
+        size: (time) => 0.25 + 0.75 * Math.min(1, way(time) * 1.5),
+        turn: (time) => (SEED_TURNS[index] ?? 0) * (1 - way(time)),
+        opacity: (time) => Math.min(1, way(time) * 24),
+    };
+};
+
+/** The light breathes: one breath in milliseconds. */
+export const BREATH_MS = 4200;
+
+/**
+ * How bright a light is while it breathes.
+ * @param share - Where in the breath, 0 to 1; more goes on into the next
+ * @returns 1 at its brightest, 0.6 at its weakest
+ */
+export const breath = (share: number): number => between([[0, 1, EASE_IN_OUT], [0.5, 0.6, EASE_IN_OUT], [1, 1]], share % 1);
+
+/** How long a seed takes to its place in its world. */
+export const ARRIVE_MS = 650;
+/**
+ * How far it is; it goes a little beyond its place and comes back.
+ * @param time - The clock
+ * @returns 0 where it was tapped, 1 at its place
+ */
+export const arriveWay = (time: number): number => Easing.bezier(0.3, 1.15, 0.4, 1)(part(time, 0, ARRIVE_MS));
+
+/** How long the seed falls into the ground. */
+export const FALL_MS = 1650;
+/**
+ * How the sky of the seed's world comes, and its ground from below.
+ * @param time - The clock
+ * @returns 0 to 1
+ */
+export const skyComes = (time: number): number => EASE(part(time, 0, 700));
+/**
+ * How far the ground still is below its place: 1 to 0.
+ * @param time - The clock
+ * @returns 1 out of sight, 0 in its place
+ */
+export const groundAway = (time: number): number => 1 - Easing.bezier(0.2, 0.8, 0.3, 1)(part(time, 0, 850));
+
+/** A place and size on the way of the falling seed. */
+export interface FallStart {
+    x: number;
+    y: number;
+    size: number;
+}
+
+/**
+ * The seed's fall into the ground: it rises, holds still for a moment, falls and settles.
+ * @param start - Where it comes from, seen from the place it will lie
+ * @param highY - The highest point, seen from there
+ * @returns Its place and its size, by the clock
+ */
+export const seedFall = (start: FallStart, highY: number): Record<'x' | 'y' | 'wide' | 'high', (time: number) => number> => {
+    const rises = Easing.bezier(0.3, 0.7, 0.3, 1);
+    const falls = Easing.bezier(0.6, 0, 0.9, 0.6);
+    const way = (first: number, top: number, held: number, landed: number, end: number) => (time: number): number =>
+        between([[0, first, rises], [0.5, top, EASE_IN_OUT], [0.62, held, falls], [0.88, landed, EASE_OUT], [1, end]], time / FALL_MS);
+    return {
+        x: (time) => between([[0, start.x, rises], [0.5, 0], [1, 0]], time / FALL_MS),
+        y: way(start.y, highY, highY - 8, 5, 0),
+        wide: way(start.size, 0.92, 0.92, 1.03, 1),
+        high: way(start.size, 0.92, 0.92, 0.96, 1),
+    };
+};

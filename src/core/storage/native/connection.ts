@@ -13,6 +13,7 @@ import { createLogger } from '@core/logger';
 // Imported for its side-effect-free helper only; see legacyMigration.js for why
 // this import cycle is safe.
 import { migrateFromAsyncStorage } from './legacyMigration';
+import { TREE_TABLES } from './treeTables';
 
 const logger = createLogger('DatabaseNative');
 
@@ -204,6 +205,8 @@ export const initDatabase = async (): Promise<SQLiteDatabase> => {
                 id TEXT PRIMARY KEY,
                 data TEXT NOT NULL
             );
+
+            ${TREE_TABLES}
 
             CREATE INDEX IF NOT EXISTS idx_weight_date ON weight_history(date);
             CREATE INDEX IF NOT EXISTS idx_daily_date ON daily_data(date);

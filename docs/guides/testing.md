@@ -173,6 +173,8 @@ How they work:
 - The test build also contains the page for trying the tree out, `/#tree-lab` (ADR 0078): seeds, points, days and stages at
   a tap. `/#tree-lab:4670` begins at a height in centimetres. By hand: `node scripts/build-web-test.js`, then
   `node scripts/serve-web.js` and http://localhost:8790/#tree-lab.
+- It has the tree's page too, with the real storage behind it (ADR 0080): `/#tree-page`, or `/#tree-page:50` to let today earn 50
+  points first. The tests of two devices are in `src/core/storage/api/tree.test.ts`.
 - Elements are found by `testID` (`page.getByTestId`), by role and accessible name, or by English
   text.
 - A failed test leaves a screenshot and a trace in `reports/web-e2e-results/`; on GitHub the
