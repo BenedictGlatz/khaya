@@ -151,7 +151,8 @@ Fuel's own: no copied layouts, icons, colours or brand elements.
   [ADR 0072](adr/0072-steps-with-cycling-in-their-place.md)). Taking them from Apple Health followed (#546,
   [ADR 0074](adr/0074-steps-from-apple-health-the-higher-number-counts.md)).
 - Sleep on Start, typed or from Apple Health, is there ([ADR 0075](adr/0075-sleep-typed-nights-before-apple-health.md)); the
-  longevity score that is to use it is still to come (#530).
+  calculation of the longevity score uses it, but is not connected yet (#564,
+  [ADR 0082](adr/0082-the-score-shares-out-what-is-not-counted.md)).
 
 Done when: the owner is happy with the new look on the iPhone web app and Android, in light and
 dark mode.

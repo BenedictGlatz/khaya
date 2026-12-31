@@ -1,36 +1,101 @@
 # The longevity score and its tree
 
-How the cards would add up to one score a day that waters a tree (#530). **Target, still a proposal:** the
-points and the limits are not decided yet, and the score is not built. The tree itself is (below), but nothing leads to it yet.
+How the cards add up to one score a day that waters a tree (#563, #564). The calculation is built, `dayScore()` in
+`@core/score`, but nothing calls it yet; the cards for the heart, contacts, alcohol and smoking do not exist. The
+points are decided, the curves are [proposals](#proposals-to-confirm). Why it is built this way:
+[ADR 0082](../adr/0082-the-score-shares-out-what-is-not-counted.md).
 
 ```mermaid
 flowchart TB
-    subgraph foundation["Foundation, the roots: every one must hold"]
-        smoking["No smoking"]
-        alcohol["No heavy drinking"]
-    end
-
     subgraph points["Points: 100 for everyone, whatever cards are shown"]
-        movement["Movement 40<br/>training, steps"]
-        food["Food 25<br/>processed meat, soft drinks,<br/>plants"]
-        sleep["Sleep 20<br/>regular times"]
+        movement["Movement 40<br/>training 20, steps 15,<br/>heart 5"]
+        food["Food 25<br/>energy 15, macros 7.5,<br/>micronutrients 2.5"]
+        sleep["Sleep 20<br/>regular times 12,<br/>duration 8"]
         contacts["Contacts 15<br/>friends and family"]
     end
 
-    caffeine["Caffeine card"] -. "bedtime it suggests" .-> sleep
-    planner["Planner"] -. "meals ticked off" .-> food
+    plan["Plan history, workouts,<br/>steps card"] --> movement
+    eaten["Meals ticked off,<br/>the targets of that day"] --> food
+    nights["Nights of the last week"] --> sleep
+    cards["Heart and contacts cards,<br/>to be built (0 to 1)"] -.-> movement
+    cards -.-> contacts
 
-    movement --> score["Score of the day<br/>0 to 100"]
-    food --> score
-    sleep --> score
-    contacts --> score
+    movement --> earned["earned<br/>0 to 100"]
+    food --> earned
+    sleep --> earned
+    contacts --> earned
 
-    score --> check{"Foundation<br/>held?"}
-    smoking --> check
-    alcohol --> check
-    check -- "yes" --> drop["Drop as large as the score<br/>crown and roots grow"]
-    check -- "no" --> lost["Nothing grows, nothing shrinks<br/>shows the points that did not arrive"]
+    earned --> factor{"Smoked: nothing<br/>Alcohol: 0 to 1"}
+    factor --> total["total<br/>waters the tree"]
+    earned -. "shown when it differs" .-> page["A page that explains<br/>the points (later)"]
 ```
+
+## How the points are worked out
+
+Counted in tenths; the total is a whole number. Every part says how many points it gave, the most it could give that
+day, and whether it was counted.
+
+| Part | Points | All of them | None |
+|---|---|---|---|
+| Training, on a training day | 20 | every training of the day done | none done |
+| Training, on a rest day | 20 | the plan was kept regularly | no training in four weeks |
+| Steps, cycling included | 15 | the user's goal | 0 steps, or none known |
+| Heart | 5 | input | input |
+| Energy | 15 | within 10 % of the target | 50 % below or above |
+| Protein | 2.5 | 90 % of the minimum | 0 g |
+| Sugar | 2 | up to the day's limit | twice the limit |
+| Fibre | 2 | 30 g | 0 g |
+| Fat, carbohydrates | 0.5 each | 90 % of the minimum | 0 g |
+| Micronutrients | 2.5 | none is low | average of all that can be judged |
+| Regular times | 12 | 30 minutes average deviation | 2 hours |
+| Duration | 8 | 7 to 9 hours (8 to 10 below 18) | 3 hours outside |
+| Contacts | 15 | input | input |
+
+In between, the points follow a straight line.
+
+**What is not counted** leaves its points to the rest of its own group, by their size, and a whole group to the other groups:
+
+- Heart switched off: training and steps share 40. Without a training plan: the steps have all 35.
+- Unknown sugar or fibre: to the other macros. Unknown micronutrients: to energy and macros.
+- Fewer than three nights in the week: the duration has all 20. No night in the week, or the card off: sleep goes to the other groups.
+- Contacts switched off: to the other groups.
+
+Training, food and steps are always counted (#565), so a day on which nothing was done gives no points for them.
+
+## Example days
+
+They are tests (`dayScore.test.ts`). A target of 2,400 kcal, 1,900 in the cut, 8,000 steps, training on three days a week.
+
+| Day | Training | Steps | Heart | Energy | Macros | Micros | Regular | Duration | Contacts | Total |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Very good | 20 | 15 | 5 | 15 | 7.5 | 2.5 | 12 | 8 | 15 | **100** |
+| Ordinary: trained, 5,500 steps, 2,850 kcal, later at the weekend, nobody met | 20 | 10.3 | 5 | 11.7 | 6.2 | 2.2 | 10.3 | 8 | 0 | **74** |
+| The same without heart and contacts cards | 26.9 | 13.9 | – | 13.8 | 7.4 | 2.5 | 12.1 | 9.4 | – | **86** |
+| Bad: training missed, 2,000 steps, 3,400 kcal, 5 hours of sleep | 0 | 3.8 | 0 | 3.1 | 3.8 | 1.3 | 4.3 | 2.7 | 0 | **19** |
+| Rest day in a cut: 1,850 kcal, 9,000 steps | 20 | 15 | 5 | 15 | 7.4 | 2.5 | 12 | 8 | 15 | **100** |
+| Rest day with a good night and nothing else | 20 | 0 | 0 | 0 | 0 | 0 | 12 | 8 | 0 | **40** |
+| Rest day, nothing entered, the other cards off | 35.1 | 0 | – | 0 | 0 | – | – | – | – | **35** |
+| Empty, no plan | – | 0 | – | 0 | 0 | – | – | – | – | **0** |
+
+## Proposals to confirm
+
+All are constants in `src/core/constants/dayScore.ts` or a line in `@core/score`.
+
+1. **Curves:** the limits in the table above.
+2. **Regular training:** 80 % of the trainings planned in the last 28 days, as proposed for the heart (#556); below, a share of the
+   points. A workout on another day makes up for a missed one. With fewer than three trainings planned so far, a rest day gives everything.
+3. **More than planned gives nothing extra,** neither training nor steps, so the score never asks for overtraining.
+4. **Macros have no upper end.** Protein, fat and carbohydrates are minimums ([ADR 0029](../adr/0029-macro-targets-as-minimums-from-body-weight.md)),
+   and most days hold twice the 130 g of carbohydrates. Too much of them shows in the energy.
+5. **Eating too little is no merit:** below 1,200 kcal the energy never gives everything, and sugar and micronutrients count only
+   as far as enough was eaten. A nutrient above its upper limit gives nothing.
+6. **Gaps in the sugar, fibre and micronutrients:** a sum with something missing counts only when it is enough already, or sugar too high already.
+7. **Under 18:** more than the energy target costs nothing, also in a cut. Sugar, fibre and micronutrients are not counted, as the
+   sources mean adults.
+8. **A missing night** is stood in for by the average of the others in the week.
+9. **Parts switched off** leave their points to the rest, so everybody can reach 100. Without steps the training does not take over
+   theirs: a rest day with nothing entered would give 62 points.
+10. **No meals ticked off** gives no points for food, also to somebody who never plans meals.
 
 ## The tree
 

@@ -86,6 +86,7 @@ after the conversation that produced it is gone.
 | [0078](0078-the-tree-is-drawn-in-the-page-and-its-height-is-centimetres.md) | The tree is drawn straight into the page, and its height is whole centimetres | Accepted |
 | [0079](0079-sugar-has-a-limit-fibre-a-minimum.md) | Sugar has an upper limit, fibre a minimum, and unknown is never 0 | Accepted |
 | [0080](0080-the-tree-is-the-sum-of-its-waterings.md) | The tree is the sum of its waterings, and each device plays what it has not shown | Accepted |
+| [0082](0082-the-score-shares-out-what-is-not-counted.md) | The score of a day shares out the points of what is not counted | Proposed |
 
 ## Writing one
 
