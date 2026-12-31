@@ -87,6 +87,7 @@ after the conversation that produced it is gone.
 | [0079](0079-sugar-has-a-limit-fibre-a-minimum.md) | Sugar has an upper limit, fibre a minimum, and unknown is never 0 | Accepted |
 | [0080](0080-the-tree-is-the-sum-of-its-waterings.md) | The tree is the sum of its waterings, and each device plays what it has not shown | Accepted |
 | [0081](0081-a-day-changed-on-two-sides-is-merged.md) | A day changed on two sides is merged, and Claude logs without writing over anything | Accepted |
+| [0082](0082-the-score-shares-out-what-is-not-counted.md) | The score of a day shares out the points of what is not counted | Proposed |
 
 ## Writing one
 

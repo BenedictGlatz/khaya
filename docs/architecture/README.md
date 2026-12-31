@@ -9,7 +9,7 @@ extension) render them directly.
 | [app-layers.md](app-layers.md) | How the app is built inside: entry point, providers, features, storage | Current |
 | [data-model.md](data-model.md) | The SQLite tables and how they relate; how the web app and the cloud keep the same data | Current |
 | [card-influences.md](card-influences.md) | Which card on Start changes what another one shows | Current |
-| [longevity-score.md](longevity-score.md) | How the cards would add up to a daily score that waters a tree | Target (proposal) |
+| [longevity-score.md](longevity-score.md) | How the cards would add up to a daily score that waters a tree | The calculation and the tree are built, not connected yet |
 | [claude-integration.md](claude-integration.md) | Claude editing meal plans through the MCP server, syncing each user's data, and who may get in | Target |
 | [ios-delivery.md](ios-delivery.md) | From a commit to the app on the iPhone: the web app now; the native stages, deferred | Current + deferred |
 
