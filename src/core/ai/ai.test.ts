@@ -1,6 +1,6 @@
 import type { AiAccess } from '@core/storage';
 import { cleanAddress, fetchModels, modelsFor, testAccess } from '.';
-import { cheapestModel, readModels } from './models';
+import { readModels, testModels } from './models';
 
 const ACCESS: AiAccess = { address: 'https://ai.example.com/v1/', key: 'secret', chatModel: null, imageModel: null };
 const model = (id: string, input: string[], features: string[], price?: number) => ({
@@ -33,9 +33,11 @@ describe('models', () => {
         expect(modelsFor(readModels({ data: [{ id: 'x' }] }), 'chat')).toHaveLength(1);
     });
 
-    it('finds the cheapest', () => {
-        expect(cheapestModel(readModels(LIST))?.id).toBe('c');
-        expect(cheapestModel([])).toBeNull();
+    it('tests with the cheapest that can chat, not with the cheapest of all', () => {
+        const listens = { ...model('whisper', ['audio'], [], 0.01), output_modalities: ['text'] };
+        const draws = { ...model('painter', ['text', 'image'], ['tools'], 0.02), output_modalities: ['image'] };
+        const dear = model('z', ['text', 'image'], ['tools'], 9);
+        expect(testModels(readModels({ data: [...LIST.data, listens, draws, dear] })).map(({ id }) => id)).toEqual(['b', 'z']);
     });
 });
 
@@ -53,13 +55,23 @@ describe('testAccess', () => {
         const [address, request] = fetchMock.mock.calls[1] as [string, RequestInit];
         expect(address).toBe('https://ai.example.com/v1/chat/completions');
         expect(request).toMatchObject({ method: 'POST', redirect: 'error', credentials: 'omit', headers: { Authorization: 'Bearer secret' } });
-        expect(JSON.parse(request.body as string)).toMatchObject({ model: 'c' });
+        expect(JSON.parse(request.body as string)).toMatchObject({ model: 'b' });
     });
 
     it.each([[401, 'key'], [403, 'key'], [402, 'credit'], [429, 'busy'], [500, 'busy'], [404, 'refused']])('says what %i means', async (status, problem) => {
-        fetchMock.mockResolvedValueOnce(answer(200, LIST)).mockResolvedValueOnce(answer(status));
-        expect(await testAccess({ ...ACCESS, chatModel: 'b' })).toEqual({ ok: false, problem });
+        fetchMock.mockResolvedValueOnce(answer(200, LIST)).mockResolvedValue(answer(status));
+        expect(await testAccess({ ...ACCESS, chatModel: 'b' }))
+            .toMatchObject({ ok: false, problem });
         expect(JSON.parse((fetchMock.mock.calls[1] as [string, RequestInit])[1].body as string)).toMatchObject({ model: 'b' });
+    });
+
+    it('tries the next model when one refuses, and repeats what the provider says without the key', async () => {
+        const list = { data: [model('b', ['text', 'image'], ['tools'], 2), model('d', ['text', 'image'], ['tools'], 3)] };
+        fetchMock.mockResolvedValueOnce(answer(200, list)).mockResolvedValueOnce(answer(400)).mockResolvedValueOnce(answer(200));
+        expect(await testAccess(ACCESS)).toMatchObject({ ok: true });
+        fetchMock.mockReset().mockResolvedValueOnce(answer(200, list)).mockResolvedValue(answer(400, { error: { message: 'No such thing for secret' } }));
+        expect(await testAccess(ACCESS)).toEqual({ ok: false, problem: 'refused', detail: '400: No such thing for …' });
+        expect(fetchMock).toHaveBeenCalledTimes(3);
     });
 
     it('sends nothing to a wrong address, and tells when there is no answer', async () => {

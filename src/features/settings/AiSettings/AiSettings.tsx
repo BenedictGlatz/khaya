@@ -43,7 +43,7 @@ const AiSettings = (): ReactElement => {
     const { t } = useTranslations(strings);
     const shared = createSettingsStyles(colors, isDarkMode);
     const styles = createStyles(colors);
-    const { provider, access, keyTest, models, modelsProblem, chooseProvider, change, test, loadModels } = useAiSettings();
+    const { provider, access, keyTest, keyDetail, models, modelsProblem, chooseProvider, change, test, loadModels } = useAiSettings();
     // What is typed as the new key; null while the stored one is shown with its end only.
     const [typedKey, setTypedKey] = useState<string | null>(null);
     const [choosing, setChoosing] = useState<AiModelUse | null>(null);
@@ -154,7 +154,7 @@ const AiSettings = (): ReactElement => {
                     {keyTest === 'works' || problem ? (
                         <View style={styles.result} accessibilityLiveRegion="polite" testID="ai-test-result">
                             {problem ? <WarningIcon color={colors.errorText} size={19} /> : <CheckIcon color={colors.primaryText} size={19} />}
-                            <Text style={[styles.resultText, problem ? styles.problem : null]}>{problem ? t(problem) : t('works')}</Text>
+                            <Text style={[styles.resultText, problem ? styles.problem : null]}>{problem ? t(problem) : t('works')}{problem === 'problemRefused' && keyDetail ? ` (${keyDetail})` : ''}</Text>
                         </View>
                     ) : null}
                     <View style={styles.line} />

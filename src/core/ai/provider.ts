@@ -1,7 +1,7 @@
 // Calls to the AI provider the user chose, straight from the device (#559, ADR 0087). The key goes into the
 // request's header and nowhere else: no log, no error text and no server of ours sees it.
 import type { AiAccess } from '@core/storage';
-import { cheapestModel, readModels } from './models';
+import { readModels, testModels } from './models';
 import type { AiModel } from './models';
 import type { FunctionTool } from './toolGroups';
 
@@ -9,11 +9,14 @@ import type { FunctionTool } from './toolGroups';
 export type AiProblem = 'address' | 'offline' | 'key' | 'credit' | 'busy' | 'refused';
 
 /** What came back: the value, or why there is none. */
-export type AiResult<Value> = { ok: true; value: Value } | { ok: false; problem: AiProblem };
+export type AiResult<Value> = { ok: true; value: Value } | { ok: false; problem: AiProblem; detail?: string };
 
 const TIMEOUT_MS = 20_000;
 // A model that thinks or writes a whole week takes its time.
 const ANSWER_TIMEOUT_MS = 120_000;
+// So many models are tried when one refuses the question, as not every model takes it in the same form.
+const TEST_MODELS = 3;
+const MAX_DETAIL = 160;
 // A test needs no real answer; a few tokens are the least some models take.
 const TEST_TOKENS = 16;
 
@@ -45,6 +48,20 @@ const problemOf = (status: number): AiProblem => {
     return 'refused';
 };
 
+// What the provider says is wrong, short enough to show and never with the key in it.
+const detailOf = async (response: Response, key: string): Promise<string> => {
+    let said = '';
+    try {
+        const body = await response.json() as { error?: unknown; message?: unknown } | null;
+        const error = body?.error;
+        const text = typeof error === 'object' && error !== null ? (error as { message?: unknown }).message : error ?? body?.message;
+        if (typeof text === 'string') said = key ? text.split(key).join('…') : text;
+    } catch {
+        // No JSON: the status alone has to do.
+    }
+    return [String(response.status), said.slice(0, MAX_DETAIL)].filter(Boolean).join(': ');
+};
+
 const call = async (access: AiAccess, path: string, body?: unknown, timeout = TIMEOUT_MS, cancel?: AbortSignal): Promise<AiResult<unknown>> => {
     const address = cleanAddress(access.address);
     if (!address) return { ok: false, problem: 'address' };
@@ -66,7 +83,7 @@ const call = async (access: AiAccess, path: string, body?: unknown, timeout = TI
             credentials: 'omit',
             signal: stop.signal,
         });
-        if (!response.ok) return { ok: false, problem: problemOf(response.status) };
+        if (!response.ok) return { ok: false, problem: problemOf(response.status), detail: await detailOf(response, access.key) };
         return { ok: true, value: await response.json() as unknown };
     } catch {
         // No network, a wrong address, or a provider that takes no calls from web pages: a browser does not say which.
@@ -98,11 +115,16 @@ export const fetchModels = async (access: AiAccess): Promise<AiResult<AiModel[]>
 export const testAccess = async (access: AiAccess): Promise<AiResult<AiModel[]>> => {
     const models = await fetchModels(access);
     if (!models.ok) return models;
-    const model = models.value.find(({ id }) => id === access.chatModel) ?? cheapestModel(models.value);
-    const answer = await call(access, '/chat/completions', {
-        model: model?.id, messages: [{ role: 'user', content: 'Hi' }], max_tokens: TEST_TOKENS,
-    });
-    return answer.ok ? models : answer;
+    const chosen = models.value.filter(({ id }) => id === access.chatModel);
+    let last: AiResult<AiModel[]> = { ok: false, problem: 'refused' };
+    for (const { id } of [...chosen, ...testModels(models.value).slice(0, TEST_MODELS)]) {
+        const answer = await call(access, '/chat/completions', { model: id, messages: [{ role: 'user', content: 'Hi' }], max_tokens: TEST_TOKENS });
+        if (answer.ok) return models;
+        last = answer;
+        // Anything but a refused question holds for every model.
+        if (answer.problem !== 'refused') break;
+    }
+    return last;
 };
 
 /** A tool the AI wants to use, in the OpenAI format. */
