@@ -2,6 +2,7 @@
 // offline, so nothing here is a running total that one device could overwrite for another: each device
 // adds records of its own, and the tree is their sum.
 import type { ISODate, ISODateTime } from '@core/storage/types';
+import { MAX_SMOKE_FREE_BONUS, SMOKE_FREE_BONUS_ID } from './smokeFreeBonus';
 import type { TreeSeed } from './stages';
 import { MAX_POINTS_PER_DAY, TREE_SEEDS, cmFromPoints } from './stages';
 
@@ -24,7 +25,7 @@ export interface TreeRecords {
     plantings: Readonly<Record<string, Planting>>;
     /** By day and device, see {@link wateringId}. */
     waterings: Readonly<Record<string, Watering>>;
-    /** The points each day earned. They may still change, also for a day long past. */
+    /** The points each day earned, which may still change for a while, and the one bonus (`SMOKE_FREE_BONUS_ID`). */
     points: Readonly<Record<ISODate, number>>;
 }
 
@@ -97,7 +98,8 @@ export const treeOf = (records: TreeRecords, today: ISODate): Tree => {
         poured += pointsIn(points);
         if (date === today) pouredToday += pointsIn(points);
     }
-    const earned = Object.values(records.points).reduce((sum, points) => sum + pointsOfDay(points), 0);
+    const { [SMOKE_FREE_BONUS_ID]: bonus, ...days } = records.points;
+    const earned = Object.values(days).reduce((sum, points) => sum + pointsOfDay(points), Math.min(MAX_SMOKE_FREE_BONUS, pointsIn(bonus)));
     return {
         planting: firstPlanting(records.plantings),
         heightCm: cmFromPoints(poured),

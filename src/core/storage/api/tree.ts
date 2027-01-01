@@ -1,4 +1,4 @@
-import { firstPlanting, pointsOfDay, wateringId } from '@core/tree';
+import { SMOKE_FREE_BONUS_ID, firstPlanting, pointsOfDay, wateringId } from '@core/tree';
 import type { TreeRecords, TreeSeed } from '@core/tree';
 import { toLocalISODate } from '@core/utils/dates';
 import { changeTreeRecordInDB, loadTreeRecordsFromDB } from '../database';
@@ -72,5 +72,17 @@ export const savePointsOfDay = (date: ISODate, points: number): Promise<boolean>
         return isNew ? earned : undefined;
     });
     if (isNew) announceTreeChange();
+    return isSaved;
+});
+
+/**
+ * Keeps the bonus after a smoke-free month (#568). It is given once in the life of a tree, so one that is there stays.
+ * @param points - The points
+ * @returns Success status
+ */
+export const saveSmokeFreeBonus = (points: number): Promise<boolean> => inTurn(async () => {
+    await ensureDbInitialized();
+    const isSaved = await changeTreeRecordInDB('points', SMOKE_FREE_BONUS_ID, (stored) => (stored === undefined ? points : undefined));
+    announceTreeChange();
     return isSaved;
 });

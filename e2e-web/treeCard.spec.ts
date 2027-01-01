@@ -1,6 +1,6 @@
 // The tree on Start (#563): the points of the day reach it while Start is open, and say what smoking took away (#568).
 import { expect, test } from '@playwright/test';
-import { openApp } from './app';
+import { dayKey, openApp, stored } from './app';
 
 const PLANTED = { '@fit_fuel_tree_plantings': { phone: { seed: 'moon', plantedAt: '2026-12-01T08:00:00.000Z' } } };
 const cards = (shown: string[], active: string[]) => ({
@@ -25,6 +25,14 @@ test('a day with smoking gives nothing, says what it would have been, and can be
     await page.getByTestId('smoking-tick').click();
     await expect(page.getByTestId('tree-card-waiting')).toBeVisible();
     await expect(page.getByText(/Today would have given/)).toHaveCount(0);
+});
+
+test('a smoke-free month gives the missed points back, once (#568)', async ({ page }) => {
+    const daily = Object.fromEntries(await Promise.all(Array.from({ length: 10 }, async (_unused, back) => [await dayKey(page, -33 - back), { smokeFree: false, missedPoints: 60 }])));
+    await openApp(page, { storage: { ...PLANTED, '@fit_fuel_daily_data': daily, ...cards(['smoking'], []) } });
+    await expect(page.getByTestId('smoking-status')).toHaveText('A month smoke-free! Your tree gets 600 points back.');
+    expect((await stored<Record<string, number>>(page, '@fit_fuel_tree_points'))?.smokeFree).toBe(600);
+    await expect.poll(async () => Number.parseInt((await page.getByTestId('tree-card-waiting').innerText()).replace(/\D/g, ''), 10)).toBeGreaterThan(600);
 });
 
 test('alcohol says what the day counts for the tree', async ({ page }) => {
