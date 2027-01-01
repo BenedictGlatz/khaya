@@ -11,6 +11,7 @@ extension) render them directly.
 | [card-influences.md](card-influences.md) | Which card on Start changes what another one shows | Current |
 | [longevity-score.md](longevity-score.md) | How the cards would add up to a daily score that waters a tree | The calculation and the tree are built, not connected yet |
 | [claude-integration.md](claude-integration.md) | Claude editing meal plans through the MCP server, syncing each user's data, and who may get in | Target |
+| [ai-chat.md](ai-chat.md) | The chameleon: what goes to the AI provider and what to our server, which three models take part, and what it costs | Current |
 | [ios-delivery.md](ios-delivery.md) | From a commit to the app on the iPhone: the web app now; the native stages, deferred | Current + deferred |
 
 Each diagram is marked **Current** (describes code that exists) or **Target** (describes what the

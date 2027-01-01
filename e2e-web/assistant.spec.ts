@@ -68,6 +68,24 @@ test('explains how to set the AI up before there is a key', async ({ page }, tes
     await expect(page.getByTestId('assistant')).toHaveCount(0);
 });
 
+test('grows together with its bubble before the microphone holds up the page', async ({ page }) => {
+    await play(page, []);
+    await page.addInitScript(() => {
+        // What moves by itself at the moment the microphone is asked for; it never opens here.
+        navigator.mediaDevices.getUserMedia = () => {
+            const moving = document.getAnimations().filter(({ playState }) => playState === 'running').map(motion => (motion instanceof CSSTransition ? motion.transitionProperty : (motion.effect as KeyframeEffect).getTiming().iterations === 1 ? 'opens' : 'swings'));
+            document.title = [...new Set(moving)].sort().join(' ');
+            return new Promise(() => undefined);
+        };
+    });
+    await openApp(page, { storage: { '@app_ai_settings': SETTINGS, '@fit_fuel_user_profile': PROFILE } });
+    await page.getByTestId('assistant').click();
+    await expect(page).toHaveTitle('opens swings transform');
+    await expect(page.getByTestId('assistant-says')).toBeVisible();
+    await page.getByTestId('assistant-close').click();
+    await expect(page.getByTestId('assistant-bubble')).toHaveCount(0);
+});
+
 test('sits on every tab, in the pantry on the shopping list', async ({ page }, testInfo) => {
     await openApp(page);
     const places: Record<string, number> = {};

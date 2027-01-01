@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
-import { Animated, Easing, TouchableOpacity } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import Svg from 'react-native-svg';
+import { MOTION } from '@features/assistant/assistantMotion';
 import { useTranslations } from '@i18n/useTranslations';
 import { CHAMELEON_FRONT, CHAMELEON_FRONT_VIEW as VIEW, ChameleonShapes } from '@shared/Chameleon';
 import { useReducedMotion } from '@shared/useReducedMotion';
@@ -18,10 +19,9 @@ export interface SittingChameleonProps {
     onLongPress: () => void;
 }
 
-/** How large it sits there, and how large it gets; its height follows. */
+/** How large it sits there, and how large it gets from the corner it sits in; its height follows. */
 const WIDTH = 78;
 const AWAKE_SCALE = 1.28;
-const GROW_MS = 260;
 const BLINK_EVERY_MS = 5200;
 const BLINK_MS = 160;
 const HEIGHT = (WIDTH * VIEW.height) / VIEW.width;
@@ -35,14 +35,7 @@ const SittingChameleon = ({ isAwake, isHappy, onPress, onLongPress }: SittingCha
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     const reducedMotion = useReducedMotion();
-    const size = useRef(new Animated.Value(0)).current;
     const [isBlinking, setIsBlinking] = useState(false);
-
-    useEffect(() => {
-        const growing = Animated.timing(size, { toValue: isAwake ? 1 : 0, duration: reducedMotion ? 0 : GROW_MS, easing: Easing.out(Easing.back(1.6)), useNativeDriver: false });
-        growing.start();
-        return () => growing.stop();
-    }, [isAwake, reducedMotion, size]);
 
     useEffect(() => {
         if (reducedMotion) return undefined;
@@ -68,18 +61,25 @@ const SittingChameleon = ({ isAwake, isHappy, onPress, onLongPress }: SittingCha
             accessibilityHint={t('hint')}
             testID="assistant"
         >
-            <Animated.View
-                style={{
-                    width: size.interpolate({ inputRange: [0, 1], outputRange: [WIDTH, WIDTH * AWAKE_SCALE] }),
-                    height: size.interpolate({ inputRange: [0, 1], outputRange: [HEIGHT, HEIGHT * AWAKE_SCALE] }),
-                }}
-            >
+            <View style={[styles.figure, reducedMotion ? null : MOTION.grows, isAwake ? styles.awake : null]} testID="assistant-figure">
                 <Svg width="100%" height="100%" viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`}>
                     <ChameleonShapes shapes={[...CHAMELEON_FRONT.body, ...eyes]} color={colors.primary} />
                 </Svg>
-            </Animated.View>
+            </View>
         </TouchableOpacity>
     );
 };
+
+const styles = StyleSheet.create({
+    figure: {
+        width: WIDTH,
+        height: HEIGHT,
+        transformOrigin: '100% 100%',
+        transform: [{ scale: 1 }],
+    },
+    awake: {
+        transform: [{ scale: AWAKE_SCALE }],
+    },
+});
 
 export default SittingChameleon;

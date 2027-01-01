@@ -23,7 +23,7 @@ The app gets a chat with an AI, paid with an API key of the user's own (#559), n
 
 - On the web the key lies in the browser's storage, readable by any script of the app's own page. The app loads no scripts of others; that has to stay so.
 - It has to be entered on each device.
-- A provider that takes no calls from web pages (CORS) does not work in the web app. NEAR AI reports having allowed them in autumn 2026 (nearai/cloud-api#1162); it has not been tried from the app yet.
+- A provider that takes no calls from web pages (CORS) does not work in the web app. NEAR AI allows them since autumn 2026 (nearai/cloud-api#1162), and the app has used it since 1 January 2027. The whole way is drawn in [ai-chat.md](../architecture/ai-chat.md).
 
 ## Alternatives considered
 
