@@ -91,7 +91,7 @@ const AiSettings = (): ReactElement => {
 
     return (
         <View>
-            <Text style={[styles.note, styles.soon]}>{t('comingSoon')}</Text>
+            <Text style={[styles.note, styles.about]}>{t('about')}</Text>
             <View style={settingsPageStyles.section}>
                 <SectionHeader title={t('provider')} />
                 <SegmentedControl
@@ -191,7 +191,7 @@ const AiSettings = (): ReactElement => {
 };
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
-    soon: {
+    about: {
         marginBottom: 18,
     },
     card: {

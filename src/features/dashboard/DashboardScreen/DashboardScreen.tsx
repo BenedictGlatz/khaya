@@ -47,6 +47,7 @@ import { useCaffeine } from '@features/dashboard/useCaffeine';
 import SmartTargetNote, { hasSmartTargetNote } from '@features/dashboard/SmartTargetNote';
 import { SuctionPiece } from '@features/dashboard/ChameleonLick';
 import { useSmartTracker } from '@features/dashboard/useSmartTracker';
+import { ASSISTANT_ROOM } from '@features/assistant/assistantRoom';
 import TopFade from '@shared/TopFade';
 
 /**
@@ -368,7 +369,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     scrollContent: {
         paddingHorizontal: PAGE_PADDING,
         paddingTop: 16,
-        paddingBottom: 20,
+        paddingBottom: 20 + ASSISTANT_ROOM,
         gap: SECTION_GAP,
     },
     // Small tiles, two side by side.

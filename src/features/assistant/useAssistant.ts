@@ -1,0 +1,250 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { callTool, fetchModels, hearingModel, openToolbox, recordSpeech, runTurn, systemPrompt, transcribe } from '@core/ai';
+import type { AiModel, AiProblem, ChatMessage, ToolboxProblem } from '@core/ai';
+import { playSound, syllablesOf } from '@core/sound';
+import { NO_AI_SETTINGS, loadAiSettings } from '@core/storage';
+import type { AiAccess } from '@core/storage';
+import { getSyncSnapshot, syncNow, takeRecords, undoChanges } from '@core/sync';
+import type { Records } from '@core/sync';
+import { toLocalISODate } from '@core/utils/dates';
+import i18n from '@i18n/i18n';
+import { createConsent } from './consent';
+import { localTime } from './localTime';
+import { lineOf, loadNames, questionOf, subjectOf } from './toolText';
+import type { ToolLine } from './toolText';
+
+/** Why there is no answer, as the texts of the bubble name it. */
+export type Trouble = AiProblem | ToolboxProblem | 'nothingHeard' | 'noMicrophone' | 'microphoneDenied' | 'cannotHear' | 'tooLong';
+
+/** What the bubble shows. */
+export type AssistantView =
+    | { kind: 'closed' }
+    /** No key or no model yet. */
+    | { kind: 'setup'; missing: 'key' | 'model' }
+    | { kind: 'listening' }
+    | { kind: 'typing' }
+    | { kind: 'working'; said: string }
+    | { kind: 'asking'; tool: string; question: string; line: ToolLine }
+    | { kind: 'answer'; text: string; lines: readonly ToolLine[]; canUndo: boolean }
+    /** The changes made before it was cancelled or failed are still shown. */
+    | { kind: 'trouble'; trouble: Trouble | 'cancelled'; lines: readonly ToolLine[]; canUndo: boolean }
+    | { kind: 'undone'; isDone: boolean };
+
+/** What the chameleon can do. */
+export interface Assistant {
+    view: AssistantView;
+    /** Listens, and carries out what was said. */
+    speak: () => void;
+    /** Opens the bubble to type in. */
+    type: () => void;
+    /** Carries out what was typed. */
+    send: (text: string) => void;
+    /** Answers the question before something is deleted or replaced. */
+    decide: (isAgreed: boolean) => void;
+    undo: () => void;
+    /** Closes the bubble. While it listens or works, this cancels. */
+    close: () => void;
+}
+
+// A conversation goes on for so long after its last answer.
+const REMEMBER_MS = 10 * 60 * 1000;
+// Between the catch of the tongue and the first syllable.
+const AFTER_CATCH_MS = 240;
+const CLOSED: AssistantView = { kind: 'closed' };
+
+/**
+ * The chameleon as the app's AI (#559): listens or reads, lets the AI work with the user's data, asks before
+ * something is lost, shows what was changed and takes it back.
+ * @returns The view of the bubble and the actions
+ */
+export const useAssistant = (): Assistant => {
+    const [view, setView] = useState<AssistantView>(CLOSED);
+    const settings = useRef(NO_AI_SETTINGS);
+    const running = useRef<AbortController | null>(null);
+    const decision = useRef<((isAgreed: boolean) => void) | null>(null);
+    const memory = useRef<{ history: readonly ChatMessage[]; at: number }>({ history: [], at: 0 });
+    const models = useRef<{ address: string; list: readonly AiModel[] } | null>(null);
+    const undoable = useRef<{ before: Records; after: Records } | null>(null);
+    const syllables = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+    const hush = useCallback((): void => {
+        syllables.current.forEach(clearTimeout);
+        syllables.current = [];
+    }, []);
+
+    const babble = (text: string, isCatch: boolean): void => {
+        hush();
+        if (isCatch) playSound('catch');
+        const start = isCatch ? AFTER_CATCH_MS : 0;
+        syllables.current = syllablesOf(text).map(({ sound, at, rate }) => setTimeout(() => playSound(sound, rate), start + at));
+    };
+
+    const cancel = useCallback((): void => {
+        running.current?.abort();
+        running.current = null;
+        decision.current?.(false);
+        decision.current = null;
+        hush();
+    }, [hush]);
+
+    // Read ahead, so the microphone starts straight from the tap as browsers ask for.
+    useEffect(() => {
+        void loadAiSettings().then(stored => { settings.current = stored; });
+        return cancel;
+    }, [cancel]);
+
+    const access = (): AiAccess => settings.current.access[settings.current.provider];
+
+    const begin = (): AbortController => {
+        cancel();
+        undoable.current = null;
+        const controller = new AbortController();
+        running.current = controller;
+        return controller;
+    };
+
+    const fail = (trouble: Trouble): void => setView({ kind: 'trouble', trouble, lines: [], canUndo: false });
+
+    const modelsOf = async (ai: AiAccess): Promise<readonly AiModel[] | AiProblem> => {
+        if (models.current?.address === ai.address) return models.current.list;
+        const answer = await fetchModels(ai);
+        if (!answer.ok) return answer.problem;
+        models.current = { address: ai.address, list: answer.value };
+        return answer.value;
+    };
+
+    const isSetUp = (): boolean => {
+        const { key, chatModel } = access();
+        if (key && chatModel) return true;
+        setView({ kind: 'setup', missing: key ? 'model' : 'key' });
+        return false;
+    };
+
+    const ask = (use: Parameters<typeof questionOf>[0], line: ToolLine): Promise<boolean> => new Promise(resolve => {
+        decision.current = resolve;
+        setView({ kind: 'asking', tool: use.tool.name, question: questionOf(use), line });
+    });
+
+    const work = async (said: string, controller: AbortController): Promise<void> => {
+        const { signal } = controller;
+        setView({ kind: 'working', said });
+        // The tools work on the account's data, so what was entered here a moment ago has to be there first.
+        await syncNow();
+        if (signal.aborted) return;
+        const { status } = getSyncSnapshot();
+        if (status !== 'synced') return fail(status === 'offline' ? 'offline' : status === 'signed-out' ? 'signedOut' : 'tools');
+        const ai = access();
+        const [toolbox, list, names, before] = await Promise.all([openToolbox(), modelsOf(ai), loadNames(), takeRecords()]);
+        if (signal.aborted) return;
+        if (!toolbox.ok) return fail(toolbox.problem);
+        if (typeof list === 'string') return fail(list);
+
+        const now = new Date();
+        const today = toLocalISODate(now);
+        const isRemembered = Date.now() - memory.current.at < REMEMBER_MS;
+        const turn = await runTurn({
+            access: ai,
+            price: list.find(({ id }) => id === ai.chatModel)?.price ?? null,
+            system: systemPrompt({ language: i18n.language === 'de' ? 'de' : 'en', now: localTime(now), instructions: toolbox.value.instructions }),
+            toolbox: toolbox.value,
+            callTool,
+            history: isRemembered ? memory.current.history : [],
+            text: said,
+            confirm: createConsent(async use => {
+                const isAgreed = await ask(use, subjectOf(use, names, today));
+                if (!signal.aborted) setView({ kind: 'working', said });
+                return isAgreed;
+            }),
+            signal,
+        });
+        memory.current = { history: turn.history, at: Date.now() };
+
+        let canUndo = false;
+        if (turn.changes.length > 0) {
+            await syncNow();
+            const after = await takeRecords();
+            if (before && after) undoable.current = { before, after };
+            canUndo = undoable.current !== null;
+        }
+        // Another request was started, or the bubble was closed and nothing has to be told.
+        if (running.current !== controller && (running.current !== null || turn.changes.length === 0)) return;
+        running.current = null;
+        const lines = turn.changes.map(change => lineOf(change, names, today));
+        if (turn.end !== 'answered') return setView({ kind: 'trouble', trouble: turn.end, lines, canUndo });
+        setView({ kind: 'answer', text: turn.text, lines, canUndo });
+        const hasDeleted = turn.changes.some(({ tool }) => /^(delete|clear)_/.test(tool.name));
+        if (hasDeleted) playSound('gulp');
+        else babble(turn.text, turn.changes.length > 0);
+    };
+
+    const hearAndWork = async (controller: AbortController): Promise<void> => {
+        const { signal } = controller;
+        const recording = await recordSpeech(signal);
+        if (signal.aborted) return;
+        if (!recording.ok) {
+            if (recording.problem !== 'cancelled') fail(({ nothing: 'nothingHeard', denied: 'microphoneDenied', unsupported: 'noMicrophone' } as const)[recording.problem]);
+            return;
+        }
+        setView({ kind: 'working', said: '' });
+        const ai = access();
+        const list = await modelsOf(ai);
+        if (signal.aborted) return;
+        if (typeof list === 'string') return fail(list);
+        const model = hearingModel(list);
+        if (!model) return fail('cannotHear');
+        const heard = await transcribe(ai, { model, audio: recording.audio, language: i18n.language }, signal);
+        if (signal.aborted) return;
+        if (!heard.ok) return fail(heard.problem);
+        if (!heard.value) return fail('nothingHeard');
+        await work(heard.value, controller);
+    };
+
+    const speak = (): void => {
+        const controller = begin();
+        if (isSetUp()) {
+            setView({ kind: 'listening' });
+            void hearAndWork(controller);
+        }
+        // The settings may have changed since: known for the next tap, and for this one if it was not set up.
+        void loadAiSettings().then(stored => {
+            settings.current = stored;
+            setView(shown => (shown.kind === 'setup' && access().key && access().chatModel ? CLOSED : shown));
+        });
+    };
+
+    const type = (): void => {
+        cancel();
+        void loadAiSettings().then(stored => {
+            settings.current = stored;
+            if (isSetUp()) setView({ kind: 'typing' });
+        });
+    };
+
+    const send = (text: string): void => {
+        if (text.trim()) void work(text.trim(), begin());
+    };
+
+    const decide = (isAgreed: boolean): void => {
+        const answer = decision.current;
+        decision.current = null;
+        answer?.(isAgreed);
+    };
+
+    const undo = (): void => {
+        const changes = undoable.current;
+        undoable.current = null;
+        hush();
+        if (!changes) return;
+        void undoChanges(changes.before, changes.after).then(isDone => {
+            if (isDone) playSound('untick');
+            setView({ kind: 'undone', isDone });
+        });
+    };
+
+    const close = (): void => {
+        cancel();
+        setView(CLOSED);
+    };
+
+    return { view, speak, type, send, decide, undo, close };
+};

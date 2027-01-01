@@ -1,0 +1,29 @@
+import { defineTranslations } from '@i18n/defineTranslations';
+
+/** What the chameleon says by itself, without the AI, and the buttons of its bubble. */
+export default defineTranslations('AssistantBubble', {
+    en: {
+        listening: 'I\'m all eyes. Both of them.', write: 'Write', working: 'Taking aim …', typing: 'What shall I catch?', placeholder: 'Two glasses of water', send: 'Send',
+        setupKey: 'I can\'t talk yet. I need an AI for that. Set it up?', setupKeyHint: 'You need a key from an AI provider, such as NEAR AI. You pay there for what you use.',
+        setupModel: 'Nearly there. Which model shall I think with?', setUp: 'Set up', settings: 'Settings', later: 'Later',
+        undo: 'Undo', fine: 'Great', reply: 'Reply', again: 'Again', yes: 'Yes', delete: 'Delete', more: 'and {{count}} more', alreadyDone: 'This was done before that:',
+        undone: 'Tongue back. All as it was.', notUndone: 'That has changed since, so I left it alone.',
+        address: 'The address in the settings is not right.', offline: 'No net. I must be too well hidden.', key: 'The provider doesn\'t know my key any more. Please check it in the settings.',
+        credit: 'The credit with the AI provider is used up.', busy: 'The AI is busy. Try again in a moment.', refused: 'The AI turned that down. Another model may help.',
+        signedOut: 'You are signed out. Please reload the app.', tools: 'I can\'t reach your data right now.', nothingHeard: 'I saw you, but heard nothing. Once more?',
+        noMicrophone: 'I can\'t listen here. Write to me instead.', microphoneDenied: 'I\'m not allowed to use the microphone. Allow it in the browser\'s settings, or write to me.',
+        cannotHear: 'This provider can\'t understand speech. Write to me instead.', tooLong: 'I got tangled up in the branches. Try a smaller piece.', cancelled: 'Stopped.',
+    },
+    de: {
+        listening: 'Ich bin ganz Auge. Sogar beide.', write: 'Schreiben', working: 'Ich ziele noch …', typing: 'Was soll ich schnappen?', placeholder: 'Zwei Gläser Wasser', send: 'Senden',
+        setupKey: 'Noch kann ich nicht sprechen. Dafür brauche ich eine KI. Einrichten?', setupKeyHint: 'Du brauchst einen Schlüssel von einem KI-Anbieter, zum Beispiel NEAR AI. Dort zahlst du nach Nutzung.',
+        setupModel: 'Fast fertig. Mit welchem Modell soll ich denken?', setUp: 'Einrichten', settings: 'Einstellungen', later: 'Später',
+        undo: 'Rückgängig', fine: 'Passt', reply: 'Antworten', again: 'Nochmal', yes: 'Ja', delete: 'Löschen', more: 'und {{count}} weitere', alreadyDone: 'Das war schon erledigt:',
+        undone: 'Zunge zurück. Alles wie vorher.', notUndone: 'Das hat sich seitdem geändert, also lasse ich es so.',
+        address: 'Die Adresse in den Einstellungen stimmt nicht.', offline: 'Kein Netz. Ich bin wohl zu gut getarnt.', key: 'Der Anbieter kennt meinen Schlüssel nicht mehr. Prüf ihn bitte in den Einstellungen.',
+        credit: 'Das Guthaben beim KI-Anbieter ist aufgebraucht.', busy: 'Die KI ist gerade überlastet. Versuch es gleich noch einmal.', refused: 'Die KI hat das abgelehnt. Vielleicht hilft ein anderes Modell.',
+        signedOut: 'Du bist abgemeldet. Lade die App bitte neu.', tools: 'Ich komme gerade nicht an deine Daten.', nothingHeard: 'Ich habe dich gesehen, aber nichts gehört. Nochmal?',
+        noMicrophone: 'Hier kann ich nicht zuhören. Schreib mir einfach.', microphoneDenied: 'Ich darf das Mikrofon nicht benutzen. Erlaub es in den Browser-Einstellungen oder schreib mir.',
+        cannotHear: 'Dieser Anbieter versteht keine Sprache. Schreib mir einfach.', tooLong: 'Ich habe mich im Geäst verheddert. Versuch ein kleineres Stück.', cancelled: 'Abgebrochen.',
+    },
+});

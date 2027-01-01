@@ -140,7 +140,7 @@ flowchart TB
 
 ## The AI chat in the app
 
-The chat of #559 uses the same tools with an AI provider of the user's choice ([ADR 0087](../adr/0087-the-ai-key-stays-on-the-device.md)). The engine is in `src/core/ai/` (`conversation.ts` runs a turn); its page and button are still to come.
+The chat of #559 uses the same tools with an AI provider of the user's choice ([ADR 0087](../adr/0087-the-ai-key-stays-on-the-device.md)). The engine is in `src/core/ai/` (`conversation.ts` runs a turn); the chameleon on the bottom bar and its bubble are in `src/features/assistant/` ([ADR 0088](../adr/0088-the-chameleon-is-the-ai.md)).
 
 ```mermaid
 sequenceDiagram

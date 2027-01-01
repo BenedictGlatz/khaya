@@ -142,6 +142,13 @@ export const syncNow = async (options: { replaceDeviceData?: boolean } = {}): Pr
 };
 
 /**
+ * Lets the screens reload after data was changed past them, as by an undo.
+ */
+export const announceDataChange = (): void => {
+    for (const listener of dataListeners) listener({ replaced: false });
+};
+
+/**
  * Takes the account's data in place of this device's, after the user agreed
  * (the first sync on a device that has data of its own).
  * @returns When done

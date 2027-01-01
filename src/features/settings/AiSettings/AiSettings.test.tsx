@@ -11,7 +11,7 @@ import AiSettings from './AiSettings';
 jest.mock('@core/ai', () => ({ ...jest.requireActual('@core/ai'), fetchModels: jest.fn(), testAccess: jest.fn() }));
 jest.mock('@core/utils/confirmAlert', () => ({ confirmAlert: jest.fn() }));
 
-const MODEL: AiModel = { id: 'm', name: 'Model M', readsPhotos: true, callsTools: true, writesText: true, price: { input: 0.3, output: 1.2 } };
+const MODEL: AiModel = { id: 'm', name: 'Model M', readsPhotos: true, callsTools: true, writesText: true, hears: false, price: { input: 0.3, output: 1.2 } };
 const KEY = 'sk-abcdefgh4f2a';
 const show = async (near: Partial<AiAccess> = {}) => {
     jest.mocked(loadAiSettings).mockResolvedValue({ ...NO_AI_SETTINGS, access: { ...NO_AI_SETTINGS.access, near: { ...NO_AI_SETTINGS.access.near, ...near } } });
