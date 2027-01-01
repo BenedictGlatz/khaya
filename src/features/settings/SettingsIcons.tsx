@@ -47,6 +47,18 @@ export const ChatIcon = ({ color, size = DEFAULT_SIZE }: SettingsIconProps): Rea
 );
 
 /**
+ * Two stars, for the AI chat.
+ * @param props - Component props, see {@link SettingsIconProps}
+ * @returns The icon
+ */
+export const StarsIcon = ({ color, size = DEFAULT_SIZE }: SettingsIconProps): ReactElement => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={STROKE_WIDTH} strokeLinecap="round" strokeLinejoin="round">
+        <Path d="M10 5.2C10.7 10 12.6 11.9 17.4 12.6C12.6 13.3 10.7 15.2 10 20C9.3 15.2 7.4 13.3 2.6 12.6C7.4 11.9 9.3 10 10 5.2Z" />
+        <Path d="M18.3 2.8C18.6 4.9 19.4 5.7 21.5 6C19.4 6.3 18.6 7.1 18.3 9.2C18 7.1 17.2 6.3 15.1 6C17.2 5.7 18 4.9 18.3 2.8Z" />
+    </Svg>
+);
+
+/**
  * A stack of discs, for the data and its backup.
  * @param props - Component props, see {@link SettingsIconProps}
  * @returns The icon

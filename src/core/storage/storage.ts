@@ -15,6 +15,7 @@ export * from './api/maintenance';
 export * from './api/preferences';
 export * from './api/homeCards';
 export * from './api/settingInfo';
+export * from './api/aiSettings';
 export * from './api/setup';
 export * from './api/dayMarks';
 export { onDayChange, onTreeChange } from './api/dayEvents';
