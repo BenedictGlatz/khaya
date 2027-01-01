@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude can read the tree: its height, the points still to water with, and where the points of each day came from. It cannot give points or water it (#560).
 - Claude can read the cards on contacts, sunscreen, alcohol, smoking and the heart, and log all of them but the heart, whose values are measured (#560).
 - Sleep card: a line on bright days and dark nights, with tips on a tap: a sleep mask, a walk in the morning, and from October to March a daylight lamp. It goes with the hints in the settings; the study is shown while studies are on (#578).
 - Smoking card: after 30 whole days without smoking the tree gets back the points the month before would have given, at most 30 m. Once per tree, and only when at least seven days of that month were with smoking, so that a single evening does not use it up (#568).

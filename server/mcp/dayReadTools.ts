@@ -13,16 +13,16 @@ import type { DayCard } from './dayCards';
 import { loadDays } from './dayData';
 import { getWeekPlan } from './readTools';
 import { loadTargets } from './targetTools';
+import { MAX_LOG_DAYS } from './dayLimits';
 import { ToolInputError, dateArgument, optionalDateArgument } from './toolInput';
 import type { ToolArguments } from './toolInput';
 import { DATE } from './toolSchemas';
+import { TREE_TOOLS } from './treeTools';
 import type { Tool } from './toolSchemas';
 import { loadItems, loadPlans, loadWhole } from './trainingRecords';
 import { DATA_KEYS } from './userRecords';
 import type { ToolContext } from './userRecords';
 
-/** How many days get_day_log returns at most, and without a start. */
-export const MAX_LOG_DAYS = 31;
 const DEFAULT_LOG_DAYS = 7;
 
 const round = (value: number): number => Math.round(value * 10) / 10;
@@ -208,4 +208,5 @@ export const DAY_READ_TOOLS: readonly Tool[] = [
         annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
         run: getDayLog,
     },
+    ...TREE_TOOLS,
 ];

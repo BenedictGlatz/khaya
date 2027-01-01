@@ -36,6 +36,10 @@ export const DATA_KEYS = {
     waterPerHour: '@fit_fuel_setting_water_per_strenuous_hour',
     stepsGoal: '@fit_fuel_setting_steps_goal',
     sunscreenMonths: '@fit_fuel_setting_sunscreen_months',
+    /** The tree, by device, by watering and by day (ADR 0080). */
+    treePlantings: '@fit_fuel_tree_plantings',
+    treeWaterings: '@fit_fuel_tree_waterings',
+    treePoints: '@fit_fuel_tree_points',
     /** Followed by a date: each day's slot list is an entry of its own. */
     daySlotsPrefix: '@fit_fuel_dynamic_slots_',
 } as const;
