@@ -8,3 +8,5 @@ export const MAX_ENTRY_ID_LENGTH = 64;
 export const DELETABLE_ENTRIES = ['caffeine', 'sauna', 'stress', 'sleep', 'activity', 'alcohol', 'contacts', 'sunscreen', 'smoking'] as const;
 /** The most drinks of one kind in one call; more is a mistake. */
 export const MAX_DRINKS_AT_ONCE = 12;
+/** The most days one call reads. */
+export const MAX_LOG_DAYS = 31;
