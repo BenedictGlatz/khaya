@@ -21,6 +21,7 @@ import ProfileHero from '@features/settings/ProfileHero';
 import { useGoalProfile } from '@shared/useGoalProfile';
 import { phaseDay } from '@core/utils/phaseDates';
 import menuStrings from '@features/settings/SettingsMenu/SettingsMenu.i18n';
+import AiSettings from '@features/settings/AiSettings';
 import GeneralSettings from '@features/settings/GeneralSettings';
 import GoalSettings from '@features/settings/GoalSettings';
 import DataSettings from '@features/settings/DataSettings';
@@ -42,7 +43,7 @@ const HAS_WEB_PAGES = Platform.OS === 'web';
 
 /**
  * Settings. Without a page it shows the menu of pages; with one (the route's
- * `page` param) that page: general, appearance, Start's cards, profile and goals, cloud and Claude (web only), data
+ * `page` param) that page: general, appearance, Start's cards, profile and goals, cloud and Claude (web only), the AI chat, data
  * and backup, or resetting data. A page opens as the same route again, so the
  * back arrow, Android's back button and the swipe back return to the menu.
  * @param props - Screen props from the navigator
@@ -108,6 +109,8 @@ const SettingsScreen = ({ navigation, route }: RootScreenProps<'Settings'>): Rea
                 );
             case 'claude':
                 return <ClaudeNotes />;
+            case 'ai':
+                return <AiSettings />;
             case 'data':
                 return <DataSettings actions={dataActions} />;
             case 'reset':

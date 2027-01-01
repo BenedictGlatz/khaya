@@ -92,6 +92,7 @@ after the conversation that produced it is gone.
 | [0084](0084-the-pulse-asleep-from-hourly-averages.md) | The pulse asleep comes from hourly averages, matched with the nights on the server | Accepted |
 | [0085](0085-one-bedtime-and-one-question-about-the-cards.md) | One bedtime for all days, and one question about the cards | Accepted |
 | [0086](0086-the-points-of-a-day-follow-for-two-days.md) | The points of a day follow its changes for two days, then stay | Accepted |
+| [0087](0087-the-ai-key-stays-on-the-device.md) | The AI key stays on the device, and the app calls the provider itself | Accepted |
 
 ## Writing one
 
