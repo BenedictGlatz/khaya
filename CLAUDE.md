@@ -103,7 +103,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **2890 tests across 443 suites, all passing.** A drop in that count means a test file
+Test baseline: **2906 tests across 446 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -261,7 +261,7 @@ Server code (Cloudflare Pages Functions, deployed with the web app) lives outsid
 `functions/` holds only the route files (`functions/api/import-key.ts` is `POST /api/import-key`,
 `functions/api/sync.ts` is the sync's `GET`/`POST /api/sync`, `functions/api/mcp/index.ts` is
 Claude's MCP endpoint `POST /api/mcp`, whose tools in `server/mcp/` read and write the same sync
-records; Claude signs in through `server/oauth/` (ADR 0017), whose routes are `functions/api/mcp/*`
+records, and `functions/api/tools.ts` offers the same tools to the app's own AI chat behind the Access login; Claude signs in through `server/oauth/` (ADR 0017), whose routes are `functions/api/mcp/*`
 and `functions/.well-known/`, a dot folder that `.eslintignore` and `server/tsconfig.json` name
 explicitly, since both tools skip dot folders otherwise),
 each a one-line hand-off to `server/`, which has the logic, its tests and its own `tsconfig.json`

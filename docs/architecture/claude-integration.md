@@ -137,3 +137,26 @@ flowchart TB
     gh -- yes --> token["Code, then<br/>access + refresh token"]
     token -.-> mcpreq
 ```
+
+## The AI chat in the app
+
+The chat of #559 uses the same tools with an AI provider of the user's choice ([ADR 0087](../adr/0087-the-ai-key-stays-on-the-device.md)). The engine is in `src/core/ai/` (`conversation.ts` runs a turn); its page and button are still to come.
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant A as App (core/ai)
+    participant P as AI provider
+    participant T as /api/tools, behind the login
+    U->>A: says something
+    loop until the AI answers, 16 requests at most
+        A->>P: conversation and tools, with the user's own key
+        P-->>A: a tool call, or the answer
+        opt the tool deletes or overwrites
+            A->>U: asks first
+        end
+        A->>T: tool call
+        T-->>A: its answer
+    end
+    A-->>U: the answer and what was changed
+```
