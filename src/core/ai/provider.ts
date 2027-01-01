@@ -3,6 +3,7 @@
 import type { AiAccess } from '@core/storage';
 import { cheapestModel, readModels } from './models';
 import type { AiModel } from './models';
+import type { FunctionTool } from './toolGroups';
 
 /** Why the provider gave no answer. */
 export type AiProblem = 'address' | 'offline' | 'key' | 'credit' | 'busy' | 'refused';
@@ -11,6 +12,8 @@ export type AiProblem = 'address' | 'offline' | 'key' | 'credit' | 'busy' | 'ref
 export type AiResult<Value> = { ok: true; value: Value } | { ok: false; problem: AiProblem };
 
 const TIMEOUT_MS = 20_000;
+// A model that thinks or writes a whole week takes its time.
+const ANSWER_TIMEOUT_MS = 120_000;
 // A test needs no real answer; a few tokens are the least some models take.
 const TEST_TOKENS = 16;
 
@@ -42,11 +45,14 @@ const problemOf = (status: number): AiProblem => {
     return 'refused';
 };
 
-const call = async (access: AiAccess, path: string, body?: unknown): Promise<AiResult<unknown>> => {
+const call = async (access: AiAccess, path: string, body?: unknown, timeout = TIMEOUT_MS, cancel?: AbortSignal): Promise<AiResult<unknown>> => {
     const address = cleanAddress(access.address);
     if (!address) return { ok: false, problem: 'address' };
     const stop = new AbortController();
-    const timer = setTimeout(() => stop.abort(), TIMEOUT_MS);
+    const timer = setTimeout(() => stop.abort(), timeout);
+    const handleCancel = (): void => stop.abort();
+    cancel?.addEventListener('abort', handleCancel);
+    if (cancel?.aborted) stop.abort();
     try {
         const response = await fetch(`${address}${path}`, {
             method: body === undefined ? 'GET' : 'POST',
@@ -67,6 +73,7 @@ const call = async (access: AiAccess, path: string, body?: unknown): Promise<AiR
         return { ok: false, problem: 'offline' };
     } finally {
         clearTimeout(timer);
+        cancel?.removeEventListener('abort', handleCancel);
     }
 };
 
@@ -96,4 +103,62 @@ export const testAccess = async (access: AiAccess): Promise<AiResult<AiModel[]>>
         model: model?.id, messages: [{ role: 'user', content: 'Hi' }], max_tokens: TEST_TOKENS,
     });
     return answer.ok ? models : answer;
+};
+
+/** A tool the AI wants to use, in the OpenAI format. */
+export interface ToolCall {
+    id: string;
+    type: 'function';
+    function: { name: string; arguments: string };
+}
+
+/** A message of the conversation, in the OpenAI format. */
+export type ChatMessage =
+    | { role: 'system' | 'user'; content: string }
+    | { role: 'assistant'; content: string | null; tool_calls?: ToolCall[] }
+    | { role: 'tool'; content: string; tool_call_id: string };
+
+/** The tokens of a request. */
+export interface TokenUse {
+    input: number;
+    output: number;
+}
+
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
+const countIn = (value: unknown): number => (typeof value === 'number' && value > 0 ? value : 0);
+
+const isToolCall = (value: unknown): value is ToolCall =>
+    isObject(value) && typeof value.id === 'string' && isObject(value.function) && typeof value.function.name === 'string' && typeof value.function.arguments === 'string';
+
+/**
+ * Asks the chosen model for the next message.
+ * @param access - The provider's address, the key and the model
+ * @param request - The conversation with the system message, and the tools
+ * @param request.messages - See above
+ * @param request.tools - See above
+ * @param signal - Cancels the request
+ * @returns The message and the tokens it took, or what is wrong
+ */
+export const askModel = async (
+    access: AiAccess, request: { messages: readonly ChatMessage[]; tools: readonly FunctionTool[] }, signal: AbortSignal,
+): Promise<AiResult<{ message: Extract<ChatMessage, { role: 'assistant' }>; used: TokenUse }>> => {
+    const answer = await call(access, '/chat/completions', { model: access.chatModel, ...request }, ANSWER_TIMEOUT_MS, signal);
+    if (!answer.ok) return answer;
+    const body = isObject(answer.value) ? answer.value : {};
+    const [choice] = Array.isArray(body.choices) ? body.choices as unknown[] : [];
+    const message = isObject(choice) && isObject(choice.message) ? choice.message : null;
+    if (!message) return { ok: false, problem: 'refused' };
+    const calls = Array.isArray(message.tool_calls) ? message.tool_calls.filter(isToolCall) : [];
+    const usage = isObject(body.usage) ? body.usage : {};
+    return {
+        ok: true,
+        value: {
+            // Only what the format needs goes back with the next request.
+            message: {
+                role: 'assistant', content: typeof message.content === 'string' ? message.content : null,
+                ...(calls.length > 0 ? { tool_calls: calls.map(({ id, function: { name, arguments: args } }) => ({ id, type: 'function' as const, function: { name, arguments: args } })) } : {}),
+            },
+            used: { input: countIn(usage.prompt_tokens), output: countIn(usage.completion_tokens) },
+        },
+    };
 };
