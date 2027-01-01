@@ -75,9 +75,10 @@ const call = async (access: AiAccess, path: string, body?: unknown, timeout = TI
             method: body === undefined ? 'GET' : 'POST',
             headers: {
                 Authorization: `Bearer ${access.key}`,
-                ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+                // The browser writes the type of a form itself, with the boundary between its parts.
+                ...(body === undefined || body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
             },
-            ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+            ...(body === undefined ? {} : { body: body instanceof FormData ? body : JSON.stringify(body) }),
             // The key must not follow a redirect to another address, and no cookies go along.
             redirect: 'error',
             credentials: 'omit',
@@ -183,4 +184,31 @@ export const askModel = async (
             used: { input: countIn(usage.prompt_tokens), output: countIn(usage.completion_tokens) },
         },
     };
+};
+
+/** What a transcription is made from. */
+export interface SpeechRequest {
+    /** The model that hears, see `hearingModel`. */
+    model: string;
+    audio: Blob;
+    /** The language spoken, as 'de', which makes short sentences far more reliable. */
+    language: string;
+}
+
+/**
+ * Turns speech into text. The recording goes to the provider and is kept nowhere by the app.
+ * @param access - The provider's address and key
+ * @param request - See {@link SpeechRequest}
+ * @param signal - Cancels the request
+ * @returns What was said, '' when nothing was understood, or what is wrong
+ */
+export const transcribe = async (access: AiAccess, { model, audio, language }: SpeechRequest, signal: AbortSignal): Promise<AiResult<string>> => {
+    const form = new FormData();
+    // The provider tells the format by the file's ending; iPhones record mp4, other browsers webm.
+    form.append('file', audio, audio.type.includes('mp4') ? 'speech.mp4' : 'speech.webm');
+    form.append('model', model);
+    form.append('language', language);
+    const answer = await call(access, '/audio/transcriptions', form, ANSWER_TIMEOUT_MS, signal);
+    if (!answer.ok) return answer;
+    return { ok: true, value: isObject(answer.value) && typeof answer.value.text === 'string' ? answer.value.text.trim() : '' };
 };

@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import type { ReactElement } from 'react';
 import { NavigationContainer, StackActions, useNavigationContainerRef } from '@react-navigation/native';
 import type { NavigationState } from '@react-navigation/native';
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, ActivityIndicator, Platform, StyleSheet } from 'react-native';
 
 import WelcomeScreen from '@features/profile/WelcomeScreen';
 import ProfileSetupScreen from '@features/profile/ProfileSetupScreen';
@@ -21,6 +21,7 @@ import { toEditableSettings } from '@features/settings/phaseSettings';
 import TabsNavigator from './TabsNavigator';
 import BottomBar from './BottomBar';
 import { barPlaceOf } from './barPlace';
+import { usePagerBar } from './pagerBar';
 import type { BarPlace } from './barPlace';
 import type { TabsNavigation } from './openTab';
 import type { RootStackParamList } from './types';
@@ -29,6 +30,7 @@ import type { ThemeColors } from '@theme/colors';
 import { loadUserProfile } from '@core/storage';
 import { startDayPoints } from '@core/dayPoints';
 import { onSyncedDataChange, startCloudSync } from '@core/sync';
+import AssistantLayer from '@features/assistant/AssistantLayer';
 import FirstSyncPrompt from '@features/sync/FirstSyncPrompt';
 import { createLogger } from '@core/logger';
 import { useReducedMotion } from '@shared/useReducedMotion';
@@ -62,6 +64,7 @@ const AppNavigator = (): ReactElement => {
     const navigationState = useRef<NavigationState | undefined>(undefined);
 
     const navigation = useNavigationContainerRef<RootStackParamList>();
+    const bar = usePagerBar();
     const [barPlace, setBarPlace] = useState<BarPlace>('hidden');
     const rootNavigation: TabsNavigation = {
         popTo: (name, params) => navigation.dispatch(StackActions.popTo(name, params)),
@@ -196,6 +199,13 @@ const AppNavigator = (): ReactElement => {
             </NavigationContainer>
             {/* Above all pages, so it stands still while they slide (ADR 0043). */}
             <BottomBar key={`bar-${dataVersion}`} place={barPlace} navigation={rootNavigation} />
+            {/* Outside the key: an open bubble outlives the reload after what it changed. */}
+            {Platform.OS === 'web' && barPlace !== 'hidden' ? (
+                <AssistantLayer
+                    isOffered={barPlace === 'tabs' && (bar?.activeTab === 'home' || bar?.activeTab === 'planner')}
+                    onSetUp={() => navigation.navigate('Settings', { page: 'ai' })}
+                />
+            ) : null}
             <FirstSyncPrompt />
         </>
     );

@@ -9,6 +9,8 @@ export interface AiModel {
     callsTools: boolean | null;
     /** Whether it answers in text; those that draw, listen or compare do not. */
     writesText: boolean | null;
+    /** Whether it turns speech into text. */
+    hears: boolean;
     /** US dollars for a million tokens, or null where the provider does not say. */
     price: { input: number; output: number } | null;
 }
@@ -42,6 +44,8 @@ export const readModels = (answer: unknown): AiModel[] => {
             readsPhotos: listHas(model.input_modalities, 'image'),
             callsTools: listHas(model.supported_features, 'tools'),
             writesText: listHas(model.output_modalities, 'text'),
+            // Some providers list no more than names; Whisper is the one everybody runs.
+            hears: /whisper|transcribe/i.test(model.id),
             price: priceOf(model.pricing),
         }))
         .sort((a, b) => a.name.localeCompare(b.name));
@@ -67,3 +71,10 @@ export const testModels = (models: readonly AiModel[]): AiModel[] => {
     const cost = ({ price }: AiModel): number => (price ? price.input + price.output : Number.MAX_VALUE);
     return modelsFor(models, 'chat').sort((a, b) => cost(a) - cost(b));
 };
+
+/**
+ * The model that turns speech into text.
+ * @param models - Every model of the provider
+ * @returns Its id, or null when the provider has none
+ */
+export const hearingModel = (models: readonly AiModel[]): string | null => models.find(({ hears }) => hears)?.id ?? null;

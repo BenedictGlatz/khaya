@@ -54,6 +54,10 @@ export interface ThemeColors {
     carbsText: string;
     fatText: string;
     overlay: string;
+    /** Over the whole app behind the chameleon's bubble: darker than `overlay`, so that only the bubble is read. */
+    backdrop: string;
+    /** The thick rim of the chameleon's bubble, dark grey in both themes. */
+    bubbleEdge: string;
     /** The branch the chameleon walks along on the goal-phase card. */
     branch: string;
     /** The leaves on that branch. */
@@ -98,6 +102,8 @@ export const darkTheme: ThemeColors = {
     fatText: '#F2C46D',
 
     overlay: 'rgba(0, 0, 0, 0.55)',
+    backdrop: 'rgba(0, 0, 0, 0.66)',
+    bubbleEdge: '#4A463E',
 
     branch: '#7A5E47',
     leaf: '#7FA372',
@@ -141,6 +147,8 @@ export const lightTheme: ThemeColors = {
     fatText: '#85641F',
 
     overlay: 'rgba(51, 46, 39, 0.38)',
+    backdrop: 'rgba(30, 27, 22, 0.62)',
+    bubbleEdge: '#6B6459',
 
     branch: '#C2A48A',
     leaf: '#A5C79A',

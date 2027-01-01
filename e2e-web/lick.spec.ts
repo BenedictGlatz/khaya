@@ -42,7 +42,7 @@ test('its tongue lets go at a tap, and the page works as before', async ({ page 
     await expect(page.getByTestId('lick-layer')).toHaveCount(0);
     expect(await places(page)).toEqual(before);
     // Playwright's WebKit on Windows has no Web Audio; then the app stays silent and loads none.
-    if (await page.evaluate(() => typeof AudioContext !== 'undefined')) expect(new Set(sounds).size).toBe(25);
+    if (await page.evaluate(() => typeof AudioContext !== 'undefined')) expect(new Set(sounds).size).toBe(30);
     await openTab(page, 'cart', 'screen-cart');
 });
 

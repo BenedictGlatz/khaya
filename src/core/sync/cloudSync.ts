@@ -45,6 +45,12 @@ export const onSyncedDataChange = (_listener: (change: SyncedDataChange) => void
 export const syncNow = async (_options: { replaceDeviceData?: boolean } = {}): Promise<void> => undefined;
 
 /**
+ * Does nothing: no data changes past the screens here.
+ * @returns Nothing
+ */
+export const announceDataChange = (): void => undefined;
+
+/**
  * Does nothing.
  * @returns At once
  */

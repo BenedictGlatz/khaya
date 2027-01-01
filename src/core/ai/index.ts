@@ -8,3 +8,7 @@ export type { ChatMessage } from './provider';
 export { systemPrompt } from './persona';
 export { callTool, openToolbox } from './toolbox';
 export type { Toolbox, ToolboxProblem } from './toolbox';
+export { hearingModel } from './models';
+export { transcribe } from './provider';
+export { recordSpeech } from './recorder';
+export type { Recording } from './recorder';
