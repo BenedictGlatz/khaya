@@ -35,6 +35,8 @@ const Layer = memo(({ index, share }: { index: number; share: number }): ReactEl
 export interface SackBackProps {
     /** 0 tied, 1 open; a little beyond while the cloth springs. */
     neck: number;
+    /** How strong the shadow is on the ground; full on the dark night of the seed choice. */
+    shadow?: number;
 }
 
 /**
@@ -42,15 +44,15 @@ export interface SackBackProps {
  * @param props - Component props, see {@link SackBackProps}
  * @returns The drawing, filling its parent
  */
-export const SackBack = ({ neck }: SackBackProps): ReactElement => (
+export const SackBack = ({ neck, shadow = 1 }: SackBackProps): ReactElement => (
     <>
-        <Drawing xml={sack.shadow} />
+        <Drawing xml={sack.shadow} brightness={shadow} />
         <Layer index={0} share={neck} />
     </>
 );
 
 /** Props of {@link SackFront}. */
-export interface SackFrontProps extends SackBackProps {
+export interface SackFrontProps extends Pick<SackBackProps, 'neck'> {
     /** How far the loop is open, 0 to 1. */
     loop: number;
     /** How bright each seed's light on the belly is. */
