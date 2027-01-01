@@ -317,6 +317,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Light theme: the shadow under the seed sack on Start was black (#563).
 - Sync: something logged on Start on the phone is no longer lost when the same day was changed on another device or by Claude in the meantime. Both changes count now, and glasses of water add up (#560).
 - Settings, Apple Health: a long address no longer pushes its copy button out of the card (#546).
 - Android: the keyboard no longer covers sheets and dialogs with text fields, such as the one that names a week preset or enters a one-off meal (#522).
