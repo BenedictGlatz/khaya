@@ -16,6 +16,7 @@ export * from './api/preferences';
 export * from './api/homeCards';
 export * from './api/settingInfo';
 export * from './api/setup';
+export { onDayChange } from './api/dayEvents';
 export * from './api/ingredients';
 export * from './api/dishes';
 export * from './api/mealPlans';

@@ -1,7 +1,8 @@
 # The longevity score and its tree
 
 How the cards add up to one score a day that waters a tree (#563, #564). The calculation is built, `dayScore()` in
-`@core/score`, but nothing calls it yet. The
+`@core/score`, and `@core/dayPoints` gathers what it needs and keeps the result for the tree
+([ADR 0086](../adr/0086-the-points-of-a-day-follow-for-two-days.md)). The
 points are decided, the curves are [proposals](#proposals-to-confirm). Why it is built this way:
 [ADR 0082](../adr/0082-the-score-shares-out-what-is-not-counted.md).
 
@@ -37,8 +38,8 @@ day, and whether it was counted.
 
 | Part | Points | All of them | None |
 |---|---|---|---|
-| Training, on a training day | 20 | every training of the day done | none done |
-| Training, on a rest day | 20 | the plan was kept regularly | no training in four weeks |
+| Training, on a training day | 20 | every training of the day done, or made up within two days | none done |
+| Training, on a rest day or ill | 20 | the plan was kept regularly | no training in four weeks |
 | Steps, cycling included | 15 | the user's goal | 0 steps, or none known |
 | Heart | 5 | input | input |
 | Energy | 15 | within 10 % of the target | 50 % below or above |
@@ -68,6 +69,12 @@ they are hidden: the goal for water and steps, the weekly days for the sauna, a 
 (`@core/utils/alcohol`), by grams in the last seven days: below 27 g all, up to 81 g half, above that or from five drinks on the
 day nothing. A day without alcohol always counts in full. A measured value always counts first.
 
+**A day without any entry** gives 20 points at most, whatever the passive cards assume (#577). An entry is anything typed, ticked or
+measured, a meal ticked off or a finished workout.
+
+**A training made up** within the two days after it counts for its own day in full. A workout makes up for one training only, the
+earliest. On a day marked as **ill** no training was due: the day counts like a rest day and is not missed in the four weeks.
+
 **The heart** gives all its points in the good range, in the first four weeks, and above the range to somebody who did 80 % of the
 planned trainings of the last four weeks (`heartShare` in `@core/utils/heart`, `trainingRegularity` in `@core/score`).
 
@@ -91,7 +98,7 @@ They are tests (`dayScore.test.ts`). A target of 2,400 kcal, 1,900 in the cut, 8
 All are constants in `src/core/constants/dayScore.ts` or a line in `@core/score`.
 
 1. **Curves:** the limits in the table above.
-2. **Regular training:** 80 % of the trainings planned in the last 28 days, as proposed for the heart (#556); below, a share of the
+2. **Regular training:** 80 % of the trainings planned in the last 28 days (decided, #556); below, a share of the
    points. A workout on another day makes up for a missed one. With fewer than three trainings planned so far, a rest day gives everything.
 3. **More than planned gives nothing extra,** neither training nor steps, so the score never asks for overtraining.
 4. **Macros have no upper end.** Protein, fat and carbohydrates are minimums ([ADR 0029](../adr/0029-macro-targets-as-minimums-from-body-weight.md)),
@@ -114,7 +121,7 @@ The page `Tree` around it adds the state up from the stored records
 
 ```mermaid
 flowchart LR
-    score["Score of the day (#564)"] -. "savePointsOfDay(date, points)" .-> records[("Plantings, waterings<br/>by day and device,<br/>points by day")]
+    score["@core/dayPoints<br/>after each change,<br/>today and two days back"] -- "savePointsOfDay(date, points)" --> records[("Plantings, waterings<br/>by day and device,<br/>points by day")]
     records -- "treeOf(): the sum" --> page["Tree page<br/>seed, height in cm,<br/>waiting points"]
     page -- "plantSeed, waterTree" --> records
     records <-- "sync" --> cloud["Other devices"]

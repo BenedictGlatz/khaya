@@ -87,8 +87,8 @@ test('a page left in the middle of a change plays it again', async ({ page }) =>
 test('a tap pours the waiting points along with the growth not seen yet', async ({ page }) => {
     await openPage(page, '#tree-page', { ...PLANTED, ...pouredBefore(600) });
     await expect(metres(page)).toHaveText('6.00 m');
-    const today = await dayKey(page, 0);
-    await store(page, '@fit_fuel_tree_points', { '2026-12-02': 100, [today]: 40, '2026-12-03': 100, '2026-12-04': 100, '2026-12-05': 100, '2026-12-06': 100, '2026-12-07': 100, '2026-12-08': 60 });
+    // Today earns 20 by itself: nothing was entered, and the cards assume the rest (ADR 0086).
+    await store(page, '@fit_fuel_tree_points', { '2026-12-02': 100, '2026-12-01': 20, '2026-12-03': 100, '2026-12-04': 100, '2026-12-05': 100, '2026-12-06': 100, '2026-12-07': 100, '2026-12-08': 60 });
     await waterElsewhere(page, 630);
     await expect(page.getByTestId('tree-waiting')).toHaveText('70 points');
     await page.getByTestId('tree-tap').click();

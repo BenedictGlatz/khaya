@@ -10,6 +10,7 @@ import {
     deleteExerciseFromDB, deleteTrainingSplitFromDB, deleteWorkoutFromDB, loadAppSettingFromDB, loadStoredExercisesFromDB, loadTrainingSplitsFromDB,
     loadWorkoutsFromDB, saveAppSettingToDB, saveExerciseToDB, saveTrainingSplitToDB, saveWorkoutToDB,
 } from '../database';
+import { announceDayChange } from './dayEvents';
 import { ensureDbInitialized } from './ensureDb';
 
 // ==================== TRAINING ====================
@@ -144,7 +145,9 @@ export const deleteExercise = async (id: string): Promise<boolean> => {
  */
 export const saveWorkout = async (workout: Workout): Promise<boolean> => {
     await ensureDbInitialized();
-    return saveWorkoutToDB(workout);
+    const isSaved = await saveWorkoutToDB(workout);
+    announceDayChange();
+    return isSaved;
 };
 
 /**
@@ -172,5 +175,7 @@ export const loadRhythmDays = async (): Promise<RhythmDays | null> => {
  */
 export const deleteWorkout = async (id: string): Promise<boolean> => {
     await ensureDbInitialized();
-    return deleteWorkoutFromDB(id);
+    const isDeleted = await deleteWorkoutFromDB(id);
+    announceDayChange();
+    return isDeleted;
 };

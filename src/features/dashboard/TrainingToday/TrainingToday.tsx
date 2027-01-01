@@ -50,8 +50,9 @@ const TrainingToday = ({ training, onPress }: TrainingTodayProps): ReactElement 
 
 const styles = StyleSheet.create({
     buttons: { gap: 10 },
-    row: { flexDirection: 'row', gap: 10 },
-    change: { flex: 1 },
+    row: { flexDirection: 'row', gap: 8 },
+    // Three of them fit side by side on a narrow phone.
+    change: { flex: 1, paddingHorizontal: 4 },
 });
 
 export default TrainingToday;

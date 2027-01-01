@@ -16,6 +16,7 @@ import {
     updateMealServingsInDB,
 } from '../database';
 import { stockAfterMeals } from '@core/calculations';
+import { announceDayChange } from './dayEvents';
 import { ensureDbInitialized } from './ensureDb';
 import type {
     DayMealPlan, DayNutrition, ISODate, MealSlot, MealTuning, OneOffMeal, PlannedDishUse, StockUpdate, WeekMealPlan,
@@ -57,6 +58,7 @@ export const setMealsConsumed = async (entryIds: readonly string[], consumed: bo
     const changed = await setMealsConsumedInDB(entryIds, consumed);
     if (changed === false) return false;
     if (changed.length === 0) return true;
+    announceDayChange();
 
     const [dishes, ingredients] = await Promise.all([loadAllDishesFromDB(), loadAllIngredientsFromDB()]);
     const updates = stockAfterMeals(changed, dishes, ingredients, consumed);

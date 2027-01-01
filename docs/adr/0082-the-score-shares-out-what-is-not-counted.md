@@ -1,6 +1,6 @@
 # 0082. The score of a day shares out the points of what is not counted
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-31
 
 ## Context
