@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { ISODate } from '@core/storage/types';
 import type { TickCardKey } from '@core/utils/tickCards';
 import { useMissedPoints } from '@features/dashboard/useMissedPoints';
+import { useSmokeFreeBonus } from '@features/dashboard/useSmokeFreeBonus';
 import { useTick } from '@features/dashboard/useTick';
 import { useTranslations } from '@i18n/useTranslations';
 import Button from '@shared/Button';
@@ -43,7 +44,9 @@ const TickCard = ({ card, today, isPassive, onOpenSettings }: TickCardProps): Re
     const missedPoints = useMissedPoints(today);
     // Without blame: what the day would have given, and that tomorrow counts again.
     const wouldHaveBeen = isSmoking && state === 'missed' ? missedPoints : null;
+    const bonus = useSmokeFreeBonus(today);
     const statusOf = (): string => {
+        if (isSmoking && isOn && bonus !== null) return t('bonus', { count: bonus });
         switch (state) {
             case 'assumed': return t('assumed');
             case 'open': return t(`${card}Open`);

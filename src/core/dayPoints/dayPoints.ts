@@ -7,11 +7,11 @@ import type { DayScore } from '@core/score';
 import {
     getDayNutrition, getMealPlanForDate, keepDayTargets, loadActiveSplitId, loadAllDailyData, loadAllDishes, loadAllIngredients, loadBedtime, loadDayTargets,
     loadHomeCards, loadStepsGoal, loadTrainingSplits, loadTreeRecords, loadUserProfile, loadWorkouts, onDayChange, recordPlanVersion, saveDayParts, saveMissedPoints,
-    savePointsOfDay,
+    savePointsOfDay, saveSmokeFreeBonus,
 } from '@core/storage';
 import type { ISODate } from '@core/storage/types';
 import { activeSplitOf } from '@core/training';
-import { firstPlanting } from '@core/tree';
+import { SMOKE_FREE_BONUS_ID, firstPlanting, smokeFreeBonus } from '@core/tree';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
 import { scoreInput } from './scoreInput';
 import type { ScoreSources } from './scoreInput';
@@ -37,7 +37,8 @@ const loadSources = async (today: ISODate): Promise<ScoreSources> => {
  * @returns The scores of these days; none without a planted seed, and not that of a day without targets to judge the food by
  */
 export const refreshDayPoints = async (now: Date): Promise<Partial<Record<ISODate, DayScore>>> => {
-    const planting = firstPlanting((await loadTreeRecords())?.plantings ?? {});
+    const treeRecords = await loadTreeRecords();
+    const planting = firstPlanting(treeRecords?.plantings ?? {});
     if (!planting) return {};
     const plantedOn = toLocalISODate(new Date(planting.plantedAt));
     const today = toLocalISODate(now);
@@ -59,6 +60,10 @@ export const refreshDayPoints = async (now: Date): Promise<Partial<Record<ISODat
         // Compared as text: a new save for the same numbers would start the next round.
         if (JSON.stringify(sources.days[date]?.scoreParts) !== JSON.stringify(parts)) await saveDayParts(date, parts);
         scores[date] = score;
+    }
+    if (treeRecords?.points[SMOKE_FREE_BONUS_ID] === undefined) {
+        const bonus = smokeFreeBonus(sources.days, today);
+        if (bonus !== null) await saveSmokeFreeBonus(bonus);
     }
     return scores;
 };

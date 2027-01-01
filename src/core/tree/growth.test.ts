@@ -33,6 +33,11 @@ describe('treeOf', () => {
         expect(treeOf(records({ waterings, points: { ...corrected, [TODAY]: 45 } }), TODAY)).toMatchObject({ heightCm: 80, waitingPoints: 15 });
     });
 
+    it('adds the bonus after a smoke-free month, which is more than a day can give (#568)', () => {
+        expect(treeOf(records({ points: { [TODAY]: 40, smokeFree: 700 } }), TODAY)).toMatchObject({ waitingPoints: 740, todayPoints: 40 });
+        expect(treeOf(records({ points: { smokeFree: 99999 } }), TODAY).waitingPoints).toBe(3000);
+    });
+
     it('counts a day with 100 points at most and passes over broken numbers', () => {
         const broken = { a: 250, b: -20, c: Number.NaN, d: 'x' as unknown as number };
         expect(treeOf(records({ points: broken, waterings: { x: { date: TODAY, points: Number.NaN } } }), TODAY)).toMatchObject({ heightCm: 0, waitingPoints: 100 });

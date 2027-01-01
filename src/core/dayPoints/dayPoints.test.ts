@@ -1,6 +1,6 @@
 import { AppState } from 'react-native';
 import {
-    getDayNutrition, getMealPlanForDate, loadAllDailyData, loadDayTargets, loadHomeCards, loadTreeRecords, onDayChange, saveDayParts, saveMissedPoints, savePointsOfDay,
+    getDayNutrition, getMealPlanForDate, loadAllDailyData, loadDayTargets, loadHomeCards, loadTreeRecords, onDayChange, saveDayParts, saveMissedPoints, savePointsOfDay, saveSmokeFreeBonus,
 } from '@core/storage';
 import type { TreeRecords } from '@core/tree';
 import { DEFAULT_HOME_CARDS } from '@core/utils/homeCards';
@@ -13,7 +13,7 @@ jest.mock('@core/storage', () => ({
     loadHomeCards: jest.fn(),
     loadStepsGoal: jest.fn(() => Promise.resolve(8000)), loadTrainingSplits: jest.fn(() => Promise.resolve([])), loadTreeRecords: jest.fn(),
     loadUserProfile: jest.fn(() => Promise.resolve(null)), loadWorkouts: jest.fn(() => Promise.resolve([])), onDayChange: jest.fn(() => () => undefined),
-    recordPlanVersion: jest.fn(() => Promise.resolve([])), saveDayParts: jest.fn(() => Promise.resolve(true)), saveMissedPoints: jest.fn(() => Promise.resolve(true)), savePointsOfDay: jest.fn(() => Promise.resolve(true)),
+    recordPlanVersion: jest.fn(() => Promise.resolve([])), saveDayParts: jest.fn(() => Promise.resolve(true)), saveMissedPoints: jest.fn(() => Promise.resolve(true)), saveSmokeFreeBonus: jest.fn(() => Promise.resolve(true)), savePointsOfDay: jest.fn(() => Promise.resolve(true)),
 }));
 
 const NOW = new Date(2026, 11, 17, 18);
@@ -77,6 +77,17 @@ describe('the points of a day (#564)', () => {
         jest.mocked(loadAllDailyData).mockResolvedValue({ '2026-12-17': { steps: 8000, missedPoints: score?.earned } });
         await refreshDayPoints(NOW);
         expect(saveMissedPoints).toHaveBeenLastCalledWith('2026-12-17', null);
+    });
+
+    it('gives the bonus after a smoke-free month once (#568)', async () => {
+        const smoked = Object.fromEntries(Array.from({ length: 8 }, (_unused, back) => [`2026-11-${String(10 - back).padStart(2, '0')}`, { smokeFree: false, missedPoints: 50 }]));
+        jest.mocked(loadAllDailyData).mockResolvedValue(smoked);
+        await refreshDayPoints(NOW);
+        expect(saveSmokeFreeBonus).toHaveBeenCalledWith(400);
+        jest.mocked(saveSmokeFreeBonus).mockClear();
+        jest.mocked(loadTreeRecords).mockResolvedValue({ ...plantedAt(new Date(2026, 10, 1)), points: { smokeFree: 400 } });
+        await refreshDayPoints(NOW);
+        expect(saveSmokeFreeBonus).not.toHaveBeenCalled();
     });
 
     it('works several changes in a row out once', async () => {

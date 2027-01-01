@@ -72,6 +72,9 @@ day nothing. A day without alcohol always counts in full. A measured value alway
 **A day without any entry** gives 20 points at most, whatever the passive cards assume (#577). An entry is anything typed, ticked or
 measured, a meal ticked off or a finished workout.
 
+**A smoke-free month** gives back once what the days with smoking in the 30 days up to the last one would have given
+(`smokeFreeBonus()` in `@core/tree`), when there were at least seven. It lies among the tree's points as the record `smokeFree`.
+
 **A training made up** within the two days after it counts for its own day in full. A workout makes up for one training only, the
 earliest. On a day marked as **ill** no training was due: the day counts like a rest day and is not missed in the four weeks.
 
