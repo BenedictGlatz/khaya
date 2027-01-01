@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Tree: the points of today stand on its card and its page. A tap on them opens a page with a bar for each day of the month and, for the last three days, where the points came from (#563).
+- Tree: its card on Start says where the points of today come from and where some are still open. A tap on it opens the points of the month: a bar for each day, and where the points of a day and of the whole month came from. The drop on the card leads to the watering (#563).
 - Bedtime, and the times of a night, now open the device's own clock wheel in the web app (#566).
 - Seed choice: the trunk of the curl tree in the background no longer has a bump (#563).
 - **The tree** (#563): choose one of three seeds on Start, and it grows with the points of your days, up to 100 a day. The card shows the tree as it stands and the points that wait; a tap opens its page, where a tap on the tree waters it. Points come in over the day from training, steps, meals, sleep, contacts and the heart, do not expire, and the tree never shrinks. The card stands at the top and can be moved, made small or switched off in Settings → Start page (#564).

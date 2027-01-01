@@ -9,11 +9,12 @@ import type { TreeCardProps } from './TreeCard';
 import strings from './TreeCard.i18n';
 
 /**
- * The tree as a small tile (#563): its height, and the points that wait or its stage. A tap opens its page.
+ * The tree as a small tile (#563): its height, and the points that wait or its stage. A tap opens the points of the month,
+ * before the planting the choice of a seed.
  * @param props - Component props, see {@link TreeCardProps}
  * @returns The tile
  */
-const TreeTile = ({ onOpen }: Pick<TreeCardProps, 'onOpen'>): ReactElement => {
+const TreeTile = ({ onOpen, onOpenPoints }: TreeCardProps): ReactElement => {
     const { t } = useTranslations(strings);
     const tree = useTreeOnStart();
     const texts = useSceneTexts(tree?.planting?.seed ?? 'moon');
@@ -25,7 +26,7 @@ const TreeTile = ({ onOpen }: Pick<TreeCardProps, 'onOpen'>): ReactElement => {
             value={texts.height(tree.heightCm)}
             note={waiting > 0 ? t('waiting', { count: waiting }) : texts.stage(stageName(stageAt(tree.heightCm)))}
             noteAccent={waiting > 0}
-            onPress={onOpen}
+            onPress={onOpenPoints}
             testID="tree-tile"
         />
     );

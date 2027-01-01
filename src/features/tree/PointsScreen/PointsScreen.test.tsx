@@ -1,9 +1,9 @@
 import React from 'react';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { refreshDayPoints } from '@core/dayPoints';
-import { dayScore } from '@core/score';
+import { dayScore, readParts, storedPartsOf } from '@core/score';
 import { goodDay } from '@core/score/scoreExamples.test-helper';
-import { loadTreeRecords } from '@core/storage';
+import { loadDayParts, loadTreeRecords } from '@core/storage';
 import { addDays, toLocalISODate } from '@core/utils/dates';
 import type { RootScreenProps } from '@navigation/types';
 import { ThemeProvider } from '@theme/ThemeContext';
@@ -30,17 +30,18 @@ describe('PointsScreen (#563)', () => {
             plantings: { phone: { seed: 'moon', plantedAt: new Date(2027, 0, 20, 9).toISOString() } }, waterings: {},
             points: { [day(0)]: 100, [day(9)]: 60 },
         });
-        jest.mocked(refreshDayPoints).mockResolvedValue({ [day(0)]: dayScore(goodDay()) });
+        jest.mocked(refreshDayPoints).mockResolvedValue({});
+        jest.mocked(loadDayParts).mockResolvedValue({ [day(0)]: readParts(storedPartsOf(dayScore(goodDay()))) ?? [] });
     });
     afterEach(() => jest.useRealTimers());
 
     it('shows today with what its points consist of, and an older day without', async () => {
         const { getByTestId, queryByTestId } = await show();
-        expect(getByTestId('points-of-day')).toHaveTextContent('100');
+        expect(getByTestId('points-day-number')).toHaveTextContent('100');
         expect(getByTestId('points-part-training')).toBeTruthy();
         expect(getByTestId('points-part-sleep')).toBeTruthy();
         fireEvent.press(getByTestId(`points-${day(9)}`));
-        expect(getByTestId('points-of-day')).toHaveTextContent('60');
+        expect(getByTestId('points-day-number')).toHaveTextContent('60');
         expect(queryByTestId('points-part-training')).toBeNull();
         expect(getByTestId('points-note')).toHaveTextContent('PointsScreen:noParts');
     });
@@ -54,12 +55,13 @@ describe('PointsScreen (#563)', () => {
         expect(getByTestId('points-previous').props.accessibilityState).toEqual({ disabled: true });
     });
 
-    it('says what smoking and alcohol took, and why a day without an entry has few points', async () => {
-        jest.mocked(refreshDayPoints).mockResolvedValue({ [day(0)]: dayScore({ ...goodDay(), hasSmoked: true }) });
-        const smoked = await show();
-        expect(smoked.getByTestId('points-note')).toHaveTextContent('PointsScreen:wouldBe');
-        smoked.unmount();
-        jest.mocked(refreshDayPoints).mockResolvedValue({ [day(0)]: dayScore({ ...goodDay(), hasEntries: false }) });
-        expect((await show()).getByTestId('points-note')).toHaveTextContent('PointsScreen:withoutEntry');
+    it('adds the month up by where the points came from, and says what did not count', async () => {
+        const good = [{ key: 'food', points: 25, max: 25 }, { key: 'steps', points: 75, max: 75 }] as const;
+        // Nothing was credited on the second day, whatever its parts give.
+        jest.mocked(loadDayParts).mockResolvedValue({ [day(0)]: [...good], [day(1)]: [...good] });
+        const { getByTestId } = await show();
+        expect(getByTestId('points-month-sum-number')).toHaveTextContent('100');
+        expect(getByTestId('points-lost')).toBeTruthy();
+        expect(getByTestId('points-open-tree')).toBeTruthy();
     });
 });

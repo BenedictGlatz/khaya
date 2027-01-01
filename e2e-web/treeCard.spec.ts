@@ -34,16 +34,19 @@ test('alcohol says what the day counts for the tree', async ({ page }) => {
     await expect(page.getByTestId('alcohol-tree')).toHaveText('Today counts half for your tree.');
 });
 
-test('the points of today lead to the month, from Start and from the tree (#563)', async ({ page }) => {
+test('the card says where the points come from, and leads to the month and to the tree (#563)', async ({ page }) => {
     await openApp(page, { storage: { ...PLANTED, '@fit_fuel_tree_points': { '2026-12-10': 64 } } });
     await expect(page.getByTestId('tree-card-points')).toHaveText('Today 20 points');
-    await page.getByTestId('tree-card-points').click();
-    await expect(page.getByTestId('points-of-day')).toHaveText('20');
-    await expect(page.getByTestId('points-note')).toContainText('Without an entry');
-    await page.getByTestId('points-back').click();
+    await expect(page.getByTestId('tree-card-parts').getByTestId('points-part-food')).toContainText(/0\/\d+/);
     await page.getByTestId('tree-card-open').click();
-    await page.getByTestId('tree-points').click();
-    await expect(page.getByTestId('screen-points')).toBeVisible();
-    await page.getByTestId('points-back').click();
+    await expect(page.getByTestId('points-day-number')).toHaveText('20');
+    await expect(page.getByTestId('points-day').getByTestId('points-part-food')).toBeVisible();
+    await page.getByTestId('points-open-tree').click();
     await expect(page.getByTestId('screen-tree')).toBeVisible();
+    await page.getByTestId('tree-points').click();
+    // The same page again, not a second one on top, so that one step back leads to Start.
+    await expect(page.getByTestId('screen-points')).toBeVisible();
+    await expect(page.getByTestId('screen-tree')).toHaveCount(0);
+    await page.getByTestId('points-back').click();
+    await expect(page.getByTestId('tree-card')).toBeInViewport();
 });

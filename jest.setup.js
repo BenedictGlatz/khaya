@@ -193,6 +193,8 @@ jest.mock('./src/core/storage/storage', () => ({
     onDayChange: jest.fn(() => () => undefined),
     loadIllDays: jest.fn(() => Promise.resolve(new Set())),
     saveIllDay: jest.fn(() => Promise.resolve(true)),
+    loadDayParts: jest.fn(() => Promise.resolve({})),
+    saveDayParts: jest.fn(() => Promise.resolve(true)),
     loadMissedPoints: jest.fn(() => Promise.resolve(null)),
     saveMissedPoints: jest.fn(() => Promise.resolve(true)),
     loadBedtime: jest.fn(() => Promise.resolve(null)),

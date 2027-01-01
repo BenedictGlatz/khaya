@@ -1,6 +1,6 @@
 import { AppState } from 'react-native';
 import {
-    getDayNutrition, getMealPlanForDate, loadAllDailyData, loadDayTargets, loadHomeCards, loadTreeRecords, onDayChange, saveMissedPoints, savePointsOfDay,
+    getDayNutrition, getMealPlanForDate, loadAllDailyData, loadDayTargets, loadHomeCards, loadTreeRecords, onDayChange, saveDayParts, saveMissedPoints, savePointsOfDay,
 } from '@core/storage';
 import type { TreeRecords } from '@core/tree';
 import { DEFAULT_HOME_CARDS } from '@core/utils/homeCards';
@@ -13,7 +13,7 @@ jest.mock('@core/storage', () => ({
     loadHomeCards: jest.fn(),
     loadStepsGoal: jest.fn(() => Promise.resolve(8000)), loadTrainingSplits: jest.fn(() => Promise.resolve([])), loadTreeRecords: jest.fn(),
     loadUserProfile: jest.fn(() => Promise.resolve(null)), loadWorkouts: jest.fn(() => Promise.resolve([])), onDayChange: jest.fn(() => () => undefined),
-    recordPlanVersion: jest.fn(() => Promise.resolve([])), saveMissedPoints: jest.fn(() => Promise.resolve(true)), savePointsOfDay: jest.fn(() => Promise.resolve(true)),
+    recordPlanVersion: jest.fn(() => Promise.resolve([])), saveDayParts: jest.fn(() => Promise.resolve(true)), saveMissedPoints: jest.fn(() => Promise.resolve(true)), savePointsOfDay: jest.fn(() => Promise.resolve(true)),
 }));
 
 const NOW = new Date(2026, 11, 17, 18);
@@ -46,6 +46,17 @@ describe('the points of a day (#564)', () => {
         jest.mocked(loadTreeRecords).mockResolvedValue({ plantings: {}, waterings: {}, points: {} });
         expect(await refreshDayPoints(NOW)).toEqual({});
         expect(savePointsOfDay).not.toHaveBeenCalled();
+    });
+
+    it('keeps where the points come from, and only once', async () => {
+        await refreshDayPoints(NOW);
+        const today = jest.mocked(saveDayParts).mock.calls.at(-1);
+        expect(today?.[0]).toBe('2026-12-17');
+        expect(Object.keys(today?.[1] ?? {})).toEqual(expect.arrayContaining(['steps', 'food', 'contacts']));
+        jest.mocked(saveDayParts).mockClear();
+        jest.mocked(loadAllDailyData).mockResolvedValue({ '2026-12-17': { steps: 8000, scoreParts: today?.[1] } });
+        await refreshDayPoints(NOW);
+        expect(jest.mocked(saveDayParts).mock.calls.map(([date]) => date)).not.toContain('2026-12-17');
     });
 
     it('leaves out a day without targets', async () => {

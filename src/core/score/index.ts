@@ -3,3 +3,4 @@ export * from './scoreParts';
 export * from './movementScore';
 export * from './foodScore';
 export * from './sleepScore';
+export * from './partPoints';

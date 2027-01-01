@@ -11,7 +11,7 @@ interface Watering { date: string; points: number }
 
 const openTree = async (page: Page): Promise<void> => {
     await expect(page.getByTestId('startup-overlay')).toHaveCount(0);
-    await page.getByTestId('tree-card-open').or(page.getByTestId('tree-card-choose')).click();
+    await page.getByTestId('tree-card-water').or(page.getByTestId('tree-card-choose')).click();
     await expect(page.getByTestId('screen-tree')).toBeVisible();
 };
 const openPage = async (page: Page, entries: Entries = {}): Promise<void> => {

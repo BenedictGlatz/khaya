@@ -46,7 +46,7 @@ export interface DaySources {
 }
 
 // Kept by the points themselves, so it is no entry of the user.
-const OWN_FIELDS: readonly string[] = ['missedPoints'];
+const OWN_FIELDS: readonly string[] = ['missedPoints', 'scoreParts'];
 
 const daysUpTo = (date: ISODate, count: number): ISODate[] =>
     Array.from({ length: count }, (_unused, back) => toLocalISODate(addDays(fromLocalISODate(date), -back)));

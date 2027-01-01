@@ -2,11 +2,12 @@
 import { AppState } from 'react-native';
 import { MAKE_UP_DAYS } from '@core/constants/dayScore';
 import { createLogger } from '@core/logger';
-import { dayScore } from '@core/score';
+import { dayScore, storedPartsOf } from '@core/score';
 import type { DayScore } from '@core/score';
 import {
     getDayNutrition, getMealPlanForDate, keepDayTargets, loadActiveSplitId, loadAllDailyData, loadAllDishes, loadAllIngredients, loadBedtime, loadDayTargets,
-    loadHomeCards, loadStepsGoal, loadTrainingSplits, loadTreeRecords, loadUserProfile, loadWorkouts, onDayChange, recordPlanVersion, saveMissedPoints, savePointsOfDay,
+    loadHomeCards, loadStepsGoal, loadTrainingSplits, loadTreeRecords, loadUserProfile, loadWorkouts, onDayChange, recordPlanVersion, saveDayParts, saveMissedPoints,
+    savePointsOfDay,
 } from '@core/storage';
 import type { ISODate } from '@core/storage/types';
 import { activeSplitOf } from '@core/training';
@@ -54,6 +55,9 @@ export const refreshDayPoints = async (now: Date): Promise<Partial<Record<ISODat
         await savePointsOfDay(date, score.total);
         const missedPoints = input.hasSmoked ? score.earned : null;
         if ((sources.days[date]?.missedPoints ?? null) !== missedPoints) await saveMissedPoints(date, missedPoints);
+        const parts = storedPartsOf(score);
+        // Compared as text: a new save for the same numbers would start the next round.
+        if (JSON.stringify(sources.days[date]?.scoreParts) !== JSON.stringify(parts)) await saveDayParts(date, parts);
         scores[date] = score;
     }
     return scores;
