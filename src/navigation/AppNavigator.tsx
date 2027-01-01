@@ -7,6 +7,7 @@ import { View, ActivityIndicator, StyleSheet } from 'react-native';
 
 import WelcomeScreen from '@features/profile/WelcomeScreen';
 import ProfileSetupScreen from '@features/profile/ProfileSetupScreen';
+import CardSetupScreen from '@features/settings/CardSetupScreen';
 import SettingsScreen from '@features/settings/SettingsScreen';
 import WeightLogScreen from '@features/dashboard/WeightLogScreen';
 import TrainingCalendarScreen from '@features/training/TrainingCalendarScreen';
@@ -142,6 +143,10 @@ const AppNavigator = (): ReactElement => {
                     <RootStack.Screen
                         name="ProfileSetup"
                         component={ProfileSetupScreen}
+                    />
+                    <RootStack.Screen
+                        name="CardSetup"
+                        component={CardSetupScreen}
                     />
                     <RootStack.Screen
                         name="Tabs"

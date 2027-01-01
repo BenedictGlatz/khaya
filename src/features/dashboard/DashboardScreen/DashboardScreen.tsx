@@ -40,6 +40,7 @@ import { useSauna } from '@features/dashboard/useSauna';
 import ActivityCard from '@features/dashboard/ActivityCard';
 import ActivitySheet from '@features/dashboard/ActivitySheet';
 import TrainingCard from '@features/dashboard/TrainingCard';
+import CardSetupNote from '@features/dashboard/CardSetupNote';
 import CaffeineCard from '@features/dashboard/CaffeineCard';
 import CaffeineSheet from '@features/dashboard/CaffeineSheet';
 import { useCaffeine } from '@features/dashboard/useCaffeine';
@@ -303,6 +304,8 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                         <SettingsButton onPress={() => navigation.navigate('Settings')} />
                     </ScreenHeader>
                 </SuctionPiece>
+
+                <CardSetupNote onOpen={() => navigation.navigate('CardSetup')} />
 
                 {rows.map((row, index) => (
                     isTileRow(row)

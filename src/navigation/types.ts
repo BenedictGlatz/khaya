@@ -27,6 +27,8 @@ export type TabParamList = {
 export type RootStackParamList = {
     Welcome: undefined;
     ProfileSetup: undefined;
+    /** Which cards Start shows, and the bedtime (#566); after the first profile it leads on to Start, later back. */
+    CardSetup: { isFirstSetup?: boolean } | undefined;
     Tabs: NavigatorScreenParams<TabParamList> | undefined;
     /** Without a page: the settings menu; with one: that page of it. */
     /** `card` opens the settings of one of Start's cards on the page `home`. */

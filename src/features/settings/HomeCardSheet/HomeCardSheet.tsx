@@ -12,6 +12,7 @@ import StepsCardSettings from '@features/settings/StepsCardSettings';
 import SunscreenCardSettings from '@features/settings/SunscreenCardSettings';
 import WaterCardSettings from '@features/settings/WaterCardSettings';
 import { useTranslations } from '@i18n/useTranslations';
+import BedtimeField from '@shared/BedtimeField';
 import BottomSheet from '@shared/BottomSheet';
 import Button from '@shared/Button';
 import IconButton from '@shared/IconButton';
@@ -87,6 +88,7 @@ const HomeCardSheet = ({ visible, card, cards, onSwitchGroup, onMove, onClose }:
                 {card === 'sauna' ? <SaunaCardSettings isPassive={!isActive} /> : null}
                 {card === 'caffeine' ? <CaffeineCardSettings /> : null}
                 {card === 'steps' ? <StepsCardSettings /> : null}
+                {card === 'sleep' ? <BedtimeField /> : null}
                 {card === 'sunscreen' ? <SunscreenCardSettings /> : null}
                 {card === 'heart' ? (
                     <>

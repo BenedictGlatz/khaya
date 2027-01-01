@@ -43,6 +43,8 @@ const COMPENDIUM: StudySource = { name: 'Compendium 2024', url: 'https://pacompe
 const GREEN: StudySource = { name: 'Green et al. 2011', url: 'https://pubmed.ncbi.nlm.nih.gov/21135266/' };
 const BFS: StudySource = { name: 'BfS 2025', url: 'https://idw-online.de/en/news848251' };
 const LINDQVIST: StudySource = { name: 'Lindqvist et al. 2014', url: 'https://pubmed.ncbi.nlm.nih.gov/24697969/' };
+// How regular the sleep is: a link seen in a large group.
+const WINDRED: StudySource = { name: 'Windred et al. 2024', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10782501' };
 // The heart: links seen in large groups, and trials of training.
 const ZHANG_PULSE: StudySource = { name: 'Zhang et al. 2016', url: 'https://pubmed.ncbi.nlm.nih.gov/26598376/' };
 const NAUMAN: StudySource = { name: 'Nauman et al. 2011', url: 'https://doi.org/10.1001/jama.2011.1732' };
@@ -108,6 +110,7 @@ export const STUDY_SOURCES = {
     fibre: [DGE_FIBRE, DGE_FIBRE_LIMIT],
     steps: [DING_STEPS, PALUCH, KELLY, TUDOR_LOCKE, COMPENDIUM],
     sunscreen: [GREEN, BFS, LINDQVIST],
+    bedtime: [WINDRED],
     heart: [ZHANG_PULSE, NAUMAN, REIMERS, LANG],
     alcohol: [DGE_ALCOHOL],
     smoking: [HACKSHAW, CHO],

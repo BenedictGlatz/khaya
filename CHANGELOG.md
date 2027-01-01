@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- First start: after the profile a second page asks for your bedtime and which cards you want to see, each passive or active, with the months for the sunscreen. Nothing there is needed, and everything can be changed later in the settings (#566).
+- Start: whoever already has a profile is asked once about the new cards, with a way to the same page (#566).
+- Profile and the settings of the sleep card: your usual bedtime, one time for all days, with a line that says why. A passive sleep card goes by it for a night without times and says *By itself* (#566).
 - Start: an optional heart card, large or compact. It shows your average pulse of the last four weeks, asleep from Apple Health or at rest counted by hand, its line over eight weeks and whether it lies in the good range, with what helps when it does not (#556).
 - Heart card: *Training kept up* shows how many of your planned trainings of the last four weeks you did, with a mark at 80 %, from where on it counts as regular, and a line that explains it (#556).
 - Settings → Apple Health: how to set up a Shortcut that sends your pulse, and if you like the cardio fitness your watch estimates (#556).

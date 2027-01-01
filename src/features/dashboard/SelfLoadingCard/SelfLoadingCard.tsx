@@ -30,7 +30,7 @@ const SelfLoadingCard = ({ card, today, isPassive, isTile = false, onOpenSetting
         case 'steps':
             return isTile ? <StepsTile today={today} isPassive={isPassive} /> : <StepsCard today={today} isPassive={isPassive} onOpenSettings={onOpenSettings} />;
         case 'sleep':
-            return isTile ? <SleepTile today={today} /> : <SleepCard today={today} />;
+            return isTile ? <SleepTile today={today} isPassive={isPassive} /> : <SleepCard today={today} isPassive={isPassive} />;
         case 'heart':
             return isTile ? <HeartTile today={today} /> : <HeartCard today={today} />;
         case 'alcohol':

@@ -68,6 +68,19 @@ export const readSleepDay = (stored: { sleep?: unknown; healthSleep?: unknown } 
 export const nightOf = (day: SleepDay): SleepNight | null => day.typed ?? day.health;
 
 /**
+ * The night a passive sleep card takes for one nothing is known of (#566): from the usual bedtime on, for as long as is
+ * recommended. It is never stored, and never shown as a length.
+ * @param bedtime - The usual bedtime as 'HH:MM'
+ * @param hours - How long the night is taken to be
+ * @returns The night
+ */
+export const assumedNight = (bedtime: string, hours: number): SleepNight => {
+    const awake = (clockMinutes(bedtime) + hours * MINUTES_PER_HOUR) % MINUTES_PER_DAY;
+    const twoDigits = (value: number): string => String(value).padStart(2, '0');
+    return { asleep: bedtime, awake: `${twoDigits(Math.floor(awake / MINUTES_PER_HOUR))}:${twoDigits(awake % MINUTES_PER_HOUR)}` };
+};
+
+/**
  * What a night from Apple Health changes about its day.
  * @param stored - The day's tracking data, possibly nothing
  * @param night - The night from Apple Health

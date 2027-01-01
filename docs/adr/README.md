@@ -90,6 +90,7 @@ after the conversation that produced it is gone.
 | [0082](0082-the-score-shares-out-what-is-not-counted.md) | The score of a day shares out the points of what is not counted | Proposed |
 | [0083](0083-passive-cards-assume-and-store-only-what-differs.md) | Passive cards assume a day, and only what differs is stored | Accepted |
 | [0084](0084-the-pulse-asleep-from-hourly-averages.md) | The pulse asleep comes from hourly averages, matched with the nights on the server | Accepted |
+| [0085](0085-one-bedtime-and-one-question-about-the-cards.md) | One bedtime for all days, and one question about the cards | Accepted |
 
 ## Writing one
 
