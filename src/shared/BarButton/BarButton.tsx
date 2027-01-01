@@ -19,6 +19,9 @@ const FADED_FROM = 0.83;
 /** What a list above needs as its bottom padding, so that its last line can be scrolled clear of the button. */
 export const BAR_BUTTON_CLEARANCE = HEIGHT + GAP_ABOVE_BAR + 24;
 
+/** How much higher something has to stand that sits on the button instead of on the bar. */
+export const BAR_BUTTON_TOP = HEIGHT + GAP_ABOVE_BAR;
+
 /** Props of {@link BarButton}. */
 export interface BarButtonProps {
     icon: ReactNode;

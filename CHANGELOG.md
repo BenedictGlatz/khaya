@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- The chameleon is the app's AI: it sits on the bottom bar of Start and the planner. Tap it and speak, or hold it and write. It logs, plans and answers with the key from Settings → AI chat, asks before it deletes or replaces something, and takes its changes back with one tap. Without a key it can be hidden, and comes back under Settings → AI chat (#559).
+- The chameleon is the app's AI: it sits on the bottom bar of every tab. Tap it and speak, or hold it and write. It logs, plans and answers with the key from Settings → AI chat, asks before it deletes or replaces something, and takes its changes back with one tap. Without a key it can be hidden, and comes back under Settings → AI chat (#559).
 - Settings → AI chat: set up a key of your own for an AI provider (NEAR AI or any other with the OpenAI format), test it, and choose the models. The key stays on the device. The chat itself follows (#559).
 - Claude can read the tree: its height, the points still to water with, and where the points of each day came from. It cannot give points or water it (#560).
 - Claude can read the cards on contacts, sunscreen, alcohol, smoking and the heart, and log all of them but the heart, whose values are measured (#560).

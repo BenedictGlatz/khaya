@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { PROFILE, openApp } from './app';
+import { PROFILE, openApp, settled } from './app';
 
 // The chameleon as the app's AI (#559). The server and the AI provider are played here.
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type' };
@@ -65,6 +65,23 @@ test('explains how to set the AI up before there is a key', async ({ page }, tes
     await page.getByTestId('assistant-set-up').click();
     await expect(page.getByTestId('ai-key')).toBeVisible();
     // It sits on the bar of the tabs, not on a page over them.
+    await expect(page.getByTestId('assistant')).toHaveCount(0);
+});
+
+test('sits on every tab, in the pantry on the shopping list', async ({ page }, testInfo) => {
+    await openApp(page);
+    const places: Record<string, number> = {};
+    for (const tab of ['training', 'planner', 'home', 'dishes', 'pantry']) {
+        await page.getByTestId(`tab-${tab}`).click();
+        await settled(page.getByTestId('assistant'));
+        places[tab] = Math.round((await page.getByTestId('assistant').boundingBox())?.y ?? 0);
+        await testInfo.attach(`t-${tab}`, { body: await page.screenshot(), contentType: 'image/png' });
+    }
+    expect(new Set([places.training, places.planner, places.home, places.dishes]).size).toBe(1);
+    // It does not cover the button there, which still opens the list.
+    expect(places.pantry).toBeLessThan((places.home ?? 0) - 50);
+    await page.getByTestId('pantry-shopping').click();
+    await expect(page.getByTestId('screen-cart')).toBeVisible();
     await expect(page.getByTestId('assistant')).toHaveCount(0);
 });
 
