@@ -45,6 +45,10 @@ const BFS: StudySource = { name: 'BfS 2025', url: 'https://idw-online.de/en/news
 const LINDQVIST: StudySource = { name: 'Lindqvist et al. 2014', url: 'https://pubmed.ncbi.nlm.nih.gov/24697969/' };
 // How regular the sleep is: a link seen in a large group.
 const WINDRED: StudySource = { name: 'Windred et al. 2024', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10782501' };
+// Light: a link seen in a large group. Air: a small trial in a sleep lab and an authority's guide values; nothing on how long people live.
+const WINDRED_LIGHT: StudySource = { name: 'Windred et al. 2024', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11513964/' };
+const FAN: StudySource = { name: 'Fan et al. 2023', url: 'https://backend.orbit.dtu.dk/ws/files/348932926/1-s2.0-S0360132323011459-main_1_.pdf' };
+const UBA: StudySource = { name: 'Umweltbundesamt', url: 'https://www.umweltbundesamt.de/system/files/medien/4031/bilder/dateien/hygienische_leitwerte_0.pdf' };
 // The heart: links seen in large groups, and trials of training.
 const ZHANG_PULSE: StudySource = { name: 'Zhang et al. 2016', url: 'https://pubmed.ncbi.nlm.nih.gov/26598376/' };
 const NAUMAN: StudySource = { name: 'Nauman et al. 2011', url: 'https://doi.org/10.1001/jama.2011.1732' };
@@ -111,6 +115,7 @@ export const STUDY_SOURCES = {
     steps: [DING_STEPS, PALUCH, KELLY, TUDOR_LOCKE, COMPENDIUM],
     sunscreen: [GREEN, BFS, LINDQVIST],
     bedtime: [WINDRED],
+    light: [WINDRED_LIGHT, FAN, UBA],
     heart: [ZHANG_PULSE, NAUMAN, REIMERS, LANG],
     alcohol: [DGE_ALCOHOL],
     smoking: [HACKSHAW, CHO],
