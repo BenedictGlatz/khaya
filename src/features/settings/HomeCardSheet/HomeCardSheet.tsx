@@ -15,6 +15,7 @@ import { useTranslations } from '@i18n/useTranslations';
 import BottomSheet from '@shared/BottomSheet';
 import Button from '@shared/Button';
 import IconButton from '@shared/IconButton';
+import SettingHint from '@shared/SettingHint';
 import SheetHeader from '@shared/SheetHeader';
 import StudyNote from '@shared/StudyNote';
 import { ChevronDownIcon } from '@shared/icons';
@@ -87,6 +88,12 @@ const HomeCardSheet = ({ visible, card, cards, onSwitchGroup, onMove, onClose }:
                 {card === 'caffeine' ? <CaffeineCardSettings /> : null}
                 {card === 'steps' ? <StepsCardSettings /> : null}
                 {card === 'sunscreen' ? <SunscreenCardSettings /> : null}
+                {card === 'heart' ? (
+                    <>
+                        <SettingHint style={styles.hint}>{t('heartNote')}</SettingHint>
+                        <StudyNote topic="heart" />
+                    </>
+                ) : null}
                 {card === 'alcohol' ? <StudyNote topic="alcohol" /> : null}
                 {card === 'smoking' ? <StudyNote topic="smoking" /> : null}
             </ScrollView>

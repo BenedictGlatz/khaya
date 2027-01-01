@@ -36,7 +36,7 @@ export const SCORE_WEIGHTS = {
 
 /** Proposal: over how many days, the day itself included, it is seen whether somebody trains regularly. */
 export const TRAINING_REGULARITY_DAYS = 28;
-/** Proposal, as for the heart card (#556): this share of the planned trainings is regular, so a cold or a holiday costs nothing. */
+/** Decided (#556): this share of the planned trainings is regular, so a cold costs nothing. */
 export const REGULAR_TRAINING_SHARE = 0.8;
 /** Proposal: with fewer planned trainings behind them, nobody can be called irregular yet, and a rest day gives everything. */
 export const MIN_PLANNED_TRAININGS = 3;

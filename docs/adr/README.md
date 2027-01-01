@@ -89,6 +89,7 @@ after the conversation that produced it is gone.
 | [0081](0081-a-day-changed-on-two-sides-is-merged.md) | A day changed on two sides is merged, and Claude logs without writing over anything | Accepted |
 | [0082](0082-the-score-shares-out-what-is-not-counted.md) | The score of a day shares out the points of what is not counted | Proposed |
 | [0083](0083-passive-cards-assume-and-store-only-what-differs.md) | Passive cards assume a day, and only what differs is stored | Accepted |
+| [0084](0084-the-pulse-asleep-from-hourly-averages.md) | The pulse asleep comes from hourly averages, matched with the nights on the server | Accepted |
 
 ## Writing one
 

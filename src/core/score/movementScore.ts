@@ -24,16 +24,41 @@ export interface MovementDay {
 const daysFrom = (date: ISODate, first: number, count: number): ISODate[] =>
     Array.from({ length: count }, (_, index) => toLocalISODate(addDays(fromLocalISODate(date), first + index)));
 
-// How regularly the plan was kept up to a rest day, from 0 to 1. A workout beyond the plan makes up for a missed one, so
-// that moving a training costs nothing; more workouts than planned give nothing on top, as rest belongs to the plan.
-const regularTraining = (date: ISODate, { planHistory, workouts }: MovementDay): number => {
+/** How the plan was kept over the last four weeks (#556). */
+export interface TrainingRegularity {
+    /** Trainings done, at most as many as planned. */
+    done: number;
+    planned: number;
+    /** The share done, 0 to 1. */
+    share: number;
+    /** How many more would have made it regular; 0 when it is. */
+    missing: number;
+    isRegular: boolean;
+}
+
+/**
+ * How regularly the plan was kept up to a day. A workout beyond the plan makes up for a missed one, so that moving a training
+ * costs nothing; more workouts than planned give nothing on top, as rest belongs to the plan.
+ * @param date - The day
+ * @param movement - The plan and the workouts
+ * @returns How it was kept, or null with too few planned trainings to say so
+ */
+export const trainingRegularity = (date: ISODate, { planHistory, workouts }: Pick<MovementDay, 'planHistory' | 'workouts'>): TrainingRegularity | null => {
     const days = daysFrom(date, 1 - TRAINING_REGULARITY_DAYS, TRAINING_REGULARITY_DAYS)
         .filter(day => plannedOn(planHistory, day) !== null)
         .map(day => calendarDay(day, date, planHistory, workouts));
     const { done, planned } = countUnits(days, date);
-    if (planned < MIN_PLANNED_TRAININGS) return 1;
+    if (planned < MIN_PLANNED_TRAININGS) return null;
     const extra = days.reduce((sum, day) => sum + day.extra.length, 0);
-    return clampShare((done + extra) / planned / REGULAR_TRAINING_SHARE);
+    const counted = Math.min(planned, done + extra);
+    // Rounded first: 0.8 times 5 must not ask for a fifth one over a rounding error.
+    const needed = Math.ceil(Math.round(planned * REGULAR_TRAINING_SHARE * 100) / 100);
+    return { done: counted, planned, share: counted / planned, missing: Math.max(0, needed - counted), isRegular: counted >= needed };
+};
+
+const regularTraining = (date: ISODate, movement: MovementDay): number => {
+    const regularity = trainingRegularity(date, movement);
+    return regularity ? clampShare(regularity.share / REGULAR_TRAINING_SHARE) : 1;
 };
 
 /**

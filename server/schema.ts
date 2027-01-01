@@ -49,6 +49,23 @@ const STATEMENTS = [
         received_at TEXT NOT NULL,
         PRIMARY KEY (user, day)
     )`,
+    // The pulse from Apple Health (#556), one average per hour of the phone's clock ('YYYY-MM-DDTHH'); which hours were
+    // slept through is worked out with health_sleep when the app asks.
+    `CREATE TABLE IF NOT EXISTS health_pulse (
+        user TEXT NOT NULL,
+        hour TEXT NOT NULL,
+        pulse REAL NOT NULL,
+        received_at TEXT NOT NULL,
+        PRIMARY KEY (user, hour)
+    )`,
+    // The watch's estimate of the cardio fitness, the newest of each day.
+    `CREATE TABLE IF NOT EXISTS health_cardio (
+        user TEXT NOT NULL,
+        day TEXT NOT NULL,
+        value REAL NOT NULL,
+        received_at TEXT NOT NULL,
+        PRIMARY KEY (user, day)
+    )`,
     // One row per record of a user's data: a removed record keeps its row with
     // value NULL, so other devices remove it too. seq is the cursor devices pull from.
     `CREATE TABLE IF NOT EXISTS sync_records (

@@ -7,8 +7,9 @@
  * fails quietly: offline, signed out or before the server is set up, the app
  * simply keeps what it has.
  */
-import { loadWeightDeletions, loadWeightHistory, saveHealthSleep, saveHealthSteps, saveWeightEntry } from '@core/storage';
+import { loadWeightDeletions, loadWeightHistory, saveHealthHeart, saveHealthSleep, saveHealthSteps, saveWeightEntry } from '@core/storage';
 import { getSyncSnapshot, subscribeSync } from '@core/sync';
+import type { HealthHeartDay } from '@core/utils/heart';
 import { readNight } from '@core/utils/sleep';
 import type { HealthSleepNight } from '@core/utils/sleep';
 import type { HealthStepsDay } from '@core/utils/steps';
@@ -111,6 +112,19 @@ export const importHealthSteps = async (): Promise<number> => {
 export const importHealthSleep = async (): Promise<number> => {
     const nights = await fetchForDays('/api/imported-sleep', 'nights', isHealthNight);
     return nights.length > 0 ? saveHealthSleep(nights) : 0;
+};
+
+const isHeartDay = (value: unknown): value is HealthHeartDay =>
+    typeof value === 'object' && value !== null && typeof (value as HealthHeartDay).date === 'string';
+
+/**
+ * Fetches the pulse of the nights and the cardio fitness sent from Apple Health and takes over what is new (ADR 0084), once
+ * the device is synced.
+ * @returns How many days changed
+ */
+export const importHealthHeart = async (): Promise<number> => {
+    const days = await fetchForDays('/api/imported-heart', 'days', isHeartDay);
+    return days.length > 0 ? saveHealthHeart(days) : 0;
 };
 
 /**

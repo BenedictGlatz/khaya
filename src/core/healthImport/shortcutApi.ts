@@ -13,5 +13,8 @@ export const SHORTCUT_STEPS_PATH = '/api/shortcut/steps';
 /** Where it sends the sleep samples (#530). */
 export const SHORTCUT_SLEEP_PATH = '/api/shortcut/sleep';
 
+/** Where it sends the pulse and the cardio fitness (#556). */
+export const SHORTCUT_HEART_PATH = '/api/shortcut/heart';
+
 /** The new import key, or why there is none. */
 export type ImportKeyResult = { key: string } | { error: 'not-configured' | 'unavailable' | 'failed' };
