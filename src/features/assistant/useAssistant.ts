@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { callTool, fetchModels, hearingModel, openToolbox, recordSpeech, runTurn, systemPrompt, transcribe } from '@core/ai';
 import type { AiModel, AiProblem, ChatMessage, ToolboxProblem } from '@core/ai';
 import { playSound, syllablesOf } from '@core/sound';
-import { NO_AI_SETTINGS, loadAiSettings } from '@core/storage';
-import type { AiAccess } from '@core/storage';
+import { NO_AI_SETTINGS, loadAiSettings, onAiSettingsChange, saveAiSettings } from '@core/storage';
+import type { AiAccess, AiSettings } from '@core/storage';
 import { getSyncSnapshot, syncNow, takeRecords, undoChanges } from '@core/sync';
 import type { Records } from '@core/sync';
 import { toLocalISODate } from '@core/utils/dates';
@@ -28,11 +28,17 @@ export type AssistantView =
     | { kind: 'answer'; text: string; lines: readonly ToolLine[]; canUndo: boolean }
     /** The changes made before it was cancelled or failed are still shown. */
     | { kind: 'trouble'; trouble: Trouble | 'cancelled'; lines: readonly ToolLine[]; canUndo: boolean }
-    | { kind: 'undone'; isDone: boolean };
+    | { kind: 'undone'; isDone: boolean }
+    /** It was sent away, and says where it can be called back. */
+    | { kind: 'hidden' };
 
 /** What the chameleon can do. */
 export interface Assistant {
     view: AssistantView;
+    /** Whether it is to sit on the bar; null until that is known. */
+    isHidden: boolean | null;
+    /** Takes it off the bar until the settings bring it back. */
+    hide: () => void;
     /** Listens, and carries out what was said. */
     speak: () => void;
     /** Opens the bubble to type in. */
@@ -59,6 +65,7 @@ const CLOSED: AssistantView = { kind: 'closed' };
  */
 export const useAssistant = (): Assistant => {
     const [view, setView] = useState<AssistantView>(CLOSED);
+    const [isHidden, setIsHidden] = useState<boolean | null>(null);
     const settings = useRef(NO_AI_SETTINGS);
     const running = useRef<AbortController | null>(null);
     const decision = useRef<((isAgreed: boolean) => void) | null>(null);
@@ -89,8 +96,16 @@ export const useAssistant = (): Assistant => {
 
     // Read ahead, so the microphone starts straight from the tap as browsers ask for.
     useEffect(() => {
-        void loadAiSettings().then(stored => { settings.current = stored; });
-        return cancel;
+        const take = (stored: AiSettings): void => {
+            settings.current = stored;
+            setIsHidden(stored.isHidden);
+        };
+        void loadAiSettings().then(take);
+        const stopListening = onAiSettingsChange(take);
+        return () => {
+            stopListening();
+            cancel();
+        };
     }, [cancel]);
 
     const access = (): AiAccess => settings.current.access[settings.current.provider];
@@ -201,23 +216,14 @@ export const useAssistant = (): Assistant => {
 
     const speak = (): void => {
         const controller = begin();
-        if (isSetUp()) {
-            setView({ kind: 'listening' });
-            void hearAndWork(controller);
-        }
-        // The settings may have changed since: known for the next tap, and for this one if it was not set up.
-        void loadAiSettings().then(stored => {
-            settings.current = stored;
-            setView(shown => (shown.kind === 'setup' && access().key && access().chatModel ? CLOSED : shown));
-        });
+        if (!isSetUp()) return;
+        setView({ kind: 'listening' });
+        void hearAndWork(controller);
     };
 
     const type = (): void => {
         cancel();
-        void loadAiSettings().then(stored => {
-            settings.current = stored;
-            if (isSetUp()) setView({ kind: 'typing' });
-        });
+        if (isSetUp()) setView({ kind: 'typing' });
     };
 
     const send = (text: string): void => {
@@ -246,5 +252,11 @@ export const useAssistant = (): Assistant => {
         setView(CLOSED);
     };
 
-    return { view, speak, type, send, decide, undo, close };
+    const hide = (): void => {
+        cancel();
+        void saveAiSettings({ ...settings.current, isHidden: true });
+        setView({ kind: 'hidden' });
+    };
+
+    return { view, isHidden, hide, speak, type, send, decide, undo, close };
 };

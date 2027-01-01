@@ -19,6 +19,9 @@ export interface AiSettingsState {
     models: readonly AiModel[] | null;
     /** Why the models could not be loaded. */
     modelsProblem: AiProblem | null;
+    /** Whether the chameleon sits on the bottom bar. */
+    isShown: boolean;
+    show: (isShown: boolean) => void;
     chooseProvider: (provider: AiProvider) => void;
     /** Keeps changes for the provider shown. */
     change: (changes: Partial<AiAccess>) => void;
@@ -71,6 +74,8 @@ export const useAiSettings = (): AiSettingsState => {
         keep({ ...latest.current, provider });
     };
 
+    const show = (isShown: boolean): void => keep({ ...latest.current, isHidden: !isShown });
+
     const change = (changes: Partial<AiAccess>): void => {
         const { provider, access } = latest.current;
         const before = access[provider];
@@ -103,6 +108,6 @@ export const useAiSettings = (): AiSettingsState => {
     };
 
     return {
-        provider: settings.provider, access: settings.access[settings.provider], keyTest, keyDetail, models, modelsProblem, chooseProvider, change, test, loadModels,
+        provider: settings.provider, access: settings.access[settings.provider], keyTest, keyDetail, models, modelsProblem, isShown: !settings.isHidden, show, chooseProvider, change, test, loadModels,
     };
 };

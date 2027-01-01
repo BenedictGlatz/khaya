@@ -63,6 +63,13 @@ describe('AiSettings (#559)', () => {
         expect(saved()).toMatchObject({ provider: 'other', access: { near: { key: KEY }, other: { address: 'https://ai.example.com/v1', key: '' } } });
     });
 
+    it('takes the chameleon off the bar and back', async () => {
+        const screen = await show({ key: KEY });
+        fireEvent(screen.getByTestId('ai-show'), 'valueChange', false);
+        if (!saved()) fireEvent.press(screen.getByTestId('ai-show'));
+        expect(saved()).toMatchObject({ isHidden: true, access: { near: { key: KEY } } });
+    });
+
     it('removes the key after asking', async () => {
         const screen = await show({ key: KEY, chatModel: 'm' });
         fireEvent.press(screen.getByTestId('ai-remove'));

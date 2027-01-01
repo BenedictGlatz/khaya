@@ -12,11 +12,12 @@ export interface Syllable {
 
 const SOUNDS = ['say-1', 'say-2', 'say-3', 'say-4'] as const;
 const VOWELS = 'aeiouyäöü';
-const VOWELS_PER_SYLLABLE = 3;
+const VOWELS_PER_SYLLABLE = 3.6;
 const FEWEST = 2;
-const MOST = 8;
-const STEP_MS = 85;
-const STEP_SPREAD_MS = 18;
+const MOST = 6;
+// A purr lasts 120 ms, so there is a short rest after each.
+const STEP_MS = 155;
+const STEP_SPREAD_MS = 20;
 // A question rises over its last two syllables, a statement sinks at its end.
 const QUESTION_RISE = [1.16, 1.38] as const;
 const STATEMENT_FALL = 0.86;

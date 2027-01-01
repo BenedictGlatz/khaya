@@ -68,6 +68,22 @@ test('explains how to set the AI up before there is a key', async ({ page }, tes
     await expect(page.getByTestId('assistant')).toHaveCount(0);
 });
 
+test('can be sent away, and comes back from the settings', async ({ page }, testInfo) => {
+    await openApp(page);
+    await page.getByTestId('assistant').click();
+    await page.getByTestId('assistant-hide').click();
+    await expect(page.getByTestId('assistant-says')).toContainText('Settings');
+    await page.getByTestId('assistant-close').click();
+    await expect(page.getByTestId('assistant')).toHaveCount(0);
+    await page.reload();
+    await page.getByTestId('dashboard-settings').click();
+    await page.getByTestId('settings-open-ai').click();
+    await testInfo.attach('a-settings', { body: await page.screenshot(), contentType: 'image/png' });
+    await page.getByTestId('ai-show').click();
+    await page.getByTestId('tab-home').click();
+    await expect(page.getByTestId('assistant')).toBeVisible();
+});
+
 test('logs what it is told, shows it, and takes it back', async ({ page }, testInfo) => {
     const { records } = await play(page, [{ tool: 'log_water', args: { date: today(), add: 2 } }, { says: 'Snap, caught: two glasses.' }]);
     await openApp(page, { storage: { '@app_ai_settings': SETTINGS, '@fit_fuel_user_profile': PROFILE } });

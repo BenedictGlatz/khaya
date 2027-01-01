@@ -18,7 +18,7 @@ import SoundWave from './SoundWave';
 /** Props of {@link AssistantBubble}. */
 export interface AssistantBubbleProps {
     view: Exclude<AssistantView, { kind: 'closed' }>;
-    actions: Omit<Assistant, 'view'>;
+    actions: Omit<Assistant, 'view' | 'isHidden'>;
     /** Opens the settings of the AI. */
     onSetUp: () => void;
     /** The highest it may get; a longer answer scrolls inside it. */
@@ -69,7 +69,7 @@ const AssistantBubble = ({ view, actions, onSetUp, maxHeight }: AssistantBubbleP
                     <>
                         {says(t(view.missing === 'key' ? 'setupKey' : 'setupModel'))}
                         {view.missing === 'key' ? <Text style={styles.small}>{t('setupKeyHint')}</Text> : null}
-                        {buttons(button(t('later'), actions.close, 'secondary', 'assistant-close'), button(t('setUp'), onSetUp, 'primary', 'assistant-set-up'))}
+                        {buttons(button(t('hide'), actions.hide, 'secondary', 'assistant-hide'), button(t('setUp'), onSetUp, 'primary', 'assistant-set-up'))}
                     </>
                 );
             case 'listening':
@@ -134,6 +134,8 @@ const AssistantBubble = ({ view, actions, onSetUp, maxHeight }: AssistantBubbleP
                     </>
                 );
             }
+            case 'hidden':
+                return <>{says(t('hidden'))}{buttons(fine)}</>;
             case 'undone':
                 return <>{says(t(view.isDone ? 'undone' : 'notUndone'))}{buttons(fine)}</>;
         }

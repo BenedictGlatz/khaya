@@ -221,6 +221,7 @@ jest.mock('./src/core/storage/storage', () => ({
     AI_PROVIDERS: ['near', 'other'],
     NO_AI_SETTINGS: jest.requireActual('./src/core/storage/api/aiSettings').NO_AI_SETTINGS,
     loadAiSettings: jest.fn(() => Promise.resolve(jest.requireActual('./src/core/storage/api/aiSettings').NO_AI_SETTINGS)),
+    onAiSettingsChange: jest.fn(() => () => undefined),
     saveAiSettings: jest.fn(() => Promise.resolve(true)),
     saveSettingInfo: jest.fn(() => Promise.resolve(true)),
     loadUsualSauna: jest.fn(() => Promise.resolve({ minutes: 20, temperature: 90 })),

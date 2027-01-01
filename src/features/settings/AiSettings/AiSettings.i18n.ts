@@ -3,7 +3,8 @@ import { defineTranslations } from '@i18n/defineTranslations';
 /** Texts of the settings page of the AI chat. */
 export default defineTranslations('AiSettings', {
     en: {
-        about: 'The chameleon on the bottom bar works with this. Tap it and speak, or hold it and write.',
+        show: 'Chameleon on the bottom bar',
+        about: 'It needs a key of your own. Tap it and speak, or hold it and write.',
         provider: 'Provider',
         near: 'NEAR AI',
         other: 'Another one',
@@ -36,7 +37,8 @@ export default defineTranslations('AiSettings', {
         removeConfirm: 'Remove',
     },
     de: {
-        about: 'Damit arbeitet das Chamäleon auf der Menüleiste. Tipp es an und sprich, oder halt es gedrückt und schreib.',
+        show: 'Chamäleon auf der Menüleiste',
+        about: 'Es braucht einen eigenen Schlüssel. Tipp es an und sprich, oder halt es gedrückt und schreib.',
         provider: 'Anbieter',
         near: 'NEAR AI',
         other: 'Anderer',

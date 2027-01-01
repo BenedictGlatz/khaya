@@ -34,12 +34,12 @@ const TOP_ROOM = 60;
 const AssistantLayer = ({ isOffered, onSetUp }: AssistantLayerProps): ReactElement | null => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
-    const { view, ...actions } = useAssistant();
+    const { view, isHidden, ...actions } = useAssistant();
     const { height } = useWindowDimensions();
     const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
     const keyboard = useKeyboardHeight();
     const isOpen = view.kind !== 'closed';
-    if (!isOffered && !isOpen) return null;
+    if (!isOpen && (!isOffered || isHidden !== false)) return null;
 
     const isBusy = view.kind === 'listening' || view.kind === 'working';
     const feet = heightOfBarArea(bottomInset) - BAR_TOP_GAP - FEET_IN_BAR;
