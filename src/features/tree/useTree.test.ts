@@ -2,14 +2,16 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { loadTreeRecords, plantSeed, waterTree } from '@core/storage';
 import type { TreeRecords } from '@core/tree';
-import { toLocalISODate } from '@core/utils/dates';
+import { addDays, toLocalISODate } from '@core/utils/dates';
 import { useTree } from './useTree';
 
 const load = loadTreeRecords as jest.MockedFunction<typeof loadTreeRecords>;
 const water = waterTree as jest.MockedFunction<typeof waterTree>;
 const plant = plantSeed as jest.MockedFunction<typeof plantSeed>;
 const today = toLocalISODate(new Date());
-const planted: TreeRecords = { plantings: { phone: { seed: 'curl', plantedAt: '2027-01-01' } }, waterings: { a: { date: '2027-01-02', points: 100 } }, points: { '2027-01-02': 100, [today]: 40 } };
+// Counted from today: a date written out would be today itself one day.
+const daysAgo = (days: number): string => toLocalISODate(addDays(new Date(), -days));
+const planted: TreeRecords = { plantings: { phone: { seed: 'curl', plantedAt: daysAgo(2) } }, waterings: { a: { date: daysAgo(1), points: 100 } }, points: { [daysAgo(1)]: 100, [today]: 40 } };
 
 beforeEach(async () => {
     await AsyncStorage.clear();
