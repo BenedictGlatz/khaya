@@ -15,8 +15,7 @@ const openWithRoll = async (page: Page, roll: number): Promise<void> => {
     await page.addInitScript((fixed) => { Math.random = () => fixed; }, roll);
     await openApp(page);
     // The tree stands above it (#563).
-    await page.getByTestId('phase-chameleon').scrollIntoViewIfNeeded();
-    await page.mouse.wheel(0, 200);
+    await page.getByTestId('phase-chameleon').evaluate(chameleon => chameleon.scrollIntoView({ block: 'center' }));
     await settled(page.getByTestId('phase-chameleon'));
 };
 
