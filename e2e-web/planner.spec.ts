@@ -218,8 +218,10 @@ test('a snack is dragged from after dinner to between breakfast and lunch, and k
     );
     expect(await slotOrder()).toEqual(['slot-breakfast', 'slot-lunch', 'slot-dinner', 'slot-snack1']);
 
-    // The slots start below the targets on this small screen: scrolled to the end first.
+    // The slots start below the targets on this small screen: scrolled until the snack is just above the bar.
+    await page.getByTestId('planner-scroll').evaluate(element => { element.scrollTop = 0; });
     await page.getByTestId('slot-snack1').evaluate(element => element.scrollIntoView({ block: 'end' }));
+    await settled(snack);
     // Up past dinner and lunch, to just under breakfast.
     const lunchTop = (await page.getByTestId('slot-lunch').boundingBox())?.y ?? 0;
     const snackTop = (await page.getByTestId('slot-snack1').boundingBox())?.y ?? 0;
@@ -232,6 +234,19 @@ test('a snack is dragged from after dinner to between breakfast and lunch, and k
     await page.reload();
     await openTab(page, 'planner', 'screen-diet');
     await expect.poll(slotOrder).toEqual(['slot-breakfast', 'slot-snack1', 'slot-lunch', 'slot-dinner']);
+});
+
+// Chosen in the sheet, no dragging is needed.
+test('a snack is added right after breakfast', async ({ page }, testInfo) => {
+    await openApp(page, { ...LUNCH_TODAY, storage: { '@app_language': 'de' } });
+    await openTab(page, 'planner', 'screen-diet');
+    await page.getByTestId('planner-add-snack').click();
+    await settled(page.getByTestId('add-snack-after-breakfast'));
+    await page.getByTestId('add-snack-after-breakfast').click();
+    await testInfo.attach('add-snack', { body: await page.screenshot(), contentType: 'image/png' });
+    await page.getByTestId('add-snack-day').click();
+    const key = `@fit_fuel_dynamic_slots_${await dayKey(page, 0)}`;
+    await expect.poll(() => stored<string[]>(page, key)).toEqual(['breakfast', 'snack1', 'lunch', 'dinner', 'supplements']);
 });
 
 // Added to the whole week, a snack is deleted day by day (#367).

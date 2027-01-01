@@ -1,11 +1,12 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React, { useMemo, useState } from 'react';
 import type { ReactElement } from 'react';
-import { View, StyleSheet, ScrollView, StatusBar } from 'react-native';
+import { Pressable, View, StyleSheet, ScrollView, StatusBar, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
-import { PAGE_PADDING, SECTION_GAP } from '@theme/surfaces';
+import { MIN_TOUCH_TARGET, PAGE_PADDING, SECTION_GAP } from '@theme/surfaces';
+import { TEXT } from '@theme/typography';
 import { useTranslations } from '@i18n/useTranslations';
 import { TOP_FADE_HEIGHT, FLOATING_BUTTON_CLEARANCE } from '@core/constants';
 import type { Dish, MealPlanEntry, MealSlot } from '@core/storage/types';
@@ -27,10 +28,10 @@ import CalendarModal from '@features/diet/CalendarModal';
 import AddSnackSheet from '@features/diet/AddSnackSheet';
 import MicronutrientSheet from '@features/diet/MicronutrientSheet';
 import PresetMenuModal from '@features/diet/PresetMenuModal';
-import { LayersIcon } from '@features/diet/DietIcons';
+import { AppleIcon, LayersIcon } from '@features/diet/DietIcons';
 import ScreenHeader from '@shared/ScreenHeader';
 import IconButton from '@shared/IconButton';
-import FloatingAddButton from '@shared/FloatingAddButton';
+import HapticTap, { withTapFeedback } from '@shared/HapticTap';
 import { SUPPLEMENTS_SLOT } from '@core/constants';
 import { isMainMealSlot } from '@core/utils/mealSlotOrder';
 import { toPlannerSlot } from '@features/diet/mealSlots';
@@ -50,7 +51,7 @@ type OpenDialog = 'calendar' | 'presets' | 'addSnack' | 'micronutrients' | null;
 /**
  * The meal planner: a week of days, the selected day's meals by slot, and the
  * day's and week's totals against their targets. Dishes are added per slot;
- * snack slots are added with the floating button, to one day or the whole week,
+ * snack slots are added with the line under the last meal, to one day or the whole week,
  * and deleted per day.
  * @returns Rendered planner screen
  */
@@ -222,12 +223,20 @@ const DietScreen = (): ReactElement => {
                             />
                         ))}
                     </View>
+                    <Pressable
+                        style={styles.addSnack}
+                        onPress={withTapFeedback(() => setOpenDialog('addSnack'))}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('addSnack')}
+                        testID="planner-add-snack"
+                    >
+                        <AppleIcon color={colors.primaryText} />
+                        <Text style={styles.addSnackText}>{t('addSnack')}</Text>
+                        <HapticTap />
+                    </Pressable>
                     <View style={styles.floatingButtonClearance} />
                 </View>
             </ScrollView>
-
-            <FloatingAddButton onPress={() => setOpenDialog('addSnack')} accessibilityLabel={t('addSnack')} />
-
 
             <PortionSliderModal
                 meal={portionsFor}
@@ -279,9 +288,9 @@ const DietScreen = (): ReactElement => {
                 visible={openDialog === 'addSnack'}
                 date={selectedDate}
                 weekDates={week.map(weekDay => weekDay.date)}
-                onAdd={dates => {
+                onAdd={(dates, after) => {
                     setOpenDialog(null);
-                    void day.addSnack(dates);
+                    void day.addSnack(dates, after);
                 }}
                 onClose={() => setOpenDialog(null)}
             />
@@ -329,6 +338,18 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     mealsContent: {
         paddingHorizontal: PAGE_PADDING,
         gap: SECTION_GAP,
+    },
+    addSnack: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        alignSelf: 'center',
+        gap: 8,
+        minHeight: MIN_TOUCH_TARGET,
+        paddingHorizontal: 16,
+    },
+    addSnackText: {
+        ...TEXT.link,
+        color: colors.primaryText,
     },
     floatingButtonClearance: {
         height: FLOATING_BUTTON_CLEARANCE,

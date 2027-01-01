@@ -102,11 +102,13 @@ export const moveSlot = (order: readonly MealSlot[], fromIndex: number, toIndex:
 };
 
 /**
- * One more snack at the end of a day, but before the supplements when they are last.
+ * One more snack after a main meal, behind the snacks that follow it already.
  * @param order - The day's slots in order
- * @returns A new order with the next free snack number last
+ * @param after - The main meal it comes after; dinner unless given
+ * @returns A new order with the snack under the next free number
  */
-export const addSnackSlot = (order: readonly MealSlot[]): MealSlot[] => {
-    const snack = nextSnackKey(order.filter(isSnackSlot));
-    return order.at(-1) === SUPPLEMENTS_SLOT ? [...order.slice(0, -1), snack, SUPPLEMENTS_SLOT] : [...order, snack];
+export const addSnackSlot = (order: readonly MealSlot[], after: MealSlot = 'dinner'): MealSlot[] => {
+    let place = order.indexOf(after) + 1;
+    while (isSnackSlot(order[place] ?? '')) place++;
+    return [...order.slice(0, place), nextSnackKey(order.filter(isSnackSlot)), ...order.slice(place)];
 };

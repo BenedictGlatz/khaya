@@ -113,7 +113,7 @@ describe('useDayPlan', () => {
         jest.mocked(loadDynamicSlots).mockResolvedValue(['snack1', 'snack2']);
         const { result } = renderHook(() => useDayPlan(DATE));
         await waitFor(() => expect(result.current.slotOrder).toHaveLength(6));
-        await act(() => result.current.addSnack([DATE]));
+        await act(() => result.current.addSnack([DATE], 'dinner'));
         expect(result.current.slotOrder).toEqual(['breakfast', 'lunch', 'dinner', 'snack1', 'snack2', 'snack3', 'supplements']);
         expect(saveDynamicSlots).toHaveBeenCalledTimes(1);
         expect(saveDynamicSlots).toHaveBeenCalledWith(DATE, ['breakfast', 'lunch', 'dinner', 'snack1', 'snack2', 'snack3', 'supplements']);
@@ -124,7 +124,7 @@ describe('useDayPlan', () => {
         jest.mocked(loadDynamicSlots).mockImplementation(async day => (day === nextDay ? ['breakfast', 'snack1', 'lunch', 'dinner'] : []));
         const { result } = renderHook(() => useDayPlan(DATE));
         await waitFor(() => expect(loadDynamicSlots).toHaveBeenCalled());
-        await act(() => result.current.addSnack([DATE, nextDay]));
+        await act(() => result.current.addSnack([DATE, nextDay], 'dinner'));
         expect(saveDynamicSlots).toHaveBeenCalledWith(DATE, ['breakfast', 'lunch', 'dinner', 'snack1', 'supplements']);
         expect(saveDynamicSlots).toHaveBeenCalledWith(nextDay, ['breakfast', 'snack1', 'lunch', 'dinner', 'snack2', 'supplements']);
         expect(result.current.slotOrder).toEqual(['breakfast', 'lunch', 'dinner', 'snack1', 'supplements']);
@@ -152,7 +152,7 @@ describe('useDayPlan', () => {
         expect(result.current.slotOrder).toEqual(['breakfast', 'snack1', 'lunch', 'dinner', 'supplements']);
         expect(saveDynamicSlots).toHaveBeenLastCalledWith(DATE, ['breakfast', 'snack1', 'lunch', 'dinner', 'supplements']);
         // A new snack goes to the end, after dinner.
-        await act(() => result.current.addSnack([DATE]));
+        await act(() => result.current.addSnack([DATE], 'dinner'));
         expect(result.current.slotOrder).toEqual(['breakfast', 'snack1', 'lunch', 'dinner', 'snack2', 'supplements']);
     });
 });

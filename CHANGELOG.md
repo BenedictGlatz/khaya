@@ -169,6 +169,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Planner: a snack is added with the line *Add snack* under the last meal; the round plus button is gone, to make room for the AI chat. You choose which meal it comes after (#559).
 - Training plan: the days are keys now. Tap a day to choose its trainings, tap a training to open it. The rest days of a rhythm are set in the same place (#543).
 - Exercises of a training show the muscle they are for, close up, in the colour of its week (#543).
 - Training plan: the sheet has three tabs, *Plan*, *Schedule* and *Muscles*, in place of four steps. Tap a training in the schedule to open it; the arrows beside a day choose its trainings. In a rhythm, tap a day's number to make it today (#534). Swipe sideways to turn from one tab to the next (#536).

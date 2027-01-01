@@ -71,12 +71,16 @@ describe('DietScreen', () => {
         await waitFor(() => expect(saveMealPlanItem).toHaveBeenCalledWith(expect.any(String), 'breakfast', 7));
     });
 
-    it('adds the first snack slot from the floating button', async () => {
+    it('adds the first snack slot, after dinner unless another meal is chosen', async () => {
         const { getByLabelText, getByTestId } = renderScreen();
         await waitFor(() => expect(loadDynamicSlots).toHaveBeenCalled());
         fireEvent.press(getByLabelText('DietScreen:addSnack'));
         fireEvent.press(getByTestId('add-snack-day'));
         await waitFor(() => expect(saveDynamicSlots).toHaveBeenCalledWith(expect.any(String), ['breakfast', 'lunch', 'dinner', 'snack1', 'supplements']));
+        fireEvent.press(getByLabelText('DietScreen:addSnack'));
+        fireEvent.press(getByTestId('add-snack-after-breakfast'));
+        fireEvent.press(getByTestId('add-snack-day'));
+        await waitFor(() => expect(saveDynamicSlots).toHaveBeenLastCalledWith(expect.any(String), ['breakfast', 'snack2', 'lunch', 'dinner', 'snack1', 'supplements']));
     });
 
     it('adds a snack to all seven days of the week (#367)', async () => {
