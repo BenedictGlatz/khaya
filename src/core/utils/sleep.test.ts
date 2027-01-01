@@ -1,6 +1,13 @@
-import { hoursAndMinutes, nightOf, parseSleepTime, readNight, readSleepDay, sleepDeviation, sleepMinutes, takeHealthSleep } from './sleep';
+import { assumedNight, hoursAndMinutes, nightOf, parseSleepTime, readNight, readSleepDay, sleepDeviation, sleepMinutes, takeHealthSleep } from './sleep';
 
 const night = (asleep: string, awake: string) => ({ asleep, awake });
+
+describe('assumedNight (#566)', () => {
+    it('runs from the bedtime for the hours given, past midnight too', () => {
+        expect(assumedNight('23:30', 7)).toEqual({ asleep: '23:30', awake: '06:30' });
+        expect(assumedNight('00:15', 8)).toEqual({ asleep: '00:15', awake: '08:15' });
+    });
+});
 
 describe('sleep (#530)', () => {
     it('measures a night over midnight and one after it', () => {

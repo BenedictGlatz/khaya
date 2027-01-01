@@ -2,10 +2,10 @@ import { useCallback, useState } from 'react';
 import { DAYS_PER_WEEK } from '@core/constants';
 import { importHealthSleep } from '@core/healthImport';
 import { createLogger } from '@core/logger';
-import { loadSleepDays, saveTypedSleep } from '@core/storage';
+import { loadBedtime, loadSleepDays, saveTypedSleep } from '@core/storage';
 import type { ISODate } from '@core/storage/types';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
-import { NO_SLEEP } from '@core/utils/sleep';
+import { NO_SLEEP, nightOf } from '@core/utils/sleep';
 import type { SleepDay, SleepNight } from '@core/utils/sleep';
 import { useAppResume } from '@shared/useAppResume';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
@@ -19,6 +19,8 @@ export interface SleepState {
     dates: ISODate[];
     /** What is known about one of those nights. */
     dayOf: (date: ISODate) => SleepDay;
+    /** The usual bedtime, taken for last night when the card is passive and nothing else is known (#566); else null. */
+    assumedBedtime: string | null;
     /** Notes a night the user typed, or takes it away with null; it shows at once. */
     save: (date: ISODate, night: SleepNight | null) => Promise<boolean>;
 }
@@ -27,9 +29,11 @@ export interface SleepState {
  * The last seven nights, for Start's sleep card (#530). They are kept in the days' tracking data, which the web app
  * syncs. What is on the device shows at once, and again when Apple Health sent more.
  * @param today - Today, as 'YYYY-MM-DD'
+ * @param isPassive - Whether the card ticks itself off (#565)
  * @returns The nights and how to note one
  */
-export const useSleep = (today: ISODate): SleepState => {
+export const useSleep = (today: ISODate, isPassive = false): SleepState => {
+    const [bedtime, setBedtime] = useState<string | null>(null);
     const [days, setDays] = useState<Partial<Record<ISODate, SleepDay>>>({});
     const dates = Array.from({ length: DAYS_PER_WEEK }, (_, index) => toLocalISODate(addDays(fromLocalISODate(today), index + 1 - DAYS_PER_WEEK)));
     const range = dates.join();
@@ -37,8 +41,10 @@ export const useSleep = (today: ISODate): SleepState => {
     const load = useCallback(() => {
         let isWanted = true;
         const show = async (): Promise<void> => {
-            const storedDays = await loadSleepDays(range.split(','));
-            if (isWanted) setDays(storedDays);
+            const [storedDays, storedBedtime] = await Promise.all([loadSleepDays(range.split(',')), loadBedtime()]);
+            if (!isWanted) return;
+            setDays(storedDays);
+            setBedtime(storedBedtime);
         };
         const showAndImport = async (): Promise<void> => {
             await show();
@@ -54,6 +60,7 @@ export const useSleep = (today: ISODate): SleepState => {
 
     return {
         today, dates,
+        assumedBedtime: isPassive && nightOf(days[today] ?? NO_SLEEP) === null ? bedtime : null,
         dayOf: date => days[date] ?? NO_SLEEP,
         save: (date, night) => {
             setDays(before => ({ ...before, [date]: { ...(before[date] ?? NO_SLEEP), typed: night } }));

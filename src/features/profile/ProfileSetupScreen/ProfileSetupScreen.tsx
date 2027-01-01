@@ -11,6 +11,7 @@ import Card from '@shared/Card';
 import SectionHeader from '@shared/SectionHeader';
 import SegmentedControl from '@shared/SegmentedControl';
 import BackButton from '@shared/BackButton';
+import BedtimeField from '@shared/BedtimeField';
 import BottomBarSpace from '@shared/BottomBarSpace';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import { useTheme } from '@theme/ThemeContext';
@@ -47,7 +48,7 @@ const ProfileSetupScreen = ({ navigation }: RootScreenProps<'ProfileSetup'>): Re
     const handleSave = async (): Promise<void> => {
         const outcome = await form.save();
         if (outcome === 'saved') {
-            navigation.replace('Tabs', { screen: 'Dashboard' });
+            navigation.replace('CardSetup', { isFirstSetup: true });
         } else {
             messageAlert(t('common:error'), t(outcome === 'saveFailed' ? 'errorSave' : outcome), 'warning');
         }
@@ -160,6 +161,14 @@ const ProfileSetupScreen = ({ navigation }: RootScreenProps<'ProfileSetup'>): Re
                 {form.isFirstSetup ? null : (
                     <View style={styles.section}>
                         <TrainingExperienceField since={values.trainingSince} onChange={since => setField('trainingSince', since)} />
+                    </View>
+                )}
+
+                {/* The first setup asks for it on the next page, with the cards. */}
+                {form.isFirstSetup ? null : (
+                    <View style={styles.section}>
+                        <SectionHeader title={t('sleep')} />
+                        <Card><BedtimeField /></Card>
                     </View>
                 )}
 

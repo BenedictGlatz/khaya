@@ -41,5 +41,11 @@ appId: com.fitfuel.mobile
 - tapOn:
     id: "profile-save"
 - waitForAnimationToEnd
+# Which cards to show: nothing is needed there.
+- assertVisible:
+    id: "screen-card-setup"
+- tapOn:
+    id: "card-setup-done"
+- waitForAnimationToEnd
 - assertVisible:
     id: "screen-dashboard"

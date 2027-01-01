@@ -55,7 +55,7 @@ describe('ProfileSetupScreen', () => {
         fireEvent.changeText(getByPlaceholderText('180'), '170');
         fireEvent.changeText(getByPlaceholderText('80.0'), '65');
         fireEvent.press(getByText('ProfileSetupScreen:saveAndContinue'));
-        await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith('Tabs', { screen: 'Dashboard' }));
+        await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith('CardSetup', { isFirstSetup: true }));
     });
 
     it('saves an edit by itself and says what is missing', async () => {
