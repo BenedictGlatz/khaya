@@ -103,7 +103,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **2818 tests across 431 suites, all passing.** A drop in that count means a test file
+Test baseline: **2833 tests across 433 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -220,7 +220,7 @@ its test and an `index.ts` barrel.
 
 ```
 src/
-  core/         storage/ calculations/ training/ backup/ haptics/ healthImport/ share/ sound/ sync/ logger/ dishImage/ tree/ score/
+  core/         storage/ calculations/ training/ backup/ haptics/ healthImport/ share/ sound/ sync/ logger/ dishImage/ tree/ score/ dayPoints/
                 constants/ utils/                                    -> @core
   shared/       Button/ InputField/ ConfirmModal/ DatePickerModal/ BottomNav/ BottomBarSpace/ BarButton/ TopFade/ pageTint/
                 HapticSwitch/ HapticPressOverlay/ HapticTap/ HapticDrag/ SearchField/ SelectionBar/ SelectionCheckbox/

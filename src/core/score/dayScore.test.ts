@@ -79,6 +79,11 @@ describe('example days', () => {
 });
 
 describe('dayScore', () => {
+    it('gives at most 20 on a day without any entry, whatever the cards assume (#577)', () => {
+        expect(dayScore({ ...goodDay(REST_DAY), hasEntries: false })).toMatchObject({ total: 20, earned: 20 });
+        expect(dayScore({ ...emptyDay, hasEntries: false }).total).toBe(0);
+    });
+
     it('adds the parts up to 100, whichever cards are switched off', () => {
         for (const heart of [1, null]) {
             for (const contacts of [1, null]) {

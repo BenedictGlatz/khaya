@@ -1,6 +1,7 @@
 // How a day's tracking data is changed: one change after the other, field by field.
 import { loadAllDailyDataFromDB, saveDailyDataToDB } from '../database';
 import type { DailyData, ISODate } from '../types';
+import { announceDayChange } from './dayEvents';
 import { ensureDbInitialized } from './ensureDb';
 
 // Each change reads the day before it writes, so two at once (a glass and the sauna mark) would otherwise lose one of them.
@@ -26,7 +27,9 @@ export const changeDay = (date: ISODate, changes: DailyData | ((day: DailyData) 
         for (const key of Object.keys(day)) {
             if (day[key] === undefined) delete day[key];
         }
-        return saveDailyDataToDB(date, day);
+        const isSaved = await saveDailyDataToDB(date, day);
+        announceDayChange();
+        return isSaved;
     });
     lastChange = change.catch(() => undefined);
     return change;

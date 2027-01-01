@@ -26,6 +26,7 @@ import type { RootStackParamList } from './types';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { loadUserProfile } from '@core/storage';
+import { startDayPoints } from '@core/dayPoints';
 import { onSyncedDataChange, startCloudSync } from '@core/sync';
 import FirstSyncPrompt from '@features/sync/FirstSyncPrompt';
 import { createLogger } from '@core/logger';
@@ -66,6 +67,8 @@ const AppNavigator = (): ReactElement => {
     };
 
     useEffect(() => startCloudSync(), []);
+    // Afresh after a sync, which may have brought something of the day.
+    useEffect(() => startDayPoints(), [dataVersion]);
     // Read ahead, so the settings show the right texts from their first frame; again after a sync.
     useEffect(() => { void reloadSettingInfo(); }, [dataVersion]);
     // The same for the sounds, which the user can turn off.

@@ -1,0 +1,84 @@
+// The points of a day, worked out from the cards and kept for the tree (#564, ADR 0086).
+import { AppState } from 'react-native';
+import { MAKE_UP_DAYS } from '@core/constants/dayScore';
+import { createLogger } from '@core/logger';
+import { dayScore } from '@core/score';
+import type { DayScore } from '@core/score';
+import {
+    getDayNutrition, getMealPlanForDate, keepDayTargets, loadActiveSplitId, loadAllDailyData, loadAllDishes, loadAllIngredients, loadBedtime, loadDayTargets,
+    loadHomeCards, loadStepsGoal, loadTrainingSplits, loadTreeRecords, loadUserProfile, loadWorkouts, onDayChange, recordPlanVersion, saveMissedPoints, savePointsOfDay,
+} from '@core/storage';
+import type { ISODate } from '@core/storage/types';
+import { activeSplitOf } from '@core/training';
+import { firstPlanting } from '@core/tree';
+import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
+import { scoreInput } from './scoreInput';
+import type { ScoreSources } from './scoreInput';
+
+const logger = createLogger('dayPoints');
+// Several changes in a row, such as a few glasses, are worked out once.
+const WAIT_MS = 400;
+
+const loadSources = async (today: ISODate): Promise<ScoreSources> => {
+    const [profile, days, cards, stepsGoal, bedtime, splits, activeId, workouts, dishes, ingredients] = await Promise.all([
+        loadUserProfile(), loadAllDailyData(), loadHomeCards(), loadStepsGoal(), loadBedtime(),
+        loadTrainingSplits(), loadActiveSplitId(), loadWorkouts(), loadAllDishes(), loadAllIngredients(),
+    ]);
+    const planHistory = await recordPlanVersion(activeSplitOf(splits, activeId), today);
+    return { profile, days, cards, stepsGoal, bedtime, planHistory, workouts, dishes, ingredients };
+};
+
+/**
+ * Works out the points of today and of the two days before, for a training made up or a night entered later, and keeps them.
+ * Older days stay as they are, so that another goal or card never changes the past. Nothing is kept from before the seed was
+ * planted.
+ * @param now - The moment
+ * @returns Today's score, or null without a planted seed or without targets to judge the food by
+ */
+export const refreshDayPoints = async (now: Date): Promise<DayScore | null> => {
+    const planting = firstPlanting((await loadTreeRecords())?.plantings ?? {});
+    if (!planting) return null;
+    const plantedOn = toLocalISODate(new Date(planting.plantedAt));
+    const today = toLocalISODate(now);
+    await keepDayTargets();
+    const [sources, targets] = await Promise.all([loadSources(today), loadDayTargets()]);
+
+    let todaysScore: DayScore | null = null;
+    for (let back = MAKE_UP_DAYS; back >= 0; back--) {
+        const date = toLocalISODate(addDays(fromLocalISODate(today), -back));
+        const dayTargets = targets[date];
+        if (date < plantedOn || !dayTargets) continue;
+        const [{ planned, consumed }, plan] = await Promise.all([getDayNutrition(date), getMealPlanForDate(date)]);
+        const input = scoreInput(date, sources, { targets: dayTargets, plan, planned, consumed });
+        const score = dayScore(input);
+        await savePointsOfDay(date, score.total);
+        const missedPoints = input.hasSmoked ? score.earned : null;
+        if ((sources.days[date]?.missedPoints ?? null) !== missedPoints) await saveMissedPoints(date, missedPoints);
+        if (back === 0) todaysScore = score;
+    }
+    return todaysScore;
+};
+
+/**
+ * Keeps the points up to date while the app is open: at the start, after each change of a day and when the app comes back.
+ * @returns Stops it
+ */
+export const startDayPoints = (): (() => void) => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let running: Promise<unknown> = Promise.resolve();
+    const refreshSoon = (): void => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+            // One after the other: an older answer must not be kept last.
+            running = running.then(() => refreshDayPoints(new Date())).catch((error: unknown) => logger.error('Working out the points failed:', error));
+        }, WAIT_MS);
+    };
+    refreshSoon();
+    const stopListening = onDayChange(refreshSoon);
+    const appState = AppState.addEventListener('change', state => { if (state === 'active') refreshSoon(); });
+    return () => {
+        clearTimeout(timer);
+        stopListening();
+        appState.remove();
+    };
+};

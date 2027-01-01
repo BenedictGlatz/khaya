@@ -1,7 +1,7 @@
 import React from 'react';
 import type { ReactElement } from 'react';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
-import { deleteWorkout, loadTrainingSplits, loadWorkouts, saveWorkout } from '@core/storage';
+import { deleteWorkout, loadTrainingSplits, loadWorkouts, saveIllDay, saveWorkout } from '@core/storage';
 import type { TrainingSplit, Workout } from '@core/training';
 import { TrainingTile } from '@features/dashboard/CompactCards';
 import type { TodaysActivity } from '@shared/useGoalProfile';
@@ -112,6 +112,20 @@ describe('today\'s training on Start', () => {
         fireEvent(tile.getByTestId('training-tile'), 'longPress');
         fireEvent.press(await tile.findByTestId('training-card-train'));
         expect(activity.setType).toHaveBeenLastCalledWith('training');
+    });
+
+    it('leaves the training out on a day the user is ill, and takes that back (#577)', async () => {
+        const hours = { sleep: 8, sitLie: 0, sit: 9, sitWalk: 3, walkStand: 2, stressful: 2 };
+        const activity: TodaysActivity = { hours, type: null, chosenType: null, changed: false, calorieChange: 0, setType: jest.fn(), setHours: jest.fn(), reset: jest.fn() };
+        const card = open(<TrainingCard {...props} activity={activity} />);
+        fireEvent.press(await card.findByTestId('training-card-ill'));
+        expect(saveIllDay).toHaveBeenLastCalledWith(MONDAY, true);
+        expect(activity.setType).toHaveBeenLastCalledWith('rest');
+        card.rerender(<ThemeProvider><TrainingCard {...props} activity={{ ...activity, chosenType: 'rest' }} /></ThemeProvider>);
+        expect(card.getByText('TrainingCard:illNote')).toBeTruthy();
+        fireEvent.press(card.getByTestId('training-card-train'));
+        expect(saveIllDay).toHaveBeenLastCalledWith(MONDAY, false);
+        expect(activity.setType).toHaveBeenLastCalledWith(null);
     });
 
     it('names the next training on a rest day, without a button', async () => {

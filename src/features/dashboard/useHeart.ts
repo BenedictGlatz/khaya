@@ -3,7 +3,7 @@ import { importHealthHeart } from '@core/healthImport';
 import { createLogger } from '@core/logger';
 import { trainingRegularity } from '@core/score';
 import type { TrainingRegularity } from '@core/score';
-import { loadActiveSplitId, loadHeartDays, loadTrainingSplits, loadWorkouts, recordPlanVersion, saveRestingPulse } from '@core/storage';
+import { loadActiveSplitId, loadHeartDays, loadIllDays, loadTrainingSplits, loadWorkouts, recordPlanVersion, saveRestingPulse } from '@core/storage';
 import type { ISODate } from '@core/storage/types';
 import { activeSplitOf } from '@core/training';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
@@ -43,9 +43,9 @@ export const useHeart = (today: ISODate): HeartState => {
             if (isWanted) setDays(storedDays);
         };
         const showTraining = async (): Promise<void> => {
-            const [splits, activeId, workouts] = await Promise.all([loadTrainingSplits(), loadActiveSplitId(), loadWorkouts()]);
+            const [splits, activeId, workouts, illDays] = await Promise.all([loadTrainingSplits(), loadActiveSplitId(), loadWorkouts(), loadIllDays()]);
             const planHistory = await recordPlanVersion(activeSplitOf(splits, activeId), today);
-            if (isWanted) setRegularity(trainingRegularity(today, { planHistory, workouts }));
+            if (isWanted) setRegularity(trainingRegularity(today, { planHistory, workouts, illDays }));
         };
         const showAll = async (): Promise<void> => {
             await Promise.all([show(), showTraining()]);

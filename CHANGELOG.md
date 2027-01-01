@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Training on Start: *I’m ill* leaves today's training out without counting it as missed, also on the heart card under *Training kept up*. *Train today* takes it back (#577).
 - First start: after the profile a second page asks for your bedtime and which cards you want to see, each passive or active, with the months for the sunscreen. Nothing there is needed, and everything can be changed later in the settings (#566).
 - Start: whoever already has a profile is asked once about the new cards, with a way to the same page (#566).
 - Profile and the settings of the sleep card: your usual bedtime, one time for all days, with a line that says why. A passive sleep card goes by it for a night without times and says *By itself* (#566).

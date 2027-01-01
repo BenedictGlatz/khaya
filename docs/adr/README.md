@@ -87,10 +87,11 @@ after the conversation that produced it is gone.
 | [0079](0079-sugar-has-a-limit-fibre-a-minimum.md) | Sugar has an upper limit, fibre a minimum, and unknown is never 0 | Accepted |
 | [0080](0080-the-tree-is-the-sum-of-its-waterings.md) | The tree is the sum of its waterings, and each device plays what it has not shown | Accepted |
 | [0081](0081-a-day-changed-on-two-sides-is-merged.md) | A day changed on two sides is merged, and Claude logs without writing over anything | Accepted |
-| [0082](0082-the-score-shares-out-what-is-not-counted.md) | The score of a day shares out the points of what is not counted | Proposed |
+| [0082](0082-the-score-shares-out-what-is-not-counted.md) | The score of a day shares out the points of what is not counted | Accepted |
 | [0083](0083-passive-cards-assume-and-store-only-what-differs.md) | Passive cards assume a day, and only what differs is stored | Accepted |
 | [0084](0084-the-pulse-asleep-from-hourly-averages.md) | The pulse asleep comes from hourly averages, matched with the nights on the server | Accepted |
 | [0085](0085-one-bedtime-and-one-question-about-the-cards.md) | One bedtime for all days, and one question about the cards | Accepted |
+| [0086](0086-the-points-of-a-day-follow-for-two-days.md) | The points of a day follow its changes for two days, then stay | Accepted |
 
 ## Writing one
 

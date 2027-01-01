@@ -1,9 +1,9 @@
 // The points for training and steps (#564).
-import { MIN_PLANNED_TRAININGS, REGULAR_TRAINING_SHARE, TRAINING_REGULARITY_DAYS } from '@core/constants/dayScore';
+import { MAKE_UP_DAYS, MIN_PLANNED_TRAININGS, REGULAR_TRAINING_SHARE, TRAINING_REGULARITY_DAYS } from '@core/constants/dayScore';
 import { DAYS_PER_WEEK } from '@core/constants';
 import type { ISODate } from '@core/storage/types';
 import { calendarDay, countUnits, plannedOn } from '@core/training';
-import type { PlanVersion, Workout } from '@core/training';
+import type { CalendarDay, PlanVersion, Workout } from '@core/training';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
 import { stepsProgress } from '@core/utils/steps';
 import type { StepsDay } from '@core/utils/steps';
@@ -16,6 +16,8 @@ export interface MovementDay {
     planHistory: readonly PlanVersion[];
     /** Every workout. */
     workouts: readonly Workout[];
+    /** The days marked as ill (#577): no training was due on them, as on a rest day. */
+    illDays?: ReadonlySet<ISODate>;
     /** What was walked and cycled; `NO_STEPS` when nothing is known, which gives no points. */
     steps: StepsDay;
     stepsGoal: number;
@@ -23,6 +25,14 @@ export interface MovementDay {
 
 const daysFrom = (date: ISODate, first: number, count: number): ISODate[] =>
     Array.from({ length: count }, (_, index) => toLocalISODate(addDays(fromLocalISODate(date), first + index)));
+
+type TrainingHistory = Pick<MovementDay, 'planHistory' | 'workouts' | 'illDays'>;
+
+// A day by the plan. Somebody ill had nothing to do; what they did all the same counts.
+const trainingDay = (date: ISODate, { planHistory, workouts, illDays }: TrainingHistory): CalendarDay => {
+    const day = calendarDay(date, date, planHistory, workouts);
+    return illDays?.has(date) ? { ...day, units: day.units.filter(unit => unit.workout) } : day;
+};
 
 /** How the plan was kept over the last four weeks (#556). */
 export interface TrainingRegularity {
@@ -43,10 +53,10 @@ export interface TrainingRegularity {
  * @param movement - The plan and the workouts
  * @returns How it was kept, or null with too few planned trainings to say so
  */
-export const trainingRegularity = (date: ISODate, { planHistory, workouts }: Pick<MovementDay, 'planHistory' | 'workouts'>): TrainingRegularity | null => {
+export const trainingRegularity = (date: ISODate, movement: TrainingHistory): TrainingRegularity | null => {
     const days = daysFrom(date, 1 - TRAINING_REGULARITY_DAYS, TRAINING_REGULARITY_DAYS)
-        .filter(day => plannedOn(planHistory, day) !== null)
-        .map(day => calendarDay(day, date, planHistory, workouts));
+        .filter(day => plannedOn(movement.planHistory, day) !== null)
+        .map(day => trainingDay(day, movement));
     const { done, planned } = countUnits(days, date);
     if (planned < MIN_PLANNED_TRAININGS) return null;
     const extra = days.reduce((sum, day) => sum + day.extra.length, 0);
@@ -61,19 +71,39 @@ const regularTraining = (date: ISODate, movement: MovementDay): number => {
     return regularity ? clampShare(regularity.share / REGULAR_TRAINING_SHARE) : 1;
 };
 
+// How many of a day's missed trainings were made up in the days after it. A workout makes up for one training only, so the days
+// whose trainings reach into the same days are gone through too, the earliest first.
+const madeUp = (date: ISODate, movement: TrainingHistory): number => {
+    const extraOn = new Map<ISODate, number>();
+    const days = daysFrom(date, -MAKE_UP_DAYS, 2 * MAKE_UP_DAYS + 1);
+    for (const day of days) extraOn.set(day, trainingDay(day, movement).extra.length);
+    let count = 0;
+    for (const day of days.slice(0, MAKE_UP_DAYS + 1)) {
+        count = 0;
+        let missed = trainingDay(day, movement).units.filter(unit => !unit.workout).length;
+        for (const later of daysFrom(day, 1, MAKE_UP_DAYS)) {
+            const used = Math.min(missed, extraOn.get(later) ?? 0);
+            extraOn.set(later, (extraOn.get(later) ?? 0) - used);
+            missed -= used;
+            count += used;
+        }
+    }
+    return count;
+};
+
 /**
  * How far the day's training went as planned.
  * @param date - The day
  * @param movement - The plan and the workouts
- * @returns The share of the day's trainings that were done, on a rest day how regularly the plan is kept; null without
+ * @returns The share of the day's trainings that were done, on the day or within the two days after it, on a rest day how regularly the plan is kept; null without
  *   a plan, or with one that has nothing in the week ahead, such as one without weekdays
  */
 export const trainingShare = (date: ISODate, movement: MovementDay): number | null => {
-    const { planHistory, workouts } = movement;
+    const { planHistory } = movement;
     const hasTrainings = daysFrom(date, 0, DAYS_PER_WEEK).some(day => (plannedOn(planHistory, day) ?? []).length > 0);
     if (plannedOn(planHistory, date) === null || !hasTrainings) return null;
-    const { done, planned } = countUnits([calendarDay(date, date, planHistory, workouts)], date);
-    return planned > 0 ? done / planned : regularTraining(date, movement);
+    const { done, planned } = countUnits([trainingDay(date, movement)], date);
+    return planned > 0 ? (done + madeUp(date, movement)) / planned : regularTraining(date, movement);
 };
 
 /**

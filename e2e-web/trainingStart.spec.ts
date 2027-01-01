@@ -48,6 +48,15 @@ test('a day gets today as its weekday, and the card and the tile on Start start 
     await expect(page.getByTestId('training-card-done')).toBeVisible();
     expect(await stored(page, '@fit_fuel_workouts')).toEqual({});
 
+    // Being ill leaves it out without counting as missed, and can be taken back (#577).
+    await page.getByTestId('training-card-ill').click();
+    await expect(page.getByTestId('training-card-note')).toContainText('Get well soon');
+    await testInfo.attach('training-card-ill', { body: await page.screenshot(), contentType: 'image/png' });
+    await page.reload();
+    await expect(page.getByTestId('training-card-note')).toContainText('Get well soon');
+    await page.getByTestId('training-card-train').click();
+    await expect(page.getByTestId('training-card-done')).toBeVisible();
+
     // As a tile: its play button starts the training and later goes on with it; a tap beside it opens the tab.
     await page.getByTestId('dashboard-settings').click();
     await page.getByTestId('settings-open-home').click();

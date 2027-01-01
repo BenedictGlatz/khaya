@@ -1,6 +1,6 @@
-// The score of a day, 0 to 100, out of the cards (#564, ADR 0082). Pure: it reads and stores nothing, and nothing calls it yet.
+// The score of a day, 0 to 100, out of the cards (#564, ADR 0082). Pure: it reads and stores nothing, `@core/dayPoints` does.
 import type { ReferencePerson } from '@core/calculations';
-import { DAY_SCORE_TENTHS, TENTHS_PER_POINT } from '@core/constants/dayScore';
+import { DAY_SCORE_TENTHS, MAX_TENTHS_WITHOUT_ENTRIES, TENTHS_PER_POINT } from '@core/constants/dayScore';
 import type { ISODate } from '@core/storage/types';
 import { foodResult } from './foodScore';
 import type { FoodDay } from './foodScore';
@@ -27,6 +27,8 @@ export interface DayScoreInput {
     hasSmoked: boolean | null;
     /** What alcohol leaves of the points, 0 to 1; null when nothing records it. */
     alcoholFactor: number | null;
+    /** False on a day nothing was entered or measured on, which then gives little (#577); counts as true when left out. */
+    hasEntries?: boolean;
 }
 
 /** A day's score. */
@@ -35,7 +37,7 @@ export interface DayScore {
     total: number;
     /** What they would have been without smoking and alcohol. */
     earned: number;
-    /** Movement, food, sleep and contacts, each with what it consists of. They add up to `earned`, before rounding. */
+    /** Movement, food, sleep and contacts, each with what it consists of. They add up to `earned`, before rounding, but on a day without entries. */
     parts: ScorePart[];
 }
 
@@ -45,7 +47,7 @@ export interface DayScore {
  * @returns The points, and those of every part
  */
 export const dayScore = (input: DayScoreInput): DayScore => {
-    const { date, person, movement, food, nights, heart, contacts, hasSmoked, alcoholFactor } = input;
+    const { date, person, movement, food, nights, heart, contacts, hasSmoked, alcoholFactor, hasEntries = true } = input;
     const parts = shareOut([
         { key: 'movement', parts: [activityResult(date, movement), { key: 'heart', share: heart }] },
         foodResult(food, person),
@@ -53,7 +55,7 @@ export const dayScore = (input: DayScoreInput): DayScore => {
         { key: 'contacts', share: contacts },
     ], DAY_SCORE_TENTHS);
 
-    const earned = tenthsOf(parts) / TENTHS_PER_POINT;
+    const earned = Math.min(tenthsOf(parts), hasEntries ? DAY_SCORE_TENTHS : MAX_TENTHS_WITHOUT_ENTRIES) / TENTHS_PER_POINT;
     const factor = hasSmoked ? 0 : clampShare(alcoholFactor ?? 1);
     return { total: Math.round(earned * factor), earned: Math.round(earned), parts };
 };

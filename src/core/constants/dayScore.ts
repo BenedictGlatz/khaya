@@ -41,6 +41,11 @@ export const REGULAR_TRAINING_SHARE = 0.8;
 /** Proposal: with fewer planned trainings behind them, nobody can be called irregular yet, and a rest day gives everything. */
 export const MIN_PLANNED_TRAININGS = 3;
 
+/** Decided (#577): a training made up within this many days counts for its own day in full. */
+export const MAKE_UP_DAYS = 2;
+/** Decided (#577): a day without any entry gives at most this, in tenths, whatever the cards assume. */
+export const MAX_TENTHS_WITHOUT_ENTRIES = 200;
+
 /** Proposal: this far from the energy target, either way, still gives everything. */
 export const ENERGY_TOLERANCE = 0.1;
 /** Proposal: this far from the energy target, either way, gives nothing. */

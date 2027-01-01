@@ -16,6 +16,7 @@ import { readAlcoholDay } from '@core/utils/alcohol';
 import type { AlcoholDay, LoggedDrink } from '@core/utils/alcohol';
 import { MISSED_FIELDS, isMissed } from '@core/utils/assumedCards';
 import type { AssumedCard } from '@core/utils/assumedCards';
+import { illDaysOf } from '@core/utils/illDays';
 import { readSleepDay, takeHealthSleep } from '@core/utils/sleep';
 import type { HealthSleepNight, SleepDay, SleepNight } from '@core/utils/sleep';
 import { readStepsDay, takeHealthSteps } from '@core/utils/steps';
@@ -87,6 +88,33 @@ export const loadTick = async (date: ISODate, card: TickCardKey): Promise<boolea
  */
 export const saveTick = (date: ISODate, card: TickCardKey, isDone: boolean | null): Promise<boolean> =>
     changeDay(date, { [TICK_FIELDS[card]]: isDone ?? undefined });
+
+// ==================== ILL ====================
+
+/**
+ * The days the user marked as ill (#577), on which no training was due.
+ * @returns The days
+ */
+export const loadIllDays = async (): Promise<ReadonlySet<ISODate>> => {
+    await changesStored();
+    return illDaysOf(await loadAllDailyData());
+};
+
+/**
+ * Marks a day as ill, or takes that back.
+ * @param date - Date in 'YYYY-MM-DD' format
+ * @param isIll - Whether the user is ill
+ * @returns Save result
+ */
+export const saveIllDay = (date: ISODate, isIll: boolean): Promise<boolean> => changeDay(date, { ill: isIll || undefined });
+
+/**
+ * Keeps what a day with smoking would have given, or takes it away (#568).
+ * @param date - Date in 'YYYY-MM-DD' format
+ * @param points - The points, or null on a smoke-free day
+ * @returns Save result
+ */
+export const saveMissedPoints = (date: ISODate, points: number | null): Promise<boolean> => changeDay(date, { missedPoints: points ?? undefined });
 
 // ==================== ALCOHOL ====================
 

@@ -1,7 +1,7 @@
 import { withPlanVersion } from '@core/training';
 import type { TrainingSplit } from '@core/training';
 import { NO_STEPS } from '@core/utils/steps';
-import { activityResult, trainingShare } from './movementScore';
+import { activityResult, trainingRegularity, trainingShare } from './movementScore';
 import type { MovementDay } from './movementScore';
 import { shareOut } from './scoreParts';
 import { PLAN, REST_DAY, TRAINING_DAY, allWorkouts, daysBefore, planSince, workoutOn } from './scoreExamples.test-helper';
@@ -21,6 +21,41 @@ describe('trainingShare on a training day', () => {
     it('gives nothing on top for more than planned', () => {
         const workouts = [workoutOn(TRAINING_DAY, 'a'), workoutOn(TRAINING_DAY, 'b'), workoutOn(TRAINING_DAY, 'c')];
         expect(trainingShare(TRAINING_DAY, movement({ workouts }))).toBe(1);
+    });
+});
+
+describe('a training made up later (#577)', () => {
+    const shareWith = (...workouts: string[]): number | null => trainingShare(TRAINING_DAY, movement({ workouts: workouts.map(day => workoutOn(day, day)) }));
+
+    it('counts in full within two days', () => {
+        expect(shareWith(REST_DAY)).toBe(1);
+        // The plan's own training on the Friday makes up for nothing.
+        expect(shareWith('2026-12-18')).toBe(0);
+        expect(shareWith('2026-12-19')).toBe(0);
+        const both = [workoutOn('2026-12-18', 'a'), workoutOn('2026-12-18', 'b')];
+        expect(trainingShare(TRAINING_DAY, movement({ workouts: both }))).toBe(1);
+    });
+
+    it('makes up for one missed training only, the earlier one', () => {
+        // Monday and Tuesday are training days, and only one workout came after them.
+        const planHistory = planSince('2026-10-01', [1, 2]);
+        const workouts = [workoutOn('2026-12-16')];
+        expect(trainingShare('2026-12-14', movement({ planHistory, workouts }))).toBe(1);
+        expect(trainingShare('2026-12-15', movement({ planHistory, workouts }))).toBe(0);
+    });
+});
+
+describe('a day marked as ill (#577)', () => {
+    it('is a rest day, and does not count as missed', () => {
+        const illDays = new Set([TRAINING_DAY]);
+        const workouts = allWorkouts(daysBefore(TRAINING_DAY, 1));
+        expect(trainingShare(TRAINING_DAY, movement({ workouts }))).toBe(0);
+        expect(trainingShare(TRAINING_DAY, movement({ workouts, illDays }))).toBe(1);
+        expect(trainingRegularity(TRAINING_DAY, movement({ workouts }))?.missing).toBe(0);
+        const all = allWorkouts(TRAINING_DAY);
+        expect(trainingRegularity(TRAINING_DAY, movement({ workouts, illDays }))?.planned).toBe(all.length - 1);
+        // Trained all the same: it counts.
+        expect(trainingRegularity(TRAINING_DAY, movement({ workouts: all, illDays }))?.planned).toBe(all.length);
     });
 });
 

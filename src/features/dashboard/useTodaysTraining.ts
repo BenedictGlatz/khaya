@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { playSound } from '@core/sound';
-import { deleteWorkout, loadActiveSplitId, loadStoredExercises, loadTrainingSplits, loadWorkouts } from '@core/storage';
+import { deleteWorkout, loadActiveSplitId, loadIllDays, loadStoredExercises, loadTrainingSplits, loadWorkouts, saveIllDay } from '@core/storage';
 import type { ISODate } from '@core/storage/types';
 import { activeSplitOf, buildCatalogue, countSets, openWorkoutOf, plannedMinutes, todaysTraining } from '@core/training';
 import type { TodaysTraining, TrainingDay } from '@core/training';
@@ -17,7 +17,7 @@ import strings from './TrainingCard/TrainingCard.i18n';
 
 /** A small button about today's training. */
 export interface TrainingChange {
-    key: 'done' | 'undo' | 'skip' | 'train' | 'rest';
+    key: 'done' | 'undo' | 'skip' | 'ill' | 'train' | 'rest';
     title: string;
     run: () => void;
 }
@@ -41,7 +41,7 @@ export interface TodaysTrainingView {
     action: TrainingAction | null;
     /** Opens the Training tab. */
     openTab: () => void;
-    /** Logging it as done, leaving it out, training on a rest day, and taking each back (#500). */
+    /** Logging it as done, leaving it out, being ill, training on a rest day, and taking each back (#500). */
     changes: TrainingChange[];
 }
 
@@ -66,11 +66,14 @@ export const useTodaysTraining = ({ today, activity, onLogged }: TodaysTrainingP
     const navigation = useNavigation<TabScreenProps<'Dashboard'>['navigation']>();
     const [training, setTraining] = useState<TodaysTraining | null>(null);
 
+    const [isIll, setIsIll] = useState(false);
+
     // Two quick taps start one workout.
     const isStarting = useRef(false);
 
     const reload = useCallback(async (): Promise<void> => {
-        const [splits, activeId, workouts] = await Promise.all([loadTrainingSplits(), loadActiveSplitId(), loadWorkouts()]);
+        const [splits, activeId, workouts, illDays] = await Promise.all([loadTrainingSplits(), loadActiveSplitId(), loadWorkouts(), loadIllDays()]);
+        setIsIll(illDays.has(today));
         setTraining(todaysTraining(activeSplitOf(splits, activeId), workouts, openWorkoutOf(workouts, new Date()), today));
     }, [today]);
     useLoadWhenShown(useCallback(() => { void reload(); }, [reload]));
@@ -108,6 +111,12 @@ export const useTodaysTraining = ({ today, activity, onLogged }: TodaysTrainingP
         : { title: t('open'), isStart: false, run: () => navigation.navigate('Training', { dayId: day.id }) });
     const setType = (key: 'skip' | 'train' | 'rest', type: 'training' | 'rest' | null): TrainingChange[] =>
         (activity ? [{ key, title: t(key), run: () => activity.setType(type) }] : []);
+    // Being ill leaves the training out without counting as missed (#577); training after all takes it back.
+    const beIll = (ill: boolean): void => {
+        setIsIll(ill);
+        void saveIllDay(today, ill);
+        activity?.setType(ill ? 'rest' : null);
+    };
     // A day without a training in the plan: with kinds of day in the profile it can be trained all the same.
     const unplanned = (view: Omit<TodaysTrainingView, 'changes' | 'isDone' | 'openTab'>): TodaysTrainingView => {
         if (activity?.type === 'training') return { ...view, openTab, value: t('extraDay'), note: t('extraNote'), isDone: false, changes: setType('rest', 'rest') };
@@ -130,6 +139,7 @@ export const useTodaysTraining = ({ today, activity, onLogged }: TodaysTrainingP
             // With several trainings a day: which one it is.
             const place = training.total > 1 ? [t('unit', { number: training.done + 1, total: training.total })] : [];
             const amounts = [...place, ...(sets > 0 || minutes === 0 ? [t('sets', { count: sets })] : []), ...(minutes > 0 ? [t('minutes', { minutes: minutes.toLocaleString(language) })] : [])];
+            if (isIll) return { value: day.name, note: t('illNote'), isDone: false, action: null, openTab, changes: [{ key: 'train', title: t('train'), run: () => beIll(false) }] };
             if (activity?.chosenType === 'rest') {
                 return { value: day.name, note: activity.type ? t('skippedAsRest') : t('skipped'), isDone: false, action: null, openTab, changes: setType('train', null) };
             }
@@ -138,6 +148,7 @@ export const useTodaysTraining = ({ today, activity, onLogged }: TodaysTrainingP
                 changes: [
                     ...(day.exercises.length > 0 ? [{ key: 'done' as const, title: t('markDone'), run: () => { void logAsDone(day); } }] : []),
                     ...setType('skip', 'rest'),
+                    { key: 'ill' as const, title: t('ill'), run: () => beIll(true) },
                 ],
             };
         }
