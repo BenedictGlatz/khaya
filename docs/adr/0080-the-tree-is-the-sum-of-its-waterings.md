@@ -30,7 +30,8 @@ later from the score (#564), and may still change afterwards.
 - **The page `Tree`** shows the seed choice until a seed is planted, then the tree. The choice is drawn in React Native, so it is the
   same on every platform; it follows the approved preview, whose drawings `scripts/tree/exportSeedChoice.js` takes over. The sack
   is drawn in layers (`Sack.tsx`, `sack.generated.json`), each tied and open, so the seeds rise between its inner side and its front wall.
-- **Nothing leads there yet.** Only the build of the web tests has the page, at `/#tree-page`; `/#tree-page:50` lets today earn 50 points.
+- **Its card on Start leads there** (#563, step 4): the sack until a seed is planted, then the tree as a still picture in a low window,
+  with the points that wait. The card is on for everybody, at the top, and can be moved, made small or switched off like the others.
 
 ## Consequences
 

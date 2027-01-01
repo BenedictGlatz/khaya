@@ -62,14 +62,14 @@ test('let go anywhere else a card is only sorted, and meals and training have no
     const height = (await weight.boundingBox())?.height ?? 0;
     await longPressDrag(page, page.getByTestId('home-card-open-weight'), height);
     // Past the steps, the next passive card.
-    await expect.poll(async () => (await cardsOf(page))?.order.slice(0, 7)).toEqual(['phase', 'today', 'training', 'water', 'stress', 'steps', 'weight']);
+    await expect.poll(async () => (await cardsOf(page))?.order.slice(0, 8)).toEqual(['tree', 'phase', 'today', 'training', 'water', 'stress', 'steps', 'weight']);
     expect((await cardsOf(page))?.active).toEqual(['water', 'stress']);
     await page.getByTestId('home-cards-active').scrollIntoViewIfNeeded();
     await longPressDrag(page, page.getByTestId('home-card-open-today'), height, async () => {
         await expect(page.getByTestId('card-drop-passive')).toHaveCount(0);
         await expect(page.getByTestId('card-drop-active')).toHaveCount(0);
     });
-    await expect.poll(async () => (await cardsOf(page))?.order.slice(0, 3)).toEqual(['phase', 'training', 'today']);
+    await expect.poll(async () => (await cardsOf(page))?.order.slice(0, 4)).toEqual(['tree', 'phase', 'training', 'today']);
 });
 
 for (const [theme, compact] of [['dark', ['training', 'water', 'steps', 'stress', 'caffeine']], ['light', ['training', 'water', 'steps']]] as const) {

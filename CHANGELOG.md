@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The tree** (#563): choose one of three seeds on Start, and it grows with the points of your days, up to 100 a day. The card shows the tree as it stands and the points that wait; a tap opens its page, where a tap on the tree waters it. Points come in over the day from training, steps, meals, sleep, contacts and the heart, do not expire, and the tree never shrinks. The card stands at the top and can be moved, made small or switched off in Settings → Start page (#564).
+- Smoking card: on a day with smoking it says how many points the day would have given, and that the tree can grow again tomorrow. Alcohol card: it says when a day counts half or not at all for the tree (#568).
 - Training on Start: *I’m ill* leaves today's training out without counting it as missed, also on the heart card under *Training kept up*. *Train today* takes it back (#577).
 - First start: after the profile a second page asks for your bedtime and which cards you want to see, each passive or active, with the months for the sunscreen. Nothing there is needed, and everything can be changed later in the settings (#566).
 - Start: whoever already has a profile is asked once about the new cards, with a way to the same page (#566).

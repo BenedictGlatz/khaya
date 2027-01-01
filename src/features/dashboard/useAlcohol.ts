@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { DAYS_PER_WEEK } from '@core/constants';
 import { addAlcoholDrink, loadAlcoholDays, removeAlcoholDrink, saveNoAlcohol } from '@core/storage';
 import type { ISODate } from '@core/storage/types';
-import { NO_ALCOHOL_NOTED, alcoholGrams, alcoholRisk } from '@core/utils/alcohol';
+import { NO_ALCOHOL_NOTED, alcoholFactor, alcoholGrams, alcoholRisk } from '@core/utils/alcohol';
 import type { AlcoholDay, AlcoholDrink, AlcoholRisk, LoggedDrink } from '@core/utils/alcohol';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
@@ -19,6 +19,8 @@ export interface AlcoholState {
     count: number;
     grams: number;
     risk: AlcoholRisk;
+    /** What alcohol leaves of today's points for the tree, 0 to 1. */
+    dayShare: number;
     /** Ticks that nothing was drunk today, or takes that back. */
     toggleNone: () => void;
     add: (drink: AlcoholDrink) => void;
@@ -62,6 +64,7 @@ export const useAlcohol = (date: ISODate, isPassive: boolean): AlcoholState => {
         count: week.reduce((total, day) => total + day.drinks.length, 0),
         grams,
         risk: alcoholRisk(grams),
+        dayShare: alcoholFactor(week),
         toggleNone: () => {
             showToday({ drinks: [], isNoneNoted: !today.isNoneNoted });
             void saveNoAlcohol(date, !today.isNoneNoted);

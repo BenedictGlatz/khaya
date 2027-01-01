@@ -34,6 +34,9 @@ export default defineTranslations('AlcoholCard', {
         low: 'Below 27 g the risk is low. None is best.',
         moderate: '27 to 81 g: moderate risk.',
         high: 'Above 81 g: high risk.',
+        treeHalf: 'Today counts half for your tree.',
+        treeNone: 'Today does not count for your tree. Tomorrow it can grow again.',
+        treeFull: 'Today counts in full for your tree.',
         day: '{{day}}: {{count}}',
     },
     de: {
@@ -68,6 +71,9 @@ export default defineTranslations('AlcoholCard', {
         low: 'Unter 27 g ist das Risiko gering. Gar keiner ist am besten.',
         moderate: '27 bis 81 g: mittleres Risiko.',
         high: 'Über 81 g: hohes Risiko.',
+        treeHalf: 'Für deinen Baum zählt der Tag halb.',
+        treeNone: 'Für deinen Baum zählt der Tag nicht. Morgen kann er wieder wachsen.',
+        treeFull: 'Für deinen Baum zählt der Tag ganz.',
         day: '{{day}}: {{count}}',
     },
 });

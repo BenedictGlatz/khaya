@@ -122,6 +122,8 @@ The page `Tree` around it adds the state up from the stored records
 ```mermaid
 flowchart LR
     score["@core/dayPoints<br/>after each change,<br/>today and two days back"] -- "savePointsOfDay(date, points)" --> records[("Plantings, waterings<br/>by day and device,<br/>points by day")]
+    records -- "treeOf(): the sum" --> card["Card on Start<br/>tree or sack,<br/>waiting points"]
+    card -- "tap" --> page
     records -- "treeOf(): the sum" --> page["Tree page<br/>seed, height in cm,<br/>waiting points"]
     page -- "plantSeed, waterTree" --> records
     records <-- "sync" --> cloud["Other devices"]

@@ -122,7 +122,7 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
     const openCardSettings = (card: HomeCardKey): void => navigation.navigate('Settings', { page: 'home', card });
 
     // What the cards need that load the rest themselves.
-    const ownProps = (card: HomeCardKey) => ({ today, isPassive: isPassive(card), onOpenSettings: () => openCardSettings(card) });
+    const ownProps = (card: HomeCardKey) => ({ today, isPassive: isPassive(card), onOpenSettings: () => openCardSettings(card), onOpenTree: () => navigation.navigate('Tree') });
 
     // A card as a small tile (#331); null for one that has none.
     const renderTile = (card: HomeCardKey): ReactElement | null => {

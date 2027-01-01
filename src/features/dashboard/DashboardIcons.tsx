@@ -113,3 +113,16 @@ export const HandIcon = ({ color, size = SOURCE_ICON_SIZE }: SourceIconProps): R
         <Path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15" />
     </Svg>
 );
+
+/**
+ * A filled drop of water, for the points that wait to be poured on the tree (#563).
+ * @param props - Component props
+ * @param props.color - Its colour
+ * @param props.size - Width and height
+ * @returns The icon
+ */
+export const DropIcon = ({ color, size }: { color: string; size: number }): ReactElement => (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+        <Path d="M12 2.5C12 2.5 5 10.2 5 15a7 7 0 0 0 14 0C19 10.2 12 2.5 12 2.5Z" fill={color} />
+    </Svg>
+);

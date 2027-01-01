@@ -4,6 +4,7 @@ import type { ReactElement } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { ISODate } from '@core/storage/types';
 import type { TickCardKey } from '@core/utils/tickCards';
+import { useMissedPoints } from '@features/dashboard/useMissedPoints';
 import { useTick } from '@features/dashboard/useTick';
 import { useTranslations } from '@i18n/useTranslations';
 import Button from '@shared/Button';
@@ -39,11 +40,14 @@ const TickCard = ({ card, today, isPassive, onOpenSettings }: TickCardProps): Re
     const { state, wasMissedBefore, toggle, miss } = useTick(today, card, isPassive);
     const isOn = state === 'done' || state === 'assumed';
     const isSmoking = card === 'smoking';
+    const missedPoints = useMissedPoints(today);
+    // Without blame: what the day would have given, and that tomorrow counts again.
+    const wouldHaveBeen = isSmoking && state === 'missed' ? missedPoints : null;
     const statusOf = (): string => {
         switch (state) {
             case 'assumed': return t('assumed');
             case 'open': return t(`${card}Open`);
-            case 'missed': return t(`${card}Missed`);
+            case 'missed': return t(wouldHaveBeen === null ? `${card}Missed` : 'treeTomorrow');
             case 'done': return isSmoking && wasMissedBefore ? t('smokingAgain') : t(`${card}Done`);
         }
     };
@@ -55,7 +59,7 @@ const TickCard = ({ card, today, isPassive, onOpenSettings }: TickCardProps): Re
                 <View style={styles.row}>
                     <TickArt card={card} isOn={isOn} skin={colors.primary} />
                     <View style={styles.texts}>
-                        <Text style={styles.label}>{t(isSmoking && state === 'missed' ? 'smoked' : `${card}Tick`)}</Text>
+                        <Text style={styles.label}>{wouldHaveBeen === null ? t(isSmoking && state === 'missed' ? 'smoked' : `${card}Tick`) : t('wouldHaveBeen', { count: wouldHaveBeen })}</Text>
                         <Text style={[styles.status, state === 'done' ? styles.done : null]} testID={`${card}-status`}>{statusOf()}</Text>
                     </View>
                     <CheckCircle

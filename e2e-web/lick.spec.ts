@@ -4,7 +4,7 @@
  */
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { openApp, openTab } from './app';
+import { openApp, openTab, settled } from './app';
 
 // More strokes than it ever wants.
 const STROKES = 8;
@@ -14,6 +14,10 @@ const BLACK_HOLE_ROLL = 0.01;
 const openWithRoll = async (page: Page, roll: number): Promise<void> => {
     await page.addInitScript((fixed) => { Math.random = () => fixed; }, roll);
     await openApp(page);
+    // The tree stands above it (#563).
+    await page.getByTestId('phase-chameleon').scrollIntoViewIfNeeded();
+    await page.mouse.wheel(0, 200);
+    await settled(page.getByTestId('phase-chameleon'));
 };
 
 const stroke = async (page: Page): Promise<void> => {

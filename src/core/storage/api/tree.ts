@@ -4,6 +4,7 @@ import { toLocalISODate } from '@core/utils/dates';
 import { changeTreeRecordInDB, loadTreeRecordsFromDB } from '../database';
 import type { ISODate } from '../types';
 import { loadDeviceId } from './deviceId';
+import { announceDayChange, announceTreeChange } from './dayEvents';
 import { ensureDbInitialized } from './ensureDb';
 
 // ==================== TREE ====================
@@ -36,7 +37,10 @@ export const plantSeed = (seed: TreeSeed, now: Date): Promise<boolean> => inTurn
     const records = await loadTreeRecordsFromDB();
     if (!records) return false;
     if (firstPlanting(records.plantings)) return true;
-    return changeTreeRecordInDB('plantings', await loadDeviceId(), () => ({ seed, plantedAt: now.toISOString() }));
+    const isPlanted = await changeTreeRecordInDB('plantings', await loadDeviceId(), () => ({ seed, plantedAt: now.toISOString() }));
+    // From now on the days earn points.
+    announceDayChange();
+    return isPlanted;
 });
 
 /**
@@ -62,5 +66,11 @@ export const savePointsOfDay = (date: ISODate, points: number): Promise<boolean>
     await ensureDbInitialized();
     const earned = pointsOfDay(points);
     // An unchanged day is no change for the sync either.
-    return changeTreeRecordInDB('points', date, (stored) => (stored === earned ? undefined : earned));
+    let isNew = false;
+    const isSaved = await changeTreeRecordInDB('points', date, (stored) => {
+        isNew = stored !== earned;
+        return isNew ? earned : undefined;
+    });
+    if (isNew) announceTreeChange();
+    return isSaved;
 });

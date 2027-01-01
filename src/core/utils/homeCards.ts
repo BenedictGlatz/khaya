@@ -2,7 +2,7 @@
 // without the storage layer.
 
 /** A card Start can show (#257). */
-export type HomeCardKey = 'phase' | 'today' | 'weight' | 'water' | 'sauna' | 'stress' | 'caffeine' | 'activity' | 'training' | 'steps' | 'sleep' | 'heart' | 'contacts' | 'sunscreen' | 'alcohol' | 'smoking';
+export type HomeCardKey = 'phase' | 'today' | 'weight' | 'water' | 'sauna' | 'stress' | 'caffeine' | 'activity' | 'training' | 'steps' | 'sleep' | 'heart' | 'contacts' | 'sunscreen' | 'alcohol' | 'smoking' | 'tree';
 
 /** Which cards Start shows, and in which order. */
 export interface HomeCards {
@@ -21,7 +21,7 @@ export const ALWAYS_ACTIVE_HOME_CARDS: readonly HomeCardKey[] = ['today', 'train
 
 /**
  * The cards with a choice between active and passive (#565). The rest, but for {@link ALWAYS_ACTIVE_HOME_CARDS}, have nothing
- * to tick off: the activity follows the profile, and the phase, the weight, the heart and the caffeine only show something.
+ * to tick off: the activity follows the profile, the tree the points, and the phase, the weight, the heart and the caffeine only show something.
  */
 export const TRACKING_CHOICE_CARDS: readonly HomeCardKey[] = ['water', 'sauna', 'stress', 'steps', 'sleep', 'contacts', 'sunscreen', 'alcohol', 'smoking'];
 
@@ -42,10 +42,10 @@ export interface EarlierCardSettings {
 }
 
 /** The cards that also come as a small tile. The goal phase does not: its branch is the card. */
-export const COMPACTABLE_HOME_CARDS: readonly HomeCardKey[] = ['today', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'training', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'];
+export const COMPACTABLE_HOME_CARDS: readonly HomeCardKey[] = ['tree', 'today', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'training', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'];
 
 /** Every card there is, in the order Start shows them at first. */
-export const HOME_CARD_KEYS: readonly HomeCardKey[] = ['phase', 'today', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'training', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'];
+export const HOME_CARD_KEYS: readonly HomeCardKey[] = ['tree', 'phase', 'today', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'training', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'];
 
 /** Start's cards at first: all but the optional water, sauna (#433), stress (#317), caffeine (#332), activity (#401), steps (#542), sleep (#530), heart (#556), contacts, sunscreen (#557), alcohol and smoking (#568) cards. */
 export const DEFAULT_HOME_CARDS: Readonly<HomeCards> = { order: [...HOME_CARD_KEYS], hidden: ['water', 'sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'], compact: ['training'], active: [] };
@@ -64,7 +64,7 @@ const activeAsBefore = (shown: readonly HomeCardKey[], earlier: EarlierCardSetti
 
 /**
  * Makes a stored card setting safe to use: unknown cards dropped, each card once, and cards added
- * since it was saved placed at the end, switched off if they are off at first.
+ * since it was saved placed at the end (the tree at the top), switched off if they are off at first.
  * @param stored - Whatever was stored, possibly nothing or from an older version
  * @param earlier - What older settings say; whoever had sauna days on the water card gets the sauna card right after it, shown the same way
  * @returns A complete card setting
@@ -83,10 +83,12 @@ export const normalizeHomeCards = (stored: unknown, earlier: EarlierCardSettings
         knownOrder.splice(knownOrder.indexOf('water') + 1, 0, 'sauna');
         if (compactKeys.includes('water')) compactKeys.push('sauna');
     }
-    // A card the stored order does not know yet is new: it goes last, as it starts.
     for (const key of HOME_CARD_KEYS) {
         if (knownOrder.includes(key)) continue;
-        knownOrder.push(key);
+        // A card the stored order does not know yet is new: it goes last, as it starts. Only the tree goes to the top, as
+        // everything else makes it grow (#563).
+        if (key === 'tree') knownOrder.unshift(key);
+        else knownOrder.push(key);
         if (DEFAULT_HOME_CARDS.hidden.includes(key) && !knownHidden.includes(key)) knownHidden.push(key);
         if (DEFAULT_HOME_CARDS.compact?.includes(key)) compactKeys.push(key);
     }
