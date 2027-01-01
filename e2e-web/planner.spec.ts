@@ -211,6 +211,8 @@ test('a snack is dragged from after dinner to between breakfast and lunch, and k
     await page.getByLabel('Add snack').click();
     await settled(page.getByTestId('add-snack-day'));
     await page.getByTestId('add-snack-day').click();
+    // Once the sheet is gone the focus goes back to the line that opened it, which can scroll the page.
+    await expect(page.getByTestId('add-snack-sheet')).toHaveCount(0);
     const snack = page.getByTestId('slot-heading-snack1');
     await settled(snack);
     const slotOrder = () => page.getByTestId(/^slot-(breakfast|lunch|dinner|snack\d+)$/).evaluateAll(
