@@ -33,6 +33,7 @@ import { dishesUsing, namedDishes } from '@features/ingredients/ingredientUse';
 import { TOP_FADE_HEIGHT } from '@core/constants';
 import SearchField, { SearchIcon } from '@shared/SearchField';
 import { matchesSearch } from '@core/utils/search';
+import { ASSISTANT_ROOM } from '@features/assistant/assistantRoom';
 import TopFade from '@shared/TopFade';
 
 // Alphabetical, ignoring case and accents ("apple" next to "Äpfel").
@@ -276,7 +277,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     listContent: {
         paddingHorizontal: PAGE_PADDING,
         paddingTop: 4,
-        paddingBottom: BAR_BUTTON_CLEARANCE,
+        paddingBottom: BAR_BUTTON_CLEARANCE + ASSISTANT_ROOM,
         gap: SECTION_GAP,
     },
     emptyText: {

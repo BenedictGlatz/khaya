@@ -9,7 +9,7 @@ The AI of #559 was to be a round button with stars that answers by voice. The vo
 
 ## Decision
 
-- The chameleon sits on the bottom bar of Start and the planner, in the web app. A tap speaks to it, holding it opens a field to write in. Without a key it explains how to set one up, or goes away until Settings → AI chat brings it back: who uses only Claude's connector has no use for it.
+- The chameleon sits on the bottom bar of all five tabs (in the pantry on the button above the bar), in the web app. A tap speaks to it, holding it opens a field to write in. Without a key it explains how to set one up, or goes away until Settings → AI chat brings it back: who uses only Claude's connector has no use for it.
 - It answers in writing, in a bubble above it with a thick dark grey rim, red only before deleting, while the rest of the app is darkened. It babbles for a second at most. The text is there at once.
 - The bubble names what was changed from the tool calls themselves, not from what the AI says about them. The same goes for the question before something is deleted or replaced.
 - The end of speech is noticed by how loud it is (`speechEnd.ts`). The recording goes to the user's provider, which turns it into text with Whisper, and is not kept.

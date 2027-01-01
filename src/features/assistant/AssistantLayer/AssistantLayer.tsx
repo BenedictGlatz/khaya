@@ -1,12 +1,14 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useRef } from 'react';
 import type { ReactElement } from 'react';
-import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import AssistantBubble from '@features/assistant/AssistantBubble';
 import SittingChameleon from '@features/assistant/SittingChameleon';
 import { useAssistant } from '@features/assistant/useAssistant';
+import { BAR_BUTTON_TOP } from '@shared/BarButton/BarButton';
 import { BAR_TOP_GAP, heightOfBarArea } from '@shared/BottomNav/barSpace';
+import { useReducedMotion } from '@shared/useReducedMotion';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { useKeyboardHeight } from './useKeyboardHeight';
@@ -15,6 +17,8 @@ import { useKeyboardHeight } from './useKeyboardHeight';
 export interface AssistantLayerProps {
     /** Whether the page on display has the chameleon on its bar. An open bubble stays in any case. */
     isOffered: boolean;
+    /** The page has a wide button above the bar: the chameleon sits on that. */
+    isOnButton: boolean;
     /** Opens the settings of the AI. */
     onSetUp: () => void;
 }
@@ -22,6 +26,7 @@ export interface AssistantLayerProps {
 const SIDE_GAP = 16;
 // The feet stand a little in the bar, so it sits on it.
 const FEET_IN_BAR = 3;
+const HOP_MS = 260;
 const ABOVE_CHAMELEON = 104;
 const ABOVE_KEYBOARD = 22;
 const TOP_ROOM = 60;
@@ -31,7 +36,7 @@ const TOP_ROOM = 60;
  * @param props - Component props, see {@link AssistantLayerProps}
  * @returns The layer, or nothing where the chameleon is not offered
  */
-const AssistantLayer = ({ isOffered, onSetUp }: AssistantLayerProps): ReactElement | null => {
+const AssistantLayer = ({ isOffered, isOnButton, onSetUp }: AssistantLayerProps): ReactElement | null => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { view, isHidden, ...actions } = useAssistant();
@@ -39,11 +44,20 @@ const AssistantLayer = ({ isOffered, onSetUp }: AssistantLayerProps): ReactEleme
     const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
     const keyboard = useKeyboardHeight();
     const isOpen = view.kind !== 'closed';
+    const reducedMotion = useReducedMotion();
+    // It hops up and down as the page with the button comes and goes.
+    const button = BAR_TOP_GAP + BAR_BUTTON_TOP;
+    const lift = useRef(new Animated.Value(isOnButton ? button : 0)).current;
+    useEffect(() => {
+        const hop = Animated.timing(lift, { toValue: isOnButton ? button : 0, duration: reducedMotion ? 0 : HOP_MS, easing: Easing.out(Easing.back(1.4)), useNativeDriver: false });
+        hop.start();
+        return () => hop.stop();
+    }, [button, isOnButton, lift, reducedMotion]);
     if (!isOpen && (!isOffered || isHidden !== false)) return null;
 
     const isBusy = view.kind === 'listening' || view.kind === 'working';
     const feet = heightOfBarArea(bottomInset) - BAR_TOP_GAP - FEET_IN_BAR;
-    const bubbleBottom = Math.max(feet + ABOVE_CHAMELEON, keyboard > 0 ? keyboard + ABOVE_KEYBOARD : 0);
+    const bubbleBottom = Math.max(feet + (isOnButton ? button : 0) + ABOVE_CHAMELEON, keyboard > 0 ? keyboard + ABOVE_KEYBOARD : 0);
 
     const handlePress = (): void => {
         if (isBusy) actions.close();
@@ -58,14 +72,14 @@ const AssistantLayer = ({ isOffered, onSetUp }: AssistantLayerProps): ReactEleme
     return (
         <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
             {isOpen ? <Pressable style={styles.backdrop} onPress={handleBackdrop} accessible={false} testID="assistant-backdrop" /> : null}
-            <View style={[styles.chameleon, { bottom: feet }]} pointerEvents="box-none">
+            <Animated.View style={[styles.chameleon, { bottom: Animated.add(lift, feet) }]} pointerEvents="box-none">
                 <SittingChameleon
                     isAwake={isOpen}
                     isHappy={view.kind === 'answer' && view.lines.length > 0}
                     onPress={handlePress}
                     onLongPress={() => { if (!isBusy && view.kind !== 'asking') actions.type(); }}
                 />
-            </View>
+            </Animated.View>
             {isOpen ? (
                 <View style={[styles.bubble, { bottom: bubbleBottom }]} pointerEvents="box-none">
                     <AssistantBubble view={view} actions={actions} onSetUp={() => { actions.close(); onSetUp(); }} maxHeight={height - bubbleBottom - TOP_ROOM} />
