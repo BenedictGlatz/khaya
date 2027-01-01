@@ -18,6 +18,20 @@ const todaysMeals = async (page: Page): Promise<Record<string, StoredMeal[]>> =>
 
 const dayCalories = (page: Page) => page.getByTestId('planner-calories');
 
+test('the pinned week ends right above the targets, and the end of the page keeps clear of the chameleon', async ({ page }) => {
+    await openApp(page, KITCHEN);
+    await openTab(page, 'planner', 'screen-diet');
+    const week = await page.getByTestId('week-swipe-area').boundingBox();
+    const target = await page.getByTestId('planner-target').boundingBox();
+    expect((target?.y ?? Infinity) - ((week?.y ?? 0) + (week?.height ?? 0))).toBeLessThan(24);
+
+    await page.getByTestId('planner-add-snack').scrollIntoViewIfNeeded();
+    await page.getByTestId('planner-scroll').evaluate((scroll) => { scroll.scrollTop = scroll.scrollHeight; });
+    const last = await page.getByTestId('planner-add-snack').boundingBox();
+    const chameleon = await page.getByTestId('assistant').boundingBox();
+    expect((last?.y ?? Infinity) + (last?.height ?? 0)).toBeLessThan(chameleon?.y ?? 0);
+});
+
 test('a dish chosen in the picker is planned, and the day total follows', async ({ page }) => {
     await openApp(page, KITCHEN);
     await openTab(page, 'planner', 'screen-diet');

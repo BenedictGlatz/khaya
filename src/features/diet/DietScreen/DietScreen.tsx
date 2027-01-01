@@ -37,7 +37,6 @@ import { isMainMealSlot } from '@core/utils/mealSlotOrder';
 import { toPlannerSlot } from '@features/diet/mealSlots';
 import { eatenState, sumDay } from '@features/diet/plannerTotals';
 import { averageTargets } from '@core/calculations';
-import { ASSISTANT_ROOM } from '@features/assistant/assistantRoom';
 import { usePlannerProfile } from './usePlannerProfile';
 import { usePlannerWeek } from './usePlannerWeek';
 import { useDayPlan } from './useDayPlan';
@@ -333,7 +332,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         backgroundColor: colors.background,
         paddingHorizontal: PAGE_PADDING,
         paddingTop: 16,
-        paddingBottom: 16 + ASSISTANT_ROOM,
+        paddingBottom: 16,
         gap: 12,
     },
     mealsContent: {
