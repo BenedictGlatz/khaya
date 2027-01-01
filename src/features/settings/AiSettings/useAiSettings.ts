@@ -13,6 +13,8 @@ export interface AiSettingsState {
     /** What is kept for the provider shown. */
     access: AiAccess;
     keyTest: KeyTest;
+    /** What the provider said about it, in its own words; '' without any. */
+    keyDetail: string;
     /** The provider's models, or null before they are loaded. */
     models: readonly AiModel[] | null;
     /** Why the models could not be loaded. */
@@ -32,6 +34,7 @@ export interface AiSettingsState {
 export const useAiSettings = (): AiSettingsState => {
     const [settings, setSettings] = useState<AiSettings>(NO_AI_SETTINGS);
     const [keyTest, setKeyTest] = useState<KeyTest>('none');
+    const [keyDetail, setKeyDetail] = useState('');
     const [models, setModels] = useState<readonly AiModel[] | null>(null);
     const [modelsProblem, setModelsProblem] = useState<AiProblem | null>(null);
     // The newest settings, for actions that run right after each other.
@@ -85,6 +88,7 @@ export const useAiSettings = (): AiSettingsState => {
         const result = await testAccess(currentAccess());
         if (mine !== round.current) return;
         setKeyTest(result.ok ? 'works' : result.problem);
+        setKeyDetail(result.ok ? '' : result.detail ?? '');
         if (result.ok) setModels(result.value);
     };
 
@@ -99,6 +103,6 @@ export const useAiSettings = (): AiSettingsState => {
     };
 
     return {
-        provider: settings.provider, access: settings.access[settings.provider], keyTest, models, modelsProblem, chooseProvider, change, test, loadModels,
+        provider: settings.provider, access: settings.access[settings.provider], keyTest, keyDetail, models, modelsProblem, chooseProvider, change, test, loadModels,
     };
 };

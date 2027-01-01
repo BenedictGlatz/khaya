@@ -317,6 +317,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Settings → AI chat: the test of a key asked a model that cannot chat, so a right key was turned down. It now says what the provider answered (#559).
 - Light theme: the shadow under the seed sack on Start was black (#563).
 - Sync: something logged on Start on the phone is no longer lost when the same day was changed on another device or by Claude in the meantime. Both changes count now, and glasses of water add up (#560).
 - Settings, Apple Health: a long address no longer pushes its copy button out of the card (#546).

@@ -7,6 +7,8 @@ export interface AiModel {
     /** Whether it reads photos and can call the app's tools; null where the provider does not say. */
     readsPhotos: boolean | null;
     callsTools: boolean | null;
+    /** Whether it answers in text; those that draw, listen or compare do not. */
+    writesText: boolean | null;
     /** US dollars for a million tokens, or null where the provider does not say. */
     price: { input: number; output: number } | null;
 }
@@ -39,6 +41,7 @@ export const readModels = (answer: unknown): AiModel[] => {
             name: typeof model.name === 'string' && model.name !== '' ? model.name : model.id,
             readsPhotos: listHas(model.input_modalities, 'image'),
             callsTools: listHas(model.supported_features, 'tools'),
+            writesText: listHas(model.output_modalities, 'text'),
             price: priceOf(model.pricing),
         }))
         .sort((a, b) => a.name.localeCompare(b.name));
@@ -52,14 +55,15 @@ export const readModels = (answer: unknown): AiModel[] => {
  * @returns The ones to choose from
  */
 export const modelsFor = (models: readonly AiModel[], use: AiModelUse): AiModel[] =>
-    models.filter(model => model.callsTools !== false && (use === 'images' || model.readsPhotos !== false));
+    models.filter(model => model.callsTools !== false && model.writesText !== false && (use === 'images' || model.readsPhotos !== false));
 
 /**
- * The model that costs least, to test a key with.
- * @param models - The models
- * @returns The cheapest, the first one where no prices are known, or null without models
+ * The models to test a key with, cheapest first. Only those the chat could use: the cheapest of all may be one that
+ * turns speech into text, which refuses a question.
+ * @param models - Every model of the provider
+ * @returns The ones to try, in order
  */
-export const cheapestModel = (models: readonly AiModel[]): AiModel | null => {
-    const cost = ({ price }: AiModel): number => (price ? price.input + price.output : Number.POSITIVE_INFINITY);
-    return models.reduce<AiModel | null>((best, model) => (best === null || cost(model) < cost(best) ? model : best), null);
+export const testModels = (models: readonly AiModel[]): AiModel[] => {
+    const cost = ({ price }: AiModel): number => (price ? price.input + price.output : Number.MAX_VALUE);
+    return modelsFor(models, 'chat').sort((a, b) => cost(a) - cost(b));
 };
