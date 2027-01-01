@@ -5,7 +5,8 @@ export default defineTranslations('AssistantBubble', {
     en: {
         listening: 'I\'m all eyes. Both of them.', write: 'Write', working: 'Taking aim …', typing: 'What shall I catch?', placeholder: 'Two glasses of water', send: 'Send',
         setupKey: 'I can\'t talk yet. I need an AI for that. Set it up?', setupKeyHint: 'You need a key from an AI provider, such as NEAR AI. You pay there for what you use.',
-        setupModel: 'Nearly there. Which model shall I think with?', setUp: 'Set up', settings: 'Settings', later: 'Later',
+        setupModel: 'Nearly there. Which model shall I think with?', setUp: 'Set up', settings: 'Settings', later: 'Later', hide: 'Hide',
+        hidden: 'Well camouflaged, as of now. You bring me back under Settings → AI chat.',
         undo: 'Undo', fine: 'Great', reply: 'Reply', again: 'Again', yes: 'Yes', delete: 'Delete', more: 'and {{count}} more', alreadyDone: 'This was done before that:',
         undone: 'Tongue back. All as it was.', notUndone: 'That has changed since, so I left it alone.',
         address: 'The address in the settings is not right.', offline: 'No net. I must be too well hidden.', key: 'The provider doesn\'t know my key any more. Please check it in the settings.',
@@ -17,7 +18,8 @@ export default defineTranslations('AssistantBubble', {
     de: {
         listening: 'Ich bin ganz Auge. Sogar beide.', write: 'Schreiben', working: 'Ich ziele noch …', typing: 'Was soll ich schnappen?', placeholder: 'Zwei Gläser Wasser', send: 'Senden',
         setupKey: 'Noch kann ich nicht sprechen. Dafür brauche ich eine KI. Einrichten?', setupKeyHint: 'Du brauchst einen Schlüssel von einem KI-Anbieter, zum Beispiel NEAR AI. Dort zahlst du nach Nutzung.',
-        setupModel: 'Fast fertig. Mit welchem Modell soll ich denken?', setUp: 'Einrichten', settings: 'Einstellungen', later: 'Später',
+        setupModel: 'Fast fertig. Mit welchem Modell soll ich denken?', setUp: 'Einrichten', settings: 'Einstellungen', later: 'Später', hide: 'Ausblenden',
+        hidden: 'Ab jetzt bin ich gut getarnt. Unter Einstellungen → KI-Chat holst du mich zurück.',
         undo: 'Rückgängig', fine: 'Passt', reply: 'Antworten', again: 'Nochmal', yes: 'Ja', delete: 'Löschen', more: 'und {{count}} weitere', alreadyDone: 'Das war schon erledigt:',
         undone: 'Zunge zurück. Alles wie vorher.', notUndone: 'Das hat sich seitdem geändert, also lasse ich es so.',
         address: 'Die Adresse in den Einstellungen stimmt nicht.', offline: 'Kein Netz. Ich bin wohl zu gut getarnt.', key: 'Der Anbieter kennt meinen Schlüssel nicht mehr. Prüf ihn bitte in den Einstellungen.',

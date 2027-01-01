@@ -1,10 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { NEAR_ADDRESS, NO_AI_SETTINGS, clearAiSettings, loadAiSettings, saveAiSettings } from './aiSettings';
+import { NEAR_ADDRESS, NO_AI_SETTINGS, clearAiSettings, loadAiSettings, onAiSettingsChange, saveAiSettings } from './aiSettings';
 import type { AiSettings } from './aiSettings';
 
 const SET_UP: AiSettings = {
     provider: 'other',
     access: { near: { ...NO_AI_SETTINGS.access.near, key: 'near-key' }, other: { address: 'https://ai.example.com/v1', key: 'other-key', chatModel: 'a', imageModel: null } },
+    isHidden: true,
 };
 
 describe('aiSettings (#559)', () => {
@@ -16,6 +17,18 @@ describe('aiSettings (#559)', () => {
         expect(await loadAiSettings()).toEqual(SET_UP);
         expect(await clearAiSettings()).toBe(true);
         expect(await loadAiSettings()).toEqual(NO_AI_SETTINGS);
+    });
+
+    it('tell who listens when they change', async () => {
+        const listener = jest.fn();
+        const stop = onAiSettingsChange(listener);
+        await saveAiSettings(SET_UP);
+        expect(listener).toHaveBeenLastCalledWith(SET_UP);
+        await clearAiSettings();
+        expect(listener).toHaveBeenLastCalledWith(NO_AI_SETTINGS);
+        stop();
+        await saveAiSettings(SET_UP);
+        expect(listener).toHaveBeenCalledTimes(2);
     });
 
     it('lie outside the keys the sync and a backup carry', async () => {

@@ -6,6 +6,7 @@ import type { AiModelUse } from '@core/ai';
 import { AI_PROVIDERS } from '@core/storage';
 import { confirmAlert } from '@core/utils/confirmAlert';
 import AiModelSheet from '@features/settings/AiModelSheet';
+import SettingToggleRow from '@features/settings/SettingToggleRow';
 import SettingsRow from '@features/settings/SettingsRow';
 import { createSettingsStyles, settingsPageStyles } from '@features/settings/settingsStyles';
 import { useTranslations } from '@i18n/useTranslations';
@@ -43,7 +44,7 @@ const AiSettings = (): ReactElement => {
     const { t } = useTranslations(strings);
     const shared = createSettingsStyles(colors, isDarkMode);
     const styles = createStyles(colors);
-    const { provider, access, keyTest, keyDetail, models, modelsProblem, chooseProvider, change, test, loadModels } = useAiSettings();
+    const { provider, access, keyTest, keyDetail, models, modelsProblem, isShown, show, chooseProvider, change, test, loadModels } = useAiSettings();
     // What is typed as the new key; null while the stored one is shown with its end only.
     const [typedKey, setTypedKey] = useState<string | null>(null);
     const [choosing, setChoosing] = useState<AiModelUse | null>(null);
@@ -91,7 +92,9 @@ const AiSettings = (): ReactElement => {
 
     return (
         <View>
-            <Text style={[styles.note, styles.about]}>{t('about')}</Text>
+            <Card style={[settingsPageStyles.rowsCard, styles.about]}>
+                <SettingToggleRow label={t('show')} description={t('about')} value={isShown} onValueChange={show} testID="ai-show" />
+            </Card>
             <View style={settingsPageStyles.section}>
                 <SectionHeader title={t('provider')} />
                 <SegmentedControl

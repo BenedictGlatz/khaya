@@ -25,6 +25,8 @@ export interface AiAccess {
 export interface AiSettings {
     provider: AiProvider;
     access: Readonly<Record<AiProvider, AiAccess>>;
+    /** The chameleon does not sit on the bottom bar: for who uses no key of their own. */
+    isHidden: boolean;
 }
 
 /** Where NEAR AI Cloud answers. */
@@ -37,7 +39,22 @@ export const NO_AI_SETTINGS: AiSettings = {
         near: { address: NEAR_ADDRESS, key: '', chatModel: null, imageModel: null },
         other: { address: '', key: '', chatModel: null, imageModel: null },
     },
+    isHidden: false,
 };
+
+const listeners = new Set<(settings: AiSettings) => void>();
+
+/**
+ * Tells when the settings of the AI changed on this device.
+ * @param listener - Called with the new settings
+ * @returns A function that stops telling
+ */
+export const onAiSettingsChange = (listener: (settings: AiSettings) => void): (() => void) => {
+    listeners.add(listener);
+    return () => { listeners.delete(listener); };
+};
+
+const tell = (settings: AiSettings): void => listeners.forEach(listener => listener(settings));
 
 const textIn = (value: unknown): string => (typeof value === 'string' ? value : '');
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
@@ -64,6 +81,7 @@ export const loadAiSettings = async (): Promise<AiSettings> => {
         return {
             provider: stored.provider === 'other' ? 'other' : 'near',
             access: { near: readAccess(access.near, NEAR_ADDRESS), other: readAccess(access.other) },
+            isHidden: stored.isHidden === true,
         };
     } catch {
         return NO_AI_SETTINGS;
@@ -78,6 +96,7 @@ export const loadAiSettings = async (): Promise<AiSettings> => {
 export const saveAiSettings = async (settings: AiSettings): Promise<boolean> => {
     try {
         await AsyncStorage.setItem(AI_SETTINGS_KEY, JSON.stringify(settings));
+        tell(settings);
         return true;
     } catch {
         return false;
@@ -91,6 +110,7 @@ export const saveAiSettings = async (settings: AiSettings): Promise<boolean> => 
 export const clearAiSettings = async (): Promise<boolean> => {
     try {
         await AsyncStorage.removeItem(AI_SETTINGS_KEY);
+        tell(NO_AI_SETTINGS);
         return true;
     } catch {
         return false;
