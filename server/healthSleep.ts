@@ -8,17 +8,16 @@
  * GET /api/imported-sleep, behind the login: the app fetches the nights.
  */
 import type { HealthSleepNight } from '@core/utils/sleep';
-import { fromLocalISODate, toLocalISODate } from '@core/utils/dates';
 import { accessUser } from './accessAuth';
 import type { KeyFetcher } from './accessAuth';
 import type { ServerEnv } from './env';
 import { HTTP, json, notConfigured } from './http';
 import { importKeyUser } from './importKeys';
 import { ensureSchema } from './schema';
-import { readList } from './shortcutBody';
+import { readList, readMoment } from './shortcutBody';
 import type { ShortcutBodyError } from './shortcutBody';
 import { mergeSleepSamples } from './sleepNights';
-import type { MergedNight, Moment, SleepSample } from './sleepNights';
+import type { MergedNight, SleepSample } from './sleepNights';
 
 /** The most nights the app is given: it shows the last seven. */
 export const MAX_NIGHTS = 31;
@@ -26,19 +25,6 @@ export const MAX_NIGHTS = 31;
 export const MAX_SAMPLES = 3000;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const DATE_LENGTH = 10;
-// A local time with its offset. One in UTC ("Z") does not say what the user's clock showed.
-const LOCAL_TIME = /^20\d{2}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d(:\d{2}(\.\d+)?)?[+-]\d{2}:?\d{2}$/;
-
-const readMoment = (value: unknown): Moment | null => {
-    if (typeof value !== 'string' || !LOCAL_TIME.test(value)) return null;
-    const date = value.slice(0, DATE_LENGTH);
-    // Date.parse would turn the 30th of February into a day of March.
-    if (toLocalISODate(fromLocalISODate(date)) !== date) return null;
-    const ms = Date.parse(value.replace(/([+-]\d{2})(\d{2})$/, '$1:$2'));
-    return Number.isNaN(ms) ? null : { text: value, ms };
-};
-
 /**
  * Reads the Shortcut's body: `{ "start": …, "end": …, "kind": … }`, each a list or text with one value on each
  * line, in the same order. The kinds may be left out.

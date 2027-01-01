@@ -12,19 +12,19 @@ describe('normalizeHomeCards', () => {
 
     it('keeps a stored order and drops unknown or doubled cards', () => {
         expect(normalizeHomeCards({ order: ['weight', 'radio', 'today', 'weight', 'phase', 'water'], hidden: ['today', 'radio'] }))
-            .toEqual({ order: ['weight', 'today', 'phase', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'training', 'steps', 'sleep', 'contacts', 'sunscreen', 'alcohol', 'smoking'], hidden: ['sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep', 'contacts', 'sunscreen', 'alcohol', 'smoking'], compact: ['today', 'training'], active: ['water'] });
+            .toEqual({ order: ['weight', 'today', 'phase', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'training', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'], hidden: ['sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'], compact: ['today', 'training'], active: ['water'] });
     });
 
     it('adds cards the stored setting does not know yet at the end, off if they start off', () => {
         expect(normalizeHomeCards({ order: ['today', 'phase', 'weight'], hidden: [] }))
-            .toEqual({ order: ['today', 'phase', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'training', 'steps', 'sleep', 'contacts', 'sunscreen', 'alcohol', 'smoking'], hidden: ['water', 'sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep', 'contacts', 'sunscreen', 'alcohol', 'smoking'], compact: ['training'], active: [] });
+            .toEqual({ order: ['today', 'phase', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'training', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'], hidden: ['water', 'sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'], compact: ['training'], active: [] });
     });
 
     it('shows the sauna card after the water for whoever had sauna days on the water card (#433)', () => {
         const stored = { order: ['water', 'today', 'phase', 'weight', 'stress', 'caffeine', 'activity'], hidden: ['stress'], compact: ['water'] };
         const moved = normalizeHomeCards(stored, { hadSaunaDays: true });
         expect(moved.order.slice(0, 3)).toEqual(['water', 'sauna', 'today']);
-        expect(moved.hidden).toEqual(['stress', 'steps', 'sleep', 'contacts', 'sunscreen', 'alcohol', 'smoking']);
+        expect(moved.hidden).toEqual(['stress', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking']);
         expect(moved.compact).toEqual(['water', 'sauna', 'training']);
         // Without the water card there were none to see, and a card once known stays as it is.
         expect(normalizeHomeCards({ ...stored, hidden: ['water'] }, { hadSaunaDays: true }).hidden).toContain('sauna');

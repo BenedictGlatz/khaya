@@ -7,7 +7,7 @@ import type { ThemeColors } from '@theme/colors';
 import { TEXT } from '@theme/typography';
 import { FIELD_RADIUS, SMALL_EDGE_WIDTH, smallSurface } from '@theme/surfaces';
 import { useTranslations } from '@i18n/useTranslations';
-import { createImportKey, SHORTCUT_SLEEP_PATH, SHORTCUT_STEPS_PATH, SHORTCUT_WEIGHT_PATH } from '@core/healthImport';
+import { createImportKey, SHORTCUT_HEART_PATH, SHORTCUT_SLEEP_PATH, SHORTCUT_STEPS_PATH, SHORTCUT_WEIGHT_PATH } from '@core/healthImport';
 import { copyText } from '@core/share';
 import Card from '@shared/Card';
 import SectionHeader from '@shared/SectionHeader';
@@ -24,17 +24,19 @@ export interface HealthImportSectionProps {
     origin: string;
 }
 
-type Field = 'address' | 'steps-address' | 'sleep-address' | 'key';
+type Field = 'address' | 'steps-address' | 'sleep-address' | 'heart-address' | 'key';
 
 const STEPS_SETUP = ['stepsSetup1', 'stepsSetup2', 'stepsSetup3', 'stepsSetup4'] as const;
 const SLEEP_SETUP = ['sleepSetup1', 'sleepSetup2', 'sleepSetup3', 'sleepSetup4'] as const;
+
+const HEART_SETUP = ['heartSetup1', 'heartSetup2', 'heartSetup3', 'heartSetup4', 'heartSetup5'] as const;
 
 const COPY_ICON_SIZE = 20;
 
 /**
  * Settings → Cloud & Apple Health → Apple Health, in the web app: creates the key the iOS Shortcuts
- * send the weight, the steps and the sleep with, and shows it once together with the addresses to send to, each ready to copy;
- * below, how to set up the Shortcuts for the steps (#546) and the sleep (#530).
+ * send the weight, the steps, the sleep and the pulse with, and shows it once together with the addresses to send to, each ready to copy;
+ * below, how to set up the Shortcuts for the steps (#546), the sleep (#530) and the heart (#556).
  * @param props - Component props, see {@link HealthImportSectionProps}
  * @returns The section
  */
@@ -91,6 +93,7 @@ const HealthImportSection = ({ origin }: HealthImportSectionProps): ReactElement
                 {renderValue('address', t('address'), origin + SHORTCUT_WEIGHT_PATH)}
                 {renderValue('steps-address', t('stepsAddress'), origin + SHORTCUT_STEPS_PATH)}
                 {renderValue('sleep-address', t('sleepAddress'), origin + SHORTCUT_SLEEP_PATH)}
+                {renderValue('heart-address', t('heartAddress'), origin + SHORTCUT_HEART_PATH)}
                 {key ? renderValue('key', t('key'), key) : null}
 
                 {key ? (
@@ -119,6 +122,12 @@ const HealthImportSection = ({ origin }: HealthImportSectionProps): ReactElement
                 <View style={styles.setup} testID="health-import-sleep-setup">
                     <Text style={styles.label}>{t('sleepSetup')}</Text>
                     {SLEEP_SETUP.map((step, index) => (
+                        <Text key={step} style={styles.description}>{`${index + 1}. ${t(step)}`}</Text>
+                    ))}
+                </View>
+                <View style={styles.setup} testID="health-import-heart-setup">
+                    <Text style={styles.label}>{t('heartSetup')}</Text>
+                    {HEART_SETUP.map((step, index) => (
                         <Text key={step} style={styles.description}>{`${index + 1}. ${t(step)}`}</Text>
                     ))}
                 </View>

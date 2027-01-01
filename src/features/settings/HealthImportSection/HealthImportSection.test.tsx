@@ -7,6 +7,7 @@ import HealthImportSection from './HealthImportSection';
 
 jest.mock('@core/healthImport', () => ({
     createImportKey: jest.fn(),
+    SHORTCUT_HEART_PATH: '/api/shortcut/heart',
     SHORTCUT_SLEEP_PATH: '/api/shortcut/sleep',
     SHORTCUT_STEPS_PATH: '/api/shortcut/steps',
     SHORTCUT_WEIGHT_PATH: '/api/shortcut/weight',
@@ -50,6 +51,12 @@ describe('HealthImportSection', () => {
         const { getByTestId, getByText } = renderSection();
         expect(getByTestId('health-import-sleep-address').props.children).toBe('https://app.example/api/shortcut/sleep');
         expect(getByText('4. HealthImportSection:sleepSetup4')).toBeTruthy();
+    });
+
+    it('shows the address for the heart and how to set up its Shortcut (#556)', () => {
+        const { getByTestId, getByText } = renderSection();
+        expect(getByTestId('health-import-heart-address').props.children).toBe('https://app.example/api/shortcut/heart');
+        expect(getByText('5. HealthImportSection:heartSetup5')).toBeTruthy();
     });
 
     it('says when the database is not set up yet', async () => {

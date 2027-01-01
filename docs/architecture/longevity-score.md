@@ -1,7 +1,7 @@
 # The longevity score and its tree
 
 How the cards add up to one score a day that waters a tree (#563, #564). The calculation is built, `dayScore()` in
-`@core/score`, but nothing calls it yet; the heart card does not exist. The
+`@core/score`, but nothing calls it yet. The
 points are decided, the curves are [proposals](#proposals-to-confirm). Why it is built this way:
 [ADR 0082](../adr/0082-the-score-shares-out-what-is-not-counted.md).
 
@@ -17,7 +17,7 @@ flowchart TB
     plan["Plan history, workouts,<br/>steps card"] --> movement
     eaten["Meals ticked off,<br/>the targets of that day"] --> food
     nights["Nights of the last week"] --> sleep
-    cards["Heart card, to be built, and<br/>contacts card (0 to 1)"] -.-> movement
+    cards["Heart and contacts<br/>cards (0 to 1)"] -.-> movement
     cards -.-> contacts
 
     movement --> earned["earned<br/>0 to 100"]
@@ -67,6 +67,9 @@ they are hidden: the goal for water and steps, the weekly days for the sauna, a 
 `@core/utils/tickCards`), and no alcohol. What alcohol leaves of the points is worked out by `alcoholFactor`
 (`@core/utils/alcohol`), by grams in the last seven days: below 27 g all, up to 81 g half, above that or from five drinks on the
 day nothing. A day without alcohol always counts in full. A measured value always counts first.
+
+**The heart** gives all its points in the good range, in the first four weeks, and above the range to somebody who did 80 % of the
+planned trainings of the last four weeks (`heartShare` in `@core/utils/heart`, `trainingRegularity` in `@core/score`).
 
 ## Example days
 

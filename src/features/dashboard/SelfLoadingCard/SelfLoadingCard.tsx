@@ -1,0 +1,45 @@
+import React from 'react';
+import type { ReactElement } from 'react';
+import type { ISODate } from '@core/storage/types';
+import type { HomeCardKey } from '@core/utils/homeCards';
+import type { TickCardKey } from '@core/utils/tickCards';
+import AlcoholCard, { AlcoholTile } from '@features/dashboard/AlcoholCard';
+import HeartCard, { HeartTile } from '@features/dashboard/HeartCard';
+import SleepCard, { SleepTile } from '@features/dashboard/SleepCard';
+import StepsCard, { StepsTile } from '@features/dashboard/StepsCard';
+import TickCard, { TickTile } from '@features/dashboard/TickCard';
+
+/** Props of {@link SelfLoadingCard}. */
+export interface SelfLoadingCardProps {
+    card: Extract<HomeCardKey, 'steps' | 'sleep' | 'heart' | 'alcohol'> | TickCardKey;
+    today: ISODate;
+    /** Whether the card ticks itself off (#565). */
+    isPassive: boolean;
+    /** Whether to draw the small tile instead of the card (#331). */
+    isTile?: boolean;
+    onOpenSettings: () => void;
+}
+
+/**
+ * One of Start's cards that load what they show themselves, so that the screen only has to say the day.
+ * @param props - Component props, see {@link SelfLoadingCardProps}
+ * @returns The card or its tile
+ */
+const SelfLoadingCard = ({ card, today, isPassive, isTile = false, onOpenSettings }: SelfLoadingCardProps): ReactElement => {
+    switch (card) {
+        case 'steps':
+            return isTile ? <StepsTile today={today} isPassive={isPassive} /> : <StepsCard today={today} isPassive={isPassive} onOpenSettings={onOpenSettings} />;
+        case 'sleep':
+            return isTile ? <SleepTile today={today} /> : <SleepCard today={today} />;
+        case 'heart':
+            return isTile ? <HeartTile today={today} /> : <HeartCard today={today} />;
+        case 'alcohol':
+            return isTile ? <AlcoholTile today={today} isPassive={isPassive} /> : <AlcoholCard today={today} isPassive={isPassive} onOpenSettings={onOpenSettings} />;
+        default: {
+            const Shown = isTile ? TickTile : TickCard;
+            return <Shown card={card} today={today} isPassive={isPassive} onOpenSettings={onOpenSettings} />;
+        }
+    }
+};
+
+export default SelfLoadingCard;

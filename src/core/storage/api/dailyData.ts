@@ -4,6 +4,7 @@ import {
     loadAllDailyDataFromDB,
     saveDailyDataToDB,
 } from '../database';
+import { changeDay, changesStored } from './dayChanges';
 import { ensureDbInitialized } from './ensureDb';
 import type { DailyData, ISODate } from '../types';
 import { readCaffeineIntakes } from '@core/calculations/caffeine';
@@ -44,25 +45,6 @@ export const saveDailyData = async (date: ISODate, data: DailyData): Promise<boo
 export const loadAllDailyData = async (): Promise<Record<ISODate, DailyData>> => {
     await ensureDbInitialized();
     return loadAllDailyDataFromDB();
-};
-
-// Changes to days, one after the other: each reads the day before it writes, so two at once
-// (a glass and the sauna mark) would otherwise lose one of them.
-let lastChange: Promise<unknown> = Promise.resolve();
-
-// Changes some fields of a day and keeps the rest; undefined removes a field. Changes that build
-// on what the day holds are given as a function of it.
-const changeDay = (date: ISODate, changes: DailyData | ((day: DailyData) => DailyData)): Promise<boolean> => {
-    const change = lastChange.then(async () => {
-        const stored: DailyData = (await loadAllDailyData())[date] ?? {};
-        const day: DailyData = { ...stored, ...(typeof changes === 'function' ? changes(stored) : changes) };
-        for (const key of Object.keys(day)) {
-            if (day[key] === undefined) delete day[key];
-        }
-        return saveDailyData(date, day);
-    });
-    lastChange = change.catch(() => undefined);
-    return change;
 };
 
 // ==================== PASSIVE CARDS ====================
@@ -270,7 +252,7 @@ export const saveStressLevel = async (dates: readonly ISODate[], level: StressLe
  */
 export const loadStepsDays = async (dates: readonly ISODate[]): Promise<Partial<Record<ISODate, StepsDay>>> => {
     // What is being saved counts already.
-    await lastChange;
+    await changesStored();
     const allDays = await loadAllDailyData();
     return Object.fromEntries(dates.map(date => [date, readStepsDay(allDays[date])]));
 };
@@ -293,7 +275,7 @@ export const saveStepsDay = (date: ISODate, day: StepsDay): Promise<boolean> => 
  * @returns How many days changed
  */
 export const saveHealthSteps = async (totals: readonly HealthStepsDay[]): Promise<number> => {
-    await lastChange;
+    await changesStored();
     const allDays = await loadAllDailyData();
     let changed = 0;
     for (const { date, steps } of totals) {
@@ -313,7 +295,7 @@ export const saveHealthSteps = async (totals: readonly HealthStepsDay[]): Promis
  */
 export const loadSleepDays = async (dates: readonly ISODate[]): Promise<Partial<Record<ISODate, SleepDay>>> => {
     // What is being saved counts already.
-    await lastChange;
+    await changesStored();
     const allDays = await loadAllDailyData();
     return Object.fromEntries(dates.map(date => [date, readSleepDay(allDays[date])]));
 };
@@ -334,7 +316,7 @@ export const saveTypedSleep = (date: ISODate, night: SleepNight | null): Promise
  * @returns How many days changed
  */
 export const saveHealthSleep = async (nights: readonly HealthSleepNight[]): Promise<number> => {
-    await lastChange;
+    await changesStored();
     const allDays = await loadAllDailyData();
     let changed = 0;
     for (const { date, ...night } of nights) {
@@ -376,7 +358,7 @@ export const addCaffeineIntake = (intake: CaffeineIntake): Promise<boolean> =>
  */
 export const removeCaffeineIntake = async (intake: CaffeineIntake): Promise<boolean> => {
     // Looked up by its id: after a journey its time can fall on another local day than when it was noted.
-    await lastChange;
+    await changesStored();
     const allDays = await loadAllDailyData();
     const holds = (date: ISODate): boolean => readCaffeineIntakes(allDays[date]?.caffeineIntakes).some(kept => kept.id === intake.id);
     const date = Object.keys(allDays).find(holds) ?? dayOfIntake(intake);

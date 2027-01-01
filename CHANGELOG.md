@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Start: an optional heart card, large or compact. It shows your average pulse of the last four weeks, asleep from Apple Health or at rest counted by hand, its line over eight weeks and whether it lies in the good range, with what helps when it does not (#556).
+- Heart card: *Training kept up* shows how many of your planned trainings of the last four weeks you did, with a mark at 80 %, from where on it counts as regular, and a line that explains it (#556).
+- Settings → Apple Health: how to set up a Shortcut that sends your pulse, and if you like the cardio fitness your watch estimates (#556).
 - Start: an optional card for alcohol, large or compact. Tick that you drank nothing, or tap a beer (0.33 l or 0.5 l), a wine or a spirit. It shows the last seven days with the grams of alcohol, and how risky that is by the limits of the German Nutrition Society (#568).
 - Start: three new optional cards with one tick a day, large or compact: *Contacts* for time with friends or family, *Sunscreen* in the months you choose (March to October at first), and *Smoking* for whether the day was smoke-free, vapes included. Each can be active or passive (#557, #568).
 - Settings → Start page: the cards now stand in two groups. *Active* cards wait for what you enter, *passive* ones go by themselves and you only take the tick away when it was not so. Hold a card and drop it at the area that appears to move it to the other group, or tap its name. Three small pictures say how big it is: off, compact or large. Meals and training are always active and always on Start (#565).
