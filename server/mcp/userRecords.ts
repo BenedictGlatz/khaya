@@ -35,6 +35,7 @@ export const DATA_KEYS = {
     waterActivity: '@fit_fuel_setting_water_activity',
     waterPerHour: '@fit_fuel_setting_water_per_strenuous_hour',
     stepsGoal: '@fit_fuel_setting_steps_goal',
+    sunscreenMonths: '@fit_fuel_setting_sunscreen_months',
     /** Followed by a date: each day's slot list is an entry of its own. */
     daySlotsPrefix: '@fit_fuel_dynamic_slots_',
 } as const;

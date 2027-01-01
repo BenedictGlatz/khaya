@@ -49,7 +49,7 @@ const INSTRUCTIONS = 'Khaya is the user\'s meal planner. Plan with the user\'s o
     + 'Training: get_training_plans shows the plans and the sets each muscle gets in a week beside its minimum and best range, get_workouts '
     + 'what was lifted; change a plan with save_training_plan, with exercises from list_exercises. '
     + 'The day: get_day gives one day at a glance (targets, eaten, planned, training and the cards on Start), get_day_log several days; '
-    + 'the log_ tools note water, caffeine, sauna, stress, steps, activity and sleep, delete_day_entry takes one entry back. Log only what the user says happened, '
+    + 'the log_ tools note water, caffeine, sauna, stress, steps, activity, sleep, contacts, sunscreen, smoking and alcohol, delete_day_entry takes one entry back. Log only what the user says happened, '
     + 'on their own local date. What Apple Health measured stays as it is. '
     + 'Changes appear on every device of the user within seconds.';
 

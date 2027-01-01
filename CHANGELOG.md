@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude can read the cards on contacts, sunscreen, alcohol, smoking and the heart, and log all of them but the heart, whose values are measured (#560).
 - Smoking card: after 30 whole days without smoking the tree gets back the points the month before would have given, at most 30 m. Once per tree, and only when at least seven days of that month were with smoking, so that a single evening does not use it up (#568).
 - Tree: its card on Start says where the points of today come from and where some are still open. A tap on it opens the points of the month: a bar for each day, and where the points of a day and of the whole month came from. The drop on the card leads to the watering (#563).
 - Bedtime, and the times of a night, now open the device's own clock wheel in the web app (#566).

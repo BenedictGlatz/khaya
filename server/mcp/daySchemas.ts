@@ -4,6 +4,7 @@ import { MAX_CAFFEINE_INTAKE_MG, MAX_CYCLING_MINUTES, MAX_STEPS, SAUNA_MINUTES, 
 import { STRESS_LEVELS } from '@core/utils/stress';
 import { DELETABLE_ENTRIES, MAX_ENTRY_ID_LENGTH, MAX_GLASSES } from './dayLimits';
 import { deleteDayEntry, logActivity, logCaffeine, logSauna, logSleep, logSteps, logStress, logWater } from './dayWriteTools';
+import { HABIT_TOOLS } from './habitTools';
 import { DATE } from './toolSchemas';
 import type { Tool } from './toolSchemas';
 
@@ -150,18 +151,19 @@ export const DAY_WRITE_TOOLS: readonly Tool[] = [
         annotations: LOGS,
         run: logSleep,
     },
+    ...HABIT_TOOLS,
     {
         name: 'delete_day_entry',
         title: 'Delete one entry of a day',
-        description: 'Takes one entry back that the user names: one caffeine intake by its id from get_day or get_day_log, or the day\'s sauna, stress rating, '
-            + 'typed night, or changed activity. Everything else of the day stays, and so does what Apple Health measured. For water and steps '
+        description: 'Takes one entry back that the user names: one caffeine intake or alcoholic drink by its id from get_day or get_day_log, or the day\'s sauna, stress rating, '
+            + 'typed night, changed activity, or answer on contacts, sunscreen or smoking; alcohol without an id takes back that there was none. Everything else of the day stays, and so does what Apple Health measured. For water and steps '
             + 'log the right number instead.',
         inputSchema: {
             type: 'object',
             properties: {
                 date: DAY,
                 entry: { type: 'string', enum: DELETABLE_ENTRIES },
-                id: { type: 'string', minLength: 1, maxLength: MAX_ENTRY_ID_LENGTH, description: 'Only with caffeine, and needed there: the intake\'s id.' },
+                id: { type: 'string', minLength: 1, maxLength: MAX_ENTRY_ID_LENGTH, description: 'With caffeine, where it is needed, and alcohol: the id of the intake or drink.' },
             },
             required: ['date', 'entry'],
             additionalProperties: false,
