@@ -1,4 +1,5 @@
-import { firstMonth, monthOf, monthsFrom } from './months';
+import { monthOf, monthsFrom } from '@core/utils/months';
+import { firstMonth } from './months';
 
 describe('the months of the calendar', () => {
     it('turn over the end of a year, also from the last of a long month', () => {

@@ -22,9 +22,11 @@ const show = async (part: ReactElement, records: TreeRecords) => {
 };
 
 describe('the tree on Start (#563)', () => {
+    const onOpenPoints = jest.fn();
+
     it('leads to the choice of a seed as long as none is planted', async () => {
         const onOpen = jest.fn();
-        const card = await show(<TreeCard onOpen={onOpen} />, NONE);
+        const card = await show(<TreeCard onOpen={onOpen} onOpenPoints={onOpenPoints} />, NONE);
         fireEvent.press(card.getByTestId('tree-card-choose'));
         expect(onOpen).toHaveBeenCalledTimes(1);
         const tile = await show(<TreeTile onOpen={onOpen} />, NONE);
@@ -35,10 +37,12 @@ describe('the tree on Start (#563)', () => {
 
     it('shows the tree and the points that wait, and follows them', async () => {
         const onOpen = jest.fn();
-        const card = await show(<TreeCard onOpen={onOpen} />, planted(40));
+        const card = await show(<TreeCard onOpen={onOpen} onOpenPoints={onOpenPoints} />, planted(40));
         expect(card.getByTestId('tree-card-waiting')).toBeTruthy();
         fireEvent.press(card.getByTestId('tree-card-open'));
         expect(onOpen).toHaveBeenCalled();
+        fireEvent.press(card.getByTestId('tree-card-points'));
+        expect(onOpenPoints).toHaveBeenCalled();
         jest.mocked(loadTreeRecords).mockResolvedValue(planted(0));
         await act(async () => { jest.mocked(onTreeChange).mock.calls.at(-1)?.[0](); });
         expect(card.queryByTestId('tree-card-waiting')).toBeNull();

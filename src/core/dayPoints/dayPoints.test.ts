@@ -33,7 +33,7 @@ describe('the points of a day (#564)', () => {
     });
 
     it('keeps today and the two days before, and no older one', async () => {
-        const score = await refreshDayPoints(NOW);
+        const score = (await refreshDayPoints(NOW))['2026-12-17'];
         expect(daysSaved()).toEqual(['2026-12-15', '2026-12-16', '2026-12-17']);
         expect(savePointsOfDay).toHaveBeenLastCalledWith('2026-12-17', score?.total);
     });
@@ -44,7 +44,7 @@ describe('the points of a day (#564)', () => {
         expect(daysSaved()).toEqual(['2026-12-17']);
         jest.mocked(savePointsOfDay).mockClear();
         jest.mocked(loadTreeRecords).mockResolvedValue({ plantings: {}, waterings: {}, points: {} });
-        expect(await refreshDayPoints(NOW)).toBeNull();
+        expect(await refreshDayPoints(NOW)).toEqual({});
         expect(savePointsOfDay).not.toHaveBeenCalled();
     });
 
@@ -57,7 +57,7 @@ describe('the points of a day (#564)', () => {
 
     it('keeps what a day with smoking would have given, once, and takes it away again', async () => {
         jest.mocked(loadAllDailyData).mockResolvedValue({ '2026-12-17': { steps: 8000, smokeFree: false } });
-        const score = await refreshDayPoints(NOW);
+        const score = (await refreshDayPoints(NOW))['2026-12-17'];
         expect(savePointsOfDay).toHaveBeenLastCalledWith('2026-12-17', 0);
         expect(saveMissedPoints).toHaveBeenCalledWith('2026-12-17', score?.earned);
         jest.mocked(loadAllDailyData).mockResolvedValue({ '2026-12-17': { steps: 8000, smokeFree: false, missedPoints: score?.earned } });

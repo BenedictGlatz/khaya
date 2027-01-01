@@ -6,6 +6,7 @@ import type { TreeSeed } from '@core/tree';
 import { messageAlert } from '@core/utils/confirmAlert';
 import type { RootScreenProps } from '@navigation/types';
 import BackButton from '@shared/BackButton';
+import { ChevronRightIcon } from '@shared/icons';
 import { heightOfBarArea } from '@shared/BottomNav/barSpace';
 import { useTranslations } from '@i18n/useTranslations';
 import { MIN_TOUCH_TARGET, PAGE_PADDING } from '@theme/surfaces';
@@ -20,6 +21,8 @@ import strings from './TreeScreen.i18n';
 const WIDEST = 560;
 const BACK_LEFT = 16;
 const BACK_TOP = 12;
+// Under the drop with the waiting points.
+const POINTS_TOP = 110;
 const HEADER_LEFT = BACK_LEFT + MIN_TOUCH_TARGET + 12;
 
 /**
@@ -78,6 +81,14 @@ const TreeScreen = ({ navigation }: RootScreenProps<'Tree'>): ReactElement => {
                         <Text style={styles.failedText}>{t('errorLoad')}</Text>
                     </Pressable>
                 ) : null}
+                {tree && planting && !isPlanting ? (
+                    <Pressable
+                        style={[styles.points, { top: top + POINTS_TOP }]} onPress={() => navigation.navigate('Points')} accessibilityRole="button" hitSlop={8} testID="tree-points"
+                    >
+                        <Text style={styles.pointsText}>{t('todayPoints', { count: tree.todayPoints })}</Text>
+                        <ChevronRightIcon color={CHOICE_COLORS.text} size={16} strokeWidth={3} />
+                    </Pressable>
+                ) : null}
                 <View style={[styles.back, { top: top + BACK_TOP }]}>
                     <BackButton onPress={() => navigation.goBack()} testID="tree-back" />
                 </View>
@@ -91,6 +102,11 @@ const styles = StyleSheet.create({
     scene: { flex: 1, width: '100%', maxWidth: WIDEST, overflow: 'hidden' },
     failed: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: PAGE_PADDING },
     failedText: { ...TEXT.listItem, color: CHOICE_COLORS.text, textAlign: 'center' },
+    points: {
+        position: 'absolute', right: BACK_LEFT, flexDirection: 'row', alignItems: 'center', gap: 2, height: 36, paddingLeft: 14, paddingRight: 8, borderRadius: 18,
+        backgroundColor: 'rgba(20, 19, 15, 0.72)',
+    },
+    pointsText: { ...TEXT.label, color: CHOICE_COLORS.text },
     back: { position: 'absolute', left: BACK_LEFT },
 });
 

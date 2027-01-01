@@ -33,3 +33,17 @@ test('alcohol says what the day counts for the tree', async ({ page }) => {
     for (let wine = 0; wine < 3; wine++) await page.getByTestId('alcohol-wine').click();
     await expect(page.getByTestId('alcohol-tree')).toHaveText('Today counts half for your tree.');
 });
+
+test('the points of today lead to the month, from Start and from the tree (#563)', async ({ page }) => {
+    await openApp(page, { storage: { ...PLANTED, '@fit_fuel_tree_points': { '2026-12-10': 64 } } });
+    await expect(page.getByTestId('tree-card-points')).toHaveText('Today 20 points');
+    await page.getByTestId('tree-card-points').click();
+    await expect(page.getByTestId('points-of-day')).toHaveText('20');
+    await expect(page.getByTestId('points-note')).toContainText('Without an entry');
+    await page.getByTestId('points-back').click();
+    await page.getByTestId('tree-card-open').click();
+    await page.getByTestId('tree-points').click();
+    await expect(page.getByTestId('screen-points')).toBeVisible();
+    await page.getByTestId('points-back').click();
+    await expect(page.getByTestId('screen-tree')).toBeVisible();
+});

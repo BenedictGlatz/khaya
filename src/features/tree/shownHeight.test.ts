@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Tree } from '@core/tree';
 import { loadShownHeight, saveShownHeight } from './shownHeight';
 
-const tree = (heightCm: number, id = 'phone'): Tree => ({ planting: { id, seed: 'moon', plantedAt: '2027-01-01' }, heightCm, todayCm: 0, waitingPoints: 0 });
+const tree = (heightCm: number, id = 'phone'): Tree => ({ planting: { id, seed: 'moon', plantedAt: '2027-01-01' }, heightCm, todayCm: 0, waitingPoints: 0, todayPoints: 0 });
 
 beforeEach(() => AsyncStorage.clear());
 

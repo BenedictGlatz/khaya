@@ -7,12 +7,12 @@ const poured = (date: string, device: string, points: number) => ({ [wateringId(
 
 describe('treeOf', () => {
     it('is nothing before anything happened', () => {
-        expect(treeOf(records({}), TODAY)).toEqual({ planting: null, heightCm: 0, todayCm: 0, waitingPoints: 0 });
+        expect(treeOf(records({}), TODAY)).toEqual({ planting: null, heightCm: 0, todayCm: 0, waitingPoints: 0, todayPoints: 0 });
     });
 
     it('adds up what every device poured, on every day', () => {
         const waterings = { ...poured('2027-03-27', 'phone', 100), ...poured(TODAY, 'phone', 50), ...poured(TODAY, 'pc', 20) };
-        expect(treeOf(records({ waterings, points: { '2027-03-27': 100, [TODAY]: 90 } }), TODAY)).toMatchObject({ heightCm: 170, todayCm: 70, waitingPoints: 20 });
+        expect(treeOf(records({ waterings, points: { '2027-03-27': 100, [TODAY]: 90 } }), TODAY)).toMatchObject({ heightCm: 170, todayCm: 70, waitingPoints: 20, todayPoints: 90 });
     });
 
     it('lets points wait over the days, without an end', () => {

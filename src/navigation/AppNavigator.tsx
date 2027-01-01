@@ -15,6 +15,7 @@ import ExercisesScreen from '@features/training/ExercisesScreen';
 import CartScreen from '@features/cart/CartScreen';
 import WeeklySetsScreen from '@features/training/WeeklySetsScreen';
 import WorkoutScreen from '@features/training/WorkoutScreen';
+import PointsScreen from '@features/tree/PointsScreen';
 import { setSoundsOn } from '@core/sound';
 import { toEditableSettings } from '@features/settings/phaseSettings';
 import TabsNavigator from './TabsNavigator';
@@ -182,6 +183,10 @@ const AppNavigator = (): ReactElement => {
                     <RootStack.Screen
                         name="Workout"
                         component={WorkoutScreen}
+                    />
+                    <RootStack.Screen
+                        name="Points"
+                        component={PointsScreen}
                     />
                     <RootStack.Screen
                         name="Tree"

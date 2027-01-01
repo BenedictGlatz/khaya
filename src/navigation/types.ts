@@ -45,6 +45,8 @@ export type RootStackParamList = {
     Shopping: undefined;
     /** The tree, or the choice of its seed (ADR 0080); opened from its card on Start. */
     Tree: undefined;
+    /** The points the days earned for the tree, month by month (#563); opened from its card and its page. */
+    Points: undefined;
     /** The workout under way (ADR 0054); started from a training day. */
     Workout: undefined;
 };

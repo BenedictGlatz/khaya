@@ -9,6 +9,7 @@ import type { ISODate } from '@core/storage/types';
 import { calendarDay } from '@core/training';
 import type { CalendarDay, Workout } from '@core/training';
 import { messageAlert } from '@core/utils/confirmAlert';
+import { monthOf, monthsFrom } from '@core/utils/months';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
 import type { RootScreenProps } from '@navigation/types';
 import BackButton from '@shared/BackButton';
@@ -25,7 +26,7 @@ import { CalendarLegend, DayUnits, MonthCard } from '../TrainingCalendar';
 import WorkoutLogSheet from '../WorkoutLogSheet';
 import { useTraining } from '../useTraining';
 import { useTrainingWords } from '../useTrainingWords';
-import { firstMonth, monthOf, monthsFrom } from './months';
+import { firstMonth } from './months';
 import strings from './TrainingCalendarScreen.i18n';
 
 /**

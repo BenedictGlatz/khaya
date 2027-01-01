@@ -18,6 +18,7 @@ export const useSceneTexts = (seed: TreeSeed): SceneTexts => {
         const tree = t(seed);
         const metres = (heightCm: number): string => formatMetres(heightCm, language);
         return {
+            name: tree,
             heading: (stage) => t('heading', { tree, stage: t(stage) }),
             height: (heightCm) => t('metres', { metres: metres(heightCm) }),
             today: (grownCm) => t('today', { metres: metres(grownCm) }),

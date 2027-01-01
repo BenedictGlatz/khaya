@@ -7,6 +7,7 @@ import { clamp, easeOut, mix, part, smooth } from './maths';
 /** The scene's texts in the app's language. */
 export interface SceneTexts {
     /** "Moon tree, sapling". */
+    name: string;
     heading: (stage: TreeStageName) => string;
     /** A height: "12.00 m". */
     height: (heightCm: number) => string;

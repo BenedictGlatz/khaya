@@ -21,6 +21,8 @@ export interface SelfLoadingCardProps {
     onOpenSettings: () => void;
     /** Opens the tree's page. */
     onOpenTree: () => void;
+    /** Opens the points of the days. */
+    onOpenPoints: () => void;
 }
 
 /**
@@ -28,7 +30,7 @@ export interface SelfLoadingCardProps {
  * @param props - Component props, see {@link SelfLoadingCardProps}
  * @returns The card or its tile
  */
-const SelfLoadingCard = ({ card, today, isPassive, isTile = false, onOpenSettings, onOpenTree }: SelfLoadingCardProps): ReactElement => {
+const SelfLoadingCard = ({ card, today, isPassive, isTile = false, onOpenSettings, onOpenTree, onOpenPoints }: SelfLoadingCardProps): ReactElement => {
     switch (card) {
         case 'steps':
             return isTile ? <StepsTile today={today} isPassive={isPassive} /> : <StepsCard today={today} isPassive={isPassive} onOpenSettings={onOpenSettings} />;
@@ -39,7 +41,7 @@ const SelfLoadingCard = ({ card, today, isPassive, isTile = false, onOpenSetting
         case 'alcohol':
             return isTile ? <AlcoholTile today={today} isPassive={isPassive} /> : <AlcoholCard today={today} isPassive={isPassive} onOpenSettings={onOpenSettings} />;
         case 'tree':
-            return isTile ? <TreeTile onOpen={onOpenTree} /> : <TreeCard onOpen={onOpenTree} />;
+            return isTile ? <TreeTile onOpen={onOpenTree} /> : <TreeCard onOpen={onOpenTree} onOpenPoints={onOpenPoints} />;
         default: {
             const Shown = isTile ? TickTile : TickCard;
             return <Shown card={card} today={today} isPassive={isPassive} onOpenSettings={onOpenSettings} />;

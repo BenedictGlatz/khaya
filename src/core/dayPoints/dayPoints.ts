@@ -33,17 +33,17 @@ const loadSources = async (today: ISODate): Promise<ScoreSources> => {
  * Older days stay as they are, so that another goal or card never changes the past. Nothing is kept from before the seed was
  * planted.
  * @param now - The moment
- * @returns Today's score, or null without a planted seed or without targets to judge the food by
+ * @returns The scores of these days; none without a planted seed, and not that of a day without targets to judge the food by
  */
-export const refreshDayPoints = async (now: Date): Promise<DayScore | null> => {
+export const refreshDayPoints = async (now: Date): Promise<Partial<Record<ISODate, DayScore>>> => {
     const planting = firstPlanting((await loadTreeRecords())?.plantings ?? {});
-    if (!planting) return null;
+    if (!planting) return {};
     const plantedOn = toLocalISODate(new Date(planting.plantedAt));
     const today = toLocalISODate(now);
     await keepDayTargets();
     const [sources, targets] = await Promise.all([loadSources(today), loadDayTargets()]);
 
-    let todaysScore: DayScore | null = null;
+    const scores: Partial<Record<ISODate, DayScore>> = {};
     for (let back = MAKE_UP_DAYS; back >= 0; back--) {
         const date = toLocalISODate(addDays(fromLocalISODate(today), -back));
         const dayTargets = targets[date];
@@ -54,9 +54,9 @@ export const refreshDayPoints = async (now: Date): Promise<DayScore | null> => {
         await savePointsOfDay(date, score.total);
         const missedPoints = input.hasSmoked ? score.earned : null;
         if ((sources.days[date]?.missedPoints ?? null) !== missedPoints) await saveMissedPoints(date, missedPoints);
-        if (back === 0) todaysScore = score;
+        scores[date] = score;
     }
-    return todaysScore;
+    return scores;
 };
 
 /**
