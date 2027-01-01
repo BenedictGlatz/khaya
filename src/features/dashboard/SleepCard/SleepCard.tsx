@@ -7,6 +7,7 @@ import { WEEKDAY_KEYS, fromLocalISODate } from '@core/utils/dates';
 import { hoursAndMinutes, nightOf, sleepDeviation, sleepMinutes } from '@core/utils/sleep';
 import type { SleepNight } from '@core/utils/sleep';
 import SleepSheet from '@features/dashboard/SleepSheet';
+import SleepTips from '@features/dashboard/SleepTips';
 import { useSleep } from '@features/dashboard/useSleep';
 import Button from '@shared/Button';
 import Card from '@shared/Card';
@@ -88,6 +89,7 @@ const SleepCard = ({ today, isPassive = false }: SleepCardProps): ReactElement =
                 <View style={styles.week}>{sleep.dates.map(renderNight)}</View>
                 {deviation !== null ? <Text style={styles.note} testID="sleep-regularity">{t('regularity', { minutes: deviation })}</Text> : null}
                 <Button title={t('enter')} onPress={() => openNight(today)} variant="secondary" compact testID="sleep-enter" />
+                <SleepTips today={today} />
             </Card>
             <SleepSheet visible={isOpen} initialDate={openDate} sleep={sleep} onClose={() => setIsOpen(false)} />
         </View>
