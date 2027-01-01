@@ -13,7 +13,7 @@ test('a typed night counts before the one from Apple Health, until it is removed
     await expect(duration).toHaveText('7 h 11 min');
     await page.getByTestId('sleep-enter').click();
     await settled(page.getByTestId('sleep-asleep'));
-    await page.getByTestId('sleep-asleep').fill('2230');
+    await page.getByTestId('sleep-asleep').fill('22:30');
     await testInfo.attach('sleep-sheet', { body: await page.screenshot(), contentType: 'image/png' });
     await page.getByTestId('sleep-close').click();
     await expect(duration).toHaveText('8 h 20 min');

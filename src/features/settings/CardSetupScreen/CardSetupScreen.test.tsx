@@ -21,25 +21,31 @@ describe('CardSetupScreen (#566)', () => {
         jest.mocked(loadHomeCards).mockResolvedValue({ ...DEFAULT_HOME_CARDS });
     });
 
-    it('turns cards on, passive or active, and off again', async () => {
+    it('makes a passive card off, compact or large, and an active one compact or large', async () => {
         const { getByTestId, queryByTestId } = await show();
         expect(saveCardSetupSeen).toHaveBeenCalledTimes(1);
         fireEvent.press(getByTestId('setup-water-active'));
         expect(saved()?.active).toEqual(['water']);
         expect(saved()?.hidden).not.toContain('water');
-        fireEvent.press(getByTestId('setup-water-off'));
+        expect(saved()?.compact).toContain('water');
+        expect(queryByTestId('home-card-off-water')).toBeNull();
+        fireEvent.press(getByTestId('home-card-full-water'));
+        expect(saved()?.compact).not.toContain('water');
+        fireEvent.press(getByTestId('setup-water-passive'));
         expect(saved()?.active).toEqual([]);
+        expect(saved()?.hidden).not.toContain('water');
+        fireEvent.press(getByTestId('home-card-off-water'));
         expect(saved()?.hidden).toContain('water');
         // Nothing to tick off on the heart card.
         expect(queryByTestId('setup-heart-active')).toBeNull();
-        fireEvent.press(getByTestId('setup-heart-passive'));
+        fireEvent.press(getByTestId('home-card-compact-heart'));
         expect(saved()?.compact).toContain('heart');
     });
 
     it('asks for the months only once the sunscreen is on', async () => {
         const { getByTestId, queryByTestId } = await show();
         expect(queryByTestId('sunscreen-month-jan')).toBeNull();
-        fireEvent.press(getByTestId('setup-sunscreen-passive'));
+        fireEvent.press(getByTestId('home-card-compact-sunscreen'));
         expect(getByTestId('sunscreen-month-jan')).toBeTruthy();
     });
 

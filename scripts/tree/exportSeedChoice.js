@@ -46,6 +46,9 @@ const sack = {
     lights: Object.fromEntries(Object.keys(SEEDS).map((seed, index) => [seed, svg(SACK_BOX, lights[index][1])])),
 };
 
+// The preview's curl tree has a bump at the lower right of its trunk. Between these two points its edge is one even bend instead.
+const BUMP = /(Q-?[\d.]+ -?[\d.]+ 934\.6 1058\.7)[^C]*?( ?640\.1 690\.2)/;
+const withoutBump = (drawing) => drawing.replace(BUMP, '$1C790.0 1027.0 640.1 880.0$2');
 const picture = (name) => fs.readFileSync(path.join(pictureFolder, `${name}.svg`), 'utf8').trim().replace(/\n/g, '');
 const seeds = {};
 for (const [seed, letter] of Object.entries(SEEDS)) {
@@ -54,7 +57,7 @@ for (const [seed, letter] of Object.entries(SEEDS)) {
     seeds[seed] = {
         /** On its rings of light, as it comes out of the sack; on its plate, in its world; and bare, as it falls. */
         shining: picture(`licht-${letter}`), onPlate: picture(`szene-${letter}`), bare: picture(`saat-${letter}`),
-        silhouette: svg(own[2], own[3]),
+        silhouette: withoutBump(svg(own[2], own[3])),
     };
 }
 

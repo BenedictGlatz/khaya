@@ -4,9 +4,9 @@ import { StyleSheet, View } from 'react-native';
 import { loadBedtime, saveBedtime } from '@core/storage';
 import { parseSleepTime } from '@core/utils/sleep';
 import { useTranslations } from '@i18n/useTranslations';
-import InputField from '@shared/InputField';
 import SettingHint from '@shared/SettingHint';
 import StudyNote from '@shared/StudyNote';
+import TimeField from '@shared/TimeField';
 import { useTheme } from '@theme/ThemeContext';
 import { TEXT } from '@theme/typography';
 import strings from './BedtimeField.i18n';
@@ -36,13 +36,11 @@ const BedtimeField = (): ReactElement => {
     };
     return (
         <View>
-            <InputField
+            <TimeField
                 label={t('label')}
                 value={text}
                 onChangeText={change}
-                placeholder="23:00"
-                keyboardType="number-pad"
-                selectTextOnFocus
+                placeholder={t('choose')}
                 // While the first digits are typed it is no mistake yet.
                 error={isEmpty || time || text.trim().length < 3 ? undefined : t('invalid')}
                 testID="bedtime"

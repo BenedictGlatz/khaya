@@ -5,8 +5,10 @@ import { ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TOP_FADE_HEIGHT } from '@core/constants';
 import { loadHomeCards, saveCardSetupSeen, saveHomeCards } from '@core/storage';
-import { DEFAULT_HOME_CARDS, TRACKING_CHOICE_CARDS, homeCardUse, withHomeCardUse } from '@core/utils/homeCards';
-import type { HomeCardKey, HomeCardUse, HomeCards } from '@core/utils/homeCards';
+import { DEFAULT_HOME_CARDS, TRACKING_CHOICE_CARDS, homeCardGroup, homeCardSize, withHomeCardGroup, withHomeCardSize } from '@core/utils/homeCards';
+import type { HomeCardGroup, HomeCardKey, HomeCardSize, HomeCards } from '@core/utils/homeCards';
+import CardSizeSwitch from '@features/settings/CardSizeSwitch';
+import sizeStrings from '@features/settings/CardSizeSwitch/CardSizeSwitch.i18n';
 import cardStrings from '@features/settings/HomeCardsSettings/HomeCardsSettings.i18n';
 import SunscreenCardSettings from '@features/settings/SunscreenCardSettings';
 import { useTranslations } from '@i18n/useTranslations';
@@ -27,7 +29,7 @@ import { TEXT } from '@theme/typography';
 import strings from './CardSetupScreen.i18n';
 
 /**
- * Asks for the bedtime and which cards Start shows, each active or passive (#566): after the first profile, and once for whoever
+ * Asks for the bedtime and which cards Start shows, how big, and active or passive (#566): after the first profile, and once for whoever
  * had one before. Nothing is needed; every choice saves itself and can be changed later in the settings.
  * @param props - Screen props from the navigator
  * @returns The page
@@ -37,6 +39,7 @@ const CardSetupScreen = ({ navigation, route }: RootScreenProps<'CardSetup'>): R
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
     const { t: tCard } = useTranslations(cardStrings);
+    const { t: tSize } = useTranslations(sizeStrings);
     const [cards, setCards] = useState<HomeCards>(DEFAULT_HOME_CARDS);
     const isFirstSetup = route.params?.isFirstSetup === true;
 
@@ -49,8 +52,7 @@ const CardSetupScreen = ({ navigation, route }: RootScreenProps<'CardSetup'>): R
         });
         return () => { active = false; };
     }, []);
-    const use = (card: HomeCardKey, next: HomeCardUse): void => {
-        const changed = withHomeCardUse(cards, card, next);
+    const change = (changed: HomeCards): void => {
         setCards(changed);
         void saveHomeCards(changed);
     };
@@ -60,21 +62,39 @@ const CardSetupScreen = ({ navigation, route }: RootScreenProps<'CardSetup'>): R
     };
 
     const renderCard = (card: HomeCardKey, index: number): ReactElement => {
-        const selected = homeCardUse(cards, card);
-        const option = (value: HomeCardUse, label: string) => ({ value, label, testID: `setup-${card}-${value}` });
-        // A card with nothing to tick off is only on or off.
-        const options = TRACKING_CHOICE_CARDS.includes(card)
-            ? [option('off', t('off')), option('passive', t('passive')), option('active', t('active'))]
-            : [option('off', t('off')), option('passive', t('on'))];
+        const group = homeCardGroup(cards, card);
+        const size = homeCardSize(cards, card);
+        // As in the settings: only a passive card can be off (#565).
+        const sizes: HomeCardSize[] = group === 'active' ? ['compact', 'full'] : ['off', 'compact', 'full'];
         return (
             <View key={card} style={[styles.card, index > 0 ? styles.divided : null]} testID={`setup-${card}`}>
-                <Text style={styles.name}>{tCard(card)}</Text>
-                <Text style={styles.hint}>{tCard(`${card}Hint`)}</Text>
-                <View style={styles.choice}>
-                    {/* Only what is on has the accent, so a glance tells which cards were chosen. */}
-                    <SegmentedControl options={options} selected={selected} onSelect={next => use(card, next)} tone={selected === 'off' ? 'quiet' : 'accent'} stretch />
+                <View style={styles.row}>
+                    <View style={styles.texts}>
+                        <Text style={styles.name}>{tCard(card)}</Text>
+                        <Text style={styles.hint}>{tCard(`${card}Hint`)}</Text>
+                    </View>
+                    <View>
+                        <CardSizeSwitch name={tCard(card)} card={card} sizes={sizes} selected={size} onSelect={next => change(withHomeCardSize(cards, card, next))} />
+                        <Text style={styles.size} testID={`setup-${card}-size`}>{tSize(size)}</Text>
+                    </View>
                 </View>
-                {card === 'sunscreen' && selected !== 'off' ? <View style={styles.choice}><SunscreenCardSettings /></View> : null}
+                {/* A card with nothing to tick off has no such choice. */}
+                {TRACKING_CHOICE_CARDS.includes(card) ? (
+                    <View style={styles.choice}>
+                        {/* Only what is on has the accent, so a glance tells which cards were chosen. */}
+                        <SegmentedControl<HomeCardGroup>
+                            options={[
+                                { value: 'passive', label: t('passiveTitle'), testID: `setup-${card}-passive` },
+                                { value: 'active', label: t('activeTitle'), testID: `setup-${card}-active` },
+                            ]}
+                            selected={group}
+                            onSelect={next => change(withHomeCardGroup(cards, card, next))}
+                            tone={size === 'off' ? 'quiet' : 'accent'}
+                            stretch
+                        />
+                    </View>
+                ) : null}
+                {card === 'sunscreen' && size !== 'off' ? <View style={styles.choice}><SunscreenCardSettings /></View> : null}
             </View>
         );
     };
@@ -138,6 +158,19 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     divided: {
         borderTopWidth: 1.5,
         borderTopColor: colors.line,
+    },
+    row: {
+        flexDirection: 'row',
+        gap: 12,
+    },
+    texts: {
+        flex: 1,
+    },
+    size: {
+        ...TEXT.label,
+        color: colors.textSecondary,
+        textAlign: 'center',
+        marginTop: 3,
     },
     name: {
         ...TEXT.listItem,

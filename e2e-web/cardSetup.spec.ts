@@ -13,8 +13,8 @@ test('the first start leads from the profile over the cards to Start', async ({ 
     await page.getByTestId('profile-weight').fill('65');
     await page.getByTestId('profile-save').click();
     await expect(page.getByTestId('screen-card-setup')).toBeVisible();
-    await page.getByTestId('bedtime').fill('2300');
-    await page.getByTestId('setup-sleep-passive').click();
+    await page.getByTestId('bedtime').fill('23:00');
+    await page.getByTestId('home-card-compact-sleep').click();
     await page.getByTestId('setup-water-active').click();
     await page.getByTestId('card-setup-done').click();
     await expect(page.getByTestId('screen-dashboard')).toBeVisible();
@@ -27,7 +27,7 @@ test('the first start leads from the profile over the cards to Start', async ({ 
 test('an existing user is asked once', async ({ page }) => {
     await openApp(page, { storage: { '@fit_fuel_setting_card_setup_seen': 'false' } });
     await page.getByTestId('card-setup-open').click();
-    await page.getByTestId('setup-sunscreen-passive').click();
+    await page.getByTestId('home-card-compact-sunscreen').click();
     await expect(page.getByTestId('sunscreen-month-jan')).toBeVisible();
     // The sunscreen has its months, so another card shows that the choice arrives on Start.
     await page.getByTestId('setup-contacts-active').click();

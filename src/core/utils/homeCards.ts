@@ -154,32 +154,6 @@ export const withHomeCardGroup = (cards: Readonly<HomeCards>, card: HomeCardKey,
     return { ...shown, active: [...others, card] };
 };
 
-/** What a card does for the user, size aside (#566): a card without a choice is `passive` once it is on. */
-export type HomeCardUse = 'off' | HomeCardGroup;
-
-/**
- * Whether a card is off, passive or active.
- * @param cards - The card setting
- * @param card - The card
- * @returns Its use
- */
-export const homeCardUse = (cards: Readonly<HomeCards>, card: HomeCardKey): HomeCardUse =>
-    (homeCardSize(cards, card) === 'off' ? 'off' : homeCardGroup(cards, card));
-
-/**
- * Turns a card off, or on as passive or active. One that was off comes back small, one that is on keeps its size.
- * @param cards - The card setting
- * @param card - A card that can be switched off
- * @param use - Its new use
- * @returns The changed setting
- */
-export const withHomeCardUse = (cards: Readonly<HomeCards>, card: HomeCardKey, use: HomeCardUse): HomeCards => {
-    // An active card cannot be off, so it becomes passive first.
-    if (use === 'off') return withHomeCardSize(withHomeCardGroup(cards, card, 'passive'), card, 'off');
-    const shown = homeCardSize(cards, card) === 'off' ? withHomeCardSize(cards, card, 'compact') : cards;
-    return withHomeCardGroup(shown, card, use);
-};
-
 /**
  * Moves a card within its group in the settings. Start mixes both groups, so there it goes right next to the card it was dropped at.
  * @param cards - The card setting
