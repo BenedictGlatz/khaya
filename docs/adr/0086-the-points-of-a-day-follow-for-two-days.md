@@ -24,6 +24,9 @@ change how days in the past count (ADR 0083). And #577 decided that a training m
    training out of the score instead would have moved its points to the steps, which is the wrong thing to ask of somebody ill.
 7. **A day with smoking keeps what it would have given** (`missedPoints`), for the card and for the bonus after a smoke-free month.
 
+8. **A day keeps where its points came from** (`scoreParts`: points and most of training, steps, heart, meals, sleep and contacts), so that
+   a month can be looked at by part. It could be worked out again later, but not with the goals and cards of that day.
+
 ## Consequences
 
 - A card switched today changes the points of two past days at most.

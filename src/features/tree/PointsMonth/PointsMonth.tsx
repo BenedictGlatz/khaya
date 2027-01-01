@@ -62,7 +62,7 @@ const PointsMonth = ({ month, today, pointsOn, selected, onSelect, onPrevious, o
                 <View style={styles.titles} accessibilityLiveRegion="polite">
                     <Text style={styles.title}>{words.month(month)}</Text>
                     <Text style={styles.sum} testID="points-sum">
-                        {words.t('inMonth', { points: words.t('points', { count: sum }), metres: formatMetres(cmFromPoints(sum), words.language) })}
+                        {words.t('inMonth', { points: words.t('points', { count: sum }).replace(String(sum), sum.toLocaleString(words.language)), metres: formatMetres(cmFromPoints(sum), words.language) })}
                     </Text>
                 </View>
                 {arrow(false, onNext)}

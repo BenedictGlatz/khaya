@@ -4,8 +4,10 @@ import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Tree } from '@core/tree';
 import { DropIcon } from '@features/dashboard/DashboardIcons';
+import { useTodaysParts } from '@features/dashboard/useTodaysParts';
 import { useTreeOnStart } from '@features/dashboard/useTreeOnStart';
 import { FOOT_TEXT, SCENE_COLORS } from '@features/tree/engine/palette';
+import PointParts from '@features/tree/PointParts';
 import { useSceneTexts } from '@features/tree/TreeScene/useSceneTexts';
 import { useTranslations } from '@i18n/useTranslations';
 import Button from '@shared/Button';
@@ -29,43 +31,49 @@ const PILL_HEIGHT = 44;
 export interface TreeCardProps {
     /** Opens the tree's page, which begins with the choice of a seed. */
     onOpen: () => void;
-    /** Opens the points of the days. */
+    /** Opens the points of the days, month by month. */
     onOpenPoints: () => void;
 }
 
-// The tree in its world. A tap opens its page, where a tap waters it.
-const PlantedTree = ({ tree, planting, onOpen }: Pick<TreeCardProps, 'onOpen'> & { tree: Tree; planting: NonNullable<Tree['planting']> }): ReactElement => {
+// The tree in its world and below it where today's points come from. A tap leads to the points of the month, the drop to the watering.
+const PlantedTree = ({ tree, planting, onOpen, onOpenPoints }: TreeCardProps & { tree: Tree; planting: NonNullable<Tree['planting']> }): ReactElement => {
     const { colors, isDarkMode } = useTheme();
     const styles = createStyles(colors, isDarkMode);
     const { t } = useTranslations(strings);
     const texts = useSceneTexts(planting.seed);
+    const parts = useTodaysParts();
     const [width, setWidth] = useState(0);
     const height = Math.min(HIGHEST, Math.round(width * HEIGHT_PER_WIDTH));
     return (
-        <Pressable
-            style={[styles.world, { backgroundColor: SCENE_COLORS[planting.seed].air }]} onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${texts.height(tree.heightCm)}. ${tree.waitingPoints > 0 ? t('waiting', { count: tree.waitingPoints }) : t('open')}`}
-            onLayout={({ nativeEvent: { layout } }) => setWidth(layout.width)} testID="tree-card-open"
-        >
-            <View style={{ height }}>
-                {width > 0 ? <Suspense fallback={null}><TreeWindow seed={planting.seed} heightCm={tree.heightCm} width={width} height={height} /></Suspense> : null}
-            </View>
-            <View style={styles.foot}>
-                <View style={styles.height}><Text style={styles.metres} numberOfLines={1} testID="tree-card-metres">{texts.height(tree.heightCm)}</Text></View>
-                {tree.waitingPoints > 0
-                    ? (
-                        <View style={styles.pill}>
-                            <DropIcon color={colors.onPrimary} size={DROP_SIZE} />
-                            <Text style={styles.pillText} testID="tree-card-waiting">{texts.points(tree.waitingPoints)}</Text>
-                        </View>
-                    )
-                    : tree.todayCm > 0 ? <View style={styles.height}><Text style={styles.stage}>{texts.today(tree.todayCm)}</Text></View> : null}
-            </View>
-        </Pressable>
+        <View style={styles.world}>
+            <Pressable onPress={onOpenPoints} accessibilityRole="button" accessibilityLabel={`${texts.height(tree.heightCm)}. ${t('openPoints')}`} testID="tree-card-open">
+                <View style={{ height, backgroundColor: SCENE_COLORS[planting.seed].air }} onLayout={({ nativeEvent: { layout } }) => setWidth(layout.width)}>
+                    {width > 0 ? <Suspense fallback={null}><TreeWindow seed={planting.seed} heightCm={tree.heightCm} width={width} height={height} /></Suspense> : null}
+                    <View style={[styles.height, styles.onGround, styles.left]}>
+                        <Text style={styles.metres} numberOfLines={1} testID="tree-card-metres">{texts.height(tree.heightCm)}</Text>
+                    </View>
+                </View>
+                {parts ? <View style={styles.parts}><PointParts parts={parts} credited={tree.todayPoints} isSmall testID="tree-card-parts" /></View> : null}
+            </Pressable>
+            {/* Beside the other button rather than in it: a button must not hold a second one. */}
+            <Pressable
+                style={[styles.pill, styles.right, { top: height - FOOT_GAP - PILL_HEIGHT }, tree.waitingPoints > 0 ? null : styles.quietPill]} onPress={onOpen} accessibilityRole="button"
+                accessibilityLabel={tree.waitingPoints > 0 ? t('waiting', { count: tree.waitingPoints }) : t('open')} testID="tree-card-water"
+            >
+                {tree.waitingPoints > 0 ? (
+                    <>
+                        <DropIcon color={colors.onPrimary} size={DROP_SIZE} />
+                        <Text style={styles.pillText} testID="tree-card-waiting">{texts.points(tree.waitingPoints)}</Text>
+                    </>
+                ) : <Text style={styles.stage}>{t('open')}</Text>}
+            </Pressable>
+        </View>
     );
 };
 
 /**
- * Start's tree card (#563): the tree as it stands, with the points that wait for the next watering, or the sack with the three
+ * Start's tree card (#563): the tree as it stands, with the points that wait for the next watering and where
+ * today's points come from, or the sack with the three
  * seeds as long as none is planted.
  * @param props - Component props, see {@link TreeCardProps}
  * @returns The card
@@ -84,7 +92,7 @@ const TreeCard = ({ onOpen, onOpenPoints }: TreeCardProps): ReactElement => {
                 onAction={onOpenPoints}
                 actionTestID="tree-card-points"
             />
-            {tree?.planting ? <PlantedTree tree={tree} planting={tree.planting} onOpen={onOpen} /> : (
+            {tree?.planting ? <PlantedTree tree={tree} planting={tree.planting} onOpen={onOpen} onOpenPoints={onOpenPoints} /> : (
                 <Card style={styles.choice}>
                     {tree ? (
                         <>
@@ -106,16 +114,11 @@ const TreeCard = ({ onOpen, onOpenPoints }: TreeCardProps): ReactElement => {
 
 const createStyles = (colors: ThemeColors, isDarkMode: boolean) => StyleSheet.create({
     world: { ...cardSurface(colors, isDarkMode), overflow: 'hidden' },
-    foot: {
-        position: 'absolute',
-        left: FOOT_GAP,
-        right: FOOT_GAP,
-        bottom: FOOT_GAP,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 12,
-    },
+    onGround: { position: 'absolute', bottom: FOOT_GAP },
+    left: { left: FOOT_GAP },
+    right: { position: 'absolute', right: FOOT_GAP },
+    parts: { padding: 16 },
+    quietPill: { backgroundColor: 'rgba(20, 19, 15, 0.72)' },
     texts: { flex: 1, gap: 2 },
     stage: { ...TEXT.label, color: FOOT_TEXT },
     // Dark behind the light text: a tall tree fills the lower edge with its own bright colours.

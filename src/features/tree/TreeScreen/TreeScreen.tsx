@@ -83,7 +83,7 @@ const TreeScreen = ({ navigation }: RootScreenProps<'Tree'>): ReactElement => {
                 ) : null}
                 {tree && planting && !isPlanting ? (
                     <Pressable
-                        style={[styles.points, { top: top + POINTS_TOP }]} onPress={() => navigation.navigate('Points')} accessibilityRole="button" hitSlop={8} testID="tree-points"
+                        style={[styles.points, { top: top + POINTS_TOP }]} onPress={() => navigation.navigate('Points', undefined, { pop: true })} accessibilityRole="button" hitSlop={8} testID="tree-points"
                     >
                         <Text style={styles.pointsText}>{t('todayPoints', { count: tree.todayPoints })}</Text>
                         <ChevronRightIcon color={CHOICE_COLORS.text} size={16} strokeWidth={3} />

@@ -1,8 +1,9 @@
 import React from 'react';
 import type { ReactElement } from 'react';
 import { act, fireEvent, render } from '@testing-library/react-native';
-import { loadTreeRecords, onTreeChange } from '@core/storage';
+import { loadDayParts, loadTreeRecords, onTreeChange } from '@core/storage';
 import type { TreeRecords } from '@core/tree';
+import { toLocalISODate } from '@core/utils/dates';
 import { ThemeProvider } from '@theme/ThemeContext';
 import TreeCard, { TreeTile } from './index';
 
@@ -29,7 +30,7 @@ describe('the tree on Start (#563)', () => {
         const card = await show(<TreeCard onOpen={onOpen} onOpenPoints={onOpenPoints} />, NONE);
         fireEvent.press(card.getByTestId('tree-card-choose'));
         expect(onOpen).toHaveBeenCalledTimes(1);
-        const tile = await show(<TreeTile onOpen={onOpen} />, NONE);
+        const tile = await show(<TreeTile onOpen={onOpen} onOpenPoints={onOpenPoints} />, NONE);
         fireEvent.press(tile.getByTestId('tree-tile'));
         expect(onOpen).toHaveBeenCalledTimes(2);
         expect(tile.getByText('TreeCard:choose')).toBeTruthy();
@@ -39,20 +40,30 @@ describe('the tree on Start (#563)', () => {
         const onOpen = jest.fn();
         const card = await show(<TreeCard onOpen={onOpen} onOpenPoints={onOpenPoints} />, planted(40));
         expect(card.getByTestId('tree-card-waiting')).toBeTruthy();
+        fireEvent.press(card.getByTestId('tree-card-water'));
+        expect(onOpen).toHaveBeenCalledTimes(1);
         fireEvent.press(card.getByTestId('tree-card-open'));
-        expect(onOpen).toHaveBeenCalled();
         fireEvent.press(card.getByTestId('tree-card-points'));
-        expect(onOpenPoints).toHaveBeenCalled();
+        expect(onOpenPoints).toHaveBeenCalledTimes(2);
         jest.mocked(loadTreeRecords).mockResolvedValue(planted(0));
         await act(async () => { jest.mocked(onTreeChange).mock.calls.at(-1)?.[0](); });
         expect(card.queryByTestId('tree-card-waiting')).toBeNull();
         expect(card.getByTestId('tree-card-metres')).toBeTruthy();
     });
 
+    it('says where the points of today come from and where most is open', async () => {
+        jest.mocked(loadDayParts).mockResolvedValue({ [toLocalISODate(new Date())]: [{ key: 'steps', points: 31, max: 40 }, { key: 'food', points: 0, max: 25 }] });
+        const card = await show(<TreeCard onOpen={jest.fn()} onOpenPoints={onOpenPoints} />, planted(0));
+        expect(card.getByText('31/40')).toBeTruthy();
+        expect(card.getByText('0/25')).toBeTruthy();
+        expect(card.getByTestId('points-open')).toHaveTextContent('PointParts:mostOpen');
+        jest.mocked(loadDayParts).mockResolvedValue({});
+    });
+
     it('says the stage on the tile while nothing waits', async () => {
-        const tile = await show(<TreeTile onOpen={jest.fn()} />, planted(0));
+        const tile = await show(<TreeTile onOpen={jest.fn()} onOpenPoints={onOpenPoints} />, planted(0));
         expect(tile.getByText('TreeScene:sprout')).toBeTruthy();
         tile.unmount();
-        expect((await show(<TreeTile onOpen={jest.fn()} />, planted(40))).getByText('TreeCard:waiting')).toBeTruthy();
+        expect((await show(<TreeTile onOpen={jest.fn()} onOpenPoints={onOpenPoints} />, planted(40))).getByText('TreeCard:waiting')).toBeTruthy();
     });
 });

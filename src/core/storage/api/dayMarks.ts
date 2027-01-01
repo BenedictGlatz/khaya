@@ -1,4 +1,7 @@
-// Two marks of a day that belong to no card: being ill (#577), and what a day with smoking would have given (#568).
+// What a day keeps that belongs to no card: being ill (#577), what a day with smoking would have given (#568) and where its points
+// come from (#563).
+import { readParts } from '@core/score/partPoints';
+import type { PartPoints, StoredParts } from '@core/score/partPoints';
 import { illDaysOf } from '@core/utils/illDays';
 import type { ISODate } from '../types';
 import { loadAllDailyData } from './dailyData';
@@ -37,4 +40,25 @@ export const saveMissedPoints = (date: ISODate, points: number | null): Promise<
 export const loadMissedPoints = async (date: ISODate): Promise<number | null> => {
     const points = (await loadAllDailyData())[date]?.missedPoints;
     return typeof points === 'number' && points > 0 ? points : null;
+};
+
+/**
+ * Keeps where the points of a day come from, so that a month can be looked at later.
+ * @param date - Date in 'YYYY-MM-DD' format
+ * @param parts - The points of each part
+ * @returns Save result
+ */
+export const saveDayParts = (date: ISODate, parts: StoredParts): Promise<boolean> => changeDay(date, { scoreParts: parts });
+
+/**
+ * Where the points of the days come from.
+ * @returns The parts of each day that kept them
+ */
+export const loadDayParts = async (): Promise<Readonly<Record<ISODate, PartPoints[]>>> => {
+    const parts: Record<ISODate, PartPoints[]> = {};
+    for (const [date, day] of Object.entries(await loadAllDailyData())) {
+        const read = readParts(day.scoreParts);
+        if (read) parts[date] = read;
+    }
+    return parts;
 };
