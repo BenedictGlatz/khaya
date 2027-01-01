@@ -40,6 +40,8 @@ export interface Tree {
     todayCm: number;
     /** Points earned and not poured yet. */
     waitingPoints: number;
+    /** What today has earned so far, poured or not. */
+    todayPoints: number;
 }
 
 /**
@@ -101,5 +103,6 @@ export const treeOf = (records: TreeRecords, today: ISODate): Tree => {
         heightCm: cmFromPoints(poured),
         todayCm: cmFromPoints(pouredToday),
         waitingPoints: Math.max(0, earned - poured),
+        todayPoints: pointsOfDay(records.points[today]),
     };
 };

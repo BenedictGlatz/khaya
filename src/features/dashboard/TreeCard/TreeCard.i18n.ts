@@ -10,6 +10,8 @@ export default defineTranslations('TreeCard', {
         waiting_one: '{{count}} point waiting',
         waiting_other: '{{count}} points waiting',
         seed: 'Seed',
+        todayPoints_one: 'Today {{count}} point',
+        todayPoints_other: 'Today {{count}} points',
         open: 'Look at the tree',
     },
     de: {
@@ -20,6 +22,8 @@ export default defineTranslations('TreeCard', {
         waiting_one: '{{count}} Punkt wartet',
         waiting_other: '{{count}} Punkte warten',
         seed: 'Saat',
+        todayPoints_one: 'Heute {{count}} Punkt',
+        todayPoints_other: 'Heute {{count}} Punkte',
         open: 'Baum ansehen',
     },
 });

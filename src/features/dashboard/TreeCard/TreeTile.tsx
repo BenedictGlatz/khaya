@@ -13,7 +13,7 @@ import strings from './TreeCard.i18n';
  * @param props - Component props, see {@link TreeCardProps}
  * @returns The tile
  */
-const TreeTile = ({ onOpen }: TreeCardProps): ReactElement => {
+const TreeTile = ({ onOpen }: Pick<TreeCardProps, 'onOpen'>): ReactElement => {
     const { t } = useTranslations(strings);
     const tree = useTreeOnStart();
     const texts = useSceneTexts(tree?.planting?.seed ?? 'moon');

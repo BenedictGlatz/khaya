@@ -2,7 +2,6 @@
 import React, { Suspense, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { stageAt, stageName } from '@core/tree';
 import type { Tree } from '@core/tree';
 import { DropIcon } from '@features/dashboard/DashboardIcons';
 import { useTreeOnStart } from '@features/dashboard/useTreeOnStart';
@@ -30,10 +29,12 @@ const PILL_HEIGHT = 44;
 export interface TreeCardProps {
     /** Opens the tree's page, which begins with the choice of a seed. */
     onOpen: () => void;
+    /** Opens the points of the days. */
+    onOpenPoints: () => void;
 }
 
 // The tree in its world. A tap opens its page, where a tap waters it.
-const PlantedTree = ({ tree, planting, onOpen }: TreeCardProps & { tree: Tree; planting: NonNullable<Tree['planting']> }): ReactElement => {
+const PlantedTree = ({ tree, planting, onOpen }: Pick<TreeCardProps, 'onOpen'> & { tree: Tree; planting: NonNullable<Tree['planting']> }): ReactElement => {
     const { colors, isDarkMode } = useTheme();
     const styles = createStyles(colors, isDarkMode);
     const { t } = useTranslations(strings);
@@ -69,7 +70,7 @@ const PlantedTree = ({ tree, planting, onOpen }: TreeCardProps & { tree: Tree; p
  * @param props - Component props, see {@link TreeCardProps}
  * @returns The card
  */
-const TreeCard = ({ onOpen }: TreeCardProps): ReactElement => {
+const TreeCard = ({ onOpen, onOpenPoints }: TreeCardProps): ReactElement => {
     const { colors, isDarkMode } = useTheme();
     const styles = createStyles(colors, isDarkMode);
     const { t } = useTranslations(strings);
@@ -77,7 +78,12 @@ const TreeCard = ({ onOpen }: TreeCardProps): ReactElement => {
     const texts = useSceneTexts(tree?.planting?.seed ?? 'moon');
     return (
         <View testID="tree-card">
-            <SectionHeader title={tree?.planting ? texts.heading(stageName(stageAt(tree.heightCm))) : t('title')} />
+            <SectionHeader
+                title={tree?.planting ? texts.name : t('title')}
+                actionLabel={tree?.planting ? t('todayPoints', { count: tree.todayPoints }) : undefined}
+                onAction={onOpenPoints}
+                actionTestID="tree-card-points"
+            />
             {tree?.planting ? <PlantedTree tree={tree} planting={tree.planting} onOpen={onOpen} /> : (
                 <Card style={styles.choice}>
                     {tree ? (
