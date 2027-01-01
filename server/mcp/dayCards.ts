@@ -14,14 +14,16 @@ import type { SaunaSession } from '@core/utils/sauna';
 import { nightOf, readSleepDay, sleepMinutes } from '@core/utils/sleep';
 import { normalizeStepsGoal, readStepsDay, stepsProgress } from '@core/utils/steps';
 import { readStressLevel } from '@core/utils/stress';
+import { readSunscreenMonths } from '@core/utils/tickCards';
 import { clampGlassesPerHour, clampWaterGoal, waterGoalForDay } from '@core/utils/water';
 import { readWeekdays, weekdayOf } from '@core/utils/weekdays';
+import { HABIT_CARDS, habitsForClaude, loggedHabits } from './habitCards';
 import type { UserTargets } from './targetTools';
 import { DATA_KEYS, readWholeEntries } from './userRecords';
 import type { ToolContext } from './userRecords';
 
 /** The cards that hold entries of a day, in the order the answers name them. */
-export const DAY_CARDS = ['water', 'caffeine', 'sauna', 'stress', 'steps', 'activity', 'sleep'] as const satisfies readonly HomeCardKey[];
+export const DAY_CARDS = ['water', 'caffeine', 'sauna', 'stress', 'steps', 'activity', 'sleep', ...HABIT_CARDS] as const satisfies readonly HomeCardKey[];
 
 /** A card with entries of a day. */
 export type DayCard = typeof DAY_CARDS[number];
@@ -41,6 +43,8 @@ export interface CardSettings {
     saunaWeekdays: readonly number[];
     usualSauna: SaunaSession;
     stepsGoal: number;
+    /** The months the sunscreen card is on Start in, 1 for January. */
+    sunscreenMonths: readonly number[];
 }
 
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
@@ -51,8 +55,8 @@ const isNumber = (value: unknown): value is number => typeof value === 'number' 
  * @returns The settings, the app's defaults for what is not set
  */
 export const loadCardSettings = async (context: ToolContext): Promise<CardSettings> => {
-    const { homeCards, saunaDays, saunaWeekdays, usualSauna, waterMode, waterGoal, waterActivity, waterPerHour, stepsGoal } = DATA_KEYS;
-    const stored = await readWholeEntries(context, [homeCards, saunaDays, saunaWeekdays, usualSauna, waterMode, waterGoal, waterActivity, waterPerHour, stepsGoal]);
+    const { homeCards, saunaDays, saunaWeekdays, usualSauna, waterMode, waterGoal, waterActivity, waterPerHour, stepsGoal, sunscreenMonths } = DATA_KEYS;
+    const stored = await readWholeEntries(context, [homeCards, saunaDays, saunaWeekdays, usualSauna, waterMode, waterGoal, waterActivity, waterPerHour, stepsGoal, sunscreenMonths]);
     const weekdays = readWeekdays(stored.get(saunaWeekdays));
     const cards = normalizeHomeCards(stored.get(homeCards), {
         hadSaunaDays: stored.get(saunaDays) === true, hasSaunaWeekdays: weekdays.length > 0, waterOnlyShown: stored.get(waterMode) === 'show',
@@ -70,6 +74,7 @@ export const loadCardSettings = async (context: ToolContext): Promise<CardSettin
         saunaWeekdays: passive.has('sauna') ? weekdays : [],
         usualSauna: normalizeUsualSauna(stored.get(usualSauna)),
         stepsGoal: normalizeStepsGoal(stored.get(stepsGoal)),
+        sunscreenMonths: readSunscreenMonths(stored.get(sunscreenMonths)),
     };
 };
 
@@ -171,6 +176,7 @@ export const cardsForClaude = (
         steps: { ...steps, goalSteps: settings.stepsGoal, goalReached: isAssumed || progress.isReached, missingSteps: isAssumed ? 0 : progress.missingSteps, fromAppleHealth: isNumber(day.healthSteps), ...(isAssumed ? { assumed: true } : {}) },
         activity,
         sleep: sleepForClaude(day),
+        ...habitsForClaude(day, settings.passive),
     };
 };
 
@@ -192,6 +198,7 @@ export const loggedCards = (day: DailyData, date: ISODate, settings: CardSetting
         steps: steps.steps > 0 || steps.cyclingMinutes > 0,
         activity: change.type !== null || change.hours !== null,
         sleep: nightOf(readSleepDay(day)) !== null,
+        ...loggedHabits(day),
     };
     return DAY_CARDS.filter(card => isLogged[card]);
 };

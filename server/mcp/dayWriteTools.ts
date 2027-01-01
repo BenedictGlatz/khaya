@@ -7,22 +7,22 @@ import { ACTIVITY_NAMES, CAFFEINE_DRINKS, DAY_TYPES, readActivityHours, readCaff
 import type { DayActivity } from '@core/calculations';
 import { MAX_CAFFEINE_INTAKE_MG, MAX_CYCLING_MINUTES, MAX_STEPS, SAUNA_MINUTES, SAUNA_TEMPERATURE } from '@core/constants';
 import type { DailyData, ISODate } from '@core/storage/types';
+import { readAlcoholDay } from '@core/utils/alcohol';
 import { readSaunaSession, sameSauna, saunaExtraGlasses } from '@core/utils/sauna';
 import { readNight, readSleepDay, sleepMinutes } from '@core/utils/sleep';
 import { readStepsDay } from '@core/utils/steps';
 import { STRESS_LEVELS, readStressLevel } from '@core/utils/stress';
+import { TICK_FIELDS, readTick } from '@core/utils/tickCards';
 import { weekdayOf } from '@core/utils/weekdays';
 import { activityChangeOf, activityForClaude, glassesOf, loadCardSettings, saunaOf } from './dayCards';
 import { changeDay } from './dayData';
 import { DELETABLE_ENTRIES, MAX_ENTRY_ID_LENGTH, MAX_GLASSES } from './dayLimits';
 import { loadTargets } from './targetTools';
-import { ToolInputError, dateArgument, numberArgument, textArgument } from './toolInput';
+import { ToolInputError, dateArgument, numberArgument, pastDateArgument, textArgument } from './toolInput';
 import type { ToolArguments } from './toolInput';
 import type { ToolContext } from './userRecords';
 
 const MS_PER_MINUTE = 60 * 1000;
-// The user's day can begin up to 14 hours before the server's.
-const EARLIEST_ZONE_MS = 14 * 60 * MS_PER_MINUTE;
 // A clock that runs a little ahead of the server's.
 const CLOCK_SLACK_MS = 5 * MS_PER_MINUTE;
 
@@ -34,15 +34,6 @@ const wholeNumber = (args: ToolArguments, name: string, limits: { min: number; m
     return value;
 };
 
-// A day something can have happened on: not one that has begun nowhere yet.
-const pastDateArgument = (context: ToolContext, args: ToolArguments): ISODate => {
-    const date = dateArgument(args, 'date');
-    if (date > new Date(context.now() + EARLIEST_ZONE_MS).toISOString().slice(0, 'YYYY-MM-DD'.length)) {
-        throw new ToolInputError(`${date} is still to come: only what happened can be logged.`);
-    }
-    return date;
-};
-
 /**
  * log_water: glasses drunk on a day, added to those noted or as the day's total.
  * @param context - Who is asking
@@ -50,7 +41,7 @@ const pastDateArgument = (context: ToolContext, args: ToolArguments): ISODate =>
  * @returns The day's glasses
  */
 export const logWater = async (context: ToolContext, args: ToolArguments): Promise<unknown> => {
-    const date = pastDateArgument(context, args);
+    const date = pastDateArgument(args, context.now());
     if (isGiven(args, 'add') === isGiven(args, 'total')) throw new ToolInputError('Give either "add" or "total".');
     const added = isGiven(args, 'add') ? wholeNumber(args, 'add', { min: 1, max: MAX_GLASSES }) : null;
     const total = added === null ? wholeNumber(args, 'total', { min: 0, max: MAX_GLASSES }) : 0;
@@ -103,7 +94,7 @@ export const logCaffeine = async (context: ToolContext, args: ToolArguments): Pr
  * @returns The session and the glasses it adds to the water goal
  */
 export const logSauna = async (context: ToolContext, args: ToolArguments): Promise<unknown> => {
-    const date = pastDateArgument(context, args);
+    const date = pastDateArgument(args, context.now());
     const minutes = isGiven(args, 'minutes') ? wholeNumber(args, 'minutes', SAUNA_MINUTES) : null;
     const temperature = isGiven(args, 'temperature') ? wholeNumber(args, 'temperature', SAUNA_TEMPERATURE) : null;
     const settings = await loadCardSettings(context);
@@ -125,7 +116,7 @@ export const logSauna = async (context: ToolContext, args: ToolArguments): Promi
  * @returns The day's level, and the one it replaced
  */
 export const logStress = async (context: ToolContext, args: ToolArguments): Promise<unknown> => {
-    const date = pastDateArgument(context, args);
+    const date = pastDateArgument(args, context.now());
     const stressLevel = readStressLevel(args.level);
     if (stressLevel === null) throw new ToolInputError(`"level" must be ${STRESS_LEVELS.join(', ')}.`);
     let replaced: number | null = null;
@@ -143,7 +134,7 @@ export const logStress = async (context: ToolContext, args: ToolArguments): Prom
  * @returns The day's steps and cycling
  */
 export const logSteps = async (context: ToolContext, args: ToolArguments): Promise<unknown> => {
-    const date = pastDateArgument(context, args);
+    const date = pastDateArgument(args, context.now());
     const steps = isGiven(args, 'steps') ? wholeNumber(args, 'steps', { min: 0, max: MAX_STEPS }) : null;
     const cyclingMinutes = isGiven(args, 'cyclingMinutes') ? wholeNumber(args, 'cyclingMinutes', { min: 0, max: MAX_CYCLING_MINUTES }) : null;
     if (steps === null && cyclingMinutes === null) throw new ToolInputError('Give "steps", "cyclingMinutes", or both.');
@@ -168,7 +159,7 @@ export const logSteps = async (context: ToolContext, args: ToolArguments): Promi
  * @returns The night, and the typed one it replaced
  */
 export const logSleep = async (context: ToolContext, args: ToolArguments): Promise<unknown> => {
-    const date = pastDateArgument(context, args);
+    const date = pastDateArgument(args, context.now());
     const sleep = readNight({ asleep: args.asleep, awake: args.awake });
     if (!sleep) throw new ToolInputError('"asleep" and "awake" must be two different clock times written HH:MM, such as 23:10 and 06:50.');
     let replaced: unknown = null;
@@ -240,21 +231,37 @@ const deletionOf = (entry: typeof DELETABLE_ENTRIES[number], day: DailyData, dat
             if (!type && !hours) throw nothingLogged('activity', date);
             return { dayType: undefined, activityHours: undefined };
         }
+        case 'alcohol': {
+            const { drinks, isNoneNoted } = readAlcoholDay(day);
+            // Without an id it is the note that there was none.
+            if (id === null) {
+                if (!isNoneNoted) throw nothingLogged('day without alcohol', date);
+                return { alcoholNone: undefined };
+            }
+            const kept = drinks.filter(drink => drink.id !== id);
+            if (kept.length === drinks.length) throw nothingLogged(`drink with the id "${id}"`, date);
+            return { alcoholDrinks: kept.length > 0 ? kept : undefined };
+        }
+        case 'contacts':
+        case 'sunscreen':
+        case 'smoking':
+            if (readTick(day, entry) === null) throw nothingLogged(entry, date);
+            return { [TICK_FIELDS[entry]]: undefined };
     }
 };
 
 /**
  * delete_day_entry: takes one entry of a day back.
  * @param context - Who is asking
- * @param args - `date`, `entry`, and for caffeine its `id`
+ * @param args - `date`, `entry`, and for caffeine or a drink its `id`
  * @returns What was deleted
  */
 export const deleteDayEntry = async (context: ToolContext, args: ToolArguments): Promise<unknown> => {
     const date = dateArgument(args, 'date');
     const entry = DELETABLE_ENTRIES.find(name => name === args.entry);
     if (!entry) throw new ToolInputError(`"entry" must be ${DELETABLE_ENTRIES.join(', ')}. For water and steps log the right number instead.`);
-    if (entry !== 'caffeine' && isGiven(args, 'id')) throw new ToolInputError('"id" goes with caffeine only.');
-    const id = entry === 'caffeine' ? textArgument(args, 'id', MAX_ENTRY_ID_LENGTH) : null;
+    if (entry !== 'caffeine' && entry !== 'alcohol' && isGiven(args, 'id')) throw new ToolInputError('"id" goes with caffeine and alcohol only.');
+    const id = entry === 'caffeine' || (entry === 'alcohol' && isGiven(args, 'id')) ? textArgument(args, 'id', MAX_ENTRY_ID_LENGTH) : null;
     const { saunaWeekdays } = await loadCardSettings(context);
     await changeDay(context, date, day => deletionOf(entry, day, date, id, saunaWeekdays.includes(weekdayOf(date))));
     return { date, deleted: entry, ...(id === null ? {} : { id }) };

@@ -103,6 +103,9 @@ export const getDay = async (context: ToolContext, args: ToolArguments): Promise
     const planned = plan.days[0] ?? { meals: {}, total: { calories: 0, protein: 0 } };
     const meals = Object.entries(planned.meals).flatMap(([slot, entries]) => entries.map(meal => ({ slot, ...meal })));
     const cards = cardsForClaude(dayOn(date), date, settings, user);
+    // The sunscreen is on Start only in its months.
+    const isOnStart = (card: DayCard): boolean =>
+        settings.shown.has(card) && (card !== 'sunscreen' || settings.sunscreenMonths.includes(fromLocalISODate(date).getMonth() + 1));
     return {
         date,
         goalPhase: user.goalPhase,
@@ -121,7 +124,7 @@ export const getDay = async (context: ToolContext, args: ToolArguments): Promise
         ...(normalizeProfileSettings(user.profile?.settings).startCountsPlanned === true ? { startCountsPlannedAsEaten: true } : {}),
         meals: meals.map(meal => ({ slot: meal.slot, name: meal.oneOff ?? meal.dish ?? null, servings: meal.servingsEaten, eaten: meal.eaten, calories: meal.calories, protein: meal.protein })),
         training,
-        cards: Object.fromEntries(DAY_CARDS.filter(card => settings.shown.has(card)).map(card => [card, cards[card]])),
+        cards: Object.fromEntries(DAY_CARDS.filter(isOnStart).map(card => [card, cards[card]])),
     };
 };
 
@@ -164,7 +167,9 @@ export const getDayLog = async (context: ToolContext, args: ToolArguments): Prom
 const CARD_FIELDS = '`assumed` marks a goal that only counts as reached because the card is passive, nothing was logged or measured; water in glasses of 250 ml with the day\'s goal; caffeine in mg, each intake with its `id` and its time in UTC '
     + '(say it in the user\'s time zone); sauna in minutes and °C with the glasses it adds to the water goal; stress from 1 (relaxed) to 5 '
     + '(very stressful); steps with cycling in minutes, which counts towards the goal; activity as the kind of day and its 24 hours; '
-    + 'sleep under the day of waking up, with local clock times and minutes asleep';
+    + 'sleep under the day of waking up, with local clock times and minutes asleep; contacts (time with friends or family) and sunscreen as `done`; '
+    + 'alcohol in grams of pure alcohol with each drink\'s `id`; smoking as `smokeFree`; heart with the pulse asleep or at rest in beats per minute '
+    + 'and VO2max, measured and not to be changed here';
 
 /** The tools reading a day, in the order `tools/list` returns them. */
 export const DAY_READ_TOOLS: readonly Tool[] = [

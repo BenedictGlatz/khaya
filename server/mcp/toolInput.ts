@@ -3,6 +3,7 @@
  * error: the tool answers with `isError` and a sentence saying what is wrong,
  * so Claude can correct itself and call again.
  */
+import type { ISODate } from '@core/storage/types';
 import { fromLocalISODate, toLocalISODate } from '@core/utils/dates';
 import { MEAL_SLOT_ORDER, SUPPLEMENTS_SLOT } from '@core/constants';
 
@@ -116,4 +117,21 @@ export const objectListArgument = (args: ToolArguments, name: string, maxItems: 
         throw new ToolInputError(`"${name}" must be a list of at most ${maxItems} objects.`);
     }
     return value as ToolArguments[];
+};
+
+// The user's day can begin up to 14 hours before the server's.
+const EARLIEST_ZONE_MS = 14 * 60 * 60 * 1000;
+
+/**
+ * A day something can have happened on: not one that has begun nowhere yet.
+ * @param args - The tool's arguments
+ * @param now - The current time in milliseconds
+ * @returns The day
+ */
+export const pastDateArgument = (args: ToolArguments, now: number): ISODate => {
+    const date = dateArgument(args, 'date');
+    if (date > new Date(now + EARLIEST_ZONE_MS).toISOString().slice(0, 'YYYY-MM-DD'.length)) {
+        throw new ToolInputError(`${date} is still to come: only what happened can be logged.`);
+    }
+    return date;
 };
