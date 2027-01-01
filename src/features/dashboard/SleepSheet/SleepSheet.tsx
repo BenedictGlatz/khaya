@@ -12,8 +12,8 @@ import AutoSaveNote from '@shared/AutoSaveNote';
 import BottomSheet from '@shared/BottomSheet';
 import Button from '@shared/Button';
 import DayChips from '@shared/DayChips';
-import InputField from '@shared/InputField';
 import SheetHeader from '@shared/SheetHeader';
+import TimeField from '@shared/TimeField';
 import { useAutoSave } from '@shared/useAutoSave';
 import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
@@ -87,24 +87,20 @@ const SleepSheet = ({ visible, initialDate, sleep, onClose }: SleepSheetProps): 
                     onSelect={index => fill(sleep.dates[index] ?? date)}
                 />
                 <View style={styles.fields}>
-                    <InputField
+                    <TimeField
                         label={t('asleep')}
                         value={asleepText}
                         onChangeText={setAsleepText}
                         placeholder={health?.asleep}
-                        keyboardType="number-pad"
-                        selectTextOnFocus
                         error={errorOf(asleepText)}
                         style={styles.field}
                         testID="sleep-asleep"
                     />
-                    <InputField
+                    <TimeField
                         label={t('awake')}
                         value={awakeText}
                         onChangeText={setAwakeText}
                         placeholder={health?.awake}
-                        keyboardType="number-pad"
-                        selectTextOnFocus
                         error={errorOf(awakeText)}
                         style={styles.field}
                         testID="sleep-awake"

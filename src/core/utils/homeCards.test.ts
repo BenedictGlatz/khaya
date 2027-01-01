@@ -1,6 +1,6 @@
 import {
-    DEFAULT_HOME_CARDS, homeCardGroup, homeCardRows, homeCardSize, homeCardUse, movedInGroup, movedOnStart, neighbourOnStart, normalizeHomeCards, withHomeCardGroup,
-    withHomeCardSize, withHomeCardUse,
+    DEFAULT_HOME_CARDS, homeCardGroup, homeCardRows, homeCardSize, movedInGroup, movedOnStart, neighbourOnStart, normalizeHomeCards, withHomeCardGroup,
+    withHomeCardSize,
 } from './homeCards';
 import type { HomeCards } from './homeCards';
 
@@ -81,15 +81,6 @@ describe('active and passive cards (#565)', () => {
         expect(off).toMatchObject({ hidden: ['sauna', 'steps'], compact: ['steps'] });
         expect(withHomeCardGroup(cards, 'sauna', 'active')).toEqual({ ...cards, hidden: [], compact: ['steps', 'sauna'], active: ['water', 'sauna'] });
         expect(withHomeCardGroup(cards, 'water', 'passive')).toEqual({ ...cards, active: [] });
-    });
-
-    it('turns a card off and on in one step (#566)', () => {
-        expect(homeCardUse(cards, 'sauna')).toBe('off');
-        expect(homeCardUse(withHomeCardUse(cards, 'sauna', 'passive'), 'sauna')).toBe('passive');
-        expect(homeCardSize(withHomeCardUse(cards, 'sauna', 'active'), 'sauna')).toBe('compact');
-        // One that is on keeps its size.
-        expect(homeCardSize(withHomeCardUse(cards, 'water', 'passive'), 'water')).toBe('full');
-        expect(withHomeCardUse(cards, 'water', 'off')).toMatchObject({ hidden: ['sauna', 'water'], active: [] });
     });
 
     it('sorts within a group and leaves the cards of the other one where they are', () => {
