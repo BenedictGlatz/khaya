@@ -1,5 +1,5 @@
-import { useCallback, useRef, useState } from 'react';
-import { loadTreeRecords, plantSeed, waterTree } from '@core/storage';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { loadTreeRecords, onTreeChange, plantSeed, waterTree } from '@core/storage';
 import type { Tree, TreeSeed } from '@core/tree';
 import { cmFromPoints, treeOf } from '@core/tree';
 import { toLocalISODate } from '@core/utils/dates';
@@ -49,6 +49,8 @@ export const useTree = (): TreeData => {
     const loadShown = useCallback(() => { void load(); }, [load]);
     useLoadWhenShown(loadShown);
     useAppResume(loadShown);
+    // The points of the day come in while the page is open, as right after planting.
+    useEffect(() => onTreeChange(loadShown), [loadShown]);
 
     const plant = useCallback(async (seed: TreeSeed): Promise<boolean> => {
         const isStored = await plantSeed(seed, new Date());

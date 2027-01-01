@@ -1,15 +1,25 @@
-// Tells when something of a day was stored, so that the points of the day can follow (#564).
-const listeners = new Set<() => void>();
+// Tells when something was stored that others follow: the points follow the day (ADR 0086), Start and the tree's page follow the points.
 
-/**
- * Listens for changes of what the user did or noted: a card, a meal ticked off, a workout.
- * @param listener - Called after each change; it may come several times in a row
- * @returns Stops listening
- */
-export const onDayChange = (listener: () => void): (() => void) => {
-    listeners.add(listener);
-    return () => { listeners.delete(listener); };
+/** What can be listened to. */
+export interface ChangeEvent {
+    /** Calls back after each change, which may come several times in a row; returns what stops it. */
+    listen: (listener: () => void) => (() => void);
+    announce: () => void;
+}
+
+const changeEvent = (): ChangeEvent => {
+    const listeners = new Set<() => void>();
+    return {
+        listen: listener => {
+            listeners.add(listener);
+            return () => { listeners.delete(listener); };
+        },
+        announce: () => { listeners.forEach(listener => listener()); },
+    };
 };
 
-/** Says that something of a day was stored. */
-export const announceDayChange = (): void => { listeners.forEach(listener => listener()); };
+/** What the user did or noted: a card, a meal ticked off, a workout, a planted seed. */
+export const { listen: onDayChange, announce: announceDayChange } = changeEvent();
+
+/** The tree's points or its planting. */
+export const { listen: onTreeChange, announce: announceTreeChange } = changeEvent();

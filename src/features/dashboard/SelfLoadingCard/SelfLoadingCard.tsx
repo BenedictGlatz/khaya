@@ -8,16 +8,19 @@ import HeartCard, { HeartTile } from '@features/dashboard/HeartCard';
 import SleepCard, { SleepTile } from '@features/dashboard/SleepCard';
 import StepsCard, { StepsTile } from '@features/dashboard/StepsCard';
 import TickCard, { TickTile } from '@features/dashboard/TickCard';
+import TreeCard, { TreeTile } from '@features/dashboard/TreeCard';
 
 /** Props of {@link SelfLoadingCard}. */
 export interface SelfLoadingCardProps {
-    card: Extract<HomeCardKey, 'steps' | 'sleep' | 'heart' | 'alcohol'> | TickCardKey;
+    card: Extract<HomeCardKey, 'steps' | 'sleep' | 'heart' | 'alcohol' | 'tree'> | TickCardKey;
     today: ISODate;
     /** Whether the card ticks itself off (#565). */
     isPassive: boolean;
     /** Whether to draw the small tile instead of the card (#331). */
     isTile?: boolean;
     onOpenSettings: () => void;
+    /** Opens the tree's page. */
+    onOpenTree: () => void;
 }
 
 /**
@@ -25,7 +28,7 @@ export interface SelfLoadingCardProps {
  * @param props - Component props, see {@link SelfLoadingCardProps}
  * @returns The card or its tile
  */
-const SelfLoadingCard = ({ card, today, isPassive, isTile = false, onOpenSettings }: SelfLoadingCardProps): ReactElement => {
+const SelfLoadingCard = ({ card, today, isPassive, isTile = false, onOpenSettings, onOpenTree }: SelfLoadingCardProps): ReactElement => {
     switch (card) {
         case 'steps':
             return isTile ? <StepsTile today={today} isPassive={isPassive} /> : <StepsCard today={today} isPassive={isPassive} onOpenSettings={onOpenSettings} />;
@@ -35,6 +38,8 @@ const SelfLoadingCard = ({ card, today, isPassive, isTile = false, onOpenSetting
             return isTile ? <HeartTile today={today} /> : <HeartCard today={today} />;
         case 'alcohol':
             return isTile ? <AlcoholTile today={today} isPassive={isPassive} /> : <AlcoholCard today={today} isPassive={isPassive} onOpenSettings={onOpenSettings} />;
+        case 'tree':
+            return isTile ? <TreeTile onOpen={onOpenTree} /> : <TreeCard onOpen={onOpenTree} />;
         default: {
             const Shown = isTile ? TickTile : TickCard;
             return <Shown card={card} today={today} isPassive={isPassive} onOpenSettings={onOpenSettings} />;

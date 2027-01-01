@@ -4,6 +4,7 @@ import type { ReactElement } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { WEEKDAY_KEYS, fromLocalISODate } from '@core/utils/dates';
 import type { AlcoholState } from '@features/dashboard/useAlcohol';
+import { useTreeOnStart } from '@features/dashboard/useTreeOnStart';
 import { useTranslations } from '@i18n/useTranslations';
 import CheckCircle from '@shared/CheckCircle';
 import IconButton from '@shared/IconButton';
@@ -38,6 +39,15 @@ const AlcoholDay = ({ alcohol }: AlcoholDayProps): ReactElement => {
     const { state, week, count, grams, risk } = alcohol;
     const status = { open: t('common:stillOpen'), done: t('noted'), assumed: t('assumed'), missed: null }[state];
     const isRisky = risk === 'moderate' || risk === 'high';
+
+    const hasTree = Boolean(useTreeOnStart()?.planting);
+    // Only when alcohol changes something, or would have: a day without any counts in full whatever the week was.
+    const treeText = (): string | null => {
+        if (!hasTree || !isRisky && alcohol.dayShare === 1) return null;
+        if (alcohol.dayShare === 1) return t('treeFull');
+        return t(alcohol.dayShare > 0 ? 'treeHalf' : 'treeNone');
+    };
+    const forTree = treeText();
 
     return (
         <View style={styles.content}>
@@ -84,6 +94,7 @@ const AlcoholDay = ({ alcohol }: AlcoholDayProps): ReactElement => {
                     })}
                 </View>
                 <Text style={[styles.note, isRisky ? styles.risky : null]} testID="alcohol-risk">{t(risk)}</Text>
+                {forTree ? <Text style={styles.note} testID="alcohol-tree">{forTree}</Text> : null}
             </View>
         </View>
     );

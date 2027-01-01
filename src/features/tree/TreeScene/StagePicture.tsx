@@ -1,6 +1,7 @@
 import React from 'react';
 import type { ReactElement } from 'react';
 import { Animated, Image, StyleSheet, View } from 'react-native';
+import { Asset } from 'expo-asset';
 import { SvgXml } from 'react-native-svg';
 import type { DrawingLayer, LayerName } from '../data/treeData.types';
 import type { LoadedTree } from '../data/loadTree';
@@ -69,8 +70,9 @@ const heightPerWidth = (drawing: string): number => {
 };
 
 const pictureRatio = (picture: number): number => {
-    const source = Image.resolveAssetSource(picture);
-    return source?.width ? source.height / source.width : 1;
+    // Not Image.resolveAssetSource, which the web does not have.
+    const { width, height } = Asset.fromModule(picture);
+    return width && height ? height / width : 1;
 };
 
 const styles = StyleSheet.create({
