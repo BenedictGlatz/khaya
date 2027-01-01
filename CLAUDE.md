@@ -103,7 +103,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **2804 tests across 428 suites, all passing.** A drop in that count means a test file
+Test baseline: **2804 tests across 427 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -225,7 +225,7 @@ src/
   shared/       Button/ InputField/ ConfirmModal/ DatePickerModal/ BottomNav/ BottomBarSpace/ BarButton/ TopFade/ pageTint/
                 HapticSwitch/ HapticPressOverlay/ HapticTap/ HapticDrag/ SearchField/ SelectionBar/ SelectionCheckbox/
                 SectionHeader/ ScreenHeader/ Card/ IconButton/ Tag/ ProgressBar/ MacroBars/
-                SegmentedControl/ CheckCircle/ FloatingAddButton/ SelectableRow/ SheetHeader/ Dialog/
+                SegmentedControl/ CheckCircle/ SelectableRow/ SheetHeader/ Dialog/
                 MealArt/ DishImage/ DishAvatar/ AlertHost/ StartupOverlay/ BackButton/ MacroLine/ FormSection/ ArcGauge/ Chameleon/ ChameleonBadge/ DayChips/ Stepper/ EmptyState/ FilterChips/ MacroShareBar/ SheetEntry/ BottomSheet/ PageSheet/ FadeFooter/ SwipePages/
                 useLoadWhenShown/ useSelection/ useGoalProfile/ useUsualMeals/
                 SettingHint/ StudyNote/ Toggle/ ActivityHourRows/ useSettingInfo/
@@ -368,7 +368,7 @@ Pages are built from the redesign's shared parts, not restyled by hand: `ScreenH
 on the right as `IconButton`s), `SectionHeader` (a section's name and its link), `Card` (a section;
 `compact` for a list row), `Tag`, `ProgressBar`, `MacroBars`, `SegmentedControl` (`onAccent` on a surface in the accent), `CheckCircle` (the
 round tick; without `onToggle` it only shows the state, for a row that takes the tap itself), `Button`
-(`compact`, with an `icon`), `FloatingAddButton`, `SelectableRow` (a list row that opens on a tap and is
+(`compact`, with an `icon`), `SelectableRow` (a list row that opens on a tap and is
 chosen on a long press, as the dishes and ingredients), `SearchField`, `InputField`, `Toggle` (an on/off switch that ticks), `BackButton` (the round back arrow before a page's title), `MacroLine` (macros as coloured letters and grams), `FormSection` (a form's group of fields: a small capitalised heading over a card), `SheetHeader` (the
 title, a subtitle and round close button of a sheet), `BottomSheet` (a sheet sliding up from the bottom; a swipe down on its grip or header closes it; `isTall` for one with steps of its own), `FadeFooter` (the buttons at a sheet's lower edge over a fade), `SheetEntry` (one choice in a sheet that asks what to do: icon on the accent, title, a line), `PageSheet` (a form sliding up over the whole screen, closed the same way), `Dialog` (every small dialog in the middle of the screen),
 `SettingHint` (an explanation in the settings, gone when the user switches hints off; results, states and warnings are plain `Text`s), `StudyNote` (what studies say about a setting, off by default; its sources are in `studies.ts`, and only figures read in the source go in),

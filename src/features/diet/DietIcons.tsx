@@ -66,3 +66,17 @@ export const LoadIcon = ({ color, size = 22 }: DietIconProps): ReactElement => (
     </Svg>
 );
 
+
+/**
+ * An apple, for a snack.
+ * @param props - Component props, see {@link DietIconProps}
+ * @returns The icon
+ */
+export const AppleIcon = ({ color, size = 22 }: DietIconProps): ReactElement => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+        <Path
+            d="M12 7.6C10.6 6.6 9 6.3 7.7 6.8 5.3 7.7 4.2 10.4 4.8 13.6 5.5 17.3 7.8 20.6 10.1 20.6 10.9 20.6 11.3 20.2 12 20.2S13.1 20.6 13.9 20.6C16.2 20.6 18.5 17.3 19.2 13.6 19.8 10.4 18.7 7.7 16.3 6.8 15 6.3 13.4 6.6 12 7.6ZM12 7.6C12 5.4 13.1 3.6 15 3"
+            stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"
+        />
+    </Svg>
+);

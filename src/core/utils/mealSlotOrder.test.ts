@@ -51,6 +51,12 @@ describe('slot order', () => {
         expect(addSnackSlot(['breakfast', 'snack2', 'lunch', 'dinner'])).toEqual(['breakfast', 'snack2', 'lunch', 'dinner', 'snack3']);
     });
 
+    it('adds a snack after any main meal, behind the snacks already there', () => {
+        const order = ['breakfast', 'snack1', 'lunch', 'dinner', 'supplements'];
+        expect(addSnackSlot(order, 'breakfast')).toEqual(['breakfast', 'snack1', 'snack2', 'lunch', 'dinner', 'supplements']);
+        expect(addSnackSlot(order, 'lunch')).toEqual(['breakfast', 'snack1', 'lunch', 'snack2', 'dinner', 'supplements']);
+    });
+
     it('moves a slot to another place', () => {
         const order = ['breakfast', 'lunch', 'dinner', 'snack1'];
         expect(moveSlot(order, 3, 1)).toEqual(['breakfast', 'snack1', 'lunch', 'dinner']);

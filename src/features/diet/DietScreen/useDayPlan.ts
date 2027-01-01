@@ -43,8 +43,8 @@ export interface DayPlan {
     setFreshlyCooked: (meal: MealPlanEntry, freshlyCooked: boolean) => Promise<void>;
     /** Plans a meal without a dish in a slot. */
     addOneOff: (slot: MealSlot, meal: OneOffMeal) => Promise<void>;
-    /** Adds a snack slot at the end of each given day: the shown one, or a whole week (#367). */
-    addSnack: (dates: readonly ISODate[]) => Promise<void>;
+    /** Adds a snack slot after a main meal of each given day: the shown one, or a whole week (#367). */
+    addSnack: (dates: readonly ISODate[], after: MealSlot) => Promise<void>;
     /** Moves a slot to another place in the day's order. */
     moveSlot: (fromIndex: number, toIndex: number) => void;
     /** Removes a snack slot and every meal in it. */
@@ -156,15 +156,15 @@ export const useDayPlan = (date: ISODate): DayPlan => {
         await reload();
     };
 
-    const addSnack = async (dates: readonly ISODate[]): Promise<void> => {
+    const addSnack = async (dates: readonly ISODate[], after: MealSlot): Promise<void> => {
         for (const day of dates) {
             // The shown day changes on the screen at once.
             if (day === date) {
-                storeSlotOrder(addSnackSlot(slotOrder));
+                storeSlotOrder(addSnackSlot(slotOrder, after));
                 continue;
             }
             const [dayPlan, storedSlots] = await Promise.all([getMealPlanForDate(day), loadDynamicSlots(day)]);
-            await saveDynamicSlots(day, addSnackSlot(slotOrderForDay(storedSlots, dayPlan)));
+            await saveDynamicSlots(day, addSnackSlot(slotOrderForDay(storedSlots, dayPlan), after));
         }
     };
 
