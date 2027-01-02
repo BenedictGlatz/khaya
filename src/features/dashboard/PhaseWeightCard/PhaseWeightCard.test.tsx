@@ -139,6 +139,13 @@ describe('the phase on the card', () => {
         expect(getByText('PhaseWeightCard:selectStartDate')).toBeTruthy();
     });
 
+    it('leads from the phase to planning further ones (#635)', () => {
+        const { getByTestId } = renderCard();
+        fireEvent.press(getByTestId('phase-selector'));
+        fireEvent.press(getByTestId('phase-sheet-plan'));
+        expect(getByTestId('planned-append')).toBeTruthy();
+    });
+
     it('opens the planning sheet, and comes back to it from the end date', () => {
         const { getByTestId, onEndDateChange, onPlannedPhasesChange } = renderCard();
         fireEvent.press(getByTestId('phase-plan'));

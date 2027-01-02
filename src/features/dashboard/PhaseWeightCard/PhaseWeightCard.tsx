@@ -202,6 +202,7 @@ const PhaseWeightCard = ({
                 endText={formatDayMonthYear(range.end)}
                 onPickStart={() => setOpenDialog('start')}
                 onPickEnd={() => setOpenDialog('end')}
+                onPlan={() => setOpenDialog('plan')}
             />
             <PhaseSwitchDialog
                 phase={phase}

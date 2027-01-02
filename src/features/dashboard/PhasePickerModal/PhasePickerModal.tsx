@@ -9,6 +9,7 @@ import { FIELD_RADIUS, LIST_ITEM_RADIUS, PAGE_PADDING, SMALL_EDGE_WIDTH } from '
 import type { GoalPhase } from '@core/calculations';
 import { useTranslations } from '@i18n/useTranslations';
 import BottomSheet from '@shared/BottomSheet';
+import Button from '@shared/Button';
 import SheetHeader from '@shared/SheetHeader';
 import CheckCircle from '@shared/CheckCircle';
 import { PhaseIcon } from '@features/dashboard/DashboardIcons';
@@ -38,17 +39,19 @@ export interface PhasePickerModalProps {
     /** Called from the date tiles, to open the date pickers. */
     onPickStart: () => void;
     onPickEnd: () => void;
+    /** Goes on to the sheet that plans further phases (#635). */
+    onPlan: () => void;
 }
 
 /**
  * The sheet that chooses the goal phase (#243): each phase with its sign, what it does and the
  * daily target it gives, the current one ticked; below, the phase's start and end, each a tile
- * that opens its date picker.
+ * that opens its date picker, and a button that leads to the phases after it.
  * @param props - Component props, see {@link PhasePickerModalProps}
  * @returns The sheet
  */
 const PhasePickerModal = ({
-    visible, options, selected, onSelect, onClose, startText, endText, onPickStart, onPickEnd,
+    visible, options, selected, onSelect, onClose, startText, endText, onPickStart, onPickEnd, onPlan,
 }: PhasePickerModalProps): ReactElement => {
     const { colors } = useTheme();
     const { t, language } = useTranslations(strings);
@@ -111,6 +114,10 @@ const PhasePickerModal = ({
                     </Pressable>
                 </View>
             </ScrollView>
+            {/* Below the list, so that it is in view on a small phone too. */}
+            <View style={styles.footer}>
+                <Button title={t('planMore')} variant="outline" onPress={onPlan} testID="phase-sheet-plan" />
+            </View>
         </BottomSheet>
     );
 };
@@ -118,10 +125,15 @@ const PhasePickerModal = ({
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     scroll: {
         flexGrow: 0,
+        flexShrink: 1,
     },
     body: {
         paddingHorizontal: PAGE_PADDING,
         gap: 12,
+    },
+    footer: {
+        paddingHorizontal: PAGE_PADDING,
+        paddingTop: 16,
     },
     option: {
         flexDirection: 'row',
