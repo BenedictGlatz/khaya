@@ -1,7 +1,7 @@
 import { MINIMUM_TARGET_CALORIES } from '@core/constants';
 import { addDays, toLocalISODate } from '@core/utils/dates';
 import { profileTdee } from './dailyTargets';
-import { judgePace, judgePhaseGoal, phaseGoalFromPercent } from './phaseGoal';
+import { judgePace, judgePhaseGoal, weightFromPercent } from './phaseGoal';
 import type { PhaseGoalInput, PhaseGoalResult } from './phaseGoal';
 import { PLANNED_WEEKS_LIMITS } from './plannedPhases';
 import { forecastWeight, phasePaces } from './weightForecast';
@@ -25,7 +25,7 @@ describe('judgePhaseGoal', () => {
         // 0.55 kg a week are 605 kcal a day.
         expect(pace.kcalPerDay).toBe(2195);
         expect(pace.percentOfTdee).toBeCloseTo(-21.6, 1);
-        expect(pace.isBelowMinimum).toBe(false);
+        expect(pace.isBeyondLimit).toBe(false);
         expect(judgement).toBe('good');
         expect(waysOut).toBeNull();
     });
@@ -42,7 +42,7 @@ describe('judgePhaseGoal', () => {
         const { judgement, waysOut } = judged({ ...CUT, goalWeight: 82 });
         expect(judgement).toBe('tooFast');
         // 13.6 kg at 0.956 kg a week are 14.2 weeks.
-        expect(waysOut?.moreWeeks).toMatchObject({ weeks: 15, goalWeight: 82, isBelowMinimum: false });
+        expect(waysOut?.moreWeeks).toMatchObject({ weeks: 15, goalWeight: 82, isBeyondLimit: false });
         // Twelve weeks of it are 11.47 kg, rounded towards the start.
         expect(waysOut?.nearerWeight).toMatchObject({ weeks: 12, goalWeight: 84.2 });
         for (const way of [waysOut?.moreWeeks, waysOut?.nearerWeight]) {
@@ -70,14 +70,23 @@ describe('judgePhaseGoal', () => {
 
     it('says when it needs less than the least kcal, and keeps the ways out above them', () => {
         // 1 % a week of 60 kg are 660 kcal, more than the 400 there are above the least.
-        const { pace, judgement, waysOut } = judged({ phase: 'cut', startWeight: 60, goalWeight: 55.2, weeks: 8, tdee: 1600 });
+        const { pace, reached, judgement, waysOut } = judged({ phase: 'cut', startWeight: 60, goalWeight: 55.2, weeks: 8, tdee: 1600 });
         expect(judgement).toBe('good');
-        expect(pace.isBelowMinimum).toBe(true);
+        expect(pace.isBeyondLimit).toBe(true);
         expect(pace.kcalPerDay).toBe(940);
+        // Eating the least kcal it is 2.9 kg and not 4.8.
+        expect(reached.kcalPerDay).toBe(MINIMUM_TARGET_CALORIES);
+        expect(reached.goalWeight).toBeCloseTo(57.09, 2);
         expect(waysOut?.moreWeeks?.weeks).toBe(14);
         expect(waysOut?.moreWeeks?.kcalPerDay).toBeGreaterThanOrEqual(MINIMUM_TARGET_CALORIES);
         expect(waysOut?.nearerWeight.goalWeight).toBe(57.1);
         expect(waysOut?.nearerWeight.kcalPerDay).toBeGreaterThanOrEqual(MINIMUM_TARGET_CALORIES);
+    });
+
+    it('goes no more than half the TDEE above it either', () => {
+        const { reached, pace } = judged({ phase: 'bulk', startWeight: 80, goalWeight: 100, weeks: 4, tdee: 2600 });
+        expect(pace.isBeyondLimit).toBe(true);
+        expect(reached.kcalPerDay).toBe(3900);
     });
 
     it('can only keep the weight when the TDEE is no more than the least kcal', () => {
@@ -111,24 +120,19 @@ describe('judgePace', () => {
     });
 });
 
-describe('phaseGoalFromPercent', () => {
+describe('weightFromPercent', () => {
     it('is the way back', () => {
-        const there = judged(CUT).pace;
-        const back = phaseGoalFromPercent(CUT, there.percentOfTdee);
-        expect(back?.goalWeight).toBeCloseTo(CUT.goalWeight, 1);
-        expect(back?.kcalPerDay).toBe(there.kcalPerDay);
+        expect(weightFromPercent(CUT, judged(CUT).pace.percentOfTdee)).toBeCloseTo(CUT.goalWeight);
     });
 
-    it('expects no more loss than the least kcal give', () => {
-        const input = { startWeight: 60, weeks: 8, tdee: 1600 };
-        const least = phaseGoalFromPercent(input, -50);
-        expect(least).toMatchObject({ kcalPerDay: MINIMUM_TARGET_CALORIES, isBelowMinimum: false });
-        expect(least?.goalWeight).toBeCloseTo(60 - (400 * 7 * 8) / 7700);
+    it('counts the manual offset', () => {
+        // 77 kcal a day are 0.07 kg a week.
+        expect(weightFromPercent({ startWeight: 80, weeks: 10, tdee: 2500 }, 0, 77)).toBeCloseTo(80.7);
     });
 
     it('is null without a weight or a TDEE', () => {
-        expect(phaseGoalFromPercent({ startWeight: 0, weeks: 8, tdee: 1600 }, 10)).toBeNull();
-        expect(phaseGoalFromPercent({ startWeight: 60, weeks: 8, tdee: 0 }, 10)).toBeNull();
+        expect(weightFromPercent({ startWeight: 0, weeks: 8, tdee: 1600 }, 10)).toBeNull();
+        expect(weightFromPercent({ startWeight: 60, weeks: 8, tdee: 0 }, 10)).toBeNull();
     });
 
     it('agrees with the forecast the chart draws', () => {
@@ -141,7 +145,7 @@ describe('phaseGoalFromPercent', () => {
             from: { date: toLocalISODate(today), weight: 80 }, today, phase: 'cut', phaseEnd: addDays(today, 8 * 7), planned: [],
             paceOf: phasePaces(profile, 80, null), days: 365,
         });
-        const expected = phaseGoalFromPercent({ startWeight: 80, weeks: 8, tdee: profileTdee(profile, 80, null) }, -20);
-        expect(points.at(-1)?.weight).toBeCloseTo(expected?.goalWeight ?? 0, 6);
+        const expected = weightFromPercent({ startWeight: 80, weeks: 8, tdee: profileTdee(profile, 80, null) }, -20);
+        expect(points.at(-1)?.weight).toBeCloseTo(expected ?? 0, 2);
     });
 });

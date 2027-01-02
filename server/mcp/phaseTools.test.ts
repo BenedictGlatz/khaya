@@ -10,6 +10,7 @@ import { ensureSchema } from '../schema';
 import { pushRecords } from '../sync';
 import type { SyncRecordIn } from '../sync';
 import { phaseDateToStore, setPhase } from './phaseTools';
+import { getTargets } from './targetTools';
 import { ToolInputError } from './toolInput';
 import { DATA_KEYS, WHOLE_ENTRY, readParts } from './userRecords';
 import type { ToolContext } from './userRecords';
@@ -89,5 +90,40 @@ describe('set_phase with phases planned ahead (#333)', () => {
         await pushRecords(context.db, ME, [{ ...stored(DATA_KEYS.profile, WHOLE_ENTRY, planned), updatedAt: 2000 }]);
         expect(await setPhase(context, { phase: 'cut' })).toMatchObject({ start: '2026-12-16', end: '2026-12-29' });
         expect(await storedSettings()).toMatchObject({ goalPhase: 'cut', plannedPhases: [{ phase: 'bulk', weeks: 8 }] });
+    });
+});
+
+describe('set_phase with a goal of its own (#611)', () => {
+    it('gives a phase a goal weight, and says what it means', async () => {
+        const answer = await setPhase(context, { phase: 'cut', end: '2027-03-10', goalWeight: 76 });
+        // 5 kg in 84 days from 81 kg: 0.42 kg a week.
+        expect(answer).toMatchObject({ phaseGoal: { goalWeight: 76, kgPerWeek: -0.42, pace: 'good', expectedEndWeight: 76, setOn: '2026-12-16' } });
+        expect(await storedSettings()).toMatchObject({ phaseGoal: { phase: 'cut', goal: { kind: 'weight', weight: 76 }, from: { date: '2026-12-16', weight: 81 } } });
+        expect(await getTargets(context)).toMatchObject({ goalPhase: 'cut', calories: (answer as { dailyCaloriesAfter: number }).dailyCaloriesAfter, phaseGoal: { goalWeight: 76 } });
+        // The running phase again, with other calories, and back.
+        expect(await setPhase(context, { phase: 'cut', goalPercent: -30 })).toMatchObject({ phaseGoal: { percentOfTdee: -30 } });
+        const reset = await setPhase(context, { phase: 'cut', resetGoal: true });
+        expect(reset).not.toHaveProperty('phaseGoal');
+        expect(reset).toMatchObject({ dailyCaloriesAfter: caloriesIn('cut') });
+    });
+
+    it('takes the goal of the phase planned next along', async () => {
+        const plannedPhases = [{ phase: 'bulk', weeks: 20, goal: { kind: 'weight', weight: 85 } }];
+        await pushRecords(context.db, ME, [{ ...stored(DATA_KEYS.profile, WHOLE_ENTRY, { ...profile, settings: { ...profile.settings, plannedPhases } }), updatedAt: 2000 }]);
+        expect(await setPhase(context, { phase: 'bulk' })).toMatchObject({ phaseGoal: { goalWeight: 85 } });
+    });
+
+    it('heads for the goal weight anew when the end moves', async () => {
+        await setPhase(context, { phase: 'cut', end: '2027-03-10', goalWeight: 76 });
+        expect(await setPhase(context, { phase: 'cut', end: '2027-06-02' })).toMatchObject({ phaseGoal: { goalWeight: 76, kgPerWeek: -0.21, pace: 'gentle' } });
+    });
+
+    it('refuses a goal that makes no sense', async () => {
+        const refused = (args: object, message: string) => expect(setPhase(context, args as Parameters<typeof setPhase>[1])).rejects.toThrow(message);
+        await refused({ phase: 'maintenance', goalWeight: 80 }, 'no goal of its own');
+        await refused({ phase: 'cut', goalWeight: 85 }, 'cannot end at 85 kg');
+        await refused({ phase: 'cut', goalWeight: 76, goalPercent: -20 }, 'only one');
+        await refused({ phase: 'cut', goalPercent: 20 }, 'goalPercent');
+        await refused({ phase: 'cut', end: '2026-12-16', goalWeight: 76 }, 'after today');
     });
 });

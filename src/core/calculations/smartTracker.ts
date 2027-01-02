@@ -283,6 +283,11 @@ export interface TrackerInput {
     weightKg: number;
     /** The phase's refeed days (#446), on which no change is expected. */
     refeedDays?: readonly ISODate[];
+    /**
+     * The pace of the phase's own goal (#611), in place of the one set for the phase, and the day it was set: weigh-ins
+     * from before it belong to another target and say nothing about this one.
+     */
+    goal?: { kgPerWeek: number; since: ISODate } | null;
 }
 
 // Whether a date lies less than the tracker's interval before today.
@@ -309,7 +314,8 @@ const averageStressOfWeek = (stress: Partial<Record<ISODate, StressLevel>>, toda
  * @returns The suggestion
  */
 export const suggestTrackerChange = (input: TrackerInput): TrackerSuggestion => {
-    const { tracker, phase, history, stress, today, weightKg, refeedDays = [] } = input;
+    const { tracker, phase, stress, today, weightKg, refeedDays = [], goal = null } = input;
+    const history = goal ? Object.fromEntries(Object.entries(input.history).filter(([date]) => date >= goal.since)) : input.history;
     if (tracker.mode === 'off' || !(weightKg > 0)) return { kind: 'none' };
     const current = tracker.adjustment?.phase === phase ? tracker.adjustment : null;
     if (withinInterval(current?.changedOn ?? null, today) || withinInterval(tracker.dismissedOn, today)) return { kind: 'none' };
@@ -318,7 +324,7 @@ export const suggestTrackerChange = (input: TrackerInput): TrackerSuggestion => 
     if (actualKgPerWeek === null) return { kind: 'none' };
     const daysAgo = (days: number): ISODate => toLocalISODate(addDays(fromLocalISODate(today), -days));
     const refeedShare = countRefeedDays(refeedDays, daysAgo(TREND_WINDOW_DAYS - 1), today) / (TREND_WINDOW_DAYS - 1);
-    const expectedKgPerWeek = rateKgPerWeek(tracker.rates[phase], weightKg) * (1 - refeedShare);
+    const expectedKgPerWeek = (goal?.kgPerWeek ?? rateKgPerWeek(tracker.rates[phase], weightKg)) * (1 - refeedShare);
 
     const wanted = kcalPerDayFor(expectedKgPerWeek - actualKgPerWeek);
     if (Math.abs(wanted) < MIN_TRACKER_STEP) return { kind: 'none' };

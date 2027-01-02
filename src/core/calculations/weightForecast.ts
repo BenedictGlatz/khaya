@@ -3,11 +3,13 @@
  * a line at the pace of the current phase, placed among the weigh-ins, which
  * goes on through the phases planned after it, each at its own pace.
  */
-import { calculateTargetCalories, normalizeProfileSettings } from './calculations';
+import { normalizeProfileSettings } from './calculations';
 import type { GoalPhase } from './calculations';
 import type { AverageDay } from './activityWeek';
 import { profileTdee } from './dailyTargets';
 import { kgPerWeekFor, normalizeSmartTracker, rateKgPerWeek } from './smartTracker';
+import { paceOfGoal, phaseTargetCalories } from './ownGoal';
+import type { OwnPace, PhaseGoal } from './ownGoal';
 import { countRefeedDays } from './refeed';
 import type { DatedPhase } from './plannedPhases';
 import { MINIMUM_TARGET_CALORIES } from '@core/constants';
@@ -18,13 +20,14 @@ const DAYS_PER_WEEK = 7;
 /** How far a phase without an end ahead of it is drawn: twelve weeks. */
 export const OPEN_FORECAST_DAYS = 84;
 
-/** A phase's pace at a body weight, in kg per week; null when it cannot be worked out. */
-export type PaceOf = (phase: GoalPhase, weightKg: number) => number | null;
+/** A phase's pace at a body weight, in kg per week, with its own goal (#611) if it has one; null when it cannot be worked out. */
+export type PaceOf = (phase: GoalPhase, weightKg: number, own?: OwnPace | null) => number | null;
 
 /**
  * The pace to expect in each phase. With the smart target on it is the pace
  * set for the phase, but no faster down than eating the least kcal allows;
- * with it off, what the phase's calorie target is above or below the TDEE.
+ * with it off, what the phase's calorie target is above or below the TDEE. A phase
+ * with a goal of its own goes by that either way (ADR 0092).
  * @param profile - The stored profile, or null before setup
  * @param weight - Current body weight in kg, or null when unknown
  * @param bodyFat - The current body fat in %, or null when it is not known
@@ -37,10 +40,10 @@ export const phasePaces = (profile: UserProfile | null, weight: number | null, b
     const tdee = profileTdee(profile, weight, bodyFat, average);
     const kgPerWeekAt = (calories: number): number => kgPerWeekFor(calories - tdee);
 
-    return (phase, weightKg) => {
-        if (tracker.mode === 'off') {
+    return (phase, weightKg, own = null) => {
+        if (tracker.mode === 'off' || own) {
             if (tdee <= 0) return null;
-            return kgPerWeekAt(calculateTargetCalories(tdee, phase, profile?.kcalAdjustment ?? 0, settings.phasePercents));
+            return kgPerWeekAt(phaseTargetCalories({ tdee, phase, phasePercents: settings.phasePercents, own, manualOffset: profile?.kcalAdjustment ?? 0 }));
         }
         const aimed = rateKgPerWeek(tracker.rates[phase], weightKg);
         const fastestLoss = tdee > 0 ? Math.min(0, kgPerWeekAt(MINIMUM_TARGET_CALORIES)) : -Infinity;
@@ -65,6 +68,8 @@ export interface ForecastInput {
     phase: GoalPhase;
     /** The last day of the current phase. */
     phaseEnd: Date;
+    /** What the current phase's own goal asks for (#611), if it has one. */
+    own?: OwnPace | null;
     /** The phases after it, with their days. */
     planned: readonly DatedPhase[];
     paceOf: PaceOf;
@@ -81,13 +86,14 @@ export interface ForecastInput {
  * @param input - The start, the phases and their pace
  * @returns The points, starting with the start itself; empty when there is nothing to forecast
  */
-export const forecastWeight = ({ from, today, phase, phaseEnd, planned, paceOf, days, refeedDays = [] }: ForecastInput): ForecastPoint[] => {
+export const forecastWeight = ({ from, today, phase, phaseEnd, own = null, planned, paceOf, days, refeedDays = [] }: ForecastInput): ForecastPoint[] => {
     const todayKey = toLocalISODate(today);
     // The phases as last days. An overrun phase gives way to the plan today, or goes on for a while.
-    const phases = planned.map(entry => ({ phase: entry.phase, end: toLocalISODate(entry.end) }));
+    const phases: { phase: GoalPhase; end: ISODate; own?: OwnPace | null; goal?: PhaseGoal }[] =
+        planned.map(entry => ({ phase: entry.phase, end: toLocalISODate(entry.end), goal: entry.goal }));
     const phaseIsOver = toLocalISODate(phaseEnd) < todayKey;
-    if (!phaseIsOver) phases.unshift({ phase, end: toLocalISODate(phaseEnd) });
-    else if (phases.length === 0) phases.push({ phase, end: toLocalISODate(addDays(today, OPEN_FORECAST_DAYS)) });
+    if (!phaseIsOver) phases.unshift({ phase, end: toLocalISODate(phaseEnd), own });
+    else if (phases.length === 0) phases.push({ phase, end: toLocalISODate(addDays(today, OPEN_FORECAST_DAYS)), own });
 
     const horizon = toLocalISODate(addDays(today, days));
     const points: ForecastPoint[] = [{ ...from, phaseEnd: false }];
@@ -99,7 +105,11 @@ export const forecastWeight = ({ from, today, phase, phaseEnd, planned, paceOf, 
         while (index < phases.length && date > (phases[index]?.end ?? '')) index += 1;
         const current = phases[index];
         if (!current || date > horizon) break;
-        const pace = paceOf(current.phase, weight);
+        // A planned phase heads for its goal from the weight it begins at.
+        if (current.own === undefined) {
+            current.own = current.goal ? paceOfGoal(current.goal, weight, daysBetween(fromLocalISODate(previousDate), fromLocalISODate(current.end))) : null;
+        }
+        const pace = paceOf(current.phase, weight, current.own);
         if (pace === null) return [];
         // The scale shows in the morning what the day before did.
         if (!refeedDays.includes(previousDate)) weight += pace / DAYS_PER_WEEK;
@@ -151,7 +161,7 @@ const median = (values: readonly number[]): number => {
  * @returns The points, oldest first; empty without weigh-ins or a pace
  */
 export const weightPlanLine = ({ weighIns, phaseStart, chartStart, ...ahead }: PlanLineInput): ForecastPoint[] => {
-    const { today, phase, paceOf, refeedDays = [] } = ahead;
+    const { today, phase, paceOf, own = null, refeedDays = [] } = ahead;
     const todayKey = toLocalISODate(today);
     const phaseStartKey = phaseStart ? toLocalISODate(phaseStart) : chartStart;
     const start = [phaseStartKey, todayKey].sort()[0] ?? todayKey;
@@ -162,7 +172,7 @@ export const weightPlanLine = ({ weighIns, phaseStart, chartStart, ...ahead }: P
     const anchors = ofPhase.length >= MIN_ANCHOR_WEIGH_INS ? ofPhase : latest.slice(0, BORROWED_WEIGH_INS);
     if (anchors.length === 0) return [];
 
-    const pace = paceOf(phase, median(anchors.map(entry => entry.weight)));
+    const pace = paceOf(phase, median(anchors.map(entry => entry.weight)), own);
     if (pace === null) return [];
     // What the plan has changed between a day and today; before the phase it changed nothing.
     const changeUntilToday = (date: ISODate): number => {

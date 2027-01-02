@@ -7,13 +7,14 @@
  * every tool that changes a day's meals, so it can fix a day before it says
  * the plan is done.
  */
-import { activeActivityWeek, calculateAge, checkDayAgainstTargets, dailyTargets, normalizeProfileSettings, readActivityHours, readDayTargets, readDayType, sugarFibreTargets } from '@core/calculations';
+import { activeActivityWeek, calculateAge, checkDayAgainstTargets, dailyTargets, normalizeProfileSettings, profileTdee, readActivityHours, readDayTargets, readDayType, sugarFibreTargets } from '@core/calculations';
 import type { DailyTargets, DayTargetCheck, DayType, GoalPhase } from '@core/calculations';
 import { PLAN_CALORIE_TOLERANCE } from '@core/constants';
 import type { RhythmDays } from '@core/training';
 import type { ISODate, UserProfile } from '@core/storage/types';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
 import { mealPrepsIn } from './mealPrepTools';
+import { phaseGoalForClaude } from './phaseTools';
 import { refeedForClaude } from './refeedTools';
 import { MAX_PLAN_DAYS, getWeekPlan, currentBody } from './readTools';
 import { dateArgument, numberArgument } from './toolInput';
@@ -121,6 +122,7 @@ export const getTargets = async (context: ToolContext): Promise<unknown> => {
         ...(byDate ? { byDate } : {}),
         ...(byWeekday ? { byWeekday } : {}),
         ...(refeed ? { refeed } : {}),
+        ...(profile ? phaseGoalForClaude(profile, profileTdee(profile, weight, bodyFat, rhythm?.average)) : {}),
         calorieTolerance: PLAN_CALORIE_TOLERANCE,
         plannerCalorieTolerance,
         weight,

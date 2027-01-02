@@ -1,6 +1,6 @@
 # 0032. A smart calorie target moves the daily target from the weight trend
 
-- **Status:** Accepted
+- **Status:** Accepted; a phase's own goal sets the pace instead, see [ADR 0092](0092-a-phase-can-have-a-goal-of-its-own.md)
 - **Date:** 2026-12-20
 
 ## Context

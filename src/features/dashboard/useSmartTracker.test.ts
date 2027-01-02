@@ -50,6 +50,29 @@ describe('useSmartTracker', () => {
         expect(result.current.suggestion).toEqual({ kind: 'none' });
     });
 
+    it("aims at the phase's own goal, from weigh-ins since it was set (#611)", async () => {
+        const withGoal = (setOn: string): UserProfile => {
+            const profile = profileWith({ mode: 'confirm' });
+            // As fast as it really loses, 0.2 kg a week, which is too slow only for the general pace.
+            const days = 77 - (fromLocalISODate(setOn).getTime() - fromLocalISODate('2026-11-29').getTime()) / 86_400_000;
+            const goal = { phase: 'cut', goal: { kind: 'weight', weight: 80 - (0.2 * days) / 7 }, from: { date: setOn, weight: 80 } };
+            return { ...profile, settings: { ...profile.settings, phaseEndDate: '2027-02-14T12:00:00.000Z', phaseGoal: goal } };
+        };
+        const suggestion = async (profile: UserProfile) => {
+            jest.mocked(loadUserProfile).mockResolvedValue(profile);
+            const { result } = renderHook(() => useSmartTracker(TODAY, jest.fn()));
+            await act(() => result.current.reload());
+            return result.current.suggestion;
+        };
+        expect(await suggestion(withGoal('2026-11-30'))).toEqual({ kind: 'none' });
+        const faster = withGoal('2026-11-30');
+        const goal = { ...(faster.settings.phaseGoal as object), goal: { kind: 'weight', weight: 72 } };
+        expect(await suggestion({ ...faster, settings: { ...faster.settings, phaseGoal: goal } })).toMatchObject({ kind: 'change', kcalChange: -150 });
+        // Set last week, there is too little to go by yet.
+        const recent = { ...goal, from: { date: '2026-12-13', weight: 80 } };
+        expect(await suggestion({ ...faster, settings: { ...faster.settings, phaseGoal: recent } })).toEqual({ kind: 'none' });
+    });
+
     it('stores the day a suggestion was turned down', async () => {
         jest.mocked(loadUserProfile).mockResolvedValue(profileWith({ mode: 'confirm' }));
         const { result } = renderHook(() => useSmartTracker(TODAY, jest.fn()));

@@ -1,6 +1,6 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React from 'react';
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
@@ -18,6 +18,8 @@ export interface SheetHeaderProps {
     /** A line under the title: where and when, for example. */
     subtitle?: string;
     onClose: () => void;
+    /** Something beside the close button, such as a link that acts on the whole sheet. */
+    children?: ReactNode;
     /** Handle of the close button. */
     closeTestID?: string;
 }
@@ -28,7 +30,7 @@ export interface SheetHeaderProps {
  * @param props - Component props, see {@link SheetHeaderProps}
  * @returns The header
  */
-const SheetHeader = ({ title, subtitle, onClose, closeTestID }: SheetHeaderProps): ReactElement => {
+const SheetHeader = ({ title, subtitle, onClose, children, closeTestID }: SheetHeaderProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(common);
     const styles = createStyles(colors);
@@ -38,6 +40,7 @@ const SheetHeader = ({ title, subtitle, onClose, closeTestID }: SheetHeaderProps
                 <Text style={styles.title} numberOfLines={2} accessibilityRole="header">{title}</Text>
                 {subtitle ? <Text style={styles.subtitle} numberOfLines={2}>{subtitle}</Text> : null}
             </View>
+            {children ? <View style={styles.extra}>{children}</View> : null}
             <IconButton onPress={onClose} accessibilityLabel={t('common:close')} testID={closeTestID}>
                 <CloseIcon color={colors.text} size={20} />
             </IconButton>
@@ -54,6 +57,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         paddingHorizontal: PAGE_PADDING,
         paddingTop: 16,
         paddingBottom: 12,
+    },
+    // Pushed to the close button.
+    extra: {
+        marginLeft: 'auto',
     },
     titles: {
         flexShrink: 1,

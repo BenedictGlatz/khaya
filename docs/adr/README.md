@@ -97,6 +97,7 @@ after the conversation that produced it is gone.
 | [0089](0089-start-in-three-groups.md) | Start shows main, active and passive cards, in this order | Accepted |
 | [0090](0090-breaks-and-partner-rounds.md) | Breaks between rounds count as easy endurance, and a partner's round is one of them | Accepted |
 | [0091](0091-one-card-for-the-goal-phase-and-the-weight.md) | One card for the goal phase and the weight, with the planned phases in its chart | Accepted |
+| [0092](0092-a-phase-can-have-a-goal-of-its-own.md) | A phase can have a goal weight or calories of its own | Accepted |
 
 ## Writing one
 

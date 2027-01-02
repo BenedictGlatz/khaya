@@ -186,7 +186,10 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                                 onPhaseChange={phase => { void dashboard.setPhase(phase).then(reloadTracker); }}
                                 caloriesFor={dashboard.caloriesFor}
                                 onStartDateChange={dashboard.setPhaseStart}
-                                onEndDateChange={dashboard.setPhaseEnd}
+                                onEndDateChange={end => { void dashboard.setPhaseEnd(end).then(reloadTracker); }}
+                                phaseGoal={dashboard.phaseGoal}
+                                goalBasis={dashboard.goalBasis}
+                                onPhaseGoalChange={(goal, end) => { void dashboard.setPhaseGoal(goal, end).then(reloadTracker); }}
                                 onPlannedPhasesChange={dashboard.setPlannedPhases}
                                 initialWeight={dashboard.weight ?? 0}
                                 planLine={dashboard.planLine}

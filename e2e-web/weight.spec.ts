@@ -87,17 +87,29 @@ test('plans the next phases on Start and draws them (#333, #611)', async ({ page
         await sheet.getByTestId('planned-append').click();
         await sheet.getByTestId(`planned-add-${phase}`).click();
     }
-    await sheet.getByTestId('planned-weeks-1-less').click();
-    await expect(sheet.getByTestId('planned-weeks-1')).toContainText('11');
-    await expect(sheet.getByTestId('planned-dates-0')).toContainText('kg');
+    await expect.poll(planned).toEqual([{ phase: 'cut', weeks: 12 }, { phase: 'bulk', weeks: 12 }]);
+    await expect(sheet.getByTestId('phase-plan-until-0')).toContainText('kg');
+
+    // The sheet of a phase: a week less, and after the cut's place the bulk's.
+    const goal = page.getByTestId('phase-goal-sheet');
+    await sheet.getByTestId('phase-plan-1').click();
+    await settled(goal);
+    await goal.getByTestId('phase-goal-weeks-less').click();
+    await goal.getByTestId('phase-goal-done').click();
     await expect.poll(planned).toEqual([{ phase: 'cut', weeks: 12 }, { phase: 'bulk', weeks: 11 }]);
-    await sheet.getByTestId('planned-down-0').click();
+    await settled(sheet);
+    await sheet.getByTestId('phase-plan-1').click();
+    await settled(goal);
+    await goal.getByTestId('phase-goal-up').click();
     await expect.poll(planned).toEqual([{ phase: 'bulk', weeks: 11 }, { phase: 'cut', weeks: 12 }]);
-    await sheet.getByTestId('planned-remove-0').click();
+    await goal.getByTestId('phase-goal-remove').click();
     await expect.poll(planned).toEqual([{ phase: 'cut', weeks: 12 }]);
 
-    // Another end of the running phase, and back to the sheet.
-    await sheet.getByTestId('phase-plan-end').click();
+    // Another end of the running phase, and back to the list.
+    await settled(sheet);
+    await sheet.getByTestId('phase-plan-running').click();
+    await settled(goal);
+    await goal.getByTestId('phase-goal-end').click();
     await page.getByTestId('date-picker-confirm').click();
     await settled(sheet);
     await sheet.getByTestId('phase-plan-done').click();
@@ -107,4 +119,39 @@ test('plans the next phases on Start and draws them (#333, #611)', async ({ page
     await expect(forecast).toHaveText(/^After the cut about \d+ kg$/);
     await expect(page.getByTestId('weight-phase-line')).toHaveCount(1);
     await expect(page.getByTestId('weight-plan')).toHaveCount(1);
+});
+
+test('a phase has a goal weight and calories of its own, and the daily target follows (#611)', async ({ page }) => {
+    const inDays = (days: number): string => new Date(Date.now() + days * 86_400_000).toISOString();
+    const profile = { name: 'Tester', weight: 95, height: 188, gender: 'M', birthday: '1990-01-01', settings: { goalPhase: 'cut', phaseStartDate: inDays(-7), phaseEndDate: inDays(84) } };
+    await openApp(page, { weighInsByDayOffset: { [-1]: { weight: 95, source: 'manual' } }, storage: { '@fit_fuel_user_profile': profile } });
+    interface StoredSettings { phaseGoal?: { goal: unknown; from: { weight: number } } | null }
+    const phaseGoal = async () => (await stored<{ settings?: StoredSettings }>(page, '@fit_fuel_user_profile'))?.settings?.phaseGoal;
+    const goal = page.getByTestId('phase-goal-sheet');
+    const openRunning = async (): Promise<void> => {
+        await settled(page.getByTestId('phase-plan-sheet'));
+        await page.getByTestId('phase-plan-running').click();
+        await settled(goal);
+    };
+    await page.getByTestId('phase-plan').click();
+    await openRunning();
+    await expect(goal.getByTestId('phase-goal-percent')).toContainText('15');
+
+    // Down to where it is too fast, then the way out with more weeks.
+    while (await goal.getByTestId('phase-goal-tooFast').count() === 0) await goal.getByTestId('phase-goal-weight-less').click();
+    await expect(goal.getByTestId('phase-goal-done')).toHaveText('Plan it anyway');
+    await goal.getByTestId('phase-goal-more-weeks').click();
+    await expect(goal.getByTestId('phase-goal-good')).toBeVisible();
+    const calories = ((await goal.getByTestId('phase-goal-calories').textContent()) ?? '').match(/[\d,]+/)?.[0];
+    await goal.getByTestId('phase-goal-done').click();
+    await expect.poll(phaseGoal).toMatchObject({ goal: { kind: 'weight' }, from: { weight: 95 } });
+    await settled(page.getByTestId('phase-plan-sheet'));
+    await expect(page.getByTestId('phase-plan-calories-running')).toHaveText(`${calories} kcal`);
+
+    // Back to the general percentage.
+    await openRunning();
+    await goal.getByTestId('phase-goal-reset').click();
+    await expect(goal.getByTestId('phase-goal-percent')).toContainText('15');
+    await goal.getByTestId('phase-goal-done').click();
+    await expect.poll(phaseGoal).toBeNull();
 });
