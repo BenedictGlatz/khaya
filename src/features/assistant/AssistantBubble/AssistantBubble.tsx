@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { formatDollars } from '@core/ai';
 import type { ToolLine } from '@features/assistant/toolText';
 import type { Assistant, AssistantView } from '@features/assistant/useAssistant';
 import { useTranslations } from '@i18n/useTranslations';
@@ -37,7 +38,7 @@ const DELETES = /^(delete|clear)_/;
  */
 const AssistantBubble = ({ view, actions, onSetUp, maxHeight }: AssistantBubbleProps): ReactElement => {
     const { colors } = useTheme();
-    const { t } = useTranslations(strings);
+    const { t, language } = useTranslations(strings);
     const styles = createStyles(colors);
     const [draft, setDraft] = useState('');
     const isAsking = view.kind === 'asking';
@@ -120,6 +121,7 @@ const AssistantBubble = ({ view, actions, onSetUp, maxHeight }: AssistantBubbleP
                     <>
                         {says(view.text)}
                         {renderLines(view.lines)}
+                        {view.passedLimit === null ? null : <Text style={styles.small} testID="assistant-limit">{t('passedLimit', { limit: formatDollars(view.passedLimit, language) })}</Text>}
                         {view.canUndo ? buttons(undo, fine) : isQuestion ? buttons(write, button(t('reply'), actions.speak, 'primary', 'assistant-reply')) : buttons(fine)}
                     </>
                 );

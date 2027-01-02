@@ -15,6 +15,7 @@ export default defineTranslations('AssistantBubble', {
         noMicrophone: 'I can\'t listen here. Write to me instead.', microphoneDenied: 'I\'m not allowed to use the microphone. Allow it in the browser\'s settings, or write to me.',
         cannotHear: 'This provider can\'t understand speech. Write to me instead.', cannotSee: 'This model can\'t see pictures. Choose another one in the settings.', photoUnreadable: 'I can\'t open that picture. Try another one.',
         tooLong: 'I got tangled up in the branches. Try a smaller piece.', cancelled: 'Stopped.',
+        passedLimit: 'By the way: I have cost you more than {{limit}} this month. That was your limit.',
     },
     de: {
         listening: 'Ich bin ganz Auge. Sogar beide.', write: 'Schreiben', photo: 'Foto machen', photoAdded: 'Im Visier. Muss ich dazu was wissen?', photoPlaceholder: 'Die Hälfte, mit Hafermilch', photoShown: 'Dein Foto', working: 'Ich ziele noch …', typing: 'Was soll ich schnappen?', placeholder: 'Zwei Gläser Wasser', send: 'Senden',
@@ -29,5 +30,6 @@ export default defineTranslations('AssistantBubble', {
         noMicrophone: 'Hier kann ich nicht zuhören. Schreib mir einfach.', microphoneDenied: 'Ich darf das Mikrofon nicht benutzen. Erlaub es in den Browser-Einstellungen oder schreib mir.',
         cannotHear: 'Dieser Anbieter versteht keine Sprache. Schreib mir einfach.', cannotSee: 'Dieses Modell kann keine Bilder sehen. Wähl in den Einstellungen ein anderes.', photoUnreadable: 'Das Bild bekomme ich nicht auf. Versuch ein anderes.',
         tooLong: 'Ich habe mich im Geäst verheddert. Versuch ein kleineres Stück.', cancelled: 'Abgebrochen.',
+        passedLimit: 'Übrigens: Diesen Monat habe ich dich schon über {{limit}} gekostet. Das war dein Limit.',
     },
 });

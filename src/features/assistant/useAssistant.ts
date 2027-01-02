@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { callTool, fetchModels, hearingModel, openToolbox, pickPhoto, recordSpeech, runTurn, systemPrompt, transcribe } from '@core/ai';
+import { callTool, countTurn, fetchModels, hearingModel, noteLimitTold, openToolbox, pickPhoto, recordSpeech, runTurn, systemPrompt, transcribe } from '@core/ai';
 import type { AiModel, AiProblem, ChatMessage, ToolboxProblem } from '@core/ai';
 import { playSound, syllablesOf } from '@core/sound';
 import { NO_AI_SETTINGS, loadAiSettings, onAiSettingsChange, saveAiSettings } from '@core/storage';
@@ -27,7 +27,8 @@ export type AssistantView =
     | { kind: 'typing'; photo?: string; isPicking?: boolean }
     | { kind: 'working'; said: string }
     | { kind: 'asking'; tool: string; question: string; line: ToolLine }
-    | { kind: 'answer'; text: string; lines: readonly ToolLine[]; canUndo: boolean }
+    /** `passedLimit`: the month's limit in US dollars, when this is the moment to say that it is passed. */
+    | { kind: 'answer'; text: string; lines: readonly ToolLine[]; canUndo: boolean; passedLimit: number | null }
     /** The changes made before it was cancelled or failed are still shown. */
     | { kind: 'trouble'; trouble: Trouble | 'cancelled'; lines: readonly ToolLine[]; canUndo: boolean }
     | { kind: 'undone'; isDone: boolean }
@@ -179,6 +180,7 @@ export const useAssistant = (): Assistant => {
             signal,
         });
         memory.current = { history: turn.history, at: Date.now() };
+        const passedLimit = await countTurn(turn.dollars);
 
         let canUndo = false;
         if (turn.changes.length > 0) {
@@ -192,7 +194,8 @@ export const useAssistant = (): Assistant => {
         running.current = null;
         const lines = turn.changes.flatMap(change => linesOf(change, names, today));
         if (turn.end !== 'answered') return setView({ kind: 'trouble', trouble: turn.end, lines, canUndo });
-        setView({ kind: 'answer', text: turn.text, lines, canUndo });
+        setView({ kind: 'answer', text: turn.text, lines, canUndo, passedLimit });
+        if (passedLimit !== null) void noteLimitTold();
         const hasDeleted = turn.changes.some(({ tool }) => /^(delete|clear)_/.test(tool.name));
         if (hasDeleted) playSound('gulp');
         else babble(turn.text, turn.changes.length > 0);

@@ -1,5 +1,8 @@
 // The models a provider lists at /models, and which of them the app can use (#559).
 
+/** So many tokens a listed price is for. */
+export const TOKENS_PER_PRICE = 1_000_000;
+
 /** A model of the provider. */
 export interface AiModel {
     id: string;
@@ -11,8 +14,11 @@ export interface AiModel {
     writesText: boolean | null;
     /** Whether it turns speech into text. */
     hears: boolean;
-    /** US dollars for a million tokens, or null where the provider does not say. */
-    price: { input: number; output: number } | null;
+    /**
+     * US dollars for a million tokens, or null where the provider does not say. `cachedInput` is for input the
+     * provider still had from a request before; without it, such input counts as any other.
+     */
+    price: { input: number; output: number; cachedInput?: number } | null;
 }
 
 /** What a model is chosen for: answering in the chat, or drawing dishes. */
@@ -21,10 +27,18 @@ export type AiModelUse = 'chat' | 'images';
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 const listHas = (list: unknown, entry: string): boolean | null => (Array.isArray(list) ? list.includes(entry) : null);
 
+// NEAR AI writes this one for a single token and as text, such as "0.000000035"; "0" means that it is free.
+const cachedPriceOf = (perToken: unknown): number | null => {
+    const price = typeof perToken === 'string' && perToken.trim() !== '' ? Number(perToken) * TOKENS_PER_PRICE : NaN;
+    return Number.isFinite(price) && price >= 0 ? price : null;
+};
+
 const priceOf = (pricing: unknown): AiModel['price'] => {
     if (!isObject(pricing)) return null;
     const { input, output } = pricing;
-    return typeof input === 'number' && typeof output === 'number' ? { input, output } : null;
+    if (typeof input !== 'number' || typeof output !== 'number') return null;
+    const cachedInput = cachedPriceOf(pricing.input_cache_read);
+    return cachedInput === null ? { input, output } : { input, output, cachedInput };
 };
 
 /**

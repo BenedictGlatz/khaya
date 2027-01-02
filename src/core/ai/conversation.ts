@@ -1,5 +1,6 @@
 // One turn of the AI chat (#559): the user says something, the AI answers, using the app's tools on the way.
 import type { AiAccess } from '@core/storage';
+import { TOKENS_PER_PRICE } from './models';
 import type { AiModel } from './models';
 import { askModel } from './provider';
 import type { AiProblem, ChatMessage, TokenUse, ToolCall } from './provider';
@@ -11,7 +12,6 @@ import type { ListedTool, ToolGroup } from './toolGroups';
 export const MAX_ROUNDS = 16;
 // A longer answer of a tool is cut, as it costs with every further request.
 const MAX_TOOL_ANSWER = 40_000;
-const TOKENS_PER_PRICE = 1_000_000;
 
 /** Something the AI wants to do or has done. */
 export interface ToolUse {
@@ -37,7 +37,7 @@ export interface Turn {
     history: readonly ChatMessage[];
     /** What was changed, also in a turn that was cancelled or failed half-way. */
     changes: readonly MadeChange[];
-    /** What the turn cost in US dollars, or null where the provider tells no prices. */
+    /** What the turn cost in US dollars, also when it failed or was cancelled half-way, or null where the provider tells no prices. */
     dollars: number | null;
 }
 
@@ -71,8 +71,11 @@ const readArgs = (text: string): Record<string, unknown> | null => {
     }
 };
 
-const costOf = (price: AiModel['price'], { input, output }: TokenUse): number | null =>
-    (price ? (input * price.input + output * price.output) / TOKENS_PER_PRICE : null);
+const costOf = (price: AiModel['price'], { input, cachedInput, output }: TokenUse): number | null => {
+    if (!price) return null;
+    const freshInput = input - cachedInput;
+    return (freshInput * price.input + cachedInput * (price.cachedInput ?? price.input) + output * price.output) / TOKENS_PER_PRICE;
+};
 
 const lastTurnStart = (history: readonly ChatMessage[]): number => Math.max(0, history.map(({ role }) => role).lastIndexOf('user'));
 
@@ -98,7 +101,7 @@ export const runTurn = async (options: TurnOptions): Promise<Turn> => {
     const messages: ChatMessage[] = [...saidOnly(history.slice(0, lastTurnStart(history))), ...history.slice(lastTurnStart(history)), messageOf(text, photo)];
     const open = new Set<ToolGroup>();
     const changes: MadeChange[] = [];
-    const used: TokenUse = { input: 0, output: 0 };
+    const used: TokenUse = { input: 0, cachedInput: 0, output: 0 };
     const finish = (end: TurnEnd, answer = ''): Turn =>
         ({ end, text: answer, history: end === 'answered' ? messages : history, changes, dollars: costOf(price, used) });
 
@@ -127,6 +130,7 @@ export const runTurn = async (options: TurnOptions): Promise<Turn> => {
         if (signal.aborted) return finish('cancelled');
         if (!answer.ok) return finish(answer.problem);
         used.input += answer.value.used.input;
+        used.cachedInput += answer.value.used.cachedInput;
         used.output += answer.value.used.output;
         const { message } = answer.value;
         messages.push(message);

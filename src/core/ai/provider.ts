@@ -148,6 +148,8 @@ export type ChatMessage =
 /** The tokens of a request. */
 export interface TokenUse {
     input: number;
+    /** How many of the input the provider still had from a request before. */
+    cachedInput: number;
     output: number;
 }
 
@@ -177,6 +179,8 @@ export const askModel = async (
     if (!message) return { ok: false, problem: 'refused' };
     const calls = Array.isArray(message.tool_calls) ? message.tool_calls.filter(isToolCall) : [];
     const usage = isObject(body.usage) ? body.usage : {};
+    const input = countIn(usage.prompt_tokens);
+    const cachedInput = isObject(usage.prompt_tokens_details) ? countIn(usage.prompt_tokens_details.cached_tokens) : 0;
     return {
         ok: true,
         value: {
@@ -185,7 +189,7 @@ export const askModel = async (
                 role: 'assistant', content: typeof message.content === 'string' ? message.content : null,
                 ...(calls.length > 0 ? { tool_calls: calls.map(({ id, function: { name, arguments: args } }) => ({ id, type: 'function' as const, function: { name, arguments: args } })) } : {}),
             },
-            used: { input: countIn(usage.prompt_tokens), output: countIn(usage.completion_tokens) },
+            used: { input, cachedInput: Math.min(cachedInput, input), output: countIn(usage.completion_tokens) },
         },
     };
 };

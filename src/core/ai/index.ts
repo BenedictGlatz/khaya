@@ -10,6 +10,7 @@ export { callTool, openToolbox } from './toolbox';
 export type { Toolbox, ToolboxProblem } from './toolbox';
 export { hearingModel } from './models';
 export { transcribe } from './provider';
+export { CENT, countTurn, formatDollars, isBelowCent, noteLimitTold, spendingOn, stepLimit } from './spending';
 export { pickPhoto } from './photo';
 export { recordSpeech } from './recorder';
 export type { Recording } from './recorder';
