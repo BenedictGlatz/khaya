@@ -1,6 +1,6 @@
 import { defineTranslations } from '@i18n/defineTranslations';
 
-/** Where points come from, on Start's tree card and on the points page. */
+/** Where points come from, on the points page. */
 export default defineTranslations('PointParts', {
     en: {
         training: 'Training',

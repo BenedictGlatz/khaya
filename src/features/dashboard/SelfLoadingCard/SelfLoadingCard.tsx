@@ -39,7 +39,7 @@ const SelfLoadingCard = ({ card, today, isTile = false, onOpenSettings, onOpenTr
         case 'alcohol':
             return isTile ? <AlcoholTile today={today} /> : <AlcoholCard today={today} onOpenSettings={onOpenSettings} />;
         case 'tree':
-            return isTile ? <TreeTile onOpen={onOpenTree} onOpenPoints={onOpenPoints} /> : <TreeCard onOpen={onOpenTree} onOpenPoints={onOpenPoints} />;
+            return isTile ? <TreeTile onOpen={onOpenTree} /> : <TreeCard onOpen={onOpenTree} onOpenPoints={onOpenPoints} />;
         default: {
             const Shown = isTile ? TickTile : TickCard;
             return <Shown card={card} today={today} onOpenSettings={onOpenSettings} />;

@@ -13,6 +13,9 @@ export interface TreePictures {
     keepAll: () => Promise<void>;
 }
 
+// The trees whose files were all fetched since the app opened: the scene on Start is built anew after every sync.
+const keptTrees = new Set<TreeData>();
+
 const DRAWINGS: readonly string[] = ['sky', 'halo', 'moon'] satisfies DrawingLayer[];
 
 /**
@@ -49,6 +52,7 @@ export const createPictures = (data: TreeData, fileUrl: PictureUrl): TreePicture
         return running;
     };
     const keepAll = async (): Promise<void> => {
+        if (keptTrees.has(data)) return;
         for (const stage of Object.keys(data.stages)) {
             for (const layer of layersOf(Number(stage))) {
                 const url = fileUrl(Number(stage), layer);
@@ -56,6 +60,7 @@ export const createPictures = (data: TreeData, fileUrl: PictureUrl): TreePicture
                 if (url && !(await fetch(url).then((response) => response.ok).catch(() => false))) return;
             }
         }
+        keptTrees.add(data);
     };
     return { urlOf, prepare, keepAll };
 };

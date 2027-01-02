@@ -59,6 +59,8 @@ export const useTree = (): TreeData => {
     }, [load]);
     const water = useCallback(async (points: number): Promise<boolean> => {
         const before = latest.current;
+        // What is being read right now does not know this watering yet.
+        question.current += 1;
         if (before) {
             // At once, as the scene shows it; what is stored is read right after.
             const grownCm = cmFromPoints(points);

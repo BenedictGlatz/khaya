@@ -13,12 +13,15 @@ import { part } from './maths';
 import type { SceneTexts, TreeState } from './overlay';
 import { createOverlay } from './overlay';
 import { createPointMorph } from './pointMorph';
+import type { Sight } from './sight';
+import { watchSight } from './sight';
 import { MORPH_PLANS } from './skeleton/morphPlans';
 import { createSkeletonMorph } from './skeleton/skeletonMorph';
 import type { StageChange } from './stageChange';
 import { calmChange, outlineChange, placeLight } from './stageChange';
 import { buildStageView, setOpacity, showGlow, showRings, showSize } from './stageView';
 import type { StageView } from './stageView';
+import { listenForTaps } from './taps';
 import { transformationAnimation } from './transformation';
 import type { PictureUrl } from './treePictures';
 import { createPictures } from './treePictures';
@@ -42,6 +45,10 @@ export interface TreeEngineOptions {
     headerLeft?: number;
     /** Kept free at the right of the hint at the bottom. */
     hintRight?: number;
+    /** Whether the scene is a card in a page: no safe area to keep free, and the smaller texts. */
+    isCard?: boolean;
+    /** Whether the page that holds the scene is not the shown one: everything stands still until it is. */
+    isResting?: boolean;
     /** The waiting points were poured; whoever owns the state stores that now. */
     onWater: (points: number) => void;
     /** The tree stands on the screen at this height, everything before it was seen. */
@@ -56,6 +63,7 @@ export interface TreeEngine {
      */
     setState: (state: TreeState, shownCm: number) => void;
     setCalm: (isCalm: boolean) => void;
+    setResting: (isResting: boolean) => void;
     /** A tap: pours the waiting points, sways when there are none, or skips what is playing. */
     tap: () => void;
     destroy: () => void;
@@ -86,8 +94,9 @@ const isSame = (a: TreeState, b: TreeState): boolean => a.heightCm === b.heightC
  * @returns The tree
  */
 export const createTreeEngine = (container: HTMLElement, options: TreeEngineOptions): TreeEngine => {
-    const { seed, data, texts, onWater, onShown, bottomSpace = 0, headerLeft, hintRight } = options;
-    let { isCalm } = options;
+    const { seed, data, texts, onWater, onShown, bottomSpace = 0, headerLeft, hintRight, isCard } = options;
+    let { isCalm, isResting = false } = options;
+    let sight: Sight = { isInSight: true, isWellSeen: false };
     // What is on the screen, and what it is to become.
     let state = seenPart(options.state, options.shownCm);
     let wanted = options.state;
@@ -98,7 +107,7 @@ export const createTreeEngine = (container: HTMLElement, options: TreeEngineOpti
     let shown: StageView | null = null;
     let sceneSize = '';
 
-    const host = buildHost(container, seed, { bottomSpace, headerLeft, hintRight });
+    const host = buildHost(container, seed, { bottomSpace, headerLeft, hintRight, isCard });
     const overlay = createOverlay(host, texts, () => isCalm);
     const pictures = createPictures(data, options.fileUrl);
     const clock = createClock();
@@ -149,12 +158,14 @@ export const createTreeEngine = (container: HTMLElement, options: TreeEngineOpti
         rest();
         overlay.show(state);
     };
+    const hasUnseenGrowth = (): boolean => wanted.heightCm > Math.max(state.heightCm, seenCm);
     // Comes to what is wanted once nothing plays: growth the user has not seen plays by itself, after
     // the page has come to rest. A tap before that pours the waiting points along with it.
     const settle = (): void => {
         clearTimeout(growTimer);
-        if (wanted.heightCm > Math.max(state.heightCm, seenCm)) {
-            growTimer = setTimeout(() => grow(wanted), GROWS_BY_ITSELF_AFTER_MS);
+        if (hasUnseenGrowth()) {
+            // Nothing grows unseen: out of sight it waits until the tree is looked at (`look`).
+            if (sight.isWellSeen && !isResting) growTimer = setTimeout(() => grow(wanted), GROWS_BY_ITSELF_AFTER_MS);
             return;
         }
         if (!isSame(wanted, state)) {
@@ -274,6 +285,14 @@ export const createTreeEngine = (container: HTMLElement, options: TreeEngineOpti
         overlay.say(`${texts.growth(grownCm)}. ${news}`);
     };
 
+    // The user looks at the tree or away from it. Away, everything stands still; what was playing goes on afterwards.
+    const look = (): void => {
+        const isStill = isResting || !sight.isInSight;
+        clock.setPaused(isStill);
+        host.root.classList.toggle('tree-resting', isStill);
+        if (isStill) clearTimeout(growTimer);
+        else if (shown && !clock.isPlaying() && hasUnseenGrowth()) settle();
+    };
     const resized = new ResizeObserver(() => {
         const size = `${host.root.clientWidth}x${host.root.clientHeight}`;
         // Nothing to draw while the page holding the scene is hidden.
@@ -285,8 +304,13 @@ export const createTreeEngine = (container: HTMLElement, options: TreeEngineOpti
         if (isFirst) settle();
     });
     host.root.classList.toggle('tree-calm', isCalm);
-    host.tap.addEventListener('click', tap);
+    listenForTaps(host.tap, tap);
     resized.observe(host.root);
+    look();
+    const stopWatching = watchSight(host.root, (latest) => {
+        sight = latest;
+        look();
+    });
     const keepTimer = setTimeout(() => void pictures.keepAll(), KEEP_ALL_AFTER_MS);
 
     return {
@@ -299,6 +323,10 @@ export const createTreeEngine = (container: HTMLElement, options: TreeEngineOpti
             isCalm = calm;
             host.root.classList.toggle('tree-calm', calm);
         },
+        setResting: (resting) => {
+            isResting = resting;
+            look();
+        },
         tap,
         destroy: () => {
             clock.stop();
@@ -306,6 +334,7 @@ export const createTreeEngine = (container: HTMLElement, options: TreeEngineOpti
             clearTimeout(growTimer);
             clearTimeout(keepTimer);
             resized.disconnect();
+            stopWatching();
             host.root.remove();
         },
     };

@@ -19,8 +19,6 @@ export interface PointPartsProps {
     credited: number;
     /** Why some did not count; without it the possible reasons are named, as for a whole month. */
     reason?: LossReason;
-    /** Two beside each other, for the card on Start. */
-    isSmall?: boolean;
     testID?: string;
 }
 
@@ -29,7 +27,7 @@ export interface PointPartsProps {
  * @param props - Component props, see {@link PointPartsProps}
  * @returns The parts
  */
-const PointParts = ({ parts, credited, reason, isSmall = false, testID }: PointPartsProps): ReactElement => {
+const PointParts = ({ parts, credited, reason, testID }: PointPartsProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t, language } = useTranslations(strings);
@@ -40,15 +38,15 @@ const PointParts = ({ parts, credited, reason, isSmall = false, testID }: PointP
     return (
         <View style={styles.container} testID={testID}>
             <Text style={styles.open} testID="points-open">{open ? t('mostOpen', { part: t(open.key), count: open.max - open.points }) : t('allReached')}</Text>
-            <View style={isSmall ? styles.grid : styles.list}>
+            <View style={styles.list}>
                 {whole.map(({ key, points, max }) => (
                     <View
-                        key={key} style={isSmall ? styles.half : null} accessible testID={`points-part-${key}`}
+                        key={key} accessible testID={`points-part-${key}`}
                         accessibilityLabel={`${t(key)}: ${t('ofMax', { points: number(points), max: number(max) })}`}
                     >
                         <View style={styles.row}>
-                            <Text style={isSmall ? styles.smallName : styles.name} numberOfLines={1}>{t(key)}</Text>
-                            <Text style={styles.value}>{isSmall ? `${number(points)}/${number(max)}` : t('ofMax', { points: number(points), max: number(max) })}</Text>
+                            <Text style={styles.name} numberOfLines={1}>{t(key)}</Text>
+                            <Text style={styles.value}>{t('ofMax', { points: number(points), max: number(max) })}</Text>
                         </View>
                         <ProgressBar progress={max > 0 ? points / max : 0} />
                     </View>
@@ -64,12 +62,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     container: { gap: 12 },
     open: { ...TEXT.label, color: colors.text },
     list: { gap: 16 },
-    // The gap between the two is what their widths leave.
-    grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
-    half: { width: '47%' },
     row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 6, marginBottom: 6 },
     name: { ...TEXT.listItem, color: colors.text },
-    smallName: { ...TEXT.label, color: colors.text, flexShrink: 1 },
     value: { ...TEXT.label, color: colors.textSecondary },
     note: { ...TEXT.label, color: colors.textSecondary },
 });

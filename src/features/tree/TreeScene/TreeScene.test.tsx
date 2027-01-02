@@ -56,6 +56,18 @@ describe('TreeScene on Android and native iOS', () => {
         expect(queryByTestId('tree-title')).toBeNull();
     });
 
+    it('lets new growth wait while its page is not the shown one (#618)', async () => {
+        jest.useFakeTimers();
+        const onShown = jest.fn();
+        const grown = { ...PROPS, heightCm: 530, shownCm: 480, onShown };
+        const { rerender } = await renderScene({ ...grown, isResting: true });
+        act(() => { jest.advanceTimersByTime(5000); });
+        expect(onShown).not.toHaveBeenCalled();
+        rerender(<TreeScene {...grown} />);
+        act(() => { jest.advanceTimersByTime(1200); });
+        expect(onShown).toHaveBeenCalledWith(530);
+    });
+
     it('does nothing to the points when none wait', async () => {
         const onWater = jest.fn();
         const { getByTestId } = await renderScene({ onWater });

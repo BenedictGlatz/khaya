@@ -25,17 +25,17 @@ const logger = createLogger('TreeScene');
  * @returns The scene
  */
 export default function TreeScene({
-    seed, heightCm, todayCm, waitingPoints, onWater, shownCm = heightCm, onShown, bottomSpace, headerLeft, hintRight, ref,
+    seed, heightCm, todayCm, waitingPoints, onWater, shownCm = heightCm, onShown, bottomSpace, headerLeft, hintRight, isCard = false, isResting = false, ref,
 }: TreeSceneProps): ReactElement {
     const { t } = useTranslations(strings);
-    const texts = useSceneTexts(seed);
+    const texts = useSceneTexts(seed, !isCard);
     const isCalm = useReducedMotion();
     const container = useRef<View>(null);
     const engine = useRef<TreeEngine | null>(null);
     const [attempt, setAttempt] = useState(0);
     const [hasFailed, setHasFailed] = useState(false);
     // What the engine starts with once it is loaded, whatever changed meanwhile.
-    const latest = useRef({ state: { heightCm, todayCm, waitingPoints }, shownCm, isCalm, onWater, onShown });
+    const latest = useRef({ state: { heightCm, todayCm, waitingPoints }, shownCm, isCalm, isResting, onWater, onShown });
 
     useEffect(() => {
         latest.current = { ...latest.current, onWater, onShown };
@@ -49,6 +49,10 @@ export default function TreeScene({
         latest.current = { ...latest.current, isCalm };
         engine.current?.setCalm(isCalm);
     }, [isCalm]);
+    useEffect(() => {
+        latest.current = { ...latest.current, isResting };
+        engine.current?.setResting(isResting);
+    }, [isResting]);
 
     useEffect(() => {
         let isMounted = true;
@@ -58,8 +62,8 @@ export default function TreeScene({
                 const element = container.current as unknown as HTMLElement | null;
                 if (!isMounted || !element) return;
                 engine.current = createTreeEngine(element, {
-                    seed, data: tree.data, fileUrl: (stage, layer) => pictureUrl(tree, stage, layer), texts, bottomSpace, headerLeft, hintRight,
-                    state: latest.current.state, shownCm: latest.current.shownCm, isCalm: latest.current.isCalm,
+                    seed, data: tree.data, fileUrl: (stage, layer) => pictureUrl(tree, stage, layer), texts, bottomSpace, headerLeft, hintRight, isCard,
+                    state: latest.current.state, shownCm: latest.current.shownCm, isCalm: latest.current.isCalm, isResting: latest.current.isResting,
                     onWater: (points) => latest.current.onWater(points),
                     onShown: (height) => latest.current.onShown?.(height),
                 });
@@ -73,7 +77,7 @@ export default function TreeScene({
             engine.current?.destroy();
             engine.current = null;
         };
-    }, [seed, texts, attempt, bottomSpace, headerLeft, hintRight]);
+    }, [seed, texts, attempt, bottomSpace, headerLeft, hintRight, isCard]);
 
     useImperativeHandle(ref, () => ({ water: () => engine.current?.tap() }), []);
 

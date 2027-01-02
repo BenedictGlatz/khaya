@@ -28,10 +28,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Claude can read the cards on contacts, sunscreen, alcohol, smoking and the heart, and log all of them but the heart, whose values are measured (#560).
 - Sleep card: a line on bright days and dark nights, with tips on a tap: a sleep mask, a walk in the morning, and from October to March a daylight lamp. It goes with the hints in the settings; the study is shown while studies are on (#578).
 - Smoking card: after 30 whole days without smoking the tree gets back the points the month before would have given, at most 30 m. Once per tree, and only when at least seven days of that month were with smoking, so that a single evening does not use it up (#568).
-- Tree: its card on Start says where the points of today come from and where some are still open. A tap on it opens the points of the month: a bar for each day, and where the points of a day and of the whole month came from. The drop on the card leads to the watering (#563).
+- Tree: *Today … points* above its card on Start opens the points of the month: a bar for each day, and where the points of a day and of the whole month came from (#563).
 - Bedtime, and the times of a night, now open the device's own clock wheel in the web app (#566).
 - Seed choice: the trunk of the curl tree in the background no longer has a bump (#563).
-- **The tree** (#563): choose one of three seeds on Start, and it grows with the points of your days, up to 100 a day. The card shows the tree as it stands and the points that wait; a tap opens its page, where a tap on the tree waters it. Points come in over the day from training, steps, meals, sleep, contacts and the heart, do not expire, and the tree never shrinks. The card stands at the top and can be moved, made small or switched off in Settings → Start page (#564).
+- **The tree** (#563): choose one of three seeds on Start, and it grows with the points of your days, up to 100 a day. The card shows the tree and the points that wait; a tap on the tree waters it. Points come in over the day from training, steps, meals, sleep, contacts and the heart, do not expire, and the tree never shrinks. The card stands at the top and can be moved, made small or switched off in Settings → Start page (#564).
 - Smoking card: on a day with smoking it says how many points the day would have given, and that the tree can grow again tomorrow. Alcohol card: it says when a day counts half or not at all for the tree (#568).
 - Training on Start: *I’m ill* leaves today's training out without counting it as missed, also on the heart card under *Training kept up*. *Train today* takes it back (#577).
 - First start: after the profile a second page asks for your bedtime and which cards you want to see, how big, and passive or active, with the months for the sunscreen. Nothing there is needed, and everything can be changed later in the settings (#566).
@@ -197,6 +197,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Tree on Start: a tap on the tree now waters it right there, with all waiting points: the water falls, light rises in the trunk, the tree grows, and a new stage appears with its name. The card is larger, with the height and *Today +0.70 m* on the left and a drop with the waiting points on the right. Where the points come from is behind *Today … points* above it and behind the question mark. The small tile leads to the tree (#618).
 - Start: everything that goes by itself is one card, *Goes by itself*, with a tick each. Tap one that was not so: steps, water, sleep, stress and alcohol ask what it was instead, the others are a yes or no (#612).
 - Settings, Start page: a passive card is on or off; only active cards have a size (#612).
 - Start: the goal phase and the weight share one card. It says how many days are left, and a tap on the weight still logs one; *Entries* leads to all weigh-ins. If you only showed the weight, you now see this card (#611).

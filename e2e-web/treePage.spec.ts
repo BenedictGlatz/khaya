@@ -1,6 +1,6 @@
 /**
  * The tree's page with its real storage (#563, ADR 0080): the seed is chosen once, waterings are kept, and growth
- * from another device is played. Its card on Start leads there.
+ * from another device is played. Its small tile on Start leads there, and the card while no seed is planted.
  */
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
@@ -11,11 +11,13 @@ interface Watering { date: string; points: number }
 
 const openTree = async (page: Page): Promise<void> => {
     await expect(page.getByTestId('startup-overlay')).toHaveCount(0);
-    await page.getByTestId('tree-card-water').or(page.getByTestId('tree-card-choose')).click();
+    // Planted, Start waters by itself (treeCard.spec.ts); its small tile leads to the page.
+    await page.getByTestId('tree-tile').or(page.getByTestId('tree-card-choose')).click();
     await expect(page.getByTestId('screen-tree')).toBeVisible();
 };
+const TILE = { '@fit_fuel_setting_home_cards': { order: ['tree'], hidden: [], compact: ['tree'], active: [] } };
 const openPage = async (page: Page, entries: Entries = {}): Promise<void> => {
-    await openApp(page, { storage: entries });
+    await openApp(page, { storage: { ...(entries['@fit_fuel_tree_plantings'] ? TILE : {}), ...entries } });
     await openTree(page);
 };
 const PLANTED = { '@fit_fuel_tree_plantings': { phone: { seed: 'curl', plantedAt: '2026-12-01T08:00:00.000Z' } } };
@@ -41,19 +43,19 @@ test('a seed is chosen from the sack, looked at, planted and watered, and stays'
     expect(Object.values(await stored<Record<string, { seed: string }>>(page, '@fit_fuel_tree_plantings') ?? {}).map(({ seed }) => seed)).toEqual(['moon']);
 
     // The day earns points from now on: 20 at most, as nothing was entered yet.
-    await expect(page.getByTestId('tree-waiting')).toHaveText('20 points');
-    await page.getByTestId('tree-tap').click();
-    await expect(metres(page)).toHaveText('0.20 m');
+    const scene = page.getByTestId('screen-tree');
+    await expect(scene.getByTestId('tree-waiting')).toHaveText('20 points');
+    await scene.getByTestId('tree-tap').click();
+    await expect(scene.getByTestId('tree-metres')).toHaveText('0.20 m');
     const today = await dayKey(page, 0);
     expect(Object.values(await stored<Record<string, Watering>>(page, '@fit_fuel_tree_waterings') ?? {})).toEqual([{ date: today, points: 20 }]);
 
-    // Opened again, there is nothing to choose any more, and the same points do not wait twice.
+    // Opened again, there is nothing to choose any more, and the same points do not wait twice. Start shows the same tree.
     await page.reload();
-    await openTree(page);
     await expect(metres(page)).toHaveText('0.20 m');
     await expect(page.getByTestId('tree-scene').getByText('Today +0.20 m')).toBeVisible();
     await expect(page.getByTestId('tree-waiting')).toHaveText('');
-    await expect(page.getByTestId('seed-choice')).toHaveCount(0);
+    await expect(page.getByTestId('tree-card-choose')).toHaveCount(0);
 });
 
 test('growth from another device is played, a new stage with its name', async ({ page }) => {

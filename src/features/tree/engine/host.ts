@@ -76,12 +76,14 @@ const buildDrop = (parent: HTMLElement): { level: SVGGElement; gleam: SVGPathEle
  * @param margins.bottomSpace - Kept free at the bottom, the safe area included; 0 keeps only that free
  * @param margins.headerLeft - Where the texts at the top begin from the left
  * @param margins.hintRight - Kept free at the right of the hint at the bottom
+ * @param margins.isCard - Whether the scene is a card in a page
  * @returns The elements
  */
-export const buildHost = (container: HTMLElement, seed: TreeSeed, margins: { bottomSpace?: number; headerLeft?: number; hintRight?: number } = {}): SceneHost => {
+export const buildHost = (container: HTMLElement, seed: TreeSeed, margins: { bottomSpace?: number; headerLeft?: number; hintRight?: number; isCard?: boolean } = {}): SceneHost => {
     addSceneStyles();
     const root = element('div', 'tree-scene', container);
     applySceneColors(root, seed);
+    root.classList.toggle('tree-card', margins.isCard === true);
     if (margins.bottomSpace) root.style.setProperty('--tree-bottom', `${margins.bottomSpace}px`);
     if (margins.headerLeft) root.style.setProperty('--tree-left', `${margins.headerLeft}px`);
     if (margins.hintRight) root.style.setProperty('--tree-hint-right', `${margins.hintRight}px`);
