@@ -2,7 +2,6 @@
 import React from 'react';
 import type { ReactElement } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { MAX_TENTHS_WITHOUT_ENTRIES, TENTHS_PER_POINT } from '@core/constants/dayScore';
 import { mostOpen, wholeParts } from '@core/score';
 import type { LossReason, PartPoints } from '@core/score';
 import { useTranslations } from '@i18n/useTranslations';
@@ -15,7 +14,7 @@ import strings from './PointParts.i18n';
 /** Props of {@link PointParts}. */
 export interface PointPartsProps {
     parts: readonly PartPoints[];
-    /** What was credited in the end; less than the parts give when smoking, alcohol or a day without an entry took some. */
+    /** What was credited in the end; less than the parts give when smoking, alcohol or too little water took some. */
     credited: number;
     /** Why some did not count; without it the possible reasons are named, as for a whole month. */
     reason?: LossReason;
@@ -55,7 +54,7 @@ const PointParts = ({ parts, credited, reason, isSmall = false, testID }: PointP
                 ))}
             </View>
             {/* Two roundings can differ by one without anything being lost. */}
-            {lost > 1 ? <Text style={styles.note} testID="points-lost">{t(reason ?? 'lost', { count: lost, most: MAX_TENTHS_WITHOUT_ENTRIES / TENTHS_PER_POINT })}</Text> : null}
+            {lost > 1 ? <Text style={styles.note} testID="points-lost">{t(reason ?? 'lost', { count: lost })}</Text> : null}
         </View>
     );
 };

@@ -1,6 +1,6 @@
 # 0086. The points of a day follow its changes for two days, then stay
 
-- **Status:** Accepted
+- **Status:** Accepted; point 5 superseded by [0097](0097-passive-points-count-without-an-entry.md)
 - **Date:** 2027-01-01
 
 ## Context

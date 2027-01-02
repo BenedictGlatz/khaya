@@ -40,18 +40,18 @@ test('a seed is chosen from the sack, looked at, planted and watered, and stays'
     await expect(page.getByTestId('seed-choice')).toHaveCount(0);
     expect(Object.values(await stored<Record<string, { seed: string }>>(page, '@fit_fuel_tree_plantings') ?? {}).map(({ seed }) => seed)).toEqual(['moon']);
 
-    // The day earns points from now on: 20 at most, as nothing was entered yet.
-    await expect(page.getByTestId('tree-waiting')).toHaveText('20 points');
+    // The day earns points from now on: what the passive cards take as reached (ADR 0097).
+    await expect(page.getByTestId('tree-waiting')).toHaveText('69 points');
     await page.getByTestId('tree-tap').click();
-    await expect(metres(page)).toHaveText('0.20 m');
+    await expect(metres(page)).toHaveText('0.69 m');
     const today = await dayKey(page, 0);
-    expect(Object.values(await stored<Record<string, Watering>>(page, '@fit_fuel_tree_waterings') ?? {})).toEqual([{ date: today, points: 20 }]);
+    expect(Object.values(await stored<Record<string, Watering>>(page, '@fit_fuel_tree_waterings') ?? {})).toEqual([{ date: today, points: 69 }]);
 
     // Opened again, there is nothing to choose any more, and the same points do not wait twice.
     await page.reload();
     await openTree(page);
-    await expect(metres(page)).toHaveText('0.20 m');
-    await expect(page.getByTestId('tree-scene').getByText('Today +0.20 m')).toBeVisible();
+    await expect(metres(page)).toHaveText('0.69 m');
+    await expect(page.getByTestId('tree-scene').getByText('Today +0.69 m')).toBeVisible();
     await expect(page.getByTestId('tree-waiting')).toHaveText('');
     await expect(page.getByTestId('seed-choice')).toHaveCount(0);
 });
@@ -89,8 +89,8 @@ test('a page left in the middle of a change plays it again', async ({ page }) =>
 test('a tap pours the waiting points along with the growth not seen yet', async ({ page }) => {
     await openPage(page, { ...PLANTED, ...pouredBefore(600) });
     await expect(metres(page)).toHaveText('6.00 m');
-    // Today earns 20 by itself: nothing was entered, and the cards assume the rest (ADR 0086).
-    await store(page, '@fit_fuel_tree_points', { '2026-12-02': 100, '2026-12-01': 20, '2026-12-03': 100, '2026-12-04': 100, '2026-12-05': 100, '2026-12-06': 100, '2026-12-07': 100, '2026-12-08': 60 });
+    // Today earns 69 by itself, which the passive cards take as reached (ADR 0097).
+    await store(page, '@fit_fuel_tree_points', { '2026-12-02': 100, '2026-12-01': 20, '2026-12-03': 100, '2026-12-04': 100, '2026-12-05': 100, '2026-12-06': 100, '2026-12-07': 100, '2026-12-08': 11 });
     await waterElsewhere(page, 630);
     await expect(page.getByTestId('tree-waiting')).toHaveText('70 points');
     await page.getByTestId('tree-tap').click();

@@ -1,7 +1,6 @@
 // What the points pyramid says about a day (#623), out of its full score. Pure: no words, no drawing.
-import { MAX_TENTHS_WITHOUT_ENTRIES, TENTHS_PER_POINT } from '@core/constants/dayScore';
 import type { ExplainedScore } from '@core/dayPoints';
-import { tenthsOf, waterFloor, wholeParts } from '@core/score';
+import { waterFloor, wholeParts } from '@core/score';
 import type { PointsOfMax, ScoreKey, ScorePart } from '@core/score';
 
 /** The layers from the tip down: the wider, the more points they usually have. */
@@ -44,8 +43,7 @@ export type PyramidLoss =
     | { cause: 'alcoholAll' }
     | { cause: 'alcoholPart'; share: number }
     | { cause: 'water'; missingGlasses: number }
-    | { cause: 'waterAndAlcohol'; missingGlasses: number; share: number }
-    | { cause: 'noEntry'; most: number };
+    | { cause: 'waterAndAlcohol'; missingGlasses: number; share: number };
 
 /** Everything the pyramid shows. */
 export interface PyramidDay {
@@ -70,8 +68,7 @@ const lossOf = ({ input, score }: ExplainedScore): PyramidLoss | null => {
         return alcohol < 1 ? { cause: 'waterAndAlcohol', missingGlasses, share: alcohol } : { cause: 'water', missingGlasses };
     }
     if (alcohol < 1) return { cause: 'alcoholPart', share: alcohol };
-    const reached = tenthsOf(score.parts) + score.bonus.points * TENTHS_PER_POINT;
-    return input.hasEntries === false && reached > MAX_TENTHS_WITHOUT_ENTRIES ? { cause: 'noEntry', most: MAX_TENTHS_WITHOUT_ENTRIES / TENTHS_PER_POINT } : null;
+    return null;
 };
 
 // Training and steps share a part of their own, which has no name for the user: they stand in its place.

@@ -101,6 +101,7 @@ after the conversation that produced it is gone.
 | [0093](0093-water-carries-the-points-and-a-sauna-adds-some.md) | Water carries the day's points, and a sauna adds some | Accepted |
 | [0094](0094-one-card-for-all-that-goes-by-itself.md) | One card for all that goes by itself | Accepted |
 | [0095](0095-the-conversation-stays-on-the-device.md) | The conversation stays on the device, and holding the chameleon opens it | Accepted |
+| [0097](0097-passive-points-count-without-an-entry.md) | Passive points count without an entry | Accepted |
 
 ## Writing one
 

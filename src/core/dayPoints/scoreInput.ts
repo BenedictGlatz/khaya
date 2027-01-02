@@ -50,9 +50,6 @@ export interface DaySources {
     consumed: Nutrition;
 }
 
-// Kept by the points themselves, so it is no entry of the user.
-const OWN_FIELDS: readonly string[] = ['missedPoints', 'scoreParts'];
-
 const daysUpTo = (date: ISODate, count: number): ISODate[] =>
     Array.from({ length: count }, (_unused, back) => toLocalISODate(addDays(fromLocalISODate(date), -back)));
 
@@ -116,9 +113,6 @@ export const scoreInput = (date: ISODate, sources: ScoreSources, day: DaySources
         hasSauna,
         hasSmoked: readTick(tracked, 'smoking') === false,
         alcoholFactor: alcoholFactor(daysUpTo(date, DAYS_PER_WEEK).reverse().map(back => readAlcoholDay(days[back]))),
-        hasEntries: Object.keys(tracked ?? {}).some(field => !OWN_FIELDS.includes(field))
-            || Object.values(eatenPlan).some(meals => meals.length > 0)
-            || workouts.some(workout => workout.date === date && workout.endedAt !== null),
         assumed: { steps: areStepsAssumed, water: isWaterAssumed },
     };
 };

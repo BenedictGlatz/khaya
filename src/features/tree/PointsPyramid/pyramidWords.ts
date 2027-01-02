@@ -83,7 +83,6 @@ export const lossText = (say: Say, language: string, { loss }: PyramidDay): stri
         case 'alcoholPart': return say('lossAlcoholPart', { percent: percentOf(loss.share) });
         case 'water': return say('lossWater', { litres: formatLitres(loss.missingGlasses, language) });
         case 'waterAndAlcohol': return say('lossWaterAndAlcohol', { litres: formatLitres(loss.missingGlasses, language), percent: percentOf(loss.share) });
-        case 'noEntry': return say('lossNoEntry', { most: loss.most });
         default: return null;
     }
 };

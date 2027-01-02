@@ -45,7 +45,6 @@ export default defineTranslations('PointsPyramid', {
         lossAlcoholPart: 'Because of alcohol only {{percent}} % of the points count.',
         lossWater: '{{litres}} l more water, then all points count.',
         lossWaterAndAlcohol: '{{litres}} l more water. Alcohol leaves {{percent}} %.',
-        lossNoEntry: 'No entry yet: at most {{most}} points count.',
     },
     de: {
         help: 'Wie die Punkte von heute zustande kommen',
@@ -90,6 +89,5 @@ export default defineTranslations('PointsPyramid', {
         lossAlcoholPart: 'Wegen Alkohol zählen nur {{percent}} % der Punkte.',
         lossWater: 'Noch {{litres}} l Wasser, dann zählen alle Punkte.',
         lossWaterAndAlcohol: 'Noch {{litres}} l Wasser. Der Alkohol lässt {{percent}} %.',
-        lossNoEntry: 'Noch kein Eintrag: Höchstens {{most}} Punkte zählen.',
     },
 });

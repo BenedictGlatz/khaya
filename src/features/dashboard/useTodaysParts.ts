@@ -8,7 +8,7 @@ import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 /** Where today's points come from, and why some would not count. */
 export interface TodaysParts {
     parts: PartPoints[];
-    reason: LossReason;
+    reason: LossReason | undefined;
 }
 
 /**
@@ -21,7 +21,7 @@ export const useTodaysParts = (): TodaysParts | null => {
         void Promise.all([loadDayParts(), loadAllDailyData()]).then(([partsOfDays, days]) => {
             const today = toLocalISODate(new Date());
             const parts = partsOfDays[today];
-            setTodays(parts ? { parts, reason: lossReasonOf(days[today], today, today) } : null);
+            setTodays(parts ? { parts, reason: lossReasonOf(days[today]) } : null);
         });
     }, []);
     useLoadWhenShown(load);

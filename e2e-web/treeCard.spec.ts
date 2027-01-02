@@ -44,10 +44,10 @@ test('alcohol says what the day counts for the tree', async ({ page }) => {
 
 test('the card says where the points come from, and leads to the month and to the tree (#563)', async ({ page }) => {
     await openApp(page, { storage: { ...PLANTED, '@fit_fuel_tree_points': { '2026-12-10': 64 } } });
-    await expect(page.getByTestId('tree-card-points')).toHaveText('Today 20 points');
+    await expect(page.getByTestId('tree-card-points')).toHaveText('Today 69 points');
     await expect(page.getByTestId('tree-card-parts').getByTestId('points-part-food')).toContainText(/0\/\d+/);
     await page.getByTestId('tree-card-open').click();
-    await expect(page.getByTestId('points-day-number')).toHaveText('20');
+    await expect(page.getByTestId('points-day-number')).toHaveText('69');
     await expect(page.getByTestId('points-day').getByTestId('points-part-food')).toBeVisible();
     await page.getByTestId('points-open-tree').click();
     await expect(page.getByTestId('screen-tree')).toBeVisible();

@@ -1,6 +1,6 @@
 // The score of a day, 0 to 100, out of the cards (#564, ADR 0082). Pure: it reads and stores nothing, `@core/dayPoints` does.
 import type { ReferencePerson } from '@core/calculations';
-import { DAY_SCORE_TENTHS, MAX_TENTHS_WITHOUT_ENTRIES, SAUNA_BONUS_TENTHS, TENTHS_PER_POINT } from '@core/constants/dayScore';
+import { DAY_SCORE_TENTHS, SAUNA_BONUS_TENTHS, TENTHS_PER_POINT } from '@core/constants/dayScore';
 import type { ISODate } from '@core/storage/types';
 import { foodResult } from './foodScore';
 import type { FoodDay } from './foodScore';
@@ -33,8 +33,6 @@ export interface DayScoreInput {
     hasSmoked: boolean | null;
     /** What alcohol leaves of the points, 0 to 1; null when nothing records it. */
     alcoholFactor: number | null;
-    /** False on a day nothing was entered or measured on, which then gives little (#577); counts as true when left out. */
-    hasEntries?: boolean;
     /** What a passive card took as reached. It changes nothing about the points and is only there to be said. */
     assumed?: { steps: boolean; water: boolean };
 }
@@ -45,7 +43,7 @@ export interface DayScore {
     total: number;
     /** What they would have been with a whole foundation: without smoking and alcohol, and with enough water. */
     earned: number;
-    /** Movement, food, sleep and contacts, each with what it consists of. They add up to `earned`, before rounding, with the bonus, but on a day without entries. */
+    /** Movement, food, sleep and contacts, each with what it consists of. They add up to `earned`, before rounding, with the bonus. */
     parts: ScorePart[];
     /** What the sauna filled up of the points still missing, and the most it gives (#623). */
     bonus: { points: number; max: number };
@@ -59,7 +57,7 @@ export interface DayScore {
  * @returns The points, and those of every part
  */
 export const dayScore = (input: DayScoreInput): DayScore => {
-    const { date, person, movement, food, nights, heart, contacts, water, hasSauna, hasSmoked, alcoholFactor, hasEntries = true } = input;
+    const { date, person, movement, food, nights, heart, contacts, water, hasSauna, hasSmoked, alcoholFactor } = input;
     const parts = shareOut([
         { key: 'movement', parts: [activityResult(date, movement), { key: 'heart', share: heart }] },
         foodResult(food, person, waterShare(water)),
@@ -69,7 +67,7 @@ export const dayScore = (input: DayScoreInput): DayScore => {
 
     const partTenths = tenthsOf(parts);
     const bonusTenths = hasSauna ? Math.min(SAUNA_BONUS_TENTHS, DAY_SCORE_TENTHS - partTenths) : 0;
-    const earned = Math.min(partTenths + bonusTenths, hasEntries ? DAY_SCORE_TENTHS : MAX_TENTHS_WITHOUT_ENTRIES) / TENTHS_PER_POINT;
+    const earned = (partTenths + bonusTenths) / TENTHS_PER_POINT;
     const foundation = { smokeFree: hasSmoked ? 0 : 1, alcohol: clampShare(alcoholFactor ?? 1), water: waterFoundation(water) };
     return {
         total: Math.round(earned * foundation.smokeFree * foundation.alcohol * foundation.water),
