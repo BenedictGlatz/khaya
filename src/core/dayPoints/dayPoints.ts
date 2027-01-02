@@ -5,14 +5,15 @@ import { createLogger } from '@core/logger';
 import { dayScore, storedPartsOf } from '@core/score';
 import type { DayScore } from '@core/score';
 import {
-    getDayNutrition, getMealPlanForDate, keepDayTargets, loadActiveSplitId, loadAllDailyData, loadAllDishes, loadAllIngredients, loadBedtime, loadDayTargets,
-    loadHomeCards, loadStepsGoal, loadTrainingSplits, loadTreeRecords, loadUserProfile, loadWorkouts, onDayChange, recordPlanVersion, saveDayParts, saveMissedPoints,
+    getDayNutrition, getMealPlanForDate, keepDayTargets, loadActiveSplitId, loadAllDailyData, loadAllDishes, loadAllIngredients, loadBedtime, loadBodyWeight, loadDayTargets,
+    loadHomeCards, loadSaunaWeekdays, loadStepsGoal, loadTrainingSplits, loadTreeRecords, loadUserProfile, loadWaterGoal, loadWorkouts, onDayChange, recordPlanVersion, saveDayParts, saveMissedPoints,
     savePointsOfDay, saveSmokeFreeBonus,
 } from '@core/storage';
 import type { ISODate } from '@core/storage/types';
 import { activeSplitOf } from '@core/training';
 import { SMOKE_FREE_BONUS_ID, firstPlanting, smokeFreeBonus } from '@core/tree';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
+import { waterGoalForDay } from '@core/utils/water';
 import { scoreInput } from './scoreInput';
 import type { ScoreSources } from './scoreInput';
 
@@ -21,12 +22,13 @@ const logger = createLogger('dayPoints');
 const WAIT_MS = 400;
 
 const loadSources = async (today: ISODate): Promise<ScoreSources> => {
-    const [profile, days, cards, stepsGoal, bedtime, splits, activeId, workouts, dishes, ingredients] = await Promise.all([
+    const [profile, days, cards, stepsGoal, bedtime, splits, activeId, workouts, dishes, ingredients, ownWaterGoal, weight, saunaWeekdays] = await Promise.all([
         loadUserProfile(), loadAllDailyData(), loadHomeCards(), loadStepsGoal(), loadBedtime(),
         loadTrainingSplits(), loadActiveSplitId(), loadWorkouts(), loadAllDishes(), loadAllIngredients(),
+        loadWaterGoal(), loadBodyWeight(), loadSaunaWeekdays(),
     ]);
     const planHistory = await recordPlanVersion(activeSplitOf(splits, activeId), today);
-    return { profile, days, cards, stepsGoal, bedtime, planHistory, workouts, dishes, ingredients };
+    return { profile, days, cards, stepsGoal, waterGoal: waterGoalForDay(ownWaterGoal, weight), saunaWeekdays, bedtime, planHistory, workouts, dishes, ingredients };
 };
 
 /**

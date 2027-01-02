@@ -6,7 +6,7 @@ import {
 } from './scoreExamples.test-helper';
 
 // The columns of the table below: the total, then the points of each part.
-const COLUMNS = ['training', 'steps', 'heart', 'energy', 'macros', 'micronutrients', 'regularity', 'duration', 'contacts'] as const;
+const COLUMNS = ['training', 'steps', 'heart', 'energy', 'water', 'macros', 'micronutrients', 'regularity', 'duration', 'contacts'] as const;
 const rowOf = (input: DayScoreInput): number[] => {
     const { total, parts } = dayScore(input);
     return [total, ...COLUMNS.map(key => partOf(parts, key).points)];
@@ -51,7 +51,7 @@ const badDay: DayScoreInput = {
 const emptyDay: DayScoreInput = {
     ...goodDay(),
     movement: { planHistory: [], workouts: [], steps: NO_STEPS, stepsGoal: 8000 },
-    food: NO_FOOD, nights: null, heart: null, contacts: null, hasSmoked: null, alcoholFactor: null,
+    food: NO_FOOD, nights: null, heart: null, contacts: null, water: null, hasSmoked: null, alcoholFactor: null,
 };
 
 const restDayInCut: DayScoreInput = {
@@ -64,15 +64,15 @@ const restDayInCut: DayScoreInput = {
 
 describe('example days', () => {
     it.each([
-        // total, training, steps, heart, energy, macros, micronutrients, regularity, duration, contacts
-        ['very good', goodDay(), [100, 20, 15, 5, 15, 7.5, 2.5, 12, 8, 15]],
-        ['ordinary', ordinaryDay, [74, 20, 10.3, 5, 11.7, 6.2, 2.2, 10.3, 8, 0]],
-        ['bad', badDay, [19, 0, 3.8, 0, 3.1, 3.8, 1.3, 4.3, 2.7, 0]],
-        ['empty', emptyDay, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]],
-        ['rest day in a cut', restDayInCut, [100, 20, 15, 5, 15, 7.4, 2.5, 12, 8, 15]],
-        ['ordinary, without the heart and contacts cards', { ...ordinaryDay, heart: null, contacts: null }, [86, 26.9, 13.9, 0, 13.8, 7.4, 2.5, 12.1, 9.4, 0]],
-        ['rest day, nothing entered, all other cards off', { ...emptyDay, date: REST_DAY, movement: { ...goodDay(REST_DAY).movement, steps: NO_STEPS } }, [35, 35.1, 0, 0, 0, 0, 0, 0, 0, 0]],
-        ['rest day with a good night only, all cards on', { ...emptyDay, date: REST_DAY, nights: goodDay(REST_DAY).nights, heart: 0, contacts: 0, movement: { ...goodDay(REST_DAY).movement, steps: NO_STEPS } }, [40, 20, 0, 0, 0, 0, 0, 12, 8, 0]],
+        // total, training, steps, heart, energy, water, macros, micronutrients, regularity, duration, contacts
+        ['very good', goodDay(), [100, 20, 15, 5, 12, 3, 7.5, 2.5, 12, 8, 15]],
+        ['ordinary', ordinaryDay, [74, 20, 10.3, 5, 9.4, 3, 6.2, 2.2, 10.3, 8, 0]],
+        ['bad', badDay, [21, 0, 3.8, 0, 2.5, 3, 3.8, 1.3, 4.3, 2.7, 0]],
+        ['empty', emptyDay, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]],
+        ['rest day in a cut', restDayInCut, [100, 20, 15, 5, 12, 3, 7.4, 2.5, 12, 8, 15]],
+        ['ordinary, without the heart and contacts cards', { ...ordinaryDay, heart: null, contacts: null }, [87, 26.9, 13.9, 0, 11, 3.5, 7.4, 2.5, 12.1, 9.4, 0]],
+        ['rest day, nothing entered, all other cards off', { ...emptyDay, date: REST_DAY, movement: { ...goodDay(REST_DAY).movement, steps: NO_STEPS } }, [35, 35.1, 0, 0, 0, 0, 0, 0, 0, 0, 0]],
+        ['rest day with a good night only, all cards on', { ...emptyDay, date: REST_DAY, nights: goodDay(REST_DAY).nights, heart: 0, contacts: 0, movement: { ...goodDay(REST_DAY).movement, steps: NO_STEPS } }, [40, 20, 0, 0, 0, 0, 0, 0, 12, 8, 0]],
     ])('%s', (_name, input, row) => {
         expect(rowOf(input)).toEqual(row);
     });
@@ -115,6 +115,21 @@ describe('dayScore', () => {
         expect(dayScore({ ...goodDay(), alcoholFactor: 7 }).total).toBe(100);
     });
 
+    it('carries everything by the water of the foundation (#622)', () => {
+        expect(dayScore({ ...goodDay(), water: { glasses: 3, goal: 10 } })).toMatchObject({ total: 49, earned: 97, foundation: { smokeFree: 1, alcohol: 1, water: 0.5 } });
+        expect(dayScore({ ...goodDay(), water: { glasses: 6, goal: 10 } }).total).toBe(97);
+        // Too little water and alcohol add up.
+        expect(dayScore({ ...goodDay(), water: { glasses: 3, goal: 10 }, alcoholFactor: 0.5 }).total).toBe(24);
+    });
+
+    it('fills missing points up with a sauna, never beyond 100 (#623)', () => {
+        expect(dayScore({ ...goodDay(), hasSauna: true })).toMatchObject({ total: 100, bonus: { points: 0, max: 5 } });
+        expect(dayScore({ ...goodDay(), water: { glasses: 6, goal: 10 }, hasSauna: true })).toMatchObject({ total: 100, bonus: { points: 3 } });
+        expect(dayScore({ ...goodDay(), contacts: 0, hasSauna: true })).toMatchObject({ total: 90, bonus: { points: 5 } });
+        // It carries nothing by itself: the foundation counts for it too.
+        expect(dayScore({ ...goodDay(), contacts: 0, hasSauna: true, hasSmoked: true }).total).toBe(0);
+    });
+
     it('gives nothing when nothing was entered', () => {
         expect(dayScore(emptyDay)).toMatchObject({ total: 0, earned: 0 });
     });
@@ -128,7 +143,7 @@ describe('dayScore', () => {
                 sugarFibre: sugarFibreOf(60 * share, 34 * share),
                 micronutrients: micronutrientsAt(share),
             };
-            return partOf(dayScore({ ...goodDay(), food }).parts, 'food').points;
+            return partOf(dayScore({ ...goodDay(), food, water: null }).parts, 'food').points;
         };
         const points = [0, 0.2, 0.4, 0.6, 0.8, 1].map(eating);
         expect(points).toEqual([...points].sort((one, other) => one - other));
