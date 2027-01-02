@@ -254,9 +254,11 @@ test('two compact cards sit side by side on Start (#331)', async ({ page }) => {
     await page.getByTestId('dashboard-settings').click();
     await page.getByTestId('settings-open-home').click();
     await makeCardActive(page, 'water');
+    // The training is a tile at first, and would take the place beside the water.
+    await page.getByTestId('home-card-full-training').click();
     await page.getByTestId('home-card-compact-water').click();
     await page.getByTestId('home-card-compact-weight').click();
-    await expect.poll(async () => (await stored<{ compact?: string[] }>(page, '@fit_fuel_setting_home_cards'))?.compact).toEqual(['training', 'water', 'weight']);
+    await expect.poll(async () => (await stored<{ compact?: string[] }>(page, '@fit_fuel_setting_home_cards'))?.compact).toEqual(['water', 'weight']);
     await page.getByTestId('screen-settings-home').getByLabel('Back', { exact: true }).click();
     await page.getByTestId('screen-settings').getByLabel('Back', { exact: true }).click();
 
@@ -266,7 +268,8 @@ test('two compact cards sit side by side on Start (#331)', async ({ page }) => {
     await expect(water).toContainText('0.25 l');
     const [weightBox, waterBox] = [await page.getByTestId('weight-tile').boundingBox(), await water.boundingBox()];
     expect(waterBox?.y).toBeCloseTo(weightBox?.y ?? -1, 0);
-    expect(waterBox?.x).toBeGreaterThan((weightBox?.x ?? 0) + (weightBox?.width ?? 0));
+    // The active one first.
+    expect(weightBox?.x).toBeGreaterThan((waterBox?.x ?? 0) + (waterBox?.width ?? 0));
 });
 
 test('the caffeine card logs a coffee and suggests a bedtime (#332)', async ({ page }, testInfo) => {

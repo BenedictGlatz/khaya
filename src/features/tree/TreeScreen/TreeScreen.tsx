@@ -23,6 +23,8 @@ const BACK_LEFT = 16;
 const BACK_TOP = 12;
 // Under the drop with the waiting points.
 const POINTS_TOP = 110;
+// Beside the chameleon on the bar.
+const HINT_RIGHT = 104;
 const HEADER_LEFT = BACK_LEFT + MIN_TOUCH_TARGET + 12;
 
 /**
@@ -70,7 +72,7 @@ const TreeScreen = ({ navigation }: RootScreenProps<'Tree'>): ReactElement => {
                 {tree && planting && (!isPlanting || hasFallen) ? (
                     <TreeScene
                         seed={planting.seed} heightCm={tree.heightCm} todayCm={tree.todayCm} waitingPoints={tree.waitingPoints}
-                        shownCm={shownCm} onShown={onShown} onWater={pour} bottomSpace={bottomSpace} headerLeft={HEADER_LEFT}
+                        shownCm={shownCm} onShown={onShown} onWater={pour} bottomSpace={bottomSpace} headerLeft={HEADER_LEFT} hintRight={HINT_RIGHT}
                     />
                 ) : null}
                 {tree && (!planting || isPlanting) ? (

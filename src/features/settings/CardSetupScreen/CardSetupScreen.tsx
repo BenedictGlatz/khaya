@@ -2,11 +2,12 @@
 import React, { useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 import { ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { ASSISTANT_ROOM } from '@features/assistant/assistantRoom';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TOP_FADE_HEIGHT } from '@core/constants';
 import { loadHomeCards, saveCardSetupSeen, saveHomeCards } from '@core/storage';
 import { DEFAULT_HOME_CARDS, TRACKING_CHOICE_CARDS, homeCardGroup, homeCardSize, withHomeCardGroup, withHomeCardSize } from '@core/utils/homeCards';
-import type { HomeCardGroup, HomeCardKey, HomeCardSize, HomeCards } from '@core/utils/homeCards';
+import type { HomeCardKey, HomeCardSize, HomeCards, TrackingGroup } from '@core/utils/homeCards';
 import CardSizeSwitch from '@features/settings/CardSizeSwitch';
 import sizeStrings from '@features/settings/CardSizeSwitch/CardSizeSwitch.i18n';
 import cardStrings from '@features/settings/HomeCardsSettings/HomeCardsSettings.i18n';
@@ -79,10 +80,10 @@ const CardSetupScreen = ({ navigation, route }: RootScreenProps<'CardSetup'>): R
                     </View>
                 </View>
                 {/* A card with nothing to tick off has no such choice. */}
-                {TRACKING_CHOICE_CARDS.includes(card) ? (
+                {TRACKING_CHOICE_CARDS.includes(card) && group !== 'main' ? (
                     <View style={styles.choice}>
                         {/* Only what is on has the accent, so a glance tells which cards were chosen. */}
-                        <SegmentedControl<HomeCardGroup>
+                        <SegmentedControl<TrackingGroup>
                             options={[
                                 { value: 'passive', label: t('passiveTitle'), testID: `setup-${card}-passive` },
                                 { value: 'active', label: t('activeTitle'), testID: `setup-${card}-active` },
@@ -138,7 +139,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     content: {
         paddingHorizontal: PAGE_PADDING,
         paddingTop: 16,
-        paddingBottom: 24,
+        paddingBottom: 24 + ASSISTANT_ROOM,
         gap: SECTION_GAP,
     },
     section: {

@@ -25,7 +25,7 @@ const logger = createLogger('TreeScene');
  * @returns The scene
  */
 export default function TreeScene({
-    seed, heightCm, todayCm, waitingPoints, onWater, shownCm = heightCm, onShown, bottomSpace, headerLeft, ref,
+    seed, heightCm, todayCm, waitingPoints, onWater, shownCm = heightCm, onShown, bottomSpace, headerLeft, hintRight, ref,
 }: TreeSceneProps): ReactElement {
     const { t } = useTranslations(strings);
     const texts = useSceneTexts(seed);
@@ -58,7 +58,7 @@ export default function TreeScene({
                 const element = container.current as unknown as HTMLElement | null;
                 if (!isMounted || !element) return;
                 engine.current = createTreeEngine(element, {
-                    seed, data: tree.data, fileUrl: (stage, layer) => pictureUrl(tree, stage, layer), texts, bottomSpace, headerLeft,
+                    seed, data: tree.data, fileUrl: (stage, layer) => pictureUrl(tree, stage, layer), texts, bottomSpace, headerLeft, hintRight,
                     state: latest.current.state, shownCm: latest.current.shownCm, isCalm: latest.current.isCalm,
                     onWater: (points) => latest.current.onWater(points),
                     onShown: (height) => latest.current.onShown?.(height),
@@ -73,7 +73,7 @@ export default function TreeScene({
             engine.current?.destroy();
             engine.current = null;
         };
-    }, [seed, texts, attempt, bottomSpace, headerLeft]);
+    }, [seed, texts, attempt, bottomSpace, headerLeft, hintRight]);
 
     useImperativeHandle(ref, () => ({ water: () => engine.current?.tap() }), []);
 

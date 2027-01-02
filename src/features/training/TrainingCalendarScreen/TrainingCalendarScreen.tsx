@@ -2,6 +2,7 @@
 import React, { useMemo, useState } from 'react';
 import type { ReactElement } from 'react';
 import { ScrollView, StatusBar, StyleSheet, View } from 'react-native';
+import { ASSISTANT_ROOM } from '@features/assistant/assistantRoom';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TOP_FADE_HEIGHT } from '@core/constants';
 import { playSound } from '@core/sound';
@@ -135,7 +136,7 @@ const TrainingCalendarScreen = ({ navigation }: RootScreenProps<'TrainingCalenda
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     // Starts the screen below the fade under the status bar (TopFade).
     container: { flex: 1, paddingTop: TOP_FADE_HEIGHT, backgroundColor: colors.background },
-    content: { paddingHorizontal: PAGE_PADDING, paddingTop: 16, paddingBottom: 24, gap: CARD_GAP },
+    content: { paddingHorizontal: PAGE_PADDING, paddingTop: 16, paddingBottom: 24 + ASSISTANT_ROOM, gap: CARD_GAP },
     // Above what follows: a longer month reaches over it while it slides in.
     months: { marginHorizontal: -PAGE_PADDING, zIndex: 1 },
     month: { paddingHorizontal: PAGE_PADDING },

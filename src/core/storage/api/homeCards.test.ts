@@ -16,7 +16,7 @@ describe('the cards of Start', () => {
         expect(saveAppSettingToDB).toHaveBeenCalledWith('home_cards', { order: ['today', 'phase', 'weight', 'water'], hidden: [], active: [] });
 
         jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce({ order: ['today'], hidden: [] });
-        expect(await loadHomeCards()).toEqual({ order: ['tree', 'today', 'phase', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'training', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'], hidden: ['water', 'sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'], compact: ['training'], active: [] });
+        expect(await loadHomeCards()).toEqual({ order: ['tree', 'today', 'phase', 'training', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'], hidden: ['water', 'sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'], compact: ['training'], active: [] });
     });
 });
 
@@ -75,7 +75,7 @@ describe('the sauna card (#433)', () => {
     it('is there for whoever had sauna days on the water card', async () => {
         jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce({ order: ['water', 'today'], hidden: [] }).mockResolvedValueOnce(true);
         const cards = await loadHomeCards();
-        expect(cards.order.slice(0, 3)).toEqual(['tree', 'water', 'sauna']);
+        expect(cards.order.slice(4, 6)).toEqual(['water', 'sauna']);
         expect(cards.hidden).not.toContain('sauna');
     });
 

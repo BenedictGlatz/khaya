@@ -7,7 +7,7 @@ import { FOOT_TEXT, SCENE_COLORS } from './palette';
 const STYLE_ID = 'tree-scene-styles';
 
 const CSS = `
-.tree-scene{position:absolute;inset:0;overflow:hidden;isolation:isolate;background:var(--tree-air);color:${FOOT_TEXT};font:16px/1.4 ${FONT_FAMILY.body700},system-ui,sans-serif;--tree-left:20px;--tree-top:env(safe-area-inset-top,0px);--tree-bottom:env(safe-area-inset-bottom,0px);-webkit-tap-highlight-color:transparent}
+.tree-scene{position:absolute;inset:0;overflow:hidden;isolation:isolate;background:var(--tree-air);color:${FOOT_TEXT};font:16px/1.4 ${FONT_FAMILY.body700},system-ui,sans-serif;--tree-left:20px;--tree-hint-right:24px;--tree-top:env(safe-area-inset-top,0px);--tree-bottom:env(safe-area-inset-bottom,0px);-webkit-tap-highlight-color:transparent}
 .tree-scene *{box-sizing:border-box;margin:0}
 .tree-layer,.tree-layer>*,.tree-cover,.tree-gesture{position:absolute;inset:0}
 .tree-layer{pointer-events:none}
@@ -27,7 +27,7 @@ const CSS = `
 .tree-supply.tree-waiting svg{animation:tree-bob 4.4s ease-in-out infinite}
 @keyframes tree-bob{50%{transform:translateY(3px)}}
 .tree-level{transition:transform .45s cubic-bezier(.3,.9,.4,1)}
-.tree-foot{position:absolute;left:24px;right:24px;bottom:calc(20px + var(--tree-bottom));height:48px;display:grid;place-items:center;text-align:center;pointer-events:none}
+.tree-foot{position:absolute;left:24px;right:var(--tree-hint-right);bottom:calc(20px + var(--tree-bottom));height:48px;display:grid;place-items:center;text-align:center;pointer-events:none}
 .tree-foot>*{grid-area:1/1}
 .tree-hint{font-size:17px;line-height:23px;text-wrap:balance;transition:opacity .25s}
 .tree-low .tree-foot>*{background:rgba(20,16,20,.66);border-radius:17px;padding:5px 14px}

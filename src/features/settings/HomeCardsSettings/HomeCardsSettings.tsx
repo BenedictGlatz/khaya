@@ -9,7 +9,7 @@ import { TEXT } from '@theme/typography';
 import { useTranslations } from '@i18n/useTranslations';
 import { loadHomeCards, saveHomeCards } from '@core/storage';
 import { DEFAULT_HOME_CARDS, TRACKING_CHOICE_CARDS, homeCardGroup, movedInGroup, movedOnStart, withHomeCardGroup, withHomeCardSize } from '@core/utils/homeCards';
-import type { HomeCardGroup as Group, HomeCardKey, HomeCards } from '@core/utils/homeCards';
+import type { HomeCardGroup as Group, HomeCardKey, HomeCards, TrackingGroup } from '@core/utils/homeCards';
 import CardDropZone from '@features/settings/CardDropZone';
 import type { DropArea } from '@features/settings/CardDropZone';
 import HomeCardGroup from '@features/settings/HomeCardGroup';
@@ -34,10 +34,10 @@ export interface HomeCardsSettingsProps {
     onOverlay: (overlay: ReactNode) => void;
 }
 
-const otherGroup = (group: Group): Group => (group === 'active' ? 'passive' : 'active');
+const otherGroup = (group: Group): TrackingGroup => (group === 'active' ? 'passive' : 'active');
 
 /**
- * Settings → Start page (#257, #565): every card Start can show, in two groups, those the user fills in and those that go by
+ * Settings → Start page (#257, #565): every card Start can show, in its groups and in their order: the main ones, those the user fills in and those that go by
  * themselves, with the size of each (#331). Holding a card picks it up to sort it or to drop it at the area of the other
  * group; a tap on its name opens its own settings. All are kept with the settings, so the web app syncs them.
  * @param props - Component props, see {@link HomeCardsSettingsProps}
@@ -52,7 +52,7 @@ const HomeCardsSettings = ({ openCard, onOverlay }: HomeCardsSettingsProps): Rea
     const [sheet, setSheet] = useState<{ card: HomeCardKey; isOpen: boolean }>({ card: openCard ?? 'water', isOpen: openCard !== undefined });
     const [held, setHeld] = useState<HomeCardKey | null>(null);
     const [isOver, setIsOver] = useState(false);
-    const [switched, setSwitched] = useState<{ card: HomeCardKey; group: Group } | null>(null);
+    const [switched, setSwitched] = useState<{ card: HomeCardKey; group: TrackingGroup } | null>(null);
     const dropArea = useRef<DropArea | null>(null);
 
     useEffect(() => {
@@ -136,6 +136,7 @@ const HomeCardsSettings = ({ openCard, onOverlay }: HomeCardsSettingsProps): Rea
 
     return (
         <View style={settingsPageStyles.section}>
+            {group('main')}
             {group('active')}
             {group('passive')}
             <SettingHint style={styles.footnote}>{t('footnote')}</SettingHint>

@@ -42,7 +42,7 @@ export interface HomeCardSheetProps {
 
 /**
  * What a card of Start can do, opened by a tap on its name in the settings (#565): go to the other group without being
- * dragged, move on Start past a card of the other group, and its own settings.
+ * dragged, move on Start within its group, and its own settings.
  * @param props - Component props, see {@link HomeCardSheetProps}
  * @returns The sheet
  */

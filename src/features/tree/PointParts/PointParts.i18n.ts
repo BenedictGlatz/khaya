@@ -15,6 +15,10 @@ export default defineTranslations('PointParts', {
         allReached: 'Nothing left open',
         lost_one: '{{count}} point did not count: smoking, alcohol or a day without an entry.',
         lost_other: '{{count}} points did not count: smoking, alcohol or a day without an entry.',
+        notYet: 'Nothing is entered or measured today yet. Until then at most {{most}} points count; {{count}} more wait for the first entry.',
+        noEntry: 'Nothing was entered or measured on this day, so at most {{most}} points count.',
+        smoking: '{{count}} points did not count because of smoking.',
+        alcohol: '{{count}} points did not count because of alcohol.',
     },
     de: {
         training: 'Training',
@@ -29,5 +33,9 @@ export default defineTranslations('PointParts', {
         allReached: 'Alles geschafft',
         lost_one: '{{count}} Punkt zählte nicht: Rauchen, Alkohol oder ein Tag ohne Eintrag.',
         lost_other: '{{count}} Punkte zählten nicht: Rauchen, Alkohol oder ein Tag ohne Eintrag.',
+        notYet: 'Heute ist noch nichts eingetragen oder gemessen. Bis dahin zählen höchstens {{most}} Punkte, {{count}} weitere warten auf den ersten Eintrag.',
+        noEntry: 'An diesem Tag wurde nichts eingetragen oder gemessen, deshalb zählen höchstens {{most}} Punkte.',
+        smoking: '{{count}} Punkte zählten wegen Rauchen nicht.',
+        alcohol: '{{count}} Punkte zählten wegen Alkohol nicht.',
     },
 });

@@ -13,7 +13,7 @@ const Page = ({ openCard }: { openCard?: HomeCardKey }): ReactElement => {
     return <ThemeProvider><HomeCardsSettings openCard={openCard} onOverlay={setOverlay} />{overlay}</ThemeProvider>;
 };
 const CARDS = {
-    order: ['phase', 'today', 'weight', 'water', 'sauna', 'steps'] as HomeCardKey[], hidden: ['water', 'sauna'] as HomeCardKey[], compact: ['steps'] as HomeCardKey[],
+    order: ['phase', 'today', 'steps', 'weight', 'water', 'sauna'] as HomeCardKey[], hidden: ['water', 'sauna'] as HomeCardKey[], compact: ['steps'] as HomeCardKey[],
     active: ['steps'] as HomeCardKey[],
 };
 const renderPage = async (openCard?: HomeCardKey) => {
@@ -30,12 +30,14 @@ describe('HomeCardsSettings', () => {
         jest.mocked(loadHomeCards).mockResolvedValue(CARDS);
     });
 
-    it('shows the cards in two groups; only a passive one can be switched off (#565)', async () => {
+    it('shows the cards in their groups; all but an active one can be switched off (#565)', async () => {
         const { getByTestId, queryByTestId } = await renderPage();
         const active = within(getByTestId('home-cards-active'));
         const passive = within(getByTestId('home-cards-passive'));
-        expect(active.getAllByTestId(/^home-card-row-/).map(row => row.props.testID)).toEqual(['home-card-row-today', 'home-card-row-steps']);
-        expect(passive.getAllByTestId(/^home-card-row-/)).toHaveLength(4);
+        expect(active.getAllByTestId(/^home-card-row-/).map(row => row.props.testID)).toEqual(['home-card-row-steps']);
+        expect(within(getByTestId('home-cards-main')).getAllByTestId(/^home-card-row-/).map(row => row.props.testID)).toEqual(['home-card-row-phase', 'home-card-row-today']);
+        expect(passive.getAllByTestId(/^home-card-row-/)).toHaveLength(3);
+        expect(getByTestId('home-card-off-today')).toBeTruthy();
         expect(queryByTestId('home-card-off-steps')).toBeNull();
         expect(getByTestId('home-card-off-water')).toBeTruthy();
         // The goal phase has no small tile.
@@ -56,7 +58,7 @@ describe('HomeCardsSettings', () => {
         const { getByTestId, queryByTestId } = await renderPage();
         fireEvent.press(getByTestId('home-card-open-sauna'));
         fireEvent.press(getByTestId('home-card-switch-group'));
-        expect(saved()).toEqual({ ...CARDS, hidden: ['water'], compact: ['steps', 'sauna'], active: ['steps', 'sauna'] });
+        expect(saved()).toEqual({ order: ['phase', 'today', 'steps', 'sauna', 'weight', 'water'], hidden: ['water'], compact: ['steps', 'sauna'], active: ['steps', 'sauna'] });
         expect(getByTestId('home-card-switched')).toHaveTextContent('HomeCardsSettings:nowActive');
         expect(queryByTestId('home-card-off-sauna')).toBeNull();
         fireEvent.press(getByTestId('home-card-switch-group'));
@@ -72,21 +74,20 @@ describe('HomeCardsSettings', () => {
         expect(today.queryByTestId('home-card-switch-group')).toBeNull();
     });
 
-    it('moves a card on Start past one of the other group', async () => {
-        const { getByTestId } = await renderPage('weight');
+    it('moves a card within its group only', async () => {
+        const { getByTestId } = await renderPage('today');
         fireEvent.press(getByTestId('home-card-up'));
-        expect(saved()?.order).toEqual(['phase', 'weight', 'today', 'water', 'sauna', 'steps']);
-        // Cards switched off are passed over.
+        expect(saved()?.order).toEqual(['today', 'phase', 'steps', 'weight', 'water', 'sauna']);
         fireEvent.press(getByTestId('home-card-down'));
-        fireEvent.press(getByTestId('home-card-down'));
-        expect(saved()?.order).toEqual(['phase', 'today', 'water', 'sauna', 'steps', 'weight']);
+        expect(saved()?.order).toEqual(CARDS.order);
+        expect(getByTestId('home-card-down')).toBeDisabled();
     });
 
     it('sorts and changes the group without dragging, for a screen reader', async () => {
         const { getByTestId } = await renderPage();
         const act = (card: string, actionName: string) => fireEvent(getByTestId(`home-card-open-${card}`), 'accessibilityAction', { nativeEvent: { actionName } });
-        act('steps', 'moveUp');
-        expect(saved()?.order).toEqual(['phase', 'steps', 'today', 'weight', 'water', 'sauna']);
+        act('today', 'moveUp');
+        expect(saved()?.order).toEqual(['today', 'phase', 'steps', 'weight', 'water', 'sauna']);
         act('steps', 'switchGroup');
         expect(saved()?.active).toEqual([]);
     });

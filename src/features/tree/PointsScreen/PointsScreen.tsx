@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { ScrollView, StatusBar, StyleSheet, View } from 'react-native';
+import { ASSISTANT_ROOM } from '@features/assistant/assistantRoom';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TOP_FADE_HEIGHT } from '@core/constants';
 import { sumParts } from '@core/score';
@@ -36,7 +37,7 @@ const PointsScreen = ({ navigation }: RootScreenProps<'Points'>): ReactElement =
     const styles = createStyles(colors);
     const words = usePointsWords();
     const today = useToday();
-    const { plantedOn, pointsOn, parts, waiting } = usePoints();
+    const { plantedOn, pointsOn, parts, reasonOn, waiting } = usePoints();
     const [month, setMonth] = useState<ISODate>(() => monthOf(today));
     const [selected, setSelected] = useState<ISODate>(today);
     // Only days that kept their parts, so that points and parts speak of the same days.
@@ -59,7 +60,7 @@ const PointsScreen = ({ navigation }: RootScreenProps<'Points'>): ReactElement =
                 />
                 <View>
                     <SectionHeader title={selected === today ? words.t('today') : words.day(selected)} />
-                    <PointsSum points={pointsOn(selected)} most={MAX_POINTS_PER_DAY} parts={parts[selected] ?? null} testID="points-day" />
+                    <PointsSum points={pointsOn(selected)} most={MAX_POINTS_PER_DAY} parts={parts[selected] ?? null} reason={reasonOn(selected)} testID="points-day" />
                 </View>
                 {partsOfMonth.length > 1 ? (
                     <View>
@@ -77,7 +78,7 @@ const PointsScreen = ({ navigation }: RootScreenProps<'Points'>): ReactElement =
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     // Starts the screen below the fade under the status bar (TopFade).
     container: { flex: 1, paddingTop: TOP_FADE_HEIGHT, backgroundColor: colors.background },
-    content: { paddingHorizontal: PAGE_PADDING, paddingTop: 16, paddingBottom: 24, gap: SECTION_GAP },
+    content: { paddingHorizontal: PAGE_PADDING, paddingTop: 16, paddingBottom: 24 + ASSISTANT_ROOM, gap: SECTION_GAP },
 });
 
 export default PointsScreen;

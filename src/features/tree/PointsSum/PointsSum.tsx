@@ -2,7 +2,7 @@
 import React from 'react';
 import type { ReactElement } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import type { PartPoints } from '@core/score';
+import type { LossReason, PartPoints } from '@core/score';
 import Card from '@shared/Card';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
@@ -17,6 +17,8 @@ export interface PointsSumProps {
     most: number;
     /** Where the points come from; null for a day from before that was kept. */
     parts: readonly PartPoints[] | null;
+    /** Why some did not count, on a single day. */
+    reason?: LossReason;
     testID: string;
 }
 
@@ -25,7 +27,7 @@ export interface PointsSumProps {
  * @param props - Component props, see {@link PointsSumProps}
  * @returns The card
  */
-const PointsSum = ({ points, most, parts, testID }: PointsSumProps): ReactElement => {
+const PointsSum = ({ points, most, parts, reason, testID }: PointsSumProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t, language } = usePointsWords();
@@ -35,7 +37,7 @@ const PointsSum = ({ points, most, parts, testID }: PointsSumProps): ReactElemen
                 <Text style={styles.points} testID={`${testID}-number`}>{points.toLocaleString(language)}</Text>
                 <Text style={styles.of}>{t('ofMost', { most: most.toLocaleString(language) })}</Text>
             </View>
-            {parts ? <PointParts parts={parts} credited={points} /> : <Text style={styles.of} testID="points-note">{t('noParts')}</Text>}
+            {parts ? <PointParts parts={parts} credited={points} reason={reason} /> : <Text style={styles.of} testID="points-note">{t('noParts')}</Text>}
         </Card>
     );
 };
