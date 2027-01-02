@@ -5,14 +5,15 @@ import { Animated, Easing, Pressable, StyleSheet, View, useWindowDimensions } fr
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { MOTION } from '@features/assistant/assistantMotion';
 import AssistantBubble from '@features/assistant/AssistantBubble';
+import { useAssistantContext } from '@features/assistant/AssistantProvider';
+import { isBusy as isBusyIn } from '@features/assistant/assistantTypes';
 import SittingChameleon from '@features/assistant/SittingChameleon';
-import { useAssistant } from '@features/assistant/useAssistant';
+import { useVisibleArea } from '@features/assistant/useVisibleArea';
 import { BAR_BUTTON_TOP } from '@shared/BarButton/BarButton';
 import { BAR_TOP_GAP, heightOfBarArea } from '@shared/BottomNav/barSpace';
 import { useReducedMotion } from '@shared/useReducedMotion';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
-import { useKeyboardHeight } from './useKeyboardHeight';
 
 /** Props of {@link AssistantLayer}. */
 export interface AssistantLayerProps {
@@ -22,6 +23,8 @@ export interface AssistantLayerProps {
     isOnButton: boolean;
     /** Opens the settings of the AI. */
     onSetUp: () => void;
+    /** Opens the page with the conversation. */
+    onOpen: () => void;
 }
 
 const SIDE_GAP = 16;
@@ -37,13 +40,13 @@ const TOP_ROOM = 60;
  * @param props - Component props, see {@link AssistantLayerProps}
  * @returns The layer, or nothing where the chameleon is not offered
  */
-const AssistantLayer = ({ isOffered, isOnButton, onSetUp }: AssistantLayerProps): ReactElement | null => {
+const AssistantLayer = ({ isOffered, isOnButton, onSetUp, onOpen }: AssistantLayerProps): ReactElement | null => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
-    const { view, isHidden, ...actions } = useAssistant();
+    const { view, isHidden, draft, ...actions } = useAssistantContext();
     const { height } = useWindowDimensions();
     const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
-    const keyboard = useKeyboardHeight();
+    const { keyboard } = useVisibleArea();
     const isOpen = view.kind !== 'closed';
     const reducedMotion = useReducedMotion();
     // It hops up and down as the page with the button comes and goes.
@@ -56,7 +59,7 @@ const AssistantLayer = ({ isOffered, isOnButton, onSetUp }: AssistantLayerProps)
     }, [button, isOnButton, lift, reducedMotion]);
     if (!isOpen && (!isOffered || isHidden !== false)) return null;
 
-    const isBusy = view.kind === 'listening' || view.kind === 'working';
+    const isBusy = isBusyIn(view);
     const feet = heightOfBarArea(bottomInset) - BAR_TOP_GAP - FEET_IN_BAR;
     const bubbleBottom = Math.max(feet + (isOnButton ? button : 0) + ABOVE_CHAMELEON, keyboard > 0 ? keyboard + ABOVE_KEYBOARD : 0);
 
@@ -78,12 +81,12 @@ const AssistantLayer = ({ isOffered, isOnButton, onSetUp }: AssistantLayerProps)
                     isAwake={isOpen}
                     isHappy={view.kind === 'answer' && view.lines.length > 0}
                     onPress={handlePress}
-                    onLongPress={() => { if (!isBusy && view.kind !== 'asking') actions.type(); }}
+                    onLongPress={onOpen}
                 />
             </Animated.View>
             {isOpen ? (
                 <View style={[styles.bubble, reducedMotion ? null : MOTION.pops, { bottom: bubbleBottom }]} pointerEvents="box-none">
-                    <AssistantBubble view={view} actions={actions} onSetUp={() => { actions.close(); onSetUp(); }} maxHeight={height - bubbleBottom - TOP_ROOM} />
+                    <AssistantBubble view={view} actions={actions} draft={draft} onSetUp={() => { actions.close(); onSetUp(); }} maxHeight={height - bubbleBottom - TOP_ROOM} />
                 </View>
             ) : null}
         </View>

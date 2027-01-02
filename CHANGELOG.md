@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Points: a small question mark on the tree's picture, and on the page with the points, opens a pyramid of today's points. Its tip is the sauna's bonus, its layers are contacts, sleep, meals and movement, and in the ground lies what carries them: smoke-free, little alcohol and water in litres. Tap a layer for what it consists of. When points do not count, a line says why (#623).
+- Chameleon: hold it to open your *conversation*. The page shows what you said, what it answered and what it changed, and you go on there by writing, speaking or with a photo. The conversation stays on this device, without the photos; *Delete conversation*, *Clear all data* and removing the key delete it (#614).
+- Chameleon: a change can still be taken back after you asked it something else, until it makes the next one (#614).
 - Points: water counts from 3 January 2027 on. 1.5 litres carry all points of the day, and up to your goal it gives 3 of the 25 points for meals. A passive water card counts as reached (#622).
 - Points: a sauna gives up to 5 bonus points, which fill what is missing to 100 (#623).
 - Goal phase on Start: the chart has a new view, *Phases*, from a little before today to the end of your last planned phase, with the planned weight dashed. In every view a line marks where one phase ends and the next begins, with their names and the date (#611).
@@ -18,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings → AI chat shows what the chat cost this month on this device, and takes a monthly limit. Once it is passed the chameleon says so, once a month, and carries on (#613).
 - Chameleon: a photo button. Take a picture of a meal or choose one, add a few words if you like, and it estimates calories and macros and logs it. The photo is made small and goes only to your AI provider (#610).
 - Training: an exercise in rounds can be done *in a pair*. The timer then lets your partner do a round as long after each of yours, with the break to change over, and the partner's rounds count as easy endurance (#540).
-- The chameleon is the app's AI: it sits on the bottom bar of every tab. Tap it and speak, or hold it and write. It logs, plans and answers with the key from Settings → AI chat, asks before it deletes or replaces something, and takes its changes back with one tap. Without a key it can be hidden, and comes back under Settings → AI chat (#559).
+- The chameleon is the app's AI: it sits on the bottom bar of every tab. Tap it and speak, or choose *Write*. It logs, plans and answers with the key from Settings → AI chat, asks before it deletes or replaces something, and takes its changes back with one tap. Without a key it can be hidden, and comes back under Settings → AI chat (#559).
 - Settings → AI chat: set up a key of your own for an AI provider (NEAR AI or any other with the OpenAI format), test it, and choose the models. The key stays on the device. The chat itself follows (#559).
 - Claude can read the tree: its height, the points still to water with, and where the points of each day came from. It cannot give points or water it (#560).
 - Claude can read the cards on contacts, sunscreen, alcohol, smoking and the heart, and log all of them but the heart, whose values are measured (#560).

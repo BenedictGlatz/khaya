@@ -1,6 +1,6 @@
 # The chameleon and the AI provider
 
-**Current.** Read this for what happens between a tap on the chameleon and its answer: which computer is asked what, which three models take part and why, and what it costs. The reasons behind it are in [ADR 0087](../adr/0087-the-ai-key-stays-on-the-device.md) (the key stays on the device) and [ADR 0088](../adr/0088-the-chameleon-is-the-ai.md) (the chameleon and its bubble). Claude's own way in is another one, see [claude-integration.md](claude-integration.md).
+**Current.** Read this for what happens between a tap on the chameleon and its answer: which computer is asked what, which three models take part and why, and what it costs. The reasons behind it are in [ADR 0087](../adr/0087-the-ai-key-stays-on-the-device.md) (the key stays on the device), [ADR 0088](../adr/0088-the-chameleon-is-the-ai.md) (the chameleon and its bubble) and [ADR 0095](../adr/0095-the-conversation-stays-on-the-device.md) (the page with the conversation). Claude's own way in is another one, see [claude-integration.md](claude-integration.md).
 
 ## Who talks to whom
 
@@ -54,6 +54,23 @@ A few things follow from this:
 - The list of models (`GET /models`) is fetched once after the app starts. It tells the app what each model can do and costs.
 - A conversation goes on for ten minutes after the last answer. Of older questions only what was said goes along, not what the tools answered.
 
+## The bubble, the page and what is remembered
+
+```mermaid
+flowchart TD
+    T([Tap]) --> B[Bubble on the bar]
+    H([Hold]) --> P[Page Conversation]
+    B <--> S[AssistantProvider: one state,<br/>one turn at a time]
+    P <--> S
+    S --> D[(This device:<br/>the last 100 turns, no photos)]
+    S --> M[Memory of the model:<br/>this talk only]
+    M -->|with every request| C[Chat model]
+```
+
+- A turn is stored when it begins and again when it ends, also when it fails or is cancelled. Something that was not understood is not stored.
+- A talk ends ten minutes after its last answer, or when the app is closed. The page shows day and time where the next one begins. The model is never sent what was said before that.
+- The button on the page, *Clear all data* and removing a key delete the turns, and the model's memory with them.
+
 ## The three models on the bill
 
 | Model | What for | Who chose it | Why this one |
@@ -87,14 +104,14 @@ Not in the sum: Whisper and the test of a key (together far below a cent), a req
 
 ## What can go wrong, and what the app does
 
-| The provider answers | The bubble says | Tried again? |
+| The provider answers | The chameleon says | Tried again? |
 |---|---|---|
 | 401, 403 | The key is not accepted, with a way to the settings | No |
 | 402 | The credit is used up | No |
 | 429, 5xx | Too busy | No, the user decides |
 | Nothing within 2 minutes, or no network | No network | No |
 
-What was already changed stays, is listed in the bubble and can be undone.
+What was already changed stays, is listed and can be undone. On the page the reason stays in the conversation.
 
 ## Where it is in the code
 
@@ -108,5 +125,8 @@ What was already changed stays, is listed in the bubble and can be undone.
 | `src/core/ai/persona.ts` | The rules: how the chameleon talks, and how it works |
 | `src/core/ai/photo.ts` | The browser's picker for a photo, and making it small |
 | `src/core/ai/recorder.ts`, `speechEnd.ts` | The microphone, and when a sentence is over |
-| `src/features/assistant/useAssistant.ts` | Puts all of it together for the bubble |
+| `src/features/assistant/useAssistant.ts` | Puts all of it together |
+| `src/features/assistant/useTurns.ts`, `src/core/storage/api/aiConversation.ts` | The conversation as it is kept on the device |
+| `src/features/assistant/AssistantProvider/` | The one state of the bubble and the page |
+| `src/features/assistant/ConversationScreen/`, `conversationNow.ts` | The page, and what the chameleon says at its end |
 | `functions/api/tools.ts`, `server/mcp/appTools.ts` | Our server's side: the same tools Claude has |

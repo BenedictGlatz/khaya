@@ -345,5 +345,8 @@ export const MAX_CYCLING_MINUTES = 1440;
 /** The monthly limit for what the AI chat costs, in US dollars (#613). The smallest is one step; a request costs a fraction of a cent. */
 export const AI_LIMIT_DOLLARS = { step: 1, max: 50 } as const;
 
+/** How many of the last turns with the chameleon are kept on the device (ADR 0095). */
+export const AI_TURNS_KEPT = 100;
+
 /** How many nights it takes to say how regular the sleep is (#530). */
 export const MIN_NIGHTS_FOR_REGULARITY = 3;
