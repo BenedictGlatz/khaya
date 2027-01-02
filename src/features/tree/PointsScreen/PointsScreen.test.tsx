@@ -40,6 +40,7 @@ describe('PointsScreen (#563)', () => {
         expect(getByTestId('points-day-number')).toHaveTextContent('100');
         expect(getByTestId('points-part-training')).toBeTruthy();
         expect(getByTestId('points-part-sleep')).toBeTruthy();
+        expect(getByTestId('points-help')).toBeTruthy();
         fireEvent.press(getByTestId(`points-${day(9)}`));
         expect(getByTestId('points-day-number')).toHaveTextContent('60');
         expect(queryByTestId('points-part-training')).toBeNull();

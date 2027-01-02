@@ -22,8 +22,6 @@ import strings from './TickCard.i18n';
 export interface TickCardProps {
     card: TickCardKey;
     today: ISODate;
-    /** Whether the card ticks itself off until the user says no (#565). */
-    isPassive: boolean;
     /** Opens the card's settings. */
     onOpenSettings: () => void;
 }
@@ -34,11 +32,11 @@ export interface TickCardProps {
  * @param props - Component props, see {@link TickCardProps}
  * @returns The card
  */
-const TickCard = ({ card, today, isPassive, onOpenSettings }: TickCardProps): ReactElement => {
+const TickCard = ({ card, today, onOpenSettings }: TickCardProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
-    const { state, wasMissedBefore, toggle, miss } = useTick(today, card, isPassive);
+    const { state, wasMissedBefore, toggle, miss } = useTick(today, card, false);
     const isOn = state === 'done' || state === 'assumed';
     const isSmoking = card === 'smoking';
     const missedPoints = useMissedPoints(today);

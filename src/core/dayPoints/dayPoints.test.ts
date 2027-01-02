@@ -4,7 +4,7 @@ import {
 } from '@core/storage';
 import type { TreeRecords } from '@core/tree';
 import { DEFAULT_HOME_CARDS } from '@core/utils/homeCards';
-import { refreshDayPoints, startDayPoints } from './dayPoints';
+import { readTodaysScore, refreshDayPoints, startDayPoints } from './dayPoints';
 
 jest.mock('@core/storage', () => ({
     getDayNutrition: jest.fn(), getMealPlanForDate: jest.fn(() => Promise.resolve({})), keepDayTargets: jest.fn(() => Promise.resolve(true)),
@@ -57,6 +57,17 @@ describe('the points of a day (#564)', () => {
         jest.mocked(loadAllDailyData).mockResolvedValue({ '2026-12-17': { steps: 8000, scoreParts: today?.[1] } });
         await refreshDayPoints(NOW);
         expect(jest.mocked(saveDayParts).mock.calls.map(([date]) => date)).not.toContain('2026-12-17');
+    });
+
+    it('reads today in full without keeping anything (#623)', async () => {
+        const today = await readTodaysScore(NOW);
+        const kept = (await refreshDayPoints(NOW))['2026-12-17'];
+        expect(today?.score).toEqual(kept);
+        expect(today?.input.movement.steps.steps).toBe(8000);
+        jest.clearAllMocks();
+        jest.mocked(loadDayTargets).mockResolvedValue({});
+        expect(await readTodaysScore(NOW)).toBeNull();
+        expect(savePointsOfDay).not.toHaveBeenCalled();
     });
 
     it('leaves out a day without targets', async () => {

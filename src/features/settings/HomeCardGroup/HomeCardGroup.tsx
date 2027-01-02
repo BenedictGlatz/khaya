@@ -4,7 +4,7 @@ import type { ReactElement } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { AccessibilityActionEvent } from 'react-native';
 import { DRAG_LONG_PRESS_MS } from '@core/constants';
-import { COMPACTABLE_HOME_CARDS, TRACKING_CHOICE_CARDS, homeCardGroup, homeCardSize } from '@core/utils/homeCards';
+import { TRACKING_CHOICE_CARDS, chosenHomeCardSize, homeCardGroup, homeCardSize, homeCardSizes, isInPassiveCard } from '@core/utils/homeCards';
 import type { HomeCardGroup as Group, HomeCardKey, HomeCardSize, HomeCards } from '@core/utils/homeCards';
 import { createSettingsStyles, settingsPageStyles } from '@features/settings/settingsStyles';
 import CardSizeSwitch from '@features/settings/CardSizeSwitch';
@@ -78,13 +78,10 @@ const HomeCardGroup = ({ group, cards, onSize, onMove, onOpen, onSwitchGroup, dr
     const { onHold } = drag;
     React.useEffect(() => onHold(held), [held, onHold]);
 
-    // An active card is always on Start, so it cannot be switched off.
-    const sizesOf = (card: HomeCardKey): HomeCardSize[] => [
-        ...(group === 'active' ? [] : ['off' as const]),
-        ...(COMPACTABLE_HOME_CARDS.includes(card) ? ['compact' as const] : []),
-        'full',
-    ];
-    const statusOf = (card: HomeCardKey): string => tSize(homeCardSize(cards, card));
+    const statusOf = (card: HomeCardKey): string => {
+        const size = chosenHomeCardSize(cards, card);
+        return size !== 'off' && isInPassiveCard(cards, card) ? t('inPassive') : tSize(size);
+    };
 
     return (
         <View style={settingsPageStyles.section} testID={`home-cards-${group}`}>
@@ -133,8 +130,8 @@ const HomeCardGroup = ({ group, cards, onSize, onMove, onOpen, onSwitchGroup, dr
                                 <CardSizeSwitch
                                     name={tCard(card)}
                                     card={card}
-                                    sizes={sizesOf(card)}
-                                    selected={homeCardSize(cards, card)}
+                                    sizes={homeCardSizes(cards, card)}
+                                    selected={chosenHomeCardSize(cards, card)}
                                     onSelect={size => onSize(card, size)}
                                 />
                             </Animated.View>

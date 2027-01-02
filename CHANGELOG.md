@@ -9,7 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+<<<<<<< HEAD
 - Dish pictures with your own AI key: draw one from a dish's editor, or all missing ones in Settings → AI chat. Every picture waits for your yes (#615).
+=======
+- Points: a small question mark on the tree's picture, and on the page with the points, opens a pyramid of today's points. Its tip is the sauna's bonus, its layers are contacts, sleep, meals and movement, and in the ground lies what carries them: smoke-free, little alcohol and water in litres. Tap a layer for what it consists of. When points do not count, a line says why (#623).
+>>>>>>> origin/main
 - Chameleon: hold it to open your *conversation*. The page shows what you said, what it answered and what it changed, and you go on there by writing, speaking or with a photo. The conversation stays on this device, without the photos; *Delete conversation*, *Clear all data* and removing the key delete it (#614).
 - Chameleon: a change can still be taken back after you asked it something else, until it makes the next one (#614).
 - Points: water counts from 3 January 2027 on. 1.5 litres carry all points of the day, and up to your goal it gives 3 of the 25 points for meals. A passive water card counts as reached (#622).
@@ -195,6 +199,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Start: everything that goes by itself is one card, *Goes by itself*, with a tick each. Tap one that was not so: steps, water, sleep, stress and alcohol ask what it was instead, the others are a yes or no (#612).
+- Settings, Start page: a passive card is on or off; only active cards have a size (#612).
 - Start: the goal phase and the weight share one card. It says how many days are left, and a tap on the weight still logs one; *Entries* leads to all weigh-ins. If you only showed the weight, you now see this card (#611).
 - The phases are called *Bulk*, *Cut* and *Erhaltung* everywhere in German (#611).
 - Training: the breaks between rounds count as endurance, as easy minutes, and are part of a training's length. The muscles still go by the rounds alone (#540).

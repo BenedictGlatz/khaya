@@ -3,13 +3,14 @@ import { AppState } from 'react-native';
 import { MAKE_UP_DAYS } from '@core/constants/dayScore';
 import { createLogger } from '@core/logger';
 import { dayScore, storedPartsOf } from '@core/score';
-import type { DayScore } from '@core/score';
+import type { DayScore, DayScoreInput } from '@core/score';
 import {
     getDayNutrition, getMealPlanForDate, keepDayTargets, loadActiveSplitId, loadAllDailyData, loadAllDishes, loadAllIngredients, loadBedtime, loadBodyWeight, loadDayTargets,
     loadHomeCards, loadSaunaWeekdays, loadStepsGoal, loadTrainingSplits, loadTreeRecords, loadUserProfile, loadWaterGoal, loadWorkouts, onDayChange, recordPlanVersion, saveDayParts, saveMissedPoints,
     savePointsOfDay, saveSmokeFreeBonus,
 } from '@core/storage';
 import type { ISODate } from '@core/storage/types';
+import type { DayTargets } from '@core/calculations';
 import { activeSplitOf } from '@core/training';
 import { SMOKE_FREE_BONUS_ID, firstPlanting, smokeFreeBonus } from '@core/tree';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
@@ -29,6 +30,30 @@ const loadSources = async (today: ISODate): Promise<ScoreSources> => {
     ]);
     const planHistory = await recordPlanVersion(activeSplitOf(splits, activeId), today);
     return { profile, days, cards, stepsGoal, waterGoal: waterGoalForDay(ownWaterGoal, weight), saunaWeekdays, bedtime, planHistory, workouts, dishes, ingredients };
+};
+
+/** A day's score with what it was worked out from, so that it can be explained. */
+export interface ExplainedScore {
+    input: DayScoreInput;
+    score: DayScore;
+}
+
+const scoreOf = async (date: ISODate, sources: ScoreSources, targets: DayTargets): Promise<ExplainedScore> => {
+    const [{ planned, consumed }, plan] = await Promise.all([getDayNutrition(date), getMealPlanForDate(date)]);
+    const input = scoreInput(date, sources, { targets, plan, planned, consumed });
+    return { input, score: dayScore(input) };
+};
+
+/**
+ * The score of today in full, for the pyramid that explains it (#623). Unlike {@link refreshDayPoints} it keeps no points.
+ * @param now - The moment
+ * @returns The score, or null without targets to judge the food by
+ */
+export const readTodaysScore = async (now: Date): Promise<ExplainedScore | null> => {
+    const today = toLocalISODate(now);
+    const [sources, targets] = await Promise.all([loadSources(today), loadDayTargets()]);
+    const dayTargets = targets[today];
+    return dayTargets ? scoreOf(today, sources, dayTargets) : null;
 };
 
 /**
@@ -52,9 +77,7 @@ export const refreshDayPoints = async (now: Date): Promise<Partial<Record<ISODat
         const date = toLocalISODate(addDays(fromLocalISODate(today), -back));
         const dayTargets = targets[date];
         if (date < plantedOn || !dayTargets) continue;
-        const [{ planned, consumed }, plan] = await Promise.all([getDayNutrition(date), getMealPlanForDate(date)]);
-        const input = scoreInput(date, sources, { targets: dayTargets, plan, planned, consumed });
-        const score = dayScore(input);
+        const { input, score } = await scoreOf(date, sources, dayTargets);
         await savePointsOfDay(date, score.total);
         const missedPoints = input.hasSmoked ? score.earned : null;
         if ((sources.days[date]?.missedPoints ?? null) !== missedPoints) await saveMissedPoints(date, missedPoints);
