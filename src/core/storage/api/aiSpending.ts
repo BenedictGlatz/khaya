@@ -1,6 +1,7 @@
 // What the AI chat cost this month, and the limit the user set (#613). Kept next to the AI's settings, outside the
 // app's data keys: the key lies on this device only, so its spending is counted here only, without sync or backup.
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { oneAfterOther } from './oneAfterOther';
 
 const AI_SPENDING_KEY = '@app_ai_spending';
 
@@ -56,13 +57,8 @@ export const loadAiSpending = async (): Promise<AiSpending> => {
     }
 };
 
-// Changes wait for each other: a turn may end while the user sets the limit, and neither may undo the other.
-let lastChange: Promise<unknown> = Promise.resolve();
-const inTurn = <Result>(change: () => Promise<Result>): Promise<Result> => {
-    const result = lastChange.then(change);
-    lastChange = result.catch(() => undefined);
-    return result;
-};
+// A turn may end while the user sets the limit, and neither may undo the other.
+const inTurn = oneAfterOther();
 
 /**
  * Changes the spending, on this device only.

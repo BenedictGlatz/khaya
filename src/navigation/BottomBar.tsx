@@ -50,7 +50,7 @@ const BottomBar = ({ place, navigation }: BottomBarProps): ReactElement | null =
             <SuctionPiece>
                 <BottomNav
                     activeTab={bar.activeTab}
-                    onTabPress={place === 'covered' ? openFromCover : bar.openTab}
+                    onTabPress={place === 'tabs' ? bar.openTab : openFromCover}
                     onOrderChange={bar.onOrderChange}
                     indicatorPosition={glide ?? bar.position}
                 />

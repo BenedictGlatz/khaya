@@ -1,10 +1,15 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
-import React, { useState } from 'react';
+import React from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { formatDollars } from '@core/ai';
+import { CameraIcon } from '@features/assistant/AssistantIcons';
+import { needsSettings } from '@features/assistant/assistantTypes';
+import type { AssistantActions, AssistantView } from '@features/assistant/assistantTypes';
+import strings from '@features/assistant/assistantWords.i18n';
+import ToolLines from '@features/assistant/ToolLines';
+import { isDeleting } from '@features/assistant/toolText';
 import type { ToolLine } from '@features/assistant/toolText';
-import type { Assistant, AssistantView } from '@features/assistant/useAssistant';
 import { useTranslations } from '@i18n/useTranslations';
 import Button from '@shared/Button';
 import type { ButtonVariant } from '@shared/Button/Button';
@@ -13,37 +18,33 @@ import InputField from '@shared/InputField';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
-import strings from './AssistantBubble.i18n';
 import BubbleTail, { BUBBLE_RIM, TAIL_HEIGHT } from './BubbleTail';
-import CameraIcon from './CameraIcon';
 import SoundWave from './SoundWave';
 
 /** Props of {@link AssistantBubble}. */
 export interface AssistantBubbleProps {
     view: Exclude<AssistantView, { kind: 'closed' }>;
-    actions: Omit<Assistant, 'view' | 'isHidden'>;
+    actions: AssistantActions;
+    /** What is written but not sent yet. */
+    draft: string;
     /** Opens the settings of the AI. */
     onSetUp: () => void;
     /** The highest it may get; a longer answer scrolls inside it. */
     maxHeight: number;
 }
 
-const SHOWN_LINES = 5;
-const DELETES = /^(delete|clear)_/;
-
 /**
  * The chameleon's speech bubble (#559): what it says, what it did, and the buttons that go with it.
  * @param props - Component props, see {@link AssistantBubbleProps}
  * @returns The bubble
  */
-const AssistantBubble = ({ view, actions, onSetUp, maxHeight }: AssistantBubbleProps): ReactElement => {
+const AssistantBubble = ({ view, actions, draft, onSetUp, maxHeight }: AssistantBubbleProps): ReactElement => {
     const { colors } = useTheme();
     const { t, language } = useTranslations(strings);
     const styles = createStyles(colors);
-    const [draft, setDraft] = useState('');
     const isAsking = view.kind === 'asking';
     // Red only where something is lost for good.
-    const rim = isAsking && DELETES.test(view.tool) ? colors.errorText : colors.bubbleEdge;
+    const rim = isAsking && isDeleting(view.tool) ? colors.errorText : colors.bubbleEdge;
 
     const button = (title: string, onPress: () => void, variant: ButtonVariant, testID: string): ReactElement =>
         <Button title={title} onPress={onPress} variant={variant} compact style={styles.button} testID={testID} />;
@@ -54,17 +55,7 @@ const AssistantBubble = ({ view, actions, onSetUp, maxHeight }: AssistantBubbleP
     const camera = <IconButton onPress={actions.takePhoto} accessibilityLabel={t('photo')} testID="assistant-photo"><CameraIcon color={colors.text} /></IconButton>;
     const write = button(t('write'), actions.type, 'secondary', 'assistant-write');
 
-    const renderLines = (lines: readonly ToolLine[]): ReactElement | null => (lines.length === 0 ? null : (
-        <View style={styles.lines}>
-            {lines.slice(0, SHOWN_LINES).map(({ label, value }, index) => (
-                <View key={String(index)} style={styles.line}>
-                    <Text style={styles.label}>{label}</Text>
-                    <Text style={styles.value}>{value}</Text>
-                </View>
-            ))}
-            {lines.length > SHOWN_LINES ? <Text style={styles.small}>{t('more', { count: lines.length - SHOWN_LINES })}</Text> : null}
-        </View>
-    ));
+    const renderLines = (lines: readonly ToolLine[]): ReactElement => <ToolLines lines={lines} isParted />;
 
     const renderView = (): ReactElement => {
         switch (view.kind) {
@@ -86,12 +77,12 @@ const AssistantBubble = ({ view, actions, onSetUp, maxHeight }: AssistantBubbleP
                 );
             case 'typing': {
                 const { photo, isPicking } = view;
-                const send = (): void => { if (draft.trim() || photo) { actions.send(draft); setDraft(''); } };
+                const send = (): void => { if (draft.trim() || photo) actions.send(draft); };
                 return (
                     <>
                         {says(t(photo ? 'photoAdded' : 'typing'))}
                         {photo ? <Image source={{ uri: photo }} style={styles.photo} accessibilityLabel={t('photoShown')} testID="assistant-photo-shown" /> : null}
-                        <InputField value={draft} onChangeText={setDraft} placeholder={t(photo ? 'photoPlaceholder' : 'placeholder')} accessibilityLabel={t('typing')} onSubmit={send} autoFocus={!isPicking} onCard style={styles.field} testID="assistant-input" />
+                        <InputField value={draft} onChangeText={actions.write} placeholder={t(photo ? 'photoPlaceholder' : 'placeholder')} accessibilityLabel={t('typing')} onSubmit={send} autoFocus={!isPicking} onCard style={styles.field} testID="assistant-input" />
                         {buttons(button(t('common:cancel'), actions.close, 'secondary', 'assistant-close'), button(t('send'), send, 'primary', 'assistant-send'), camera)}
                     </>
                 );
@@ -111,7 +102,7 @@ const AssistantBubble = ({ view, actions, onSetUp, maxHeight }: AssistantBubbleP
                         {renderLines(view.line.label || view.line.value ? [view.line] : [])}
                         {buttons(
                             button(t('common:cancel'), () => actions.decide(false), 'secondary', 'assistant-no'),
-                            button(t(DELETES.test(view.tool) ? 'delete' : 'yes'), () => actions.decide(true), DELETES.test(view.tool) ? 'danger' : 'primary', 'assistant-yes'),
+                            button(t(isDeleting(view.tool) ? 'delete' : 'yes'), () => actions.decide(true), isDeleting(view.tool) ? 'danger' : 'primary', 'assistant-yes'),
                         )}
                     </>
                 );
@@ -128,7 +119,6 @@ const AssistantBubble = ({ view, actions, onSetUp, maxHeight }: AssistantBubbleP
             }
             case 'trouble': {
                 const mayWrite = view.trouble === 'noMicrophone' || view.trouble === 'microphoneDenied' || view.trouble === 'cannotHear' || view.trouble === 'nothingHeard';
-                const needsSettings = view.trouble === 'key' || view.trouble === 'address' || view.trouble === 'refused' || view.trouble === 'cannotSee';
                 return (
                     <>
                         {says(t(view.trouble))}
@@ -136,7 +126,7 @@ const AssistantBubble = ({ view, actions, onSetUp, maxHeight }: AssistantBubbleP
                         {renderLines(view.lines)}
                         {view.canUndo ? buttons(undo, fine)
                             : mayWrite ? buttons(write, view.trouble === 'nothingHeard' ? button(t('again'), actions.speak, 'primary', 'assistant-reply') : fine)
-                                : needsSettings ? buttons(button(t('later'), actions.close, 'secondary', 'assistant-close'), button(t('settings'), onSetUp, 'primary', 'assistant-set-up'))
+                                : needsSettings(view.trouble) ? buttons(button(t('later'), actions.close, 'secondary', 'assistant-close'), button(t('settings'), onSetUp, 'primary', 'assistant-set-up'))
                                     : buttons(fine)}
                     </>
                 );
@@ -184,28 +174,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     small: {
         ...TEXT.secondary,
         color: colors.textSecondary,
-    },
-    lines: {
-        borderTopWidth: 1.5,
-        borderTopColor: colors.line,
-        paddingTop: 10,
-        gap: 8,
-    },
-    line: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        gap: 12,
-    },
-    label: {
-        ...TEXT.button,
-        color: colors.text,
-    },
-    value: {
-        ...TEXT.button,
-        fontFamily: FONT_FAMILY.body700,
-        color: colors.textSecondary,
-        flexShrink: 1,
-        textAlign: 'right',
     },
     buttons: {
         flexDirection: 'row',

@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Chameleon: hold it to open your *conversation*. The page shows what you said, what it answered and what it changed, and you go on there by writing, speaking or with a photo. The conversation stays on this device, without the photos; *Delete conversation*, *Clear all data* and removing the key delete it (#614).
+- Chameleon: a change can still be taken back after you asked it something else, until it makes the next one (#614).
 - Goal phase on Start: the chart has a new view, *Phases*, from a little before today to the end of your last planned phase, with the planned weight dashed. In every view a line marks where one phase ends and the next begins, with their names and the date (#611).
 - Goal phase on Start: *Plan* opens a sheet with the running phase and the next ones. Add, sort and remove phases and set their weeks there, and see the weight to expect at the end of each (#611).
 

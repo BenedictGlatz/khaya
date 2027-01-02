@@ -6,6 +6,7 @@ describe('barPlaceOf', () => {
     it('stands over the tabs and over every page opened from them', () => {
         expect(barPlaceOf(stateOf('Tabs'))).toBe('tabs');
         expect(barPlaceOf(stateOf('Tabs', 'Settings', 'Settings'))).toBe('covered');
+        expect(barPlaceOf(stateOf('Tabs', 'Settings', 'Conversation'))).toBe('conversation');
     });
 
     it('is hidden before there are tabs', () => {

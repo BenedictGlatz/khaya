@@ -16,7 +16,9 @@ export interface SittingChameleonProps {
     /** Something worked: it smiles. */
     isHappy: boolean;
     onPress: () => void;
-    onLongPress: () => void;
+    /** Opens the conversation; left out on the page that shows it. */
+    onLongPress?: () => void;
+    testID?: string;
 }
 
 /** How large it sits there, and how large it gets from the corner it sits in; its height follows. */
@@ -27,11 +29,11 @@ const BLINK_MS = 160;
 const HEIGHT = (WIDTH * VIEW.height) / VIEW.width;
 
 /**
- * The chameleon on the bottom bar (#559): a tap speaks to it, a long press writes. It blinks now and then.
+ * The chameleon on the bottom bar (#559): a tap speaks to it, a long press opens the conversation. It blinks now and then.
  * @param props - Component props, see {@link SittingChameleonProps}
  * @returns The figure as a button
  */
-const SittingChameleon = ({ isAwake, isHappy, onPress, onLongPress }: SittingChameleonProps): ReactElement => {
+const SittingChameleon = ({ isAwake, isHappy, onPress, onLongPress, testID = 'assistant' }: SittingChameleonProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     const reducedMotion = useReducedMotion();
@@ -58,8 +60,8 @@ const SittingChameleon = ({ isAwake, isHappy, onPress, onLongPress }: SittingCha
             activeOpacity={0.85}
             accessibilityRole="button"
             accessibilityLabel={t('speak')}
-            accessibilityHint={t('hint')}
-            testID="assistant"
+            accessibilityHint={onLongPress ? t('hint') : undefined}
+            testID={testID}
         >
             <View style={[styles.figure, reducedMotion ? null : MOTION.grows, isAwake ? styles.awake : null]} testID="assistant-figure">
                 <Svg width="100%" height="100%" viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`}>
