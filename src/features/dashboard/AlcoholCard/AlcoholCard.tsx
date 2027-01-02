@@ -12,8 +12,6 @@ import strings from './AlcoholCard.i18n';
 /** Props of {@link AlcoholCard} and its tile. */
 export interface AlcoholCardProps {
     today: ISODate;
-    /** Whether a day without an entry counts as one without alcohol (#565). */
-    isPassive: boolean;
     /** Opens the card's settings. */
     onOpenSettings: () => void;
 }
@@ -23,9 +21,9 @@ export interface AlcoholCardProps {
  * @param props - Component props, see {@link AlcoholCardProps}
  * @returns The card
  */
-const AlcoholCard = ({ today, isPassive, onOpenSettings }: AlcoholCardProps): ReactElement => {
+const AlcoholCard = ({ today, onOpenSettings }: AlcoholCardProps): ReactElement => {
     const { t } = useTranslations(strings);
-    const alcohol = useAlcohol(today, isPassive);
+    const alcohol = useAlcohol(today, false);
     return (
         <View testID="alcohol-card">
             <SectionHeader title={t('title')} actionLabel={t('settings')} onAction={onOpenSettings} actionTestID="alcohol-settings" />

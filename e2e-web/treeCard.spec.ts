@@ -17,9 +17,9 @@ test('what is ticked off on Start gives points at once', async ({ page }) => {
 });
 
 test('a day with smoking gives nothing, says what it would have been, and can be taken back', async ({ page }) => {
-    await openApp(page, { storage: { ...PLANTED, ...cards(['smoking'], []) } });
+    await openApp(page, { storage: { ...PLANTED, ...cards(['smoking'], ['smoking']) } });
     await expect(page.getByTestId('tree-card-waiting')).toBeVisible();
-    await page.getByTestId('smoking-tick').click();
+    await page.getByTestId('smoking-smoked').click();
     await expect(page.getByText(/Today would have given \d+ points/)).toBeVisible();
     await expect(page.getByTestId('tree-card-waiting')).toHaveCount(0);
     await page.getByTestId('smoking-tick').click();
@@ -30,7 +30,7 @@ test('a day with smoking gives nothing, says what it would have been, and can be
 test('a smoke-free month gives the missed points back, once (#568)', async ({ page }) => {
     const daily = Object.fromEntries(await Promise.all(Array.from({ length: 10 }, async (_unused, back) => [await dayKey(page, -33 - back), { smokeFree: false, missedPoints: 60 }])));
     await openApp(page, { storage: { ...PLANTED, '@fit_fuel_daily_data': daily, ...cards(['smoking'], []) } });
-    await expect(page.getByTestId('smoking-status')).toHaveText('A month smoke-free! Your tree gets 600 points back.');
+    await expect(page.getByTestId('passive-smoking')).toContainText('+600 points');
     expect((await stored<Record<string, number>>(page, '@fit_fuel_tree_points'))?.smokeFree).toBe(600);
     await expect.poll(async () => Number.parseInt((await page.getByTestId('tree-card-waiting').innerText()).replace(/\D/g, ''), 10)).toBeGreaterThan(600);
 });

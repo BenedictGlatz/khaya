@@ -18,19 +18,6 @@ describe('the small tiles of Start', () => {
         expect(onPress).toHaveBeenCalledTimes(1);
     });
 
-    it('says how much to drink with a tick in place of the button while it is passive (#527, #565)', () => {
-        const onPress = jest.fn();
-        const toggle = jest.fn();
-        const { getByTestId, getByText, queryByTestId } = renderTile(<WaterTile assumption={{ holds: true, toggle }} glasses={8} goal={8} onAddGlass={jest.fn()} onPress={onPress} />);
-        expect(getByText('common:byItself')).toBeTruthy();
-        fireEvent.press(getByTestId('water-tile-tick'));
-        expect(toggle).toHaveBeenCalledTimes(1);
-        expect(onPress).not.toHaveBeenCalled();
-        expect(queryByTestId('water-tile-add')).toBeNull();
-        fireEvent.press(getByTestId('water-tile'));
-        expect(onPress).toHaveBeenCalledTimes(1);
-    });
-
     it('waits for the stress while the card is active (#565)', () => {
         expect(renderTile(<StressTile level={null} onChange={jest.fn()} onPress={jest.fn()} />).getByText('common:stillOpen')).toBeTruthy();
     });

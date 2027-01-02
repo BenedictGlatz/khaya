@@ -1,15 +1,11 @@
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
 import Tile from '@features/dashboard/Tile';
 import { useAlcohol } from '@features/dashboard/useAlcohol';
 import { useTranslations } from '@i18n/useTranslations';
-import BottomSheet from '@shared/BottomSheet';
 import CheckCircle from '@shared/CheckCircle';
-import SheetHeader from '@shared/SheetHeader';
-import { PAGE_PADDING } from '@theme/surfaces';
 import type { AlcoholCardProps } from './AlcoholCard';
-import AlcoholDay from './AlcoholDay';
+import AlcoholSheet from './AlcoholSheet';
 import { useDrinksText } from './useDrinksText';
 import strings from './AlcoholCard.i18n';
 
@@ -19,10 +15,10 @@ import strings from './AlcoholCard.i18n';
  * @param props - Component props, see {@link AlcoholCardProps}
  * @returns The tile
  */
-const AlcoholTile = ({ today, isPassive }: Omit<AlcoholCardProps, 'onOpenSettings'>): ReactElement => {
+const AlcoholTile = ({ today }: Omit<AlcoholCardProps, 'onOpenSettings'>): ReactElement => {
     const { t } = useTranslations(strings);
     const drinksText = useDrinksText();
-    const alcohol = useAlcohol(today, isPassive);
+    const alcohol = useAlcohol(today, false);
     const [isOpen, setIsOpen] = useState(false);
     const { state } = alcohol;
     const notes = { open: t('common:stillOpen'), done: t('noneToday'), assumed: t('common:byItself'), missed: drinksText(alcohol.today.drinks) };
@@ -48,22 +44,9 @@ const AlcoholTile = ({ today, isPassive }: Omit<AlcoholCardProps, 'onOpenSetting
                 onPress={() => setIsOpen(true)}
                 testID="alcohol-tile"
             />
-            <BottomSheet visible={isOpen} onClose={() => setIsOpen(false)} testID="alcohol-sheet">
-                <SheetHeader title={t('title')} onClose={() => setIsOpen(false)} closeTestID="alcohol-close" />
-                <ScrollView style={styles.scroll} contentContainerStyle={styles.content}><AlcoholDay alcohol={alcohol} /></ScrollView>
-            </BottomSheet>
+            <AlcoholSheet visible={isOpen} alcohol={alcohol} onClose={() => setIsOpen(false)} />
         </>
     );
 };
-
-const styles = StyleSheet.create({
-    scroll: {
-        flexShrink: 1,
-    },
-    content: {
-        paddingHorizontal: PAGE_PADDING,
-        paddingBottom: 8,
-    },
-});
 
 export default AlcoholTile;

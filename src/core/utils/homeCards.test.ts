@@ -1,5 +1,5 @@
 import {
-    DEFAULT_HOME_CARDS, homeCardGroup, homeCardRows, homeCardSize, movedInGroup, movedOnStart, neighbourOnStart, normalizeHomeCards, withHomeCardGroup,
+    DEFAULT_HOME_CARDS, homeCardGroup, homeCardRows, homeCardSizes, chosenHomeCardSize, homeCardSize, movedInGroup, movedOnStart, neighbourOnStart, normalizeHomeCards, withHomeCardGroup,
     withHomeCardSize,
 } from './homeCards';
 import type { HomeCards } from './homeCards';
@@ -112,7 +112,7 @@ describe('main, active and passive cards (#565)', () => {
     });
 
     it('changes the size, and shows a card again that becomes active', () => {
-        expect(homeCardSize(withHomeCardSize(cards, 'steps', 'full'), 'steps')).toBe('full');
+        expect(homeCardSize(withHomeCardSize(cards, 'heart', 'compact'), 'heart')).toBe('compact');
         // Switched off it keeps its last size.
         const off = withHomeCardSize(cards, 'steps', 'off');
         expect(off).toMatchObject({ hidden: ['sauna', 'steps'], compact: ['steps'] });
@@ -136,5 +136,18 @@ describe('main, active and passive cards (#565)', () => {
         expect(movedOnStart(cards, 'water', 1).order).toEqual(cards.order);
         expect(movedOnStart(cards, 'heart', -1).order).toEqual(cards.order);
         expect(neighbourOnStart(cards, 'sauna', 1)).toBeNull();
+    });
+
+    it('gives a passive card with a choice no size of its own, and a small one once it is active (#612)', () => {
+        const passive = { ...DEFAULT_HOME_CARDS, hidden: ['steps' as const], compact: ['water' as const], active: [] };
+        expect(homeCardSizes(passive, 'water')).toEqual(['off', 'full']);
+        expect(chosenHomeCardSize(passive, 'water')).toBe('full');
+        expect(chosenHomeCardSize(passive, 'steps')).toBe('off');
+        expect(withHomeCardSize(passive, 'steps', 'full')).toMatchObject({ hidden: [], compact: ['water', 'steps'] });
+        const active = { ...passive, active: ['water' as const] };
+        expect(homeCardSizes(active, 'water')).toEqual(['compact', 'full']);
+        expect(chosenHomeCardSize(active, 'water')).toBe('compact');
+        expect(homeCardSizes(active, 'caffeine')).toEqual(['off', 'compact', 'full']);
+        expect(homeCardSizes(active, 'phase')).toEqual(['off', 'full']);
     });
 });

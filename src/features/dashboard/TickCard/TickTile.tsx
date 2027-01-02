@@ -15,10 +15,10 @@ import strings from './TickCard.i18n';
  * @param props - Component props, see {@link TickCardProps}
  * @returns The tile
  */
-const TickTile = ({ card, today, isPassive, onOpenSettings }: TickCardProps): ReactElement => {
+const TickTile = ({ card, today, onOpenSettings }: TickCardProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
-    const { state, toggle } = useTick(today, card, isPassive);
+    const { state, toggle } = useTick(today, card, false);
     const isOn = state === 'done' || state === 'assumed';
     const notes = {
         open: t('common:stillOpen'), assumed: t('common:byItself'),

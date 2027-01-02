@@ -6,8 +6,8 @@ import { ASSISTANT_ROOM } from '@features/assistant/assistantRoom';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TOP_FADE_HEIGHT } from '@core/constants';
 import { loadHomeCards, saveCardSetupSeen, saveHomeCards } from '@core/storage';
-import { DEFAULT_HOME_CARDS, TRACKING_CHOICE_CARDS, homeCardGroup, homeCardSize, withHomeCardGroup, withHomeCardSize } from '@core/utils/homeCards';
-import type { HomeCardKey, HomeCardSize, HomeCards, TrackingGroup } from '@core/utils/homeCards';
+import { DEFAULT_HOME_CARDS, TRACKING_CHOICE_CARDS, chosenHomeCardSize, homeCardGroup, homeCardSizes, isInPassiveCard, withHomeCardGroup, withHomeCardSize } from '@core/utils/homeCards';
+import type { HomeCardKey, HomeCards, TrackingGroup } from '@core/utils/homeCards';
 import CardSizeSwitch from '@features/settings/CardSizeSwitch';
 import sizeStrings from '@features/settings/CardSizeSwitch/CardSizeSwitch.i18n';
 import cardStrings from '@features/settings/HomeCardsSettings/HomeCardsSettings.i18n';
@@ -64,9 +64,7 @@ const CardSetupScreen = ({ navigation, route }: RootScreenProps<'CardSetup'>): R
 
     const renderCard = (card: HomeCardKey, index: number): ReactElement => {
         const group = homeCardGroup(cards, card);
-        const size = homeCardSize(cards, card);
-        // As in the settings: only a passive card can be off (#565).
-        const sizes: HomeCardSize[] = group === 'active' ? ['compact', 'full'] : ['off', 'compact', 'full'];
+        const size = chosenHomeCardSize(cards, card);
         return (
             <View key={card} style={[styles.card, index > 0 ? styles.divided : null]} testID={`setup-${card}`}>
                 <View style={styles.row}>
@@ -75,8 +73,8 @@ const CardSetupScreen = ({ navigation, route }: RootScreenProps<'CardSetup'>): R
                         <Text style={styles.hint}>{tCard(`${card}Hint`)}</Text>
                     </View>
                     <View>
-                        <CardSizeSwitch name={tCard(card)} card={card} sizes={sizes} selected={size} onSelect={next => change(withHomeCardSize(cards, card, next))} />
-                        <Text style={styles.size} testID={`setup-${card}-size`}>{tSize(size)}</Text>
+                        <CardSizeSwitch name={tCard(card)} card={card} sizes={homeCardSizes(cards, card)} selected={size} onSelect={next => change(withHomeCardSize(cards, card, next))} />
+                        <Text style={styles.size} testID={`setup-${card}-size`}>{size !== 'off' && isInPassiveCard(cards, card) ? t('shown') : tSize(size)}</Text>
                     </View>
                 </View>
                 {/* A card with nothing to tick off has no such choice. */}
