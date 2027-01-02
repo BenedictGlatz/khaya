@@ -342,6 +342,9 @@ export const CYCLING_MINUTES_PER_1000_STEPS = 7;
 export const MAX_STEPS = 100000;
 export const MAX_CYCLING_MINUTES = 1440;
 
+/** What drawing a dish picture takes, in tokens (#615): the style with its examples, and an SVG. To say what some of them will cost. */
+export const TYPICAL_PICTURE_TOKENS = { input: 3500, cachedInput: 0, output: 2500 } as const;
+
 /** The monthly limit for what the AI chat costs, in US dollars (#613). The smallest is one step; a request costs a fraction of a cent. */
 export const AI_LIMIT_DOLLARS = { step: 1, max: 50 } as const;
 
