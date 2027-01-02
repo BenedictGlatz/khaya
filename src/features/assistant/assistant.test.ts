@@ -4,7 +4,7 @@ import { getMealPlanForDate } from '@core/storage';
 import '@i18n/i18n';
 import { createConsent } from './consent';
 import { localTime } from './localTime';
-import { lineOf, questionOf, subjectOf } from './toolText';
+import { lineOf, linesOf, questionOf, subjectOf } from './toolText';
 import strings from './toolText.i18n';
 
 const call = (name: string, args: Record<string, unknown> = {}): ToolUse => ({ tool: { name, description: '', inputSchema: {} } satisfies ListedTool, args });
@@ -22,6 +22,12 @@ describe('what the bubble says about a tool (#559)', () => {
         expect(line('log_water', { date: '2026-12-31', total: 8 })).toMatch(/^Water \| 8 glasses · .*31/);
         expect(line('delete_ingredients', { ids: [5] })).toBe('Ingredient deleted | Oats');
         expect(line('a_new_tool')).toBe('Changed | ');
+    });
+
+    it('shows the values of a meal without a dish, for what was eaten of it', () => {
+        const meal = { date: TODAY, slot: 'snack1', name: 'Doner', calories: 800, protein: 40.4, carbs: 70, fat: 38, servings: 0.5 };
+        expect(linesOf(call('add_one_off_meal', meal), NAMES, TODAY)).toEqual([{ label: 'Planned', value: 'Snack: Doner' }, { label: '400 kcal', value: 'P 20, C 35, F 19 g' }]);
+        expect(linesOf(call('log_water', { add: 1 }), NAMES, TODAY)).toHaveLength(1);
     });
 
     it('asks in its own words, and names what it is about', () => {

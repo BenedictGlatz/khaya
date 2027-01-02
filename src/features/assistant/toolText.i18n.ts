@@ -23,6 +23,7 @@ export default defineTranslations('toolText', {
         beerSmall: 'Small beer', beerLarge: 'Large beer', wine: 'Wine', spirits: 'Spirits',
         caffeine: 'Caffeine', sauna: 'Sauna', stress: 'Stress', sleep: 'Sleep', activity: 'Activity', alcohol: 'Alcohol', smoking: 'Smoking',
         breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', supplements: 'Supplements', snack: 'Snack',
+        macros: 'P {{protein}}, C {{carbs}}, F {{fat}} g',
     },
     de: {
         log_water: 'Wasser', log_caffeine: 'Koffein', log_sauna: 'Sauna', log_stress: 'Stress', log_steps: 'Schritte', log_activity: 'Aktivität', log_sleep: 'Schlaf',
@@ -45,5 +46,6 @@ export default defineTranslations('toolText', {
         beerSmall: 'Kleines Bier', beerLarge: 'Großes Bier', wine: 'Wein', spirits: 'Schnaps',
         caffeine: 'Koffein', sauna: 'Sauna', stress: 'Stress', sleep: 'Schlaf', activity: 'Aktivität', alcohol: 'Alkohol', smoking: 'Rauchen',
         breakfast: 'Frühstück', lunch: 'Mittagessen', dinner: 'Abendessen', supplements: 'Supplements', snack: 'Snack',
+        macros: 'P {{protein}}, KH {{carbs}}, F {{fat}} g',
     },
 });

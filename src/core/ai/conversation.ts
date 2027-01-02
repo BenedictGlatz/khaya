@@ -52,8 +52,10 @@ export interface TurnOptions {
     callTool: (name: string, args: Record<string, unknown>) => Promise<ToolAnswer>;
     /** The conversation so far, without the system message. */
     history: readonly ChatMessage[];
-    /** What the user says. */
+    /** What the user says; may be '' with a photo. */
     text: string;
+    /** A photo that goes with it, as a data address. */
+    photo?: string;
     /** Asks the user before something is deleted or overwritten. */
     confirm: (use: ToolUse) => Promise<boolean>;
     /** Cancels the turn: no further request and no further tool. */
@@ -74,9 +76,17 @@ const costOf = (price: AiModel['price'], { input, output }: TokenUse): number | 
 
 const lastTurnStart = (history: readonly ChatMessage[]): number => Math.max(0, history.map(({ role }) => role).lastIndexOf('user'));
 
-// Of older turns only what was said stays: what the tools answered is out of date soon, and is paid for again each time.
+const PHOTO_ALONE = '(A photo without words. If it shows something I eat or drink, log it.)';
+
+const messageOf = (text: string, photo: string | undefined): ChatMessage =>
+    ({ role: 'user', content: photo ? [{ type: 'text', text: text || PHOTO_ALONE }, { type: 'image_url', image_url: { url: photo } }] : text });
+
+const withoutPhoto = (message: ChatMessage): ChatMessage =>
+    (message.role === 'user' && typeof message.content !== 'string' ? { ...message, content: message.content.map(part => (part.type === 'text' ? part.text : '(photo)')).join(' ') } : message);
+
+// Of older turns only what was said stays: photos and what the tools answered are out of date soon, and are paid for again each time.
 const saidOnly = (history: readonly ChatMessage[]): ChatMessage[] =>
-    history.filter(message => message.role === 'user' || (message.role === 'assistant' && !message.tool_calls));
+    history.filter(message => message.role === 'user' || (message.role === 'assistant' && !message.tool_calls)).map(withoutPhoto);
 
 /**
  * Runs a turn to its end.
@@ -84,8 +94,8 @@ const saidOnly = (history: readonly ChatMessage[]): ChatMessage[] =>
  * @returns What came of it
  */
 export const runTurn = async (options: TurnOptions): Promise<Turn> => {
-    const { access, price, system, toolbox, history, text, confirm, signal } = options;
-    const messages: ChatMessage[] = [...saidOnly(history.slice(0, lastTurnStart(history))), ...history.slice(lastTurnStart(history)), { role: 'user', content: text }];
+    const { access, price, system, toolbox, history, text, photo, confirm, signal } = options;
+    const messages: ChatMessage[] = [...saidOnly(history.slice(0, lastTurnStart(history))), ...history.slice(lastTurnStart(history)), messageOf(text, photo)];
     const open = new Set<ToolGroup>();
     const changes: MadeChange[] = [];
     const used: TokenUse = { input: 0, output: 0 };

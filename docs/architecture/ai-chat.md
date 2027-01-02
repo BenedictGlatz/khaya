@@ -49,6 +49,7 @@ A few things follow from this:
 
 - **One sentence is at least two chat requests:** one in which the model chooses the tool, one in which it answers. Each further tool can add one. After 16 the app stops.
 - **Every request carries everything again.** The provider remembers nothing between two requests, so the rules, the tools and the conversation go along each time. That is why so much more goes in than comes out.
+- **A photo** goes straight to the chat model, with the words or without. The app first makes it at most 1024 pixels wide or high and draws it anew, which leaves out the place a camera writes into the file. It goes along once more with the next question, then only the word "photo" stays. Nothing keeps it.
 - **Writing instead of speaking** leaves out Whisper; the rest is the same.
 - The list of models (`GET /models`) is fetched once after the app starts. It tells the app what each model can do and costs.
 - A conversation goes on for ten minutes after the last answer. Of older questions only what was said goes along, not what the tools answered.
@@ -58,7 +59,7 @@ A few things follow from this:
 | Model | What for | Who chose it | Why this one |
 |---|---|---|---|
 | **whisper-large-v3** | Turns the recording into text. One request for each spoken sentence. | The app: the first model in the list named Whisper or "transcribe" (`hearingModel`). | The chat model takes text and pictures, but no sound. Whisper is made for speech, understands German, and is counted by the second: 17 seconds cost far less than a cent. |
-| **DeepSeek-V4.1-Flash-1214** | Understands the sentence, chooses the tools and words the answer. Nearly the whole bill. | The user, in Settings → AI chat. | The settings offer only models that can call tools and read pictures (for photos of meals, which are to come). A "Flash" model is quick and cheap, and a sentence such as "two glasses of water" needs no larger one. |
+| **DeepSeek-V4.1-Flash-1214** | Understands the sentence, chooses the tools and words the answer. Nearly the whole bill. | The user, in Settings → AI chat. | The settings offer only models that can call tools and read pictures (for photos of meals). A "Flash" model is quick and cheap, and a sentence such as "two glasses of water" needs no larger one. |
 | **glm-5.3-flash** | Only the test of the key: it was asked "Hi" once, with an answer of 16 tokens at most. | The app: the cheapest model that could chat (`testModels`). | When the key was tested, no chat model was chosen yet. The list of models cannot prove a key, as NEAR AI gives it to everybody. Once a model is chosen, the test asks that one. |
 
 So three models do not work on each sentence. It is two when speaking, one when writing, and the third appears only when a key is tested.
@@ -100,6 +101,7 @@ What was already changed stays, is listed in the bubble and can be undone.
 | `src/core/ai/conversation.ts` | The loop of request, tool and answer |
 | `src/core/ai/toolbox.ts`, `toolGroups.ts` | The tools from our server, and which of them go along |
 | `src/core/ai/persona.ts` | The rules: how the chameleon talks, and how it works |
+| `src/core/ai/photo.ts` | The browser's picker for a photo, and making it small |
 | `src/core/ai/recorder.ts`, `speechEnd.ts` | The microphone, and when a sentence is over |
 | `src/features/assistant/useAssistant.ts` | Puts all of it together for the bubble |
 | `functions/api/tools.ts`, `server/mcp/appTools.ts` | Our server's side: the same tools Claude has |
