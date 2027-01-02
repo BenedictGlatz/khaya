@@ -342,5 +342,8 @@ export const CYCLING_MINUTES_PER_1000_STEPS = 7;
 export const MAX_STEPS = 100000;
 export const MAX_CYCLING_MINUTES = 1440;
 
+/** The monthly limit for what the AI chat costs, in US dollars (#613). The smallest is one step; a request costs a fraction of a cent. */
+export const AI_LIMIT_DOLLARS = { step: 1, max: 50 } as const;
+
 /** How many nights it takes to say how regular the sleep is (#530). */
 export const MIN_NIGHTS_FOR_REGULARITY = 3;

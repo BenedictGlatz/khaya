@@ -6,6 +6,7 @@ import type { AiModelUse } from '@core/ai';
 import { AI_PROVIDERS } from '@core/storage';
 import { confirmAlert } from '@core/utils/confirmAlert';
 import AiModelSheet from '@features/settings/AiModelSheet';
+import AiSpending from '@features/settings/AiSpending';
 import SettingToggleRow from '@features/settings/SettingToggleRow';
 import SettingsRow from '@features/settings/SettingsRow';
 import { createSettingsStyles, settingsPageStyles } from '@features/settings/settingsStyles';
@@ -175,6 +176,7 @@ const AiSettings = (): ReactElement => {
                         </Card>
                         <Text style={[styles.note, styles.costs]}>{t('costs')}</Text>
                     </View>
+                    <AiSpending isUnpriced={models?.find(({ id }) => id === access.chatModel)?.price === null} />
                     <Card style={settingsPageStyles.rowsCard}>
                         <SettingsRow icon={<TrashIcon color={colors.errorText} size={22} />} title={t('remove')} onPress={handleRemove} danger testID="ai-remove" />
                     </Card>

@@ -14,6 +14,7 @@ export default defineTranslations('AssistantBubble', {
         signedOut: 'You are signed out. Please reload the app.', tools: 'I can\'t reach your data right now.', nothingHeard: 'I saw you, but heard nothing. Once more?',
         noMicrophone: 'I can\'t listen here. Write to me instead.', microphoneDenied: 'I\'m not allowed to use the microphone. Allow it in the browser\'s settings, or write to me.',
         cannotHear: 'This provider can\'t understand speech. Write to me instead.', tooLong: 'I got tangled up in the branches. Try a smaller piece.', cancelled: 'Stopped.',
+        passedLimit: 'By the way: I have cost you more than {{limit}} this month. That was your limit.',
     },
     de: {
         listening: 'Ich bin ganz Auge. Sogar beide.', write: 'Schreiben', working: 'Ich ziele noch …', typing: 'Was soll ich schnappen?', placeholder: 'Zwei Gläser Wasser', send: 'Senden',
@@ -27,5 +28,6 @@ export default defineTranslations('AssistantBubble', {
         signedOut: 'Du bist abgemeldet. Lade die App bitte neu.', tools: 'Ich komme gerade nicht an deine Daten.', nothingHeard: 'Ich habe dich gesehen, aber nichts gehört. Nochmal?',
         noMicrophone: 'Hier kann ich nicht zuhören. Schreib mir einfach.', microphoneDenied: 'Ich darf das Mikrofon nicht benutzen. Erlaub es in den Browser-Einstellungen oder schreib mir.',
         cannotHear: 'Dieser Anbieter versteht keine Sprache. Schreib mir einfach.', tooLong: 'Ich habe mich im Geäst verheddert. Versuch ein kleineres Stück.', cancelled: 'Abgebrochen.',
+        passedLimit: 'Übrigens: Diesen Monat habe ich dich schon über {{limit}} gekostet. Das war dein Limit.',
     },
 });

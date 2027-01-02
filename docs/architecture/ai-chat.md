@@ -78,7 +78,11 @@ That is about 0.2 cents for a chat request, with close to 12,000 tokens going in
 - **Tools in groups.** All tools together take about 13,000 tokens. Only those of everyday go along from the start; the model opens *planning*, *food*, *pictures*, *training* or *history* when it needs one (`toolGroups.ts`).
 - **The cache.** The unchanging part stands first, so the provider can recognise it. NEAR AI lists it as "cache read".
 
-`runTurn` works out what a turn cost from the listed prices. It does not know about the cache, so it comes out a little high. Nothing shows it yet; a warning for a month's spending is open (#559).
+`runTurn` works out what a turn cost from the listed prices, with the lower price for cached input where the provider lists one (`input_cache_read`) and says how much came from the cache (`cached_tokens`). Without these, cached input counts in full and the sum comes out a little high.
+
+The turns are added up for each calendar month (`spending.ts`), also those that failed or were cancelled half-way. Settings → AI chat shows the month's amount and a limit the user can set, off at first. After the first answer over the limit the chameleon says so, once a month; nothing is blocked. Like the key, the sum and the limit stay on this device (`@app_ai_spending`), so another device counts its own.
+
+Not in the sum: Whisper and the test of a key (together far below a cent), a request that was cancelled before its answer came, since nobody tells its tokens, and every turn with a model for which the provider lists no price. In that last case the settings say so.
 
 ## What can go wrong, and what the app does
 
@@ -98,6 +102,7 @@ What was already changed stays, is listed in the bubble and can be undone.
 | `src/core/ai/provider.ts` | Every call to the provider, and the only place where the key is used |
 | `src/core/ai/models.ts` | Reads the list of models, and says which one is for what |
 | `src/core/ai/conversation.ts` | The loop of request, tool and answer |
+| `src/core/ai/spending.ts` | What the month cost, and when its limit is passed |
 | `src/core/ai/toolbox.ts`, `toolGroups.ts` | The tools from our server, and which of them go along |
 | `src/core/ai/persona.ts` | The rules: how the chameleon talks, and how it works |
 | `src/core/ai/recorder.ts`, `speechEnd.ts` | The microphone, and when a sentence is over |

@@ -14,7 +14,7 @@ const TOOLS = [
 const today = (): string => new Date().toLocaleDateString('sv');
 
 /** What the played AI does next: a tool call, or an answer. */
-type Step = { tool: string; args: Record<string, unknown> } | { says: string };
+type Step = { tool: string; args: Record<string, unknown> } | { says: string; tokens?: number };
 
 // A server with the records of one account, whose only tool adds glasses, and an AI that follows a script.
 const play = async (page: Page, steps: Step[]): Promise<{ records: Map<string, { key: string; part: string; value: string | null; seq: number }> }> => {
@@ -46,7 +46,7 @@ const play = async (page: Page, steps: Step[]): Promise<{ records: Map<string, {
         const step = steps.shift() ?? { says: 'Ende.' };
         const message = 'says' in step ? { role: 'assistant', content: step.says }
             : { role: 'assistant', content: null, tool_calls: [{ id: 'c', type: 'function', function: { name: step.tool, arguments: JSON.stringify(step.args) } }] };
-        return route.fulfill({ json: { choices: [{ message }] }, headers: CORS });
+        return route.fulfill({ json: { choices: [{ message }], usage: { prompt_tokens: 'says' in step ? step.tokens ?? 0 : 0, completion_tokens: 0 } }, headers: CORS });
     });
     return { records };
 };
@@ -148,4 +148,33 @@ test('asks before it deletes, and leaves it after a no', async ({ page }, testIn
     await page.getByTestId('assistant-no').click();
     await expect(page.getByTestId('assistant-says')).toHaveText('It stays.');
     await expect(page.getByTestId('assistant-undo')).toHaveCount(0);
+});
+
+test('says once when the month is over its limit, and the settings show the amount', async ({ page }, testInfo) => {
+    // The played model costs 1 $ for a million tokens.
+    await play(page, [{ says: 'Cheap.', tokens: 120_000 }, { says: 'Dear.', tokens: 1_000_000 }, { says: 'Still here.', tokens: 1000 }]);
+    await openApp(page, { storage: { '@app_ai_settings': SETTINGS, '@fit_fuel_user_profile': PROFILE } });
+    await page.getByTestId('dashboard-settings').click();
+    await page.getByTestId('settings-open-ai').click();
+    await expect(page.getByTestId('ai-limit')).toHaveText('Off');
+    await page.getByTestId('ai-limit-more').click();
+    await expect(page.getByTestId('ai-limit')).toHaveText('$1');
+
+    await ask(page, 'One');
+    await expect(page.getByTestId('assistant-says')).toHaveText('Cheap.');
+    await expect(page.getByTestId('assistant-limit')).toHaveCount(0);
+    await page.getByTestId('assistant-close').click();
+    // The page that lay under the bubble already knows.
+    await expect(page.getByTestId('ai-spent')).toHaveText('about $0.12');
+    await page.getByTestId('ai-spent').scrollIntoViewIfNeeded();
+    await testInfo.attach('a-spent', { body: await page.screenshot(), contentType: 'image/png' });
+
+    await ask(page, 'Two');
+    await expect(page.getByTestId('assistant-says')).toHaveText('Dear.');
+    await expect(page.getByTestId('assistant-limit')).toContainText('more than $1');
+    await testInfo.attach('a-limit', { body: await page.screenshot(), contentType: 'image/png' });
+    await page.getByTestId('assistant-close').click();
+    await ask(page, 'Three');
+    await expect(page.getByTestId('assistant-says')).toHaveText('Still here.');
+    await expect(page.getByTestId('assistant-limit')).toHaveCount(0);
 });

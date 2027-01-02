@@ -25,6 +25,13 @@ describe('models', () => {
         expect(readModels({ error: 'x' })).toEqual([]);
     });
 
+    it('reads the price for cached input, which is listed for a single token', () => {
+        const priceWith = (input_cache_read: unknown) => readModels({ data: [{ id: 'x', pricing: { input: 0.17, output: 1, input_cache_read } }] })[0]?.price;
+        expect(priceWith('0.000000035')?.cachedInput).toBeCloseTo(0.035);
+        expect(priceWith('0')?.cachedInput).toBe(0);
+        for (const unknown of [undefined, null, '', 'free', '-1']) expect(priceWith(unknown)).toEqual({ input: 0.17, output: 1 });
+    });
+
     it('offers for the chat what reads photos and calls tools, for pictures what calls tools', () => {
         const models = readModels(LIST);
         expect(modelsFor(models, 'chat').map(({ id }) => id)).toEqual(['b']);

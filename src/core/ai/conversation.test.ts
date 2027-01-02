@@ -44,6 +44,18 @@ describe('runTurn (#559)', () => {
         expect(result.history.map(({ role }) => role)).toEqual(['user', 'assistant', 'tool', 'assistant']);
     });
 
+    it('takes the lower price for cached input only where the provider lists one', async () => {
+        const cached = { ok: true, status: 200, json: async () => ({
+            choices: [{ message: { role: 'assistant', content: 'Ok.' } }],
+            usage: { prompt_tokens: 1000, completion_tokens: 100, prompt_tokens_details: { cached_tokens: 600 } },
+        }) };
+        fetchMock.mockResolvedValue(cached);
+        expect((await turn()).dollars).toBeCloseTo(0.002);
+        expect((await turn({ price: { input: 1, output: 10, cachedInput: 0.5 } })).dollars).toBeCloseTo(0.0017);
+        expect((await turn({ price: { input: 1, output: 10, cachedInput: 0 } })).dollars).toBeCloseTo(0.0014);
+        expect((await turn({ price: null })).dollars).toBeNull();
+    });
+
     it('asks before something is deleted, and changes nothing after a no', async () => {
         confirm.mockResolvedValue(false);
         fetchMock.mockResolvedValueOnce(says(null, [['delete_day_entry', { entry: 'sauna' }]])).mockResolvedValueOnce(says('It stays.'));
@@ -80,6 +92,8 @@ describe('runTurn (#559)', () => {
         expect(callTool).toHaveBeenCalledTimes(1);
         expect(result).toMatchObject({ end: 'cancelled', text: '', history: before });
         expect(result.changes).toHaveLength(1);
+        // The request before it has to be paid all the same.
+        expect(result.dollars).toBeCloseTo(0.002);
     });
 
     it('does nothing when it was cancelled while it asked', async () => {
@@ -93,6 +107,10 @@ describe('runTurn (#559)', () => {
     it('ends with the problem of the provider, and when it runs in circles', async () => {
         fetchMock.mockResolvedValueOnce({ ok: false, status: 402 });
         expect(await turn({ price: null })).toMatchObject({ end: 'credit', dollars: null, history: [] });
+        fetchMock.mockReset().mockResolvedValueOnce(says(null, [['get_day', {}]])).mockResolvedValueOnce({ ok: false, status: 503 });
+        const failed = await turn();
+        expect(failed.end).toBe('busy');
+        expect(failed.dollars).toBeCloseTo(0.002);
         fetchMock.mockReset().mockImplementation(async () => says(null, [['get_day', {}]]));
         expect((await turn()).end).toBe('tooLong');
         expect(fetchMock).toHaveBeenCalledTimes(MAX_ROUNDS);
