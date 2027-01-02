@@ -20,7 +20,8 @@ export const SCORE_WEIGHTS = {
     steps: 150,
     heart: 50,
     food: 250,
-    energy: 150,
+    energy: 120,
+    water: 30,
     macros: 75,
     protein: 25,
     sugar: 20,
@@ -45,6 +46,11 @@ export const MIN_PLANNED_TRAININGS = 3;
 export const MAKE_UP_DAYS = 2;
 /** Decided (#577): a day without any entry gives at most this, in tenths, whatever the cards assume. */
 export const MAX_TENTHS_WITHOUT_ENTRIES = 200;
+
+/** What a sauna gives on top, in tenths (#623). It only fills what is missing to the day's 100 points. */
+export const SAUNA_BONUS_TENTHS = 50;
+/** From this day on water counts (#622). Before, nobody could know that it would. */
+export const WATER_COUNTS_FROM = '2027-01-03';
 
 /** Proposal: this far from the energy target, either way, still gives everything. */
 export const ENERGY_TOLERANCE = 0.1;

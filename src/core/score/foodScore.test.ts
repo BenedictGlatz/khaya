@@ -4,7 +4,7 @@ import { shareOut } from './scoreParts';
 import { GOOD_FOOD, NO_FOOD, micronutrientsAt, partOf, sugarFibreOf } from './scoreExamples.test-helper';
 
 const MAN = { gender: 'M', age: 30 };
-const partsOf = (change: Partial<FoodDay>, person = MAN): ReturnType<typeof shareOut> => shareOut([foodResult({ ...GOOD_FOOD, ...change }, person)], 250);
+const partsOf = (change: Partial<FoodDay>, person = MAN): ReturnType<typeof shareOut> => shareOut([foodResult({ ...GOOD_FOOD, ...change }, person, 1)], 250);
 
 describe('energyShare', () => {
     const adult = (calories: number, target = 2000): number => energyShare(calories, target, false);
@@ -31,13 +31,14 @@ describe('energyShare', () => {
 describe('foodResult', () => {
     it('shares 25 points out as decided', () => {
         const parts = partsOf({});
-        const max = (['energy', 'protein', 'sugar', 'fibre', 'fat', 'carbs', 'micronutrients'] as const).map(key => partOf(parts, key).max);
-        expect(max).toEqual([15, 2.5, 2, 2, 0.5, 0.5, 2.5]);
+        const max = (['energy', 'water', 'protein', 'sugar', 'fibre', 'fat', 'carbs', 'micronutrients'] as const).map(key => partOf(parts, key).max);
+        expect(max).toEqual([12, 3, 2.5, 2, 2, 0.5, 0.5, 2.5]);
         expect(partOf(parts, 'food').points).toBe(25);
     });
 
-    it('gives nothing without a ticked-off meal', () => {
-        expect(partOf(partsOf(NO_FOOD), 'food')).toMatchObject({ points: 0, max: 25 });
+    it('gives nothing but the points for water without a ticked-off meal', () => {
+        const parts = partsOf(NO_FOOD);
+        expect(partOf(parts, 'food')).toMatchObject({ points: partOf(parts, 'water').points, max: 25 });
     });
 
     it('gives less sugar points above the limit, 108 g at 2,400 kcal, and none at twice as much', () => {
@@ -70,7 +71,13 @@ describe('foodResult', () => {
 
     it('gives nothing for pills without food', () => {
         const parts = partsOf({ ...NO_FOOD, micronutrients: micronutrientsAt(1) });
-        expect(partOf(parts, 'food').points).toBe(0);
+        expect(partOf(parts, 'food').points).toBe(partOf(parts, 'water').points);
+    });
+
+    it('leaves the points of uncounted water to the food (#622)', () => {
+        const parts = shareOut([foodResult(GOOD_FOOD, MAN)], 250);
+        expect(partOf(parts, 'water').isCounted).toBe(false);
+        expect(partOf(parts, 'food').points).toBe(25);
     });
 });
 
