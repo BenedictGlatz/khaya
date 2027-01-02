@@ -8,6 +8,7 @@ import { getSyncSnapshot, syncNow, takeRecords, undoChanges } from '@core/sync';
 import type { Records } from '@core/sync';
 import { toLocalISODate } from '@core/utils/dates';
 import i18n from '@i18n/i18n';
+import { afterPaint } from './assistantMotion';
 import { createConsent } from './consent';
 import { localTime } from './localTime';
 import { lineOf, loadNames, questionOf, subjectOf } from './toolText';
@@ -194,6 +195,9 @@ export const useAssistant = (): Assistant => {
 
     const hearAndWork = async (controller: AbortController): Promise<void> => {
         const { signal } = controller;
+        // Opening the microphone holds up the page: the bubble and the chameleon come first.
+        await afterPaint();
+        if (signal.aborted) return;
         const recording = await recordSpeech(signal);
         if (signal.aborted) return;
         if (!recording.ok) {

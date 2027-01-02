@@ -318,6 +318,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The chameleon grows together with its speech bubble, without standing still for a moment while the microphone opens (#559).
 - Planner: the week at the top no longer has an empty strip below it that cut off the card with the calories (#559).
 - Settings → AI chat: the test of a key asked a model that cannot chat, so a right key was turned down. It now says what the provider answered (#559).
 - Light theme: the shadow under the seed sack on Start was black (#563).

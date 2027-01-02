@@ -3,6 +3,7 @@ import React, { useContext, useEffect, useRef } from 'react';
 import type { ReactElement } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
+import { MOTION } from '@features/assistant/assistantMotion';
 import AssistantBubble from '@features/assistant/AssistantBubble';
 import SittingChameleon from '@features/assistant/SittingChameleon';
 import { useAssistant } from '@features/assistant/useAssistant';
@@ -71,7 +72,7 @@ const AssistantLayer = ({ isOffered, isOnButton, onSetUp }: AssistantLayerProps)
 
     return (
         <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-            {isOpen ? <Pressable style={styles.backdrop} onPress={handleBackdrop} accessible={false} testID="assistant-backdrop" /> : null}
+            {isOpen ? <Pressable style={[styles.backdrop, reducedMotion ? null : MOTION.fades]} onPress={handleBackdrop} accessible={false} testID="assistant-backdrop" /> : null}
             <Animated.View style={[styles.chameleon, { bottom: Animated.add(lift, feet) }]} pointerEvents="box-none">
                 <SittingChameleon
                     isAwake={isOpen}
@@ -81,7 +82,7 @@ const AssistantLayer = ({ isOffered, isOnButton, onSetUp }: AssistantLayerProps)
                 />
             </Animated.View>
             {isOpen ? (
-                <View style={[styles.bubble, { bottom: bubbleBottom }]} pointerEvents="box-none">
+                <View style={[styles.bubble, reducedMotion ? null : MOTION.pops, { bottom: bubbleBottom }]} pointerEvents="box-none">
                     <AssistantBubble view={view} actions={actions} onSetUp={() => { actions.close(); onSetUp(); }} maxHeight={height - bubbleBottom - TOP_ROOM} />
                 </View>
             ) : null}
@@ -104,6 +105,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         right: SIDE_GAP,
         maxWidth: 480,
         marginLeft: 'auto',
+        // It comes out of its tail, above the chameleon.
+        transformOrigin: '86% 100%',
     },
 });
 
