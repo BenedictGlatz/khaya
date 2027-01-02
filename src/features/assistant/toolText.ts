@@ -12,6 +12,13 @@ export interface ToolLine {
     value: string;
 }
 
+/**
+ * Whether something is lost for good with a tool, so that its question and its button are red.
+ * @param tool - The tool's name
+ * @returns True if it deletes
+ */
+export const isDeleting = (tool: string): boolean => /^(delete|clear)_/.test(tool);
+
 /** The names behind the ids the tools work with. */
 export interface KnownNames {
     dish: ReadonlyMap<string, string>;
