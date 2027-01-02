@@ -22,6 +22,7 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { PAGE_PADDING, SECTION_GAP } from '@theme/surfaces';
 import PointsMonth from '../PointsMonth';
+import { PointsHelp } from '../PointsPyramid';
 import PointsSum from '../PointsSum';
 import { usePoints } from './usePoints';
 import { usePointsWords } from './usePointsWords';
@@ -48,7 +49,9 @@ const PointsScreen = ({ navigation }: RootScreenProps<'Points'>): ReactElement =
         <SafeAreaView edges={TAB_SCREEN_EDGES} testID="screen-points" style={styles.container}>
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
             <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-                <ScreenHeader title={words.t('title')} leading={<BackButton onPress={() => navigation.goBack()} testID="points-back" />} />
+                <ScreenHeader title={words.t('title')} leading={<BackButton onPress={() => navigation.goBack()} testID="points-back" />}>
+                    {parts[today] ? <PointsHelp place="header" /> : null}
+                </ScreenHeader>
                 <Button
                     title={waiting > 0 ? words.t('water', { count: waiting }) : words.t('openTree')} variant={waiting > 0 ? 'primary' : 'secondary'}
                     onPress={() => navigation.navigate('Tree', undefined, { pop: true })} testID="points-open-tree"

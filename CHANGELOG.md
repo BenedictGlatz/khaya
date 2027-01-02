@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Points: a small question mark on the tree's picture, and on the page with the points, opens a pyramid of today's points. Its tip is the sauna's bonus, its layers are contacts, sleep, meals and movement, and in the ground lies what carries them: smoke-free, little alcohol and water in litres. Tap a layer for what it consists of. When points do not count, a line says why (#623).
 - Points: water counts from 3 January 2027 on. 1.5 litres carry all points of the day, and up to your goal it gives 3 of the 25 points for meals. A passive water card counts as reached (#622).
 - Points: a sauna gives up to 5 bonus points, which fill what is missing to 100 (#623).
 - Goal phase on Start: the chart has a new view, *Phases*, from a little before today to the end of your last planned phase, with the planned weight dashed. In every view a line marks where one phase ends and the next begins, with their names and the date (#611).

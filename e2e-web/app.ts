@@ -131,6 +131,27 @@ export const BOLOGNESE = dish(100, 'Bolognese', 4,
     [PASTA, SAUCE, MINCE]);
 
 /**
+ * Lets the page's clock start at a moment and run on from there: a fixed one would stop the app's animations.
+ * @param page - The page, before anything is opened
+ * @param start - The moment in ms
+ */
+export const startClockAt = async (page: Page, start: number): Promise<void> => {
+    await page.addInitScript(begin => {
+        const RealDate = Date;
+        const ahead = begin - RealDate.now();
+        window.Date = class extends RealDate {
+            constructor(...args: unknown[]) {
+                super(...((args.length === 0 ? [RealDate.now() + ahead] : args) as [number]));
+            }
+
+            static now(): number {
+                return RealDate.now() + ahead;
+            }
+        } as DateConstructor;
+    }, start);
+};
+
+/**
  * Opens the app with the profile and the given data already stored. The data
  * is written once per tab, so a reload keeps what the app changed since.
  * @param page - The page
