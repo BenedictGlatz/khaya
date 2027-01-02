@@ -7,7 +7,7 @@ const CARDS_KEY = '@fit_fuel_setting_home_cards';
 const cardsOf = (page: Page) => stored<StoredCards>(page, CARDS_KEY);
 
 const openCards = async (page: Page, cards: Partial<StoredCards>, theme = 'dark'): Promise<void> => {
-    const order = ['phase', 'today', 'weight', 'training', 'water', 'stress', 'steps', 'caffeine', 'activity', 'sauna', 'sleep'];
+    const order = ['phase', 'today', 'training', 'water', 'stress', 'heart', 'steps', 'caffeine', 'activity', 'sauna', 'sleep'];
     await openApp(page, { storage: {
         '@app_theme': theme, '@app_language': 'de',
         [CARDS_KEY]: { order, hidden: ['sauna', 'activity'], compact: ['training', 'water', 'stress', 'steps', 'caffeine'], active: ['water', 'stress'], ...cards },
@@ -58,11 +58,11 @@ test('let go anywhere else a card is only sorted, and the main cards have no are
     await openCards(page, {});
     // Clear of the bar over the lower edge.
     await page.getByTestId('home-card-row-caffeine').scrollIntoViewIfNeeded();
-    const weight = page.getByTestId('home-card-row-weight');
-    const height = (await weight.boundingBox())?.height ?? 0;
-    await longPressDrag(page, page.getByTestId('home-card-open-weight'), height);
+    const heart = page.getByTestId('home-card-row-heart');
+    const height = (await heart.boundingBox())?.height ?? 0;
+    await longPressDrag(page, page.getByTestId('home-card-open-heart'), height);
     // Past the steps, the next passive card.
-    await expect.poll(async () => (await cardsOf(page))?.order.slice(0, 8)).toEqual(['tree', 'phase', 'today', 'training', 'water', 'stress', 'steps', 'weight']);
+    await expect.poll(async () => (await cardsOf(page))?.order.slice(0, 8)).toEqual(['tree', 'phase', 'today', 'training', 'water', 'stress', 'steps', 'heart']);
     expect((await cardsOf(page))?.active).toEqual(['water', 'stress']);
     await page.getByTestId('home-cards-main').scrollIntoViewIfNeeded();
     await longPressDrag(page, page.getByTestId('home-card-open-today'), height, async () => {
@@ -74,7 +74,7 @@ test('let go anywhere else a card is only sorted, and the main cards have no are
 
 test('Start shows the main cards, then the active, then the passive ones, and a main card can go (ADR 0089)', async ({ page }, testInfo) => {
     // Mixed as older versions stored them.
-    await openApp(page, { storage: { '@app_language': 'de', [CARDS_KEY]: { order: ['weight', 'water', 'today', 'steps', 'phase', 'stress', 'training'], hidden: ['tree', 'sauna', 'caffeine', 'activity', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'], compact: ['water', 'steps', 'stress', 'training', 'weight', 'today'], active: ['stress'] } } });
+    await openApp(page, { storage: { '@app_language': 'de', [CARDS_KEY]: { order: ['water', 'today', 'steps', 'phase', 'stress', 'training'], hidden: ['tree', 'sauna', 'caffeine', 'activity', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'], compact: ['water', 'steps', 'stress', 'training', 'today'], active: ['stress'] } } });
     const top = async (testId: string): Promise<number> => (await page.getByTestId(testId).boundingBox())?.y ?? NaN;
     await settled(page.getByTestId('water-tile'));
     await testInfo.attach('groups', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
@@ -90,12 +90,28 @@ test('Start shows the main cards, then the active, then the passive ones, and a 
     await expect(page.getByTestId('today-tile')).toHaveCount(0);
 });
 
+test('whoever showed the weight without the goal phase finds both in one card, and can switch it off for good (#611)', async ({ page }) => {
+    const order = ['today', 'weight', 'phase', 'training'];
+    await openApp(page, { storage: { [CARDS_KEY]: { order, hidden: ['phase', 'tree'], active: [] } }, weighInsByDayOffset: { [-1]: { weight: 80 } } });
+    await expect(page.getByTestId('weight-card')).toContainText('80 kg');
+    await page.getByTestId('dashboard-settings').click();
+    await page.getByTestId('settings-open-home').click();
+    await settled(page.getByTestId('home-card-row-phase'));
+    await page.getByTestId('home-card-off-phase').click();
+    await expect.poll(async () => (await cardsOf(page))?.hidden).toContain('phase');
+    expect((await cardsOf(page))?.order).not.toContain('weight');
+    await page.reload();
+    await expect(page.getByTestId('screen-dashboard')).toBeVisible();
+    await expect(page.getByTestId('today-to-planner')).toBeVisible();
+    await expect(page.getByTestId('weight-card')).toHaveCount(0);
+});
+
 for (const [theme, compact] of [['dark', ['training', 'water', 'steps', 'stress', 'caffeine']], ['light', ['training', 'water', 'steps']]] as const) {
     test(`passive cards tick themselves off on Start, ${theme} (#565)`, async ({ page }, testInfo) => {
-        const order = ['water', 'steps', 'stress', 'caffeine', 'today', 'phase', 'weight', 'training', 'activity', 'sauna', 'sleep'];
+        const order = ['water', 'steps', 'stress', 'caffeine', 'today', 'phase', 'training', 'activity', 'sauna', 'sleep'];
         await openApp(page, { storage: {
             '@app_theme': theme, '@app_language': 'de',
-            [CARDS_KEY]: { order, hidden: ['activity', 'sauna', 'sleep', 'weight', 'phase'], compact, active: ['stress'] },
+            [CARDS_KEY]: { order, hidden: ['activity', 'sauna', 'sleep', 'phase'], compact, active: ['stress'] },
         } });
         await expect(page.getByTestId('water-tile')).toContainText('Von selbst');
         await expect(page.getByTestId('steps-tile')).toContainText('8.000');
@@ -107,7 +123,7 @@ for (const [theme, compact] of [['dark', ['training', 'water', 'steps', 'stress'
 
 for (const theme of ['dark', 'light'] as const) {
     test(`contacts, sunscreen and smoking are one tick a day, ${theme} (#557, #568)`, async ({ page }, testInfo) => {
-        const cards = { order: ['contacts', 'sunscreen', 'smoking', 'today'], hidden: ['phase', 'weight'], active: ['contacts', 'smoking'] };
+        const cards = { order: ['contacts', 'sunscreen', 'smoking', 'today'], hidden: ['phase'], active: ['contacts', 'smoking'] };
         const attach = async (name: string): Promise<void> => testInfo.attach(name, { body: await page.screenshot(), contentType: 'image/png' });
         await openApp(page, { storage: {
             '@app_theme': theme, '@app_language': 'de', [CARDS_KEY]: { ...cards, compact: ['training'] },
@@ -145,7 +161,7 @@ for (const theme of ['dark', 'light'] as const) {
         await page.setViewportSize(theme === 'dark' ? { width: 360, height: 640 } : { width: 390, height: 844 });
         const attach = async (name: string): Promise<void> => testInfo.attach(name, { body: await page.screenshot(), contentType: 'image/png' });
         await openApp(page, { storage: {
-            '@app_theme': theme, '@app_language': 'de', [CARDS_KEY]: { order: ['alcohol', 'today'], hidden: ['phase', 'weight'], compact: ['training'], active: ['alcohol'] },
+            '@app_theme': theme, '@app_language': 'de', [CARDS_KEY]: { order: ['alcohol', 'today'], hidden: ['phase'], compact: ['training'], active: ['alcohol'] },
         } });
         await expect(page.getByTestId('alcohol-status')).toHaveText('Noch offen');
         await attach(`alcohol-open-${theme}`);

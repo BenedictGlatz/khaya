@@ -57,7 +57,7 @@ export interface PhaseDay {
 }
 
 /**
- * Today's day of the phase, for "Day 18 of 84" and the chameleon on the branch.
+ * Today's day of the phase, for "Day 18 of 84" in the settings.
  * After the end day it stays on the last day.
  * @param range - The phase's start and end
  * @param today - The day to place
@@ -69,4 +69,26 @@ export const phaseDay = (range: PhaseRange, today: Date): PhaseDay => {
     const day = Math.min(total, Math.max(0, sinceStart + 1));
     const progress = total === 1 ? 1 : Math.max(0, day - 1) / (total - 1);
     return { day, total, done: day >= total, progress };
+};
+
+/** What is left of a phase. */
+export type PhaseRemainder =
+    | { kind: 'notStarted' }
+    /** At least one day after today. */
+    | { kind: 'running'; daysLeft: number }
+    | { kind: 'lastDay' }
+    /** Its end has passed, and the phase goes on until the user starts another. */
+    | { kind: 'over'; daysOver: number };
+
+/**
+ * How much of a phase is left today, for "18 days left".
+ * @param range - The phase's start and end
+ * @param today - The day to count from
+ * @returns The days left, or that it has not begun, ends today or is over
+ */
+export const phaseRemainder = (range: PhaseRange, today: Date): PhaseRemainder => {
+    const daysLeft = daysBetween(today, range.end);
+    if (daysLeft < 0) return { kind: 'over', daysOver: -daysLeft };
+    if (daysBetween(today, range.start) > 0) return { kind: 'notStarted' };
+    return daysLeft === 0 ? { kind: 'lastDay' } : { kind: 'running', daysLeft };
 };

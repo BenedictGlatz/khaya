@@ -1,6 +1,6 @@
 # 0088. The chameleon is the app's AI, and answers in a speech bubble
 
-- **Status:** Accepted
+- **Status:** Accepted; the second chameleon on Start is gone, see [ADR 0091](0091-one-card-for-the-goal-phase-and-the-weight.md)
 - **Date:** 2027-01-01
 
 ## Context

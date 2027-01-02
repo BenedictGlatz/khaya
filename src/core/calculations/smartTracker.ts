@@ -178,6 +178,13 @@ export const ratePercentPerWeek = (rate: PhaseRate, weightKg: number): number =>
 export const kcalPerDayFor = (kgPerWeek: number): number => (kgPerWeek * KCAL_PER_KG) / DAYS_PER_WEEK;
 
 /**
+ * The change of weight a daily energy balance leads to, the way back from {@link kcalPerDayFor}.
+ * @param kcalPerDay - kcal a day, negative for a deficit
+ * @returns kg per week
+ */
+export const kgPerWeekFor = (kcalPerDay: number): number => (kcalPerDay * DAYS_PER_WEEK) / KCAL_PER_KG;
+
+/**
  * The same pace in the other unit, so switching keeps its meaning.
  * @param phase - The phase
  * @param rate - The pace as it is

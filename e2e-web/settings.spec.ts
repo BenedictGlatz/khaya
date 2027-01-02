@@ -5,14 +5,16 @@ import { closeCardSheet, makeCardActive, openApp, openCardSheet, settled, store,
 test('a logged weight shows on Start and is kept', async ({ page }) => {
     await openApp(page);
     const start = page.getByTestId('screen-dashboard');
-    await start.getByRole('button').filter({ hasText: 'Current Weight' }).click();
+    const weight = start.getByTestId('weight-card');
+    await weight.click();
     const field = page.getByLabel('Weight (kg)');
     await settled(field);
     await field.fill('78.5');
     await page.getByText('Save', { exact: true }).last().click();
 
     // The card shows it, and so does the history below it.
-    await expect(start.getByRole('button').filter({ hasText: 'Current Weight' })).toContainText('78.5 kg');
+    await expect(weight).toContainText('78.5 kg');
+    await expect(page.getByTestId('weight-label')).toHaveText('Weight today');
     const history = await stored<Record<string, { weight: number }> | { weight: number }[]>(page, '@fit_fuel_weight_history');
     expect(JSON.stringify(history)).toContain('78.5');
 });
@@ -257,8 +259,8 @@ test('two compact cards sit side by side on Start (#331)', async ({ page }) => {
     // The training is a tile at first, and would take the place beside the water.
     await page.getByTestId('home-card-full-training').click();
     await page.getByTestId('home-card-compact-water').click();
-    await page.getByTestId('home-card-compact-weight').click();
-    await expect.poll(async () => (await stored<{ compact?: string[] }>(page, '@fit_fuel_setting_home_cards'))?.compact).toEqual(['water', 'weight']);
+    await page.getByTestId('home-card-compact-steps').click();
+    await expect.poll(async () => (await stored<{ compact?: string[] }>(page, '@fit_fuel_setting_home_cards'))?.compact).toEqual(['water', 'steps']);
     await page.getByTestId('screen-settings-home').getByLabel('Back', { exact: true }).click();
     await page.getByTestId('screen-settings').getByLabel('Back', { exact: true }).click();
 
@@ -266,10 +268,10 @@ test('two compact cards sit side by side on Start (#331)', async ({ page }) => {
     await expect(water).toContainText('0.0 l');
     await page.getByTestId('water-tile-add').click();
     await expect(water).toContainText('0.25 l');
-    const [weightBox, waterBox] = [await page.getByTestId('weight-tile').boundingBox(), await water.boundingBox()];
-    expect(waterBox?.y).toBeCloseTo(weightBox?.y ?? -1, 0);
+    const [stepsBox, waterBox] = [await page.getByTestId('steps-tile').boundingBox(), await water.boundingBox()];
+    expect(waterBox?.y).toBeCloseTo(stepsBox?.y ?? -1, 0);
     // The active one first.
-    expect(weightBox?.x).toBeGreaterThan((waterBox?.x ?? 0) + (waterBox?.width ?? 0));
+    expect(stepsBox?.x).toBeGreaterThan((waterBox?.x ?? 0) + (waterBox?.width ?? 0));
 });
 
 test('the caffeine card logs a coffee and suggests a bedtime (#332)', async ({ page }, testInfo) => {

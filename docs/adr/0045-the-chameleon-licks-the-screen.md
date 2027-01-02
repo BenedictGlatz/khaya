@@ -1,6 +1,6 @@
 # 0045. The chameleon licks the screen on a layer over the whole app, with sounds on the web
 
-- **Status:** Accepted
+- **Status:** Accepted; nothing starts a lick since [ADR 0091](0091-one-card-for-the-goal-phase-and-the-weight.md), what becomes of it is open (#621)
 - **Date:** 2026-12-23
 
 ## Context

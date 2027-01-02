@@ -1,6 +1,5 @@
-// The chameleon while it licks the screen: the turning figure of the accent picker, put on the branch
-// of Start, with a mouth that opens towards the viewer. No React.
-import { HEART_PATH } from '@features/dashboard/PhaseIndicator/chameleonPet';
+// The chameleon while it licks the screen: the turning figure of the accent picker, put where it sat
+// on Start, with a mouth that opens towards the viewer. No React.
 import { chameleonTones, rigLean, rigMouth, rigShapes } from '@shared/Chameleon';
 import type { RigPose } from '@shared/Chameleon';
 import { clamp01, placed, smooth } from './stage';
@@ -20,7 +19,9 @@ export interface FigureState {
     flight?: { feet: ScreenPoint; size: number; turn: number; stretch?: number; along?: number };
 }
 
-/** The figure's size on the branch, as in PettableChameleon. */
+// A heart of about 10 units, its middle at 0 0.
+const HEART_PATH = 'M0 4.6C-6.2 .4 -5.4 -4.6 -2.4 -4.6C-1 -4.6 -.2 -3.7 0 -2.8C.2 -3.7 1 -4.6 2.4 -4.6C5.4 -4.6 6.2 .4 0 4.6Z';
+/** The figure's size, in units of the place it sits on. */
 export const FIGURE_SCALE = 0.62;
 /** It stands turned this far while it looks at the viewer. */
 export const FACING = 0.42;

@@ -16,6 +16,7 @@ export * from './bodyFatFormulas';
 export * from './smartTracker';
 export * from './plannedPhases';
 export * from './weightForecast';
+export * from './phaseGoal';
 export * from './caffeine';
 export * from './refeed';
 export * from './micronutrients';

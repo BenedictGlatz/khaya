@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Goal phase on Start: the chart has a new view, *Phases*, from a little before today to the end of your last planned phase, with the planned weight dashed. In every view a line marks where one phase ends and the next begins, with their names and the date (#611).
+- Goal phase on Start: *Plan* opens a sheet with the running phase and the next ones. Add, sort and remove phases and set their weeks there, and see the weight to expect at the end of each (#611).
+
 - Settings → AI chat shows what the chat cost this month on this device, and takes a monthly limit. Once it is passed the chameleon says so, once a month, and carries on (#613).
 - Chameleon: a photo button. Take a picture of a meal or choose one, add a few words if you like, and it estimates calories and macros and logs it. The photo is made small and goes only to your AI provider (#610).
 - Training: an exercise in rounds can be done *in a pair*. The timer then lets your partner do a round as long after each of yours, with the break to change over, and the partner's rounds count as easy endurance (#540).
@@ -187,6 +190,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Start: the goal phase and the weight share one card. It says how many days are left, and a tap on the weight still logs one; *Entries* leads to all weigh-ins. If you only showed the weight, you now see this card (#611).
+- The phases are called *Bulk*, *Cut* and *Erhaltung* everywhere in German (#611).
 - Training: the breaks between rounds count as endurance, as easy minutes, and are part of a training's length. The muscles still go by the rounds alone (#540).
 - Start is in order: the main cards (tree, goal phase, today, training) come first, then the active cards, then the passive ones, each group as you sorted it. Cards that were mixed before move into their group (#565).
 - The main cards can be switched off too, for example *Today* for those who only use the planner (#565).
@@ -316,6 +321,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- Start: the branch with the second chameleon on the goal-phase card, and the small weight tile (#611).
+- Settings → Profile & goals no longer plans the next phases; that is on Start now, behind *Plan* (#611).
 - Training plan: the list of trainings without a weekday; each day offers them. In a rhythm, tapping a number no longer makes that day today, the start date does (#543).
 - The unused static food list and sample week plans (`src/data/`), which predate the ingredient and dish tables, and their `@data` path alias
 - Unused dependencies `react-native-calendars`, `lodash`, `@react-native-community/datetimepicker` and `expo-status-bar`

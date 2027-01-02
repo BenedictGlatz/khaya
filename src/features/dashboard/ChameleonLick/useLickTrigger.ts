@@ -20,9 +20,12 @@ declare global {
     var lickNext: ((kind: LickKind) => void) | undefined;
 }
 
-/** What the chameleon on Start needs for it. */
+/**
+ * What a chameleon to be patted needs for it. Nobody uses it at the moment: the one on Start's goal phase did, and went with
+ * its branch (ADR 0091). Where the licking goes instead is open (#621).
+ */
 export interface LickTrigger {
-    /** While it licks, it is painted by LickHost, not on its branch. */
+    /** While it licks, it is painted by LickHost, not where it sits. */
     isLicking: boolean;
     onPat: () => void;
     onPatEnd: () => void;

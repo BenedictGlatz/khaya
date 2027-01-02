@@ -1,6 +1,6 @@
 # 0089. Start shows main, active and passive cards, in this order
 
-- **Status:** Accepted
+- **Status:** Accepted; the weight now shares the goal phase's card, see [ADR 0091](0091-one-card-for-the-goal-phase-and-the-weight.md)
 - **Date:** 2027-01-02
 
 ## Context

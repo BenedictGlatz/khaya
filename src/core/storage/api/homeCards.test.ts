@@ -11,12 +11,12 @@ describe('the cards of Start', () => {
     beforeEach(() => jest.clearAllMocks());
 
     it('are stored as an app setting and read back complete', async () => {
-        const cards = { order: ['today', 'phase', 'weight', 'water'] as const, hidden: [] };
+        const cards = { order: ['today', 'phase', 'water'] as const, hidden: [] };
         await saveHomeCards({ order: [...cards.order], hidden: [], active: [] });
-        expect(saveAppSettingToDB).toHaveBeenCalledWith('home_cards', { order: ['today', 'phase', 'weight', 'water'], hidden: [], active: [] });
+        expect(saveAppSettingToDB).toHaveBeenCalledWith('home_cards', { order: ['today', 'phase', 'water'], hidden: [], active: [] });
 
         jest.mocked(loadAppSettingFromDB).mockResolvedValueOnce({ order: ['today'], hidden: [] });
-        expect(await loadHomeCards()).toEqual({ order: ['tree', 'today', 'phase', 'training', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'], hidden: ['water', 'sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'], compact: ['training'], active: [] });
+        expect(await loadHomeCards()).toEqual({ order: ['tree', 'today', 'phase', 'training', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'], hidden: ['water', 'sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'], compact: ['training'], active: [] });
     });
 });
 

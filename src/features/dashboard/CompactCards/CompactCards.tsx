@@ -18,18 +18,16 @@ import BottomSheet from '@shared/BottomSheet';
 import CheckCircle from '@shared/CheckCircle';
 import IconButton from '@shared/IconButton';
 import SheetHeader from '@shared/SheetHeader';
-import { ChevronRightIcon, PlayIcon, PlusIcon } from '@shared/icons';
+import { PlayIcon, PlusIcon } from '@shared/icons';
 import StressDots from '@features/dashboard/StressDots';
 import type { Assumption } from '@features/dashboard/useAssumption';
 import type { SaunaState } from '@features/dashboard/useSauna';
 import scaleStrings from '@features/dashboard/StressScale/StressScale.i18n';
 import Tile from '@features/dashboard/Tile';
 import { useMomentLabel } from '@features/dashboard/useMomentLabel';
-import { useWeightHistory } from '@features/dashboard/WeightHistory/useWeightHistory';
 import strings from './CompactCards.i18n';
 
 const PLUS_SIZE = 20;
-const ARROW_SIZE = 14;
 
 /** Props of {@link TodayTile}. */
 export interface TodayTileProps {
@@ -248,40 +246,6 @@ export const TrainingTile = (props: TrainingTileProps): ReactElement => {
                 <View style={styles.sheet}>{training ? <TrainingToday training={training} onPress={close} /> : null}</View>
             </BottomSheet>
         </>
-    );
-};
-
-/** Props of {@link WeightTile}. */
-export interface WeightTileProps {
-    /** Shown until the first weigh-in, in kg. */
-    initialWeight: number;
-    onPress: () => void;
-}
-
-/**
- * The weight as a tile: the latest weigh-in, and an arrow with the change from the one before.
- * A tap opens the page with every weigh-in.
- * @param props - Component props, see {@link WeightTileProps}
- * @returns The tile
- */
-export const WeightTile = ({ initialWeight, onPress }: WeightTileProps): ReactElement => {
-    const { colors } = useTheme();
-    const { t, language } = useTranslations(strings);
-    const { currentWeight, change } = useWeightHistory(initialWeight);
-    const arrow = change === 0 ? undefined : (
-        <View style={{ transform: [{ rotate: change > 0 ? '-90deg' : '90deg' }] }}>
-            <ChevronRightIcon color={colors.textSecondary} size={ARROW_SIZE} strokeWidth={3} />
-        </View>
-    );
-    return (
-        <Tile
-            title={t('weight')}
-            value={currentWeight > 0 ? `${currentWeight.toLocaleString(language)} ${t('common:kg')}` : t('noWeight')}
-            note={change === 0 ? t('noChange') : t('change', { kg: formatSigned(change, language, 1) })}
-            noteIcon={arrow}
-            onPress={onPress}
-            testID="weight-tile"
-        />
     );
 };
 

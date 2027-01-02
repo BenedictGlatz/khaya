@@ -1,4 +1,4 @@
-import { MAX_PLANNED_PHASES, datePlannedPhases, normalizePlannedPhases, startPlannedPhase } from './plannedPhases';
+import { MAX_PLANNED_PHASES, datePlannedPhases, normalizePlannedPhases, phaseSpans, startPlannedPhase } from './plannedPhases';
 import { toLocalISODate } from '@core/utils/dates';
 
 const TODAY = new Date(2026, 11, 22);
@@ -22,6 +22,25 @@ describe('datePlannedPhases', () => {
 
     it('starts today when the current phase is over', () => {
         expect(days(new Date(2026, 10, 1))[0]).toBe('2026-12-22');
+    });
+});
+
+describe('phaseSpans (#611)', () => {
+    const start = new Date(2026, 10, 1);
+    const spans = (end: Date, weeks: number[] = []) => phaseSpans({
+        phase: 'cut', start, end, today: TODAY, planned: datePlannedPhases(weeks.map(count => ({ phase: 'bulk', weeks: count })), end, TODAY),
+    });
+
+    it('lists the current phase and the planned ones without a gap', () => {
+        expect(spans(new Date(2026, 11, 31), [1])).toEqual([
+            { phase: 'cut', start: '2026-11-01', end: '2026-12-31' }, { phase: 'bulk', start: '2027-01-01', end: '2027-01-07' },
+        ]);
+        expect(phaseSpans({ phase: 'cut', start: null, end: new Date(2026, 11, 31), today: TODAY, planned: [] })).toEqual([{ phase: 'cut', start: null, end: '2026-12-31' }]);
+    });
+
+    it('lets a phase past its end run until the next one, or openly', () => {
+        expect(spans(new Date(2026, 11, 10), [1]).map(span => span.end)).toEqual(['2026-12-21', '2026-12-28']);
+        expect(spans(new Date(2026, 11, 10))).toEqual([{ phase: 'cut', start: '2026-11-01', end: null }]);
     });
 });
 

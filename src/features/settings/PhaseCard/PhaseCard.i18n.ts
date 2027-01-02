@@ -12,8 +12,8 @@ export default defineTranslations('PhaseCard', {
         more: 'One percent more for {{phase}}',
     },
     de: {
-        bulk: 'Aufbau',
-        cut: 'Diät',
+        bulk: 'Bulk',
+        cut: 'Cut',
         completeProfile: 'Vervollständige dein Profil, um Kalorienmengen zu sehen',
         calorieCalc: '= {{calories}} kcal gesamt ({{tdee}} TDEE + {{surplus}} kcal)',
         calorieCalcDeficit: '= {{calories}} kcal gesamt ({{tdee}} TDEE {{deficit}} kcal)',

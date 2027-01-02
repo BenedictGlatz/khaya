@@ -11,6 +11,7 @@ import HapticTap, { withTapFeedback } from '@shared/HapticTap';
 const OPTION_HEIGHT = 38;
 const LARGE_OPTION_HEIGHT = 44;
 const STRIP_PADDING = 3;
+const NARROW_PADDING = 8;
 // The strip on a surface in the accent colour, as the bar of the shopping list's header.
 const STRIP_ON_ACCENT = 'rgba(0, 0, 0, 0.16)';
 
@@ -28,6 +29,8 @@ export interface SegmentedControlProps<Value extends string> {
     onSelect: (value: Value) => void;
     /** Stretch over the whole width, each option an equal share. */
     stretch?: boolean;
+    /** Less room beside each label, so that three options fit beside a figure; with `stretch`, a longer label gets more of the width. */
+    isNarrow?: boolean;
     /** Higher, on the page's colour: over the large fields of an exercise. */
     isLarge?: boolean;
     /**
@@ -43,7 +46,7 @@ export interface SegmentedControlProps<Value extends string> {
  * @param props - Component props, see {@link SegmentedControlProps}
  * @returns The switch
  */
-const SegmentedControl = <Value extends string>({ options, selected, onSelect, stretch = false, isLarge = false, tone = 'accent' }: SegmentedControlProps<Value>): ReactElement => {
+const SegmentedControl = <Value extends string>({ options, selected, onSelect, stretch = false, isNarrow = false, isLarge = false, tone = 'accent' }: SegmentedControlProps<Value>): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const looks = {
@@ -58,7 +61,7 @@ const SegmentedControl = <Value extends string>({ options, selected, onSelect, s
                 return (
                     <TouchableOpacity
                         key={option.value}
-                        style={[styles.option, stretch ? styles.optionStretch : null, isLarge ? styles.optionLarge : null, isSelected ? looks.selected : null]}
+                        style={[styles.option, stretch ? styles.optionStretch : null, isNarrow ? styles.optionNarrow : null, isLarge ? styles.optionLarge : null, isSelected ? looks.selected : null]}
                         onPress={isSelected ? () => onSelect(option.value) : withTapFeedback(() => onSelect(option.value))}
                         accessibilityRole="tab"
                         accessibilityState={{ selected: isSelected }}
@@ -102,6 +105,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     optionStretch: {
         flex: 1,
+    },
+    optionNarrow: {
+        flexBasis: 'auto',
+        paddingHorizontal: NARROW_PADDING,
     },
     optionSelected: {
         backgroundColor: colors.primary,

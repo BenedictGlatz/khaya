@@ -43,7 +43,7 @@ test('the steps from Apple Health count when they are the higher number, and a l
         ? { user: 'me@example.org', records: [], cursor: 0, more: false } : { user: 'me@example.org', rejected: [] } }));
     await page.route('**/api/imported-steps', route => route.fulfill({ json: { days: [{ date, steps: total }] } }));
     await openApp(page, { storage: {
-        '@fit_fuel_setting_home_cards': { order: ['steps', 'today', 'phase', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'training'], hidden: [] },
+        '@fit_fuel_setting_home_cards': { order: ['steps', 'today', 'phase', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'training'], hidden: [] },
         '@fit_fuel_daily_data': { [date]: { steps: 3000, cyclingMinutes: 10 } },
     } });
     const today = page.getByTestId('steps-today');
@@ -65,8 +65,8 @@ test('the steps from Apple Health count when they are the higher number, and a l
 
 for (const theme of ['dark', 'light']) {
     test(`two tiles side by side leave room for both ways to the goal, in German and ${theme}`, async ({ page }, testInfo) => {
-        const order = ['phase', 'today', 'water', 'steps', 'weight', 'sauna', 'stress', 'caffeine', 'activity', 'training'];
-        const cards = { order, hidden: ['weight', 'sauna', 'stress', 'caffeine', 'activity', 'training'] };
+        const order = ['phase', 'today', 'water', 'steps', 'sauna', 'stress', 'caffeine', 'activity', 'training'];
+        const cards = { order, hidden: ['sauna', 'stress', 'caffeine', 'activity', 'training'] };
         await openApp(page, { storage: { '@app_theme': theme, '@app_language': 'de', '@fit_fuel_setting_home_cards': { ...cards, compact: ['water', 'steps'] } } });
         const tile = page.getByTestId('steps-tile');
         await expect(tile).toContainText('Noch 8.000 oder 56 min Rad');

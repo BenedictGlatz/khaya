@@ -1,5 +1,6 @@
 import type { WeightHistory } from '@core/storage/types';
-import { chartGeometry, latestChange, latestWeight, monthKeyOf, toChartPoints } from './weightChartData';
+import type { ForecastPoint, PhaseSpan } from '@core/calculations';
+import { latestEntry, latestWeight, monthKeyOf, phasesDaysAhead, planOutcome, shortDate, toChartPoints } from './weightChartData';
 
 const record = (weight: number) => ({ weight, timestamp: '2026-01-01T08:00:00.000Z' });
 
@@ -35,16 +36,52 @@ describe('toChartPoints', () => {
     });
 });
 
-describe('latestChange and latestWeight', () => {
-    it('compares the newest weigh-in with the one before', () => {
-        const history = { '2026-12-01': record(80.3), '2026-12-10': record(79.9) };
-        expect(latestChange(history)).toBe(-0.4);
-        expect(latestWeight(history)).toBe(79.9);
+describe('the phases', () => {
+    const today = new Date(2026, 11, 13);
+    const spans: PhaseSpan[] = [{ phase: 'maintenance', start: null, end: '2026-12-31' }, { phase: 'cut', start: '2027-01-01', end: '2027-03-25' }];
+
+    it('reach to the end of the last one, or twelve weeks for one that goes on', () => {
+        expect(phasesDaysAhead(spans, today)).toBe(102);
+        expect(phasesDaysAhead([{ phase: 'cut', start: null, end: null }], today)).toBe(84);
+        expect(phasesDaysAhead([{ phase: 'cut', start: null, end: '2026-12-13' }], today)).toBe(0);
     });
 
-    it('is 0 and null without enough weigh-ins', () => {
-        expect(latestChange({ '2026-12-01': record(80) })).toBe(0);
+    it('show a little of what was, by how far they reach ahead', () => {
+        const history: WeightHistory = {};
+        for (let day = 1; day <= 30; day += 1) history[`2026-11-${String(day).padStart(2, '0')}`] = record(80);
+        // Two weeks at least, a seventh or so of what lies ahead, two months at most.
+        expect(toChartPoints(history, 'phases', today, 10)[0]?.date).toBe('2026-11-29');
+        expect(toChartPoints(history, 'phases', today, 200)[0]?.date).toBe('2026-11-13');
+        expect(toChartPoints({ '2026-10-14': record(80), '2026-10-13': record(80) }, 'phases', today, 2000)).toHaveLength(1);
+    });
+
+    const plan: ForecastPoint[] = [
+        { date: '2026-12-13', weight: 95, phaseEnd: false }, { date: '2026-12-31', weight: 95.2, phaseEnd: true }, { date: '2027-03-25', weight: 89, phaseEnd: true },
+    ];
+
+    it('say the weight after the next cut or bulk', () => {
+        expect(planOutcome(plan, spans)).toEqual({ kind: 'afterPhase', phase: 'cut', weight: 89 });
+    });
+
+    it('say the weight at the end of the line without one, and nothing without a plan', () => {
+        expect(planOutcome(plan, [])).toEqual({ kind: 'onDay', date: '2027-03-25', weight: 89 });
+        expect(planOutcome(plan, [{ phase: 'cut', start: null, end: null }])).toMatchObject({ kind: 'onDay' });
+        expect(planOutcome([], spans)).toBeNull();
+    });
+});
+
+describe('latestEntry and latestWeight', () => {
+    it('take the newest weigh-in, and are null without one', () => {
+        const history = { '2026-12-10': record(79.9), '2026-12-01': record(80.3) };
+        expect(latestEntry(history)).toEqual({ date: '2026-12-10', weight: 79.9 });
+        expect(latestWeight(history)).toBe(79.9);
         expect(latestWeight({})).toBeNull();
+    });
+});
+
+describe('shortDate', () => {
+    it('is the day and the month', () => {
+        expect(shortDate('2027-01-20')).toBe('20.01.');
     });
 });
 
@@ -52,65 +89,5 @@ describe('monthKeyOf', () => {
     it('names the month of a date', () => {
         expect(monthKeyOf('2026-03-31')).toBe('mar');
         expect(monthKeyOf('2026-12-01')).toBe('dec');
-    });
-});
-
-describe('chartGeometry', () => {
-    const points = [
-        { date: '2026-12-13', weight: 95 },
-        { date: '2026-12-14', weight: 97.2 },
-        { date: '2026-12-16', weight: 97 },
-        { date: '2026-12-18', weight: 95.6 },
-    ];
-    const geometry = chartGeometry(points, { width: 320, height: 150 }, point => point.date.slice(8));
-
-    it('draws the curve from the left edge to the right of the plot', () => {
-        expect(geometry.linePath.startsWith('M 10.0 ')).toBe(true);
-        expect(geometry.end.x).toBeCloseTo(320 - 34);
-    });
-
-    it('closes the area down to the bottom of the plot', () => {
-        expect(geometry.plotBottom).toBe(124);
-        expect(geometry.areaPath.endsWith('L 286.0 124 L 10.0 124 Z')).toBe(true);
-    });
-
-    it('sets the weigh-ins by their dates, not one after the other', () => {
-        // 14.12. is one day after the first, 16.12. three: three times as far along.
-        const [first, second, third] = geometry.xTicks;
-        if (!first || !second || !third) throw new Error('labels missing');
-        expect(third.position - first.position).toBeCloseTo(3 * (second.position - first.position));
-    });
-
-    it('draws a grid line per whole kilo between the weights', () => {
-        expect(geometry.yTicks.map(tick => tick.label)).toEqual(['95', '96', '97']);
-    });
-
-    it('labels each of a few weigh-ins, and five of many', () => {
-        expect(geometry.xTicks.map(tick => tick.label)).toEqual(['13', '14', '16', '18']);
-        const many = Array.from({ length: 30 }, (_, day) => ({ date: `2026-11-${String(day + 1).padStart(2, '0')}`, weight: 96 + (day % 3) / 10 }));
-        expect(chartGeometry(many, { width: 320, height: 150 }, point => point.date).xTicks).toHaveLength(5);
-    });
-});
-
-describe('the plan in the chart (#333, #398)', () => {
-    const points = [{ date: '2026-12-01', weight: 82 }, { date: '2026-12-11', weight: 81 }];
-    const plan = [
-        { date: '2026-12-01', weight: 81.8, phaseEnd: false },
-        { date: '2026-12-11', weight: 81.2, phaseEnd: false },
-        { date: '2026-12-21', weight: 78, phaseEnd: true },
-    ];
-    const geometry = chartGeometry(points, { width: 320, height: 150 }, point => point.date.slice(8), plan);
-
-    it('runs through the whole chart, beside the curve and within the grid', () => {
-        expect(geometry.end.x).toBeCloseTo((10 + 286) / 2);
-        expect(geometry.planPath).toMatch(/^M 10\.0 .* L 148\.0 .* L 286\.0 /);
-        expect(geometry.phaseEnds).toHaveLength(1);
-        expect(geometry.phaseEnds[0]?.y).toBeLessThan(geometry.plotBottom);
-    });
-
-    it('labels its end, and leaves out labels without room', () => {
-        expect(geometry.xTicks.map(tick => tick.label)).toEqual(['01', '11', '21']);
-        const close = chartGeometry([...points, { date: '2026-12-12', weight: 81 }], { width: 320, height: 150 }, point => point.date.slice(8), plan);
-        expect(close.xTicks.map(tick => tick.label)).toEqual(['01', '12', '21']);
     });
 });

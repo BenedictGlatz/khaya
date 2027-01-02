@@ -103,7 +103,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **2957 tests across 455 suites, all passing.** A drop in that count means a test file
+Test baseline: **2952 tests across 450 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -148,7 +148,7 @@ right (the start screens `Welcome` and `Tabs` stand still). `rootStack.ts` makes
 `rootStack.web.ts` the JavaScript stack, since the native one cannot animate on the web. From a stack
 screen, go back to the tabs with `popTo('Tabs', { screen: 'Pantry' })`, so no second set of tabs is mounted.
 Its screens: `Welcome`, `ProfileSetup`, `Tabs`, `Settings`, `Workout` (the workout under way), `Exercises` (all exercises, opened from Training), `WeeklySets` (the sets per muscle, opened from the figure there), `Shopping` (the shopping list, opened from the pantry), `TrainingCalendar` (opened from the week on
-Training) and `WeightLog` (every weigh-in, opened from the weight card on Start). Its
+Training) and `WeightLog` (every weigh-in, opened from the goal-phase card on Start). Its
 `initialRouteName` is chosen at runtime: `Tabs` if a profile with a name exists, otherwise `Welcome`.
 
 `Tabs` is `TabsNavigator.tsx`, a material-top-tabs navigator (a pager; `react-native-pager-view` on
@@ -160,7 +160,7 @@ with the finger and shows the neighbour moving in; all are mounted at the start
 of the safe area (`TAB_SCREEN_EDGES`); they load their data through `useLoadWhenShown` (`@shared`), on mount and whenever their page becomes the shown one, so a neighbour has its content mid-swipe.
 The pantry ([ADR 0048](docs/adr/0048-one-pantry-tab.md), [ADR 0068](docs/adr/0068-the-shopping-list-is-a-page-of-its-own.md)) is `IngredientsScreen` with a `BarButton` to the shopping list, the stack route `Shopping` (`CartScreen`).
 Inside a tab screen, `navigation.navigate('Pantry')` reaches a sibling tab. `TAB_ROUTES` in `BottomNav.tsx` says which route each tab opens.
-A page over the tabs (`Settings`, `ProfileSetup`, `WeightLog`, `Workout`, `Exercises`, `WeeklySets`, `TrainingCalendar`, `Shopping`) leaves room for the bar with `BottomBarSpace` (`@shared`) and uses `TAB_SCREEN_EDGES`, which names every edge because the library pads unnamed ones on the web. A layer over pages and bar, `LickHost` (`features/dashboard/ChameleonLick`, [ADR 0045](docs/adr/0045-the-chameleon-licks-the-screen.md)), is empty until the chameleon on Start licks the screen; what its black hole swallows (Start's cards, the bar) is wrapped in `SuctionPiece`, a plain view the rest of the time. A new card on Start gets one too. Each screen draws its own
+A page over the tabs (`Settings`, `ProfileSetup`, `WeightLog`, `Workout`, `Exercises`, `WeeklySets`, `TrainingCalendar`, `Shopping`) leaves room for the bar with `BottomBarSpace` (`@shared`) and uses `TAB_SCREEN_EDGES`, which names every edge because the library pads unnamed ones on the web. A layer over pages and bar, `LickHost` (`features/dashboard/ChameleonLick`, [ADR 0045](docs/adr/0045-the-chameleon-licks-the-screen.md)), is empty until a chameleon licks the screen (none does since ADR 0091, #621); what its black hole swallows (Start's cards, the bar) is wrapped in `SuctionPiece`, a plain view the rest of the time. A new card on Start gets one too. Each screen draws its own
 `TopFade` (the fade under the status bar) as the last child of its root, so it moves with a swipe;
 the shopping list leaves it out while its green header runs up to the edge, and asks for its tint
 under the iOS status bar with `setRouteTint`, which `PagerTabBar` applies while the list covers the tabs.
@@ -233,8 +233,8 @@ src/
                 logTraining/ useAutoSave/ AutoSaveNote/ useSheetInsets/ useSheetMotion/ useKeyboardAvoidance/ useAppResume/ useToday/ useReducedMotion/ useKeepAwake/
                 icons/                                               -> @shared
   features/                                                          -> @features
-    dashboard/  DashboardScreen/ TodayCard/ PhaseIndicator/
-                PhasePickerModal/ WeightHistory/ WeightChart/
+    dashboard/  DashboardScreen/ TodayCard/ PhaseWeightCard/ (goal phase and weight, ADR 0091)
+                PhasePickerModal/ PhasePlanSheet/ WeightChart/
                 WeightInputModal/ WeightField/ WeightLogScreen/ WeighInRow/ WeighInSheet/ BodyFatCalculator/
                 WaterCard/ WaterDrop/ CompactCards/ StressCard/ StressScale/ StressWeekSheet/ CaffeineCard/ CaffeineChart/ CaffeineSheet/ ActivityCard/ ActivitySheet/ StressDots/ TrainingCard/ TrainingToday/ SaunaCard/ SaunaSheet/ StepsCard/ StepsSheet/ SleepCard/ SleepSheet/ Tile/ (what the small tiles are made of) SettingsButton/ SmartTargetNote/ ChameleonLick/ RefeedRow/
     diet/       DietScreen/ WeekNavigator/ DayTabs/ PlanTargetCard/ MicronutrientSheet/ (sugar, fibre, vitamins and minerals, opened from that card) MealSlotSection/
@@ -254,7 +254,7 @@ src/
     profile/    WelcomeScreen/ ProfileSetupScreen/ TrainingExperienceField/
     tree/       TreeScene/ (one tree at a height; web and native differ, ADR 0078) engine/ (draws it on the web, plain DOM without React; loaded when opened) data/ and pictures/ (generated by `scripts/tree/exportTree.js`) SeedChoice/ TreeScreen/ (the route `Tree`: the seed choice, then the tree; ADR 0080) TreeLab/ (`/#tree-lab` and the page at `/#tree-page`, only in the build of `npm run test:web`, see `navigation/treePage.tsx`)
     assistant/  AssistantLayer/ AssistantBubble/ SittingChameleon/
-    settings/   SettingsScreen/ SettingsMenu/ AiSettings/ AiModelSheet/ AiSpending/ ProfileHero/ WaterCardSettings/ SaunaCardSettings/ CaffeineCardSettings/ StepsCardSettings/ PlannedPhasesSection/ RefeedSection/
+    settings/   SettingsScreen/ SettingsMenu/ AiSettings/ AiModelSheet/ AiSpending/ ProfileHero/ WaterCardSettings/ SaunaCardSettings/ CaffeineCardSettings/ StepsCardSettings/ RefeedSection/
   navigation/  theme/  i18n/
 ```
 

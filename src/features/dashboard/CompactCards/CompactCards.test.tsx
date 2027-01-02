@@ -2,8 +2,7 @@ import React from 'react';
 import type { ReactElement } from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { ThemeProvider } from '@theme/ThemeContext';
-import { loadWeightHistory } from '@core/storage';
-import { ActivityTile, CaffeineTile, SaunaTile, StressTile, TodayTile, WaterTile, WeightTile } from './index';
+import { ActivityTile, CaffeineTile, SaunaTile, StressTile, TodayTile, WaterTile } from './index';
 
 const renderTile = (tile: ReactElement) => render(<ThemeProvider>{tile}</ThemeProvider>);
 
@@ -68,13 +67,6 @@ describe('the small tiles of Start', () => {
 
     it('shows the rounded calories', () => {
         expect(renderTile(<TodayTile calories={812.4} target={2100} onPress={jest.fn()} />).getByText('812')).toBeTruthy();
-    });
-
-    it('shows the latest weigh-in and that it changed', async () => {
-        jest.mocked(loadWeightHistory).mockResolvedValue({ '2026-12-20': { weight: 80.4, timestamp: '' }, '2026-12-21': { weight: 80, timestamp: '' } });
-        const { findByText, getByText } = renderTile(<WeightTile initialWeight={0} onPress={jest.fn()} />);
-        expect(await findByText('80 common:kg')).toBeTruthy();
-        expect(getByText('CompactCards:change')).toBeTruthy();
     });
 
     it('shows the strenuous hours or the kind of day, and what a change does (#420)', () => {

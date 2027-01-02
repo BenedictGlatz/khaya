@@ -12,8 +12,7 @@ import { useTranslations } from '@i18n/useTranslations';
 import { toWeekStartDay } from '@core/utils/dates';
 import type { RootScreenProps } from '@navigation/types';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
-import PhaseIndicator from '@features/dashboard/PhaseIndicator';
-import WeightHistory from '@features/dashboard/WeightHistory';
+import PhaseWeightCard from '@features/dashboard/PhaseWeightCard';
 import TodayCard, { useTodayNutrition } from '@features/dashboard/TodayCard';
 import SelfLoadingCard from '@features/dashboard/SelfLoadingCard';
 import SettingsButton from '@features/dashboard/SettingsButton';
@@ -25,7 +24,7 @@ import { TOP_FADE_HEIGHT } from '@core/constants';
 import ScreenHeader from '@shared/ScreenHeader';
 import { useHomeCards } from '@features/dashboard/useHomeCards';
 import type { HomeCardKey } from '@core/utils/homeCards';
-import { ActivityTile, CaffeineTile, SaunaTile, StressTile, TodayTile, TrainingTile, WaterTile, WeightTile } from '@features/dashboard/CompactCards';
+import { ActivityTile, CaffeineTile, SaunaTile, StressTile, TodayTile, TrainingTile, WaterTile } from '@features/dashboard/CompactCards';
 import WaterCard from '@features/dashboard/WaterCard';
 import { useWater } from '@features/dashboard/useWater';
 import StressCard from '@features/dashboard/StressCard';
@@ -52,7 +51,7 @@ import TopFade from '@shared/TopFade';
 
 /**
  * The home screen: a greeting, then the cards the user keeps on Start, in their order
- * (#257): the goal phase, today's meals and what has been eaten, the weight history
+ * (#257): the goal phase with the weight, today's meals and what has been eaten,
  * and the optional water, sauna, stress, caffeine, activity, training, steps, sleep, heart, contacts, sunscreen, alcohol and smoking cards. Pulling down reloads everything.
  * @param props - Screen props from the navigator
  * @returns Rendered dashboard screen
@@ -130,8 +129,6 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
         switch (card) {
             case 'today':
                 return <TodayTile key={card} calories={eaten.calories} target={dashboard.targets.calories} onPress={() => navigation.navigate('Diet')} />;
-            case 'weight':
-                return <WeightTile key={card} initialWeight={dashboard.weight ?? 0} onPress={() => navigation.navigate('WeightLog')} />;
             case 'water':
                 return (
                     <WaterTile
@@ -181,13 +178,18 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                 return (
                     <React.Fragment key={card}>
                         <SuctionPiece isLast>
-                            <PhaseIndicator
+                            <PhaseWeightCard
                                 phase={dashboard.phase}
                                 range={dashboard.range}
+                                spans={dashboard.phaseSpans}
+                                plannedPhases={dashboard.plannedPhases}
                                 onPhaseChange={phase => { void dashboard.setPhase(phase).then(reloadTracker); }}
                                 caloriesFor={dashboard.caloriesFor}
                                 onStartDateChange={dashboard.setPhaseStart}
                                 onEndDateChange={dashboard.setPhaseEnd}
+                                onPlannedPhasesChange={dashboard.setPlannedPhases}
+                                initialWeight={dashboard.weight ?? 0}
+                                planLine={dashboard.planLine}
                                 refeed={dashboard.refeed}
                             />
                         </SuctionPiece>
@@ -220,8 +222,6 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                         />
                     </SuctionPiece>
                 );
-            case 'weight':
-                return <SuctionPiece key={card}><WeightHistory initialWeight={dashboard.weight ?? 0} planLine={dashboard.planLine} /></SuctionPiece>;
             case 'water':
                 return (
                     <SuctionPiece key={card}>

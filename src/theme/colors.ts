@@ -58,10 +58,6 @@ export interface ThemeColors {
     backdrop: string;
     /** The thick rim of the chameleon's bubble, dark grey in both themes. */
     bubbleEdge: string;
-    /** The branch the chameleon walks along on the goal-phase card. */
-    branch: string;
-    /** The leaves on that branch. */
-    leaf: string;
 }
 
 /** Dark theme color palette, the default. */
@@ -104,9 +100,6 @@ export const darkTheme: ThemeColors = {
     overlay: 'rgba(0, 0, 0, 0.55)',
     backdrop: 'rgba(0, 0, 0, 0.66)',
     bubbleEdge: '#4A463E',
-
-    branch: '#7A5E47',
-    leaf: '#7FA372',
 };
 
 /** Light theme color palette: pastel fills on cream, with deeper shades of them for text (#376). */
@@ -149,9 +142,6 @@ export const lightTheme: ThemeColors = {
     overlay: 'rgba(51, 46, 39, 0.38)',
     backdrop: 'rgba(30, 27, 22, 0.62)',
     bubbleEdge: '#6B6459',
-
-    branch: '#C2A48A',
-    leaf: '#A5C79A',
 };
 
 // Deliberately no default export. A frozen `colors = darkTheme` used to be

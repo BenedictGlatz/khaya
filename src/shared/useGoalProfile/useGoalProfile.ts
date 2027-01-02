@@ -2,10 +2,10 @@ import { useCallback, useState } from 'react';
 import { loadUserProfile, getLatestWeight, loadWeightHistory, saveUserProfile, loadDayActivities, loadRhythmDays, saveDayActivity } from '@core/storage';
 import type { ISODate, UserProfile } from '@core/storage/types';
 import {
-    DEFAULT_GOAL_PHASE, activeRefeedDays, addRefeed, activeActivityWeek, activityHoursFor, dayTypeOn, withDayHours, withDayType, sameActivityHours, currentBodyFat, datePlannedPhases, weightPlanLine, normalizePlannedPhases, phasePaces, startPlannedPhase, dailyTargets, normalizeProfileSettings, normalizeSmartTracker, resetTrackerChange,
+    DEFAULT_GOAL_PHASE, activeRefeedDays, addRefeed, activeActivityWeek, activityHoursFor, dayTypeOn, withDayHours, withDayType, sameActivityHours, currentBodyFat, datePlannedPhases, weightPlanLine, normalizePlannedPhases, phasePaces, phaseSpans, startPlannedPhase, dailyTargets, normalizeProfileSettings, normalizeSmartTracker, resetTrackerChange,
 } from '@core/calculations';
 import { fromLocalISODate, toLocalISODate } from '@core/utils/dates';
-import type { ActivityHours, DailyTargets, DayActivity, DayType, ForecastPoint, GoalPhase, RefeedPlan, WeighInPoint } from '@core/calculations';
+import type { ActivityHours, DailyTargets, DayActivity, DayType, ForecastPoint, GoalPhase, PhaseSpan, PlannedPhase, RefeedPlan, WeighInPoint } from '@core/calculations';
 import type { RhythmDays } from '@core/training';
 import { createLogger } from '@core/logger';
 import { defaultPhaseRange, readStoredDate } from '@core/utils/phaseDates';
@@ -62,12 +62,17 @@ export interface GoalProfile {
     caloriesFor: (phase: GoalPhase) => number;
     /** The weight as planned, from the chart's first day through this phase and the planned ones (#333, #398). */
     planLine: (weighIns: readonly WeighInPoint[], chartStart: ISODate, days: number) => ForecastPoint[];
+    /** The phases planned after this one (#333), in order. */
+    plannedPhases: PlannedPhase[];
+    /** This phase and the planned ones with their days (#611). */
+    phaseSpans: PhaseSpan[];
     /** Re-reads the profile and the latest weigh-in. */
     reload: () => Promise<void>;
     /** Switches the phase, with its planned dates if it was the next one planned (#333), and drops the smart target's change (#316); resolves once stored. */
     setPhase: (phase: GoalPhase) => Promise<void>;
     setPhaseStart: (date: Date) => void;
     setPhaseEnd: (date: Date) => void;
+    setPlannedPhases: (planned: PlannedPhase[]) => void;
 }
 
 /**
@@ -163,12 +168,15 @@ export const useGoalProfile = (): GoalProfile => {
         storeSetting('phaseEndDate', date.toISOString());
     };
 
+    const plannedPhases = normalizePlannedPhases(profile?.settings.plannedPhases);
+    const phaseStart = profile?.settings.phaseStartDate ? range.start : null;
+
     const planLine = (weighIns: readonly WeighInPoint[], chartStart: ISODate, days: number): ForecastPoint[] => {
         const today = new Date();
-        const planned = datePlannedPhases(normalizePlannedPhases(profile?.settings.plannedPhases), range.end, today);
+        const planned = datePlannedPhases(plannedPhases, range.end, today);
         return weightPlanLine({
             weighIns, chartStart, today, phase, planned, days,
-            phaseStart: profile?.settings.phaseStartDate ? range.start : null, phaseEnd: range.end,
+            phaseStart, phaseEnd: range.end,
             paceOf: phasePaces(profile, weight, bodyFat, rhythm?.average),
             refeedDays: activeRefeedDays(profile?.settings),
         });
@@ -226,9 +234,14 @@ export const useGoalProfile = (): GoalProfile => {
         countsPlanned: profile?.settings.startCountsPlanned === true,
         caloriesFor: (other: GoalPhase) => dailyTargets(profile, weight, other, bodyFat, today).calories,
         planLine,
+        plannedPhases,
+        phaseSpans: phaseSpans({
+            phase, start: phaseStart, end: range.end, today: new Date(), planned: datePlannedPhases(plannedPhases, range.end, new Date()),
+        }),
         reload,
         setPhase,
         setPhaseStart,
         setPhaseEnd,
+        setPlannedPhases: planned => { void storeSettings({ plannedPhases: planned }); },
     };
 };

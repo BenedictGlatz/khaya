@@ -6,9 +6,8 @@ import type { UserProfile, WeightEntry } from '@core/storage/types';
 import {
     DEFAULT_PHASE_PERCENTS, DEFAULT_RANGE_LIMITERS, convertRate, normalizeProteinPerKg, normalizeSmartTracker, stepRate,
 } from '@core/calculations';
-import type { AverageDay, GoalPhase, PerPhase, PlannedPhase, ProfileSettings, RateUnit, SmartTrackerSettings, TrackerMode } from '@core/calculations';
+import type { AverageDay, GoalPhase, PerPhase, ProfileSettings, RateUnit, SmartTrackerSettings, TrackerMode } from '@core/calculations';
 import { createLogger } from '@core/logger';
-import { defaultPhaseRange, readStoredDate } from '@core/utils/phaseDates';
 import {
     mergeSettings,
     resolvePhasePercent,
@@ -47,9 +46,6 @@ export interface SettingsState {
     proteinPerKg: PerPhase<number>;
     /** The smart calorie target (#316). */
     smartTracker: SmartTrackerSettings;
-    /** The phases planned after the current one, and the last day of the current one (#333). */
-    plannedPhases: PlannedPhase[];
-    phaseEnd: Date;
     /** Whether a cut earns refeed days (#446). */
     refeedOn: boolean;
     /** Current body weight in kg, for the paces in % and kg; null before the first. */
@@ -68,7 +64,6 @@ export interface SettingsState {
     commitRange: (phase: AdjustablePhase, text: string) => Promise<void>;
     /** One tap on a phase's protein − or +, stored at once. */
     stepProtein: (phase: GoalPhase, direction: 1 | -1) => void;
-    setPlannedPhases: (planned: PlannedPhase[]) => void;
     setRefeedOn: (isOn: boolean) => void;
     setTrackerMode: (mode: TrackerMode) => void;
     /** One tap on a phase's pace − or +, stored at once. */
@@ -114,9 +109,7 @@ export const useSettings = (): SettingsState => {
     const [rangeTexts, setRangeTexts] = useState<PhaseTexts>(toPhaseTexts(DEFAULT_RANGE_LIMITERS));
     const [proteinPerKg, setProteinPerKg] = useState<PerPhase<number>>(() => normalizeProteinPerKg(null));
     const [smartTracker, setSmartTracker] = useState<SmartTrackerSettings>(() => normalizeSmartTracker(null));
-    const [plannedPhases, setPlannedPhasesState] = useState<PlannedPhase[]>([]);
     const [refeedOn, setRefeedOnState] = useState(false);
-    const [fallbackEnd] = useState(() => defaultPhaseRange(new Date()).end);
     const [profile, setProfile] = useState<UserProfile | null>(null);
     const [average, setAverage] = useState<AverageDay | null>(null);
     const [latestWeight, setLatestWeight] = useState<WeightEntry | null>(null);
@@ -145,7 +138,6 @@ export const useSettings = (): SettingsState => {
             setRangeTexts(toPhaseTexts(settings.rangeLimiters));
             setProteinPerKg(settings.proteinPerKg);
             setSmartTracker(settings.smartTracker);
-            setPlannedPhasesState(settings.plannedPhases);
             setRefeedOnState(settings.refeedOn);
         };
         load().catch(error => logger.error('Error loading settings:', error));
@@ -216,11 +208,6 @@ export const useSettings = (): SettingsState => {
         void saveSettingsChange({ proteinPerKg: { [phase]: next } });
     };
 
-    const setPlannedPhases = (planned: PlannedPhase[]): void => {
-        setPlannedPhasesState(planned);
-        void saveSettingsChange({ plannedPhases: planned });
-    };
-
     const setRefeedOn = (isOn: boolean): void => {
         setRefeedOnState(isOn);
         void saveSettingsChange({ refeedOn: isOn });
@@ -253,9 +240,7 @@ export const useSettings = (): SettingsState => {
         rangeTexts,
         proteinPerKg,
         smartTracker,
-        plannedPhases,
         refeedOn,
-        phaseEnd: readStoredDate(profile?.settings?.phaseEndDate, fallbackEnd),
         weight,
         tdee: userTdee(profile, latestWeight, average),
         setNotifications,
@@ -269,7 +254,6 @@ export const useSettings = (): SettingsState => {
         setRangeText,
         commitRange,
         stepProtein,
-        setPlannedPhases,
         setRefeedOn,
         setTrackerMode,
         stepTrackerRate,

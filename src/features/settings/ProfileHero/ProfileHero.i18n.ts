@@ -15,8 +15,8 @@ export default defineTranslations('ProfileHero', {
         edit: 'Edit profile & goals',
     },
     de: {
-        bulk: 'Aufbau',
-        cut: 'Diät',
+        bulk: 'Bulk',
+        cut: 'Cut',
         maintenance: 'Erhaltung',
         phaseDay: '{{phase}} · Tag {{day}} von {{total}}',
         caloriesPerDay: 'kcal am Tag',

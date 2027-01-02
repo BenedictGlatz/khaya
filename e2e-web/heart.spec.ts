@@ -29,7 +29,7 @@ const openHeart = async (page: Page, { pulses, trainedDays, theme, isCompact = f
         '@app_theme': theme, '@app_language': 'de', [DAILY_KEY]: days,
         '@fit_fuel_training_splits': { plan }, '@fit_fuel_setting_active_split': 'plan', '@fit_fuel_workouts': workouts,
         '@fit_fuel_setting_training_plan_history': [{ from: dayKey(-9), plan: { id: 'plan', createdAt: dayKey(-9), days: [{ id: 'a', name: 'Ganzkörper', weekdays: EVERY_WEEKDAY }] } }],
-        '@fit_fuel_setting_home_cards': { order: ['heart', 'steps', 'today'], hidden: ['phase', 'weight'], compact: isCompact ? ['heart', 'steps', 'training'] : ['training'], active: ['steps'] },
+        '@fit_fuel_setting_home_cards': { order: ['heart', 'steps', 'today'], hidden: ['phase'], compact: isCompact ? ['heart', 'steps', 'training'] : ['training'], active: ['steps'] },
     } });
 };
 
