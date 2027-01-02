@@ -8,6 +8,7 @@ import { useTodaysParts } from '@features/dashboard/useTodaysParts';
 import { useTreeOnStart } from '@features/dashboard/useTreeOnStart';
 import { FOOT_TEXT, SCENE_COLORS } from '@features/tree/engine/palette';
 import PointParts from '@features/tree/PointParts';
+import { PointsHelp } from '@features/tree/PointsPyramid';
 import { useSceneTexts } from '@features/tree/TreeScene/useSceneTexts';
 import { useTranslations } from '@i18n/useTranslations';
 import Button from '@shared/Button';
@@ -56,6 +57,7 @@ const PlantedTree = ({ tree, planting, onOpen, onOpenPoints }: TreeCardProps & {
                 {todays ? <View style={styles.parts}><PointParts parts={todays.parts} reason={todays.reason} credited={tree.todayPoints} isSmall testID="tree-card-parts" /></View> : null}
             </Pressable>
             {/* Beside the other button rather than in it: a button must not hold a second one. */}
+            {todays ? <PointsHelp place="picture" /> : null}
             <Pressable
                 style={[styles.pill, styles.right, { top: height - FOOT_GAP - PILL_HEIGHT }, tree.waitingPoints > 0 ? null : styles.quietPill]} onPress={onOpen} accessibilityRole="button"
                 accessibilityLabel={tree.waitingPoints > 0 ? t('waiting', { count: tree.waitingPoints }) : t('open')} testID="tree-card-water"

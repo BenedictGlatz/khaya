@@ -16,6 +16,15 @@ describe('BottomSheet', () => {
         expect(onClose).toHaveBeenCalled();
     });
 
+    it('leaves no room under content that reaches the lower edge itself', () => {
+        const paddingOf = (isFlush: boolean): unknown => {
+            const screen = render(<ThemeProvider><BottomSheet visible onClose={jest.fn()} isFlush={isFlush} testID="sheet"><Text>Inside</Text></BottomSheet></ThemeProvider>);
+            return StyleSheet.flatten(screen.getByTestId('sheet').props.style).paddingBottom;
+        };
+        expect(paddingOf(false)).toBe(20);
+        expect(paddingOf(true)).toBeUndefined();
+    });
+
     describe('with the keyboard on Android', () => {
         const originalOS = Platform.OS;
         afterEach(() => {

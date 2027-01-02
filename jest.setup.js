@@ -80,6 +80,7 @@ jest.mock('react-native-svg', () => {
         Line: createMockComponent('Line'),
         Rect: createMockComponent('Rect'),
         Text: createMockComponent('SvgText'),
+        TSpan: createMockComponent('TSpan'),
         Defs: createMockComponent('Defs'),
         LinearGradient: createMockComponent('LinearGradient'),
         RadialGradient: createMockComponent('RadialGradient'),

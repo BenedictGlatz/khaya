@@ -31,6 +31,8 @@ export interface BottomSheetProps {
     dismissOnBackdrop?: boolean;
     /** As tall as most of the screen whatever is in it, with a card's rim. The content keeps clear of the lower edge itself, as `FadeFooter` does. */
     isTall?: boolean;
+    /** As tall as its content, which reaches down to the lower edge and keeps clear of it itself, such as a picture that ends in the ground. With a card's rim. */
+    isFlush?: boolean;
     /** Lies over the sheet and the page above it, such as an introduction to what is in it. */
     overlay?: ReactNode;
     testID?: string;
@@ -44,7 +46,7 @@ export interface BottomSheetProps {
  * @param props - Component props, see {@link BottomSheetProps}
  * @returns The sheet
  */
-const BottomSheet = ({ visible, onClose, children, avoidKeyboard = false, dismissOnBackdrop = true, isTall = false, overlay, testID }: BottomSheetProps): ReactElement => {
+const BottomSheet = ({ visible, onClose, children, avoidKeyboard = false, dismissOnBackdrop = true, isTall = false, isFlush = false, overlay, testID }: BottomSheetProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     // Read through the context, which is null outside a SafeAreaProvider (tests).
@@ -59,12 +61,12 @@ const BottomSheet = ({ visible, onClose, children, avoidKeyboard = false, dismis
             <KeyboardAvoidingView style={styles.overlay} {...keyboardAvoidance}>
                 <Pressable style={StyleSheet.absoluteFill} onPress={dismissOnBackdrop ? onClose : undefined} accessible={false} testID={testID ? `${testID}-backdrop` : undefined} />
                 <Animated.View
-                    style={[styles.sheet, isTall ? styles.tall : { paddingBottom: bottomPadding }, motion.style]}
+                    style={[styles.sheet, isTall || isFlush ? styles.rimmed : { paddingBottom: bottomPadding }, isTall ? styles.tall : null, isFlush ? styles.flush : null, motion.style]}
                     testID={testID}
                     onLayout={motion.onLayout}
                     {...motion.panHandlers}
                 >
-                    <View style={[styles.handle, isTall ? styles.tallHandle : null]} />
+                    <View style={[styles.handle, isTall || isFlush ? styles.rimmedHandle : null]} />
                     {children}
                 </Animated.View>
             </KeyboardAvoidingView>
@@ -89,8 +91,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         borderTopWidth: 1.5,
         borderColor: colors.edge,
     },
-    tall: {
-        height: TALL_HEIGHT,
+    tall: { height: TALL_HEIGHT },
+    // A picture from side to side: only the top has the rim.
+    flush: { borderLeftWidth: 0, borderRightWidth: 0 },
+    rimmed: {
         borderTopLeftRadius: TALL_RADIUS,
         borderTopRightRadius: TALL_RADIUS,
         borderWidth: CARD_EDGE_WIDTH,
@@ -98,7 +102,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         borderBottomWidth: 0,
         overflow: 'hidden',
     },
-    tallHandle: { backgroundColor: colors.edge },
+    rimmedHandle: { backgroundColor: colors.edge },
     handle: {
         alignSelf: 'center',
         width: HANDLE_WIDTH,
