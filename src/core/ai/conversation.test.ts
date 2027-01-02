@@ -116,6 +116,20 @@ describe('runTurn (#559)', () => {
         expect(fetchMock).toHaveBeenCalledTimes(MAX_ROUNDS);
     });
 
+    it('sends a photo with the words, and only once more with the next question', async () => {
+        fetchMock.mockImplementation(async () => says('About 700 kcal.'));
+        const photo = 'data:image/jpeg;base64,AA';
+        const parts = (text: string) => [{ type: 'text', text }, { type: 'image_url', image_url: { url: photo } }];
+        const first = await turn({ text: 'Half of it', photo });
+        expect(sent(0).messages.at(-1)?.content).toEqual(parts('Half of it'));
+        const second = await turn({ text: 'With cheese', history: first.history });
+        expect(sent(1).messages[1]?.content).toEqual(parts('Half of it'));
+        await turn({ text: 'And now?', history: second.history });
+        expect(sent(2).messages[1]?.content).toBe('Half of it (photo)');
+        await turn({ text: '', photo });
+        expect(JSON.stringify(sent(3).messages.at(-1))).toContain('without words');
+    });
+
     it('sends what tools answered only from the turn before', async () => {
         fetchMock.mockImplementation(async () => says('Ok.'));
         const used = (id: string) => [

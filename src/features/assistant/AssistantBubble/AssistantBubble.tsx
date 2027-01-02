@@ -1,19 +1,21 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
 import React, { useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { formatDollars } from '@core/ai';
 import type { ToolLine } from '@features/assistant/toolText';
 import type { Assistant, AssistantView } from '@features/assistant/useAssistant';
 import { useTranslations } from '@i18n/useTranslations';
 import Button from '@shared/Button';
 import type { ButtonVariant } from '@shared/Button/Button';
+import IconButton from '@shared/IconButton';
 import InputField from '@shared/InputField';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
 import strings from './AssistantBubble.i18n';
 import BubbleTail, { BUBBLE_RIM, TAIL_HEIGHT } from './BubbleTail';
+import CameraIcon from './CameraIcon';
 import SoundWave from './SoundWave';
 
 /** Props of {@link AssistantBubble}. */
@@ -49,6 +51,7 @@ const AssistantBubble = ({ view, actions, onSetUp, maxHeight }: AssistantBubbleP
     const buttons = (...children: ReactNode[]): ReactElement => <View style={styles.buttons}>{children.map((child, index) => <React.Fragment key={String(index)}>{child}</React.Fragment>)}</View>;
     const fine = button(t('fine'), actions.close, 'primary', 'assistant-close');
     const undo = button(t('undo'), actions.undo, 'secondary', 'assistant-undo');
+    const camera = <IconButton onPress={actions.takePhoto} accessibilityLabel={t('photo')} testID="assistant-photo"><CameraIcon color={colors.text} /></IconButton>;
     const write = button(t('write'), actions.type, 'secondary', 'assistant-write');
 
     const renderLines = (lines: readonly ToolLine[]): ReactElement | null => (lines.length === 0 ? null : (
@@ -78,16 +81,18 @@ const AssistantBubble = ({ view, actions, onSetUp, maxHeight }: AssistantBubbleP
                     <>
                         {says(t('listening'))}
                         <SoundWave color={colors.primary} />
-                        {buttons(button(t('common:cancel'), actions.close, 'secondary', 'assistant-close'), write)}
+                        {buttons(button(t('common:cancel'), actions.close, 'secondary', 'assistant-close'), write, camera)}
                     </>
                 );
             case 'typing': {
-                const send = (): void => { if (draft.trim()) { actions.send(draft); setDraft(''); } };
+                const { photo, isPicking } = view;
+                const send = (): void => { if (draft.trim() || photo) { actions.send(draft); setDraft(''); } };
                 return (
                     <>
-                        {says(t('typing'))}
-                        <InputField value={draft} onChangeText={setDraft} placeholder={t('placeholder')} accessibilityLabel={t('typing')} onSubmit={send} autoFocus onCard style={styles.field} testID="assistant-input" />
-                        {buttons(button(t('common:cancel'), actions.close, 'secondary', 'assistant-close'), button(t('send'), send, 'primary', 'assistant-send'))}
+                        {says(t(photo ? 'photoAdded' : 'typing'))}
+                        {photo ? <Image source={{ uri: photo }} style={styles.photo} accessibilityLabel={t('photoShown')} testID="assistant-photo-shown" /> : null}
+                        <InputField value={draft} onChangeText={setDraft} placeholder={t(photo ? 'photoPlaceholder' : 'placeholder')} accessibilityLabel={t('typing')} onSubmit={send} autoFocus={!isPicking} onCard style={styles.field} testID="assistant-input" />
+                        {buttons(button(t('common:cancel'), actions.close, 'secondary', 'assistant-close'), button(t('send'), send, 'primary', 'assistant-send'), camera)}
                     </>
                 );
             }
@@ -123,7 +128,7 @@ const AssistantBubble = ({ view, actions, onSetUp, maxHeight }: AssistantBubbleP
             }
             case 'trouble': {
                 const mayWrite = view.trouble === 'noMicrophone' || view.trouble === 'microphoneDenied' || view.trouble === 'cannotHear' || view.trouble === 'nothingHeard';
-                const needsSettings = view.trouble === 'key' || view.trouble === 'address' || view.trouble === 'refused';
+                const needsSettings = view.trouble === 'key' || view.trouble === 'address' || view.trouble === 'refused' || view.trouble === 'cannotSee';
                 return (
                     <>
                         {says(t(view.trouble))}
@@ -209,6 +214,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     button: {
         flex: 1,
+    },
+    photo: {
+        width: '100%',
+        height: 150,
+        borderRadius: 18,
+        resizeMode: 'cover',
     },
     field: {
         marginBottom: 0,
