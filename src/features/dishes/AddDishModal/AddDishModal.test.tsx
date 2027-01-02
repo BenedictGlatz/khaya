@@ -124,7 +124,7 @@ describe('AddDishModal', () => {
             <AddDishModal visible onClose={jest.fn()} onSave={onSave} initialData={dish} isEditing />,
         );
         await findByDisplayValue('Shake');
-        expect(getByText('AddDishModal:pictureHint')).toBeTruthy();
+        expect(getByText('DrawPicture:hint')).toBeTruthy();
 
         fireEvent.press(getByTestId('dish-servings-more'));
         await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));

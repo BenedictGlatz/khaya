@@ -1,6 +1,6 @@
 // One turn of the AI chat (#559): the user says something, the AI answers, using the app's tools on the way.
 import type { AiAccess } from '@core/storage';
-import { TOKENS_PER_PRICE } from './models';
+import { costOf } from './cost';
 import type { AiModel } from './models';
 import { askModel } from './provider';
 import type { AiProblem, ChatMessage, TokenUse, ToolCall } from './provider';
@@ -69,12 +69,6 @@ const readArgs = (text: string): Record<string, unknown> | null => {
     } catch {
         return null;
     }
-};
-
-const costOf = (price: AiModel['price'], { input, cachedInput, output }: TokenUse): number | null => {
-    if (!price) return null;
-    const freshInput = input - cachedInput;
-    return (freshInput * price.input + cachedInput * (price.cachedInput ?? price.input) + output * price.output) / TOKENS_PER_PRICE;
 };
 
 const lastTurnStart = (history: readonly ChatMessage[]): number => Math.max(0, history.map(({ role }) => role).lastIndexOf('user'));

@@ -1,10 +1,11 @@
 /* eslint-disable react-native/no-unused-styles -- Styles come from the createStyles(colors) theme factory, which this rule cannot follow, so every style would be reported as unused. See ADR 0009. */
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, StatusBar, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { useTheme } from '@theme/ThemeContext';
+import { usePictureRun } from '@shared/usePictureRun';
 import { useTranslations } from '@i18n/useTranslations';
 import { answerNewDishPicture, loadAllDishes, deleteDish, saveDish, updateDish, getDishById } from '@core/storage';
 import { mainMealOf, useUsualMeals } from '@shared/useUsualMeals';
@@ -84,6 +85,13 @@ const DishesScreen = (): ReactElement => {
             return clearSelection;
         }, [reloadDishes, clearSelection]),
     );
+
+    // Pictures the user's own AI draws come in one by one (#615), also while this screen is open.
+    const { drawn } = usePictureRun();
+    useEffect(() => {
+        if (drawn === 0) return;
+        void loadAllDishes().then(setDishes);
+    }, [drawn]);
 
     const closeModal = (): void => {
         setModalVisible(false);

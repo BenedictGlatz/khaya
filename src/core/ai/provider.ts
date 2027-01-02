@@ -171,7 +171,9 @@ const isToolCall = (value: unknown): value is ToolCall =>
 export const askModel = async (
     access: AiAccess, request: { messages: readonly ChatMessage[]; tools: readonly FunctionTool[] }, signal: AbortSignal,
 ): Promise<AiResult<{ message: Extract<ChatMessage, { role: 'assistant' }>; used: TokenUse }>> => {
-    const answer = await call(access, '/chat/completions', { model: access.chatModel, ...request }, ANSWER_TIMEOUT_MS, signal);
+    const { messages, tools } = request;
+    // Not every provider takes an empty list of tools.
+    const answer = await call(access, '/chat/completions', { model: access.chatModel, messages, ...(tools.length > 0 ? { tools } : {}) }, ANSWER_TIMEOUT_MS, signal);
     if (!answer.ok) return answer;
     const body = isObject(answer.value) ? answer.value : {};
     const [choice] = Array.isArray(body.choices) ? body.choices as unknown[] : [];

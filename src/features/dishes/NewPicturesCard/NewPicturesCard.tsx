@@ -99,6 +99,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     name: {
         ...TEXT.link,
         flex: 1,
+        // A long name breaks instead of pushing the buttons out of the card.
+        minWidth: 0,
         color: colors.text,
     },
 });
