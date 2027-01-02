@@ -8,6 +8,10 @@ describe('normalizePlannedPhases', () => {
         expect(normalizePlannedPhases(null)).toEqual([]);
         expect(normalizePlannedPhases([{ phase: 'cut', weeks: 8.4 }, { phase: 'nap', weeks: 3 }, 'cut', { phase: 'bulk', weeks: 99 }, { phase: 'bulk' }]))
             .toEqual([{ phase: 'cut', weeks: 8 }, { phase: 'bulk', weeks: 52 }]);
+        // A goal of its own stays if it is one; maintenance has none.
+        const goal = { kind: 'weight', weight: 89 };
+        expect(normalizePlannedPhases([{ phase: 'cut', weeks: 8, goal }, { phase: 'maintenance', weeks: 2, goal }, { phase: 'bulk', weeks: 2, goal: { kind: 'weight' } }]))
+            .toEqual([{ phase: 'cut', weeks: 8, goal }, { phase: 'maintenance', weeks: 2 }, { phase: 'bulk', weeks: 2 }]);
         expect(normalizePlannedPhases(Array.from({ length: 9 }, () => ({ phase: 'cut', weeks: 1 })))).toHaveLength(MAX_PLANNED_PHASES);
     });
 });
@@ -48,7 +52,12 @@ describe('startPlannedPhase', () => {
     const settings = { goalPhase: 'cut', plannedPhases: [{ phase: 'bulk', weeks: 2 }, { phase: 'cut', weeks: 4 }] };
 
     it('runs the next phase from today and takes it off the plan', () => {
-        expect(startPlannedPhase(settings, 'bulk', TODAY)).toEqual({ start: '2026-12-22', end: '2027-01-04', plannedPhases: [{ phase: 'cut', weeks: 4 }] });
+        expect(startPlannedPhase(settings, 'bulk', TODAY)).toEqual({ start: '2026-12-22', end: '2027-01-04', goal: null, plannedPhases: [{ phase: 'cut', weeks: 4 }] });
+    });
+
+    it('takes its goal along (#611)', () => {
+        const goal = { kind: 'percent', percent: 15 };
+        expect(startPlannedPhase({ ...settings, plannedPhases: [{ phase: 'bulk', weeks: 2, goal }] }, 'bulk', TODAY)).toMatchObject({ goal, plannedPhases: [] });
     });
 
     it('leaves the plan alone for another phase, the running one, or without a plan', () => {

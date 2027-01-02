@@ -103,7 +103,7 @@ using that factory disable it with a file-level comment ([ADR 0009](docs/adr/000
 A new file using the factory adds the same comment; do not restructure working code to satisfy the
 rule.
 
-Test baseline: **3028 tests across 460 suites, all passing.** A drop in that count means a test file
+Test baseline: **3080 tests across 465 suites, all passing.** A drop in that count means a test file
 was moved somewhere Jest does not collect, not that tests were removed.
 
 Jest uses the `jest-expo` preset. The `transformIgnorePatterns` list in `package.json` is
@@ -234,7 +234,7 @@ src/
                 icons/                                               -> @shared
   features/                                                          -> @features
     dashboard/  DashboardScreen/ TodayCard/ PhaseWeightCard/ (goal phase and weight, ADR 0091)
-                PhasePickerModal/ PhasePlanSheet/ WeightChart/
+                PhasePickerModal/ PhasePlanSheet/ PhaseGoalSheet/ WeightChart/
                 WeightInputModal/ WeightField/ WeightLogScreen/ WeighInRow/ WeighInSheet/ BodyFatCalculator/
                 WaterCard/ WaterDrop/ CompactCards/ StressCard/ StressScale/ StressWeekSheet/ CaffeineCard/ CaffeineChart/ CaffeineSheet/ ActivityCard/ ActivitySheet/ StressDots/ TrainingCard/ TrainingToday/ SaunaCard/ SaunaSheet/ StepsCard/ StepsSheet/ SleepCard/ SleepSheet/ Tile/ (what the small tiles are made of) SettingsButton/ SmartTargetNote/ ChameleonLick/ RefeedRow/
     diet/       DietScreen/ WeekNavigator/ DayTabs/ PlanTargetCard/ MicronutrientSheet/ (sugar, fibre, vitamins and minerals, opened from that card) MealSlotSection/
@@ -321,7 +321,8 @@ The one place with real domain logic, and fully unit-tested. The chain:
    ([ADR 0038](docs/adr/0038-activity-hours-by-kind-of-day.md)); a training plan in a rhythm
    decides the kind instead of the weekday (`rhythmDays.ts`, [ADR 0060](docs/adr/0060-a-rhythm-decides-training-and-rest-days.md)). **Returns 0
    unless the six hours sum to 24**; that guard is deliberate, not a bug.
-3. `calculateTargetCalories(tdee, goal, adjustment, phasePercents)` — applies the phase
+3. `calculateTargetCalories(tdee, goal, adjustment, phasePercents)` — called through `phaseTargetCalories` (`ownGoal.ts`), which puts a phase's own goal
+   weight or percentage in place of the general one ([ADR 0092](docs/adr/0092-a-phase-can-have-a-goal-of-its-own.md)) — applies the phase
    (bulk / cut / maintenance), then a manual offset plus the smart tracker's change
    (`smartTracker.ts`, [ADR 0032](docs/adr/0032-smart-calorie-target.md)), with a 1200 kcal floor. On a refeed day
    of a cut (`refeed.ts`, [ADR 0046](docs/adr/0046-refeed-days-earned-in-a-cut.md)) `dailyTargets` gives the TDEE instead.

@@ -3,6 +3,7 @@ import { loadUserProfile, getLatestWeight, loadRhythmDays, saveDayActivity, save
 import type { UserProfile } from '@core/storage/types';
 import { normalizeProfileSettings } from '@core/calculations';
 import { FALLBACK_TARGETS } from '@core/calculations';
+import { addDays } from '@core/utils/dates';
 import { useGoalProfile } from './useGoalProfile';
 
 const storedProfile: UserProfile = {
@@ -138,12 +139,46 @@ describe('useGoalProfile', () => {
         expect(saveDayActivity).toHaveBeenLastCalledWith(expect.any(String), {});
     });
 
+    it('gives the running phase a goal weight, and follows it with the calories (#611)', async () => {
+        jest.mocked(loadUserProfile).mockResolvedValue(storedProfile);
+        const { result } = renderHook(() => useGoalProfile());
+        await act(async () => { await result.current.reload(); });
+        const general = result.current.targets.calories;
+        const inWeeks = (weeks: number): Date => addDays(new Date(), weeks * 7);
+        await act(async () => { await result.current.setPhaseGoal({ kind: 'weight', weight: 74 }, inWeeks(8)); });
+        expect(result.current.phaseGoal).toMatchObject({ phase: 'cut', from: { weight: 80 } });
+        const fast = result.current.targets.calories;
+        expect(fast).toBeLessThan(general);
+        // 6 kg in 8 weeks are 825 kcal a day.
+        expect(result.current.goalBasis.tdee - fast).toBe(825);
+        // Another end: the weight stays, the calories follow.
+        await act(async () => { await result.current.setPhaseEnd(inWeeks(16)); });
+        expect(result.current.targets.calories).toBeGreaterThan(fast);
+        // What a switch would bring is no cut's business.
+        expect(result.current.caloriesFor('bulk')).toBeGreaterThan(result.current.goalBasis.tdee);
+        await act(async () => { await result.current.setPhase('bulk'); });
+        expect(result.current.phaseGoal).toBeNull();
+    });
+
+    it('starts the phase planned next with its goal, and says its calories before (#611)', async () => {
+        const plannedPhases = [{ phase: 'bulk', weeks: 16, goal: { kind: 'percent', percent: 20 } }];
+        jest.mocked(loadUserProfile).mockResolvedValue({ ...storedProfile, settings: { ...storedProfile.settings, plannedPhases } });
+        const { result } = renderHook(() => useGoalProfile());
+        await act(async () => { await result.current.reload(); });
+        const announced = result.current.caloriesFor('bulk');
+        expect(announced).toBe(Math.round(result.current.goalBasis.tdee * 1.2));
+        await act(async () => { await result.current.setPhase('bulk'); });
+        expect(result.current.phaseGoal?.goal).toEqual({ kind: 'percent', percent: 20 });
+        expect(result.current.targets.calories).toBe(announced);
+        expect(result.current.plannedPhases).toEqual([]);
+    });
+
     it('stores nothing before there is a profile', async () => {
         const { result } = renderHook(() => useGoalProfile());
         await act(async () => {
             await result.current.reload();
         });
-        act(() => result.current.setPhaseEnd(new Date(2027, 0, 1)));
+        await act(async () => { await result.current.setPhaseEnd(new Date(2027, 0, 1)); });
         expect(result.current.range.end.getFullYear()).toBe(2027);
         expect(saveUserProfile).not.toHaveBeenCalled();
     });

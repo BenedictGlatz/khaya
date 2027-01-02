@@ -97,6 +97,7 @@ const SettingsScreen = ({ navigation, route }: RootScreenProps<'Settings'>): Rea
                             weight: goalProfile.weight,
                             height: goalProfile.profile?.height ?? null,
                             phase: goalProfile.phase,
+                            hasOwnGoal: goalProfile.phaseGoal !== null,
                         }}
                         onEditProfile={() => navigation.navigate('ProfileSetup')}
                     />

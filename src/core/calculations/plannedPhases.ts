@@ -5,6 +5,8 @@
  */
 import { normalizeGoalPhase } from './calculations';
 import type { GoalPhase, RawProfileSettings } from './calculations';
+import { normalizePhaseGoal } from './ownGoal';
+import type { PhaseGoal } from './ownGoal';
 import { addDays, toLocalISODate } from '@core/utils/dates';
 import type { ISODate } from '@core/storage/types';
 
@@ -12,6 +14,8 @@ import type { ISODate } from '@core/storage/types';
 export interface PlannedPhase {
     phase: GoalPhase;
     weeks: number;
+    /** Its own goal (#611); left out, it goes by the general percentage. */
+    goal?: PhaseGoal;
 }
 
 /** The shortest and longest planned phase, in weeks. */
@@ -32,9 +36,14 @@ export const normalizePlannedPhases = (stored: unknown): PlannedPhase[] => {
     const planned: PlannedPhase[] = [];
     for (const entry of stored as unknown[]) {
         if (typeof entry !== 'object' || entry === null || planned.length >= MAX_PLANNED_PHASES) continue;
-        const { phase, weeks } = entry as { phase?: unknown; weeks?: unknown };
+        const { phase, weeks, goal: storedGoal } = entry as { phase?: unknown; weeks?: unknown; goal?: unknown };
         if (typeof phase !== 'string' || normalizeGoalPhase(phase) !== phase || typeof weeks !== 'number' || !Number.isFinite(weeks)) continue;
-        planned.push({ phase: normalizeGoalPhase(phase), weeks: Math.min(PLANNED_WEEKS_LIMITS.max, Math.max(PLANNED_WEEKS_LIMITS.min, Math.round(weeks))) });
+        const goal = normalizePhaseGoal(storedGoal, normalizeGoalPhase(phase));
+        planned.push({
+            phase: normalizeGoalPhase(phase),
+            weeks: Math.min(PLANNED_WEEKS_LIMITS.max, Math.max(PLANNED_WEEKS_LIMITS.min, Math.round(weeks))),
+            ...(goal ? { goal } : {}),
+        });
     }
     return planned;
 };
@@ -105,6 +114,8 @@ export interface StartedPhase {
     /** Its first and last day. */
     start: ISODate;
     end: ISODate;
+    /** Its own goal, or null. */
+    goal: PhaseGoal | null;
     /** The plan without it. */
     plannedPhases: PlannedPhase[];
 }
@@ -120,5 +131,5 @@ export interface StartedPhase {
 export const startPlannedPhase = (settings: RawProfileSettings | null | undefined, next: GoalPhase, today: Date): StartedPhase | null => {
     const [first, ...rest] = normalizePlannedPhases(settings?.plannedPhases);
     if (!first || first.phase !== next || normalizeGoalPhase(settings?.goalPhase) === next) return null;
-    return { start: toLocalISODate(today), end: toLocalISODate(addDays(today, first.weeks * DAYS_PER_WEEK - 1)), plannedPhases: rest };
+    return { start: toLocalISODate(today), end: toLocalISODate(addDays(today, first.weeks * DAYS_PER_WEEK - 1)), goal: first.goal ?? null, plannedPhases: rest };
 };
