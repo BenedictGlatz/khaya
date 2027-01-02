@@ -80,7 +80,10 @@ test('plans the next phases on Start and draws them (#333, #611)', async ({ page
     const forecast = page.getByTestId('weight-forecast');
     await expect(forecast).toHaveText(/^On \d\d\.\d\d\. about/);
 
-    await page.getByTestId('phase-plan').click();
+    // By the phase's name and on from there (#635); the next test takes the link at the top.
+    await page.getByTestId('phase-selector').click();
+    await settled(page.getByTestId('phase-sheet'));
+    await page.getByTestId('phase-sheet-plan').click();
     const sheet = page.getByTestId('phase-plan-sheet');
     await settled(sheet);
     for (const phase of ['cut', 'bulk']) {
