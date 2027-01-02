@@ -132,14 +132,6 @@ export const measuredSplit = (split: TrainingSplit, measureOf: (exerciseId: stri
 });
 
 /**
- * How long the sessions and rounds take, without the rests. Holds count as sets instead.
- * @param exercises - The planned exercises
- * @returns Minutes, 0 without any
- */
-export const plannedMinutes = (exercises: readonly PlannedExercise[]): number =>
-    toMinutes(exercises.reduce((sum, entry) => sum + (isHold(entry) ? 0 : entry.sets * (entry.seconds ?? 0)), 0));
-
-/**
  * Seconds as minutes.
  * @param seconds - The seconds
  * @returns Minutes, to a hundredth

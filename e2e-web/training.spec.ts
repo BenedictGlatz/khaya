@@ -250,7 +250,7 @@ test('a boxing day: a sport and an exercise of one\'s own, minutes and rounds, a
     await expect(page.getByTestId('screen-workout')).toHaveCount(0);
 
     await openToday(page);
-    await expect(page.getByTestId('calendar-unit-0')).toContainText('6 rounds, 28 minutes');
+    await expect(page.getByTestId('calendar-unit-0')).toContainText('6 rounds, 33 minutes');
     await page.getByTestId('calendar-unit-0').click();
     await settled(page.getByTestId('workout-log-sets'));
     await expect(page.getByTestId('workout-log-sets')).toContainText('10 min · 140 bpm');

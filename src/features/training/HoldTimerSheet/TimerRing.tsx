@@ -14,6 +14,8 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 export interface TimerRingProps {
     /** How much time is left, 1 to 0. */
     left: number;
+    /** In a quiet colour, while it is the partner's turn. */
+    isQuiet?: boolean;
     /** The figures inside. */
     children: ReactNode;
 }
@@ -23,7 +25,7 @@ export interface TimerRingProps {
  * @param props - Component props, see {@link TimerRingProps}
  * @returns The ring
  */
-const TimerRing = ({ left, children }: TimerRingProps): ReactElement => {
+const TimerRing = ({ left, isQuiet = false, children }: TimerRingProps): ReactElement => {
     const { colors } = useTheme();
     const circle = { cx: MIDDLE, cy: MIDDLE, r: RADIUS, fill: 'none', strokeWidth: STROKE };
     return (
@@ -31,7 +33,7 @@ const TimerRing = ({ left, children }: TimerRingProps): ReactElement => {
             <Svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`}>
                 <Circle {...circle} stroke={colors.track} />
                 {left > 0 ? (
-                    <Circle {...circle} stroke={colors.primary} strokeLinecap="round" strokeDasharray={`${CIRCUMFERENCE * left} ${CIRCUMFERENCE}`} transform={`rotate(-90 ${MIDDLE} ${MIDDLE})`} />
+                    <Circle {...circle} stroke={isQuiet ? colors.textMuted : colors.primary} strokeLinecap="round" strokeDasharray={`${CIRCUMFERENCE * left} ${CIRCUMFERENCE}`} transform={`rotate(-90 ${MIDDLE} ${MIDDLE})`} />
                 ) : null}
             </Svg>
             <View style={styles.middle}>{children}</View>

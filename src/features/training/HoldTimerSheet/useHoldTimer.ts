@@ -40,6 +40,9 @@ export const useHoldTimer = (start: () => HoldTimer, isOn: boolean, onFinished: 
         if (finished.length > 0) {
             callbacks.current.onFinished(finished);
             playSound('done');
+        } else if (before.phase?.kind === 'partner' && after.phase !== before.phase) {
+            // The change is heard as the end of one's own round is.
+            playSound('done');
         } else if (after.phase && after.secondsLeft <= COUNTDOWN_SECONDS && after.secondsLeft !== before.secondsLeft) {
             playSound('tick');
         }

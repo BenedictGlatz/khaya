@@ -92,12 +92,22 @@ const ExerciseFields = ({ entry, exercise, name, onChange, progress }: ExerciseF
             <Toggle value={eachSide} onValueChange={next => onChange({ ...entry, eachSide: next })} label={t('eachSide')} testID="planned-each-side" />
         </View>
     );
+    const setPartner = (next: boolean): void => {
+        const { withPartner: _before, ...others } = entry;
+        onChange(next ? { ...others, withPartner: true } : others);
+    };
+    const partnerTile = (
+        <View key="partner" style={styles.side}>
+            <Text style={styles.sideLabel}>{t('withPartner')}</Text>
+            <Toggle value={entry.withPartner === true} onValueChange={setPartner} label={t('withPartner')} testID="planned-with-partner" />
+        </View>
+    );
     const repsTile = tile('reps', t('reps'), entry.reps, { min: 0, max: reps, step: 1 }, setReps, entry.reps > 0 ? String(entry.reps) : '', setReps);
     const minutes = Math.round(toMinutes(seconds));
     const tiles = {
         sets: isStretch ? [setsTile, repsTile, restTile, sideTile] : [setsTile, ...(hasRange ? [] : [repsTile]), tile('drops', t('drops'), entry.drops, { min: 0, max: drops, step: 1 }, next => onChange({ ...entry, drops: next })), restTile],
         holds: [setsTile, tile('hold', t('holdLength'), seconds, HOLD_LIMITS, setSeconds), restTile, sideTile],
-        rounds: [setsTile, tile('round', t('roundLength'), seconds, { min: TIME_LIMITS.minSeconds, max: TIME_LIMITS.maxSeconds, step: TIME_LIMITS.step }, setSeconds, formatRest(seconds)), restTile],
+        rounds: [setsTile, tile('round', t('roundLength'), seconds, { min: TIME_LIMITS.minSeconds, max: TIME_LIMITS.maxSeconds, step: TIME_LIMITS.step }, setSeconds, formatRest(seconds)), restTile, partnerTile],
         minutes: [tile('minutes', t('length'), minutes, { min: 1, max: TIME_LIMITS.maxSeconds / SECONDS_PER_MINUTE, step: 1 }, setMinutes, minutes > 0 ? String(minutes) : '', setMinutes)],
     }[measure];
 
@@ -113,6 +123,7 @@ const ExerciseFields = ({ entry, exercise, name, onChange, progress }: ExerciseF
                 />
             ) : null}
             {Array.from({ length: Math.ceil(tiles.length / COLUMNS) }, (_, row) => <View key={row} style={styles.row}>{tiles.slice(row * COLUMNS, (row + 1) * COLUMNS)}</View>)}
+            {measure === 'rounds' && entry.withPartner ? <Text style={styles.hint} testID="planned-partner-hint">{t('partnerHint', { rest: formatRest(rest) })}</Text> : null}
             {measure === 'sets' && !isStretch ? <StudyNote topic="rest" /> : null}
             {measure === 'sets' && !isStretch && entry.sets > 0 ? <ProgressionFields entry={entry} name={name} onChange={onChange} {...progress} /> : null}
         </View>
@@ -122,6 +133,7 @@ const ExerciseFields = ({ entry, exercise, name, onChange, progress }: ExerciseF
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     fields: { gap: 8 },
     row: { flexDirection: 'row', gap: 8 },
+    hint: { ...TEXT.secondary, color: colors.textSecondary, paddingHorizontal: 4 },
     side: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, backgroundColor: colors.surfaceLight, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8 },
     sideLabel: { ...TEXT.button, flexShrink: 1, color: colors.text },
 });
