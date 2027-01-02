@@ -1,9 +1,10 @@
-import { renderHook, act, waitFor } from '@testing-library/react-native';
+import { renderHook, act } from '@testing-library/react-native';
 import { loadUserProfile, getLatestWeight, loadRhythmDays, saveDayActivity, saveUserProfile } from '@core/storage';
 import type { UserProfile } from '@core/storage/types';
 import { normalizeProfileSettings } from '@core/calculations';
 import { FALLBACK_TARGETS } from '@core/calculations';
-import { addDays } from '@core/utils/dates';
+import { addDays, toLocalISODate } from '@core/utils/dates';
+import { phaseDateToStore } from '@core/utils/phaseDates';
 import { useGoalProfile } from './useGoalProfile';
 
 const storedProfile: UserProfile = {
@@ -72,7 +73,7 @@ describe('useGoalProfile', () => {
         expect(result.current.weight).toBe(72);
     });
 
-    it('takes a refeed day of a cut, and drops it with the phase (#446)', async () => {
+    it('takes a refeed day of a cut (#446)', async () => {
         jest.mocked(loadUserProfile).mockResolvedValue({ ...storedProfile, settings: { ...storedProfile.settings, refeedOn: true } });
         const { result } = renderHook(() => useGoalProfile());
         await act(async () => { await result.current.reload(); });
@@ -81,42 +82,18 @@ describe('useGoalProfile', () => {
         await act(async () => { result.current.refeed?.take(today, false); });
         expect(result.current.refeed?.plan.days).toEqual([today]);
         expect(result.current.targets.calories).toBeGreaterThan(before);
-        await act(async () => { await result.current.setPhase('bulk'); });
-        expect(result.current.refeed).toBeNull();
-        expect(saveUserProfile).toHaveBeenLastCalledWith(expect.objectContaining({ settings: expect.objectContaining({ refeedDays: [] }) }));
     });
 
-    it('stores a phase change in the settings', async () => {
-        jest.mocked(loadUserProfile).mockResolvedValue(storedProfile);
+    it('keeps a phase planned for today in the plan, and closes the one before it (#637)', async () => {
+        const over = { ...storedProfile, settings: { ...storedProfile.settings, phaseEndDate: '2026-11-20T12:00:00.000Z' } };
+        jest.mocked(loadUserProfile).mockResolvedValue(over);
         const { result } = renderHook(() => useGoalProfile());
-        await act(async () => {
-            await result.current.reload();
-        });
-        await act(async () => {
-            await result.current.setPhase('bulk');
-        });
-        expect(result.current.phase).toBe('bulk');
-        await waitFor(() => expect(saveUserProfile).toHaveBeenCalledWith(
-            expect.objectContaining({ settings: expect.objectContaining({ goalPhase: 'bulk' }) }),
-        ));
-    });
-
-    it('drops the smart target\'s change when the phase changes (#316)', async () => {
-        const adjustment = { phase: 'cut', kcal: -150, changedOn: '2026-12-13' };
-        jest.mocked(loadUserProfile).mockResolvedValue({
-            ...storedProfile,
-            settings: { ...storedProfile.settings, goalPhase: 'cut', smartTracker: { mode: 'auto', adjustment } },
-        });
-        const { result } = renderHook(() => useGoalProfile());
-        await act(async () => {
-            await result.current.reload();
-        });
-        await act(async () => {
-            await result.current.setPhase('bulk');
-        });
-        expect(saveUserProfile).toHaveBeenCalledWith(expect.objectContaining({
-            settings: expect.objectContaining({ goalPhase: 'bulk', smartTracker: expect.objectContaining({ mode: 'auto', adjustment: null }) }),
-        }));
+        await act(async () => { await result.current.reload(); });
+        await act(async () => { result.current.setPlannedPhases([{ phase: 'bulk', weeks: 8 }]); });
+        expect(result.current.phase).toBe('cut');
+        expect(result.current.plannedPhases).toEqual([{ phase: 'bulk', weeks: 8 }]);
+        const yesterday = toLocalISODate(addDays(new Date(), -1));
+        expect(saveUserProfile).toHaveBeenLastCalledWith(expect.objectContaining({ settings: expect.objectContaining({ phaseEndDate: phaseDateToStore(yesterday) }) }));
     });
 
     it('changes today\'s activity hours, and forgets them again (#420)', async () => {
@@ -154,23 +131,6 @@ describe('useGoalProfile', () => {
         // Another end: the weight stays, the calories follow.
         await act(async () => { await result.current.setPhaseEnd(inWeeks(16)); });
         expect(result.current.targets.calories).toBeGreaterThan(fast);
-        // What a switch would bring is no cut's business.
-        expect(result.current.caloriesFor('bulk')).toBeGreaterThan(result.current.goalBasis.tdee);
-        await act(async () => { await result.current.setPhase('bulk'); });
-        expect(result.current.phaseGoal).toBeNull();
-    });
-
-    it('starts the phase planned next with its goal, and says its calories before (#611)', async () => {
-        const plannedPhases = [{ phase: 'bulk', weeks: 16, goal: { kind: 'percent', percent: 20 } }];
-        jest.mocked(loadUserProfile).mockResolvedValue({ ...storedProfile, settings: { ...storedProfile.settings, plannedPhases } });
-        const { result } = renderHook(() => useGoalProfile());
-        await act(async () => { await result.current.reload(); });
-        const announced = result.current.caloriesFor('bulk');
-        expect(announced).toBe(Math.round(result.current.goalBasis.tdee * 1.2));
-        await act(async () => { await result.current.setPhase('bulk'); });
-        expect(result.current.phaseGoal?.goal).toEqual({ kind: 'percent', percent: 20 });
-        expect(result.current.targets.calories).toBe(announced);
-        expect(result.current.plannedPhases).toEqual([]);
     });
 
     it('stores nothing before there is a profile', async () => {

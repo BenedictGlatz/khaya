@@ -1,7 +1,7 @@
 /**
  * The arithmetic behind the day / month / year picker, free of React.
  */
-import { daysInMonth } from '@core/utils/dates';
+import { daysInMonth, toLocalISODate } from '@core/utils/dates';
 
 // Without a year list of its own, the year column reaches this far around the current year.
 const PICKER_YEARS_BEFORE = 2;
@@ -25,6 +25,15 @@ export const setDatePart = (date: Date, part: DatePart, value: number): Date => 
     const day = Math.min(wantedDay, daysInMonth(year, month));
     return new Date(year, month, day, date.getHours(), date.getMinutes());
 };
+
+/**
+ * Keeps a picked date from lying before the earliest one allowed.
+ * @param date - The date picked
+ * @param earliest - The first day allowed, or undefined for any
+ * @returns The date, or the earliest one in its place
+ */
+export const notBefore = (date: Date, earliest: Date | undefined): Date =>
+    (earliest && toLocalISODate(date) < toLocalISODate(earliest) ? earliest : date);
 
 /**
  * The years the picker offers by default: a few around today, widened to include the selected one.

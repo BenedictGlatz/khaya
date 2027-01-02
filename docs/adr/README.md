@@ -102,6 +102,7 @@ after the conversation that produced it is gone.
 | [0094](0094-one-card-for-all-that-goes-by-itself.md) | One card for all that goes by itself | Accepted |
 | [0095](0095-the-conversation-stays-on-the-device.md) | The conversation stays on the device, and holding the chameleon opens it | Accepted |
 | [0097](0097-passive-points-count-without-an-entry.md) | Passive points count without an entry | Accepted |
+| [0098](0098-planned-phases-start-by-themselves.md) | Planned phases start by themselves | Accepted |
 
 ## Writing one
 

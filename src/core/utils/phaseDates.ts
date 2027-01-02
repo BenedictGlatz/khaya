@@ -1,6 +1,7 @@
 /**
  * The goal phase's date range: its defaults and how far through it today is.
  */
+import type { ISODate } from '@core/storage/types';
 import { addDays, daysBetween, toLocalISODate } from '@core/utils/dates';
 
 /** A new phase runs twelve weeks unless the user picks other dates. */
@@ -35,14 +36,23 @@ export const readStoredDate = (stored: unknown, fallback: Date): Date => {
 };
 
 /**
- * Whether a phase still runs on a day: until and including its end date.
- * Compared as calendar days, so the end day itself still counts.
- * @param range - The phase's start and end
- * @param today - The day to check
- * @returns True until the end date has passed
+ * A calendar date as a phase date is stored: a moment of that day. Noon UTC falls on the same calendar day in every time
+ * zone from UTC-11 to UTC+11, so the app and the server read the same day wherever the user is.
+ * @param date - The day, YYYY-MM-DD
+ * @returns The stored form
  */
-export const isPhaseRunning = (range: PhaseRange, today: Date): boolean =>
-    toLocalISODate(today) <= toLocalISODate(range.end);
+export const phaseDateToStore = (date: ISODate): string => `${date}T12:00:00.000Z`;
+
+/**
+ * A stored phase date as a calendar day.
+ * @param stored - What the settings hold
+ * @returns The day, or null when there is none
+ */
+export const storedPhaseDay = (stored: unknown): ISODate | null => {
+    if (typeof stored !== 'string') return null;
+    const moment = new Date(stored);
+    return Number.isNaN(moment.getTime()) ? null : toLocalISODate(moment);
+};
 
 /** Where today lies in a phase, counted in calendar days. */
 export interface PhaseDay {

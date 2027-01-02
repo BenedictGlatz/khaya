@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Goal phase on Start: the sheet behind the phase's name now leads to planning further phases, as *Plan* at the top right does (#635).
+- Goal phase: the next planned phase starts by itself the day after the running one ends, with its length and its goal. The planner already counts days to come by the phase they lie in (#637).
+- Goal phase on Start: a tap on the phase's name opens the plan of your phases, and a tap on one of them changes it. Of the running phase the end can be moved, to today at the earliest, and its goal; phases to come can be changed in full (#637).
 - Points: what your passive cards take as reached counts at once, also on a day you have not entered anything. Before, such a day stopped at 20 points although more were shown (#633).
 - Dish pictures with your own AI key: draw one from a dish's editor, or all missing ones in Settings → AI chat. Every picture waits for your yes (#615).
 - Points: a small question mark on the tree's picture, and on the page with the points, opens a pyramid of today's points. Its tip is the sauna's bonus, its layers are contacts, sleep, meals and movement, and in the ground lies what carries them: smoke-free, little alcohol and water in litres. Tap a layer for what it consists of. When points do not count, a line says why (#623).

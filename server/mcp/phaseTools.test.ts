@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-// Claude switches the goal phase and its dates (#223), as the phase picker on Start does.
+// Claude switches the goal phase and its dates (#223), from that day on.
 import { dailyTargets, normalizeProfileSettings } from '@core/calculations';
 import type { UserProfile } from '@core/storage/types';
 import { toLocalISODate } from '@core/utils/dates';
@@ -9,7 +9,8 @@ import { sqliteD1 } from '../sqliteD1.test-helper';
 import { ensureSchema } from '../schema';
 import { pushRecords } from '../sync';
 import type { SyncRecordIn } from '../sync';
-import { phaseDateToStore, setPhase } from './phaseTools';
+import { phaseDateToStore } from '@core/utils/phaseDates';
+import { setPhase } from './phaseTools';
 import { getTargets } from './targetTools';
 import { ToolInputError } from './toolInput';
 import { DATA_KEYS, WHOLE_ENTRY, readParts } from './userRecords';
@@ -90,6 +91,15 @@ describe('set_phase with phases planned ahead (#333)', () => {
         await pushRecords(context.db, ME, [{ ...stored(DATA_KEYS.profile, WHOLE_ENTRY, planned), updatedAt: 2000 }]);
         expect(await setPhase(context, { phase: 'cut' })).toMatchObject({ start: '2026-12-16', end: '2026-12-29' });
         expect(await storedSettings()).toMatchObject({ goalPhase: 'cut', plannedPhases: [{ phase: 'bulk', weeks: 8 }] });
+    });
+});
+
+describe('a planned phase whose day has come (#637)', () => {
+    it('runs for Claude too, also before the app was opened', async () => {
+        const settings = { ...profile.settings, goalPhase: 'maintenance', phaseEndDate: phaseDateToStore('2026-12-15'), plannedPhases: [{ phase: 'cut', weeks: 2 }, { phase: 'bulk', weeks: 8 }] };
+        await pushRecords(context.db, ME, [{ ...stored(DATA_KEYS.profile, WHOLE_ENTRY, { ...profile, settings }), updatedAt: 2000 }]);
+        expect(await getTargets(context)).toMatchObject({ goalPhase: 'cut', calories: caloriesIn('cut') });
+        expect(await setPhase(context, { phase: 'cut' })).toMatchObject({ previousPhase: 'cut', start: '2026-12-16', end: '2026-12-29' });
     });
 });
 

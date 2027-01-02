@@ -25,6 +25,12 @@ describe('targetsToKeep', () => {
         expect(records['2026-12-22']).toEqual(cut);
     });
 
+    it('gives each of these days the phase it had (#637)', () => {
+        const bulking = { ...profile, settings: { ...profile.settings, goalPhase: 'bulk' } } as UserProfile;
+        const records = targetsToKeep({ '2026-12-21': old }, TODAY, { ...sources, profileOn: date => (date < '2026-12-23' ? bulking : profile) });
+        expect(Object.values(records).map(({ phase }) => phase)).toEqual(['bulk', 'cut', 'cut']);
+    });
+
     it('keeps nothing while there are no real targets', () => {
         expect(targetsToKeep({}, TODAY, { ...sources, profile: null })).toEqual({});
         expect(targetsToKeep({}, TODAY, { ...sources, weight: null })).toEqual({});

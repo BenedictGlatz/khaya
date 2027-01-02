@@ -1,6 +1,6 @@
 /**
  * set_phase: Claude switches the goal phase (bulk, cut, maintenance) and sets
- * its dates (#223), as the phase picker on Start does. The phase and its
+ * its dates (#223). The phase and its
  * dates live in the profile's settings, so the profile record is written back
  * whole; the answer gives the daily target before and after. A new phase drops
  * the smart target's change (#316), as in the app.
@@ -11,39 +11,22 @@ import {
 } from '@core/calculations';
 import type { GoalPhase, PhaseGoal } from '@core/calculations';
 import { DAYS_PER_WEEK } from '@core/constants';
-import type { UserProfile, WeightHistory } from '@core/storage/types';
+import type { UserProfile } from '@core/storage/types';
 import { daysBetween, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
+import { phaseDateToStore, storedPhaseDay } from '@core/utils/phaseDates';
+import { loadProfileRecord } from './profileRecord';
 import { currentBody } from './readTools';
 import { ToolInputError, numberArgument, optionalDateArgument } from './toolInput';
 import type { ToolArguments } from './toolInput';
 import { DATE } from './toolSchemas';
 import type { Tool } from './toolSchemas';
 import { loadRhythmDays } from './trainingRecords';
-import { DATA_KEYS, WHOLE_ENTRY, readParts, writeParts } from './userRecords';
+import { DATA_KEYS, WHOLE_ENTRY, writeParts } from './userRecords';
 import type { ToolContext } from './userRecords';
 
 const PHASES: readonly GoalPhase[] = ['bulk', 'cut', 'maintenance'];
 
 const roundTo = (value: number, parts: number): number => Math.round(value * parts) / parts;
-
-const isObject = (value: unknown): value is Record<string, unknown> =>
-    typeof value === 'object' && value !== null && !Array.isArray(value);
-
-/**
- * A calendar date as the app stores a phase date: a moment of that day. Noon
- * UTC falls on the same calendar day in every time zone from UTC-11 to UTC+11,
- * so the app reads the day back as given wherever the user is.
- * @param date - The day, YYYY-MM-DD
- * @returns The stored form
- */
-export const phaseDateToStore = (date: string): string => `${date}T12:00:00.000Z`;
-
-// A stored phase date as a calendar day, or null when there is none.
-const storedDay = (stored: unknown): string | null => {
-    if (typeof stored !== 'string') return null;
-    const moment = new Date(stored);
-    return Number.isNaN(moment.getTime()) ? null : toLocalISODate(moment);
-};
 
 // The goal Claude gave: a weight, a percentage, null to take it back, or undefined when it said nothing.
 const goalArgument = (args: ToolArguments, phase: GoalPhase): PhaseGoal | null | undefined => {
@@ -75,7 +58,7 @@ export const phaseGoalForClaude = (profile: UserProfile, tdee: number): { phaseG
     const running = runningPhaseGoal(profile.settings);
     if (!running) return {};
     const { goal, from, phase } = running;
-    const end = storedDay(profile.settings.phaseEndDate);
+    const end = storedPhaseDay(profile.settings.phaseEndDate);
     const weeks = end ? daysBetween(fromLocalISODate(from.date), fromLocalISODate(end)) / DAYS_PER_WEEK : 0;
     const goalWeight = goal.kind === 'weight' ? goal.weight : weightFromPercent({ startWeight: from.weight, weeks, tdee }, goal.percent, profile.kcalAdjustment ?? 0);
     const result = goalWeight === null ? null : judgePhaseGoal({ phase, startWeight: from.weight, goalWeight, weeks, tdee });
@@ -109,30 +92,28 @@ export const setPhase = async (context: ToolContext, args: ToolArguments): Promi
     const end = optionalDateArgument(args, 'end');
     const goal = goalArgument(args, phase);
 
-    const [profileParts, body, rhythm, history] = await Promise.all([
-        readParts(context, DATA_KEYS.profile), currentBody(context), loadRhythmDays(context), readParts(context, DATA_KEYS.weightHistory),
+    const today = new Date(context.now());
+    const [{ profile, history }, body, rhythm] = await Promise.all([
+        loadProfileRecord(context, toLocalISODate(today)), currentBody(context), loadRhythmDays(context),
     ]);
-    const stored = profileParts.get(WHOLE_ENTRY);
-    if (!isObject(stored)) throw new ToolInputError('There is no profile yet. The user sets it up in the app first.');
-    const profile = stored as unknown as UserProfile;
+    if (!profile) throw new ToolInputError('There is no profile yet. The user sets it up in the app first.');
     const settings = normalizeProfileSettings(profile.settings);
     const weight = body.weight ?? profile.weight ?? null;
-    const today = new Date(context.now());
     // The weight a goal starts from, steadier than the latest weigh-in, as in the app.
-    const startWeight = steadyWeight(Object.fromEntries(history) as WeightHistory, toLocalISODate(today)) ?? weight;
+    const startWeight = steadyWeight(history, toLocalISODate(today)) ?? weight;
 
     // The phase planned next (#333) brings its own dates and its goal and leaves the plan, as in the app.
     const { changes, dates } = switchPhase(settings, phase, today, startWeight);
     const newStart = start ?? dates?.start ?? null;
     const newEnd = end ?? dates?.end ?? null;
-    const startDay = newStart ?? storedDay(settings.phaseStartDate);
-    const endDay = newEnd ?? storedDay(settings.phaseEndDate);
+    const startDay = newStart ?? storedPhaseDay(settings.phaseStartDate);
+    const endDay = newEnd ?? storedPhaseDay(settings.phaseEndDate);
     if (startDay && endDay && endDay < startDay) throw new ToolInputError('The phase cannot end before it starts.');
 
     const switched = { ...settings, ...changes, ...(newStart ? { phaseStartDate: phaseDateToStore(newStart) } : {}), ...(newEnd ? { phaseEndDate: phaseDateToStore(newEnd) } : {}) };
     // A goal given here, or a goal weight whose phase got another end.
     const goalChanges = goal === undefined
-        ? (end && end !== storedDay(settings.phaseEndDate) ? phaseEndMoved(switched, today, startWeight) : {})
+        ? (end && end !== storedPhaseDay(settings.phaseEndDate) ? phaseEndMoved(switched, today, startWeight) : {})
         : changePhaseGoal(switched, goal, today, startWeight);
     const newSettings = { ...switched, ...goalChanges };
     if (goal?.kind === 'weight') checkGoalWeight(goal.weight, phase, startWeight, endDay, today);
@@ -156,8 +137,8 @@ export const PHASE_TOOLS: readonly Tool[] = [
     {
         name: 'set_phase',
         title: 'Switch the goal phase',
-        description: 'Switches the goal phase between bulk, cut and maintenance, as the phase picker on Start does, and '
-            + 'optionally sets its first and last day; dates left out stay. goalWeight or goalPercent gives this phase a goal of its '
+        description: 'Switches the goal phase between bulk, cut and maintenance from today on, and '
+            + 'optionally sets its first and last day; dates left out stay. A phase the user planned in the app starts by itself on its day, so this is only for a switch before. goalWeight or goalPercent gives this phase a goal of its '
             + 'own in place of the general percentage; it can also be called for the running phase. The daily targets follow at '
             + 'once; the answer gives the daily kcal before and after, and whether the pace is gentle, good or tooFast. Ask the '
             + 'user before switching or setting a goal, say what the target becomes, and say so when the pace is tooFast.',

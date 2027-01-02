@@ -18,6 +18,7 @@ export * from './plannedPhases';
 export * from './weightForecast';
 export * from './phaseGoal';
 export * from './ownGoal';
+export * from './phasePlan';
 export * from './phaseSwitch';
 export * from './caffeine';
 export * from './refeed';

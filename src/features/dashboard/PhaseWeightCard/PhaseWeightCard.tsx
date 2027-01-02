@@ -3,13 +3,11 @@ import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import type { ForecastPoint, GoalPhase, PhaseSpan, WeighInPoint } from '@core/calculations';
-import { playSound } from '@core/sound';
+import type { ForecastPoint, PhaseSpan, WeighInPoint } from '@core/calculations';
 import type { ISODate } from '@core/storage/types';
-import { formatDayMonthYear, toLocalISODate } from '@core/utils/dates';
-import { isPhaseRunning, phaseRemainder } from '@core/utils/phaseDates';
+import { toLocalISODate } from '@core/utils/dates';
+import { phaseRemainder } from '@core/utils/phaseDates';
 import { ChevronDownIcon } from '@features/dashboard/DashboardIcons';
-import PhasePickerModal from '@features/dashboard/PhasePickerModal';
 import RefeedRow from '@features/dashboard/RefeedRow';
 import WeightChart from '@features/dashboard/WeightChart';
 import WeightInputModal from '@features/dashboard/WeightInputModal';
@@ -29,11 +27,9 @@ import { CARD_EDGE_WIDTH, CARD_PADDING, MIN_TOUCH_TARGET, PAGE_PADDING } from '@
 import { FONT_FAMILY, TEXT } from '@theme/typography';
 import PhasePlanner from './PhasePlanner';
 import type { PhasePlanning } from './PhasePlanner';
-import PhaseSwitchDialog from './PhaseSwitchDialog';
 import strings from './PhaseWeightCard.i18n';
 import { useWeightHistory } from './useWeightHistory';
 
-const PHASE_ORDER: GoalPhase[] = ['bulk', 'maintenance', 'cut'];
 const VIEWS: WeightView[] = ['month', 'year', 'phases'];
 // The chart spans the screen minus the page's padding and the card's padding and rim.
 const CHART_HORIZONTAL_INSET = 2 * (PAGE_PADDING + CARD_PADDING + CARD_EDGE_WIDTH);
@@ -43,10 +39,8 @@ const ARROW_SIZE = 16;
 export interface PhaseWeightCardProps extends PhasePlanning {
     /** This phase and the planned ones with their days. */
     spans: readonly PhaseSpan[];
-    onPhaseChange: (phase: GoalPhase) => void;
-    /** The daily calorie target a phase would give, for the warning before an early switch. */
-    caloriesFor: (phase: GoalPhase) => number;
-    onStartDateChange: (date: Date) => void;
+    /** Called when the sheet with the plan closes: a phase planned for today can start now. */
+    onPlanClosed: () => void;
     onEndDateChange: (date: Date) => void;
     /** Shown as the current weight until the first weigh-in, in kg. */
     initialWeight?: number;
@@ -56,18 +50,18 @@ export interface PhaseWeightCardProps extends PhasePlanning {
     refeed?: RefeedState | null;
 }
 
-/** Which dialog is open, if any. `planEnd` is the end date opened from the planning sheet, which comes back after it. */
-type OpenDialog = 'phase' | 'plan' | 'start' | 'end' | 'planEnd' | 'weight' | null;
+/** Which dialog is open, if any. `end` is the end date, opened from the planning sheet, which comes back after it. */
+type OpenDialog = 'plan' | 'end' | 'weight' | null;
 
 /**
- * Start's card of the goal phase and the weight (#611, ADR 0091): the phase as a menu button and how long it still runs, the
+ * Start's card of the goal phase and the weight (#611, ADR 0091): the phase and how long it still runs, the
  * current weight, which opens the dialog to log one, and the weight's curve with the plan, over a month, a year or the planned
- * phases. Switching before the phase's end asks first. The section's link opens the sheet that plans the next phases.
+ * phases. The phase's name and the section's link open the sheet with the plan, where each phase is changed (ADR 0098).
  * @param props - Component props, see {@link PhaseWeightCardProps}
  * @returns The rendered card with its dialogs
  */
 const PhaseWeightCard = ({
-    spans, onPhaseChange, caloriesFor, onStartDateChange, onEndDateChange, initialWeight = 0, planLine, refeed = null, ...planning
+    spans, onPlanClosed, onEndDateChange, initialWeight = 0, planLine, refeed = null, ...planning
 }: PhaseWeightCardProps): ReactElement => {
     const { phase, range, plannedPhases } = planning;
     const { colors } = useTheme();
@@ -78,8 +72,6 @@ const PhaseWeightCard = ({
     const { width: screenWidth } = useWindowDimensions();
     const { history, weighIns, currentWeight, todayWeight, lastEntry, saveEntry, refresh } = useWeightHistory(initialWeight);
     const [openDialog, setOpenDialog] = useState<OpenDialog>(null);
-    // The phase chosen while the current one still runs, waiting for the user to confirm the switch.
-    const [pendingSwitch, setPendingSwitch] = useState<GoalPhase | null>(null);
     // Until the user picks a view, the phases are shown as soon as some are planned.
     const [chosenView, setChosenView] = useState<WeightView | null>(null);
     const view = chosenView ?? (plannedPhases.length > 0 ? 'phases' : 'month');
@@ -112,21 +104,9 @@ const PhaseWeightCard = ({
     if (todayWeight !== null) weightLabel = t('weightToday');
     else if (lastEntry) weightLabel = t('weightOn', { date: shortDate(lastEntry.date) });
 
-    const startPhase = (next: GoalPhase): void => {
-        playSound('phase');
-        onPhaseChange(next);
-    };
-    // A phase that has not reached its end date is ended early only after a warning
-    // saying what changes: the daily target. The dates stay; nothing is deleted.
-    const handleSelectPhase = (selected: GoalPhase): void => {
+    const closePlan = (): void => {
         close();
-        if (selected === phase) return;
-        if (isPhaseRunning(range, new Date())) setPendingSwitch(selected);
-        else startPhase(selected);
-    };
-    const confirmSwitch = (): void => {
-        if (pendingSwitch !== null) startPhase(pendingSwitch);
-        setPendingSwitch(null);
+        onPlanClosed();
     };
     // Loaded again on opening, so a weigh-in Apple Health just sent fills the field.
     const openLog = (): void => {
@@ -142,11 +122,11 @@ const PhaseWeightCard = ({
                 <View style={styles.row}>
                     <TouchableOpacity
                         style={styles.phaseSelector}
-                        onPress={() => setOpenDialog('phase')}
+                        onPress={() => setOpenDialog('plan')}
                         activeOpacity={0.8}
                         testID="phase-selector"
                         accessibilityRole="button"
-                        accessibilityHint={t('selectPhase')}
+                        accessibilityHint={t('openPlan')}
                     >
                         <Text style={styles.phaseLabel}>{tPhase(phase)}</Text>
                         <ChevronDownIcon color={colors.text} />
@@ -192,46 +172,21 @@ const PhaseWeightCard = ({
                 {refeed ? <RefeedRow refeed={refeed} /> : null}
             </Card>
 
-            <PhasePickerModal
-                visible={openDialog === 'phase'}
-                options={PHASE_ORDER.map(id => ({ id, label: tPhase(id), calories: caloriesFor(id) }))}
-                selected={phase}
-                onSelect={handleSelectPhase}
-                onClose={close}
-                startText={formatDayMonthYear(range.start)}
-                endText={formatDayMonthYear(range.end)}
-                onPickStart={() => setOpenDialog('start')}
-                onPickEnd={() => setOpenDialog('end')}
-                onPlan={() => setOpenDialog('plan')}
-            />
-            <PhaseSwitchDialog
-                phase={phase}
-                end={range.end}
-                next={pendingSwitch}
-                caloriesFor={caloriesFor}
-                onConfirm={confirmSwitch}
-                onCancel={() => setPendingSwitch(null)}
-            />
             <PhasePlanner
                 {...planning}
                 isOpen={openDialog === 'plan'}
                 line={phasesPlan}
-                onPickEnd={() => setOpenDialog('planEnd')}
-                onClose={close}
+                onPickEnd={() => setOpenDialog('end')}
+                onClose={closePlan}
             />
             <DatePickerModal
-                visible={openDialog === 'start'}
-                title={t('selectStartDate')}
-                selectedDate={range.start}
-                onConfirm={onStartDateChange}
-                onClose={close}
-            />
-            <DatePickerModal
-                visible={openDialog === 'end' || openDialog === 'planEnd'}
+                visible={openDialog === 'end'}
                 title={t('selectEndDate')}
                 selectedDate={range.end}
+                // What was is not changed any more.
+                earliest={today}
                 onConfirm={onEndDateChange}
-                onClose={() => setOpenDialog(openDialog === 'planEnd' ? 'plan' : null)}
+                onClose={() => setOpenDialog('plan')}
             />
             <WeightInputModal
                 visible={openDialog === 'weight'}

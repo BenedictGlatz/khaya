@@ -1,6 +1,6 @@
 # 0091. One card for the goal phase and the weight, with the planned phases in its chart
 
-- **Status:** Accepted
+- **Status:** Accepted; the phase's name opens the plan since [ADR 0098](0098-planned-phases-start-by-themselves.md)
 - **Date:** 2027-01-02
 
 ## Context
