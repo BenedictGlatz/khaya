@@ -10,16 +10,17 @@ const CM_PER_METRE = 100;
 /**
  * The scene's texts in the app's language.
  * @param seed - The tree
+ * @param isNamed - Whether the heading names the tree; on Start the card's own heading does
  * @returns The texts; the same object until the language or the tree changes
  */
-export const useSceneTexts = (seed: TreeSeed): SceneTexts => {
+export const useSceneTexts = (seed: TreeSeed, isNamed = true): SceneTexts => {
     const { t, language } = useTranslations(strings);
     return useMemo(() => {
         const tree = t(seed);
         const metres = (heightCm: number): string => formatMetres(heightCm, language);
         return {
             name: tree,
-            heading: (stage) => t('heading', { tree, stage: t(stage) }),
+            heading: (stage) => (isNamed ? t('heading', { tree, stage: t(stage) }) : t(stage)),
             height: (heightCm) => t('metres', { metres: metres(heightCm) }),
             today: (grownCm) => t('today', { metres: metres(grownCm) }),
             growth: (grownCm) => (grownCm < CM_PER_METRE ? t('grownCm', { cm: grownCm }) : t('grownMetres', { metres: metres(grownCm) })),
@@ -31,5 +32,5 @@ export const useSceneTexts = (seed: TreeSeed): SceneTexts => {
             stageSentence: (stage) => (stage === 'seed' ? '' : t(`${stage}Reached`)),
             nowHigh: (heightCm) => t('nowHigh', { metres: metres(heightCm) }),
         };
-    }, [t, language, seed]);
+    }, [t, language, seed, isNamed]);
 };

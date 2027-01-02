@@ -5,16 +5,21 @@ import Tile from '@features/dashboard/Tile';
 import { useTreeOnStart } from '@features/dashboard/useTreeOnStart';
 import { useSceneTexts } from '@features/tree/TreeScene/useSceneTexts';
 import { useTranslations } from '@i18n/useTranslations';
-import type { TreeCardProps } from './TreeCard';
 import strings from './TreeCard.i18n';
 
+/** Props of {@link TreeTile}. */
+export interface TreeTileProps {
+    /** Opens the tree's page. */
+    onOpen: () => void;
+}
+
 /**
- * The tree as a small tile (#563): its height, and the points that wait or its stage. A tap opens the points of the month,
- * before the planting the choice of a seed.
- * @param props - Component props, see {@link TreeCardProps}
+ * The tree as a small tile (#563): its height, and the points that wait or its stage. A tap opens the tree, where it can be watered;
+ * before the planting its page begins with the choice of a seed.
+ * @param props - Component props, see {@link TreeTileProps}
  * @returns The tile
  */
-const TreeTile = ({ onOpen, onOpenPoints }: TreeCardProps): ReactElement => {
+const TreeTile = ({ onOpen }: TreeTileProps): ReactElement => {
     const { t } = useTranslations(strings);
     const tree = useTreeOnStart();
     const texts = useSceneTexts(tree?.planting?.seed ?? 'moon');
@@ -26,7 +31,7 @@ const TreeTile = ({ onOpen, onOpenPoints }: TreeCardProps): ReactElement => {
             value={texts.height(tree.heightCm)}
             note={waiting > 0 ? t('waiting', { count: waiting }) : texts.stage(stageName(stageAt(tree.heightCm)))}
             noteAccent={waiting > 0}
-            onPress={onOpenPoints}
+            onPress={onOpen}
             testID="tree-tile"
         />
     );

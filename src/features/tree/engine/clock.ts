@@ -16,6 +16,8 @@ export interface SceneClock {
     finish: () => void;
     /** Leaves what is playing as it is, for a scene that goes away. */
     stop: () => void;
+    /** Holds the time still while nobody sees the scene, and lets it go on from there. */
+    setPaused: (isPaused: boolean) => void;
     isPlaying: () => boolean;
     /** How long the animation has been playing, in milliseconds. */
     elapsed: () => number;
@@ -27,33 +29,54 @@ export interface SceneClock {
  */
 export const createClock = (): SceneClock => {
     let run: Run | null = null;
+    // When the time was stopped; null while it runs.
+    let pausedAt: number | null = null;
+    let frame = 0;
     const finish = (): void => {
         const ending = run;
         if (!ending) return;
+        cancelAnimationFrame(frame);
         ending.draw(ending.duration);
         run = null;
         ending.onEnd();
     };
+    const step = (now: number): void => {
+        if (!run || pausedAt !== null) return;
+        const time = Math.max(0, now - run.startedAt) / 1000;
+        if (time >= run.duration) {
+            finish();
+            return;
+        }
+        run.draw(time);
+        frame = requestAnimationFrame(step);
+    };
     return {
         play: (duration, draw, onEnd) => {
-            const own: Run = { startedAt: performance.now(), duration, draw, onEnd };
-            run = own;
-            const step = (now: number): void => {
-                if (run !== own) return;
-                const time = Math.max(0, now - own.startedAt) / 1000;
-                if (time >= duration) {
-                    finish();
-                    return;
-                }
-                draw(time);
-                requestAnimationFrame(step);
-            };
+            cancelAnimationFrame(frame);
+            run = { startedAt: pausedAt ?? performance.now(), duration, draw, onEnd };
             draw(0);
-            requestAnimationFrame(step);
+            if (pausedAt === null) frame = requestAnimationFrame(step);
         },
         finish,
-        stop: () => { run = null; },
+        stop: () => {
+            cancelAnimationFrame(frame);
+            run = null;
+        },
+        setPaused: (isPaused) => {
+            if (isPaused === (pausedAt !== null)) return;
+            if (isPaused) {
+                pausedAt = performance.now();
+                cancelAnimationFrame(frame);
+                return;
+            }
+            // The time nobody saw does not count.
+            if (run && pausedAt !== null) {
+                run.startedAt += performance.now() - pausedAt;
+                frame = requestAnimationFrame(step);
+            }
+            pausedAt = null;
+        },
         isPlaying: () => run !== null,
-        elapsed: () => (run ? performance.now() - run.startedAt : 0),
+        elapsed: () => (run ? (pausedAt ?? performance.now()) - run.startedAt : 0),
     };
 };

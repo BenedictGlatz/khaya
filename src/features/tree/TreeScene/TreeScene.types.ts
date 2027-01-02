@@ -39,5 +39,9 @@ export interface TreeSceneProps {
     headerLeft?: number;
     /** Kept free at the right of the hint at the bottom, for the chameleon on the bar; only the web has it. */
     hintRight?: number;
+    /** Whether it is a card in a page and not the page itself: no safe area, smaller texts, and the page names the tree. */
+    isCard?: boolean;
+    /** Whether the page that holds it is not the shown one: then nothing moves, and new growth waits. */
+    isResting?: boolean;
     ref?: Ref<TreeSceneHandle>;
 }

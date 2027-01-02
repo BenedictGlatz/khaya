@@ -404,6 +404,13 @@ export const store = (page: Page, key: string, value: unknown): Promise<void> =>
 }), [key, JSON.stringify(value)] as const);
 
 /**
+ * The height this device has shown of a tree that `phone` planted on 1 December 2026: what it grew since then is played (ADR 0080).
+ * @param heightCm - The height in centimetres
+ * @returns The entry to start the app with
+ */
+export const shownBefore = (heightCm: number): Record<string, unknown> => ({ '@app_tree_shown': { planting: 'phone_2026-12-01T08:00:00.000Z', heightCm } });
+
+/**
  * Opens a card's own settings on the page with Start's cards.
  * @param page - The page, on Settings → Start page
  * @param card - The card

@@ -154,18 +154,24 @@ All are constants in `src/core/constants/dayScore.ts` or a line in `@core/score`
 `TreeScene` shows one tree at a height ([ADR 0078](../adr/0078-the-tree-is-drawn-in-the-page-and-its-height-is-centimetres.md)).
 The page `Tree` around it adds the state up from the stored records
 ([ADR 0080](../adr/0080-the-tree-is-the-sum-of-its-waterings.md)) and lets the user choose a seed first.
+The large card on Start holds the same scene and waters there ([ADR 0096](../adr/0096-the-tree-is-watered-on-start.md)).
 
 ```mermaid
 flowchart LR
     score["@core/dayPoints<br/>after each change,<br/>today and two days back"] -- "savePointsOfDay(date, points)" --> records[("Plantings, waterings<br/>by day and device,<br/>points by day")]
-    records -- "treeOf(): the sum" --> card["Card on Start<br/>tree or sack,<br/>waiting points"]
-    card -- "tap" --> page
+    records -- "treeOf(): the sum" --> card["Large card on Start<br/>sack, then the tree"]
+    records -- "treeOf(): the sum" --> tile["Small tile on Start<br/>height, waiting points"]
+    card -- "tap on the sack" --> page
+    tile -- "tap" --> page
+    card -- "tap on the tree: waterTree" --> records
+    card -- "props, rests while<br/>Start is not shown" --> scene
     records -- "treeOf(): the sum" --> page["Tree page<br/>seed, height in cm,<br/>waiting points"]
     page -- "plantSeed, waterTree" --> records
     records <-- "sync" --> cloud["Other devices"]
     page -- "no seed yet" --> choice["SeedChoice"]
     page -- "props" --> scene["TreeScene"]
     scene -- "onWater(points),<br/>onShown(height)" --> page
+    scene -- "onWater(points),<br/>onShown(height)" --> card
     scene -- "web" --> web["TreeScene.web<br/>loads when opened"]
     scene -- "Android, native iOS" --> native["Picture of the stage,<br/>grows and fades softly"]
     web --> engine["engine/<br/>clock, layers, canvas, SVG"]

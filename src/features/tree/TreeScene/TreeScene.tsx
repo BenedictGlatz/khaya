@@ -18,6 +18,9 @@ import { useSceneTexts } from './useSceneTexts';
 
 const logger = createLogger('TreeScene');
 const HEADER_TOP = 14;
+const HEADER_RIGHT = 20;
+// A card has a question mark in its upper right corner (#623).
+const CARD_HEADER_RIGHT = 52;
 const GROW_MS = 900;
 const FADE_MS = 700;
 const SWAY_MS = 260;
@@ -32,12 +35,13 @@ const GROWS_BY_ITSELF_AFTER_MS = 1100;
  * @returns The scene
  */
 export default function TreeScene({
-    seed, heightCm, todayCm, waitingPoints, onWater, shownCm = heightCm, onShown, bottomSpace, headerLeft = 20, ref,
+    seed, heightCm, todayCm, waitingPoints, onWater, shownCm = heightCm, onShown, bottomSpace, headerLeft = 20, isCard = false, isResting = false, ref,
 }: TreeSceneProps): ReactElement {
     const { t } = useTranslations(strings);
-    const texts = useSceneTexts(seed);
+    const texts = useSceneTexts(seed, !isCard);
     const isCalm = useReducedMotion();
-    const { top, bottom } = useSafeAreaInsets();
+    const insets = useSafeAreaInsets();
+    const { top, bottom } = isCard ? { top: 0, bottom: 0 } : insets;
     const [tree, setTree] = useState<LoadedTree | null>(null);
     const [attempt, setAttempt] = useState(0);
     const [hasFailed, setHasFailed] = useState(false);
@@ -71,11 +75,14 @@ export default function TreeScene({
             if (!isCalm) move(growth, 1.015, SWAY_MS);
             return;
         }
+        // The second tap of a double tap: the same points are not poured twice.
+        if (wasTapped.current) return;
         wasTapped.current = true;
         onWater(waitingPoints);
     }, [waitingPoints, isCalm, growth, move, onWater]);
     useEffect(() => {
-        if (!tree) return undefined;
+        // Nothing grows unseen: it waits until its page is the shown one.
+        if (!tree || isResting) return undefined;
         const show = (): void => {
             const stage = stageAt(heightCm);
             if (heightCm > visibleCm && stage > stageAt(visibleCm)) {
@@ -91,7 +98,7 @@ export default function TreeScene({
         wasTapped.current = false;
         const timer = setTimeout(show, isUnseen ? GROWS_BY_ITSELF_AFTER_MS : 0);
         return () => clearTimeout(timer);
-    }, [tree, heightCm, visibleCm, shownCm, isCalm, growth, opacity, move, onShown]);
+    }, [tree, isResting, heightCm, visibleCm, shownCm, isCalm, growth, opacity, move, onShown]);
     useImperativeHandle(ref, () => ({ water }), [water]);
 
     const tryAgain = (): void => {
@@ -118,7 +125,7 @@ export default function TreeScene({
                     <StagePicture tree={tree} heightCm={visibleCm} frame={{ width: room.width, height: room.height - (bottomSpace ?? 0), headerTop }} growth={growth} />
                 </Animated.View>
             ) : null}
-            <View style={[styles.header, { top: headerTop, left: headerLeft }]}>
+            <View style={[styles.header, { top: headerTop, left: headerLeft, right: isCard ? CARD_HEADER_RIGHT : HEADER_RIGHT }]}>
                 {newStage === null ? (
                     <>
                         <Text style={[styles.name, { color: softText }]}>{texts.heading(stageName(stageAt(visibleCm)))}</Text>
@@ -145,7 +152,7 @@ export default function TreeScene({
 const styles = StyleSheet.create({
     scene: { flex: 1, overflow: 'hidden' },
     failed: { alignItems: 'center', justifyContent: 'center', padding: 32 },
-    header: { position: 'absolute', right: 20 },
+    header: { position: 'absolute' },
     name: { ...TEXT.button },
     metres: { ...TEXT.cardNumber },
     sentence: { ...TEXT.listItem },

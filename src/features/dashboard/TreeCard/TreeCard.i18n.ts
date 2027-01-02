@@ -12,8 +12,6 @@ export default defineTranslations('TreeCard', {
         seed: 'Seed',
         todayPoints_one: 'Today {{count}} point',
         todayPoints_other: 'Today {{count}} points',
-        open: 'Look at the tree',
-        openPoints: 'Points of the month',
     },
     de: {
         title: 'Baum',
@@ -25,7 +23,5 @@ export default defineTranslations('TreeCard', {
         seed: 'Saat',
         todayPoints_one: 'Heute {{count}} Punkt',
         todayPoints_other: 'Heute {{count}} Punkte',
-        open: 'Baum ansehen',
-        openPoints: 'Punkte im Monat',
     },
 });

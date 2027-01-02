@@ -63,7 +63,7 @@ export const openPointsDay = async (page: Page, seed: PointsSeed = {}): Promise<
             ...storage,
         },
     });
-    await expect(page.getByTestId('tree-card-metres')).toBeVisible();
+    await expect(page.getByTestId('tree-metres')).toBeVisible();
 };
 
 /**

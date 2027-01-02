@@ -1,6 +1,6 @@
 # 0080. The tree is the sum of its waterings, and each device plays what it has not shown
 
-- **Status:** Accepted
+- **Status:** Accepted; the card on Start is now the scene itself, see [ADR 0096](0096-the-tree-is-watered-on-start.md)
 - **Date:** 2026-12-31
 
 ## Context

@@ -6,6 +6,18 @@ import { FOOT_TEXT, SCENE_COLORS } from './palette';
 
 const STYLE_ID = 'tree-scene-styles';
 
+// The smaller texts of a low window and of a card on Start, which is as low.
+const smallTexts = (scene = ''): string => [
+    `${scene}.tree-metres{font-size:32px;line-height:37px}`,
+    `${scene}.tree-header{top:calc(10px + var(--tree-top))}`,
+    `${scene}.tree-foot{bottom:calc(10px + var(--tree-bottom))}`,
+    `${scene}.tree-title{top:calc(10px + var(--tree-top))}`,
+    `${scene}.tree-title h2{font-size:34px;line-height:38px}`,
+    `${scene}.tree-title p{font-size:17px;line-height:22px}`,
+].join('');
+// A card has no safe area of its own. The drop stands beside the small question mark in its corner (#623).
+const CARD_RIGHT = 40;
+
 const CSS = `
 .tree-scene{position:absolute;inset:0;overflow:hidden;isolation:isolate;background:var(--tree-air);color:${FOOT_TEXT};font:16px/1.4 ${FONT_FAMILY.body700},system-ui,sans-serif;--tree-left:20px;--tree-hint-right:24px;--tree-top:env(safe-area-inset-top,0px);--tree-bottom:env(safe-area-inset-bottom,0px);-webkit-tap-highlight-color:transparent}
 .tree-scene *{box-sizing:border-box;margin:0}
@@ -41,7 +53,13 @@ const CSS = `
 .tree-tap:focus-visible{outline:3px solid #fff;outline-offset:-5px}
 .tree-gone{opacity:0!important}
 .tree-spoken{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media (max-height:700px){.tree-metres{font-size:32px;line-height:37px}.tree-header{top:calc(10px + var(--tree-top))}.tree-foot{bottom:calc(10px + var(--tree-bottom))}.tree-title{top:calc(10px + var(--tree-top))}.tree-title h2{font-size:34px;line-height:38px}.tree-title p{font-size:17px;line-height:22px}}
+@media (max-height:700px){${smallTexts()}}
+.tree-card{--tree-top:0px;--tree-bottom:0px}
+${smallTexts('.tree-card ')}
+.tree-card .tree-supply{right:${CARD_RIGHT}px}
+.tree-card .tree-foot{left:8px;right:8px}
+.tree-card .tree-hint{font-size:14px;padding:5px 12px;white-space:nowrap}
+.tree-resting .tree-supply svg{animation-play-state:paused}
 .tree-calm .tree-supply.tree-waiting svg{animation:none}
 .tree-calm .tree-level{transition:none}
 `;

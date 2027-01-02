@@ -3,7 +3,6 @@ import type { ReactElement } from 'react';
 import { Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { TreeSeed } from '@core/tree';
-import { messageAlert } from '@core/utils/confirmAlert';
 import type { RootScreenProps } from '@navigation/types';
 import BackButton from '@shared/BackButton';
 import { ChevronRightIcon } from '@shared/icons';
@@ -14,6 +13,7 @@ import { TEXT } from '@theme/typography';
 import SeedChoice from '../SeedChoice';
 import { CHOICE_COLORS } from '../SeedChoice/seedWorlds';
 import TreeScene from '../TreeScene';
+import { usePouring } from '../usePouring';
 import { useTree } from '../useTree';
 import strings from './TreeScreen.i18n';
 
@@ -44,7 +44,7 @@ const TreeScreen = ({ navigation }: RootScreenProps<'Tree'>): ReactElement => {
     const [hasFallen, setHasFallen] = useState(false);
     const [isTreeReady, setIsTreeReady] = useState(false);
 
-    const warn = useCallback(() => messageAlert(t('common:error'), t('errorSave'), 'warning'), [t]);
+    const { pour, warn } = usePouring(water);
     const plantSeed = async (seed: TreeSeed): Promise<boolean> => {
         setIsPlanting(true);
         const isPlanted = await plant(seed);
@@ -54,9 +54,6 @@ const TreeScreen = ({ navigation }: RootScreenProps<'Tree'>): ReactElement => {
         }
         return isPlanted;
     };
-    const pour = useCallback((points: number): void => {
-        void water(points).then((isStored) => { if (!isStored) warn(); });
-    }, [water, warn]);
     const onShown = useCallback((heightCm: number): void => {
         setIsTreeReady(true);
         markShown(heightCm);

@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
-import { loadTreeRecords, plantSeed, waterTree } from '@core/storage';
+import { loadTreeRecords, onTreeChange, plantSeed, waterTree } from '@core/storage';
 import type { TreeRecords } from '@core/tree';
 import { addDays, toLocalISODate } from '@core/utils/dates';
 import { useTree } from './useTree';
@@ -53,6 +53,17 @@ it('shows a watering at once and takes it back when it could not be stored', asy
         expect(await done).toBe(false);
     });
     expect(result.current.tree).toMatchObject({ heightCm: 100, waitingPoints: 40 });
+});
+
+it('does not let a reading from before a watering take it back (#618)', async () => {
+    const { result } = await renderTree();
+    let read: (records: TreeRecords) => void = () => undefined;
+    load.mockReturnValueOnce(new Promise((resolve) => { read = resolve; }));
+    act(() => { jest.mocked(onTreeChange).mock.calls.at(-1)?.[0](); });
+    water.mockReturnValue(new Promise(() => undefined));
+    act(() => { void result.current.water(40); });
+    await act(async () => { read(planted); });
+    expect(result.current.tree).toMatchObject({ heightCm: 140, waitingPoints: 0 });
 });
 
 it('says when the tree cannot be read instead of offering to plant', async () => {
