@@ -47,6 +47,8 @@ export type RootStackParamList = {
     Tree: undefined;
     /** The points the days earned for the tree, month by month (#563); opened from its card and its page. */
     Points: undefined;
+    /** What was said with the chameleon, to read up on and to go on writing (ADR 0095); opened by holding the chameleon on the bar. */
+    Conversation: undefined;
     /** The workout under way (ADR 0054); started from a training day. */
     Workout: undefined;
 };

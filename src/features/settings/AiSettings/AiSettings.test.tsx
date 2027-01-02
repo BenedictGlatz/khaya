@@ -2,7 +2,7 @@ import React from 'react';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { fetchModels, testAccess } from '@core/ai';
 import type { AiModel } from '@core/ai';
-import { NO_AI_SETTINGS, loadAiSettings, saveAiSettings } from '@core/storage';
+import { NO_AI_SETTINGS, clearAiConversation, loadAiSettings, saveAiSettings } from '@core/storage';
 import type { AiAccess } from '@core/storage';
 import { confirmAlert } from '@core/utils/confirmAlert';
 import { ThemeProvider } from '@theme/ThemeContext';
@@ -76,5 +76,7 @@ describe('AiSettings (#559)', () => {
         expect(saved()).toBeUndefined();
         act(() => jest.mocked(confirmAlert).mock.lastCall?.[2]());
         expect(saved()?.access.near).toMatchObject({ key: '', chatModel: null });
+        // What was said goes with it (ADR 0095).
+        expect(clearAiConversation).toHaveBeenCalledTimes(1);
     });
 });

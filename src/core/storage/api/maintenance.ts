@@ -6,6 +6,7 @@ import {
     applyDataEntriesToDB,
     getDatabaseStats,
 } from '../database';
+import { clearAiConversation } from './aiConversation';
 import { clearAiSettings } from './aiSettings';
 import { clearAiSpending } from './aiSpending';
 import { ensureDbInitialized } from './ensureDb';
@@ -19,10 +20,11 @@ import type { BackupContents, DataEntryChanges, DataReset, DatabaseStats } from 
  */
 export const clearAllData = async (): Promise<boolean> => {
     await ensureDbInitialized();
-    // The API keys and what they cost go too, though they are kept apart from the data (ADR 0087).
+    // The API keys, what they cost and what was said go too, though they are kept apart from the data (ADR 0087, 0095).
     const keysAreGone = await clearAiSettings();
     const spendingIsGone = await clearAiSpending();
-    return (await clearAllDataFromDB()) && keysAreGone && spendingIsGone;
+    const conversationIsGone = await clearAiConversation();
+    return (await clearAllDataFromDB()) && keysAreGone && spendingIsGone && conversationIsGone;
 };
 
 /**
