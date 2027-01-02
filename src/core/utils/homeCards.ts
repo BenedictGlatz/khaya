@@ -25,6 +25,18 @@ export const MAIN_HOME_CARDS: readonly HomeCardKey[] = ['tree', 'phase', 'today'
  */
 export const TRACKING_CHOICE_CARDS: readonly HomeCardKey[] = ['water', 'sauna', 'stress', 'steps', 'sleep', 'contacts', 'sunscreen', 'alcohol', 'smoking'];
 
+/** One of {@link TRACKING_CHOICE_CARDS}. */
+export type TrackingChoiceCard = Extract<HomeCardKey, 'water' | 'sauna' | 'stress' | 'steps' | 'sleep' | 'contacts' | 'sunscreen' | 'alcohol' | 'smoking'>;
+
+/**
+ * Whether Start shows a card as a part of the one that holds everything that goes by itself (#612), and so in no size of its own.
+ * @param cards - The card setting
+ * @param card - The card
+ * @returns True for a passive card with a choice
+ */
+export const isInPassiveCard = (cards: Readonly<Pick<HomeCards, 'active'>>, card: HomeCardKey): card is TrackingChoiceCard =>
+    TRACKING_CHOICE_CARDS.includes(card) && !cards.active.includes(card);
+
 /** How big Start shows a card. */
 export type HomeCardSize = 'off' | 'compact' | 'full';
 
@@ -149,6 +161,30 @@ export const homeCardSize = (cards: Readonly<HomeCards>, card: HomeCardKey): Hom
 };
 
 /**
+ * The sizes a card can be switched between. An active card is always on Start. Inside the card that goes by itself nothing has
+ * a size of its own (#612): it is there, which is called full, or not.
+ * @param cards - The card setting
+ * @param card - The card
+ * @returns The sizes, smallest first
+ */
+export const homeCardSizes = (cards: Readonly<Pick<HomeCards, 'active'>>, card: HomeCardKey): HomeCardSize[] => {
+    if (isInPassiveCard(cards, card)) return ['off', 'full'];
+    const sizes: HomeCardSize[] = COMPACTABLE_HOME_CARDS.includes(card) ? ['compact', 'full'] : ['full'];
+    return homeCardGroup(cards, card) === 'active' ? sizes : ['off', ...sizes];
+};
+
+/**
+ * Which of {@link homeCardSizes} a card has.
+ * @param cards - The card setting
+ * @param card - The card
+ * @returns The size as the switch shows it
+ */
+export const chosenHomeCardSize = (cards: Readonly<HomeCards>, card: HomeCardKey): HomeCardSize => {
+    const size = homeCardSize(cards, card);
+    return size === 'compact' && isInPassiveCard(cards, card) ? 'full' : size;
+};
+
+/**
  * Shows a card in another size, or not at all.
  * @param cards - The card setting
  * @param card - The card
@@ -159,7 +195,9 @@ export const withHomeCardSize = (cards: Readonly<HomeCards>, card: HomeCardKey, 
     const hidden = cards.hidden.filter(key => key !== card);
     if (size === 'off') return { ...cards, hidden: [...hidden, card] };
     const compact = (cards.compact ?? []).filter(key => key !== card);
-    return { ...cards, hidden, compact: size === 'compact' ? [...compact, card] : compact };
+    // Without a size of its own now, it will be small once it becomes active.
+    const isCompact = size === 'compact' || isInPassiveCard(cards, card);
+    return { ...cards, hidden, compact: isCompact ? [...compact, card] : compact };
 };
 
 /**

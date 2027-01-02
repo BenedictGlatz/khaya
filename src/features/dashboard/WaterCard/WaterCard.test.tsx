@@ -46,32 +46,6 @@ describe('WaterCard', () => {
         expect(renderCard(3, 10, 2).getByTestId('water-sauna')).toBeTruthy();
     });
 
-    it('says how much to drink and why more, with a tick to take away while it is passive (#527, #565)', () => {
-        const noop = jest.fn();
-        const assumption = { holds: true, toggle: jest.fn() };
-        const card = (activityExtra: number, saunaExtra: number) => (
-            <ThemeProvider>
-                <WaterCard
-                    assumption={assumption} glasses={3} goal={10} activityExtra={activityExtra} saunaExtra={saunaExtra}
-                    onAddGlass={noop} onRemoveGlass={noop} onFillUp={noop} onEmpty={noop} onChangeGoal={noop}
-                />
-            </ThemeProvider>
-        );
-        const { getByTestId, getByText, queryByTestId, rerender } = render(card(2, 2));
-        expect(getByText('WaterCard:toDrink')).toBeTruthy();
-        expect(getByTestId('water-activity')).toBeTruthy();
-        expect(getByTestId('water-sauna')).toBeTruthy();
-        for (const id of ['water-drop', 'water-add', 'water-remove', 'water-note']) expect(queryByTestId(id)).toBeNull();
-        expect(getByTestId('water-assumed')).toHaveTextContent('common:byItself');
-        fireEvent.press(getByTestId('water-tick'));
-        expect(assumption.toggle).toHaveBeenCalledTimes(1);
-        assumption.holds = false;
-        rerender(card(0, 0));
-        expect(getByTestId('water-assumed')).toHaveTextContent('common:notToday');
-        expect(queryByTestId('water-activity')).toBeNull();
-        expect(queryByTestId('water-sauna')).toBeNull();
-    });
-
     it('takes a glass back, but not below none', () => {
         const some = renderCard(2);
         fireEvent.press(some.getByTestId('water-remove'));

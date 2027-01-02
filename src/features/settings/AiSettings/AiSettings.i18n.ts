@@ -4,7 +4,7 @@ import { defineTranslations } from '@i18n/defineTranslations';
 export default defineTranslations('AiSettings', {
     en: {
         show: 'Chameleon on the bottom bar',
-        about: 'It needs a key of your own. Tap it and speak, or hold it and write.',
+        about: 'It needs a key of your own. Tap it and speak, or hold it to read and write in your conversation.',
         provider: 'Provider',
         near: 'NEAR AI',
         other: 'Another one',
@@ -33,12 +33,12 @@ export default defineTranslations('AiSettings', {
         choose: 'Choose',
         costs: 'You pay the provider for what you use. A Claude subscription does not count here.',
         remove: 'Remove key',
-        removeMessage: 'The key for {{provider}} is deleted from this device. It stays valid with the provider.',
+        removeMessage: 'The key for {{provider}} is deleted from this device, and so is your conversation with the chameleon. The key stays valid with the provider.',
         removeConfirm: 'Remove',
     },
     de: {
         show: 'Chamäleon auf der Menüleiste',
-        about: 'Es braucht einen eigenen Schlüssel. Tipp es an und sprich, oder halt es gedrückt und schreib.',
+        about: 'Es braucht einen eigenen Schlüssel. Tipp es an und sprich, oder halt es gedrückt: Dann kannst du euer Gespräch nachlesen und schreiben.',
         provider: 'Anbieter',
         near: 'NEAR AI',
         other: 'Anderer',
@@ -67,7 +67,7 @@ export default defineTranslations('AiSettings', {
         choose: 'Wählen',
         costs: 'Du zahlst beim Anbieter nach Nutzung. Ein Abo bei Claude zählt hier nicht.',
         remove: 'Schlüssel entfernen',
-        removeMessage: 'Der Schlüssel für {{provider}} wird von diesem Gerät gelöscht. Beim Anbieter bleibt er gültig.',
+        removeMessage: 'Der Schlüssel für {{provider}} wird von diesem Gerät gelöscht, euer Gespräch auch. Beim Anbieter bleibt der Schlüssel gültig.',
         removeConfirm: 'Entfernen',
     },
 });

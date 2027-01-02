@@ -45,8 +45,10 @@ describe('HomeCardsSettings', () => {
     });
 
     it('changes how big a card is, and switches it off (#331)', async () => {
-        const { getByTestId } = await renderPage();
-        fireEvent.press(getByTestId('home-card-compact-water'));
+        const { getByTestId, queryByTestId } = await renderPage();
+        // A passive one is a part of the card that goes by itself: there or not (#612).
+        expect(queryByTestId('home-card-compact-water')).toBeNull();
+        fireEvent.press(getByTestId('home-card-full-water'));
         expect(saved()).toMatchObject({ hidden: ['sauna'], compact: ['steps', 'water'] });
         fireEvent.press(getByTestId('home-card-off-heart'));
         expect(saved()?.hidden).toEqual(['sauna', 'heart']);

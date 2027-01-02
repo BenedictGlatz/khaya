@@ -5,9 +5,9 @@ import { ThemeProvider } from '@theme/ThemeContext';
 import AlcoholCard, { AlcoholTile } from './index';
 
 const TODAY = '2026-12-30';
-const show = async (isPassive: boolean, isTile = false) => {
+const show = async (isTile = false) => {
     const screen = render(
-        <ThemeProvider>{isTile ? <AlcoholTile today={TODAY} isPassive={isPassive} /> : <AlcoholCard today={TODAY} isPassive={isPassive} onOpenSettings={jest.fn()} />}</ThemeProvider>,
+        <ThemeProvider>{isTile ? <AlcoholTile today={TODAY} /> : <AlcoholCard today={TODAY} onOpenSettings={jest.fn()} />}</ThemeProvider>,
     );
     await act(async () => undefined);
     return screen;
@@ -20,7 +20,7 @@ describe('the alcohol card (#568)', () => {
     });
 
     it('ticks a day without while active, and takes it back', async () => {
-        const { getByTestId } = await show(false);
+        const { getByTestId } = await show();
         expect(getByTestId('alcohol-status')).toHaveTextContent('common:stillOpen');
         fireEvent.press(getByTestId('alcohol-none'));
         expect(saveNoAlcohol).toHaveBeenLastCalledWith(TODAY, true);
@@ -30,8 +30,8 @@ describe('the alcohol card (#568)', () => {
     });
 
     it('logs a drink with its size, says the risk of the week, and takes the last one back', async () => {
-        const { getByTestId, queryByTestId } = await show(true);
-        expect(getByTestId('alcohol-status')).toHaveTextContent('AlcoholCard:assumed');
+        const { getByTestId, queryByTestId } = await show();
+        expect(getByTestId('alcohol-status')).toHaveTextContent('common:stillOpen');
         expect(getByTestId('alcohol-risk')).toHaveTextContent('AlcoholCard:low');
         fireEvent.press(getByTestId('alcohol-beer'));
         fireEvent.press(getByTestId('alcohol-beer-back'));
@@ -50,13 +50,11 @@ describe('the alcohol card (#568)', () => {
     });
 
     it('is a tile that ticks a day without, and opens the sheet for a drink', async () => {
-        const active = await show(false, true);
-        fireEvent.press(active.getByTestId('alcohol-tile-tick'));
+        const tile = await show(true);
+        fireEvent.press(tile.getByTestId('alcohol-tile-tick'));
         expect(saveNoAlcohol).toHaveBeenLastCalledWith(TODAY, true);
-        active.unmount();
-        const passive = await show(true, true);
-        fireEvent.press(passive.getByTestId('alcohol-tile-tick'));
-        fireEvent.press(passive.getByTestId('alcohol-spirits'));
+        fireEvent.press(tile.getByTestId('alcohol-tile'));
+        fireEvent.press(tile.getByTestId('alcohol-spirits'));
         expect(addAlcoholDrink).toHaveBeenLastCalledWith(TODAY, expect.objectContaining({ drink: 'spirits' }));
     });
 });

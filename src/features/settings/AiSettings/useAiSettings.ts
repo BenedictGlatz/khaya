@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { fetchModels, testAccess } from '@core/ai';
 import type { AiModel, AiProblem } from '@core/ai';
-import { NO_AI_SETTINGS, loadAiSettings, saveAiSettings } from '@core/storage';
+import { NO_AI_SETTINGS, clearAiConversation, loadAiSettings, saveAiSettings } from '@core/storage';
 import type { AiAccess, AiProvider, AiSettings } from '@core/storage';
 
 /** How the test of the key went: not run, running, passed, or what is wrong. */
@@ -81,6 +81,8 @@ export const useAiSettings = (): AiSettingsState => {
         const before = access[provider];
         const next = { ...before, ...changes };
         if (next.key !== before.key || next.address !== before.address) forgetAnswers();
+        // Without the key nobody goes on with what was said.
+        if (before.key && !next.key) void clearAiConversation();
         keep({ ...latest.current, access: { ...access, [provider]: next } });
     };
 

@@ -12,6 +12,7 @@ import { useTranslations } from '@i18n/useTranslations';
 import { toWeekStartDay } from '@core/utils/dates';
 import type { RootScreenProps } from '@navigation/types';
 import { TAB_SCREEN_EDGES } from '@navigation/tabScreenEdges';
+import PassiveCard from '@features/dashboard/PassiveCard';
 import PhaseWeightCard from '@features/dashboard/PhaseWeightCard';
 import TodayCard, { useTodayNutrition } from '@features/dashboard/TodayCard';
 import SelfLoadingCard from '@features/dashboard/SelfLoadingCard';
@@ -29,9 +30,7 @@ import WaterCard from '@features/dashboard/WaterCard';
 import { useWater } from '@features/dashboard/useWater';
 import StressCard from '@features/dashboard/StressCard';
 import StressWeekSheet from '@features/dashboard/StressWeekSheet';
-import { stressOn } from '@core/utils/stress';
 import { useHasTrainingPlan } from '@features/dashboard/useHasTrainingPlan';
-import { useAssumption } from '@features/dashboard/useAssumption';
 import { useStress } from '@features/dashboard/useStress';
 import SaunaCard from '@features/dashboard/SaunaCard';
 import SaunaSheet from '@features/dashboard/SaunaSheet';
@@ -75,7 +74,7 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
 
     const { activity } = dashboard;
     const [activityOpen, setActivityOpen] = useState(false);
-    const { rows, isShown, isPassive, isTileRow, reload: reloadHomeCards } = useHomeCards(today);
+    const { rows, passive, rowsBelow, isShown, isPassive, isTileRow, reload: reloadHomeCards } = useHomeCards(today);
     const sauna = useSauna(today, isPassive('sauna'));
     const { reload: reloadSauna } = sauna;
     const [saunaOpen, setSaunaOpen] = useState(false);
@@ -83,12 +82,9 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
     const saunaGlasses = isShown('sauna') ? sauna.extraGlasses : 0;
     const water = useWater(today, activity?.hours.stressful, saunaGlasses);
     const { reload: reloadWater } = water;
-    const waterAssumption = useAssumption(today, 'water');
-    const assumedWater = isPassive('water') ? waterAssumption : undefined;
     const stress = useStress(today, toWeekStartDay(dashboard.profile?.settings.weekStartDay));
     const { reload: reloadStress } = stress;
-    // A passive card takes an ordinary day until it is rated; an active one waits for the level.
-    const stressToday = isPassive('stress') ? stressOn(stress.levels, today) : stress.levels[today] ?? null;
+    const stressToday = stress.levels[today] ?? null;
     const [stressWeekOpen, setStressWeekOpen] = useState(false);
     const caffeine = useCaffeine();
     const { reload: reloadCaffeine } = caffeine;
@@ -122,7 +118,7 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
     const openCardSettings = (card: HomeCardKey): void => navigation.navigate('Settings', { page: 'home', card });
 
     // What the cards need that load the rest themselves.
-    const ownProps = (card: HomeCardKey) => ({ today, isPassive: isPassive(card), onOpenSettings: () => openCardSettings(card), onOpenTree: () => navigation.navigate('Tree'), onOpenPoints: () => navigation.navigate('Points') });
+    const ownProps = (card: HomeCardKey) => ({ today, onOpenSettings: () => openCardSettings(card), onOpenTree: () => navigation.navigate('Tree'), onOpenPoints: () => navigation.navigate('Points') });
 
     // A card as a small tile (#331); null for one that has none.
     const renderTile = (card: HomeCardKey): ReactElement | null => {
@@ -133,7 +129,6 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                 return (
                     <WaterTile
                         key={card}
-                        assumption={assumedWater}
                         glasses={water.glasses}
                         goal={water.goal}
                         onAddGlass={water.addGlass}
@@ -229,7 +224,6 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
                 return (
                     <SuctionPiece key={card}>
                         <WaterCard
-                            assumption={assumedWater}
                             glasses={water.glasses}
                             goal={water.goal}
                             activityExtra={water.activityExtra}
@@ -289,6 +283,16 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
         }
     };
 
+    const renderRows = (shownRows: readonly HomeCardKey[][]): ReactElement[][] => shownRows.map((row, index) => (
+        isTileRow(row)
+            ? [(
+                <SuctionPiece key={row.join('-')} style={isTileRow(shownRows[index - 1]) ? styles.tilesBelow : null}>
+                    <View style={styles.tiles}>{row.flatMap(card => renderTile(card) ?? [])}</View>
+                </SuctionPiece>
+            )]
+            : row.map(renderCard)
+    ));
+
     return (
         <SafeAreaView testID="screen-dashboard" edges={TAB_SCREEN_EDGES} style={styles.container}>
             <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
@@ -311,15 +315,21 @@ const DashboardScreen = ({ navigation }: RootScreenProps<'Dashboard'>): ReactEle
 
                 <CardSetupNote onOpen={() => navigation.navigate('CardSetup')} />
 
-                {rows.map((row, index) => (
-                    isTileRow(row)
-                        ? (
-                            <SuctionPiece key={row.join('-')} style={isTileRow(rows[index - 1]) ? styles.tilesBelow : null}>
-                                <View style={styles.tiles}>{row.map(renderTile)}</View>
-                            </SuctionPiece>
-                        )
-                        : row.map(renderCard)
-                ))}
+                {renderRows(rows)}
+                {passive.length > 0 ? (
+                    <SuctionPiece>
+                        <PassiveCard
+                            cards={passive}
+                            today={today}
+                            water={water}
+                            sauna={sauna}
+                            stressLevel={stress.levels[today]}
+                            onOpenStress={() => setStressWeekOpen(true)}
+                            onAdjust={() => navigation.navigate('Settings', { page: 'home' })}
+                        />
+                    </SuctionPiece>
+                ) : null}
+                {renderRows(rowsBelow)}
             </ScrollView>
 
             <StressWeekSheet

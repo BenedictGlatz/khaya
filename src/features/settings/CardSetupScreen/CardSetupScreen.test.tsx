@@ -21,7 +21,7 @@ describe('CardSetupScreen (#566)', () => {
         jest.mocked(loadHomeCards).mockResolvedValue({ ...DEFAULT_HOME_CARDS });
     });
 
-    it('makes a passive card off, compact or large, and an active one compact or large', async () => {
+    it('switches a passive card on or off, and makes an active one compact or large', async () => {
         const { getByTestId, queryByTestId } = await show();
         expect(saveCardSetupSeen).toHaveBeenCalledTimes(1);
         fireEvent.press(getByTestId('setup-water-active'));
@@ -45,7 +45,7 @@ describe('CardSetupScreen (#566)', () => {
     it('asks for the months only once the sunscreen is on', async () => {
         const { getByTestId, queryByTestId } = await show();
         expect(queryByTestId('sunscreen-month-jan')).toBeNull();
-        fireEvent.press(getByTestId('home-card-compact-sunscreen'));
+        fireEvent.press(getByTestId('home-card-full-sunscreen'));
         expect(getByTestId('sunscreen-month-jan')).toBeTruthy();
     });
 

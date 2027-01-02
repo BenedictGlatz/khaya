@@ -16,6 +16,8 @@ import CartScreen from '@features/cart/CartScreen';
 import WeeklySetsScreen from '@features/training/WeeklySetsScreen';
 import WorkoutScreen from '@features/training/WorkoutScreen';
 import PointsScreen from '@features/tree/PointsScreen';
+import AssistantProvider from '@features/assistant/AssistantProvider';
+import ConversationScreen from '@features/assistant/ConversationScreen';
 import { setSoundsOn } from '@core/sound';
 import { toEditableSettings } from '@features/settings/phaseSettings';
 import TabsNavigator from './TabsNavigator';
@@ -121,7 +123,8 @@ const AppNavigator = (): ReactElement => {
     }
 
     return (
-        <>
+        // Around the pages and the bar, and outside the key: what the chameleon does outlives the reload after its own changes.
+        <AssistantProvider>
             <NavigationContainer
                 key={dataVersion}
                 ref={navigation}
@@ -190,6 +193,10 @@ const AppNavigator = (): ReactElement => {
                         component={PointsScreen}
                     />
                     <RootStack.Screen
+                        name="Conversation"
+                        component={ConversationScreen}
+                    />
+                    <RootStack.Screen
                         name="Tree"
                         component={TreePage}
                     />
@@ -197,12 +204,16 @@ const AppNavigator = (): ReactElement => {
             </NavigationContainer>
             {/* Above all pages, so it stands still while they slide (ADR 0043). */}
             <BottomBar key={`bar-${dataVersion}`} place={barPlace} navigation={rootNavigation} />
-            {/* Outside the key: an open bubble outlives the reload after what it changed. */}
+            {/* Outside the key, as its bubble may be open. */}
             {Platform.OS === 'web' && barPlace !== 'hidden' ? (
-                <AssistantOnBar place={barPlace} onSetUp={() => navigation.navigate('Settings', { page: 'ai' })} />
+                <AssistantOnBar
+                    place={barPlace}
+                    onSetUp={() => navigation.navigate('Settings', { page: 'ai' })}
+                    onOpen={() => navigation.navigate('Conversation', undefined, { pop: true })}
+                />
             ) : null}
             <FirstSyncPrompt />
-        </>
+        </AssistantProvider>
     );
 };
 

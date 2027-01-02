@@ -167,7 +167,7 @@ export const cardsForClaude = (
     const isAssumed = settings.passive.has('steps') && steps.steps === 0 && steps.cyclingMinutes === 0 && !isMissed(day, 'steps');
     return {
         water: {
-            ...(settings.countsWater ? { glasses: glassesOf(day) } : { goalReached: !isMissed(day, 'water'), assumed: !isMissed(day, 'water') }),
+            ...(settings.countsWater ? { glasses: glassesOf(day) } : { goalReached: !isMissed(day, 'water'), assumed: !isMissed(day, 'water'), ...(isMissed(day, 'water') && glassesOf(day) > 0 ? { glasses: glassesOf(day) } : {}) }),
             goalGlasses: waterGoalForDay(settings.ownWaterGoal, user.weight, saunaGlasses, activity?.hours.stressful, settings.waterPerHour),
         },
         caffeine: caffeineForClaude(readCaffeineIntakes(day.caffeineIntakes)),
