@@ -35,6 +35,8 @@ export interface DayScoreInput {
     alcoholFactor: number | null;
     /** False on a day nothing was entered or measured on, which then gives little (#577); counts as true when left out. */
     hasEntries?: boolean;
+    /** What a passive card took as reached. It changes nothing about the points and is only there to be said. */
+    assumed?: { steps: boolean; water: boolean };
 }
 
 /** A day's score. */

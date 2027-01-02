@@ -71,21 +71,20 @@ export const scoreInput = (date: ISODate, sources: ScoreSources, day: DaySources
     const isShown = (card: HomeCardKey): boolean => !cards.hidden.includes(card);
     const age = calculateAge(profile?.birthday) || null;
 
-    const stepsOf = (): StepsDay => {
-        const steps = readStepsDay(tracked);
-        const isKnown = steps.steps > 0 || steps.cyclingMinutes > 0;
-        return !isKnown && isPassive('steps') && !isMissed(tracked, 'steps') ? { ...NO_STEPS, steps: stepsGoal } : steps;
-    };
+    const knownSteps = readStepsDay(tracked);
+    const areStepsAssumed = knownSteps.steps === 0 && knownSteps.cyclingMinutes === 0 && isPassive('steps') && !isMissed(tracked, 'steps');
+    const steps: StepsDay = areStepsAssumed ? { ...NO_STEPS, steps: stepsGoal } : knownSteps;
+    const isWaterAssumed = isPassive('water') && !isMissed(tracked, 'water');
     // Nobody counts the glasses of a passive card (ADR 0083). With its tick taken away they may have said how many it was.
     const waterOf = (): WaterDay | null => {
         if (date < WATER_COUNTS_FROM) return null;
         const glasses = typeof tracked?.waterGlasses === 'number' ? Math.max(0, tracked.waterGlasses) : 0;
         if (!isPassive('water')) return { glasses, goal: waterGoal };
-        if (!isMissed(tracked, 'water')) return { glasses: waterGoal, goal: waterGoal };
+        if (isWaterAssumed) return { glasses: waterGoal, goal: waterGoal };
         return { glasses: glasses > 0 ? glasses : null, goal: waterGoal };
     };
     const hasSauna = typeof tracked?.saunaDay === 'boolean' ? tracked.saunaDay : isPassive('sauna') && saunaWeekdays.includes(weekdayOf(date));
-    const movement: MovementDay = { planHistory, workouts, illDays: illDaysOf(days), steps: stepsOf(), stepsGoal };
+    const movement: MovementDay = { planHistory, workouts, illDays: illDaysOf(days), steps, stepsGoal };
 
     // Who ticks off only at the end of the week has said that the plan counts (#245).
     const countsPlanned = profile?.settings.startCountsPlanned === true;
@@ -120,5 +119,6 @@ export const scoreInput = (date: ISODate, sources: ScoreSources, day: DaySources
         hasEntries: Object.keys(tracked ?? {}).some(field => !OWN_FIELDS.includes(field))
             || Object.values(eatenPlan).some(meals => meals.length > 0)
             || workouts.some(workout => workout.date === date && workout.endedAt !== null),
+        assumed: { steps: areStepsAssumed, water: isWaterAssumed },
     };
 };

@@ -1,7 +1,7 @@
 /** The training plan of the design's pictures, for the tests of the Training tab: Tuesday, 22 December 2026. */
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { PROFILE, openApp, openTab, settled } from './app';
+import { PROFILE, openApp, openTab, settled, startClockAt } from './app';
 
 /** Noon of the day the tests play on, in the browser's time zone (Berlin). */
 export const TUESDAY = Date.parse('2026-12-22T12:00:00+01:00');
@@ -55,20 +55,7 @@ export const openTraining = async (page: Page, seed: TrainingSeed = {}): Promise
     const workouts = seed.workouts ?? [
         quickWorkout('w1', SATURDAY ?? '', 'legs', 'Legs'), quickWorkout('w2', MONDAY ?? '', 'upper', 'Upper body'), quickWorkout('w3', TODAY ?? '', 'boxing', 'Boxing'),
     ];
-    // The clock starts at that day and runs on: a fixed one would stop the app's animations.
-    await page.addInitScript(start => {
-        const RealDate = Date;
-        const ahead = start - RealDate.now();
-        window.Date = class extends RealDate {
-            constructor(...args: unknown[]) {
-                super(...((args.length === 0 ? [RealDate.now() + ahead] : args) as [number]));
-            }
-
-            static now(): number {
-                return RealDate.now() + ahead;
-            }
-        } as DateConstructor;
-    }, seed.now ?? TUESDAY);
+    await startClockAt(page, seed.now ?? TUESDAY);
     await openApp(page, {
         storage: {
             '@fit_fuel_user_profile': { ...PROFILE, settings: { weekStartDay: 6 } },

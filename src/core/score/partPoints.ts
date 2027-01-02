@@ -76,23 +76,40 @@ export const sumParts = (days: readonly (readonly PartPoints[])[]): PartPoints[]
         return [{ key, points: same.reduce((sum, { points }) => sum + points, 0), max: same.reduce((sum, { max }) => sum + max, 0) }];
     });
 
-const wholeNumbers = (values: readonly number[]): number[] => {
+// Rounds values so that they add up to a sum, the largest rests first, and none goes above its cap.
+const wholeNumbers = (values: readonly number[], sum: number, caps?: readonly number[]): number[] => {
     const whole = values.map(Math.floor);
     const byRest = values.map((value, index) => ({ index, rest: value - Math.floor(value) })).sort((a, b) => b.rest - a.rest);
-    const missing = Math.round(values.reduce((sum, value) => sum + value, 0)) - whole.reduce((sum, value) => sum + value, 0);
-    for (const { index } of byRest.slice(0, missing)) whole[index] = (whole[index] ?? 0) + 1;
+    let missing = sum - whole.reduce((total, value) => total + value, 0);
+    for (const { index } of byRest) {
+        const next = (whole[index] ?? 0) + 1;
+        if (missing <= 0 || next > (caps?.[index] ?? Infinity)) continue;
+        whole[index] = next;
+        missing--;
+    }
     return whole;
 };
+
+const sumOf = (values: readonly number[]): number => Math.round(values.reduce((sum, value) => sum + value, 0));
+
+/** Anything with points and the most it could have given. */
+export interface PointsOfMax {
+    points: number;
+    max: number;
+}
 
 /**
  * Whole numbers to show, which add up to the rounded sum: four times 2.5 is shown as 3 + 3 + 2 + 2, not as 12.
  * @param parts - The parts
+ * @param whole - The whole numbers they belong to, when those are already shown: a part's own parts then add up to it
  * @returns The parts with whole points
  */
-export const wholeParts = (parts: readonly PartPoints[]): PartPoints[] => {
-    const points = wholeNumbers(parts.map(part => part.points));
-    const max = wholeNumbers(parts.map(part => part.max));
-    return parts.map(({ key }, index) => ({ key, max: max[index] ?? 0, points: Math.min(points[index] ?? 0, max[index] ?? 0) }));
+export const wholeParts = <Part extends PointsOfMax>(parts: readonly Part[], whole?: PointsOfMax): Part[] => {
+    const allMax = parts.map(part => part.max);
+    const allPoints = parts.map(part => part.points);
+    const max = wholeNumbers(allMax, whole?.max ?? sumOf(allMax));
+    const points = wholeNumbers(allPoints, whole?.points ?? sumOf(allPoints), max);
+    return parts.map((part, index) => ({ ...part, max: max[index] ?? 0, points: Math.min(points[index] ?? 0, max[index] ?? 0) }));
 };
 
 /**

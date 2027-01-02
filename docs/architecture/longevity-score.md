@@ -29,7 +29,8 @@ flowchart TB
     sauna["Bonus: a sauna, up to 5,<br/>only what is missing to 100"] --> earned
     earned --> factor{"Foundation<br/>Smoked: nothing<br/>Alcohol: 0 to 1<br/>Water below 1.5 l: the share drunk"}
     factor --> total["total<br/>waters the tree"]
-    earned -. "shown when it differs" .-> page["A page that explains<br/>the points (later)"]
+    earned --> page["Points pyramid<br/>“?” on the tree card and<br/>the points page"]
+    factor -. "why points do not count" .-> page
 ```
 
 ## How the points are worked out
@@ -90,6 +91,28 @@ earliest. On a day marked as **ill** no training was due: the day counts like a 
 
 **The heart** gives all its points in the good range, in the first four weeks, and above the range to somebody who did 80 % of the
 planned trainings of the last four weeks (`heartShare` in `@core/utils/heart`, `trainingRegularity` in `@core/score`).
+
+## The pyramid that explains them
+
+The small “?” on the tree card, and on the page with the points, opens the sheet *Your points today* (`PointsPyramid`, #623). It is drawn
+from the same calculation: `readTodaysScore()` in `@core/dayPoints` gives today's score with its input and keeps nothing, and the sheet
+works it out again with each change of the day while it is open.
+
+```mermaid
+flowchart LR
+    read["readTodaysScore()<br/>score and input"] --> day["pyramidDay()<br/>whole numbers that add up,<br/>what took points"]
+    day --> words["pyramidWords<br/>names and sentences"]
+    day --> layout["pyramidLayout, cone<br/>places and paths"]
+    words --> sheet["PointsPyramid<br/>tip, layers, foundation"]
+    layout --> sheet
+```
+
+- **Tip:** the bonus. It is gold and glows with a sauna, otherwise it says what one could give.
+- **Layers:** contacts, sleep, meals, movement, each filled by its share. A tap opens what it consists of. One that is not counted is left
+  out, and the others share its height.
+- **Foundation:** smoke-free, alcohol, and water in litres. Water that nobody counts stands as reached.
+- **Points that do not count** turn the layers dry, with one line that says why: smoking, then alcohol that takes everything, then water
+  (with the alcohol), then alcohol, then a day without an entry.
 
 ## Example days
 

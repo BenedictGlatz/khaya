@@ -1,6 +1,6 @@
 import React from 'react';
 import type { ReactElement } from 'react';
-import { act, fireEvent, render } from '@testing-library/react-native';
+import { act, fireEvent, render, within } from '@testing-library/react-native';
 import { loadDayParts, loadTreeRecords, onTreeChange } from '@core/storage';
 import type { TreeRecords } from '@core/tree';
 import { toLocalISODate } from '@core/utils/dates';
@@ -29,6 +29,7 @@ describe('the tree on Start (#563)', () => {
         const onOpen = jest.fn();
         const card = await show(<TreeCard onOpen={onOpen} onOpenPoints={onOpenPoints} />, NONE);
         fireEvent.press(card.getByTestId('tree-card-choose'));
+        expect(card.queryByTestId('points-help')).toBeNull();
         expect(onOpen).toHaveBeenCalledTimes(1);
         const tile = await show(<TreeTile onOpen={onOpen} onOpenPoints={onOpenPoints} />, NONE);
         fireEvent.press(tile.getByTestId('tree-tile'));
@@ -57,6 +58,9 @@ describe('the tree on Start (#563)', () => {
         expect(card.getByText('31/40')).toBeTruthy();
         expect(card.getByText('0/25')).toBeTruthy();
         expect(card.getByTestId('points-open')).toHaveTextContent('PointParts:mostOpen');
+        // The question mark is a button beside the picture's, not one in it (#623).
+        expect(within(card.getByTestId('tree-card-open')).queryByTestId('points-help')).toBeNull();
+        expect(card.getByTestId('points-help')).toBeTruthy();
         jest.mocked(loadDayParts).mockResolvedValue({});
     });
 
