@@ -16,7 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Points: water counts from 3 January 2027 on. 1.5 litres carry all points of the day, and up to your goal it gives 3 of the 25 points for meals. A passive water card counts as reached (#622).
 - Points: a sauna gives up to 5 bonus points, which fill what is missing to 100 (#623).
 - Goal phase on Start: the chart has a new view, *Phases*, from a little before today to the end of your last planned phase, with the planned weight dashed. In every view a line marks where one phase ends and the next begins, with their names and the date (#611).
-- Goal phase on Start: *Plan* opens a sheet with the running phase and the next ones. Add, sort and remove phases and set their weeks there, and see the weight to expect at the end of each (#611).
+- Goal phase on Start: *Plan* opens a sheet with the running phase and the next ones, with the weight to expect at the end of each and its calories. Tap a phase for its length, its place and its goal (#611).
+- A cut or a bulk can have its own goal weight, or its own calories in % of your needs, for example before a competition. Change one and the other follows. The app says whether that is gentle, good or too fast, and offers more weeks or a nearer weight. Daily target, planner, chart and the smart target go by it; *Reset* goes back to the calories of the settings (#611).
+- Claude can set a goal weight or the calories of the running phase, and says how fast that is (#611).
 
 - Settings → AI chat shows what the chat cost this month on this device, and takes a monthly limit. Once it is passed the chameleon says so, once a month, and carries on (#613).
 - Chameleon: a photo button. Take a picture of a meal or choose one, add a few words if you like, and it estimates calories and macros and logs it. The photo is made small and goes only to your AI provider (#610).

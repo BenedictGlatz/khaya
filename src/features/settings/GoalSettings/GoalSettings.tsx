@@ -44,6 +44,8 @@ export interface GoalProfileSummary {
     height: number | null;
     /** The phase the user is in, marked on its tile and in the preview. */
     phase: GoalPhase;
+    /** The running phase has a goal of its own (#611), so the general values do not count for it. */
+    hasOwnGoal?: boolean;
 }
 
 /** Props of {@link GoalSettings}. */
@@ -115,6 +117,7 @@ const GoalSettings = ({ settings, profile, onEditProfile }: GoalSettingsProps): 
                             onStep={direction => stepPercent(phase, direction)}
                         />
                     ))}
+                    {profile.hasOwnGoal ? <Text style={styles.note} testID="goals-own-goal">{t('ownGoal')}</Text> : null}
                     <SettingHint style={styles.note}>
                         {t('maintenanceDescription', { percent: FULL_PERCENT + DEFAULT_PHASE_PERCENTS.maintenance })}
                     </SettingHint>

@@ -14,7 +14,7 @@ flowchart LR
         importWeight(["Import weigh-ins"])
         history(["See the weight history and chart"])
         phase(["Choose the goal phase<br/>(bulk, cut, maintenance)"])
-        planPhases(["Plan the next phases<br/>(which, how long, in what order)"])
+        planPhases(["Plan the next phases<br/>(which, how long, in what order,<br/>to which weight or with which calories)"])
         target(["Work out the daily target<br/>(kcal and macros)"])
         readTarget(["Read the daily target"])
     end
@@ -25,6 +25,7 @@ flowchart LR
 
     profile -. includes .-> target
     phase -. includes .-> target
+    planPhases -. includes .-> target
     history -. shows .-> planPhases
     weigh -. includes .-> target
     readTarget -. includes .-> target

@@ -3,15 +3,13 @@ import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import type { ForecastPoint, GoalPhase, PhaseSpan, PlannedPhase, WeighInPoint } from '@core/calculations';
+import type { ForecastPoint, GoalPhase, PhaseSpan, WeighInPoint } from '@core/calculations';
 import { playSound } from '@core/sound';
 import type { ISODate } from '@core/storage/types';
 import { formatDayMonthYear, toLocalISODate } from '@core/utils/dates';
 import { isPhaseRunning, phaseRemainder } from '@core/utils/phaseDates';
-import type { PhaseRange } from '@core/utils/phaseDates';
 import { ChevronDownIcon } from '@features/dashboard/DashboardIcons';
 import PhasePickerModal from '@features/dashboard/PhasePickerModal';
-import PhasePlanSheet from '@features/dashboard/PhasePlanSheet';
 import RefeedRow from '@features/dashboard/RefeedRow';
 import WeightChart from '@features/dashboard/WeightChart';
 import WeightInputModal from '@features/dashboard/WeightInputModal';
@@ -29,6 +27,8 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { CARD_EDGE_WIDTH, CARD_PADDING, MIN_TOUCH_TARGET, PAGE_PADDING } from '@theme/surfaces';
 import { FONT_FAMILY, TEXT } from '@theme/typography';
+import PhasePlanner from './PhasePlanner';
+import type { PhasePlanning } from './PhasePlanner';
 import PhaseSwitchDialog from './PhaseSwitchDialog';
 import strings from './PhaseWeightCard.i18n';
 import { useWeightHistory } from './useWeightHistory';
@@ -40,18 +40,14 @@ const CHART_HORIZONTAL_INSET = 2 * (PAGE_PADDING + CARD_PADDING + CARD_EDGE_WIDT
 const ARROW_SIZE = 16;
 
 /** Props of {@link PhaseWeightCard}. */
-export interface PhaseWeightCardProps {
-    phase: GoalPhase;
-    range: PhaseRange;
+export interface PhaseWeightCardProps extends PhasePlanning {
     /** This phase and the planned ones with their days. */
     spans: readonly PhaseSpan[];
-    plannedPhases: readonly PlannedPhase[];
     onPhaseChange: (phase: GoalPhase) => void;
     /** The daily calorie target a phase would give, for the warning before an early switch. */
     caloriesFor: (phase: GoalPhase) => number;
     onStartDateChange: (date: Date) => void;
     onEndDateChange: (date: Date) => void;
-    onPlannedPhasesChange: (planned: PlannedPhase[]) => void;
     /** Shown as the current weight until the first weigh-in, in kg. */
     initialWeight?: number;
     /** The weight as planned from a day on, to at most so many days ahead (#333, #398). */
@@ -71,9 +67,9 @@ type OpenDialog = 'phase' | 'plan' | 'start' | 'end' | 'planEnd' | 'weight' | nu
  * @returns The rendered card with its dialogs
  */
 const PhaseWeightCard = ({
-    phase, range, spans, plannedPhases, onPhaseChange, caloriesFor, onStartDateChange, onEndDateChange, onPlannedPhasesChange,
-    initialWeight = 0, planLine, refeed = null,
+    spans, onPhaseChange, caloriesFor, onStartDateChange, onEndDateChange, initialWeight = 0, planLine, refeed = null, ...planning
 }: PhaseWeightCardProps): ReactElement => {
+    const { phase, range, plannedPhases } = planning;
     const { colors } = useTheme();
     const { t, language } = useTranslations(strings);
     const { t: tPhase } = useTranslations(phaseNames);
@@ -215,13 +211,10 @@ const PhaseWeightCard = ({
                 onConfirm={confirmSwitch}
                 onCancel={() => setPendingSwitch(null)}
             />
-            <PhasePlanSheet
-                visible={openDialog === 'plan'}
-                phase={phase}
-                range={range}
-                planned={plannedPhases}
-                weightsAtEnd={phasesPlan}
-                onChange={onPlannedPhasesChange}
+            <PhasePlanner
+                {...planning}
+                isOpen={openDialog === 'plan'}
+                line={phasesPlan}
                 onPickEnd={() => setOpenDialog('planEnd')}
                 onClose={close}
             />

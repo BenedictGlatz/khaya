@@ -8,13 +8,13 @@ import {
     calculateBMR,
     calculateMacros,
     calculateTDEE,
-    calculateTargetCalories,
     normalizeProfileSettings,
 } from './calculations';
 import type { GoalPhase } from './calculations';
 import { activityHoursFor } from './activityWeek';
 import type { AverageDay, TargetDay } from './activityWeek';
 import { calculateKatchMcArdleBMR, fatFreeMass } from './bodyFat';
+import { phaseTargetCalories, runningOwnPace } from './ownGoal';
 import { normalizeSmartTracker, trackerKcal } from './smartTracker';
 import { activeRefeedDays } from './refeed';
 import { CALORIES_PER_GRAM } from '@core/constants';
@@ -90,9 +90,14 @@ export const dailyTargets = (
     if (!profile || !weight || tdee <= 0) return { ...FALLBACK_TARGETS };
 
     const settings = normalizeProfileSettings(profile.settings);
-    // The smart tracker's change (#316) adds to the manual offset; the 1200 kcal floor applies to both.
-    const offset = (profile.kcalAdjustment ?? 0) + trackerKcal(normalizeSmartTracker(settings.smartTracker), phase);
-    const calories = calculateTargetCalories(tdee, phase, offset, settings.phasePercents);
+    const calories = phaseTargetCalories({
+        tdee, phase, phasePercents: settings.phasePercents,
+        // The running phase may have a goal of its own (#611); another phase goes by the general percentage.
+        own: phase === settings.goalPhase ? runningOwnPace(settings) : null,
+        manualOffset: profile.kcalAdjustment ?? 0,
+        // The smart tracker's change (#316) comes on top; the 1200 kcal floor applies to all of it.
+        trackerKcal: trackerKcal(normalizeSmartTracker(settings.smartTracker), phase),
+    });
     const targets = { calories, ...calculateMacros(calories, weight, phase, bodyFatPercent, settings.proteinPerKg[phase]) };
     if (phase !== 'cut' || !day || !('date' in day) || !activeRefeedDays(settings).includes(day.date)) return targets;
     const extra = Math.max(0, Math.round(tdee + (profile.kcalAdjustment ?? 0)) - calories);

@@ -1,13 +1,17 @@
 import { useCallback, useState } from 'react';
-import { getLatestWeight, loadStressLevels, loadUserProfile, loadWeightHistory, saveUserProfile } from '@core/storage';
+import { getLatestWeight, loadRhythmDays, loadStressLevels, loadUserProfile, loadWeightHistory, saveUserProfile } from '@core/storage';
 import type { ISODate, UserProfile } from '@core/storage/types';
 import {
     TREND_WINDOW_DAYS,
     activeRefeedDays,
     applyTrackerChange,
+    currentBodyFat,
     dismissTrackerChange,
     normalizeProfileSettings,
     normalizeSmartTracker,
+    phasePaces,
+    runningOwnPace,
+    runningPhaseGoal,
     suggestTrackerChange,
 } from '@core/calculations';
 import type { SmartTrackerSettings, TrackerChangeNote, TrackerSuggestion } from '@core/calculations';
@@ -84,15 +88,21 @@ export const useSmartTracker = (today: ISODate, onTargetChanged: () => Promise<v
                 return;
             }
 
-            const [history, latest, stress] = await Promise.all([loadWeightHistory(), getLatestWeight(), loadStressLevels(trendDays(today))]);
+            const [history, latest, stress, rhythm] = await Promise.all([loadWeightHistory(), getLatestWeight(), loadStressLevels(trendDays(today)), loadRhythmDays()]);
+            const weightKg = latest?.weight ?? profile.weight ?? 0;
+            // A goal of the phase's own sets the pace (#611), in place of the one in the settings.
+            const own = runningOwnPace(settings);
+            const goalPace = own && phasePaces(profile, weightKg, currentBodyFat(history, today), rhythm?.average)(settings.goalPhase, weightKg, own);
+            const since = runningPhaseGoal(settings)?.from.date;
             const next = suggestTrackerChange({
                 tracker,
                 phase: settings.goalPhase,
                 history,
                 stress,
                 today,
-                weightKg: latest?.weight ?? profile.weight ?? 0,
+                weightKg,
                 refeedDays: activeRefeedDays(settings),
+                goal: goalPace !== null && since ? { kgPerWeek: goalPace, since } : null,
             });
 
             // Automatic: the change is made at once, and Start says what changed.

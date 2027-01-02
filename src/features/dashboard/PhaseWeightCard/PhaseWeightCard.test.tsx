@@ -46,6 +46,7 @@ const renderCard = ({ phase = 'bulk', start = addDays(new Date(), -60), end = ad
     const onPhaseChange = jest.fn();
     const onEndDateChange = jest.fn();
     const onPlannedPhasesChange = jest.fn();
+    const onPhaseGoalChange = jest.fn();
     const today = new Date();
     const dated = datePlannedPhases(planned, end, today);
     const screen = render(
@@ -60,6 +61,9 @@ const renderCard = ({ phase = 'bulk', start = addDays(new Date(), -60), end = ad
                 onStartDateChange={jest.fn()}
                 onEndDateChange={onEndDateChange}
                 onPlannedPhasesChange={onPlannedPhasesChange}
+                phaseGoal={null}
+                goalBasis={{ tdee: 2800, weight: 95.6, phasePercents: { bulk: 10, cut: -15, maintenance: 3.5 }, manualOffset: 0 }}
+                onPhaseGoalChange={onPhaseGoalChange}
                 initialWeight={initialWeight}
                 planLine={(entries, chartStart, days) => weightPlanLine({
                     weighIns: entries, chartStart, days, today, phase, phaseStart: start, phaseEnd: end, planned: dated, paceOf: other => PACES[other],
@@ -71,7 +75,7 @@ const renderCard = ({ phase = 'bulk', start = addDays(new Date(), -60), end = ad
         fireEvent.press(screen.getByTestId('phase-selector'));
         fireEvent.press(screen.getByTestId(`phase-option-${next}`));
     };
-    return { ...screen, onPhaseChange, onEndDateChange, onPlannedPhasesChange, choose };
+    return { ...screen, onPhaseChange, onEndDateChange, onPlannedPhasesChange, onPhaseGoalChange, choose };
 };
 
 beforeEach(() => {
@@ -138,12 +142,43 @@ describe('the phase on the card', () => {
     it('opens the planning sheet, and comes back to it from the end date', () => {
         const { getByTestId, onEndDateChange, onPlannedPhasesChange } = renderCard();
         fireEvent.press(getByTestId('phase-plan'));
-        fireEvent.press(getByTestId('phase-plan-end'));
+        fireEvent.press(getByTestId('phase-plan-running'));
+        fireEvent.press(getByTestId('phase-goal-end'));
         fireEvent.press(getByTestId('date-picker-confirm'));
         expect(onEndDateChange).toHaveBeenCalled();
         fireEvent.press(getByTestId('planned-append'));
         fireEvent.press(getByTestId('planned-add-cut'));
         expect(onPlannedPhasesChange).toHaveBeenCalledWith([{ phase: 'cut', weeks: 12 }]);
+    });
+
+    it('gives the running phase a goal and its end', () => {
+        const { getByTestId, onPhaseGoalChange } = renderCard({ end: addDays(new Date(), 70) });
+        fireEvent.press(getByTestId('phase-plan'));
+        fireEvent.press(getByTestId('phase-plan-running'));
+        fireEvent.press(getByTestId('phase-goal-percent-more'));
+        fireEvent.press(getByTestId('phase-goal-weeks-more'));
+        expect(onPhaseGoalChange).not.toHaveBeenCalled();
+        fireEvent.press(getByTestId('phase-goal-done'));
+        expect(onPhaseGoalChange).toHaveBeenCalledWith({ kind: 'percent', percent: 11 }, expect.any(Date));
+        expect(toLocalISODate(onPhaseGoalChange.mock.calls[0]?.[1] as Date)).toBe(daysAgo(-77));
+    });
+
+    it('changes, moves and removes a planned phase from its sheet', () => {
+        const planned: PlannedPhase[] = [{ phase: 'cut', weeks: 12 }, { phase: 'bulk', weeks: 8 }];
+        const { getByTestId, onPlannedPhasesChange } = renderCard({ phase: 'maintenance', planned });
+        const open = (index: number): void => fireEvent.press(getByTestId(`phase-plan-${index}`));
+        fireEvent.press(getByTestId('phase-plan'));
+        open(0);
+        fireEvent.press(getByTestId('phase-goal-weeks-less'));
+        fireEvent.press(getByTestId('phase-goal-done'));
+        expect(onPlannedPhasesChange).toHaveBeenLastCalledWith([{ phase: 'cut', weeks: 11 }, planned[1]]);
+        open(0);
+        fireEvent.press(getByTestId('phase-goal-down'));
+        expect(onPlannedPhasesChange).toHaveBeenLastCalledWith([planned[1], planned[0]]);
+        fireEvent.press(getByTestId('phase-goal-close'));
+        open(1);
+        fireEvent.press(getByTestId('phase-goal-remove'));
+        expect(onPlannedPhasesChange).toHaveBeenLastCalledWith([planned[0]]);
     });
 });
 
