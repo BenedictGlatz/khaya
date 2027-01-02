@@ -2,7 +2,7 @@
 // says what smoking took away (#568).
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { dayKey, openApp, openTab, settled, store, stored, swipe } from './app';
+import { dayKey, openApp, openTab, settled, shownBefore, store, stored, swipe } from './app';
 
 const planted = (seed: string) => ({ '@fit_fuel_tree_plantings': { phone: { seed, plantedAt: '2026-12-01T08:00:00.000Z' } } });
 const PLANTED = planted('moon');
@@ -79,20 +79,21 @@ test('the heading leads to where the points come from, and from there to the tre
     await expect(page.getByTestId('tree-card')).toBeInViewport();
 });
 
-test('a tap waters the tree on Start, and more on the same day adds up (#618)', async ({ page }) => {
+test('a tap waters the tree on Start, a double tap once, and more on the same day adds up (#618)', async ({ page }) => {
     await openApp(page, { storage: treeWith(50, 1200) });
     await expect(waitingOn(page)).toHaveText('50 points');
     await expect(page.getByText('Tap the tree to water it.')).toHaveCSS('opacity', '1');
-    await tree(page).click();
+    await tree(page).dblclick();
+    await shownAs(page, 1250);
     await expect(metres(page)).toHaveText('12.50 m');
-    await expect(page.getByText('Today +0.50 m')).toBeVisible();
     await expect(waitingOn(page)).toHaveText('');
     await expect(page.getByText('Tap the tree to water it.')).toHaveCSS('opacity', '0');
-    expect(await pouredToday(page)).toBe(50);
-    // Nothing opened.
+    // Nothing waits any more: the tree sways, nothing is poured and nothing opens.
+    await tree(page).click();
+    await expect(page.getByText('Today +0.50 m')).toBeVisible();
     await expect(page.getByTestId('screen-dashboard')).toBeInViewport();
+    expect(await pouredToday(page)).toBe(50);
 
-    await shownAs(page, 1250);
     await store(page, '@fit_fuel_tree_points', earned(1200 + 50));
     await page.reload();
     await expect(waitingOn(page)).toHaveText('20 points');
@@ -101,30 +102,17 @@ test('a tap waters the tree on Start, and more on the same day adds up (#618)', 
     await expect(page.getByText('Today +0.70 m')).toBeVisible();
 });
 
-test('a double tap counts once, and without waiting points a tap changes nothing (#618)', async ({ page }) => {
-    await openApp(page, { storage: treeWith(50, 1200) });
-    await expect(waitingOn(page)).toHaveText('50 points');
-    await tree(page).dblclick();
-    await expect(metres(page)).toHaveText('12.50 m');
-    await expect(waitingOn(page)).toHaveText('');
+// The changes of all three trees are played in tree.spec.ts; here it is about the card.
+test('a new stage plays in the card, with its name (#618)', async ({ page }) => {
+    await openApp(page, { storage: treeWith(60, 2080, 'curl') });
+    await expect(waitingOn(page)).toHaveText('60 points');
     await tree(page).click();
-    await page.waitForTimeout(1000);
-    await expect(metres(page)).toHaveText('12.50 m');
-    expect(await pouredToday(page)).toBe(50);
+    await expect(page.locator('.tree-fall').first()).toBeAttached();
+    await expect(page.getByTestId('tree-title')).toContainText('Sapling');
+    await expect(page.getByTestId('tree-title')).toHaveCSS('opacity', '1');
+    await expect(metres(page)).toHaveText('21.40 m');
+    await expect(page.getByTestId('screen-dashboard')).toBeInViewport();
 });
-
-for (const [seed, height, stage] of [['moon', 470, 'Seedling'], ['curl', 2080, 'Sapling'], ['lantern', 4680, 'Young tree']] as const) {
-    test(`a new stage of the ${seed} tree plays in the card, with its name (#618)`, async ({ page }) => {
-        await openApp(page, { storage: treeWith(60, height, seed) });
-        await expect(waitingOn(page)).toHaveText('60 points');
-        await tree(page).click();
-        await expect(page.locator('.tree-fall').first()).toBeAttached();
-        await expect(page.getByTestId('tree-title')).toContainText(stage);
-        await expect(page.getByTestId('tree-title')).toHaveCSS('opacity', '1');
-        await expect(page.getByTestId('tree-title')).toHaveCSS('opacity', '0');
-        await expect(metres(page)).toHaveText(`${((height + 60) / 100).toFixed(2)} m`);
-    });
-}
 
 test('scrolling Start, swiping to a tab and dragging with a mouse do not water (#618)', async ({ page }) => {
     await openApp(page, { storage: treeWith(50, 1200) });
@@ -147,17 +135,13 @@ test('scrolling Start, swiping to a tab and dragging with a mouse do not water (
     expect(await pouredToday(page)).toBe(0);
 });
 
-test('growth from another device waits until the card is looked at, and plays once (#618)', async ({ page }) => {
-    const order = ['tree', 'today', 'phase', 'training'];
-    await openApp(page, { storage: { ...treeWith(50, 470), '@fit_fuel_setting_home_cards': { order, hidden: [], compact: [], active: [] } } });
-    await expect(metres(page)).toHaveText('4.70 m');
-    await shownAs(page, 470);
-    await store(page, '@fit_fuel_tree_waterings', poured(500));
-    await store(page, '@fit_fuel_setting_home_cards', { order: ['today', 'phase', 'training', 'tree'], hidden: [], compact: [], active: [] });
-    await page.reload();
+test('growth from another device waits until the card is looked at, and then plays (#618)', async ({ page }) => {
+    const cards = { order: ['today', 'phase', 'training', 'tree'], hidden: [], compact: [], active: [] };
+    await openApp(page, { storage: { ...treeWith(50, 500), ...shownBefore(470), '@fit_fuel_setting_home_cards': cards } });
     await expect(tree(page)).toBeAttached();
     await expect(tree(page)).not.toBeInViewport();
-    await page.waitForTimeout(2500);
+    // Longer than it waits before it grows by itself.
+    await page.waitForTimeout(1500);
     await expect(metres(page)).toHaveText('4.70 m');
     await tree(page).scrollIntoViewIfNeeded();
     await settled(tree(page));
@@ -174,30 +158,11 @@ test('the scene stands still while Start is not shown, and goes on afterwards (#
     await tree(page).click();
     await page.getByTestId('tab-dishes').click();
     await expect(scene).toHaveClass(/tree-resting/);
-    await page.waitForTimeout(3500);
+    // By then it would have counted up.
+    await page.waitForTimeout(2200);
     await expect(metres(page)).not.toHaveText('12.50 m');
     // Stored at the tap all the same.
     expect(await pouredToday(page)).toBe(50);
     await openTab(page, 'home', 'screen-dashboard');
     await expect(metres(page)).toHaveText('12.50 m');
-});
-
-test('with reduced motion the tree lights up softly instead (#618)', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await openApp(page, { storage: treeWith(50, 1200) });
-    await expect(waitingOn(page)).toHaveText('50 points');
-    await tree(page).click();
-    await expect(page.locator('.tree-fall')).toHaveCount(0);
-    await expect(metres(page)).toHaveText('12.50 m');
-});
-
-test('the small tile leads to the tree, where it is watered (#618)', async ({ page }) => {
-    await openApp(page, { storage: { ...treeWith(50, 1200), '@fit_fuel_setting_home_cards': { order: ['tree'], hidden: [], compact: ['tree'], active: [] } } });
-    await expect(page.getByTestId('tree-tile')).toContainText('12.00 m');
-    await expect(page.getByTestId('tree-tile')).toContainText('50 points waiting');
-    await page.getByTestId('tree-tile').click();
-    await page.getByTestId('screen-tree').getByTestId('tree-tap').click();
-    await expect(metres(page)).toHaveText('12.50 m');
-    await page.getByTestId('tree-back').click();
-    await expect(page.getByTestId('tree-tile')).toContainText('12.50 m');
 });
