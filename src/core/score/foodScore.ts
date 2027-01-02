@@ -75,9 +75,10 @@ export const micronutrientShare = (summary: MicronutrientSummary, person: Refere
  * ticked-off meal reaches nothing.
  * @param food - What was eaten, and the targets
  * @param person - Sex and age
+ * @param water - How much of the water above the foundation was drunk, 0 to 1, or null when it is not counted
  * @returns The part and what it consists of
  */
-export const foodResult = ({ eaten, targets, sugarFibre, micronutrients }: FoodDay, person: ReferencePerson): PartResult => {
+export const foodResult = ({ eaten, targets, sugarFibre, micronutrients }: FoodDay, person: ReferencePerson, water: number | null = null): PartResult => {
     const isMinor = person.age !== null && person.age < ADULT_AGE;
     const energy = energyShare(eaten.calories, targets.calories, isMinor);
     // Staying below the sugar limit is no merit for who hardly eats, nor are vitamins from pills alone.
@@ -88,6 +89,7 @@ export const foodResult = ({ eaten, targets, sugarFibre, micronutrients }: FoodD
         key: 'food',
         parts: [
             { key: 'energy', share: energy },
+            { key: 'water', share: water },
             {
                 key: 'macros',
                 parts: [
