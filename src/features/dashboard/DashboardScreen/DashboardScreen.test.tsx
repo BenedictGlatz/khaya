@@ -1,4 +1,5 @@
 import React from 'react';
+import { View } from 'react-native';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import { addCaffeineIntake, loadUserProfile, getDayNutrition, getLatestWeight, loadHomeCards, loadSunscreenMonths, saveStressLevel, saveIsMissed, saveWaterGlasses } from '@core/storage';
 import { normalizeProfileSettings } from '@core/calculations';
@@ -87,7 +88,7 @@ describe('DashboardScreen', () => {
 
     it('shows every card, large or as tiles, each in its piece for the black hole', async () => {
         const order = ['phase', 'today', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep'] as const;
-        jest.mocked(loadHomeCards).mockResolvedValue({ order: [...order], hidden: [], active: ['water', 'sauna', 'steps', 'sleep'] });
+        jest.mocked(loadHomeCards).mockResolvedValue({ order: [...order], hidden: [], active: ['water', 'sauna', 'stress', 'steps', 'sleep'] });
         const large = renderScreen();
         await large.findByTestId('water-card');
         for (const id of ['phase-selector', 'today-to-planner', 'weight-log-open', 'sauna-card', 'stress-card', 'caffeine-card', 'activity-card', 'steps-card', 'sleep-card']) {
@@ -95,7 +96,7 @@ describe('DashboardScreen', () => {
         }
         large.unmount();
 
-        jest.mocked(loadHomeCards).mockResolvedValue({ order: [...order], hidden: [], compact: ['water', 'sauna', 'stress', 'steps', 'sleep'], active: ['water', 'sauna', 'steps', 'sleep'] });
+        jest.mocked(loadHomeCards).mockResolvedValue({ order: [...order], hidden: [], compact: ['water', 'sauna', 'stress', 'steps', 'sleep'], active: ['water', 'sauna', 'stress', 'steps', 'sleep'] });
         const small = renderScreen();
         await small.findByText('CompactCards:water');
         expect(small.queryByTestId('water-card')).toBeNull();
@@ -104,18 +105,17 @@ describe('DashboardScreen', () => {
         expect(small.getByTestId('sleep-tile')).toBeTruthy();
     });
 
-    it('ticks a passive card off by itself, until the tick is taken away (#565)', async () => {
-        jest.mocked(loadHomeCards).mockResolvedValue({ order: ['water', 'steps', 'today', 'phase', 'stress'], hidden: [], compact: ['stress'], active: ['stress'] });
-        const { findByTestId, getByTestId, getByText, queryByTestId } = renderScreen();
-        expect(await findByTestId('water-assumed')).toHaveTextContent('common:byItself');
-        expect(queryByTestId('water-add')).toBeNull();
-        fireEvent.press(getByTestId('water-tick'));
+    it('puts all that goes by itself into one card, between the active cards and those that only show something (#612)', async () => {
+        jest.mocked(loadHomeCards).mockResolvedValue({ order: ['today', 'phase', 'stress', 'caffeine', 'water', 'steps', 'sauna'], hidden: ['sauna'], compact: ['stress'], active: ['stress'] });
+        const { findByTestId, getByTestId, getByText, queryByTestId, UNSAFE_getAllByType } = renderScreen();
+        await findByTestId('passive-card');
+        for (const id of ['water-card', 'steps-card', 'passive-sauna', 'passive-stress']) expect(queryByTestId(id)).toBeNull();
+        fireEvent.press(getByTestId('passive-water'));
         expect(saveIsMissed).toHaveBeenLastCalledWith(expect.any(String), 'water', true);
-        expect(getByTestId('water-assumed')).toHaveTextContent('common:notToday');
-        fireEvent.press(getByTestId('steps-tick'));
-        expect(saveIsMissed).toHaveBeenLastCalledWith(expect.any(String), 'steps', true);
-        fireEvent.press(getByTestId('steps-tick'));
-        expect(saveIsMissed).toHaveBeenLastCalledWith(expect.any(String), 'steps', false);
+        const ids = UNSAFE_getAllByType(View).map(({ props }) => String(props.testID));
+        const places = ['stress-tile', 'passive-card', 'caffeine-card'].map(id => ids.indexOf(id));
+        expect(places).toEqual([...places].sort((one, other) => one - other));
+        expect(places[1]).toBeGreaterThan(0);
         // The active stress tile has no level until one is chosen.
         expect(getByText('common:stillOpen')).toBeTruthy();
     });
@@ -123,18 +123,18 @@ describe('DashboardScreen', () => {
     it('shows the sunscreen card only in its months (#557)', async () => {
         jest.mocked(loadHomeCards).mockResolvedValue({ order: ['contacts', 'sunscreen', 'smoking', 'today'], hidden: [], compact: ['smoking'], active: [] });
         const inSeason = renderScreen();
-        expect(await inSeason.findByTestId('sunscreen-card')).toBeTruthy();
-        expect(inSeason.getByTestId('contacts-card')).toBeTruthy();
-        expect(inSeason.getByTestId('smoking-tile')).toBeTruthy();
+        expect(await inSeason.findByTestId('passive-sunscreen')).toBeTruthy();
+        expect(inSeason.getByTestId('passive-contacts')).toBeTruthy();
+        expect(inSeason.getByTestId('passive-smoking')).toBeTruthy();
         inSeason.unmount();
         jest.mocked(loadSunscreenMonths).mockResolvedValueOnce([]).mockResolvedValueOnce([]);
         const outside = renderScreen();
-        expect(await outside.findByTestId('contacts-card')).toBeTruthy();
-        expect(outside.queryByTestId('sunscreen-card')).toBeNull();
+        expect(await outside.findByTestId('passive-contacts')).toBeTruthy();
+        expect(outside.queryByTestId('passive-sunscreen')).toBeNull();
     });
 
     it('shows the stress card when it is on, and rates today and the week (#317)', async () => {
-        jest.mocked(loadHomeCards).mockResolvedValue({ order: ['stress', 'today', 'phase', 'water'], hidden: ['water'], active: ['water', 'sauna', 'steps', 'sleep'] });
+        jest.mocked(loadHomeCards).mockResolvedValue({ order: ['stress', 'today', 'phase', 'water'], hidden: ['water'], active: ['water', 'sauna', 'stress', 'steps', 'sleep'] });
         const { findByTestId, getByTestId } = renderScreen();
         await findByTestId('stress-card');
         fireEvent.press(getByTestId('stress-today-3'));

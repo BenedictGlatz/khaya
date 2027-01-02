@@ -97,6 +97,7 @@ after the conversation that produced it is gone.
 | [0089](0089-start-in-three-groups.md) | Start shows main, active and passive cards, in this order | Accepted |
 | [0090](0090-breaks-and-partner-rounds.md) | Breaks between rounds count as easy endurance, and a partner's round is one of them | Accepted |
 | [0093](0093-water-carries-the-points-and-a-sauna-adds-some.md) | Water carries the day's points, and a sauna adds some | Accepted |
+| [0094](0094-one-card-for-all-that-goes-by-itself.md) | One card for all that goes by itself | Accepted |
 | [0091](0091-one-card-for-the-goal-phase-and-the-weight.md) | One card for the goal phase and the weight, with the planned phases in its chart | Accepted |
 
 ## Writing one

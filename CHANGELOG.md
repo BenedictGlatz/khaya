@@ -192,6 +192,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Start: everything that goes by itself is one card, *Goes by itself*, with a tick each. Tap one that was not so: steps, water, sleep, stress and alcohol ask what it was instead, the others are a yes or no (#612).
+- Settings, Start page: a passive card is on or off; only active cards have a size (#612).
 - Start: the goal phase and the weight share one card. It says how many days are left, and a tap on the weight still logs one; *Entries* leads to all weigh-ins. If you only showed the weight, you now see this card (#611).
 - The phases are called *Bulk*, *Cut* and *Erhaltung* everywhere in German (#611).
 - Training: the breaks between rounds count as endurance, as easy minutes, and are part of a training's length. The muscles still go by the rounds alone (#540).

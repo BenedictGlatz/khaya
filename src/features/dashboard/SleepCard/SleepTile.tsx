@@ -11,8 +11,6 @@ import strings from './SleepCard.i18n';
 /** Props of {@link SleepTile}. */
 export interface SleepTileProps {
     today: ISODate;
-    /** Whether a night without times counts as one from the usual bedtime on (#566). */
-    isPassive?: boolean;
 }
 
 /**
@@ -20,17 +18,17 @@ export interface SleepTileProps {
  * @param props - Component props, see {@link SleepTileProps}
  * @returns The tile
  */
-const SleepTile = ({ today, isPassive = false }: SleepTileProps): ReactElement => {
+const SleepTile = ({ today }: SleepTileProps): ReactElement => {
     const { t } = useTranslations(strings);
-    const sleep = useSleep(today, isPassive);
+    const sleep = useSleep(today, false);
     const [isOpen, setIsOpen] = useState(false);
     const night = nightOf(sleep.dayOf(today));
     return (
         <>
             <Tile
                 title={t('title')}
-                value={night ? t('duration', hoursAndMinutes(sleepMinutes(night))) : sleep.assumedBedtime ?? '–'}
-                note={night ? t('times', { asleep: night.asleep, awake: night.awake }) : t(sleep.assumedBedtime ? 'common:byItself' : 'noneShort')}
+                value={night ? t('duration', hoursAndMinutes(sleepMinutes(night))) : '–'}
+                note={night ? t('times', { asleep: night.asleep, awake: night.awake }) : t('noneShort')}
                 onPress={() => setIsOpen(true)}
                 testID="sleep-tile"
             />

@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { AUTO_SAVE_DELAY_MS } from '@core/constants';
 import { importHealthSleep } from '@core/healthImport';
-import { loadBedtime, loadSleepDays, saveTypedSleep } from '@core/storage';
+import { loadSleepDays, saveTypedSleep } from '@core/storage';
 import { ThemeProvider } from '@theme/ThemeContext';
 import SleepCard, { SleepTile } from './index';
 
@@ -42,20 +42,6 @@ describe('the sleep on Start (#530)', () => {
         expect(getByTestId('sleep-none')).toBeTruthy();
         expect(queryByTestId('sleep-duration')).toBeNull();
         expect(queryByTestId('sleep-regularity')).toBeNull();
-    });
-
-    it('goes by the usual bedtime when the card is passive, and only for a night nothing is known of (#566)', async () => {
-        jest.mocked(loadBedtime).mockResolvedValue('23:00');
-        const known = await show(<SleepTile today={TODAY} isPassive />);
-        expect(known.queryByText('23:00')).toBeNull();
-        known.unmount();
-        jest.mocked(loadSleepDays).mockResolvedValue({});
-        const active = await show(<SleepTile today={TODAY} />);
-        expect(active.queryByText('23:00')).toBeNull();
-        active.unmount();
-        expect((await show(<SleepTile today={TODAY} isPassive />)).getByText('23:00')).toBeTruthy();
-        expect((await show(<SleepCard today={TODAY} isPassive />)).getByText('SleepCard:assumed')).toBeTruthy();
-        jest.mocked(loadBedtime).mockResolvedValue(null);
     });
 
     it('corrects one time and takes the other from Apple Health', async () => {
