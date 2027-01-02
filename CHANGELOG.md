@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Dish pictures with your own AI key: draw one from a dish's editor, or all missing ones in Settings → AI chat. Every picture waits for your yes (#615).
 - Points: a small question mark on the tree's picture, and on the page with the points, opens a pyramid of today's points. Its tip is the sauna's bonus, its layers are contacts, sleep, meals and movement, and in the ground lies what carries them: smoke-free, little alcohol and water in litres. Tap a layer for what it consists of. When points do not count, a line says why (#623).
 - Chameleon: hold it to open your *conversation*. The page shows what you said, what it answered and what it changed, and you go on there by writing, speaking or with a photo. The conversation stays on this device, without the photos; *Delete conversation*, *Clear all data* and removing the key delete it (#614).
 - Chameleon: a change can still be taken back after you asked it something else, until it makes the next one (#614).

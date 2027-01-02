@@ -17,6 +17,7 @@ import ScreenHeader from '@shared/ScreenHeader';
 import BackButton from '@shared/BackButton';
 import Stepper from '@shared/Stepper';
 import DishPictureField from '@features/dishes/DishPictureField';
+import DrawPicture from '@features/dishes/DrawPicture';
 import DishLineRow from '@features/dishes/DishLineRow';
 import SectionHeader from '@shared/SectionHeader';
 import Card from '@shared/Card';
@@ -154,7 +155,7 @@ const AddDishModal = ({ visible, onClose, onSave, initialData, isEditing, kind =
                             />
                         </View>
                     </View>
-                    <Text style={[styles.hint, { color: colors.textMuted }]}>{t('pictureHint')}</Text>
+                    <DrawPicture dishId={initialData?.id ?? null} hasPicture={image !== null} />
 
                     <View style={styles.servingsRow}>
                         <Text style={[styles.servingsLabel, { color: colors.textSecondary }]}>{t('servings')}</Text>

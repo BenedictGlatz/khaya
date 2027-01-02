@@ -12,5 +12,8 @@ export { hearingModel } from './models';
 export { transcribe } from './provider';
 export { CENT, countTurn, formatDollars, isBelowCent, noteLimitTold, spendingOn, stepLimit } from './spending';
 export { pickPhoto } from './photo';
+export { costOf } from './cost';
+export { NO_PICTURE_RUN, onPictureRunChange, pictureRun, startPictureRun, stopPictureRun } from './pictureRun';
+export type { PictureRun } from './pictureRun';
 export { recordSpeech } from './recorder';
 export type { Recording } from './recorder';

@@ -6,6 +6,7 @@ import type { AiModelUse } from '@core/ai';
 import { AI_PROVIDERS } from '@core/storage';
 import { confirmAlert } from '@core/utils/confirmAlert';
 import AiModelSheet from '@features/settings/AiModelSheet';
+import DishPictureRun from '@features/settings/DishPictureRun';
 import AiSpending from '@features/settings/AiSpending';
 import SettingToggleRow from '@features/settings/SettingToggleRow';
 import SettingsRow from '@features/settings/SettingsRow';
@@ -176,6 +177,7 @@ const AiSettings = (): ReactElement => {
                         </Card>
                         <Text style={[styles.note, styles.costs]}>{t('costs')}</Text>
                     </View>
+                    <DishPictureRun access={access} />
                     <AiSpending isUnpriced={models?.find(({ id }) => id === access.chatModel)?.price === null} />
                     <Card style={settingsPageStyles.rowsCard}>
                         <SettingsRow icon={<TrashIcon color={colors.errorText} size={22} />} title={t('remove')} onPress={handleRemove} danger testID="ai-remove" />

@@ -98,6 +98,8 @@ That is about 0.2 cents for a chat request, with close to 12,000 tokens going in
 
 `runTurn` works out what a turn cost from the listed prices, with the lower price for cached input where the provider lists one (`input_cache_read`) and says how much came from the cache (`cached_tokens`). Without these, cached input counts in full and the sum comes out a little high.
 
+Dish pictures (#615) count in the same sum. The user starts them in a dish's editor or, for all dishes without one, in Settings → AI chat, where the app says beforehand what it will cost about. Each is a request of its own to the model for pictures, with the house style, the palette and four examples, and without any tools or conversation (`dishPicture.ts`). The app checks the SVG by the rules Claude's tool uses and has it mended up to twice. Every picture waits at the top of Dishes for a yes. The run goes on while the user walks through the app, and ends when it is closed (`pictureRun.ts`).
+
 The turns are added up for each calendar month (`spending.ts`), also those that failed or were cancelled half-way. Settings → AI chat shows the month's amount and a limit the user can set, off at first. After the first answer over the limit the chameleon says so, once a month; nothing is blocked. Like the key, the sum and the limit stay on this device (`@app_ai_spending`), so another device counts its own.
 
 Not in the sum: Whisper and the test of a key (together far below a cent), a request that was cancelled before its answer came, since nobody tells its tokens, and every turn with a model for which the provider lists no price. In that last case the settings say so.

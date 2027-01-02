@@ -5,13 +5,13 @@ export default defineTranslations('DishPictureField', {
     en: {
         picture: 'Picture of the dish, tap to remove it',
         removeTitle: 'Remove picture?',
-        removeMessage: 'The dish shows its placeholder again. Claude can draw a new picture at any time.',
+        removeMessage: 'The dish shows its placeholder again. A new picture can be drawn at any time.',
         remove: 'Remove',
     },
     de: {
         picture: 'Bild des Gerichts, tippen zum Entfernen',
         removeTitle: 'Bild entfernen?',
-        removeMessage: 'Das Gericht zeigt dann wieder seinen Platzhalter. Claude kann jederzeit ein neues Bild zeichnen.',
+        removeMessage: 'Das Gericht zeigt dann wieder seinen Platzhalter. Ein neues Bild kannst du jederzeit zeichnen lassen.',
         remove: 'Entfernen',
     },
 });
