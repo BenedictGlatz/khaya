@@ -63,6 +63,43 @@ export const datePlannedPhases = (planned: readonly PlannedPhase[], currentEnd: 
     });
 };
 
+/** A phase as the weight chart marks it: the current one or a planned one. */
+export interface PhaseSpan {
+    phase: GoalPhase;
+    /** Its first day, or null when none is stored. */
+    start: ISODate | null;
+    /** Its last day, or null for a phase that is over with nothing planned after it: it goes on. */
+    end: ISODate | null;
+}
+
+/** What {@link phaseSpans} works from. */
+export interface PhaseSpansInput {
+    phase: GoalPhase;
+    /** The stored first day of the current phase, or null. */
+    start: Date | null;
+    /** The last day of the current phase. */
+    end: Date;
+    planned: readonly DatedPhase[];
+    today: Date;
+}
+
+/**
+ * The current phase and the planned ones with their days, without a gap. A phase that ran past its
+ * end goes on until the next one starts, which is today at the earliest, as in the forecast.
+ * @param input - The current phase, the plan and today
+ * @returns The phases, the current one first
+ */
+export const phaseSpans = ({ phase, start, end, planned, today }: PhaseSpansInput): PhaseSpan[] => {
+    const next = planned[0];
+    const isOver = toLocalISODate(end) < toLocalISODate(today);
+    let currentEnd: ISODate | null = toLocalISODate(end);
+    if (isOver) currentEnd = next ? toLocalISODate(addDays(next.start, -1)) : null;
+    return [
+        { phase, start: start ? toLocalISODate(start) : null, end: currentEnd },
+        ...planned.map(entry => ({ phase: entry.phase, start: toLocalISODate(entry.start), end: toLocalISODate(entry.end) })),
+    ];
+};
+
 /** What starting a planned phase changes in the profile settings. */
 export interface StartedPhase {
     /** Its first and last day. */

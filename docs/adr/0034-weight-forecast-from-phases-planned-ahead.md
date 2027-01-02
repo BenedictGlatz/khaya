@@ -1,6 +1,6 @@
 # 0034. The weight forecast follows phases planned ahead
 
-- **Status:** Accepted
+- **Status:** Accepted; where the phases are planned and how the chart marks them, see [ADR 0091](0091-one-card-for-the-goal-phase-and-the-weight.md)
 - **Date:** 2026-12-22
 
 ## Context

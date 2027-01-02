@@ -2,7 +2,7 @@
 // without the storage layer.
 
 /** A card Start can show (#257). */
-export type HomeCardKey = 'phase' | 'today' | 'weight' | 'water' | 'sauna' | 'stress' | 'caffeine' | 'activity' | 'training' | 'steps' | 'sleep' | 'heart' | 'contacts' | 'sunscreen' | 'alcohol' | 'smoking' | 'tree';
+export type HomeCardKey = 'phase' | 'today' | 'water' | 'sauna' | 'stress' | 'caffeine' | 'activity' | 'training' | 'steps' | 'sleep' | 'heart' | 'contacts' | 'sunscreen' | 'alcohol' | 'smoking' | 'tree';
 
 /** Which cards Start shows, and in which order. */
 export interface HomeCards {
@@ -21,7 +21,7 @@ export const MAIN_HOME_CARDS: readonly HomeCardKey[] = ['tree', 'phase', 'today'
 
 /**
  * The cards with a choice between active and passive (#565). The rest, but for {@link MAIN_HOME_CARDS}, have nothing
- * to tick off: the activity follows the profile, and the weight, the heart and the caffeine only show something.
+ * to tick off: the activity follows the profile, and the heart and the caffeine only show something.
  */
 export const TRACKING_CHOICE_CARDS: readonly HomeCardKey[] = ['water', 'sauna', 'stress', 'steps', 'sleep', 'contacts', 'sunscreen', 'alcohol', 'smoking'];
 
@@ -47,14 +47,17 @@ export interface EarlierCardSettings {
     waterOnlyShown?: boolean;
 }
 
-/** The cards that also come as a small tile. The goal phase does not: its branch is the card. */
-export const COMPACTABLE_HOME_CARDS: readonly HomeCardKey[] = ['tree', 'today', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'training', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'];
+/** The cards that also come as a small tile. The goal phase does not: its curve is the card. */
+export const COMPACTABLE_HOME_CARDS: readonly HomeCardKey[] = ['tree', 'today', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'training', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'];
 
 /** Every card there is, in the order Start shows them at first. */
-export const HOME_CARD_KEYS: readonly HomeCardKey[] = ['tree', 'phase', 'today', 'training', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'];
+export const HOME_CARD_KEYS: readonly HomeCardKey[] = ['tree', 'phase', 'today', 'training', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'];
 
 /** Start's cards at first: all but the optional water, sauna (#433), stress (#317), caffeine (#332), activity (#401), steps (#542), sleep (#530), heart (#556), contacts, sunscreen (#557), alcohol and smoking (#568) cards. */
 export const DEFAULT_HOME_CARDS: Readonly<HomeCards> = { order: [...HOME_CARD_KEYS], hidden: ['water', 'sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'], compact: ['training'], active: [] };
+
+// The weight had a card of its own until it moved into that of the goal phase (#611, ADR 0091).
+const FORMER_WEIGHT_CARD = 'weight';
 
 const isHomeCardKey = (value: unknown): value is HomeCardKey =>
     typeof value === 'string' && (HOME_CARD_KEYS as readonly string[]).includes(value);
@@ -79,13 +82,19 @@ export const homeCardGroup = (cards: Readonly<Pick<HomeCards, 'active'>>, card: 
     return cards.active.includes(card) ? 'active' : 'passive';
 };
 
+// Whoever kept the weight on Start without the goal phase still finds it there: the card of both comes back. A setting stored
+// since then no longer names the weight, so the card can be switched off for good.
+const isPhaseNeededForWeight = (order: unknown, hidden: unknown): boolean =>
+    Array.isArray(order) && order.includes(FORMER_WEIGHT_CARD) && !(Array.isArray(hidden) && hidden.includes(FORMER_WEIGHT_CARD));
+
 // Group after group, each in the order the user gave it.
 const sortedByGroup = (order: readonly HomeCardKey[], active: readonly HomeCardKey[]): HomeCardKey[] =>
     HOME_CARD_GROUPS.flatMap((group): HomeCardKey[] => order.filter(key => homeCardGroup({ active: [...active] }, key) === group));
 
 /**
  * Makes a stored card setting safe to use: unknown cards dropped, each card once, the groups one after the other, and cards
- * added since it was saved placed at the end of theirs (the tree at the top), switched off if they are off at first.
+ * added since it was saved placed at the end of theirs (the tree at the top), switched off if they are off at first. The former
+ * card of the weight is dropped; whoever showed it gets the goal phase, which holds the weight now.
  * @param stored - Whatever was stored, possibly nothing or from an older version
  * @param earlier - What older settings say; whoever had sauna days on the water card gets the sauna card right after it, shown the same way
  * @returns A complete card setting
@@ -98,7 +107,8 @@ export const normalizeHomeCards = (stored: unknown, earlier: EarlierCardSettings
     for (const key of Array.isArray(order) ? order : []) {
         if (isHomeCardKey(key) && !knownOrder.includes(key)) knownOrder.push(key);
     }
-    const knownHidden = (Array.isArray(hidden) ? hidden : []).filter(isHomeCardKey);
+    const showsPhase = isPhaseNeededForWeight(order, hidden);
+    const knownHidden = (Array.isArray(hidden) ? hidden : []).filter(isHomeCardKey).filter(key => key !== 'phase' || !showsPhase);
     const compactKeys: unknown[] = Array.isArray(compact) ? [...compact] : [];
     if (earlier.hadSaunaDays && !knownOrder.includes('sauna') && knownOrder.includes('water') && !knownHidden.includes('water')) {
         knownOrder.splice(knownOrder.indexOf('water') + 1, 0, 'sauna');

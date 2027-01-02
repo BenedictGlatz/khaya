@@ -7,7 +7,7 @@ test('a typed night counts before the one from Apple Health, until it is removed
         ? { user: 'me@example.org', records: [], cursor: 0, more: false } : { user: 'me@example.org', rejected: [] } }));
     await page.route('**/api/imported-sleep', route => route.fulfill({ json: { nights: [{ date, asleep: '23:10', awake: '06:50', minutes: 431 }] } }));
     await openApp(page, { storage: {
-        '@fit_fuel_setting_home_cards': { order: ['sleep', 'today', 'phase', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'training', 'steps'], hidden: [] },
+        '@fit_fuel_setting_home_cards': { order: ['sleep', 'today', 'phase', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'training', 'steps'], hidden: [] },
     } });
     const duration = page.getByTestId('sleep-duration');
     await expect(duration).toHaveText('7 h 11 min');

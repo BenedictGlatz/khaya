@@ -7,7 +7,7 @@ import { calculateTargetCalories, normalizeProfileSettings } from './calculation
 import type { GoalPhase } from './calculations';
 import type { AverageDay } from './activityWeek';
 import { profileTdee } from './dailyTargets';
-import { KCAL_PER_KG, normalizeSmartTracker, rateKgPerWeek } from './smartTracker';
+import { kgPerWeekFor, normalizeSmartTracker, rateKgPerWeek } from './smartTracker';
 import { countRefeedDays } from './refeed';
 import type { DatedPhase } from './plannedPhases';
 import { MINIMUM_TARGET_CALORIES } from '@core/constants';
@@ -35,7 +35,7 @@ export const phasePaces = (profile: UserProfile | null, weight: number | null, b
     const settings = normalizeProfileSettings(profile?.settings);
     const tracker = normalizeSmartTracker(settings.smartTracker);
     const tdee = profileTdee(profile, weight, bodyFat, average);
-    const kgPerWeekAt = (calories: number): number => ((calories - tdee) * DAYS_PER_WEEK) / KCAL_PER_KG;
+    const kgPerWeekAt = (calories: number): number => kgPerWeekFor(calories - tdee);
 
     return (phase, weightKg) => {
         if (tracker.mode === 'off') {

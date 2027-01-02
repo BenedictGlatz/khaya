@@ -41,7 +41,7 @@ export default defineTranslations('toolText', {
         ask_delete_training_plan: 'Trainingsplan löschen?', ask_update_planning_notes: 'Planungsnotizen ersetzen?', ask_delete_day_entry: 'Eintrag löschen?',
         ask_other: 'Das ändern?',
         glasses_one: '{{count}} Glas', glasses_other: '{{count}} Gläser', minutes: '{{count}} min', ofFive: '{{count}} von 5', cycling: '{{count}} min Rad', done: 'ja', notDone: 'nein', smoked: 'geraucht', smokeFree: 'rauchfrei',
-        none: 'keiner', bulk: 'Aufbau', cut: 'Cut', maintenance: 'Erhaltung', normal: 'Normaler Tag', training: 'Trainingstag', rest: 'Ruhetag',
+        none: 'keiner', bulk: 'Bulk', cut: 'Cut', maintenance: 'Erhaltung', normal: 'Normaler Tag', training: 'Trainingstag', rest: 'Ruhetag',
         espresso: 'Espresso', coffee: 'Kaffee', blackTea: 'Schwarzer Tee', energyDrink: 'Energydrink', preWorkout: 'Pre-Workout', capsule: 'Koffeinkapsel',
         beerSmall: 'Kleines Bier', beerLarge: 'Großes Bier', wine: 'Wein', spirits: 'Schnaps',
         caffeine: 'Koffein', sauna: 'Sauna', stress: 'Stress', sleep: 'Schlaf', activity: 'Aktivität', alcohol: 'Alkohol', smoking: 'Rauchen',

@@ -13,7 +13,7 @@ const Page = ({ openCard }: { openCard?: HomeCardKey }): ReactElement => {
     return <ThemeProvider><HomeCardsSettings openCard={openCard} onOverlay={setOverlay} />{overlay}</ThemeProvider>;
 };
 const CARDS = {
-    order: ['phase', 'today', 'steps', 'weight', 'water', 'sauna'] as HomeCardKey[], hidden: ['water', 'sauna'] as HomeCardKey[], compact: ['steps'] as HomeCardKey[],
+    order: ['phase', 'today', 'steps', 'heart', 'water', 'sauna'] as HomeCardKey[], hidden: ['water', 'sauna'] as HomeCardKey[], compact: ['steps'] as HomeCardKey[],
     active: ['steps'] as HomeCardKey[],
 };
 const renderPage = async (openCard?: HomeCardKey) => {
@@ -48,8 +48,8 @@ describe('HomeCardsSettings', () => {
         const { getByTestId } = await renderPage();
         fireEvent.press(getByTestId('home-card-compact-water'));
         expect(saved()).toMatchObject({ hidden: ['sauna'], compact: ['steps', 'water'] });
-        fireEvent.press(getByTestId('home-card-off-weight'));
-        expect(saved()?.hidden).toEqual(['sauna', 'weight']);
+        fireEvent.press(getByTestId('home-card-off-heart'));
+        expect(saved()?.hidden).toEqual(['sauna', 'heart']);
         fireEvent.press(getByTestId('home-card-full-steps'));
         expect(saved()?.compact).toEqual(['water']);
     });
@@ -58,7 +58,7 @@ describe('HomeCardsSettings', () => {
         const { getByTestId, queryByTestId } = await renderPage();
         fireEvent.press(getByTestId('home-card-open-sauna'));
         fireEvent.press(getByTestId('home-card-switch-group'));
-        expect(saved()).toEqual({ order: ['phase', 'today', 'steps', 'sauna', 'weight', 'water'], hidden: ['water'], compact: ['steps', 'sauna'], active: ['steps', 'sauna'] });
+        expect(saved()).toEqual({ order: ['phase', 'today', 'steps', 'sauna', 'heart', 'water'], hidden: ['water'], compact: ['steps', 'sauna'], active: ['steps', 'sauna'] });
         expect(getByTestId('home-card-switched')).toHaveTextContent('HomeCardsSettings:nowActive');
         expect(queryByTestId('home-card-off-sauna')).toBeNull();
         fireEvent.press(getByTestId('home-card-switch-group'));
@@ -77,7 +77,7 @@ describe('HomeCardsSettings', () => {
     it('moves a card within its group only', async () => {
         const { getByTestId } = await renderPage('today');
         fireEvent.press(getByTestId('home-card-up'));
-        expect(saved()?.order).toEqual(['today', 'phase', 'steps', 'weight', 'water', 'sauna']);
+        expect(saved()?.order).toEqual(['today', 'phase', 'steps', 'heart', 'water', 'sauna']);
         fireEvent.press(getByTestId('home-card-down'));
         expect(saved()?.order).toEqual(CARDS.order);
         expect(getByTestId('home-card-down')).toBeDisabled();
@@ -87,7 +87,7 @@ describe('HomeCardsSettings', () => {
         const { getByTestId } = await renderPage();
         const act = (card: string, actionName: string) => fireEvent(getByTestId(`home-card-open-${card}`), 'accessibilityAction', { nativeEvent: { actionName } });
         act('today', 'moveUp');
-        expect(saved()?.order).toEqual(['today', 'phase', 'steps', 'weight', 'water', 'sauna']);
+        expect(saved()?.order).toEqual(['today', 'phase', 'steps', 'heart', 'water', 'sauna']);
         act('steps', 'switchGroup');
         expect(saved()?.active).toEqual([]);
     });

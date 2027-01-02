@@ -1,5 +1,5 @@
-export { CHAMELEON_SCENE_SIZE, CHAMELEON_SCENES, CHAMELEON_ON_BRANCH, CHAMELEON_FRONT, CHAMELEON_FRONT_VIEW } from './chameleonArt';
-export type { ChameleonTone, ChameleonShape, ChameleonFigure, ChameleonBranchFigure } from './chameleonArt';
+export { CHAMELEON_SCENE_SIZE, CHAMELEON_SCENES, CHAMELEON_FRONT, CHAMELEON_FRONT_VIEW } from './chameleonArt';
+export type { ChameleonTone, ChameleonShape, ChameleonFigure } from './chameleonArt';
 export { chameleonTones } from './chameleonTones';
 export { pathPoints } from './chameleonPath';
 export type { PathPoint } from './chameleonPath';

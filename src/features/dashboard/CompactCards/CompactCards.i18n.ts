@@ -4,7 +4,6 @@ import { defineTranslations } from '@i18n/defineTranslations';
 export default defineTranslations('CompactCards', {
     en: {
         today: 'Today',
-        weight: 'Weight',
         water: 'Water',
         stress: 'Stress',
         caloriesOf: 'of {{target}} kcal',
@@ -13,9 +12,6 @@ export default defineTranslations('CompactCards', {
         drunk: 'Drank enough today',
         reached: 'Goal reached!',
         drink: 'Drink a glass, {{ml}} ml',
-        noWeight: '--',
-        change: '{{kg}} kg',
-        noChange: 'Unchanged',
         sauna: 'Sauna',
         noSauna: '--',
         saunaToday: 'In the sauna today',
@@ -36,7 +32,6 @@ export default defineTranslations('CompactCards', {
     },
     de: {
         today: 'Heute',
-        weight: 'Gewicht',
         water: 'Wasser',
         stress: 'Stress',
         caloriesOf: 'von {{target}} kcal',
@@ -45,9 +40,6 @@ export default defineTranslations('CompactCards', {
         drunk: 'Heute genug getrunken',
         reached: 'Ziel erreicht!',
         drink: 'Ein Glas trinken, {{ml}} ml',
-        noWeight: '--',
-        change: '{{kg}} kg',
-        noChange: 'Unverändert',
         sauna: 'Sauna',
         noSauna: '--',
         saunaToday: 'Heute in der Sauna',

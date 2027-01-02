@@ -101,12 +101,13 @@ test('a long press selects no text, while text fields still do', async ({ page }
     expect(await userSelect('[data-testid="screen-ingredients"] input')).toBe('text');
 });
 
-test('a swipe that starts on the chameleon still turns to the next tab (#364)', async ({ page }) => {
-    await openApp(page);
-    const chameleon = page.getByTestId('phase-chameleon');
-    await chameleon.scrollIntoViewIfNeeded();
+test('a swipe that starts on the weight chart still turns to the next tab (#364)', async ({ page }) => {
+    await openApp(page, { weighInsByDayOffset: { [-3]: { weight: 80 }, [-1]: { weight: 79.8 } } });
+    const chart = page.getByTestId('weight-chart');
+    await chart.scrollIntoViewIfNeeded();
+    await settled(chart);
     const width = page.viewportSize()?.width ?? 390;
-    await swipe(page, chameleon, width * 0.6);
+    await swipe(page, chart, width * 0.6);
     await expect(page.getByTestId('screen-diet')).toBeInViewport({ ratio: 0.9 });
 });
 

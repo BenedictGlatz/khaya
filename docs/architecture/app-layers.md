@@ -29,7 +29,7 @@ flowchart TB
     nav -- "profile with name exists" --> dashboard["DashboardScreen"]
     nav -- "otherwise" --> welcome["WelcomeScreen"]
     nav --> others["Training, Diet, Dishes, Pantry,<br/>Settings, WeightLog, Workout, Exercises,<br/>WeeklySets, TrainingCalendar, Shopping, ProfileSetup, CardSetup, Tree, Points"]
-    providers --> lick["LickHost, over pages and bar<br/>empty until the chameleon licks the screen"]
+    providers --> lick["LickHost, over pages and bar<br/>empty until a chameleon licks the screen; none does now (#621)"]
     providers --> done["WorkoutDoneHost, over pages and bar<br/>empty until the last set of a workout is ticked off"]
     providers --> alerts["AlertHost, over everything<br/>questions and messages"]
 ```

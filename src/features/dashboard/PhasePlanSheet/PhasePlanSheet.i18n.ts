@@ -1,0 +1,41 @@
+import { defineTranslations } from '@i18n/defineTranslations';
+
+/** Texts of the sheet that plans the phases after the current one. */
+export default defineTranslations('PhasePlanSheet', {
+    en: {
+        title: 'Plan phases',
+        runsUntil: 'runs until {{date}}',
+        runsFromTo: '{{start}} to {{end}}',
+        overSince: 'ended on {{date}}',
+        changeEnd: 'Change end',
+        until: 'until {{date}}',
+        untilWithWeight: 'until {{date}} · about {{weight}} kg',
+        weeks: 'wk',
+        less: '{{phase}}: a week less',
+        more: '{{phase}}: a week more',
+        earlier: 'Move {{phase}} up',
+        later: 'Move {{phase}} down',
+        remove: 'Remove {{phase}} from the plan',
+        append: 'Add a phase',
+        add: 'Adds it at the end, for {{weeks}} weeks',
+        done: 'Done',
+    },
+    de: {
+        title: 'Phasen planen',
+        runsUntil: 'läuft bis {{date}}',
+        runsFromTo: '{{start}} bis {{end}}',
+        overSince: 'endete am {{date}}',
+        changeEnd: 'Ende ändern',
+        until: 'bis {{date}}',
+        untilWithWeight: 'bis {{date}} · etwa {{weight}} kg',
+        weeks: 'Wo.',
+        less: '{{phase}}: eine Woche weniger',
+        more: '{{phase}}: eine Woche mehr',
+        earlier: '{{phase}} nach oben',
+        later: '{{phase}} nach unten',
+        remove: '{{phase}} aus dem Plan entfernen',
+        append: 'Phase anhängen',
+        add: 'Kommt ans Ende, für {{weeks}} Wochen',
+        done: 'Fertig',
+    },
+});

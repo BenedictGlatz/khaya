@@ -17,7 +17,6 @@ import Stepper from '@shared/Stepper';
 import { ChameleonAvatar } from '@shared/Chameleon';
 import PhaseCard from '@features/settings/PhaseCard';
 import CaloriePreview from '@features/settings/CaloriePreview';
-import PlannedPhasesSection from '@features/settings/PlannedPhasesSection';
 import RefeedSection from '@features/settings/RefeedSection';
 import SmartTrackerSection from '@features/settings/SmartTrackerSection';
 import { resolveRangeLimiter, sliderPercent, stepPhasePercent, stepRangeLimiter } from '@features/settings/phaseSettings';
@@ -128,8 +127,6 @@ const GoalSettings = ({ settings, profile, onEditProfile }: GoalSettingsProps): 
             ) : null}
 
             <SmartTrackerSection settings={settings} />
-
-            <PlannedPhasesSection planned={settings.plannedPhases} phaseEnd={settings.phaseEnd} onChange={settings.setPlannedPhases} />
 
             <RefeedSection isOn={settings.refeedOn} onChange={settings.setRefeedOn} />
 

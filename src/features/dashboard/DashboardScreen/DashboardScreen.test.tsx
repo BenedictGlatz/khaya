@@ -28,7 +28,7 @@ describe('DashboardScreen', () => {
         syncStands('unsupported');
         jest.mocked(loadUserProfile).mockResolvedValue(null);
         jest.mocked(getLatestWeight).mockResolvedValue(null);
-        jest.mocked(loadHomeCards).mockResolvedValue({ order: ['phase', 'today', 'weight', 'water'], hidden: ['water'], active: ['water', 'sauna', 'steps', 'sleep'] });
+        jest.mocked(loadHomeCards).mockResolvedValue({ order: ['phase', 'today', 'water'], hidden: ['water'], active: ['water', 'sauna', 'steps', 'sleep'] });
     });
 
     it('greets for the time of day and names no one before setup', async () => {
@@ -76,7 +76,7 @@ describe('DashboardScreen', () => {
         expect(hidden.queryByTestId('water-card')).toBeNull();
         hidden.unmount();
 
-        jest.mocked(loadHomeCards).mockResolvedValue({ order: ['water', 'today', 'phase', 'weight'], hidden: ['weight'], active: ['water', 'sauna', 'steps', 'sleep'] });
+        jest.mocked(loadHomeCards).mockResolvedValue({ order: ['water', 'today', 'phase'], hidden: ['phase'], active: ['water', 'sauna', 'steps', 'sleep'] });
         const { findByTestId, getByTestId } = renderScreen();
         await findByTestId('water-card');
         fireEvent.press(getByTestId('water-add'));
@@ -86,11 +86,11 @@ describe('DashboardScreen', () => {
     });
 
     it('shows every card, large or as tiles, each in its piece for the black hole', async () => {
-        const order = ['phase', 'today', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep'] as const;
+        const order = ['phase', 'today', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep'] as const;
         jest.mocked(loadHomeCards).mockResolvedValue({ order: [...order], hidden: [], active: ['water', 'sauna', 'steps', 'sleep'] });
         const large = renderScreen();
         await large.findByTestId('water-card');
-        for (const id of ['phase-selector', 'today-to-planner', 'weight-adjust', 'sauna-card', 'stress-card', 'caffeine-card', 'activity-card', 'steps-card', 'sleep-card']) {
+        for (const id of ['phase-selector', 'today-to-planner', 'weight-log-open', 'sauna-card', 'stress-card', 'caffeine-card', 'activity-card', 'steps-card', 'sleep-card']) {
             expect(large.getByTestId(id)).toBeTruthy();
         }
         large.unmount();
@@ -134,7 +134,7 @@ describe('DashboardScreen', () => {
     });
 
     it('shows the stress card when it is on, and rates today and the week (#317)', async () => {
-        jest.mocked(loadHomeCards).mockResolvedValue({ order: ['stress', 'today', 'phase', 'weight', 'water'], hidden: ['water'], active: ['water', 'sauna', 'steps', 'sleep'] });
+        jest.mocked(loadHomeCards).mockResolvedValue({ order: ['stress', 'today', 'phase', 'water'], hidden: ['water'], active: ['water', 'sauna', 'steps', 'sleep'] });
         const { findByTestId, getByTestId } = renderScreen();
         await findByTestId('stress-card');
         fireEvent.press(getByTestId('stress-today-3'));
@@ -146,7 +146,7 @@ describe('DashboardScreen', () => {
     });
 
     it('shows the caffeine card when it is on, and logs a drink (#332)', async () => {
-        jest.mocked(loadHomeCards).mockResolvedValue({ order: ['caffeine', 'phase', 'today', 'weight', 'water', 'stress'], hidden: ['water', 'stress'], active: ['water', 'sauna', 'steps', 'sleep'] });
+        jest.mocked(loadHomeCards).mockResolvedValue({ order: ['caffeine', 'phase', 'today', 'water', 'stress'], hidden: ['water', 'stress'], active: ['water', 'sauna', 'steps', 'sleep'] });
         const { findByTestId, getByTestId } = renderScreen();
         await findByTestId('caffeine-card');
         fireEvent.press(getByTestId('caffeine-add'));

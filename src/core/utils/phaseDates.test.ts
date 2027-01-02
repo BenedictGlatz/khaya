@@ -1,5 +1,5 @@
 import { toLocalISODate } from '@core/utils/dates';
-import { defaultPhaseRange, phaseDay, readStoredDate, isPhaseRunning } from './phaseDates';
+import { defaultPhaseRange, phaseDay, phaseRemainder, readStoredDate, isPhaseRunning } from './phaseDates';
 
 describe('defaultPhaseRange', () => {
     it('starts today and runs twelve weeks', () => {
@@ -59,3 +59,18 @@ describe('isPhaseRunning', () => {
     });
 });
 
+
+describe('phaseRemainder', () => {
+    const phase = { start: new Date(2026, 1, 1, 8), end: new Date(2026, 1, 10, 8) };
+
+    it('counts the days after today, whatever the time of day', () => {
+        expect(phaseRemainder(phase, new Date(2026, 1, 1, 23))).toEqual({ kind: 'running', daysLeft: 9 });
+        expect(phaseRemainder(phase, new Date(2026, 1, 9, 1))).toEqual({ kind: 'running', daysLeft: 1 });
+    });
+
+    it('knows the days before it, its last one and those after it', () => {
+        expect(phaseRemainder(phase, new Date(2026, 0, 31))).toEqual({ kind: 'notStarted' });
+        expect(phaseRemainder(phase, new Date(2026, 1, 10, 22))).toEqual({ kind: 'lastDay' });
+        expect(phaseRemainder(phase, new Date(2026, 1, 13))).toEqual({ kind: 'over', daysOver: 3 });
+    });
+});
