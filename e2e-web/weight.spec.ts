@@ -80,10 +80,8 @@ test('plans the next phases on Start and draws them (#333, #611)', async ({ page
     const forecast = page.getByTestId('weight-forecast');
     await expect(forecast).toHaveText(/^On \d\d\.\d\d\. about/);
 
-    // By the phase's name and on from there (#635); the next test takes the link at the top.
+    // By the phase's name (#637); the next test takes the link at the top.
     await page.getByTestId('phase-selector').click();
-    await settled(page.getByTestId('phase-sheet'));
-    await page.getByTestId('phase-sheet-plan').click();
     const sheet = page.getByTestId('phase-plan-sheet');
     await settled(sheet);
     for (const phase of ['cut', 'bulk']) {
@@ -122,6 +120,32 @@ test('plans the next phases on Start and draws them (#333, #611)', async ({ page
     await expect(forecast).toHaveText(/^After the cut about \d+ kg$/);
     await expect(page.getByTestId('weight-phase-line')).toHaveCount(1);
     await expect(page.getByTestId('weight-plan')).toHaveCount(1);
+});
+
+test('the next planned phase starts by itself, and the running one ends today at the earliest (#637)', async ({ page }) => {
+    const inDays = (days: number): string => new Date(Date.now() + days * 86_400_000).toISOString();
+    const settings = { goalPhase: 'maintenance', phaseStartDate: inDays(-14), phaseEndDate: inDays(-1), plannedPhases: [{ phase: 'cut', weeks: 12 }] };
+    const profile = { name: 'Tester', weight: 95, height: 188, gender: 'M', birthday: '1990-01-01', settings };
+    await openApp(page, { weighInsByDayOffset: { [-3]: { weight: 95, source: 'manual' }, [-1]: { weight: 95, source: 'manual' } }, storage: { '@fit_fuel_user_profile': profile } });
+    await expect(page.getByTestId('phase-selector')).toContainText('Cut');
+    await expect(page.getByTestId('phase-day')).toHaveText('83 days left');
+
+    await page.getByTestId('phase-selector').click();
+    const sheet = page.getByTestId('phase-plan-sheet');
+    const goal = page.getByTestId('phase-goal-sheet');
+    await settled(sheet);
+    await sheet.getByTestId('planned-append').click();
+    await sheet.getByTestId('planned-add-bulk').click();
+    await sheet.getByTestId('phase-plan-running').click();
+    await settled(goal);
+    await goal.getByTestId('phase-goal-end').click();
+    // The wheels begin with today.
+    await expect(page.getByTestId('date-picker-confirm')).toBeVisible();
+    await expect(page.getByRole('button', { name: String(new Date().getFullYear() - 1), exact: true })).toHaveCount(0);
+    await page.getByTestId('date-picker-confirm').click();
+    await settled(sheet);
+    await sheet.getByTestId('phase-plan-done').click();
+    await expect(page.getByTestId('phase-selector')).toContainText('Cut');
 });
 
 test('a phase has a goal weight and calories of its own, and the daily target follows (#611)', async ({ page }) => {

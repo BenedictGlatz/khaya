@@ -1,5 +1,5 @@
 import { toLocalISODate } from '@core/utils/dates';
-import { birthdayYears, pickerYears, setDatePart } from './datePickerParts';
+import { birthdayYears, pickerYears, setDatePart, notBefore } from './datePickerParts';
 
 describe('setDatePart', () => {
     it('keeps the day inside a shorter month', () => {
@@ -37,5 +37,15 @@ describe('pickerYears', () => {
 describe('birthdayYears', () => {
     it('runs from this year back over the span, newest first', () => {
         expect(birthdayYears(new Date(2026, 5, 1), 3)).toEqual([2026, 2025, 2024, 2023]);
+    });
+});
+
+describe('notBefore', () => {
+    it('turns an earlier date to the first one allowed', () => {
+        const earliest = new Date(2027, 0, 2, 18);
+        expect(notBefore(new Date(2027, 0, 1), earliest)).toBe(earliest);
+        const sameDay = new Date(2027, 0, 2, 8);
+        expect(notBefore(sameDay, earliest)).toBe(sameDay);
+        expect(notBefore(new Date(2020, 0, 1), undefined).getFullYear()).toBe(2020);
     });
 });

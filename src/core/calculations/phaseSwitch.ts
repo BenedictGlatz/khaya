@@ -6,11 +6,13 @@ import { normalizeGoalPhase } from './calculations';
 import type { GoalPhase, RawProfileSettings } from './calculations';
 import { goalSetToday, runningPhaseGoal } from './ownGoal';
 import type { PhaseGoal, RunningPhaseGoal } from './ownGoal';
-import { startPlannedPhase } from './plannedPhases';
+import { normalizePlannedPhases } from './plannedPhases';
 import type { PlannedPhase } from './plannedPhases';
 import { normalizeSmartTracker, resetTrackerChange } from './smartTracker';
 import type { SmartTrackerSettings } from './smartTracker';
 import type { ISODate } from '@core/storage/types';
+import { DAYS_PER_WEEK } from '@core/constants';
+import { addDays, toLocalISODate } from '@core/utils/dates';
 
 /** The settings a switch or a new goal changes; what stays as it is, is left out. */
 export interface PhaseSettingsChange {
@@ -36,6 +38,31 @@ const goalChange = (settings: RawProfileSettings | null | undefined, goal: Runni
 const trackerReset = (settings: RawProfileSettings | null | undefined): PhaseSettingsChange =>
     (settings?.smartTracker === undefined ? {} : { smartTracker: resetTrackerChange(normalizeSmartTracker(settings.smartTracker)) });
 
+// What goes with the phase before: the smart target's change, and the refeed days, which expire with their cut (#446).
+const leftBehind = (settings: RawProfileSettings | null | undefined): PhaseSettingsChange =>
+    ({ ...trackerReset(settings), ...(settings?.refeedDays === undefined ? {} : { refeedDays: [] }) });
+
+/**
+ * A planned phase starting on a day, for its weeks and with its goal, in place of the one before.
+ * @param settings - The stored profile settings
+ * @param planned - The phase
+ * @param rest - The plan without it
+ * @param start - Its first day
+ * @param weight - The weight it starts at, in kg, or null when unknown
+ * @returns What to store, and its first and last day
+ */
+export const phaseStarted = (
+    settings: RawProfileSettings | null | undefined, planned: PlannedPhase, rest: PlannedPhase[], start: Date, weight: number | null,
+): { changes: PhaseSettingsChange; dates: { start: ISODate; end: ISODate } } => ({
+    changes: {
+        goalPhase: planned.phase,
+        ...leftBehind(settings),
+        plannedPhases: rest,
+        ...goalChange(settings, goalSetToday(planned.phase, planned.goal ?? null, start, weight)),
+    },
+    dates: { start: toLocalISODate(start), end: toLocalISODate(addDays(start, planned.weeks * DAYS_PER_WEEK - 1)) },
+});
+
 /**
  * Switching to a phase. The one planned next starts today, with its weeks and its goal, and leaves the plan (#333). The
  * goal, the smart target's change and the refeed days of the phase before go with it.
@@ -47,18 +74,9 @@ const trackerReset = (settings: RawProfileSettings | null | undefined): PhaseSet
  */
 export const switchPhase = (settings: RawProfileSettings | null | undefined, next: GoalPhase, today: Date, weight: number | null): PhaseSwitch => {
     if (normalizeGoalPhase(settings?.goalPhase) === next) return { changes: { goalPhase: next }, dates: null };
-    const started = startPlannedPhase(settings, next, today);
-    return {
-        changes: {
-            goalPhase: next,
-            ...trackerReset(settings),
-            // Refeed days belong to their cut and expire with it (#446).
-            ...(settings?.refeedDays === undefined ? {} : { refeedDays: [] }),
-            ...(started ? { plannedPhases: started.plannedPhases } : {}),
-            ...goalChange(settings, goalSetToday(next, started?.goal ?? null, today, weight)),
-        },
-        dates: started ? { start: started.start, end: started.end } : null,
-    };
+    const [first, ...rest] = normalizePlannedPhases(settings?.plannedPhases);
+    if (first?.phase === next) return phaseStarted(settings, first, rest, today, weight);
+    return { changes: { goalPhase: next, ...leftBehind(settings), ...goalChange(settings, goalSetToday(next, null, today, weight)) }, dates: null };
 };
 
 /**

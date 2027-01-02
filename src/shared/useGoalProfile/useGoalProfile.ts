@@ -3,13 +3,13 @@ import { loadUserProfile, getLatestWeight, loadWeightHistory, saveUserProfile, l
 import type { ISODate, UserProfile } from '@core/storage/types';
 import {
     DEFAULT_GOAL_PHASE, activeRefeedDays, addRefeed, activeActivityWeek, activityHoursFor, dayTypeOn, withDayHours, withDayType, sameActivityHours, currentBodyFat, datePlannedPhases, weightPlanLine, normalizePlannedPhases, phasePaces, phaseSpans, dailyTargets, normalizeProfileSettings,
-    changePhaseGoal, phaseEndMoved, profileTdee, runningOwnPace, runningPhaseGoal, steadyWeight, switchPhase,
+    changePhaseGoal, changePlan, phaseEndMoved, profileTdee, runningOwnPace, runningPhaseGoal, steadyWeight,
 } from '@core/calculations';
-import { fromLocalISODate, toLocalISODate } from '@core/utils/dates';
+import { toLocalISODate } from '@core/utils/dates';
 import type { ActivityHours, DailyTargets, DayActivity, DayType, ForecastPoint, GoalPhase, PerPhase, PhaseGoal, PhaseSettingsChange, PhaseSpan, PlannedPhase, RefeedPlan, RunningPhaseGoal, WeighInPoint } from '@core/calculations';
 import type { RhythmDays } from '@core/training';
 import { createLogger } from '@core/logger';
-import { defaultPhaseRange, readStoredDate } from '@core/utils/phaseDates';
+import { defaultPhaseRange, phaseDateToStore, readStoredDate } from '@core/utils/phaseDates';
 import type { PhaseRange } from '@core/utils/phaseDates';
 
 const logger = createLogger('useGoalProfile');
@@ -76,8 +76,6 @@ export interface GoalProfile {
     goalBasis: GoalBasis;
     /** Gives the running phase a goal, or with null the general percentage again, and its last day. */
     setPhaseGoal: (goal: PhaseGoal | null, end: Date) => Promise<void>;
-    /** Today's calorie target, or the one a switch to another phase would bring. */
-    caloriesFor: (phase: GoalPhase) => number;
     /** The weight as planned, from the chart's first day through this phase and the planned ones (#333, #398). */
     planLine: (weighIns: readonly WeighInPoint[], chartStart: ISODate, days: number) => ForecastPoint[];
     /** The phases planned after this one (#333), in order. */
@@ -86,11 +84,9 @@ export interface GoalProfile {
     phaseSpans: PhaseSpan[];
     /** Re-reads the profile and the latest weigh-in. */
     reload: () => Promise<void>;
-    /** Switches the phase, with its planned dates if it was the next one planned (#333), and drops the smart target's change (#316); resolves once stored. */
-    setPhase: (phase: GoalPhase) => Promise<void>;
-    setPhaseStart: (date: Date) => void;
-    /** With a goal weight the calories follow the new end, so it resolves once stored. */
+    /** The running phase's last day. With a goal weight the calories follow the new end, so it resolves once stored. */
     setPhaseEnd: (date: Date) => Promise<void>;
+    /** Changes the phases to come. One whose day has come starts with the next {@link GoalProfile.reload}, so that it can be changed first. */
     setPlannedPhases: (planned: PlannedPhase[]) => void;
 }
 
@@ -160,26 +156,10 @@ export const useGoalProfile = (): GoalProfile => {
         setRange(current => ({ ...current, ...dates }));
         await storeSettings({
             ...changes,
-            ...(dates.start ? { phaseStartDate: dates.start.toISOString() } : {}),
-            ...(dates.end ? { phaseEndDate: dates.end.toISOString() } : {}),
+            ...(dates.start ? { phaseStartDate: phaseDateToStore(toLocalISODate(dates.start)) } : {}),
+            ...(dates.end ? { phaseEndDate: phaseDateToStore(toLocalISODate(dates.end)) } : {}),
         });
     };
-
-    const setPhase = async (next: GoalPhase): Promise<void> => {
-        setPhaseState(next);
-        const { changes, dates } = switchPhase(profile?.settings, next, new Date(), startWeight);
-        await storePhase(changes, dates ? { start: fromLocalISODate(dates.start), end: fromLocalISODate(dates.end) } : {});
-    };
-
-    // Another phase's target is what a switch to it today would bring, with its goal if it is the one planned next.
-    const caloriesFor = (other: GoalPhase): number => {
-        if (!profile || other === phase) return targets.calories;
-        const { changes, dates } = switchPhase(profile.settings, other, new Date(), startWeight);
-        const switched = { ...profile.settings, ...changes, phaseEndDate: dates ? fromLocalISODate(dates.end).toISOString() : profile.settings.phaseEndDate };
-        return dailyTargets({ ...profile, settings: switched }, weight, other, bodyFat, today).calories;
-    };
-
-    const setPhaseStart = (date: Date): void => { void storePhase({}, { start: date }); };
 
     // With a goal weight the calories follow the new end.
     const setPhaseEnd = (date: Date): Promise<void> => storePhase(phaseEndMoved(profile?.settings, new Date(), startWeight), { end: date });
@@ -251,15 +231,12 @@ export const useGoalProfile = (): GoalProfile => {
         refeed: describeRefeed(),
         calorieTolerance: normalizeProfileSettings(profile?.settings).rangeLimiters[phase],
         countsPlanned: profile?.settings.startCountsPlanned === true,
-        caloriesFor,
         planLine,
         plannedPhases,
         phaseSpans: phaseSpans({
             phase, start: phaseStart, end: range.end, today: new Date(), planned: datePlannedPhases(plannedPhases, range.end, new Date()),
         }),
         reload,
-        setPhase,
-        setPhaseStart,
         setPhaseEnd,
         phaseGoal: runningPhaseGoal(profile?.settings),
         setPhaseGoal,
@@ -267,6 +244,9 @@ export const useGoalProfile = (): GoalProfile => {
             tdee: profileTdee(profile, weight, bodyFat, rhythm?.average), weight: startWeight,
             phasePercents: normalizeProfileSettings(profile?.settings).phasePercents, manualOffset: profile?.kcalAdjustment ?? 0,
         },
-        setPlannedPhases: planned => { void storeSettings({ plannedPhases: planned }); },
+        setPlannedPhases: planned => {
+            const { changes, dates } = changePlan(profile?.settings, planned, range, new Date());
+            void storePhase(changes, dates);
+        },
     };
 };

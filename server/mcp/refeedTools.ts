@@ -8,10 +8,11 @@ import { MAX_SAVED_REFEED_DAYS, REFEED_DAYS_EARNED, REFEED_EARN_CUT_DAYS, REFEED
 import type { ISODate, UserProfile } from '@core/storage/types';
 import { fromLocalISODate, toLocalISODate } from '@core/utils/dates';
 import { defaultPhaseRange, readStoredDate } from '@core/utils/phaseDates';
+import { loadProfileRecord } from './profileRecord';
 import { ToolInputError, dateArgument, optionalDateArgument } from './toolInput';
 import type { ToolArguments } from './toolInput';
 import type { Tool } from './toolSchemas';
-import { DATA_KEYS, WHOLE_ENTRY, readParts, writeParts } from './userRecords';
+import { DATA_KEYS, WHOLE_ENTRY, writeParts } from './userRecords';
 import type { ToolContext } from './userRecords';
 
 // The cut's refeed plan, or null while refeed days are off or the user is in another phase.
@@ -58,9 +59,8 @@ export const setRefeedDays = async (context: ToolContext, args: ToolArguments): 
     const today = optionalDateArgument(args, 'today') ?? toLocalISODate(new Date(context.now()));
     const wholeWeek = args.wholeWeek === true;
 
-    const stored = (await readParts(context, DATA_KEYS.profile)).get(WHOLE_ENTRY);
-    if (typeof stored !== 'object' || stored === null) throw new ToolInputError('There is no profile yet. The user sets it up in the app first.');
-    const profile = stored as UserProfile;
+    const { profile } = await loadProfileRecord(context, today);
+    if (!profile) throw new ToolInputError('There is no profile yet. The user sets it up in the app first.');
     const plan = refeedPlan(profile, today);
     if (!plan) throw new ToolInputError('Refeed days only exist in a cut, once the user switched them on in Settings → Profile & goals.');
 

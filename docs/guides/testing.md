@@ -256,7 +256,7 @@ fresh install (web: clear site data; emulator: uninstall the app) so onboarding 
       planner keeps the dishes; resetting dishes keeps the ingredients).
 - [ ] Dark/light switch changes every screen.
 - [ ] Switching EN/DE changes every visible text (no raw keys like `diet.title`).
-- [ ] Changing the goal phase changes the calorie target on the dashboard.
+- [ ] A planned phase starts by itself the day after the one before ends, and the calorie target follows.
 
 **Persistence**
 - [ ] Close the app completely and reopen: profile, plans, dishes and settings are still there.

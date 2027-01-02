@@ -7,7 +7,7 @@ import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
 import { useTranslations } from '@i18n/useTranslations';
 import { MONTH_KEYS, daysInMonth } from '@core/utils/dates';
-import { pickerYears, setDatePart } from './datePickerParts';
+import { notBefore, pickerYears, setDatePart } from './datePickerParts';
 import type { DatePart } from './datePickerParts';
 import strings from './DatePickerModal.i18n';
 import Dialog from '@shared/Dialog';
@@ -41,6 +41,8 @@ export interface DatePickerModalProps {
     onClose: () => void;
     /** The years to offer, in the order shown; by default a few around today. */
     years?: readonly number[];
+    /** The first day that can be picked; an earlier one turns to it. */
+    earliest?: Date;
 }
 
 interface PickerColumnProps {
@@ -127,7 +129,7 @@ const PickerColumn = ({ label, options, selected, onSelect, styles }: PickerColu
  * @param props - Component props, see {@link DatePickerModalProps}
  * @returns The rendered dialog
  */
-const DatePickerModal = ({ visible, title, selectedDate, onConfirm, onClose, years }: DatePickerModalProps): ReactElement => {
+const DatePickerModal = ({ visible, title, selectedDate, onConfirm, onClose, years, earliest }: DatePickerModalProps): ReactElement => {
     const { colors } = useTheme();
     const { t } = useTranslations(strings);
     const styles = createStyles(colors);
@@ -139,17 +141,21 @@ const DatePickerModal = ({ visible, title, selectedDate, onConfirm, onClose, yea
     const [filledFor, setFilledFor] = useState<number | null>(null);
     if (openedOn !== filledFor) {
         setFilledFor(openedOn);
-        if (openedOn !== null) setDraft(selectedDate);
+        if (openedOn !== null) setDraft(notBefore(selectedDate, earliest));
     }
 
-    const change = (part: DatePart) => (value: number): void => setDraft(current => setDatePart(current, part, value));
+    const change = (part: DatePart) => (value: number): void => setDraft(current => notBefore(setDatePart(current, part, value), earliest));
 
+    // The wheels hold nothing before the earliest date.
+    const isFirstYear = earliest !== undefined && draft.getFullYear() === earliest.getFullYear();
+    const firstMonth = isFirstYear ? earliest.getMonth() : 0;
+    const firstDay = isFirstYear && draft.getMonth() === firstMonth ? earliest.getDate() : 1;
     const dayOptions = [];
-    for (let day = 1; day <= daysInMonth(draft.getFullYear(), draft.getMonth()); day += 1) {
+    for (let day = firstDay; day <= daysInMonth(draft.getFullYear(), draft.getMonth()); day += 1) {
         dayOptions.push({ value: day, label: String(day) });
     }
-    const monthOptions = MONTH_KEYS.map((key, index) => ({ value: index, label: t(`common:month_${key}`) }));
-    const yearOptions = (years ?? pickerYears(draft, new Date())).map(year => ({ value: year, label: String(year) }));
+    const monthOptions = MONTH_KEYS.map((key, index) => ({ value: index, label: t(`common:month_${key}`) })).filter(month => month.value >= firstMonth);
+    const yearOptions = (years ?? pickerYears(draft, new Date())).filter(year => !earliest || year >= earliest.getFullYear()).map(year => ({ value: year, label: String(year) }));
 
     const handleConfirm = (): void => {
         onConfirm(draft);

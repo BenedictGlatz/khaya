@@ -28,7 +28,6 @@ jest.mock('@react-navigation/native', () => {
     };
 });
 
-const CALORIES: Record<GoalPhase, number> = { bulk: 2900.4, cut: 2100.6, maintenance: 2500 };
 const PACES: Record<GoalPhase, number> = { bulk: 0.3, cut: -0.6, maintenance: 0 };
 const daysAgo = (days: number): string => toLocalISODate(addDays(new Date(), -days));
 const weighIns = (...entries: [daysAgo: number, weight: number][]): WeightHistory =>
@@ -43,7 +42,7 @@ interface CardOptions {
 }
 
 const renderCard = ({ phase = 'bulk', start = addDays(new Date(), -60), end = addDays(new Date(), 20), planned = [], initialWeight = 0 }: CardOptions = {}) => {
-    const onPhaseChange = jest.fn();
+    const onPlanClosed = jest.fn();
     const onEndDateChange = jest.fn();
     const onPlannedPhasesChange = jest.fn();
     const onPhaseGoalChange = jest.fn();
@@ -56,9 +55,7 @@ const renderCard = ({ phase = 'bulk', start = addDays(new Date(), -60), end = ad
                 range={{ start, end }}
                 spans={phaseSpans({ phase, start, end, planned: dated, today })}
                 plannedPhases={planned}
-                onPhaseChange={onPhaseChange}
-                caloriesFor={other => CALORIES[other]}
-                onStartDateChange={jest.fn()}
+                onPlanClosed={onPlanClosed}
                 onEndDateChange={onEndDateChange}
                 onPlannedPhasesChange={onPlannedPhasesChange}
                 phaseGoal={null}
@@ -71,11 +68,7 @@ const renderCard = ({ phase = 'bulk', start = addDays(new Date(), -60), end = ad
             />
         </ThemeProvider>,
     );
-    const choose = (next: GoalPhase): void => {
-        fireEvent.press(screen.getByTestId('phase-selector'));
-        fireEvent.press(screen.getByTestId(`phase-option-${next}`));
-    };
-    return { ...screen, onPhaseChange, onEndDateChange, onPlannedPhasesChange, onPhaseGoalChange, choose };
+    return { ...screen, onPlanClosed, onEndDateChange, onPlannedPhasesChange, onPhaseGoalChange };
 };
 
 beforeEach(() => {
@@ -86,34 +79,6 @@ beforeEach(() => {
 afterAll(() => jest.mocked(loadWeightHistory).mockResolvedValue({}));
 
 describe('the phase on the card', () => {
-    it('asks before ending a running phase early, showing the targets before and after', () => {
-        const { onPhaseChange, choose, getByText, getByTestId } = renderCard();
-        choose('cut');
-        expect(onPhaseChange).not.toHaveBeenCalled();
-        expect(getByText('PhaseWeightCard:switchTitle')).toBeTruthy();
-        // 2900.4 kcal before, 2100.6 after, rounded.
-        expect(getByTestId('phase-switch-calories')).toHaveTextContent(/2,?900.*PhaseWeightCard:kcal/);
-        fireEvent.press(getByTestId('phase-switch-confirm'));
-        expect(onPhaseChange).toHaveBeenCalledWith('cut');
-    });
-
-    it('still asks on the end day itself, and cancelling keeps the phase', () => {
-        const { onPhaseChange, choose, getByText, queryByText } = renderCard({ end: new Date() });
-        choose('maintenance');
-        fireEvent.press(getByText('common:cancel'));
-        expect(onPhaseChange).not.toHaveBeenCalled();
-        expect(queryByText('PhaseWeightCard:switchTitle')).toBeNull();
-    });
-
-    it('switches without asking once the end date has passed, and not at all to the same phase', () => {
-        const { onPhaseChange, choose, queryByText } = renderCard({ end: addDays(new Date(), -1) });
-        choose('bulk');
-        expect(onPhaseChange).not.toHaveBeenCalled();
-        choose('cut');
-        expect(queryByText('PhaseWeightCard:switchTitle')).toBeNull();
-        expect(onPhaseChange).toHaveBeenCalledWith('cut');
-    });
-
     it('says how much of the phase is left', () => {
         const said = (options: CardOptions): unknown => {
             const view = renderCard(options);
@@ -127,23 +92,22 @@ describe('the phase on the card', () => {
         expect(said({ start: addDays(new Date(), 3) })).toBe('PhaseWeightCard:startsOn');
     });
 
-    it('lists each phase with its daily target, and opens both dates from the sheet', () => {
-        const { getByTestId, getAllByText, getByText } = renderCard();
+    it('opens the plan from the name of the phase, and says when it closes (#637)', () => {
+        const { getByTestId, onPlanClosed } = renderCard();
         fireEvent.press(getByTestId('phase-selector'));
-        expect(getAllByText('PhasePickerModal:withCalories')).toHaveLength(3);
-        fireEvent.press(getByTestId('phase-sheet-end'));
-        expect(getByText('PhaseWeightCard:selectEndDate')).toBeTruthy();
-        fireEvent.press(getByText('common:cancel'));
-        fireEvent.press(getByTestId('phase-selector'));
-        fireEvent.press(getByTestId('phase-sheet-start'));
-        expect(getByText('PhaseWeightCard:selectStartDate')).toBeTruthy();
+        expect(getByTestId('phase-plan-running')).toBeTruthy();
+        expect(onPlanClosed).not.toHaveBeenCalled();
+        fireEvent.press(getByTestId('phase-plan-done'));
+        expect(onPlanClosed).toHaveBeenCalledTimes(1);
     });
 
-    it('leads from the phase to planning further ones (#635)', () => {
-        const { getByTestId } = renderCard();
+    it('ends the running phase today at the earliest (#637)', () => {
+        const { getByTestId, onEndDateChange } = renderCard({ end: addDays(new Date(), -5) });
         fireEvent.press(getByTestId('phase-selector'));
-        fireEvent.press(getByTestId('phase-sheet-plan'));
-        expect(getByTestId('planned-append')).toBeTruthy();
+        fireEvent.press(getByTestId('phase-plan-running'));
+        fireEvent.press(getByTestId('phase-goal-end'));
+        fireEvent.press(getByTestId('date-picker-confirm'));
+        expect(toLocalISODate(onEndDateChange.mock.calls[0]?.[0] as Date)).toBe(daysAgo(0));
     });
 
     it('opens the planning sheet, and comes back to it from the end date', () => {

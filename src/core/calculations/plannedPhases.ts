@@ -4,7 +4,7 @@
  * stored, so their dates always follow from the end of the current phase.
  */
 import { normalizeGoalPhase } from './calculations';
-import type { GoalPhase, RawProfileSettings } from './calculations';
+import type { GoalPhase } from './calculations';
 import { normalizePhaseGoal } from './ownGoal';
 import type { PhaseGoal } from './ownGoal';
 import { addDays, toLocalISODate } from '@core/utils/dates';
@@ -107,29 +107,4 @@ export const phaseSpans = ({ phase, start, end, planned, today }: PhaseSpansInpu
         { phase, start: start ? toLocalISODate(start) : null, end: currentEnd },
         ...planned.map(entry => ({ phase: entry.phase, start: toLocalISODate(entry.start), end: toLocalISODate(entry.end) })),
     ];
-};
-
-/** What starting a planned phase changes in the profile settings. */
-export interface StartedPhase {
-    /** Its first and last day. */
-    start: ISODate;
-    end: ISODate;
-    /** Its own goal, or null. */
-    goal: PhaseGoal | null;
-    /** The plan without it. */
-    plannedPhases: PlannedPhase[];
-}
-
-/**
- * Switching to the phase planned next starts it: it runs from today for its
- * planned weeks and leaves the plan.
- * @param settings - The stored profile settings
- * @param next - The phase switched to
- * @param today - The current date
- * @returns Its days and the remaining plan, or null when another phase is planned next or it already runs
- */
-export const startPlannedPhase = (settings: RawProfileSettings | null | undefined, next: GoalPhase, today: Date): StartedPhase | null => {
-    const [first, ...rest] = normalizePlannedPhases(settings?.plannedPhases);
-    if (!first || first.phase !== next || normalizeGoalPhase(settings?.goalPhase) === next) return null;
-    return { start: toLocalISODate(today), end: toLocalISODate(addDays(today, first.weeks * DAYS_PER_WEEK - 1)), goal: first.goal ?? null, plannedPhases: rest };
 };

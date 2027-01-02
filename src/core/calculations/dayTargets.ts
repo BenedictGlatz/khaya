@@ -48,6 +48,8 @@ export interface TargetSources {
     activities: Partial<Record<ISODate, DayActivity>>;
     /** The days of the training plan's rhythm (ADR 0060), or null without one. */
     rhythm?: RhythmDays | null;
+    /** The profile as it was on a day, for a phase that started while the app was closed; left out, it is the same on all. */
+    profileOn?: (date: ISODate) => UserProfile | null;
 }
 
 /**
@@ -60,10 +62,13 @@ export interface TargetSources {
  * @returns The new and changed records; none while the profile is not complete enough for real targets
  */
 export const targetsToKeep = (kept: KeptTargets, today: ISODate, sources: TargetSources): Record<ISODate, DayTargets> => {
-    const { profile, weight, bodyFat, activities, rhythm } = sources;
+    const { profile, weight, bodyFat, activities, rhythm, profileOn = () => profile } = sources;
     if (profileTdee(profile, weight, bodyFat) <= 0) return {};
-    const phase = normalizeProfileSettings(profile?.settings).goalPhase;
-    const targetsOn = (date: ISODate): DayTargets => ({ ...dailyTargets(profile, weight, phase, bodyFat, { date, planned: rhythm?.typeOn(date), ...activities[date] }), phase });
+    const targetsOn = (date: ISODate): DayTargets => {
+        const then = profileOn(date);
+        const phase = normalizeProfileSettings(then?.settings).goalPhase;
+        return { ...dailyTargets(then, weight, phase, bodyFat, { date, planned: rhythm?.typeOn(date), ...activities[date] }), phase };
+    };
 
     const records: Record<ISODate, DayTargets> = {};
     const lastKept = Object.keys(kept).filter(date => date < today).sort().pop();

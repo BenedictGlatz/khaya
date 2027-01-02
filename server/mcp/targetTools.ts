@@ -7,7 +7,7 @@
  * every tool that changes a day's meals, so it can fix a day before it says
  * the plan is done.
  */
-import { activeActivityWeek, calculateAge, checkDayAgainstTargets, dailyTargets, normalizeProfileSettings, profileTdee, readActivityHours, readDayTargets, readDayType, sugarFibreTargets } from '@core/calculations';
+import { activeActivityWeek, calculateAge, checkDayAgainstTargets, dailyTargets, normalizeProfileSettings, profileOnDay, profileTdee, readActivityHours, readDayTargets, readDayType, sugarFibreTargets } from '@core/calculations';
 import type { DailyTargets, DayTargetCheck, DayType, GoalPhase } from '@core/calculations';
 import { PLAN_CALORIE_TOLERANCE } from '@core/constants';
 import type { RhythmDays } from '@core/training';
@@ -15,6 +15,7 @@ import type { ISODate, UserProfile } from '@core/storage/types';
 import { addDays, fromLocalISODate, toLocalISODate } from '@core/utils/dates';
 import { mealPrepsIn } from './mealPrepTools';
 import { phaseGoalForClaude } from './phaseTools';
+import { loadProfileRecord } from './profileRecord';
 import { refeedForClaude } from './refeedTools';
 import { MAX_PLAN_DAYS, getWeekPlan, currentBody } from './readTools';
 import { dateArgument, numberArgument } from './toolInput';
@@ -22,7 +23,7 @@ import type { ToolArguments } from './toolInput';
 import { NO_ARGUMENTS } from './toolSchemas';
 import type { Tool } from './toolSchemas';
 import { loadRhythmDays } from './trainingRecords';
-import { DATA_KEYS, WHOLE_ENTRY, readParts } from './userRecords';
+import { DATA_KEYS, readParts } from './userRecords';
 import type { ToolContext } from './userRecords';
 
 const DAYS_PER_WEEK = 7;
@@ -62,14 +63,12 @@ export interface UserTargets {
  * @returns The targets
  */
 export const loadTargets = async (context: ToolContext): Promise<UserTargets> => {
-    const [profileParts, body, days, keptTargets, trainingRhythm] = await Promise.all([
-        readParts(context, DATA_KEYS.profile), currentBody(context), readParts(context, DATA_KEYS.dailyData), readParts(context, DATA_KEYS.dayTargets), loadRhythmDays(context),
+    const today = toLocalISODate(new Date(context.now()));
+    const [{ profile, history }, body, days, keptTargets, trainingRhythm] = await Promise.all([
+        loadProfileRecord(context, today), currentBody(context), readParts(context, DATA_KEYS.dailyData), readParts(context, DATA_KEYS.dayTargets), loadRhythmDays(context),
     ]);
-    const stored = profileParts.get(WHOLE_ENTRY);
-    const profile = isObject(stored) ? (stored as unknown as UserProfile) : null;
     const settings = normalizeProfileSettings(profile?.settings);
     const weight = body.weight ?? profile?.weight ?? null;
-    const today = toLocalISODate(new Date(context.now()));
     const activityWeek = activeActivityWeek(profile);
     const rhythm = activityWeek ? trainingRhythm : null;
     const targetsOn = (date: ISODate): DailyTargets => {
@@ -77,7 +76,9 @@ export const loadTargets = async (context: ToolContext): Promise<UserTargets> =>
         if (kept) return kept;
         const day = days.get(date);
         const changed = isObject(day) ? { type: readDayType(day.dayType), hours: readActivityHours(day.activityHours) } : {};
-        return dailyTargets(profile, weight, settings.goalPhase, body.bodyFat, { date, planned: rhythm?.typeOn(date), ...changed });
+        // A day to come may lie in a phase planned after this one.
+        const then = profile && profileOnDay(profile, date, history);
+        return dailyTargets(then, weight, normalizeProfileSettings(then?.settings).goalPhase, body.bodyFat, { date, planned: rhythm?.typeOn(date), ...changed });
     };
     return {
         targetsOn,

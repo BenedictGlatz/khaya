@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react';
 import { useLoadWhenShown } from '@shared/useLoadWhenShown';
 import { loadUserProfile, getLatestWeight, loadAllDishes, loadAllIngredients, loadWeightHistory, loadDayActivities, loadDayTargets, loadRhythmDays } from '@core/storage';
-import type { Dish, ISODate, Ingredient, UserProfile } from '@core/storage/types';
-import { FALLBACK_TARGETS, activeRefeedDays, calculateAge, currentBodyFat, dailyTargets, normalizeProfileSettings } from '@core/calculations';
-import type { DailyTargets, DayActivity, KeptTargets, ReferencePerson } from '@core/calculations';
+import type { Dish, ISODate, Ingredient, UserProfile, WeightHistory } from '@core/storage/types';
+import { FALLBACK_TARGETS, activeRefeedDays, calculateAge, currentBodyFat, dailyTargets, normalizeProfileSettings, profileOnDay } from '@core/calculations';
+import type { DailyTargets, DayActivity, GoalPhase, KeptTargets, ReferencePerson } from '@core/calculations';
 import type { RhythmDays } from '@core/training';
 import { createLogger } from '@core/logger';
 import { DEFAULT_WEEK_START_DAY, toLocalISODate, toWeekStartDay } from '@core/utils/dates';
@@ -14,7 +14,7 @@ const logger = createLogger('usePlannerProfile');
 export interface PlannerProfile {
     /** The weekday planner weeks start on, 0 = Sunday. */
     weekStartDay: number;
-    /** A day's targets: a past day's as they were then (ADR 0058), else those of the current goal phase and the day's activity (#401). */
+    /** A day's targets: a past day's as they were then (ADR 0058), else those of the phase that runs then (#637) and the day's activity (#401). */
     targetsOn: (date: ISODate) => DailyTargets;
     /** The cut's refeed days (#446), taken and planned. */
     refeedDays: ISODate[];
@@ -31,6 +31,7 @@ export interface PlannerProfile {
 interface LoadedProfile {
     profile: UserProfile | null;
     weight: number | null;
+    history: WeightHistory;
     /** Body fat in % (#319), or null when there is no recent one. */
     bodyFat: number | null;
     dishes: Dish[];
@@ -49,7 +50,7 @@ interface LoadedProfile {
  * @returns The settings, targets and dishes
  */
 export const usePlannerProfile = (): PlannerProfile => {
-    const [loaded, setLoaded] = useState<LoadedProfile>({ profile: null, weight: null, bodyFat: null, dishes: [], ingredients: [], activities: {}, keptTargets: {}, rhythm: null });
+    const [loaded, setLoaded] = useState<LoadedProfile>({ profile: null, weight: null, history: {}, bodyFat: null, dishes: [], ingredients: [], activities: {}, keptTargets: {}, rhythm: null });
 
     useLoadWhenShown(
         useCallback(() => {
@@ -61,7 +62,7 @@ export const usePlannerProfile = (): PlannerProfile => {
                 // The latest weigh-in wins: the profile's weight is the one given at setup.
                 const weight = latest?.weight ?? profile?.weight ?? null;
                 const bodyFat = currentBodyFat(history, toLocalISODate(new Date()));
-                if (isActive) setLoaded({ profile, weight, bodyFat, dishes, ingredients, activities, keptTargets, rhythm });
+                if (isActive) setLoaded({ profile, weight, history, bodyFat, dishes, ingredients, activities, keptTargets, rhythm });
             };
             load().catch(error => logger.error('Failed to load the planner profile:', error));
             return () => {
@@ -70,18 +71,24 @@ export const usePlannerProfile = (): PlannerProfile => {
         }, []),
     );
 
-    const { profile, weight, bodyFat, dishes, ingredients, activities, keptTargets, rhythm } = loaded;
+    const { profile, weight, history, bodyFat, dishes, ingredients, activities, keptTargets, rhythm } = loaded;
     const settings = normalizeProfileSettings(profile?.settings);
     const today = toLocalISODate(new Date());
     const keptOn = (date: ISODate): KeptTargets[ISODate] => (date < today ? keptTargets[date] : undefined);
-    const targetsOn = (date: ISODate): DailyTargets =>
-        keptOn(date) ?? (profile ? dailyTargets(profile, weight, settings.goalPhase, bodyFat, { date, planned: rhythm?.typeOn(date), ...activities[date] }) : { ...FALLBACK_TARGETS });
+    // A day to come may lie in a phase planned after this one.
+    const phaseOn = (date: ISODate): GoalPhase => normalizeProfileSettings(profile && profileOnDay(profile, date, history).settings).goalPhase;
+    const targetsOn = (date: ISODate): DailyTargets => {
+        const kept = keptOn(date);
+        if (kept) return kept;
+        if (!profile) return { ...FALLBACK_TARGETS };
+        return dailyTargets(profileOnDay(profile, date, history), weight, phaseOn(date), bodyFat, { date, planned: rhythm?.typeOn(date), ...activities[date] });
+    };
 
     return {
         weekStartDay: profile ? toWeekStartDay(settings.weekStartDay) : DEFAULT_WEEK_START_DAY,
         targetsOn,
         refeedDays: activeRefeedDays(settings),
-        calorieToleranceOn: date => settings.rangeLimiters[keptOn(date)?.phase ?? settings.goalPhase],
+        calorieToleranceOn: date => settings.rangeLimiters[keptOn(date)?.phase ?? phaseOn(date)],
         dishes,
         ingredients,
         // An unreadable birthday gives the age 0, which means unknown here.

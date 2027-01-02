@@ -1,6 +1,6 @@
 # 0034. The weight forecast follows phases planned ahead
 
-- **Status:** Accepted; where the phases are planned and how the chart marks them, see [ADR 0091](0091-one-card-for-the-goal-phase-and-the-weight.md); a phase's own goal, see [ADR 0092](0092-a-phase-can-have-a-goal-of-its-own.md)
+- **Status:** Accepted; the app switches the phase by itself since [ADR 0098](0098-planned-phases-start-by-themselves.md); where the phases are planned and how the chart marks them, see [ADR 0091](0091-one-card-for-the-goal-phase-and-the-weight.md); a phase's own goal, see [ADR 0092](0092-a-phase-can-have-a-goal-of-its-own.md)
 - **Date:** 2026-12-22
 
 ## Context

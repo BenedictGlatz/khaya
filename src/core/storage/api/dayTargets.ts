@@ -1,4 +1,4 @@
-import { currentBodyFat, readDayTargets, targetsToKeep } from '@core/calculations';
+import { currentBodyFat, profileOnDay, readDayTargets, targetsToKeep } from '@core/calculations';
 import type { DayTargets, KeptTargets } from '@core/calculations';
 import { toLocalISODate } from '@core/utils/dates';
 import { getLatestWeightFromDB, loadDayTargetsFromDB, loadUserProfileFromDB, loadWeightHistoryFromDB, saveDayTargetsToDB } from '../database';
@@ -37,6 +37,7 @@ export const keepDayTargets = async (): Promise<boolean> => {
     const records = targetsToKeep(kept, today, {
         // The latest weigh-in wins: the profile's weight is the one given at setup.
         profile, weight: latest?.weight ?? profile?.weight ?? null, bodyFat: currentBodyFat(history, today), activities, rhythm,
+        profileOn: date => profile && profileOnDay(profile, date, history),
     });
     return Object.keys(records).length === 0 || saveDayTargetsToDB(records);
 };
