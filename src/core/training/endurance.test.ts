@@ -13,7 +13,7 @@ const timed = (exerciseId: string, rounds: number, minutes: number): PlannedExer
 const day = (id: string, exercises: PlannedExercise[], more: Partial<TrainingDay> = {}): TrainingDay => ({ id, name: id, exercises, ...more });
 const plan = (days: TrainingDay[], more: Partial<TrainingSplit> = {}): TrainingSplit => ({ id: 's', name: 'S', createdAt: '2026-01-01', days, ...more });
 
-// Three times a week six rounds of three minutes: 54 hard minutes.
+// Three times a week six rounds of three minutes with five breaks of one: 54 hard minutes and 15 of breaks.
 const boxing = day('Boxing', [timed('heavyBag', 6, 3)], { weekdays: [1, 4, 6] });
 const shoulders = day('Shoulders', [sets('lateralRaises', 5)], { weekdays: [5] });
 
@@ -23,15 +23,22 @@ describe('enduranceWeek', () => {
         expect(enduranceWeek(plan([day('Stretch', [{ ...timed('pigeonPose', 2, 1), by: 'time' }])]), byId)).toBeNull();
     });
 
-    it('counts hard minutes twice for the recommendation, and says what is missing in hard ones', () => {
-        expect(enduranceWeek(plan([boxing]), byId)).toEqual({ minutes: 54, sports: ['boxing'], share: 0.72, missing: 21 });
+    it('counts hard minutes twice and the breaks once for the recommendation, and says what is missing in hard ones', () => {
+        expect(enduranceWeek(plan([boxing]), byId)).toEqual({ minutes: 69, sports: ['boxing'], share: 0.82, missing: 14 });
     });
 
     it('says what is missing at the effort most minutes have, and is full at the recommendation', () => {
         const run = day('Run', [timed('treadmill', 1, 60)], { weekdays: [2] });
         expect(enduranceWeek(plan([run]), byId)).toEqual({ minutes: 60, sports: ['cardio'], share: 0.4, missing: 90 });
         expect(enduranceWeek(plan([{ ...run, weekdays: [2, 3, 0] }]), byId)).toMatchObject({ share: 1, missing: 0 });
-        expect(enduranceWeek(plan([run, boxing]), byId)).toMatchObject({ minutes: 114, sports: ['cardio', 'boxing'], share: 1, missing: 0 });
+        expect(enduranceWeek(plan([run, boxing]), byId)).toMatchObject({ minutes: 129, sports: ['boxing', 'cardio'], share: 1, missing: 0 });
+    });
+
+    it('counts the partner\'s rounds as easy minutes, and asks no more of the muscles for them', () => {
+        const pair = { ...boxing, exercises: [{ ...timed('heavyBag', 6, 3), withPartner: true as const }] };
+        // 18 minutes of one's own, 18 of the partner's and eleven changes of one.
+        expect(enduranceWeek(plan([pair]), byId)).toMatchObject({ minutes: 141, share: 1, missing: 0 });
+        expect(enduranceLoads(plan([pair]), byId)).toEqual(enduranceLoads(plan([boxing]), byId));
     });
 
     it('takes a sport of the user as endurance when it goes by minutes and nothing else was said', () => {
@@ -70,7 +77,7 @@ describe('what endurance demands of the muscles', () => {
     it('lists two sports on one muscle apart, with their exercises', () => {
         const week = plan([{ ...boxing, exercises: [timed('heavyBag', 6, 3), timed('shadowBoxing', 2, 3)] }, day('Run', [timed('treadmill', 1, 30)])]);
         expect(enduranceSources(week, 'calves', byId)).toEqual([
-            { sport: 'boxing', effort: 'hard', names: ['heavyBag', 'shadowBoxing'], minutes: 72 },
+            { sport: 'boxing', effort: 'hard', names: ['heavyBag', 'shadowBoxing'], minutes: 90 },
             { sport: 'cardio', effort: 'medium', names: ['treadmill'], minutes: 30 },
         ]);
         expect(enduranceSources(week, 'chest', byId)).toEqual([]);

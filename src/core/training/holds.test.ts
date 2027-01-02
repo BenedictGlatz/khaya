@@ -1,6 +1,7 @@
 import { EXERCISE_LIBRARY } from './exerciseLibrary';
 import { finishedBetween, startTimer, timerView, withPauseToggled, withSetSkipped } from './holdTimer';
-import { asMeasured, plannedMinutes, withSetUnit } from './sports';
+import { asMeasured, withSetUnit } from './sports';
+import { plannedMinutes } from './rounds';
 import { countSets, weeklySets } from './weeklySets';
 import { asQuickWorkout, doneAmounts, mainMetric, progressOf, startWorkout, withSetAdded, withSetRemoved, withSetToggled } from './workouts';
 import { restOf } from './rest';

@@ -4,10 +4,10 @@ import type { LoggedExercise, Workout } from './types';
 
 const MS = 1000;
 
-/** One stretch of time: a set to hold, a round, or the rest after one. */
+/** One stretch of time: a set to hold, a round, the partner's round after it, or the rest in between. */
 export interface TimerPhase {
-    kind: 'work' | 'rest';
-    /** The exercise's entry in the workout, and the place of its set; for a rest, those of the set after it. */
+    kind: 'work' | 'partner' | 'rest';
+    /** The exercise's entry in the workout, and the place of its set; for a rest, those of what comes after it. */
     exerciseId: string;
     set: number;
     seconds: number;
@@ -26,7 +26,7 @@ export interface HoldTimer {
 export interface TimerView {
     /** The phase it is in, null when it is over. */
     phase: TimerPhase | null;
-    /** The next set to do, for "next up"; null after the last. */
+    /** The next set to do or to wait for, for "next up"; null after the last. */
     next: TimerPhase | null;
     /** Whole seconds left in the phase, as counted down: 32 until the 32nd second is over. */
     secondsLeft: number;
@@ -42,7 +42,7 @@ const isOpenByTime = (exercise: LoggedExercise, index: number): boolean => {
 };
 
 /**
- * The timer from one set on: through the sets of its exercise that are still open.
+ * The timer from one set on: through the sets of its exercise that are still open, in a pair with the partner's in between.
  * @param workout - The workout
  * @param exerciseId - The exercise's entry in it
  * @param from - The place of the set to begin with
@@ -54,8 +54,10 @@ export const startTimer = (workout: Workout, exerciseId: string, from: number, n
     const phases: TimerPhase[] = [];
     exercise?.sets.forEach((set, index) => {
         if (index < from || !isOpenByTime(exercise, index)) return;
-        if (phases.length > 0 && exercise.rest > 0) phases.push({ kind: 'rest', exerciseId, set: index, seconds: exercise.rest });
-        phases.push({ kind: 'work', exerciseId, set: index, seconds: set.seconds ?? 0 });
+        for (const kind of exercise.withPartner ? ['work', 'partner'] as const : ['work'] as const) {
+            if (phases.length > 0 && exercise.rest > 0) phases.push({ kind: 'rest', exerciseId, set: index, seconds: exercise.rest });
+            phases.push({ kind, exerciseId, set: index, seconds: set.seconds ?? 0 });
+        }
     });
     return { phases, elapsed: 0, runningSince: now };
 };
@@ -78,7 +80,7 @@ export const timerView = (timer: HoldTimer, now: number): TimerView => {
         if (left === null && elapsed < start + length) {
             left = {
                 phase,
-                next: timer.phases.slice(index + 1).find(({ kind }) => kind === 'work') ?? null,
+                next: timer.phases.slice(index + 1).find(({ kind }) => kind !== 'rest') ?? null,
                 secondsLeft: Math.ceil((start + length - elapsed) / MS),
                 progress: (elapsed - start) / length,
                 totalLeft: 0,
@@ -129,7 +131,7 @@ export const withSetSkipped = (timer: HoldTimer, by: 1 | -1, now: number): HoldT
     const starts: number[] = [];
     let end = 0;
     for (const phase of timer.phases) {
-        if (phase.kind === 'work') starts.push(end);
+        if (phase.kind !== 'rest') starts.push(end);
         end += phase.seconds * MS;
     }
     const target = by === 1

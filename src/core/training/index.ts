@@ -9,6 +9,7 @@ export * from './splitTemplates';
 export * from './splits';
 export * from './rest';
 export * from './sports';
+export * from './rounds';
 export * from './enduranceKinds';
 export * from './endurance';
 export * from './backToBack';

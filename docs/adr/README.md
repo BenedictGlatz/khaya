@@ -95,6 +95,7 @@ after the conversation that produced it is gone.
 | [0087](0087-the-ai-key-stays-on-the-device.md) | The AI key stays on the device, and the app calls the provider itself | Accepted |
 | [0088](0088-the-chameleon-is-the-ai.md) | The chameleon is the app's AI, and answers in a speech bubble | Accepted |
 | [0089](0089-start-in-three-groups.md) | Start shows main, active and passive cards, in this order | Accepted |
+| [0090](0090-breaks-and-partner-rounds.md) | Breaks between rounds count as easy endurance, and a partner's round is one of them | Accepted |
 
 ## Writing one
 

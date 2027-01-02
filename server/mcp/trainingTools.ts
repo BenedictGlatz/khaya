@@ -84,7 +84,7 @@ const describePlan = (stored: TrainingSplit, exercises: ReadonlyMap<string, Exer
                 const rest = restOf(entry, exercise?.muscles ?? {});
                 const restSeconds = rest > 0 ? { restSeconds: rest } : {};
                 if (isHold(entry)) return { ...planned, by: 'time', seconds: entry.seconds, ...eachSide, ...restSeconds };
-                if (entry.seconds !== undefined) return { ...planned, minutes: toMinutes(entry.seconds), ...restSeconds };
+                if (entry.seconds !== undefined) return { ...planned, minutes: toMinutes(entry.seconds), ...restSeconds, ...(entry.withPartner ? { withPartner: true } : {}) };
                 return { ...planned, reps: entry.reps, drops: entry.drops, ...eachSide, ...restSeconds, ...describeProgression(entry, calendar.today) };
             }),
         })),
@@ -177,6 +177,7 @@ const exercisesArgument = (day: ToolArguments, before: readonly PlannedExercise[
         };
         const seconds = secondsArgument();
         const eachSide = hasChoice ? flagArgument(item, 'eachSide') ?? same?.eachSide : undefined;
+        const withPartner = measure === 'rounds' && (flagArgument(item, 'withPartner') ?? same?.withPartner) === true;
         const planned = asMeasured({
             id: same?.id ?? createTrainingId(),
             exerciseId,
@@ -186,6 +187,7 @@ const exercisesArgument = (day: ToolArguments, before: readonly PlannedExercise[
             ...(seconds === undefined ? {} : { seconds }),
             ...(by === undefined ? {} : { by }),
             ...(eachSide === undefined ? {} : { eachSide }),
+            ...(withPartner ? { withPartner } : {}),
         }, ofExercise);
         const entry = withProgressionArgument(planned, item, same?.progression, !isByTime && known.get(exerciseId)?.sport !== 'stretching', calendar);
         const restSeconds = isGiven(item, 'restSeconds') ? wholeNumber(item, 'restSeconds', measure === 'holds' ? HOLD_REST_LIMITS : REST_LIMITS) : same?.restSeconds;

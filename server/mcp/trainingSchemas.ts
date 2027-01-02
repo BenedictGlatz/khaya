@@ -27,6 +27,7 @@ const PLANNED_EXERCISE = {
         },
         seconds: { type: 'integer', minimum: HOLD_SECONDS_LIMITS.min, maximum: HOLD_SECONDS_LIMITS.max, description: 'How long each set is held, for sets by time. Left out, it stays as it was or is 30.' },
         eachSide: { type: 'boolean', description: 'Only for strength and stretching: each set is done once per side. Left out, it stays as it was or is as usual for the exercise.' },
+        withPartner: { type: 'boolean', description: 'Only for an exercise measured in rounds: in a pair, where a partner does a round as long after each of the user\'s, with the rest as the change. Left out, it stays as it was.' },
         drops: { type: 'integer', minimum: 0, maximum: PLANNED_EXERCISE_LIMITS.drops, description: 'Drop sets on top of the sets; 0 when left out.' },
         restSeconds: {
             type: 'integer', minimum: REST_LIMITS.min, maximum: REST_LIMITS.max,
@@ -63,7 +64,7 @@ export const TRAINING_TOOLS: readonly Tool[] = [
         description: 'The user\'s training plans: their days with weekdays, exercises, sets, reps, drop sets and rest, seconds for sets that are held, or minutes for cardio and other sports, `progression` with how an exercise gets harder and the week a percent cycle is in, `sharedWeekdays` with the order of several trainings on one weekday, and the sets each body part gets '
             + 'in a week (helping muscles count in part). Beside them the minimum that keeps the muscle and the range that builds it best at the user\'s '
             + 'training level; `focus` marks a weak or strong point, `optional` parts need no sets of their own. With endurance in the plan, `weeklyEndurance` has its '
-            + 'minutes and how many are missing for the WHO\'s 150 moderate or 75 vigorous ones a week, and `enduranceDemands` how much it asks of a body part, in rough steps. '
+            + 'minutes, breaks between rounds included and counted as easy ones, and how many are missing for the WHO\'s 150 moderate or 75 vigorous ones a week, and `enduranceDemands` how much it asks of a body part, in rough steps. '
             + 'Endurance does not count as sets, so never advise fewer sets because of it alone.',
         inputSchema: NO_ARGUMENTS,
         annotations: { readOnlyHint: true },

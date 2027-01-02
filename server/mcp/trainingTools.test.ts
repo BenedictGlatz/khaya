@@ -220,7 +220,7 @@ describe('get_workouts', () => {
         await pushRecords(context.db, ME, [stored(DATA_KEYS.trainingPlans, 'box', boxing)]);
         const { plans } = await getTrainingPlans(context) as { plans: Record<string, unknown>[] };
         expect(plans[0]).not.toHaveProperty('weeklyEndurance');
-        expect(plans[1]).toMatchObject({ weeklyEndurance: { minutes: 54, sports: ['boxing'], minutesMissingForWho: 21 } });
+        expect(plans[1]).toMatchObject({ weeklyEndurance: { minutes: 69, sports: ['boxing'], minutesMissingForWho: 14 } });
         expect((plans[1]?.enduranceDemands as unknown[])[0]).toEqual({ bodyPart: 'shoulders', level: 'high' });
         const { exercises } = await listExercises(context) as { exercises: Record<string, unknown>[] };
         expect(exercises.find(({ exerciseId }) => exerciseId === 'heavyBag')).toMatchObject({ trains: 'endurance', effort: 'hard' });
