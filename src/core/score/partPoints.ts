@@ -16,7 +16,10 @@ export interface PartPoints {
 }
 
 /** How a day keeps them: points and most of each counted part. */
-export type StoredParts = Partial<Record<NamedPart, [points: number, max: number]>>;
+export type StoredParts = Partial<Record<NamedPart, [points: number, max: number]>> & {
+    /** The share of the water's foundation that was drunk, where it was not enough (#622). */
+    water?: number;
+};
 
 const flat = (parts: readonly ScorePart[]): ScorePart[] => parts.flatMap(part => [part, ...flat(part.parts)]);
 
@@ -32,8 +35,17 @@ export const storedPartsOf = (score: DayScore): StoredParts => {
         const part = parts.find(({ key: name, isCounted }) => name === key && isCounted);
         if (part) stored[key] = [part.points, part.max];
     }
+    if (score.foundation.water < 1) stored.water = score.foundation.water;
     return stored;
 };
+
+/**
+ * Whether too little water took points from a day.
+ * @param stored - What the day holds of its parts
+ * @returns True when it did
+ */
+export const lacksWater = (stored: unknown): boolean =>
+    typeof stored === 'object' && stored !== null && typeof (stored as Readonly<Record<string, unknown>>).water === 'number';
 
 /**
  * Reads what {@link storedPartsOf} kept.

@@ -10,7 +10,7 @@ jest.mock('@core/storage', () => ({
     getDayNutrition: jest.fn(), getMealPlanForDate: jest.fn(() => Promise.resolve({})), keepDayTargets: jest.fn(() => Promise.resolve(true)),
     loadActiveSplitId: jest.fn(() => Promise.resolve(null)), loadAllDailyData: jest.fn(), loadAllDishes: jest.fn(() => Promise.resolve([])),
     loadAllIngredients: jest.fn(() => Promise.resolve([])), loadBedtime: jest.fn(() => Promise.resolve(null)), loadDayTargets: jest.fn(),
-    loadHomeCards: jest.fn(),
+    loadHomeCards: jest.fn(), loadWaterGoal: jest.fn(() => Promise.resolve(8)), loadBodyWeight: jest.fn(() => Promise.resolve(80)), loadSaunaWeekdays: jest.fn(() => Promise.resolve([])),
     loadStepsGoal: jest.fn(() => Promise.resolve(8000)), loadTrainingSplits: jest.fn(() => Promise.resolve([])), loadTreeRecords: jest.fn(),
     loadUserProfile: jest.fn(() => Promise.resolve(null)), loadWorkouts: jest.fn(() => Promise.resolve([])), onDayChange: jest.fn(() => () => undefined),
     recordPlanVersion: jest.fn(() => Promise.resolve([])), saveDayParts: jest.fn(() => Promise.resolve(true)), saveMissedPoints: jest.fn(() => Promise.resolve(true)), saveSmokeFreeBonus: jest.fn(() => Promise.resolve(true)), savePointsOfDay: jest.fn(() => Promise.resolve(true)),

@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Points: water counts from 3 January 2027 on. 1.5 litres carry all points of the day, and up to your goal it gives 3 of the 25 points for meals. A passive water card counts as reached (#622).
+- Points: a sauna gives up to 5 bonus points, which fill what is missing to 100 (#623).
 - Goal phase on Start: the chart has a new view, *Phases*, from a little before today to the end of your last planned phase, with the planned weight dashed. In every view a line marks where one phase ends and the next begins, with their names and the date (#611).
 - Goal phase on Start: *Plan* opens a sheet with the running phase and the next ones. Add, sort and remove phases and set their weeks there, and see the weight to expect at the end of each (#611).
 

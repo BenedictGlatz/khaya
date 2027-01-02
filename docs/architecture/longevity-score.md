@@ -10,7 +10,7 @@ points are decided, the curves are [proposals](#proposals-to-confirm). Why it is
 flowchart TB
     subgraph points["Points: 100 for everyone, whatever cards are shown"]
         movement["Movement 40<br/>training 20, steps 15,<br/>heart 5"]
-        food["Food 25<br/>energy 15, macros 7.5,<br/>micronutrients 2.5"]
+        food["Food 25<br/>energy 12, macros 7.5,<br/>water 3, micronutrients 2.5"]
         sleep["Sleep 20<br/>regular times 12,<br/>duration 8"]
         contacts["Contacts 15<br/>friends and family"]
     end
@@ -26,7 +26,8 @@ flowchart TB
     sleep --> earned
     contacts --> earned
 
-    earned --> factor{"Smoked: nothing<br/>Alcohol: 0 to 1"}
+    sauna["Bonus: a sauna, up to 5,<br/>only what is missing to 100"] --> earned
+    earned --> factor{"Foundation<br/>Smoked: nothing<br/>Alcohol: 0 to 1<br/>Water below 1.5 l: the share drunk"}
     factor --> total["total<br/>waters the tree"]
     earned -. "shown when it differs" .-> page["A page that explains<br/>the points (later)"]
 ```
@@ -42,7 +43,8 @@ day, and whether it was counted.
 | Training, on a rest day or ill | 20 | the plan was kept regularly | no training in four weeks |
 | Steps, cycling included | 15 | the user's goal | 0 steps, or none known |
 | Heart | 5 | input | input |
-| Energy | 15 | within 10 % of the target | 50 % below or above |
+| Energy | 12 | within 10 % of the target | 50 % below or above |
+| Water | 3 | the usual goal | 1.5 l |
 | Protein | 2.5 | 90 % of the minimum | 0 g |
 | Sugar | 2 | up to the day's limit | twice the limit |
 | Fibre | 2 | 30 g | 0 g |
@@ -69,6 +71,14 @@ they are hidden: the goal for water and steps, the weekly days for the sauna, a 
 (`@core/utils/alcohol`), by grams in the last seven days: below 27 g all, up to 81 g half, above that or from five drinks on the
 day nothing. A day without alcohol always counts in full. A measured value always counts first.
 
+**Water** (#622, [ADR 0093](../adr/0093-water-carries-the-points-and-a-sauna-adds-some.md)) is part of the foundation up to 1.5 l, or up to the goal when that is
+lower: below it all points count by the share drunk, so half of it leaves half. From there to the usual goal it gives its 3 points, and
+more gives nothing. What sport and the sauna add to the goal costs no points. An active card counts its glasses, also none. A passive one counts as reached; with its tick
+taken away the foundation still holds, and only an amount entered counts as drunk. It counts from 3 January 2027 on.
+
+**A sauna** (#623) gives up to 5 points, but only what is missing to 100, so nobody needs one for a full day. The weekly days of a passive
+card count by themselves.
+
 **A day without any entry** gives 20 points at most, whatever the passive cards assume (#577). An entry is anything typed, ticked or
 measured, a meal ticked off or a finished workout.
 
@@ -85,16 +95,16 @@ planned trainings of the last four weeks (`heartShare` in `@core/utils/heart`, `
 
 They are tests (`dayScore.test.ts`). A target of 2,400 kcal, 1,900 in the cut, 8,000 steps, training on three days a week.
 
-| Day | Training | Steps | Heart | Energy | Macros | Micros | Regular | Duration | Contacts | Total |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Very good | 20 | 15 | 5 | 15 | 7.5 | 2.5 | 12 | 8 | 15 | **100** |
-| Ordinary: trained, 5,500 steps, 2,850 kcal, later at the weekend, nobody met | 20 | 10.3 | 5 | 11.7 | 6.2 | 2.2 | 10.3 | 8 | 0 | **74** |
-| The same without heart and contacts cards | 26.9 | 13.9 | – | 13.8 | 7.4 | 2.5 | 12.1 | 9.4 | – | **86** |
-| Bad: training missed, 2,000 steps, 3,400 kcal, 5 hours of sleep | 0 | 3.8 | 0 | 3.1 | 3.8 | 1.3 | 4.3 | 2.7 | 0 | **19** |
-| Rest day in a cut: 1,850 kcal, 9,000 steps | 20 | 15 | 5 | 15 | 7.4 | 2.5 | 12 | 8 | 15 | **100** |
-| Rest day with a good night and nothing else | 20 | 0 | 0 | 0 | 0 | 0 | 12 | 8 | 0 | **40** |
-| Rest day, nothing entered, the other cards off | 35.1 | 0 | – | 0 | 0 | – | – | – | – | **35** |
-| Empty, no plan | – | 0 | – | 0 | 0 | – | – | – | – | **0** |
+| Day | Training | Steps | Heart | Energy | Water | Macros | Micros | Regular | Duration | Contacts | Total |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Very good | 20 | 15 | 5 | 12 | 3 | 7.5 | 2.5 | 12 | 8 | 15 | **100** |
+| Ordinary: trained, 5,500 steps, 2,850 kcal, later at the weekend, nobody met | 20 | 10.3 | 5 | 9.4 | 3 | 6.2 | 2.2 | 10.3 | 8 | 0 | **74** |
+| The same without heart and contacts cards | 26.9 | 13.9 | – | 11 | 3.5 | 7.4 | 2.5 | 12.1 | 9.4 | – | **87** |
+| Bad: training missed, 2,000 steps, 3,400 kcal, 5 hours of sleep | 0 | 3.8 | 0 | 2.5 | 3 | 3.8 | 1.3 | 4.3 | 2.7 | 0 | **21** |
+| Rest day in a cut: 1,850 kcal, 9,000 steps | 20 | 15 | 5 | 12 | 3 | 7.4 | 2.5 | 12 | 8 | 15 | **100** |
+| Rest day with a good night and nothing else | 20 | 0 | 0 | 0 | – | 0 | 0 | 12 | 8 | 0 | **40** |
+| Rest day, nothing entered, the other cards off | 35.1 | 0 | – | 0 | – | 0 | – | – | – | – | **35** |
+| Empty, no plan | – | 0 | – | 0 | – | 0 | – | – | – | – | **0** |
 
 ## Proposals to confirm
 

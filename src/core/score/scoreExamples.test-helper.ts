@@ -125,6 +125,8 @@ export const goodDay = (date: string = TRAINING_DAY): DayScoreInput => ({
     nights: sameNights(date, { asleep: '23:00', awake: '07:00' }),
     heart: 1,
     contacts: 1,
+    water: { glasses: 10, goal: 10 },
+    hasSauna: false,
     hasSmoked: false,
     alcoholFactor: 1,
 });

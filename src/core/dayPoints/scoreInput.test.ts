@@ -1,4 +1,5 @@
 import { dayScore } from '@core/score';
+import { WATER_COUNTS_FROM } from '@core/constants/dayScore';
 import { REST_DAY, TARGETS, daysBefore } from '@core/score/scoreExamples.test-helper';
 import type { DailyData, DayMealPlan, UserProfile } from '@core/storage/types';
 import { DEFAULT_HOME_CARDS } from '@core/utils/homeCards';
@@ -9,7 +10,7 @@ const DAY = REST_DAY;
 const NOTHING = { calories: 0, protein: 0, carbs: 0, fat: 0, price: 0 };
 const profile = { gender: 'M', birthday: '1996-01-01', settings: {} } as unknown as UserProfile;
 const sources = (today: DailyData | undefined, change: Partial<ScoreSources> = {}): ScoreSources => ({
-    profile, days: today ? { [DAY]: today } : {}, cards: { ...DEFAULT_HOME_CARDS, active: [] }, stepsGoal: 8000, bedtime: null,
+    profile, days: today ? { [DAY]: today } : {}, cards: { ...DEFAULT_HOME_CARDS, active: [] }, stepsGoal: 8000, waterGoal: 10, saunaWeekdays: [], bedtime: null,
     planHistory: [], workouts: [], dishes: [], ingredients: [], ...change,
 });
 const day: DaySources = { targets: { ...TARGETS, phase: 'maintenance' }, plan: {}, planned: NOTHING, consumed: NOTHING };
@@ -53,6 +54,28 @@ describe('scoreInput (#564)', () => {
         const all = scoreInput(DAY, sources(undefined, { profile: counting }), { ...day, plan, planned });
         expect(all.food.eaten.calories).toBe(500);
         expect(all).toMatchObject({ hasEntries: true });
+    });
+
+    it('counts the water by how it is tracked, from the day on it was said (#622)', () => {
+        const from = WATER_COUNTS_FROM;
+        const waterOn = (date: string, tracked: DailyData, cards = activeWater): unknown => scoreInput(date, { ...sources(undefined, { cards }), days: { [date]: tracked } }, day).water;
+        const activeWater = { ...DEFAULT_HOME_CARDS, hidden: [], active: ['water'] } as ScoreSources['cards'];
+        const passive = { ...DEFAULT_HOME_CARDS, active: [] };
+        expect(waterOn(daysBefore(from, 1), { waterGlasses: 2 })).toBeNull();
+        expect(waterOn(from, { waterGlasses: 4 })).toEqual({ glasses: 4, goal: 10 });
+        expect(waterOn(from, {})).toEqual({ glasses: 0, goal: 10 });
+        expect(waterOn(from, {}, passive)).toEqual({ glasses: 10, goal: 10 });
+        expect(waterOn(from, { waterMissed: true }, passive)).toEqual({ glasses: null, goal: 10 });
+        expect(waterOn(from, { waterMissed: true, waterGlasses: 5 }, passive)).toEqual({ glasses: 5, goal: 10 });
+    });
+
+    it('knows a sauna day from the day itself or from the weekly ones (#623)', () => {
+        const thursdays = { saunaWeekdays: [4] };
+        expect(scoreInput(DAY, sources(undefined, thursdays), day).hasSauna).toBe(true);
+        expect(scoreInput(DAY, sources({ saunaDay: false }, thursdays), day).hasSauna).toBe(false);
+        expect(scoreInput(DAY, sources({ saunaDay: true }), day).hasSauna).toBe(true);
+        const active = { ...DEFAULT_HOME_CARDS, hidden: [], active: ['sauna'] } as ScoreSources['cards'];
+        expect(scoreInput(DAY, sources(undefined, { ...thursdays, cards: active }), day).hasSauna).toBe(false);
     });
 
     it('does not take its own note for an entry', () => {
