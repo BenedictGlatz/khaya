@@ -161,19 +161,18 @@ test('the water card is switched on in the settings and counts glasses on Start 
     await expect(page.getByTestId('water-litres')).toHaveText('0.5 l');
     await expect.poll(async () => JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).toContain('"waterGlasses":2');
 
-    // Made passive, the card says the goal and ticks itself off; the glasses stay stored (#527, #565).
+    // Made passive, the water is a part of the card that goes by itself; the glasses stay stored (#527, #612).
     await page.getByTestId('water-change-goal').click();
     await settled(page.getByTestId('home-card-switch-group'));
     await page.getByTestId('home-card-switch-group').click();
     await expect.poll(async () => (await stored<{ active: string[] }>(page, '@fit_fuel_setting_home_cards'))?.active).toEqual([]);
     await closeCardSheet(page);
     await page.getByTestId('screen-settings-home').getByLabel('Back', { exact: true }).click();
-    await expect(page.getByTestId('water-litres')).toHaveText('2.0 l');
+    await expect(page.getByTestId('passive-water')).toBeChecked();
     await expect(page.getByTestId('water-add')).toHaveCount(0);
     expect(JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).toContain('"waterGlasses":2');
-    await expect(page.getByTestId('water-assumed')).toHaveText('By itself');
-    await page.getByTestId('water-tick').click();
-    await expect(page.getByTestId('water-assumed')).toHaveText('Not today');
+    await page.getByTestId('passive-water').click();
+    await expect(page.getByTestId('passive-water')).toContainText('0.5 l');
     await expect.poll(async () => JSON.stringify(await stored(page, '@fit_fuel_daily_data'))).toContain('"waterMissed":true');
 });
 
@@ -190,7 +189,7 @@ test('the water card fills up on a long press, and the sauna asks for more (#368
     await page.getByTestId('water-goal-reset').click();
     await expect(page.getByTestId('water-goal')).toHaveText('2.0 l');
     await closeCardSheet(page);
-    await page.getByTestId('home-card-full-sauna').click();
+    await makeCardActive(page, 'sauna');
     await expect.poll(async () => (await stored<{ hidden: string[] }>(page, '@fit_fuel_setting_home_cards'))?.hidden).not.toContain('sauna');
     // Ticked and unticked on the card first: that must not win over the weekday picked afterwards (#426).
     const backToStart = async (): Promise<void> => {
@@ -215,6 +214,7 @@ test('the water card fills up on a long press, and the sauna asks for more (#368
     await page.getByTestId('dashboard-settings').click();
     await page.getByTestId('settings-open-home').click();
     await openCardSheet(page, 'sauna');
+    await page.getByTestId('home-card-switch-group').click();
     // Today's weekday as a weekly sauna day: ticked by itself, and it can be unticked (#399).
     const weekday = await page.evaluate(() => ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date().getDay()] ?? '');
     await page.getByTestId(`sauna-weekday-${weekday}`).click();
@@ -224,9 +224,9 @@ test('the water card fills up on a long press, and the sauna asks for more (#368
     await backToStart();
 
     await expect(page.getByTestId('water-card')).toContainText('of 2.5 l');
-    await page.getByTestId('sauna-on').click();
+    await page.getByTestId('passive-sauna').click();
     await expect(page.getByTestId('water-card')).toContainText('of 2.0 l');
-    await page.getByTestId('sauna-on').click();
+    await page.getByTestId('passive-sauna').click();
     await expect(page.getByTestId('water-card')).toContainText('of 2.5 l');
     await page.getByTestId('water-add').click({ delay: 700 });
     await expect(page.getByTestId('water-litres')).toHaveText('2.5 l');
@@ -256,6 +256,7 @@ test('two compact cards sit side by side on Start (#331)', async ({ page }) => {
     await page.getByTestId('dashboard-settings').click();
     await page.getByTestId('settings-open-home').click();
     await makeCardActive(page, 'water');
+    await makeCardActive(page, 'steps');
     // The training is a tile at first, and would take the place beside the water.
     await page.getByTestId('home-card-full-training').click();
     await page.getByTestId('home-card-compact-water').click();

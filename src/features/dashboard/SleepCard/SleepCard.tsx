@@ -24,8 +24,6 @@ const BAR_WIDTH = 14;
 /** Props of {@link SleepCard}. */
 export interface SleepCardProps {
     today: ISODate;
-    /** Whether a night without times counts as one from the usual bedtime on (#566). */
-    isPassive?: boolean;
 }
 
 /**
@@ -34,11 +32,11 @@ export interface SleepCardProps {
  * @param props - Component props, see {@link SleepCardProps}
  * @returns The card
  */
-const SleepCard = ({ today, isPassive = false }: SleepCardProps): ReactElement => {
+const SleepCard = ({ today }: SleepCardProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t } = useTranslations(strings);
-    const sleep = useSleep(today, isPassive);
+    const sleep = useSleep(today, false);
     const [isOpen, setIsOpen] = useState(false);
     const [openDate, setOpenDate] = useState(today);
     const openNight = (date: ISODate): void => {
@@ -83,7 +81,7 @@ const SleepCard = ({ today, isPassive = false }: SleepCardProps): ReactElement =
                     </View>
                 ) : (
                     <Text style={styles.note} testID="sleep-none">
-                        {sleep.assumedBedtime ? t('assumed', { time: sleep.assumedBedtime }) : t('none')}
+                        {t('none')}
                     </Text>
                 )}
                 <View style={styles.week}>{sleep.dates.map(renderNight)}</View>
