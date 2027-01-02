@@ -2,7 +2,7 @@
 import React, { useRef } from 'react';
 import type { MutableRefObject, ReactElement } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import type { HomeCardGroup } from '@core/utils/homeCards';
+import type { TrackingGroup } from '@core/utils/homeCards';
 import { useTranslations } from '@i18n/useTranslations';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
@@ -22,7 +22,7 @@ export interface DropArea {
 /** Props of {@link CardDropZone}. */
 export interface CardDropZoneProps {
     /** The group a card dropped here goes to. */
-    group: HomeCardGroup;
+    group: TrackingGroup;
     /** Whether the held card is over it now. */
     isOver: boolean;
     /** Filled in with where the area is, for whoever follows the finger. */

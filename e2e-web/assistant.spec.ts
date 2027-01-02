@@ -64,8 +64,8 @@ test('explains how to set the AI up before there is a key', async ({ page }, tes
     await testInfo.attach('a-setup', { body: await page.screenshot(), contentType: 'image/png' });
     await page.getByTestId('assistant-set-up').click();
     await expect(page.getByTestId('ai-key')).toBeVisible();
-    // It sits on the bar of the tabs, not on a page over them.
-    await expect(page.getByTestId('assistant')).toHaveCount(0);
+    // It goes along to every page with the bar.
+    await expect(page.getByTestId('assistant')).toBeVisible();
 });
 
 test('grows together with its bubble before the microphone holds up the page', async ({ page }) => {
@@ -100,7 +100,7 @@ test('sits on every tab, in the pantry on the shopping list', async ({ page }, t
     expect(places.pantry).toBeLessThan((places.home ?? 0) - 50);
     await page.getByTestId('pantry-shopping').click();
     await expect(page.getByTestId('screen-cart')).toBeVisible();
-    await expect(page.getByTestId('assistant')).toHaveCount(0);
+    await expect(page.getByTestId('assistant')).toBeVisible();
 });
 
 test('can be sent away, and comes back from the settings', async ({ page }, testInfo) => {

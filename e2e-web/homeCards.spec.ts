@@ -54,7 +54,7 @@ test('a card is dropped at the area of the other group, wherever the list is scr
     await expect.poll(async () => (await cardsOf(page))?.active).toEqual(['water', 'sauna']);
 });
 
-test('let go anywhere else a card is only sorted, and meals and training have no area (#565)', async ({ page }) => {
+test('let go anywhere else a card is only sorted, and the main cards have no area (#565)', async ({ page }) => {
     await openCards(page, {});
     // Clear of the bar over the lower edge.
     await page.getByTestId('home-card-row-caffeine').scrollIntoViewIfNeeded();
@@ -64,12 +64,30 @@ test('let go anywhere else a card is only sorted, and meals and training have no
     // Past the steps, the next passive card.
     await expect.poll(async () => (await cardsOf(page))?.order.slice(0, 8)).toEqual(['tree', 'phase', 'today', 'training', 'water', 'stress', 'steps', 'weight']);
     expect((await cardsOf(page))?.active).toEqual(['water', 'stress']);
-    await page.getByTestId('home-cards-active').scrollIntoViewIfNeeded();
+    await page.getByTestId('home-cards-main').scrollIntoViewIfNeeded();
     await longPressDrag(page, page.getByTestId('home-card-open-today'), height, async () => {
         await expect(page.getByTestId('card-drop-passive')).toHaveCount(0);
         await expect(page.getByTestId('card-drop-active')).toHaveCount(0);
     });
     await expect.poll(async () => (await cardsOf(page))?.order.slice(0, 4)).toEqual(['tree', 'phase', 'training', 'today']);
+});
+
+test('Start shows the main cards, then the active, then the passive ones, and a main card can go (ADR 0089)', async ({ page }, testInfo) => {
+    // Mixed as older versions stored them.
+    await openApp(page, { storage: { '@app_language': 'de', [CARDS_KEY]: { order: ['weight', 'water', 'today', 'steps', 'phase', 'stress', 'training'], hidden: ['tree', 'sauna', 'caffeine', 'activity', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'], compact: ['water', 'steps', 'stress', 'training', 'weight', 'today'], active: ['stress'] } } });
+    const top = async (testId: string): Promise<number> => (await page.getByTestId(testId).boundingBox())?.y ?? NaN;
+    await settled(page.getByTestId('water-tile'));
+    await testInfo.attach('groups', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
+    expect(await top('stress-tile')).toBeLessThan(await top('water-tile'));
+    await page.getByTestId('dashboard-settings').click();
+    await page.getByTestId('settings-open-home').click();
+    await settled(page.getByTestId('home-card-row-today'));
+    await testInfo.attach('groups-settings', { body: await page.screenshot(), contentType: 'image/png' });
+    await page.getByTestId('home-card-off-today').click();
+    await expect.poll(async () => (await cardsOf(page))?.hidden).toContain('today');
+    await page.getByTestId('tab-home').click();
+    await settled(page.getByTestId('water-tile'));
+    await expect(page.getByTestId('today-tile')).toHaveCount(0);
 });
 
 for (const [theme, compact] of [['dark', ['training', 'water', 'steps', 'stress', 'caffeine']], ['light', ['training', 'water', 'steps']]] as const) {

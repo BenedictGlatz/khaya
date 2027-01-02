@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { Linking, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { ASSISTANT_ROOM } from '@features/assistant/assistantRoom';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TOP_FADE_HEIGHT } from '@core/constants';
 import { aimsOf, isOptionalPart, statusOfSets, weeklySets } from '@core/training';
@@ -139,7 +140,7 @@ const WeeklySetsScreen = ({ navigation }: RootScreenProps<'WeeklySets'>): ReactE
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
     // Starts the screen below the fade under the status bar (TopFade).
     container: { flex: 1, paddingTop: TOP_FADE_HEIGHT, backgroundColor: colors.background },
-    content: { paddingHorizontal: PAGE_PADDING, paddingTop: 16, paddingBottom: 24, gap: 16 },
+    content: { paddingHorizontal: PAGE_PADDING, paddingTop: 16, paddingBottom: 24 + ASSISTANT_ROOM, gap: 16 },
     card: { paddingHorizontal: 16, paddingVertical: 2 },
     divided: { borderTopWidth: 1.5, borderTopColor: colors.line },
     sources: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8 },

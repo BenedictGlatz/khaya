@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { ASSISTANT_ROOM } from '@features/assistant/assistantRoom';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
@@ -206,7 +207,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     content: {
         paddingHorizontal: PAGE_PADDING,
-        paddingBottom: 40,
+        paddingBottom: 40 + ASSISTANT_ROOM,
         gap: SECTION_GAP,
     },
     card: {

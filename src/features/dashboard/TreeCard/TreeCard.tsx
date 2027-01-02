@@ -41,7 +41,7 @@ const PlantedTree = ({ tree, planting, onOpen, onOpenPoints }: TreeCardProps & {
     const styles = createStyles(colors, isDarkMode);
     const { t } = useTranslations(strings);
     const texts = useSceneTexts(planting.seed);
-    const parts = useTodaysParts();
+    const todays = useTodaysParts();
     const [width, setWidth] = useState(0);
     const height = Math.min(HIGHEST, Math.round(width * HEIGHT_PER_WIDTH));
     return (
@@ -53,7 +53,7 @@ const PlantedTree = ({ tree, planting, onOpen, onOpenPoints }: TreeCardProps & {
                         <Text style={styles.metres} numberOfLines={1} testID="tree-card-metres">{texts.height(tree.heightCm)}</Text>
                     </View>
                 </View>
-                {parts ? <View style={styles.parts}><PointParts parts={parts} credited={tree.todayPoints} isSmall testID="tree-card-parts" /></View> : null}
+                {todays ? <View style={styles.parts}><PointParts parts={todays.parts} reason={todays.reason} credited={tree.todayPoints} isSmall testID="tree-card-parts" /></View> : null}
             </Pressable>
             {/* Beside the other button rather than in it: a button must not hold a second one. */}
             <Pressable

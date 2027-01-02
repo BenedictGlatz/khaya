@@ -9,6 +9,8 @@ import { useTheme } from '@theme/ThemeContext';
 import { useTranslations } from '@i18n/useTranslations';
 import ConfirmModal from '@shared/ConfirmModal';
 import BackButton from '@shared/BackButton';
+import { ASSISTANT_ROOM } from '@features/assistant/assistantRoom';
+import { useCoverButton } from '@shared/BarButton/coverButton';
 import BarButton, { BAR_BUTTON_CLEARANCE } from '@shared/BarButton';
 import BottomBarSpace from '@shared/BottomBarSpace';
 import ScreenHeader from '@shared/ScreenHeader';
@@ -120,6 +122,7 @@ const CartScreen = ({ navigation }: RootScreenProps<'Shopping'>): ReactElement =
 
 
     const hasCheckedItems = cart.checkedItems.length > 0;
+    useCoverButton(hasCheckedItems);
     // What is left to put in the cart, by section; what is in it, in a group of its own.
     const openSections = numberedSections.concat(otherSection ? [otherSection] : [])
         .map(section => ({ ...section, items: section.items.filter(item => item.packagesToBuy > 0 && !cart.isChecked(item.id)) }))
@@ -160,7 +163,7 @@ const CartScreen = ({ navigation }: RootScreenProps<'Shopping'>): ReactElement =
                     style={styles.scrollView}
                     contentContainerStyle={[
                         styles.scrollContent,
-                        { paddingBottom: hasCheckedItems ? BAR_BUTTON_CLEARANCE : LIST_PADDING },
+                        { paddingBottom: (hasCheckedItems ? BAR_BUTTON_CLEARANCE : LIST_PADDING) + ASSISTANT_ROOM },
                         { minHeight: heldInPlace.minContentHeight },
                     ]}
                     onContentSizeChange={heldInPlace.onContentSizeChange}

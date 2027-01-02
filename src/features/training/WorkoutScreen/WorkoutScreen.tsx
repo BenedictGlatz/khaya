@@ -2,6 +2,7 @@
 import React, { useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { ScrollView, StatusBar, StyleSheet, View } from 'react-native';
+import { ASSISTANT_ROOM } from '@features/assistant/assistantRoom';
 import type { GestureResponderEvent, LayoutChangeEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TOP_FADE_HEIGHT } from '@core/constants';
@@ -240,7 +241,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     container: { flex: 1, paddingTop: TOP_FADE_HEIGHT, backgroundColor: colors.background },
     header: { paddingHorizontal: PAGE_PADDING, paddingTop: 16, paddingBottom: 16, gap: 16 },
     scroll: { flex: 1 },
-    content: { paddingHorizontal: PAGE_PADDING, paddingBottom: 40, gap: LIST_ITEM_GAP },
+    content: { paddingHorizontal: PAGE_PADDING, paddingBottom: 40 + ASSISTANT_ROOM, gap: LIST_ITEM_GAP },
     end: { marginTop: 6 },
     sheet: { paddingHorizontal: PAGE_PADDING, paddingBottom: 12 },
 });

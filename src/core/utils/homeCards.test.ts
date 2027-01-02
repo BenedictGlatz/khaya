@@ -10,20 +10,20 @@ describe('normalizeHomeCards', () => {
         expect(normalizeHomeCards('nonsense')).toEqual(DEFAULT_HOME_CARDS);
     });
 
-    it('keeps a stored order and drops unknown or doubled cards', () => {
+    it('keeps a stored order within each group and drops unknown or doubled cards', () => {
         expect(normalizeHomeCards({ order: ['weight', 'radio', 'today', 'weight', 'phase', 'water'], hidden: ['today', 'radio'] }))
-            .toEqual({ order: ['tree', 'weight', 'today', 'phase', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'training', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'], hidden: ['sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'], compact: ['today', 'training'], active: ['water'] });
+            .toEqual({ order: ['tree', 'today', 'phase', 'training', 'water', 'weight', 'sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'], hidden: ['today', 'sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'], compact: ['training'], active: ['water'] });
     });
 
-    it('adds cards the stored setting does not know yet at the end, off if they start off, and the tree at the top', () => {
+    it('adds cards the stored setting does not know yet at the end of their group, off if they start off, and the tree at the top', () => {
         expect(normalizeHomeCards({ order: ['today', 'phase', 'weight'], hidden: [] }))
-            .toEqual({ order: ['tree', 'today', 'phase', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'training', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'], hidden: ['water', 'sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'], compact: ['training'], active: [] });
+            .toEqual({ order: ['tree', 'today', 'phase', 'training', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'], hidden: ['water', 'sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'], compact: ['training'], active: [] });
     });
 
     it('shows the sauna card after the water for whoever had sauna days on the water card (#433)', () => {
         const stored = { order: ['water', 'today', 'phase', 'weight', 'stress', 'caffeine', 'activity'], hidden: ['stress'], compact: ['water'] };
         const moved = normalizeHomeCards(stored, { hadSaunaDays: true });
-        expect(moved.order.slice(0, 4)).toEqual(['tree', 'water', 'sauna', 'today']);
+        expect(moved.order.slice(0, 6)).toEqual(['tree', 'today', 'phase', 'training', 'water', 'sauna']);
         expect(moved.hidden).toEqual(['stress', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking']);
         expect(moved.compact).toEqual(['water', 'sauna', 'training']);
         // Without the water card there were none to see, and a card once known stays as it is.
@@ -47,9 +47,9 @@ describe('small tiles (#331)', () => {
     });
 });
 
-describe('active and passive cards (#565)', () => {
+describe('main, active and passive cards (#565)', () => {
     const everyCard = DEFAULT_HOME_CARDS.order;
-    const cards: HomeCards = { order: ['phase', 'today', 'water', 'steps', 'sauna', 'sleep'], hidden: ['sauna'], compact: ['steps'], active: ['water'] };
+    const cards: HomeCards = { order: ['phase', 'today', 'water', 'weight', 'steps', 'sauna', 'sleep'], hidden: ['sauna'], compact: ['steps'], active: ['water'] };
 
     it('lets every shown card go on as it worked before there was a choice', () => {
         expect(normalizeHomeCards({ order: everyCard, hidden: [] }).active).toEqual(['water', 'sauna', 'steps', 'sleep']);
@@ -63,14 +63,24 @@ describe('active and passive cards (#565)', () => {
     });
 
     it('always shows an active card, small when it was off', () => {
-        const read = normalizeHomeCards({ order: everyCard, hidden: ['today', 'training', 'water', 'weight'], active: ['water'] });
+        const read = normalizeHomeCards({ order: everyCard, hidden: ['water', 'weight'], active: ['water'] });
         expect(read.hidden).toEqual(['weight']);
-        expect(read.compact).toEqual(['today', 'water', 'training']);
+        expect(read.compact).toEqual(['water']);
+    });
+
+    it('lets a main card be switched off', () => {
+        expect(normalizeHomeCards({ order: everyCard, hidden: ['today', 'training', 'tree'], active: [] }).hidden).toEqual(['tree', 'today', 'training']);
+    });
+
+    it('puts the groups one after the other, however they were mixed before', () => {
+        const mixed = ['weight', 'training', 'steps', 'heart', 'phase', 'water', 'today', 'tree'];
+        expect(normalizeHomeCards({ order: mixed, hidden: [], active: ['water', 'steps'] }).order.slice(0, 8))
+            .toEqual(['training', 'phase', 'today', 'tree', 'steps', 'water', 'weight', 'heart']);
     });
 
     it('knows the group and the size of each card', () => {
         expect((['today', 'training', 'water', 'steps', 'caffeine', 'phase'] as const).map(card => homeCardGroup(cards, card)))
-            .toEqual(['active', 'active', 'active', 'passive', 'passive', 'passive']);
+            .toEqual(['main', 'main', 'active', 'passive', 'passive', 'main']);
         expect((['sauna', 'steps', 'water'] as const).map(card => homeCardSize(cards, card))).toEqual(['off', 'compact', 'full']);
     });
 
@@ -79,23 +89,25 @@ describe('active and passive cards (#565)', () => {
         // Switched off it keeps its last size.
         const off = withHomeCardSize(cards, 'steps', 'off');
         expect(off).toMatchObject({ hidden: ['sauna', 'steps'], compact: ['steps'] });
-        expect(withHomeCardGroup(cards, 'sauna', 'active')).toEqual({ ...cards, hidden: [], compact: ['steps', 'sauna'], active: ['water', 'sauna'] });
+        expect(withHomeCardGroup(cards, 'sauna', 'active')).toEqual({
+            order: ['phase', 'today', 'water', 'sauna', 'weight', 'steps', 'sleep'], hidden: [], compact: ['steps', 'sauna'], active: ['water', 'sauna'],
+        });
         expect(withHomeCardGroup(cards, 'water', 'passive')).toEqual({ ...cards, active: [] });
     });
 
-    it('sorts within a group and leaves the cards of the other one where they are', () => {
-        // Passive: phase, steps, sauna, sleep.
-        expect(movedInGroup(cards, 'sleep', 1).order).toEqual(['phase', 'today', 'water', 'sleep', 'steps', 'sauna']);
-        expect(movedInGroup(cards, 'phase', 1).order).toEqual(['today', 'water', 'steps', 'phase', 'sauna', 'sleep']);
+    it('sorts within a group', () => {
+        // Passive: weight, steps, sauna, sleep.
+        expect(movedInGroup(cards, 'sleep', 1).order).toEqual(['phase', 'today', 'water', 'weight', 'sleep', 'steps', 'sauna']);
+        expect(movedInGroup(cards, 'phase', 1).order).toEqual(['today', 'phase', 'water', 'weight', 'steps', 'sauna', 'sleep']);
         expect(movedInGroup(cards, 'phase', 0).order).toEqual(cards.order);
         expect(movedInGroup(cards, 'phase', 9).order).toEqual(cards.order);
     });
 
-    it('moves a card on Start past the next one shown, of either group', () => {
+    it('moves a card on Start past the next one shown, but not out of its group', () => {
         expect(neighbourOnStart(cards, 'sleep', -1)).toBe('steps');
-        expect(movedOnStart(cards, 'sleep', -1).order).toEqual(['phase', 'today', 'water', 'sleep', 'steps', 'sauna']);
-        expect(movedOnStart(cards, 'water', 1).order).toEqual(['phase', 'today', 'steps', 'water', 'sauna', 'sleep']);
-        expect(movedOnStart(cards, 'sleep', 1).order).toEqual(cards.order);
+        expect(movedOnStart(cards, 'sleep', -1).order).toEqual(['phase', 'today', 'water', 'weight', 'sleep', 'steps', 'sauna']);
+        expect(movedOnStart(cards, 'water', 1).order).toEqual(cards.order);
+        expect(movedOnStart(cards, 'weight', -1).order).toEqual(cards.order);
         expect(neighbourOnStart(cards, 'sauna', 1)).toBeNull();
     });
 });

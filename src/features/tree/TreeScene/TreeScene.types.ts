@@ -37,5 +37,7 @@ export interface TreeSceneProps {
     bottomSpace?: number;
     /** Where the texts at the top begin from the left, for a button before them. */
     headerLeft?: number;
+    /** Kept free at the right of the hint at the bottom, for the chameleon on the bar; only the web has it. */
+    hintRight?: number;
     ref?: Ref<TreeSceneHandle>;
 }

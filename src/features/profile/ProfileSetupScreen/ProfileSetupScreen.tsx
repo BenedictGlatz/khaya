@@ -2,6 +2,7 @@
 import React from 'react';
 import type { ReactElement } from 'react';
 import { View, Text, StyleSheet, ScrollView, StatusBar } from 'react-native';
+import { ASSISTANT_ROOM } from '@features/assistant/assistantRoom';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from '@i18n/useTranslations';
 import InputField from '@shared/InputField';
@@ -209,7 +210,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     },
     scrollContent: {
         paddingHorizontal: PAGE_PADDING,
-        paddingBottom: 40,
+        paddingBottom: 40 + ASSISTANT_ROOM,
     },
     section: {
         marginTop: 16,

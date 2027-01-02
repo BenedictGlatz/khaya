@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { ReactElement } from 'react';
 import { ScrollView, StatusBar, StyleSheet } from 'react-native';
+import { ASSISTANT_ROOM } from '@features/assistant/assistantRoom';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TOP_FADE_HEIGHT } from '@core/constants';
 import { buildCatalogue } from '@core/training';
@@ -118,7 +119,7 @@ const ExercisesScreen = ({ navigation }: RootScreenProps<'Exercises'>): ReactEle
 const styles = StyleSheet.create({
     // Starts the screen below the fade under the status bar (TopFade).
     container: { flex: 1, paddingTop: TOP_FADE_HEIGHT },
-    content: { paddingHorizontal: PAGE_PADDING, paddingTop: 16, paddingBottom: 24, gap: 16 },
+    content: { paddingHorizontal: PAGE_PADDING, paddingTop: 16, paddingBottom: 24 + ASSISTANT_ROOM, gap: 16 },
 });
 
 export default ExercisesScreen;

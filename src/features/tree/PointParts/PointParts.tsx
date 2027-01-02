@@ -2,8 +2,9 @@
 import React from 'react';
 import type { ReactElement } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { MAX_TENTHS_WITHOUT_ENTRIES, TENTHS_PER_POINT } from '@core/constants/dayScore';
 import { mostOpen, wholeParts } from '@core/score';
-import type { PartPoints } from '@core/score';
+import type { LossReason, PartPoints } from '@core/score';
 import { useTranslations } from '@i18n/useTranslations';
 import ProgressBar from '@shared/ProgressBar';
 import { useTheme } from '@theme/ThemeContext';
@@ -16,6 +17,8 @@ export interface PointPartsProps {
     parts: readonly PartPoints[];
     /** What was credited in the end; less than the parts give when smoking, alcohol or a day without an entry took some. */
     credited: number;
+    /** Why some did not count; without it the possible reasons are named, as for a whole month. */
+    reason?: LossReason;
     /** Two beside each other, for the card on Start. */
     isSmall?: boolean;
     testID?: string;
@@ -26,7 +29,7 @@ export interface PointPartsProps {
  * @param props - Component props, see {@link PointPartsProps}
  * @returns The parts
  */
-const PointParts = ({ parts, credited, isSmall = false, testID }: PointPartsProps): ReactElement => {
+const PointParts = ({ parts, credited, reason, isSmall = false, testID }: PointPartsProps): ReactElement => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { t, language } = useTranslations(strings);
@@ -52,7 +55,7 @@ const PointParts = ({ parts, credited, isSmall = false, testID }: PointPartsProp
                 ))}
             </View>
             {/* Two roundings can differ by one without anything being lost. */}
-            {lost > 1 ? <Text style={styles.note} testID="points-lost">{t('lost', { count: lost })}</Text> : null}
+            {lost > 1 ? <Text style={styles.note} testID="points-lost">{t(reason ?? 'lost', { count: lost, most: MAX_TENTHS_WITHOUT_ENTRIES / TENTHS_PER_POINT })}</Text> : null}
         </View>
     );
 };

@@ -39,7 +39,7 @@ export default defineTranslations('HomeCardsSettings', {
         alcoholHint: 'Drinks of today and the last seven days',
         smoking: 'Smoking',
         smokingHint: 'Whether the day was smoke-free, vapes included',
-        footnote: 'Tap a card for its settings, hold it to move it. Cards switched off only leave Start; their data stays. Two compact cards in a row sit side by side.',
+        footnote: 'Tap a card for its settings, hold it to sort it within its group. Start shows the groups in this order. Cards switched off only leave Start; their data stays. Two compact cards in a row sit side by side.',
     },
     de: {
         nowActive: '{{card}} ist jetzt aktiv',
@@ -78,6 +78,6 @@ export default defineTranslations('HomeCardsSettings', {
         alcoholHint: 'Getränke von heute und den letzten sieben Tagen',
         smoking: 'Rauchen',
         smokingHint: 'Ob der Tag rauchfrei war, E-Zigaretten zählen mit',
-        footnote: 'Antippen öffnet die Einstellungen einer Karte, Halten verschiebt sie. Ausgeschaltete Karten verschwinden nur von Start; ihre Daten bleiben erhalten. Zwei kompakte Karten hintereinander stehen nebeneinander.',
+        footnote: 'Antippen öffnet die Einstellungen einer Karte, Halten sortiert sie in ihrer Gruppe. Start zeigt die Gruppen in dieser Reihenfolge. Ausgeschaltete Karten verschwinden nur von Start; ihre Daten bleiben erhalten. Zwei kompakte Karten hintereinander stehen nebeneinander.',
     },
 });

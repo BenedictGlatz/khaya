@@ -184,6 +184,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Start is in order: the main cards (tree, goal phase, today, training) come first, then the active cards, then the passive ones, each group as you sorted it. Cards that were mixed before move into their group (#565).
+- The main cards can be switched off too, for example *Today* for those who only use the planner (#565).
+- The chameleon also sits on the pages behind the tabs, such as the settings, the points, the tree and the shopping list (#559).
+- Points: when some of a day did not count, the card says why: smoking, alcohol, or that nothing has been entered or measured yet, in which case at most 20 points count (#563).
 - Planner: a snack is added with the line *Add snack* under the last meal; the round plus button is gone, to make room for the AI chat. You choose which meal it comes after (#559).
 - Training plan: the days are keys now. Tap a day to choose its trainings, tap a training to open it. The rest days of a rhythm are set in the same place (#543).
 - Exercises of a training show the muscle they are for, close up, in the colour of its week (#543).

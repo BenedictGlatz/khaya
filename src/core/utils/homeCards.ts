@@ -6,7 +6,7 @@ export type HomeCardKey = 'phase' | 'today' | 'weight' | 'water' | 'sauna' | 'st
 
 /** Which cards Start shows, and in which order. */
 export interface HomeCards {
-    /** Every card, in the order Start shows them. */
+    /** Every card, in the order Start shows them: the main ones, the active ones, the passive ones, each group as the user sorted it. */
     order: HomeCardKey[];
     /** The cards switched off. */
     hidden: HomeCardKey[];
@@ -16,20 +16,26 @@ export interface HomeCards {
     active: HomeCardKey[];
 }
 
-/** The cards that are always filled in by the user and always shown (#565). */
-export const ALWAYS_ACTIVE_HOME_CARDS: readonly HomeCardKey[] = ['today', 'training'];
+/** The main cards (ADR 0089): what the other tabs are about, and the tree. They stand above all others and have no choice between active and passive. */
+export const MAIN_HOME_CARDS: readonly HomeCardKey[] = ['tree', 'phase', 'today', 'training'];
 
 /**
- * The cards with a choice between active and passive (#565). The rest, but for {@link ALWAYS_ACTIVE_HOME_CARDS}, have nothing
- * to tick off: the activity follows the profile, the tree the points, and the phase, the weight, the heart and the caffeine only show something.
+ * The cards with a choice between active and passive (#565). The rest, but for {@link MAIN_HOME_CARDS}, have nothing
+ * to tick off: the activity follows the profile, and the weight, the heart and the caffeine only show something.
  */
 export const TRACKING_CHOICE_CARDS: readonly HomeCardKey[] = ['water', 'sauna', 'stress', 'steps', 'sleep', 'contacts', 'sunscreen', 'alcohol', 'smoking'];
 
 /** How big Start shows a card. */
 export type HomeCardSize = 'off' | 'compact' | 'full';
 
-/** The two groups of cards in the settings (#565). */
-export type HomeCardGroup = 'active' | 'passive';
+/** The groups of cards, in the order Start shows them (#565, ADR 0089). */
+export const HOME_CARD_GROUPS = ['main', 'active', 'passive'] as const;
+
+/** One of {@link HOME_CARD_GROUPS}. */
+export type HomeCardGroup = (typeof HOME_CARD_GROUPS)[number];
+
+/** The groups a card with a choice can be in. */
+export type TrackingGroup = Exclude<HomeCardGroup, 'main'>;
 
 /** What older settings say about cards that are not in the card setting itself. */
 export interface EarlierCardSettings {
@@ -45,7 +51,7 @@ export interface EarlierCardSettings {
 export const COMPACTABLE_HOME_CARDS: readonly HomeCardKey[] = ['tree', 'today', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'training', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'];
 
 /** Every card there is, in the order Start shows them at first. */
-export const HOME_CARD_KEYS: readonly HomeCardKey[] = ['tree', 'phase', 'today', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'training', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'];
+export const HOME_CARD_KEYS: readonly HomeCardKey[] = ['tree', 'phase', 'today', 'training', 'weight', 'water', 'sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'];
 
 /** Start's cards at first: all but the optional water, sauna (#433), stress (#317), caffeine (#332), activity (#401), steps (#542), sleep (#530), heart (#556), contacts, sunscreen (#557), alcohol and smoking (#568) cards. */
 export const DEFAULT_HOME_CARDS: Readonly<HomeCards> = { order: [...HOME_CARD_KEYS], hidden: ['water', 'sauna', 'stress', 'caffeine', 'activity', 'steps', 'sleep', 'heart', 'contacts', 'sunscreen', 'alcohol', 'smoking'], compact: ['training'], active: [] };
@@ -63,8 +69,23 @@ const activeAsBefore = (shown: readonly HomeCardKey[], earlier: EarlierCardSetti
     });
 
 /**
- * Makes a stored card setting safe to use: unknown cards dropped, each card once, and cards added
- * since it was saved placed at the end (the tree at the top), switched off if they are off at first.
+ * The group a card belongs to (#565, ADR 0089).
+ * @param cards - The card setting
+ * @param card - The card
+ * @returns Whether it is a main card, one the user fills in, or one that goes by itself
+ */
+export const homeCardGroup = (cards: Readonly<Pick<HomeCards, 'active'>>, card: HomeCardKey): HomeCardGroup => {
+    if (MAIN_HOME_CARDS.includes(card)) return 'main';
+    return cards.active.includes(card) ? 'active' : 'passive';
+};
+
+// Group after group, each in the order the user gave it.
+const sortedByGroup = (order: readonly HomeCardKey[], active: readonly HomeCardKey[]): HomeCardKey[] =>
+    HOME_CARD_GROUPS.flatMap((group): HomeCardKey[] => order.filter(key => homeCardGroup({ active: [...active] }, key) === group));
+
+/**
+ * Makes a stored card setting safe to use: unknown cards dropped, each card once, the groups one after the other, and cards
+ * added since it was saved placed at the end of theirs (the tree at the top), switched off if they are off at first.
  * @param stored - Whatever was stored, possibly nothing or from an older version
  * @param earlier - What older settings say; whoever had sauna days on the water card gets the sauna card right after it, shown the same way
  * @returns A complete card setting
@@ -95,24 +116,16 @@ export const normalizeHomeCards = (stored: unknown, earlier: EarlierCardSettings
     const shown = knownOrder.filter(key => !knownHidden.includes(key));
     const knownActive = TRACKING_CHOICE_CARDS.filter(key => (Array.isArray(active) ? active : activeAsBefore(shown, earlier)).includes(key));
     // An active card is always shown. One switched off before comes back small.
-    const comingBack = knownHidden.filter(key => knownActive.includes(key) || ALWAYS_ACTIVE_HOME_CARDS.includes(key));
+    const comingBack = knownHidden.filter(key => knownActive.includes(key));
     const knownCompact = COMPACTABLE_HOME_CARDS.filter(key => compactKeys.includes(key) || comingBack.includes(key));
+    const sorted = sortedByGroup(knownOrder, knownActive);
     return {
-        order: knownOrder,
-        hidden: knownOrder.filter(key => knownHidden.includes(key) && !comingBack.includes(key)),
+        order: sorted,
+        hidden: sorted.filter(key => knownHidden.includes(key) && !comingBack.includes(key)),
         ...(knownCompact.length > 0 ? { compact: knownCompact } : {}),
         active: knownActive,
     };
 };
-
-/**
- * The group a card belongs to in the settings (#565).
- * @param cards - The card setting
- * @param card - The card
- * @returns Whether the user fills it in, or it goes by itself
- */
-export const homeCardGroup = (cards: Readonly<Pick<HomeCards, 'active'>>, card: HomeCardKey): HomeCardGroup =>
-    (ALWAYS_ACTIVE_HOME_CARDS.includes(card) || cards.active.includes(card) ? 'active' : 'passive');
 
 /**
  * How big Start shows a card.
@@ -140,22 +153,23 @@ export const withHomeCardSize = (cards: Readonly<HomeCards>, card: HomeCardKey, 
 };
 
 /**
- * Puts a card into the other group (#565). Its place on Start stays; one that was switched off comes back small when it
+ * Puts a card into the other group (#565), and so among its cards on Start. One that was switched off comes back small when it
  * becomes active, since an active card is always shown.
  * @param cards - The card setting
  * @param card - One of {@link TRACKING_CHOICE_CARDS}
  * @param group - Its new group
  * @returns The changed setting
  */
-export const withHomeCardGroup = (cards: Readonly<HomeCards>, card: HomeCardKey, group: HomeCardGroup): HomeCards => {
+export const withHomeCardGroup = (cards: Readonly<HomeCards>, card: HomeCardKey, group: TrackingGroup): HomeCards => {
     const others = cards.active.filter(key => key !== card);
-    if (group === 'passive') return { ...cards, active: others };
+    if (group === 'passive') return { ...cards, order: sortedByGroup(cards.order, others), active: others };
     const shown = homeCardSize(cards, card) === 'off' ? withHomeCardSize(cards, card, 'compact') : cards;
-    return { ...shown, active: [...others, card] };
+    const active = [...others, card];
+    return { ...shown, order: sortedByGroup(cards.order, active), active };
 };
 
 /**
- * Moves a card within its group in the settings. Start mixes both groups, so there it goes right next to the card it was dropped at.
+ * Moves a card within its group.
  * @param cards - The card setting
  * @param card - The card moved
  * @param place - Its new place among the cards of its group
@@ -173,20 +187,21 @@ export const movedInGroup = (cards: Readonly<HomeCards>, card: HomeCardKey, plac
 };
 
 /**
- * The card next to one on Start, across both groups; cards switched off are passed over.
+ * The card next to one on Start within its group; cards switched off are passed over.
  * @param cards - The card setting
  * @param card - The card
  * @param step - -1 for the one before, 1 for the one after
- * @returns The neighbour, or null at the end or for a card switched off
+ * @returns The neighbour, or null at the end of the group or for a card switched off
  */
 export const neighbourOnStart = (cards: Readonly<HomeCards>, card: HomeCardKey, step: -1 | 1): HomeCardKey | null => {
-    const shown = cards.order.filter(key => !cards.hidden.includes(key));
+    const group = homeCardGroup(cards, card);
+    const shown = cards.order.filter(key => !cards.hidden.includes(key) && homeCardGroup(cards, key) === group);
     const index = shown.indexOf(card);
     return index < 0 ? null : shown[index + step] ?? null;
 };
 
 /**
- * Moves a card past its neighbour on Start, whichever group that one is in.
+ * Moves a card past its neighbour on Start.
  * @param cards - The card setting
  * @param card - The card
  * @param step - -1 to move it up, 1 down

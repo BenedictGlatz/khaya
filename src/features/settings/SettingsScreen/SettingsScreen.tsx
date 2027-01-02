@@ -3,6 +3,7 @@ import React, { useCallback, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import type { ReactElement, ReactNode } from 'react';
 import { View, StyleSheet, ScrollView, StatusBar, Platform } from 'react-native';
+import { ASSISTANT_ROOM } from '@features/assistant/assistantRoom';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@theme/ThemeContext';
 import type { ThemeColors } from '@theme/colors';
@@ -188,7 +189,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     scrollContent: {
         paddingHorizontal: PAGE_PADDING,
         paddingTop: 4,
-        paddingBottom: 40,
+        paddingBottom: 40 + ASSISTANT_ROOM,
     },
 });
 

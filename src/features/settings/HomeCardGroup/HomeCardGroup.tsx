@@ -4,7 +4,7 @@ import type { ReactElement } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { AccessibilityActionEvent } from 'react-native';
 import { DRAG_LONG_PRESS_MS } from '@core/constants';
-import { ALWAYS_ACTIVE_HOME_CARDS, COMPACTABLE_HOME_CARDS, TRACKING_CHOICE_CARDS, homeCardGroup, homeCardSize } from '@core/utils/homeCards';
+import { COMPACTABLE_HOME_CARDS, TRACKING_CHOICE_CARDS, homeCardGroup, homeCardSize } from '@core/utils/homeCards';
 import type { HomeCardGroup as Group, HomeCardKey, HomeCardSize, HomeCards } from '@core/utils/homeCards';
 import { createSettingsStyles, settingsPageStyles } from '@features/settings/settingsStyles';
 import CardSizeSwitch from '@features/settings/CardSizeSwitch';
@@ -46,7 +46,7 @@ export interface HomeCardGroupProps {
 }
 
 /**
- * One of the two groups of Start's cards in the settings (#565): the cards the user fills in, or those that go by themselves.
+ * One of the groups of Start's cards in the settings (#565): the main ones, those the user fills in, or those that go by themselves.
  * Each row says how big the card is. Holding a name picks the card up to sort it, a tap on it opens its settings.
  * @param props - Component props, see {@link HomeCardGroupProps}
  * @returns The group
@@ -80,14 +80,11 @@ const HomeCardGroup = ({ group, cards, onSize, onMove, onOpen, onSwitchGroup, dr
 
     // An active card is always on Start, so it cannot be switched off.
     const sizesOf = (card: HomeCardKey): HomeCardSize[] => [
-        ...(group === 'passive' ? ['off' as const] : []),
+        ...(group === 'active' ? [] : ['off' as const]),
         ...(COMPACTABLE_HOME_CARDS.includes(card) ? ['compact' as const] : []),
         'full',
     ];
-    const statusOf = (card: HomeCardKey): string => {
-        const size = tSize(homeCardSize(cards, card));
-        return ALWAYS_ACTIVE_HOME_CARDS.includes(card) ? t('alwaysActive', { size }) : size;
-    };
+    const statusOf = (card: HomeCardKey): string => tSize(homeCardSize(cards, card));
 
     return (
         <View style={settingsPageStyles.section} testID={`home-cards-${group}`}>

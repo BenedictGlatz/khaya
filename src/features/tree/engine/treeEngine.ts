@@ -40,6 +40,8 @@ export interface TreeEngineOptions {
     bottomSpace?: number;
     /** Where the texts at the top begin from the left, when something stands before them. */
     headerLeft?: number;
+    /** Kept free at the right of the hint at the bottom. */
+    hintRight?: number;
     /** The waiting points were poured; whoever owns the state stores that now. */
     onWater: (points: number) => void;
     /** The tree stands on the screen at this height, everything before it was seen. */
@@ -84,7 +86,7 @@ const isSame = (a: TreeState, b: TreeState): boolean => a.heightCm === b.heightC
  * @returns The tree
  */
 export const createTreeEngine = (container: HTMLElement, options: TreeEngineOptions): TreeEngine => {
-    const { seed, data, texts, onWater, onShown, bottomSpace = 0, headerLeft } = options;
+    const { seed, data, texts, onWater, onShown, bottomSpace = 0, headerLeft, hintRight } = options;
     let { isCalm } = options;
     // What is on the screen, and what it is to become.
     let state = seenPart(options.state, options.shownCm);
@@ -96,7 +98,7 @@ export const createTreeEngine = (container: HTMLElement, options: TreeEngineOpti
     let shown: StageView | null = null;
     let sceneSize = '';
 
-    const host = buildHost(container, seed, { bottomSpace, headerLeft });
+    const host = buildHost(container, seed, { bottomSpace, headerLeft, hintRight });
     const overlay = createOverlay(host, texts, () => isCalm);
     const pictures = createPictures(data, options.fileUrl);
     const clock = createClock();
