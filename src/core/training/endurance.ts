@@ -3,6 +3,7 @@ import { isEndurance } from './enduranceKinds';
 import type { Exercise } from './exerciseCatalogue';
 import { BODY_PARTS, MUSCLES_OF_PART } from './muscleGroups';
 import type { BodyPart } from './muscleGroups';
+import { plannedTimes } from './rounds';
 import { timesPerWeek } from './schedule';
 import { countSets, weeklySets } from './weeklySets';
 import type { SetCount } from './weeklySets';
@@ -16,6 +17,7 @@ export const RECOMMENDED_MINUTES = 150;
 
 // For the recommendation: 150 moderate or 75 vigorous minutes (WHO 2020). That easy ones count like moderate ones is an assumption:
 // what is logged as a sport takes at least a moderate amount of energy, as a brisk walk does.
+// The breaks between rounds count once, as easy ones do: the pulse stays up in them, but no study was found that weighs them (ADR 0090).
 const MODERATE_MINUTES: Readonly<Record<Effort, number>> = { easy: 1, medium: 1, hard: 2 };
 
 // How much a muscle has to do. All of this is an assumption, drawn from no study: rough steps, which is why the app only ever says light,
@@ -35,18 +37,22 @@ export type LoadLevel = typeof LOAD_LEVELS[number];
 type Plan = Pick<TrainingSplit, 'days' | 'rhythm'>;
 type Exercises = ReadonlyMap<string, Exercise>;
 
-/** A planned exercise that counts as endurance, with its minutes in a week. */
+/** A planned exercise that counts as endurance, with its minutes in a week: those at work and those of the breaks. */
 interface EnduranceEntry {
     exercise: Exercise;
     minutes: number;
+    breaks: number;
 }
 
-const minutesOf = (entry: PlannedExercise): number => (entry.sets * (entry.seconds ?? 0)) / SECONDS_PER_MINUTE;
+const inMinutes = (entry: PlannedExercise, times: number): Pick<EnduranceEntry, 'minutes' | 'breaks'> => {
+    const { work, breaks } = plannedTimes(entry);
+    return { minutes: (work * times) / SECONDS_PER_MINUTE, breaks: (breaks * times) / SECONDS_PER_MINUTE };
+};
 
 const entriesOf = (day: Pick<TrainingDay, 'exercises'>, exercises: Exercises, times: number): EnduranceEntry[] =>
     day.exercises.flatMap(entry => {
         const exercise = exercises.get(entry.exerciseId);
-        return exercise && isEndurance(exercise) ? [{ exercise, minutes: minutesOf(entry) * times }] : [];
+        return exercise && isEndurance(exercise) ? [{ exercise, ...inMinutes(entry, times) }] : [];
     });
 
 const entriesOfWeek = (split: Plan, exercises: Exercises): EnduranceEntry[] =>
@@ -65,7 +71,7 @@ const levelOf = (load: number): LoadLevel | null => {
 
 /** The endurance of a week. */
 export interface EnduranceWeek {
-    /** Whole minutes, without the rests. */
+    /** Whole minutes, the breaks between rounds included. */
     minutes: number;
     /** Its sports, the one with the most minutes first. */
     sports: string[];
@@ -91,10 +97,10 @@ export const enduranceWeek = (split: Plan, exercises: Exercises): EnduranceWeek 
     const entries = entriesOfWeek(split, exercises).filter(({ minutes }) => minutes > 0);
     const [mainEffort] = summed(entries.map(({ exercise, minutes }) => ({ key: exercise.effort, minutes }))).keys();
     if (!mainEffort) return null;
-    const counted = entries.reduce((sum, { exercise, minutes }) => sum + minutes * MODERATE_MINUTES[exercise.effort], 0);
+    const counted = entries.reduce((sum, { exercise, minutes, breaks }) => sum + minutes * MODERATE_MINUTES[exercise.effort] + breaks * MODERATE_MINUTES.easy, 0);
     return {
-        minutes: Math.round(entries.reduce((sum, { minutes }) => sum + minutes, 0)),
-        sports: [...summed(entries.map(({ exercise, minutes }) => ({ key: exercise.sport, minutes }))).keys()],
+        minutes: Math.round(entries.reduce((sum, { minutes, breaks }) => sum + minutes + breaks, 0)),
+        sports: [...summed(entries.map(({ exercise, minutes, breaks }) => ({ key: exercise.sport, minutes: minutes + breaks }))).keys()],
         share: Math.min(1, counted / RECOMMENDED_MINUTES),
         missing: Math.ceil(Math.max(0, RECOMMENDED_MINUTES - counted) / MODERATE_MINUTES[mainEffort]),
     };
@@ -145,7 +151,7 @@ export interface EnduranceSource {
     effort: Effort;
     /** The names of its exercises, each once. */
     names: string[];
-    /** Whole minutes a week. */
+    /** Whole minutes a week, the breaks between rounds included. */
     minutes: number;
 }
 
@@ -158,12 +164,12 @@ export interface EnduranceSource {
  */
 export const enduranceSources = (split: Plan, muscle: Muscle, exercises: Exercises): EnduranceSource[] => {
     const sources = new Map<string, EnduranceSource>();
-    for (const { exercise, minutes } of entriesOfWeek(split, exercises)) {
+    for (const { exercise, minutes, breaks } of entriesOfWeek(split, exercises)) {
         if (!exercise.demands[muscle] || minutes <= 0) continue;
         const { sport, effort, name } = exercise;
         const key = `${effort} ${sport}`;
         const before = sources.get(key) ?? { sport, effort, names: [], minutes: 0 };
-        sources.set(key, { ...before, names: before.names.includes(name) ? before.names : [...before.names, name], minutes: before.minutes + minutes });
+        sources.set(key, { ...before, names: before.names.includes(name) ? before.names : [...before.names, name], minutes: before.minutes + minutes + breaks });
     }
     return [...sources.values()].sort((a, b) => b.minutes - a.minutes).map(source => ({ ...source, minutes: Math.round(source.minutes) }));
 };

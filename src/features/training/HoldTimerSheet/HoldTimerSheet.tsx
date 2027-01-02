@@ -62,11 +62,13 @@ const Timer = ({ visible, workout, exercise, from, onFinished, onClose }: TimerP
     const total = numberOf(sets.length - 1);
     const describe = (phase: TimerPhase): string => {
         if (phase.kind === 'rest') return t('rest');
+        if (phase.kind === 'partner') return t('partnerRound', { set: numberOf(phase.set), total });
         const place = t(measure === 'rounds' ? 'round' : 'set', { set: numberOf(phase.set), total });
         const side = sets[phase.set]?.side;
         return side ? `${t(side === 'left' ? 'leftSide' : 'rightSide')} · ${place}` : place;
     };
     const nameNext = (phase: TimerPhase): string => {
+        if (phase.kind === 'partner') return t('nextPartner', { set: numberOf(phase.set) });
         const side = sets[phase.set]?.side;
         if (side) return t(side === 'left' ? 'nextLeft' : 'nextRight', { name });
         return t(measure === 'rounds' ? 'nextRound' : 'nextSet', { name, set: numberOf(phase.set) });
@@ -90,7 +92,7 @@ const Timer = ({ visible, workout, exercise, from, onFinished, onClose }: TimerP
             </View>
             <View style={styles.middle}>
                 <Text style={styles.name} accessibilityRole="header" numberOfLines={2}>{name}</Text>
-                <TimerRing left={1 - view.progress}>
+                <TimerRing left={1 - view.progress} isQuiet={view.phase?.kind === 'partner'}>
                     <Text style={styles.time} accessibilityRole="timer" testID="timer-time">{formatRest(view.secondsLeft)}</Text>
                     <Text style={styles.place} testID="timer-place">{view.phase ? describe(view.phase) : ''}</Text>
                 </TimerRing>

@@ -1,4 +1,5 @@
-import { asMeasured, measuredSplit, plannedMinutes, sportsOf, usualMeasure } from './sports';
+import { asMeasured, measuredSplit, sportsOf, usualMeasure } from './sports';
+import { plannedMinutes } from './rounds';
 import type { PlannedExercise, TrainingDay } from './types';
 import { countSets, weeklySets } from './weeklySets';
 import { asQuickWorkout, bestSetOf, doneAmounts, finishWorkout, mainMetric, progressOf, startWorkout, withRoundsToggled, withSetAdded, withSetChanged, withSetToggled } from './workouts';
@@ -32,7 +33,7 @@ describe('planned by time', () => {
     });
 
     it('counts as minutes, not as sets of a muscle', () => {
-        expect(plannedMinutes(day.exercises)).toBe(29);
+        expect(plannedMinutes(day.exercises)).toBe(31);
         expect(countSets(day.exercises)).toEqual({ sets: 2, drops: 0 });
         const chest = weeklySets({ days: [day] }, () => ({ chest: 1 })).find(part => part.part === 'chest');
         expect(chest?.sets).toBe(2);
@@ -65,7 +66,7 @@ describe('logged by time', () => {
 
     it('is looked back at in minutes', () => {
         const done = asQuickWorkout(withSetChanged(start(), 'run', 0, { km: 5 }));
-        expect(doneAmounts(done)).toEqual({ sets: 2, rounds: 3, minutes: 29 });
+        expect(doneAmounts(done)).toEqual({ sets: 2, rounds: 3, minutes: 31 });
         const points = progressOf([done], 'treadmill');
         expect(points[0]).toMatchObject({ minutes: 20, km: 5 });
         expect(mainMetric(points)).toBe('minutes');

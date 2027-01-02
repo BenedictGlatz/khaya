@@ -58,8 +58,10 @@ export const runningRest = (workout: Workout): RunningRest | null => {
     if (latest === null || done === total || latest.exercise.rest === 0) return null;
     const { at, exercise, index } = latest;
     const next = exercise.sets[index + 1];
+    // In a pair one waits for the partner's round too.
+    const seconds = exercise.withPartner ? 2 * exercise.rest + (exercise.sets[index]?.seconds ?? 0) : exercise.rest;
     if (next?.drop && !isDone(next)) return null;
-    return { exerciseId: exercise.id, seconds: exercise.rest, endsAt: new Date(workout.startedAt).getTime() + (at + exercise.rest) * 1000 };
+    return { exerciseId: exercise.id, seconds, endsAt: new Date(workout.startedAt).getTime() + (at + seconds) * 1000 };
 };
 
 /** What was done better than the last time. */

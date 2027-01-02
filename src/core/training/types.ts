@@ -138,6 +138,8 @@ export interface PlannedExercise {
     eachSide?: boolean;
     /** The rest after each set; left out, the suggested one (`rest.ts`). */
     restSeconds?: number;
+    /** In a pair (ADR 0090): a partner does a round as long after each of one's own, with the rest as the change. Only for rounds. */
+    withPartner?: true;
     /** How it gets harder; left out, not at all. Only for sets of reps. Read it with `progressionOf`, which checks it. */
     progression?: Progression;
 }
@@ -203,6 +205,8 @@ export interface LoggedExercise {
     rest: number;
     /** Left out for sets of reps. */
     measure?: Exclude<Measure, 'sets'>;
+    /** In a pair, as planned. */
+    withPartner?: true;
     /** How strenuous minutes or rounds were, once the user said so; left out, as usual. */
     effort?: Effort;
     /** What its weight and reps were proposed by, for an exercise with a progression. */

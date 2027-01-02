@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Training: an exercise in rounds can be done *in a pair*. The timer then lets your partner do a round as long after each of yours, with the break to change over, and the partner's rounds count as easy endurance (#540).
 - The chameleon is the app's AI: it sits on the bottom bar of every tab. Tap it and speak, or hold it and write. It logs, plans and answers with the key from Settings → AI chat, asks before it deletes or replaces something, and takes its changes back with one tap. Without a key it can be hidden, and comes back under Settings → AI chat (#559).
 - Settings → AI chat: set up a key of your own for an AI provider (NEAR AI or any other with the OpenAI format), test it, and choose the models. The key stays on the device. The chat itself follows (#559).
 - Claude can read the tree: its height, the points still to water with, and where the points of each day came from. It cannot give points or water it (#560).
@@ -184,6 +185,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Training: the breaks between rounds count as endurance, as easy minutes, and are part of a training's length. The muscles still go by the rounds alone (#540).
 - Start is in order: the main cards (tree, goal phase, today, training) come first, then the active cards, then the passive ones, each group as you sorted it. Cards that were mixed before move into their group (#565).
 - The main cards can be switched off too, for example *Today* for those who only use the planner (#565).
 - The chameleon also sits on the pages behind the tabs, such as the settings, the points, the tree and the shopping list (#559).

@@ -1,5 +1,6 @@
 import { toLocalISODate } from '@core/utils/dates';
 import { proposeSets } from './proposals';
+import { doneSeconds } from './rounds';
 import { createTrainingId } from './splits';
 import { isTimed, toMinutes } from './sports';
 import type { Effort, LoggedExercise, LoggedSet, Measure, TrainingDay, Workout } from './types';
@@ -61,7 +62,7 @@ export const startWorkout = (
         const { seconds } = entry;
         if (seconds !== undefined) {
             const timed = measure === 'rounds' || measure === 'holds' ? measure : 'minutes';
-            return { ...base, measure: timed, sets: perSide(Array.from({ length: entry.sets }, () => ({ kg: null, reps: 0, seconds, at: null }))) };
+            return { ...base, measure: timed, ...(timed === 'rounds' && entry.withPartner ? { withPartner: true as const } : {}), sets: perSide(Array.from({ length: entry.sets }, () => ({ kg: null, reps: 0, seconds, at: null }))) };
         }
         const proposal = proposeSets(entry, history, toLocalISODate(now));
         // Both sides of last time stand for one set.
@@ -304,7 +305,7 @@ export const progressOf = (history: readonly Workout[], exerciseId: string): Pro
             date: workout.date,
             kg: Math.max(...sets.map(set => set.kg ?? 0)),
             reps: Math.max(...sets.map(set => set.reps)),
-            minutes: isHeld ? 0 : toMinutes(sets.reduce((sum, set) => sum + (set.seconds ?? 0), 0)),
+            minutes: isHeld ? 0 : toMinutes(entries.reduce((sum, exercise) => sum + doneSeconds(exercise), 0)),
             seconds: isHeld ? Math.max(...sets.map(set => set.seconds ?? 0)) : 0,
             km: Math.round(sets.reduce((sum, set) => sum + (set.km ?? 0), 0) * 100) / 100,
             sets,
@@ -356,17 +357,17 @@ export const mainMetric = (points: readonly ProgressPoint[]): ProgressMetric => 
 /**
  * What was done in a workout.
  * @param workout - The workout
- * @returns The confirmed sets, holds among them, the rounds, and the minutes of sessions and rounds
+ * @returns The confirmed sets, holds among them, the rounds, and the minutes of sessions and rounds with their breaks
  */
 export const doneAmounts = (workout: Workout): { sets: number; rounds: number; minutes: number } => {
     let sets = 0;
     let rounds = 0;
     let seconds = 0;
     for (const exercise of workout.exercises) {
+        if (exercise.measure !== 'holds') seconds += doneSeconds(exercise);
         if (exercise.measure === 'rounds') rounds += exercise.sets.filter(isDone).length;
         for (const set of exercise.sets.filter(isDone)) {
             if (exercise.measure === 'holds' || !isTimed(set)) sets += set.side ? 0.5 : 1;
-            else seconds += set.seconds ?? 0;
         }
     }
     // Both sides of a set make one; one side alone still counts as done.

@@ -64,7 +64,7 @@ const PlannedExerciseCard = ({ entry, exercise, name, statusOf, isOpen, onToggle
     const setsAndReps = entry.sets > 0 ? `${entry.sets} × ${reps}${entry.drops > 0 ? ` + ${entry.drops}` : ''}` : '–';
     const summary = { sets: setsAndReps, minutes, rounds: `${entry.sets} × ${minutes}`, holds: `${entry.sets} × ${words.seconds(entry.seconds ?? 0)}` }[measure];
     const isEachSide = (measure === 'sets' || measure === 'holds') && (entry.eachSide ?? exercise?.eachSide ?? false);
-    const details = [...(detail ? [detail] : []), ...(isEachSide ? [t('eachSideDetail')] : [])].join(' · ');
+    const details = [...(detail ? [detail] : []), ...(isEachSide ? [t('eachSideDetail')] : []), ...(measure === 'rounds' && entry.withPartner ? [t('withPartnerDetail')] : [])].join(' · ');
 
     const pickUp = (): void => {
         onPickUp();
