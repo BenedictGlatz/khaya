@@ -9,6 +9,7 @@ const DAILY = '@fit_fuel_daily_data';
 const SETTINGS = { provider: 'near', access: { near: { key: 'sk-test', chatModel: 'm' } } };
 const TOOLS = [
     { name: 'log_water', description: 'Water', inputSchema: { type: 'object' }, annotations: { readOnlyHint: false, destructiveHint: false } },
+    { name: 'add_one_off_meal', description: 'Meal', inputSchema: { type: 'object' }, annotations: { readOnlyHint: false, destructiveHint: false } },
     { name: 'delete_day_entry', description: 'Delete', inputSchema: { type: 'object' }, annotations: { readOnlyHint: false, destructiveHint: true } },
 ];
 const today = (): string => new Date().toLocaleDateString('sv');
@@ -68,16 +69,27 @@ test('explains how to set the AI up before there is a key', async ({ page }, tes
     await expect(page.getByTestId('assistant')).toBeVisible();
 });
 
+/**
+ * A microphone that is asked for and never opens. The WebKit of the test machines has none at all, unlike an iPhone.
+ * It writes into the page's title what moves by itself at the moment it is asked for.
+ * @param page - The page, before the app is opened
+ * @returns Resolves once it is set up
+ */
+const silentMicrophone = async (page: Page): Promise<void> => void await page.addInitScript(() => {
+    const getUserMedia = (): Promise<never> => {
+        const moving = document.getAnimations().filter(({ playState }) => playState === 'running').map(motion => (motion instanceof CSSTransition ? motion.transitionProperty : (motion.effect as KeyframeEffect).getTiming().iterations === 1 ? 'opens' : 'swings'));
+        document.title = [...new Set(moving)].sort().join(' ');
+        return new Promise(() => undefined);
+    };
+    Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia } });
+    for (const name of ['MediaRecorder', 'AudioContext']) {
+        if (!(name in window)) Object.defineProperty(window, name, { configurable: true, value: class { close(): Promise<void> { return Promise.resolve(); } } });
+    }
+});
+
 test('grows together with its bubble before the microphone holds up the page', async ({ page }) => {
     await play(page, []);
-    await page.addInitScript(() => {
-        // What moves by itself at the moment the microphone is asked for; it never opens here.
-        navigator.mediaDevices.getUserMedia = () => {
-            const moving = document.getAnimations().filter(({ playState }) => playState === 'running').map(motion => (motion instanceof CSSTransition ? motion.transitionProperty : (motion.effect as KeyframeEffect).getTiming().iterations === 1 ? 'opens' : 'swings'));
-            document.title = [...new Set(moving)].sort().join(' ');
-            return new Promise(() => undefined);
-        };
-    });
+    await silentMicrophone(page);
     await openApp(page, { storage: { '@app_ai_settings': SETTINGS, '@fit_fuel_user_profile': PROFILE } });
     await page.getByTestId('assistant').click();
     await expect(page).toHaveTitle('opens swings transform');
@@ -134,6 +146,39 @@ test('logs what it is told, shows it, and takes it back', async ({ page }, testI
     await expect.poll(water).toBeFalsy();
     await page.getByTestId('assistant-close').click();
     await expect(page.getByTestId('assistant-bubble')).toHaveCount(0);
+});
+
+test('takes a photo of a meal, sends it small, and shows what was estimated (#610)', async ({ page }, testInfo) => {
+    const meal = { date: today(), slot: 'snack1', name: 'Döner', calories: 780, protein: 42, carbs: 70, fat: 34 };
+    await play(page, [{ tool: 'add_one_off_meal', args: meal }, { says: 'Geschnappt, geschätzt 780 kcal. Die Soße ist die große Unbekannte.' }]);
+    await silentMicrophone(page);
+    const bodies: string[] = [];
+    page.on('request', request => { if (request.url().endsWith('/chat/completions')) bodies.push(request.postData() ?? ''); });
+    await openApp(page, { storage: { '@app_language': 'de', '@app_ai_settings': SETTINGS, '@fit_fuel_user_profile': PROFILE } });
+    const attach = async (name: string): Promise<void> => { await page.waitForTimeout(400); await testInfo.attach(name, { body: await page.screenshot(), contentType: 'image/png' }); };
+    await page.getByTestId('assistant').click();
+    await expect(page.getByTestId('assistant-photo')).toBeVisible();
+    await attach('photo-1');
+    // A large picture, as a phone takes it.
+    const picture = await page.evaluate(() => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 3000;
+        canvas.height = 2000;
+        const pen = canvas.getContext('2d');
+        if (pen) { pen.fillStyle = '#c96'; pen.fillRect(0, 0, 3000, 2000); pen.fillStyle = '#fff'; pen.arc(1500, 1000, 800, 0, 7); pen.fill(); }
+        return canvas.toDataURL('image/png').split(',')[1] ?? '';
+    });
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByTestId('assistant-photo').click()]);
+    await chooser.setFiles({ name: 'meal.png', mimeType: 'image/png', buffer: Buffer.from(picture, 'base64') });
+    await expect(page.getByTestId('assistant-photo-shown')).toBeVisible();
+    await attach('photo-2');
+    await page.getByTestId('assistant-send').click();
+    await expect(page.getByTestId('assistant-bubble')).toContainText('780 kcal');
+    await expect(page.getByTestId('assistant-bubble')).toContainText('P 42, KH 70, F 34 g');
+    await attach('photo-3');
+    const sent = /data:image\/jpeg;base64,[^"\\]+/.exec(bodies[0] ?? '')?.[0] ?? '';
+    const size = await page.evaluate(async address => { const image = new Image(); image.src = address; await image.decode(); return [image.naturalWidth, image.naturalHeight]; }, sent);
+    expect(size).toEqual([1024, 683]);
 });
 
 test('asks before it deletes, and leaves it after a no', async ({ page }, testInfo) => {

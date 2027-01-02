@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Chameleon: a photo button. Take a picture of a meal or choose one, add a few words if you like, and it estimates calories and macros and logs it. The photo is made small and goes only to your AI provider (#610).
 - Training: an exercise in rounds can be done *in a pair*. The timer then lets your partner do a round as long after each of yours, with the break to change over, and the partner's rounds count as easy endurance (#540).
 - The chameleon is the app's AI: it sits on the bottom bar of every tab. Tap it and speak, or hold it and write. It logs, plans and answers with the key from Settings → AI chat, asks before it deletes or replaces something, and takes its changes back with one tap. Without a key it can be hidden, and comes back under Settings → AI chat (#559).
 - Settings → AI chat: set up a key of your own for an AI provider (NEAR AI or any other with the OpenAI format), test it, and choose the models. The key stays on the device. The chat itself follows (#559).

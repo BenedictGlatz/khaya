@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { callTool, fetchModels, hearingModel, openToolbox, recordSpeech, runTurn, systemPrompt, transcribe } from '@core/ai';
+import { callTool, fetchModels, hearingModel, openToolbox, pickPhoto, recordSpeech, runTurn, systemPrompt, transcribe } from '@core/ai';
 import type { AiModel, AiProblem, ChatMessage, ToolboxProblem } from '@core/ai';
 import { playSound, syllablesOf } from '@core/sound';
 import { NO_AI_SETTINGS, loadAiSettings, onAiSettingsChange, saveAiSettings } from '@core/storage';
@@ -11,11 +11,11 @@ import i18n from '@i18n/i18n';
 import { afterPaint } from './assistantMotion';
 import { createConsent } from './consent';
 import { localTime } from './localTime';
-import { lineOf, loadNames, questionOf, subjectOf } from './toolText';
+import { linesOf, loadNames, questionOf, subjectOf } from './toolText';
 import type { ToolLine } from './toolText';
 
 /** Why there is no answer, as the texts of the bubble name it. */
-export type Trouble = AiProblem | ToolboxProblem | 'nothingHeard' | 'noMicrophone' | 'microphoneDenied' | 'cannotHear' | 'tooLong';
+export type Trouble = AiProblem | ToolboxProblem | 'nothingHeard' | 'noMicrophone' | 'microphoneDenied' | 'cannotHear' | 'cannotSee' | 'photoUnreadable' | 'tooLong';
 
 /** What the bubble shows. */
 export type AssistantView =
@@ -23,7 +23,8 @@ export type AssistantView =
     /** No key or no model yet. */
     | { kind: 'setup'; missing: 'key' | 'model' }
     | { kind: 'listening' }
-    | { kind: 'typing' }
+    /** With a photo to send along; `isPicking` while the browser's own picker is open. */
+    | { kind: 'typing'; photo?: string; isPicking?: boolean }
     | { kind: 'working'; said: string }
     | { kind: 'asking'; tool: string; question: string; line: ToolLine }
     | { kind: 'answer'; text: string; lines: readonly ToolLine[]; canUndo: boolean }
@@ -44,7 +45,9 @@ export interface Assistant {
     speak: () => void;
     /** Opens the bubble to type in. */
     type: () => void;
-    /** Carries out what was typed. */
+    /** Lets the user take or choose a photo, to send with a few words or without. */
+    takePhoto: () => void;
+    /** Carries out what was typed, with the photo if there is one. */
     send: (text: string) => void;
     /** Answers the question before something is deleted or replaced. */
     decide: (isAgreed: boolean) => void;
@@ -141,7 +144,7 @@ export const useAssistant = (): Assistant => {
         setView({ kind: 'asking', tool: use.tool.name, question: questionOf(use), line });
     });
 
-    const work = async (said: string, controller: AbortController): Promise<void> => {
+    const work = async (said: string, controller: AbortController, photo?: string): Promise<void> => {
         const { signal } = controller;
         setView({ kind: 'working', said });
         // The tools work on the account's data, so what was entered here a moment ago has to be there first.
@@ -154,6 +157,7 @@ export const useAssistant = (): Assistant => {
         if (signal.aborted) return;
         if (!toolbox.ok) return fail(toolbox.problem);
         if (typeof list === 'string') return fail(list);
+        if (photo && list.find(({ id }) => id === ai.chatModel)?.readsPhotos === false) return fail('cannotSee');
 
         const now = new Date();
         const today = toLocalISODate(now);
@@ -166,6 +170,7 @@ export const useAssistant = (): Assistant => {
             callTool,
             history: isRemembered ? memory.current.history : [],
             text: said,
+            photo,
             confirm: createConsent(async use => {
                 const isAgreed = await ask(use, subjectOf(use, names, today));
                 if (!signal.aborted) setView({ kind: 'working', said });
@@ -185,7 +190,7 @@ export const useAssistant = (): Assistant => {
         // Another request was started, or the bubble was closed and nothing has to be told.
         if (running.current !== controller && (running.current !== null || turn.changes.length === 0)) return;
         running.current = null;
-        const lines = turn.changes.map(change => lineOf(change, names, today));
+        const lines = turn.changes.flatMap(change => linesOf(change, names, today));
         if (turn.end !== 'answered') return setView({ kind: 'trouble', trouble: turn.end, lines, canUndo });
         setView({ kind: 'answer', text: turn.text, lines, canUndo });
         const hasDeleted = turn.changes.some(({ tool }) => /^(delete|clear)_/.test(tool.name));
@@ -231,7 +236,22 @@ export const useAssistant = (): Assistant => {
     };
 
     const send = (text: string): void => {
-        if (text.trim()) void work(text.trim(), begin());
+        const photo = view.kind === 'typing' ? view.photo : undefined;
+        if (text.trim() || photo) void work(text.trim(), begin(), photo);
+    };
+
+    const takePhoto = (): void => {
+        cancel();
+        if (!isSetUp()) return;
+        const before = view.kind === 'typing' ? view.photo : undefined;
+        setView({ kind: 'typing', photo: before, isPicking: true });
+        // Straight from the tap: the browser opens its picker for nothing else.
+        void pickPhoto().then(picked => setView(now => {
+            // Closed meanwhile.
+            if (now.kind !== 'typing') return now;
+            if (picked.photo === null && picked.isUnreadable) return { kind: 'trouble', trouble: 'photoUnreadable', lines: [], canUndo: false };
+            return { kind: 'typing', photo: picked.photo ?? before };
+        }));
     };
 
     const decide = (isAgreed: boolean): void => {
@@ -262,5 +282,5 @@ export const useAssistant = (): Assistant => {
         setView({ kind: 'hidden' });
     };
 
-    return { view, isHidden, hide, speak, type, send, decide, undo, close };
+    return { view, isHidden, hide, speak, type, takePhoto, send, decide, undo, close };
 };

@@ -100,6 +100,21 @@ export const lineOf = ({ tool, args }: ToolUse, names: KnownNames, today: string
 });
 
 /**
+ * All the bubble shows of what a tool did: a meal without a dish comes with its values, which are often estimated.
+ * @param use - The tool and its arguments
+ * @param names - The names behind the ids
+ * @param today - Today, which needs no date
+ * @returns The lines
+ */
+export const linesOf = (use: ToolUse, names: KnownNames, today: string): ToolLine[] => {
+    const line = lineOf(use, names, today);
+    if (use.tool.name !== 'add_one_off_meal') return [line];
+    const { calories, protein, carbs, fat, servings } = use.args;
+    const eaten = (value: unknown): string => number(typeof value === 'number' ? Math.round(value * (typeof servings === 'number' ? servings : 1)) : 0);
+    return [line, { label: `${eaten(calories)} kcal`, value: say('macros', { protein: eaten(protein), carbs: eaten(carbs), fat: eaten(fat) }) }];
+};
+
+/**
  * What a question is about: the thing itself, and its day unless it is today.
  * @param use - The tool and its arguments
  * @param names - The names behind the ids
