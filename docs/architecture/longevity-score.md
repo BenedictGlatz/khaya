@@ -80,8 +80,8 @@ taken away the foundation still holds, and only an amount entered counts as drun
 **A sauna** (#623) gives up to 5 points, but only what is missing to 100, so nobody needs one for a full day. The weekly days of a passive
 card count by themselves.
 
-**A day without any entry** gives 20 points at most, whatever the passive cards assume (#577). An entry is anything typed, ticked or
-measured, a meal ticked off or a finished workout.
+**A day without any entry** counts like every other: what passive cards take as reached is credited (#633, [ADR 0097](../adr/0097-passive-points-count-without-an-entry.md)).
+Only today and the two days before are worked out, so weeks without opening the app give nothing.
 
 **A smoke-free month** gives back once what the days with smoking in the 30 days up to the last one would have given
 (`smokeFreeBonus()` in `@core/tree`), when there were at least seven. It lies among the tree's points as the record `smokeFree`.
@@ -112,7 +112,7 @@ flowchart LR
   out, and the others share its height.
 - **Foundation:** smoke-free, alcohol, and water in litres. Water that nobody counts stands as reached.
 - **Points that do not count** turn the layers dry, with one line that says why: smoking, then alcohol that takes everything, then water
-  (with the alcohol), then alcohol, then a day without an entry.
+  (with the alcohol), then alcohol.
 
 ## Example days
 

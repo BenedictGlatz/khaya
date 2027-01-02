@@ -1,7 +1,7 @@
 import type { ExplainedScore } from '@core/dayPoints';
 import { dayScore } from '@core/score';
 import type { DayScoreInput } from '@core/score';
-import { NO_FOOD, goodDay, sameNights } from '@core/score/scoreExamples.test-helper';
+import { goodDay, sameNights } from '@core/score/scoreExamples.test-helper';
 import { pyramidDay } from './pyramidDay';
 
 const of = (change: Partial<DayScoreInput> = {}): ExplainedScore => {
@@ -44,12 +44,6 @@ describe('what the points pyramid shows of a day (#623)', () => {
         expect(pyramidDay(of({ water: drunk, alcoholFactor: 0.5 })).loss).toEqual({ cause: 'waterAndAlcohol', missingGlasses: 3, share: 0.5 });
         expect(pyramidDay(of({ water: drunk, alcoholFactor: 0 })).loss).toEqual({ cause: 'alcoholAll' });
         expect(pyramidDay(of({ water: drunk, alcoholFactor: 0, hasSmoked: true })).loss).toEqual({ cause: 'smoking' });
-    });
-
-    it('says so on a day without an entry, but only when that costs something', () => {
-        expect(pyramidDay(of({ hasEntries: false })).loss).toEqual({ cause: 'noEntry', most: 20 });
-        const little = of({ hasEntries: false, food: NO_FOOD, nights: null, heart: 0, contacts: 0, movement: { ...goodDay().movement, planHistory: [], workouts: [], steps: { steps: 500, cyclingMinutes: 0 } } });
-        expect(pyramidDay(little).loss).toBeNull();
     });
 
     it('tells water that is counted from water that is not', () => {

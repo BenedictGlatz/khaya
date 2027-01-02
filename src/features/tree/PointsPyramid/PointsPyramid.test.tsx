@@ -94,7 +94,6 @@ describe('the words of the pyramid', () => {
         expect(textOf({ water: few, alcoholFactor: 0.5 })).toBe('Noch 0,75 l Wasser. Der Alkohol lässt 50 %.');
         expect(textOf({ alcoholFactor: 0 })).toBe('Wegen Alkohol zählen heute keine Punkte.');
         expect(textOf({ hasSmoked: true })).toBe('Heute geraucht, deshalb zählen keine Punkte.');
-        expect(textOf({ hasEntries: false })).toBe('Noch kein Eintrag: Höchstens 20 Punkte zählen.');
     });
 
     it('says how each block of the foundation stands', () => {

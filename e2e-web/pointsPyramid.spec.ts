@@ -80,11 +80,11 @@ for (const { name, day, note, block, said } of [
     });
 }
 
-test('a day without an entry says so, and parts that are not counted are left out', async ({ page }) => {
+test('a day without an entry counts what the cards take as reached, and parts that are not counted are left out', async ({ page }) => {
     await openPointsDay(page, { day: {}, calories: 0, hasTrained: false, hasWeek: false, active: [], hidden: ['heart'] });
     await openPyramid(page);
-    await label(page, 'pyramid-total').toHaveText('20');
-    await label(page, 'pyramid-note').toHaveText('No entry yet: at most 20 points count.');
+    await label(page, 'pyramid-total').toHaveText('44');
+    await expect(page.getByTestId('pyramid-note')).toHaveCount(0);
     await label(page, 'pyramid-water').toHaveAccessibleName('Water, reached');
     await label(page, 'pyramid-bonus').toHaveAccessibleName('Bonus: a sauna gives up to 5');
     await page.getByTestId('pyramid-movement').click();

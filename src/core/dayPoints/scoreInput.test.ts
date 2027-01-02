@@ -19,18 +19,20 @@ const activeCards = { ...DEFAULT_HOME_CARDS, hidden: [], active: ['steps', 'cont
 describe('scoreInput (#564)', () => {
     it('takes what passive cards assume, and nothing for active ones', () => {
         const passive = scoreInput(DAY, sources(undefined), day);
-        expect(passive).toMatchObject({ contacts: 1, hasSmoked: false, alcoholFactor: 1, heart: null, nights: null, hasEntries: false });
+        expect(passive).toMatchObject({ contacts: 1, hasSmoked: false, alcoholFactor: 1, heart: null, nights: null });
         expect(passive.movement.steps.steps).toBe(8000);
         const active = scoreInput(DAY, sources(undefined, { cards: activeCards }), day);
         expect(active).toMatchObject({ contacts: 0, hasSmoked: false });
         expect(active.movement.steps.steps).toBe(0);
-        // So a day nobody did anything on hardly grows the tree.
-        expect(dayScore(passive).total).toBeLessThanOrEqual(20);
+        // What the cards take as reached is credited without an entry of any kind (#633).
+        const score = dayScore(passive);
+        expect(score.total).toBeGreaterThan(20);
+        expect(score.total).toBe(Math.round(score.parts.reduce((sum, part) => sum + part.points, 0)));
     });
 
     it('puts what was measured or said before what is assumed', () => {
         const input = scoreInput(DAY, sources({ steps: 3000, contacts: false, smokeFree: false }), day);
-        expect(input).toMatchObject({ contacts: 0, hasSmoked: true, hasEntries: true });
+        expect(input).toMatchObject({ contacts: 0, hasSmoked: true });
         expect(input.movement.steps.steps).toBe(3000);
         expect(scoreInput(DAY, sources({ stepsMissed: true }), day).movement.steps.steps).toBe(0);
     });
@@ -53,7 +55,6 @@ describe('scoreInput (#564)', () => {
         const counting = { ...profile, settings: { startCountsPlanned: true } } as unknown as UserProfile;
         const all = scoreInput(DAY, sources(undefined, { profile: counting }), { ...day, plan, planned });
         expect(all.food.eaten.calories).toBe(500);
-        expect(all).toMatchObject({ hasEntries: true });
     });
 
     it('counts the water by how it is tracked, from the day on it was said (#622)', () => {
@@ -76,9 +77,5 @@ describe('scoreInput (#564)', () => {
         expect(scoreInput(DAY, sources({ saunaDay: true }), day).hasSauna).toBe(true);
         const active = { ...DEFAULT_HOME_CARDS, hidden: [], active: ['sauna'] } as ScoreSources['cards'];
         expect(scoreInput(DAY, sources(undefined, { ...thursdays, cards: active }), day).hasSauna).toBe(false);
-    });
-
-    it('does not take its own note for an entry', () => {
-        expect(scoreInput(DAY, sources({ missedPoints: 70 }), day).hasEntries).toBe(false);
     });
 });

@@ -44,8 +44,6 @@ export const MIN_PLANNED_TRAININGS = 3;
 
 /** Decided (#577): a training made up within this many days counts for its own day in full. */
 export const MAKE_UP_DAYS = 2;
-/** Decided (#577): a day without any entry gives at most this, in tenths, whatever the cards assume. */
-export const MAX_TENTHS_WITHOUT_ENTRIES = 200;
 
 /** What a sauna gives on top, in tenths (#623). It only fills what is missing to the day's 100 points. */
 export const SAUNA_BONUS_TENTHS = 50;

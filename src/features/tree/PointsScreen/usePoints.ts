@@ -20,7 +20,7 @@ export interface PointsOfDays {
     /** Where the points of a day come from, for the days that kept it. */
     parts: Readonly<Partial<Record<ISODate, PartPoints[]>>>;
     /** Why points of a day did not count, for a day on which some did not. */
-    reasonOn: (date: ISODate) => LossReason;
+    reasonOn: (date: ISODate) => LossReason | undefined;
     /** What waits to be poured. */
     waiting: number;
 }
@@ -51,5 +51,5 @@ export const usePoints = (): PointsOfDays => {
     }, []);
     useLoadWhenShown(load);
     useEffect(() => onTreeChange(load), [load]);
-    return { plantedOn, pointsOn: date => pointsOfDay(points[date]), parts, reasonOn: date => lossReasonOf(days[date], date, toLocalISODate(new Date())), waiting };
+    return { plantedOn, pointsOn: date => pointsOfDay(points[date]), parts, reasonOn: date => lossReasonOf(days[date]), waiting };
 };
